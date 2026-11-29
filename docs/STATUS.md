@@ -1,12 +1,18 @@
 # Project status
 
-**Updated:** 2026-11-27
+**Updated:** 2026-11-28
 **Latest published release:** `0.11.2` (2026-11-27)
-**Development schema:** `73`
+**Development schema:** `74`
 **Current product track:** 1.2 Site and exploration
 
 ## Where we are
 
+- Optional **6 m HexBeam band (C7h)** is **implemented 2026-11-28** with schema
+  74. The published K4KIO/G3TXQ row is 58.5/112.5/6.5 in at 53.0 MHz, placed
+  4 in below 10 m; the default five-band stack is unchanged. Editor/help,
+  optimizer, reports, frame fit, and the six-band schema round-trip are
+  covered. Evidence B; no performance claim. See
+  [`ADR-0058`](ADR/0058-six-band-hexbeam.md).
 - 0.11.2 is **published 2026-11-27**. It packages UX58–UX61 (deterministic
   layout baseline, long-label wrapping, layout-based sizing, Medium/Large
   guard), PF2 streaming container writes, and the DL3 managed-value follow-up.
@@ -192,7 +198,7 @@
   work, not another standalone refactor.
 - PF1 is **closed 2026-11-24** after manual validation of the incident-scale
   project. `.antennadesk` is a deterministic ZIP container (container 1,
-  current schema 73) with separate project, design, run, raw-text, and
+  current schema 74) with separate project, design, run, raw-text, and
   optimization entries;
   per-entry limits, CRC32/SHA-256 checks, atomic writes, and no
   gzip/plain-JSON reader or migration from schema 58 and older. Opening is
@@ -255,7 +261,7 @@
 ## Next
 
 1. Verify the published 0.11.2 artifacts and checksums on the target desktops.
-2. Choose the next bounded product slice after 0.11.2. DL3 is closed, DL6 has
+2. Choose the next bounded product slice. C7h is done; DL3 is closed, DL6 has
    its first slice, DL7 is bounded, and DL4 is canceled.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision

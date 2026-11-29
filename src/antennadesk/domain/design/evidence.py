@@ -646,7 +646,9 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         source=(
             "Steve Hunt, G3TXQ, 'A Broadband Hexbeam', antenneX no. 128, "
             "December 2007: 20 m reference at 14.184 MHz with a 218 in driver "
-            "half, 412 in reflector total, 24 in tip gap, and 130 in turning radius"
+            "half, 412 in reflector total, 24 in tip gap, and 130 in turning radius; "
+            "optional 6 m row from the K4KIO G3TXQ guide: 58.5/112.5/6.5 in, "
+            "4 in below 10 m, 53.0 MHz"
         ),
         tolerance=(
             "1% on the published driver/reflector half-lengths, tip gap, and turning radius"
@@ -658,7 +660,9 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "are user-supplied and are not covered by the published reference. It "
             "does not reproduce the exact commercial frame, spreader sag, feed "
             "harness, balun, or inter-band coupling. Gain, front-to-back ratio, and "
-            "impedance are not independently validated."
+            "impedance are not independently validated. The optional 6 m row is a "
+            "published starting dimension; its interaction with the crowded 10 m "
+            "stack is not validated."
         ),
     ),
     "doublet": EvidenceEntry(

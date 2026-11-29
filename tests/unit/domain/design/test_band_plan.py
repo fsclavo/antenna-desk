@@ -276,10 +276,14 @@ def test_operating_frequencies_use_band_centers_for_non_harmonic_families() -> N
 
 
 def test_hexbeam_default_band_plan_uses_the_design_bands() -> None:
+    from antennadesk.domain.antennas.hexbeam import HEXBEAM_BAND_LABELS
+
     single = default_band_plan(published_hexbeam_parameters())
     multi = default_band_plan(published_hexbeam_multiband_parameters(labels=("20m", "15m", "10m")))
+    six = default_band_plan(published_hexbeam_multiband_parameters(labels=HEXBEAM_BAND_LABELS))
 
     assert single.plan.band_ids == ("20m",)
     assert multi.plan.band_ids == ("20m", "15m", "10m")
+    assert six.plan.band_ids == ("20m", "17m", "15m", "12m", "10m", "6m")
     assert multi.evidence is BandEvidence.PUBLISHED
     assert multi.note_key == "band.note.hexbeam"

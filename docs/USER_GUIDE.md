@@ -1151,9 +1151,12 @@ ends. The modeled span is the frame diameter, about 6.60 m at 20 m, and every
 wire point stays inside the turning radius.
 
 Use the **Bands** checkboxes to seed a nested 20/17/15/12/10 m stack from the
-published G3TXQ rows. The band table is editable: double-click a cell to change
+published G3TXQ rows, or add the optional 6 m row from the K4KIO G3TXQ guide
+(58.5/112.5/6.5 in at 53.0 MHz, 4 in below 10 m). The 6 m row is an opt-in
+starting dimension; its interaction with the crowded 10 m stack is not
+validated. The band table is editable: double-click a cell to change
 the label, frequency, driver/reflector halves, tip gap, feed gap, or vertical
-offset. **Add band** appends an empty row (up to five) and **Remove band**
+offset. **Add band** appends an empty row (up to six) and **Remove band**
 deletes the selected row; removing down to one row returns to a single-band
 design. Rows must stay ordered from lowest to highest frequency, and the first
 row is the largest band that defines the shared turning radius. Unchanged cells

@@ -651,8 +651,8 @@ wires represent the feed, four driver segments, and five reflector segments.
 The frame, spreader sag, feed balun, and multi-band nesting are not modeled.
 Gain, front-to-back ratio, and impedance are not independently validated.
 
-An optional tuple of `HexbeamBand` records represents two to five nested
-G3TXQ bands on the same frame. The first band is the largest/lowest-frequency
+An optional tuple of `HexbeamBand` records represents two to six nested
+G3TXQ bands on the same frame, including the optional 6 m row. The first band is the largest/lowest-frequency
 element and defines the shared turning radius; each higher band uses
 `turning_radius × f_first / f_band` as its effective nested radius. The scalar
 parameters mirror `bands[0]` for backward compatibility. `height_m` is the
@@ -961,7 +961,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `73`; the application writes version 73 and
+trusted. The current schema is `74`; the application writes version 74 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -992,7 +992,7 @@ migration.
 
 ## Schema policy
 
-- Current version: `73`.
+- Current version: `74`.
 - Container version 1 and schema versions 59 through 70 are accepted. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
@@ -1160,6 +1160,10 @@ migration.
   isolation resistor.
 - Version 71 adds zero-default parallel parasitic capacitance for each
   Wilkinson isolation resistor.
+- Version 72 adds the Flower Pot family payload.
+- Version 73 adds the Flower Pot construction-only choke height and the
+  physical-feed semantics for `base_height_m`.
+- Version 74 allows up to six HexBeam bands and adds the optional 6 m row.
 - Folded dipole and loop parameters are additive in version 3; existing
   `wire_dipole` documents do not change.
 - Series RLC loads are an optional antenna list in version 3; missing loads

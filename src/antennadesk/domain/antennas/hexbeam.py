@@ -34,7 +34,8 @@ PUBLISHED_TIP_GAP_M = 24.0 * 0.0254
 PUBLISHED_TURNING_RADIUS_M = 130.0 * 0.0254
 DEFAULT_FEED_GAP_M = 1.25 * 0.0254
 DEFAULT_ELEMENT_SEPARATION_M = 0.0
-HEXBEAM_BAND_LABELS = ("20m", "17m", "15m", "12m", "10m")
+HEXBEAM_STANDARD_BAND_LABELS = ("20m", "17m", "15m", "12m", "10m")
+HEXBEAM_BAND_LABELS = (*HEXBEAM_STANDARD_BAND_LABELS, "6m")
 
 
 class HexbeamBandSetKind(StrEnum):
@@ -192,7 +193,12 @@ class HexbeamBand:
 
 @dataclass(frozen=True, slots=True)
 class HexbeamBandPreset:
-    """A published G3TXQ band row for the standard five-band stack."""
+    """A published band row for the standard HexBeam stack.
+
+    The 20-10 m rows are the G3TXQ five-band table. The optional 6 m row is
+    from the K4KIO G3TXQ construction guide; its 53.0 MHz design frequency and
+    -4 in offset below 10 m are documented in ADR-0058.
+    """
 
     label: str
     frequency_hz: float
@@ -208,6 +214,12 @@ HEXBEAM_BAND_PRESETS: tuple[HexbeamBandPreset, ...] = (
     HexbeamBandPreset("15m", 21_200_000.0, 144.5, 274.4, 16.0, 9.0),
     HexbeamBandPreset("12m", 24_940_000.0, 121.7, 232.0, 13.5, 5.0),
     HexbeamBandPreset("10m", 28_500_000.0, 106.8, 204.4, 12.0, 0.0),
+    # K4KIO "G3TXQ Broadband Hexbeam" bare-wire table: 58.5 in driver half,
+    # 112.5 in reflector total, 6.5 in tip spacer. The 4S7AB 6 m build of the
+    # same PVC row is tuned at 53.0 MHz; K4KIO's post diagram places the 6 m
+    # terminal 4 in below the 10 m terminal. Offsets are normalized to the
+    # lowest selected band by published_hexbeam_multiband_parameters().
+    HexbeamBandPreset("6m", 53_000_000.0, 58.5, 112.5, 6.5, -4.0),
 )
 
 
@@ -241,7 +253,7 @@ def published_hexbeam_parameters(
 
 def published_hexbeam_multiband_parameters(
     *,
-    labels: tuple[str, ...] = HEXBEAM_BAND_LABELS,
+    labels: tuple[str, ...] = HEXBEAM_STANDARD_BAND_LABELS,
     height_m: float = 10.0,
     azimuth_deg: float = 0.0,
     wire_radius_m: float = 0.001,
@@ -312,7 +324,7 @@ class HexbeamParameters:
     reflector end. ``element_separation_m`` is a small rearward fore-aft trim
     of the reflector, not a center-to-center element spacing.
 
-    ``bands`` optionally carries one to five nested pairs. The first band is the
+    ``bands`` optionally carries one to six nested pairs. The first band is the
     largest/lowest-frequency element, defines the shared turning radius, and
     must match the scalar fields. ``height_m`` is the reference plane of the
     lowest band; each band adds its vertical offset. ``to_antenna()`` excites
@@ -355,8 +367,8 @@ class HexbeamParameters:
             tip_gap_m=self.tip_gap_m,
         )
         if self.bands:
-            if len(self.bands) > 5:
-                raise ValueError("HexbeamParameters supports at most 5 bands")
+            if len(self.bands) > 6:
+                raise ValueError("HexbeamParameters supports at most 6 bands")
             labels = [band.label.casefold() for band in self.bands]
             if len(set(labels)) != len(labels):
                 raise ValueError("Hexbeam band labels must be unique")

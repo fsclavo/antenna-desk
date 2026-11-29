@@ -359,9 +359,10 @@ version is implemented.
   10 m. Coax jumpers, inter-band coupling, the balun, spreader sag, and frame
   hardware remain unmodeled. Full multi-band optimization and automatic
   frequency scaling are explicitly unavailable.
-  6 m can be added later as an optional sixth band. The published dimensions are
-  starting values (B); multi-band gain, SWR, and front-to-back ratio are not
-  validated.
+  The optional 6 m row is implemented 2026-11-28 as a sixth band from the
+  K4KIO G3TXQ table (58.5/112.5/6.5 in at 53.0 MHz, 4 in below 10 m). The
+  published dimensions are starting values (B); multi-band gain, SWR, and
+  front-to-back ratio are not validated. See [ADR-0058](ADR/0058-six-band-hexbeam.md).
 
 Optional HexBeam follow-ups are queued in the execution backlog: **C7h** 6 m
 band and **C7i** feed-harness/inter-band coupling (blocked on a traceable model

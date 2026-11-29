@@ -1087,6 +1087,21 @@ def test_hexbeam_multiband_scene_draws_all_bands_and_marks_the_primary() -> None
     assert primary.width > secondary.width
 
 
+def test_hexbeam_six_band_scene_draws_the_6m_row() -> None:
+    from antennadesk.domain.antennas.hexbeam import (
+        HEXBEAM_BAND_LABELS,
+        published_hexbeam_multiband_parameters,
+    )
+
+    parameters = published_hexbeam_multiband_parameters(labels=HEXBEAM_BAND_LABELS)
+    scene = _scene(parameters, "hexbeam", GeometryViewMode.PLAN)
+
+    wires = [polyline for polyline in scene.polylines if polyline.role == "wire"]
+    assert len(wires) == 60
+    assert "bands 6" in scene.summary
+    assert any("6m" in note for note in scene.notes)
+
+
 def test_hexbeam_multiband_active_band_controls_dimensions_and_emphasis() -> None:
     from antennadesk.domain.antennas.hexbeam import published_hexbeam_multiband_parameters
 

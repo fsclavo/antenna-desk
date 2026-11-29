@@ -18,6 +18,7 @@ from antennadesk.domain.antennas.family import (
     antenna_template_id,
 )
 from antennadesk.domain.antennas.hexbeam import (
+    HEXBEAM_BAND_LABELS,
     PUBLISHED_DRIVER_HALF_M,
     PUBLISHED_HEXBEAM_FREQUENCY_HZ,
     PUBLISHED_REFLECTOR_HALF_M,
@@ -310,6 +311,33 @@ def test_published_multiband_uses_the_five_band_table() -> None:
     assert tuple(
         round(parameters.band_radius_m(band) / 0.0254, 1) for band in parameters.bands
     ) == pytest.approx((130.0, 101.8, 87.0, 73.9, 64.7), abs=0.1)
+
+
+def test_published_multiband_can_include_the_6m_row() -> None:
+    parameters = published_hexbeam_multiband_parameters(labels=HEXBEAM_BAND_LABELS)
+
+    assert HEXBEAM_BAND_LABELS == ("20m", "17m", "15m", "12m", "10m", "6m")
+    assert tuple(band.label for band in parameters.bands) == HEXBEAM_BAND_LABELS
+    assert len(parameters.resolved_bands) == 6
+    band = parameters.bands[-1]
+    assert band.frequency_hz == pytest.approx(53_000_000.0)
+    assert band.driver_half_length_m == pytest.approx(58.5 * 0.0254)
+    assert band.reflector_half_length_m == pytest.approx(112.5 * 0.5 * 0.0254)
+    assert band.tip_gap_m == pytest.approx(6.5 * 0.0254)
+    assert tuple(round(item.vertical_offset_m / 0.0254, 1) for item in parameters.bands) == (
+        42.0,
+        19.0,
+        13.0,
+        9.0,
+        4.0,
+        0.0,
+    )
+    assert parameters.band_radius_m(band) == pytest.approx(
+        130.0 * 0.0254 * PUBLISHED_HEXBEAM_FREQUENCY_HZ / 53_000_000.0
+    )
+    model = parameters.to_antenna(active_band="6m")
+    assert len(model.wires) == 60
+    assert model.feed.wire_id == "hexbeam-band6-feed"
 
 
 def test_published_multiband_subset_normalizes_the_reference_height() -> None:

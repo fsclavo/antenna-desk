@@ -501,7 +501,7 @@ class HexbeamForm(QWidget):
         visible = self._table_bands_visible()
         self._add_band.setVisible(visible)
         self._remove_band.setVisible(visible)
-        self._add_band.setEnabled(visible and self._band_table.rowCount() < 5)
+        self._add_band.setEnabled(visible and self._band_table.rowCount() < 6)
         self._remove_band.setEnabled(visible and self._band_table.rowCount() > 0)
 
     def active_band(self) -> str | None:
@@ -697,7 +697,7 @@ class HexbeamForm(QWidget):
         return f"custom-{index}"
 
     def _add_band_row(self) -> None:
-        if self._band_table.rowCount() >= 5:
+        if self._band_table.rowCount() >= 6:
             return
         previous = self._band_table_updating
         self._band_table_updating = True

@@ -130,11 +130,12 @@ Negative:
 | C7c | Feed-harness limitations and validation/evidence audit | Implemented 2026-11-18; full multi-band optimizer remains explicitly unavailable |
 | C7d | Selected-band optimizer with the shared frame and other bands fixed | Implemented 2026-11-18; full-stack optimization remains unavailable |
 | C7f | Editable band table, add/remove rows, and custom labels/frequencies | Implemented 2026-11-18; custom rows are marked in the editor and reports |
+| C7h | Optional 6 m band from the published K4KIO/G3TXQ row; schema 74 | Implemented 2026-11-28; see ADR-0058 |
 
-C7a–C7f are complete: the multi-band preset, editor, scene, reports, validation,
-editable custom band rows, and selected-band optimizer are implemented; full
-multi-band optimization and automatic frequency scaling remain explicit
-unavailable paths.
+C7a–C7h are complete: the multi-band preset, editor, scene, reports, validation,
+editable custom band rows, selected-band optimizer, and optional 6 m row are
+implemented; full multi-band optimization and automatic frequency scaling
+remain explicit unavailable paths.
 
 ## References
 

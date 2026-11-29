@@ -145,8 +145,8 @@ def test_hexbeam_form_selects_the_five_band_preset(qtbot: QtBot) -> None:
     qtbot.addWidget(dialog)
     form = dialog._form
 
-    for check in form._band_checks.values():
-        check.setChecked(True)
+    for label in ("20m", "17m", "15m", "12m", "10m"):
+        form._band_checks[label].setChecked(True)
 
     parameters = dialog.parameters()
 
@@ -172,6 +172,36 @@ def test_hexbeam_form_selects_the_five_band_preset(qtbot: QtBot) -> None:
     assert form.active_band() == "15m"
 
 
+def test_hexbeam_form_selects_the_six_band_preset(qtbot: QtBot) -> None:
+    dialog = _dialog()
+    qtbot.addWidget(dialog)
+    form = dialog._form
+
+    for label in ("20m", "17m", "15m", "12m", "10m", "6m"):
+        form._band_checks[label].setChecked(True)
+
+    parameters = dialog.parameters()
+    band = parameters.bands[-1]
+
+    assert tuple(item.label for item in parameters.bands) == (
+        "20m",
+        "17m",
+        "15m",
+        "12m",
+        "10m",
+        "6m",
+    )
+    assert len(parameters.to_antenna().wires) == 60
+    assert parameters.to_antenna(active_band="6m").feed.wire_id == "hexbeam-band6-feed"
+    assert band.frequency_hz == pytest.approx(53_000_000.0)
+    assert band.driver_half_length_m == pytest.approx(58.5 * 0.0254)
+    assert band.reflector_half_length_m == pytest.approx(112.5 * 0.5 * 0.0254)
+    assert band.tip_gap_m == pytest.approx(6.5 * 0.0254)
+    assert form._band_table.rowCount() == 6
+    assert form._active_band_combo.count() == 6
+    assert "6 bands" in form._geometry.text().lower()
+
+
 def _band_length_text(form: object, value_m: float) -> str:
     return form._display_units.format_number(  # type: ignore[attr-defined]
         value_m,
@@ -185,8 +215,8 @@ def test_hexbeam_form_edits_one_band_without_touching_the_others(qtbot: QtBot) -
     qtbot.addWidget(dialog)
     form = dialog._form
 
-    for check in form._band_checks.values():
-        check.setChecked(True)
+    for label in ("20m", "17m", "15m", "12m", "10m"):
+        form._band_checks[label].setChecked(True)
     original = dialog.parameters()
 
     form._band_table.item(2, 2).setText(_band_length_text(form, 3.68))
@@ -206,8 +236,8 @@ def test_hexbeam_form_edits_custom_labels_and_frequencies(qtbot: QtBot) -> None:
     qtbot.addWidget(dialog)
     form = dialog._form
 
-    for check in form._band_checks.values():
-        check.setChecked(True)
+    for label in ("20m", "17m", "15m", "12m", "10m"):
+        form._band_checks[label].setChecked(True)
     form._band_table.item(2, 0).setText("custom-15")
     form._band_table.item(2, 1).setText("21.250")
 
@@ -364,8 +394,8 @@ def test_hexbeam_form_scales_the_band_stack_within_the_primary_band(qtbot: QtBot
     qtbot.addWidget(dialog)
     form = dialog._form
 
-    for check in form._band_checks.values():
-        check.setChecked(True)
+    for label in ("20m", "17m", "15m", "12m", "10m"):
+        form._band_checks[label].setChecked(True)
 
     form._frequency.setValue(14.1)
     parameters = dialog.parameters()
@@ -410,8 +440,8 @@ def test_hexbeam_form_clearing_bands_returns_to_custom_single_band(qtbot: QtBot)
     qtbot.addWidget(dialog)
     form = dialog._form
 
-    for check in form._band_checks.values():
-        check.setChecked(True)
+    for label in ("20m", "17m", "15m", "12m", "10m"):
+        form._band_checks[label].setChecked(True)
     form._band_checks["10m"].setChecked(False)
 
     parameters = dialog.parameters()

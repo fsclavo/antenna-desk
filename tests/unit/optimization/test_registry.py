@@ -879,6 +879,25 @@ def test_multiband_hexbeam_band_optimizer_rejects_overlapping_bands() -> None:
     )
 
 
+def test_multiband_hexbeam_optimizes_the_6m_band() -> None:
+    parameters = published_hexbeam_multiband_parameters(
+        labels=("20m", "17m", "15m", "12m", "10m", "6m")
+    )
+    band = parameters.bands[-1]
+
+    availability = optimizer_availability(parameters, hexbeam_band="6m")
+
+    assert availability.descriptor is not None
+    descriptor = availability.descriptor
+    assert descriptor.initial_values["driver_half_length_m"] == pytest.approx(
+        band.driver_half_length_m
+    )
+    assert descriptor.evaluation_frequency_hz is not None
+    assert descriptor.evaluation_frequency_hz(parameters) == pytest.approx(band.frequency_hz)
+    assert descriptor.model_builder is not None
+    assert descriptor.model_builder(parameters).feed.wire_id == "hexbeam-band6-feed"
+
+
 def test_multiband_hexbeam_unknown_band_stays_unavailable() -> None:
     parameters = published_hexbeam_multiband_parameters(labels=("20m", "15m"))
 

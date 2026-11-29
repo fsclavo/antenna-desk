@@ -4135,11 +4135,11 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "help.hexbeam.add_band": {
         Language.ENGLISH: (
-            "Append an empty band row. Fill every cell; up to five bands are supported."
+            "Append an empty band row. Fill every cell; up to six bands are supported."
         ),
         Language.SPANISH: (
             "Agrega una fila de banda vacía. Completá todas las celdas; se admiten "
-            "hasta cinco bandas."
+            "hasta seis bandas."
         ),
     },
     "help.hexbeam.remove_band": {
@@ -4171,6 +4171,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.hexbeam.band_10m": {
         Language.ENGLISH: "Published 10 m row: 106.8 in driver half, 204.4 in reflector total, 12 in tip gap.",
         Language.SPANISH: "Fila publicada de 10 m: 106,8 in de semilongitud del excitado, 204,4 in de total del reflector, 12 in de separación de puntas.",
+    },
+    "help.hexbeam.band_6m": {
+        Language.ENGLISH: "Published 6 m row from the K4KIO G3TXQ guide: 58.5 in driver half, 112.5 in reflector total, 6.5 in tip gap, 4 in below the 10 m element. The 6 m row is a starting dimension, not a performance claim.",
+        Language.SPANISH: "Fila publicada de 6 m (K4KIO/G3TXQ): 58,5 in de semilongitud, 112,5 in de reflector, 6,5 in de separación y 4 in debajo de 10 m. Dimensión inicial, sin promesa de desempeño.",
     },
     "help.hexbeam.element_separation": {
         Language.ENGLISH: (
@@ -12598,6 +12602,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "hexbeam.band.10m": {
         Language.ENGLISH: "10 m",
         Language.SPANISH: "10 m",
+    },
+    "hexbeam.band.6m": {
+        Language.ENGLISH: "6 m",
+        Language.SPANISH: "6 m",
     },
     "hexbeam.vertical_offset": {
         Language.ENGLISH: "Vertical offset",

@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-11-27
+**Date:** 2026-11-28
 **Status:** active execution queue.
 
 This is the only active execution queue. It contains shippable items,
@@ -94,7 +94,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
 | PF3 | Pattern-level lazy loading | L | PF1 (closed); pattern-entry ADR; schema decision | **Deferred 2026-11-27.** Requires a pattern-entry ADR and a container/schema change, so it is not scheduled in the 0.11.x patch line. Split far-field patterns into validated per-run entries and load them only for the Pattern/3D/report consumers; distinguish "not loaded/available" from "no pattern". Revisit only when open/select memory becomes a release blocker. See §PF3. |
 | B4 | Fan-dipole coupling calibration | M | measurement | A coupled-fan measurement is reproduced; no scalar correction is invented |
-| C7h | Optional 6 m HexBeam band | S | C7c; published 6 m row | Add the published 6 m driver/reflector/tip-spacer row and vertical offset, with the same frame-fit validation, editor option, reports, and evidence note. No performance claim. |
+| C7h | Optional 6 m HexBeam band | S | C7c; published 6 m row | **Done 2026-11-28.** Optional sixth band from the K4KIO G3TXQ row: 58.5 in driver half, 112.5 in reflector total, 6.5 in tip gap, 53.0 MHz, 4 in below 10 m. Schema 74, editor/help, frame fit, optimizer, reports, and 60-wire scene coverage. Evidence B; no performance claim. See ADR-0058. |
 | C7i | HexBeam feed harness and inter-band coupling | L | traceable harness data or measurement | Model the parallel coax feed harness/jumper lengths and inter-band coupling, or keep it explicitly unavailable; no invented values. Blocked until a source or measurement exists. |
 | G27 | Optional transformer, common-mode choke, and coaxial loss models | L | G25; measured transformer insertion loss/core data; common-mode current model or measurement; manufacturer coax attenuation data | **Partially delivered.** EF7b added the measured transformer-loss table (`BalunLoss`); EF8 added the bounded feedpoint common-mode choke; ADR-0039 adds frequency-dependent feed-line attenuation with source-backed RG-58A/RG-213 tables, log-frequency interpolation, endpoint clamping, and a preflight range warning. The loss-accounting audit is also done (ADR-0040): the feed-chain sum must match the transducer gain, and NEC conductor/load losses including the feedpoint choke stay in the antenna power budget. Still deferred: analytical ferrite core loss with complex permeability/core geometry/winding/load data; frequency-interpolated `Zcm(f)` and shack-end choke placement; the remaining coax/choke evidence audit. All loss fields stay optional and off/zero by default; no invented loss numbers. |
 | U6 | Documentation, help audit, and visual QA | S–M | U2–U5 | **Done 2026-11-24.** The user guide, roadmap, units spec, README, changelog, help tests, automated font-scaling/geometry checks, and the manual desktop light/dark/font-scaling checklist are complete. [`QA_PASS_2026-11-18.md`](archive/qa/QA_PASS_2026-11-18.md) and [`QA_PASS_2026-11-24.md`](archive/qa/QA_PASS_2026-11-24.md) record the gate and closure. |
@@ -679,10 +679,11 @@ slices.
 
 **Not in this wave:** the measurement-calibrated model, true multi-band
 optimization, parametric custom geometry, CLI/API, a second engine as a
-default, macOS packaging, and a large UI refactor. Antenna content work (C7h
-6 m HexBeam, the LPDA 7 MHz swept variant, and new catalog presets) also waits
-until the trust/station wave closes. These belong to the later platform or
-content tracks and must not be smuggled into 1.0.
+default, macOS packaging, and a large UI refactor. Antenna content work (the
+LPDA 7 MHz swept variant and new catalog presets) waits until the
+trust/station wave closes. C7h 6 m HexBeam is now an explicit closed
+follow-up; remaining content belongs to the later platform or content tracks
+and must not be smuggled into 1.0.
 
 ### Wave map
 
@@ -3394,11 +3395,11 @@ decision:
 
 ## Current baseline
 
-- Schema: **73**; container version 1.
-- Full gate: **4,967 passed, 1 skipped** on 2026-11-27 after PF2 streaming
-  write, the DL3 managed-value closure, and the UX58–UX61 layout work.
-  The 0.11.1 release covers the optimizer close/cancel lifecycle fix. Real
-  `nec2c` integration: **186 passed**. The suite also covers the QA and
+- Schema: **74**; container version 1.
+- Full gate: **4,975 passed, 1 skipped** on 2026-11-28 after C7h, PF2
+  streaming write, the DL3 managed-value closure, and the UX58–UX61 layout
+  work. The 0.11.1 release covers the optimizer close/cancel lifecycle fix.
+  Real `nec2c` integration: **186 passed**. The suite also covers the QA and
   technical-debt closure,
   main-window extractions, the save/load size invariant fix, PF1 container,
   lazy open/save/compact, PreparedProject, DL7 site ground, and VR1 radial

@@ -57,6 +57,22 @@ def test_hexbeam_multiband_summary_lists_each_band() -> None:
     assert values["Overall span"] == "6.6040 m"
 
 
+def test_hexbeam_six_band_summary_lists_the_6m_row() -> None:
+    from antennadesk.domain.antennas.hexbeam import (
+        HEXBEAM_BAND_LABELS,
+        published_hexbeam_multiband_parameters,
+    )
+
+    parameters = published_hexbeam_multiband_parameters(labels=HEXBEAM_BAND_LABELS)
+    rows = design_summary_rows(parameters)
+    values = dict(rows)
+    band_rows = [value for label, value in rows if label == "Band"]
+
+    assert values["Bands"] == "6"
+    assert len(band_rows) == 6
+    assert band_rows[-1].startswith("6m:")
+
+
 def test_hexbeam_custom_band_set_summary_is_marked_custom() -> None:
     from dataclasses import replace
 

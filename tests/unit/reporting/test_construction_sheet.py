@@ -669,6 +669,24 @@ def test_hexbeam_multiband_construction_sheet_lists_the_bands(
     assert sheet.count("Band</th>") >= 5
 
 
+def test_hexbeam_six_band_construction_sheet_lists_the_6m_row(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.hexbeam import (
+        HEXBEAM_BAND_LABELS,
+        published_hexbeam_multiband_parameters,
+    )
+
+    design = sample_project.designs[0]
+    hexbeam = design.with_parameters(
+        published_hexbeam_multiband_parameters(labels=HEXBEAM_BAND_LABELS)
+    )
+    sheet = render_construction_sheet(sample_project, hexbeam, None)
+
+    assert "6m:" in sheet
+    assert sheet.count("Band</th>") >= 6
+
+
 def test_hexbeam_custom_band_set_construction_sheet_is_marked_custom(
     sample_project: Project,
 ) -> None:

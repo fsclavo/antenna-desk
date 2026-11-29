@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Optional 6 m HexBeam band (schema 74).** The HexBeam can add the published
+  K4KIO/G3TXQ 6 m row: 58.5 in driver half, 112.5 in reflector total, 6.5 in
+  tip gap, 53.0 MHz, placed 4 in below the 10 m element. The editor, help,
+  active-band selector, optimizer, reports, and construction sheet cover the
+  sixth band; the default remains the published five-band stack. Evidence B for
+  the starting dimensions; no performance, harness, or inter-band coupling
+  claim. Five-band projects load unchanged through the additive 73 → 74 path.
+
 ## [0.11.2] - 2026-11-27
 
 ### Added
