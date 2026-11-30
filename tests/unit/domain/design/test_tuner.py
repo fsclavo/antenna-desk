@@ -8,12 +8,14 @@ import math
 
 import pytest
 
+from antennadesk.domain.antennas.matching_network import BranchStress
 from antennadesk.domain.design.smith_chart import MatchingPreviewTopology
 from antennadesk.domain.design.tuner import (
     E12,
     MAX_SWEEP_POINTS,
     TunerLimits,
     TunerStatus,
+    branch_rating_violations,
     evaluate_tuner_match,
     evaluate_tuner_sweep,
     nearest_e_series,
@@ -193,6 +195,51 @@ def test_tuner_sweep_handles_empty_and_single_point_inputs() -> None:
             MatchingPreviewTopology.L,
             max_points=0,
         )
+
+
+def test_branch_rating_violations_flag_voltage_and_current() -> None:
+    stresses = (
+        BranchStress("series", 400.0, 1.0),
+        BranchStress("shunt", 600.0, 0.5),
+        BranchStress("input_shunt", 100.0, 3.0),
+        BranchStress("output_shunt", 500.0, 2.0),
+    )
+
+    violations = branch_rating_violations(
+        stresses,
+        voltage_limit_v=500.0,
+        current_limit_a=2.0,
+    )
+
+    assert tuple(violation.branch for violation in violations) == ("shunt", "input_shunt")
+    assert violations[0].voltage_exceeded
+    assert not violations[0].current_exceeded
+    assert violations[1].current_exceeded
+    assert not violations[1].voltage_exceeded
+
+
+def test_branch_rating_violations_support_one_or_no_limits() -> None:
+    stress = BranchStress("series", 600.0, 3.0)
+
+    voltage_only = branch_rating_violations((stress,), voltage_limit_v=500.0)
+    current_only = branch_rating_violations((stress,), current_limit_a=2.0)
+
+    assert len(voltage_only) == 1
+    assert voltage_only[0].voltage_exceeded
+    assert not voltage_only[0].current_exceeded
+    assert len(current_only) == 1
+    assert current_only[0].current_exceeded
+    assert not current_only[0].voltage_exceeded
+    assert branch_rating_violations((stress,)) == ()
+
+
+def test_branch_rating_violations_reject_non_positive_limits() -> None:
+    stress = BranchStress("series", 10.0, 0.1)
+
+    with pytest.raises(ValueError):
+        branch_rating_violations((stress,), voltage_limit_v=0.0)
+    with pytest.raises(ValueError):
+        branch_rating_violations((stress,), current_limit_a=-1.0)
 
 
 def test_realized_network_uses_e24_values_and_keeps_a_valid_match() -> None:

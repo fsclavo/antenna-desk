@@ -18191,16 +18191,26 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Maximum inductance",
         Language.SPANISH: "Inductancia máxima",
     },
+    "tuner.v_max": {
+        Language.ENGLISH: "Max branch voltage (0 = off)",
+        Language.SPANISH: "Tensión máxima por rama (0 = off)",
+    },
+    "tuner.i_max": {
+        Language.ENGLISH: "Max branch current (0 = off)",
+        Language.SPANISH: "Corriente máxima por rama (0 = off)",
+    },
     "tuner.note": {
         Language.ENGLISH: (
-            "Read-only check at the simulated frequencies. Generic ranges are "
-            "operator input, not a specific commercial tuner model; losses are "
-            "computed from the designed network and component Q."
+            "Read-only check at the simulated frequencies. Generic ranges and "
+            "branch limits are operator input, not a specific commercial tuner "
+            "model or component database; losses are computed from the designed "
+            "network and component Q."
         ),
         Language.SPANISH: (
-            "Chequeo de solo lectura en las frecuencias simuladas. Los rangos "
-            "son datos del operador, no un modelo de un sintonizador comercial; "
-            "las pérdidas se calculan con la red diseñada y el Q de componentes."
+            "Chequeo de solo lectura en las frecuencias simuladas. Los rangos y "
+            "límites por rama son datos del operador, no un modelo de un "
+            "sintonizador comercial ni una base de componentes; las pérdidas se "
+            "calculan con la red diseñada y el Q de componentes."
         ),
     },
     "tuner.recompute": {
@@ -18331,6 +18341,26 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Worst of {sampled} sampled points ({available} in band). {detail}",
         Language.SPANISH: "Peor de {sampled} puntos muestreados ({available} en la banda). {detail}",
     },
+    "tuner.branch_over_voltage": {
+        Language.ENGLISH: "over {voltage} V",
+        Language.SPANISH: "supera {voltage} V",
+    },
+    "tuner.branch_over_current": {
+        Language.ENGLISH: "over {current} A",
+        Language.SPANISH: "supera {current} A",
+    },
+    "tuner.branch_over_both": {
+        Language.ENGLISH: "over {voltage} V and {current} A",
+        Language.SPANISH: "supera {voltage} V y {current} A",
+    },
+    "tuner.branch_ratings_over": {
+        Language.ENGLISH: "Over branch limits ({limits}). {detail}",
+        Language.SPANISH: "Fuera de los límites por rama ({limits}). {detail}",
+    },
+    "tuner.branch_ratings_within": {
+        Language.ENGLISH: "Within branch limits ({limits}). {detail}",
+        Language.SPANISH: "Dentro de los límites por rama ({limits}). {detail}",
+    },
     "help.tuner.topology": {
         Language.ENGLISH: "Tuner topology being checked: L, Pi, or T.",
         Language.SPANISH: "Topología del sintonizador a verificar: L, Pi o T.",
@@ -18376,11 +18406,32 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Highest inductance the tuner can present.",
         Language.SPANISH: "Inductancia máxima que puede presentar el sintonizador.",
     },
+    "help.tuner.v_max": {
+        Language.ENGLISH: (
+            "Generic peak voltage limit applied to every L/Pi/T branch. Zero "
+            "disables the check. Use the lower rating when your components differ."
+        ),
+        Language.SPANISH: (
+            "Límite genérico de tensión pico aplicado a cada rama L/Pi/T. Cero "
+            "desactiva el chequeo. Usá el menor rating cuando tus componentes difieren."
+        ),
+    },
+    "help.tuner.i_max": {
+        Language.ENGLISH: (
+            "Generic peak current limit applied to every L/Pi/T branch. Zero "
+            "disables the check. Use the lower rating when your components differ."
+        ),
+        Language.SPANISH: (
+            "Límite genérico de corriente pico aplicado a cada rama L/Pi/T. Cero "
+            "desactiva el chequeo. Usá el menor rating cuando tus componentes difieren."
+        ),
+    },
     "help.tuner.branch_detail": {
         Language.ENGLISH: (
             "Per-branch peak voltage and current for the selected row. Band rows "
             "show the worst simulated point and how many points were evaluated. "
-            "These are circuit estimates, not component ratings."
+            "The branch limits are operator input, not a component database; "
+            "these are circuit estimates."
         ),
         Language.SPANISH: (
             "Tensión y corriente pico por rama para la fila seleccionada. Las "

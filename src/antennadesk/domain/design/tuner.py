@@ -56,6 +56,25 @@ E24 = (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class BranchRatingViolation:
+    """A branch whose peak voltage or current exceeds an operator limit."""
+
+    branch: str
+    voltage_v: float
+    current_a: float
+    voltage_limit_v: float | None
+    current_limit_a: float | None
+
+    @property
+    def voltage_exceeded(self) -> bool:
+        return self.voltage_limit_v is not None and self.voltage_v > self.voltage_limit_v
+
+    @property
+    def current_exceeded(self) -> bool:
+        return self.current_limit_a is not None and self.current_a > self.current_limit_a
+
+
 class TunerStatus(StrEnum):
     MATCHED = "matched"
     BEST_EFFORT = "best_effort"
@@ -420,6 +439,42 @@ def _is_worse(candidate: TunerEvaluation, reference: TunerEvaluation) -> bool:
     if candidate.swr != reference.swr:
         return candidate.swr > reference.swr
     return (candidate.loss_db or 0.0) > (reference.loss_db or 0.0)
+
+
+def branch_rating_violations(
+    stresses: Sequence[BranchStress],
+    *,
+    voltage_limit_v: float | None = None,
+    current_limit_a: float | None = None,
+) -> tuple[BranchRatingViolation, ...]:
+    """Return branches above the operator's generic peak V/I limits.
+
+    The limits apply to every L/Pi/T branch. They are operator input, not a
+    component database; both are optional and a zero-valued limit should be
+    passed as ``None`` to disable that check.
+    """
+
+    if voltage_limit_v is not None:
+        ensure_positive(voltage_limit_v, name="voltage_limit_v")
+    if current_limit_a is not None:
+        ensure_positive(current_limit_a, name="current_limit_a")
+    if voltage_limit_v is None and current_limit_a is None:
+        return ()
+    violations: list[BranchRatingViolation] = []
+    for stress in stresses:
+        voltage_exceeded = voltage_limit_v is not None and stress.voltage_v > voltage_limit_v
+        current_exceeded = current_limit_a is not None and stress.current_a > current_limit_a
+        if voltage_exceeded or current_exceeded:
+            violations.append(
+                BranchRatingViolation(
+                    stress.branch,
+                    stress.voltage_v,
+                    stress.current_a,
+                    voltage_limit_v,
+                    current_limit_a,
+                )
+            )
+    return tuple(violations)
 
 
 def _input_phasors(

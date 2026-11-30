@@ -24,8 +24,10 @@ from PySide6.QtWidgets import (
 
 from ...domain.design.smith_chart import MatchingPreviewTopology
 from ...domain.design.tuner import (
+    BranchRatingViolation,
     TunerEvaluation,
     TunerLimits,
+    branch_rating_violations,
     evaluate_tuner_match,
     evaluate_tuner_sweep,
 )
@@ -94,17 +96,15 @@ class TunerMatchDialog(QDialog):
         self._c_max = self._component_spin(1.0, 100_000.0, 1_000.0, "pf")
         self._l_min = self._component_spin(0.01, 10_000.0, 0.1, "uh")
         self._l_max = self._component_spin(0.01, 10_000.0, 100.0, "uh")
+        self._v_max = self._rating_spin(0.0, 100_000.0, 0.0, 0, 10.0, "V")
+        self._i_max = self._rating_spin(0.0, 100.0, 0.0, 2, 0.1, "A")
 
-        form = QFormLayout()
-        form.addRow(QLabel(translator.t("tuner.topology"), self), self._topology)
-        form.addRow(QLabel(translator.t("tuner.rows"), self), self._rows)
-        form.addRow(QLabel(translator.t("tuner.series"), self), self._series)
-        form.addRow(QLabel(translator.t("tuner.q"), self), self._q)
-        form.addRow(QLabel(translator.t("tuner.power"), self), self._power)
-        form.addRow(QLabel(translator.t("tuner.c_min"), self), self._c_min)
-        form.addRow(QLabel(translator.t("tuner.c_max"), self), self._c_max)
-        form.addRow(QLabel(translator.t("tuner.l_min"), self), self._l_min)
-        form.addRow(QLabel(translator.t("tuner.l_max"), self), self._l_max)
+        left_form = QFormLayout()
+        left_form.addRow(QLabel(translator.t("tuner.topology"), self), self._topology)
+        left_form.addRow(QLabel(translator.t("tuner.rows"), self), self._rows)
+        left_form.addRow(QLabel(translator.t("tuner.series"), self), self._series)
+        left_form.addRow(QLabel(translator.t("tuner.q"), self), self._q)
+        left_form.addRow(QLabel(translator.t("tuner.power"), self), self._power)
         for row, key in enumerate(
             (
                 "tuner.topology",
@@ -112,13 +112,32 @@ class TunerMatchDialog(QDialog):
                 "tuner.series",
                 "tuner.q",
                 "tuner.power",
+            )
+        ):
+            apply_row_help(left_form, row, translator, key)
+
+        right_form = QFormLayout()
+        right_form.addRow(QLabel(translator.t("tuner.c_min"), self), self._c_min)
+        right_form.addRow(QLabel(translator.t("tuner.c_max"), self), self._c_max)
+        right_form.addRow(QLabel(translator.t("tuner.l_min"), self), self._l_min)
+        right_form.addRow(QLabel(translator.t("tuner.l_max"), self), self._l_max)
+        right_form.addRow(QLabel(translator.t("tuner.v_max"), self), self._v_max)
+        right_form.addRow(QLabel(translator.t("tuner.i_max"), self), self._i_max)
+        for row, key in enumerate(
+            (
                 "tuner.c_min",
                 "tuner.c_max",
                 "tuner.l_min",
                 "tuner.l_max",
+                "tuner.v_max",
+                "tuner.i_max",
             )
         ):
-            apply_row_help(form, row, translator, key)
+            apply_row_help(right_form, row, translator, key)
+
+        forms = QHBoxLayout()
+        forms.addLayout(left_form, 1)
+        forms.addLayout(right_form, 1)
 
         self._note = QLabel(translator.t("tuner.note"), self)
         self._note.setWordWrap(True)
@@ -147,7 +166,7 @@ class TunerMatchDialog(QDialog):
         )
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
-        layout.addLayout(form)
+        layout.addLayout(forms)
         layout.addWidget(self._note)
         layout.addWidget(self._error)
         layout.addLayout(controls)
@@ -169,6 +188,23 @@ class TunerMatchDialog(QDialog):
         spin.setDecimals(3)
         spin.setValue(value)
         spin.setSuffix(f" {self._translator.t(f'smith.unit_{unit}')}")
+        return spin
+
+    def _rating_spin(
+        self,
+        minimum: float,
+        maximum: float,
+        value: float,
+        decimals: int,
+        step: float,
+        unit: str,
+    ) -> QDoubleSpinBox:
+        spin = QDoubleSpinBox(self)
+        spin.setRange(minimum, maximum)
+        spin.setDecimals(decimals)
+        spin.setSingleStep(step)
+        spin.setValue(value)
+        spin.setSuffix(f" {unit}")
         return spin
 
     def _recompute(self) -> None:
@@ -286,12 +322,24 @@ class TunerMatchDialog(QDialog):
             self._branch_detail.clear()
             return
         data = self._row_data[row]
+        voltage_limit = self._v_max.value() if self._v_max.value() > 0.0 else None
+        current_limit = self._i_max.value() if self._i_max.value() > 0.0 else None
         if not data.evaluation.branch_stresses:
             detail = self._translator.t("tuner.branch_detail_none")
         else:
+            violations = branch_rating_violations(
+                data.evaluation.branch_stresses,
+                voltage_limit_v=voltage_limit,
+                current_limit_a=current_limit,
+            )
+            violation_by_branch = {violation.branch: violation for violation in violations}
             parts = []
             for stress in data.evaluation.branch_stresses:
                 branch = self._translator.t(f"tuner.branch.{stress.branch}")
+                suffix = ""
+                violation = violation_by_branch.get(stress.branch)
+                if violation is not None:
+                    suffix = f" ({self._violation_text(violation)})"
                 parts.append(
                     self._translator.t(
                         "tuner.branch_detail_value",
@@ -299,8 +347,13 @@ class TunerMatchDialog(QDialog):
                         voltage=f"{stress.voltage_v:.1f}",
                         current=f"{stress.current_a:.3f}",
                     )
+                    + suffix
                 )
             detail = " · ".join(parts)
+            if voltage_limit is not None or current_limit is not None:
+                limits = self._limits_text(voltage_limit, current_limit)
+                key = "tuner.branch_ratings_over" if violations else "tuner.branch_ratings_within"
+                detail = self._translator.t(key, limits=limits, detail=detail)
         if data.sampled_points > 1:
             if data.sampled_points < data.available_points:
                 detail = self._translator.t(
@@ -316,6 +369,32 @@ class TunerMatchDialog(QDialog):
                     detail=detail,
                 )
         self._branch_detail.setText(detail)
+
+    def _violation_text(self, violation: BranchRatingViolation) -> str:
+        if violation.voltage_exceeded and violation.current_exceeded:
+            return self._translator.t(
+                "tuner.branch_over_both",
+                voltage=f"{violation.voltage_limit_v or 0.0:.0f}",
+                current=f"{violation.current_limit_a or 0.0:.2f}",
+            )
+        if violation.voltage_exceeded:
+            return self._translator.t(
+                "tuner.branch_over_voltage",
+                voltage=f"{violation.voltage_limit_v or 0.0:.0f}",
+            )
+        return self._translator.t(
+            "tuner.branch_over_current",
+            current=f"{violation.current_limit_a or 0.0:.2f}",
+        )
+
+    @staticmethod
+    def _limits_text(voltage_limit: float | None, current_limit: float | None) -> str:
+        parts = []
+        if voltage_limit is not None:
+            parts.append(f"{voltage_limit:.0f} V")
+        if current_limit is not None:
+            parts.append(f"{current_limit:.2f} A")
+        return " / ".join(parts)
 
     def _retranslate(self) -> None:
         self.setWindowTitle(self._translator.t("tuner.title"))

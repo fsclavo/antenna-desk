@@ -61,6 +61,28 @@ def test_tuner_dialog_shows_per_branch_stresses(qtbot: QtBot) -> None:
     assert "unavailable" in dialog._branch_detail.text().lower()
 
 
+def test_tuner_dialog_flags_branch_ratings(qtbot: QtBot) -> None:
+    dialog = TunerMatchDialog(Translator(Language.ENGLISH), _result())
+    qtbot.addWidget(dialog)
+
+    dialog._v_max.setValue(10.0)
+    dialog._i_max.setValue(0.01)
+    dialog._recompute()
+    text = dialog._branch_detail.text()
+    assert "Over branch limits (10 V / 0.01 A)." in text
+    assert "over 10 V and 0.01 A" in text
+
+    dialog._v_max.setValue(10_000.0)
+    dialog._i_max.setValue(100.0)
+    dialog._recompute()
+    assert "Within branch limits (10000 V / 100.00 A)." in dialog._branch_detail.text()
+
+    dialog._v_max.setValue(0.0)
+    dialog._i_max.setValue(0.0)
+    dialog._recompute()
+    assert "branch limits" not in dialog._branch_detail.text()
+
+
 def test_tuner_dialog_recomputes_a_narrow_range(qtbot: QtBot) -> None:
     dialog = TunerMatchDialog(Translator(Language.ENGLISH), _result())
     qtbot.addWidget(dialog)

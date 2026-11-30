@@ -1830,6 +1830,10 @@ run a new solver pass or change the project.
   value. A positive Q adds the component-loss model.
 - **Minimum/maximum capacitance and inductance** describe the operator's tuner.
   They are generic inputs, not a specific commercial ATU model.
+- **Max branch voltage/current** applies a generic peak limit to every L/Pi/T
+  branch; zero disables each check. The selected row's branch detail marks the
+  branches that exceed a limit. The limits are operator input, not a component
+  database; use the lower rating when your parts differ.
 - The table shows frequency, band, load R/X, status, SWR, loss, the limiting
   part, and port voltage/current estimates for the entered input power. Select
   a row to see the per-branch L/Pi/T voltage and current detail below the

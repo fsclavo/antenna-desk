@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   inside each band (up to 25 evenly spaced samples) and report the highest-SWR
   point instead of a single band-center estimate. Bands without an in-band
   simulated point are omitted; no impedance is interpolated.
+- **Operator branch voltage/current limits.** Tuner Matchability accepts generic
+  peak branch V/I limits, flags each L/Pi/T branch that exceeds them, and states
+  when a row is within limits. Zero disables each check; the values are operator
+  input, not a component database.
 - **Manual Smith matching-preview editing.** The matching preview now has an
   **Edit components...** action that opens a preview-only L/Pi/T editor. Edited
   values update the locus immediately and are not saved as the project matching
