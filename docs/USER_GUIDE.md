@@ -1806,9 +1806,11 @@ feedpoint and does not change the project feed line. **Matching preview**
 designs an L, Pi, or T network from the marker point to the display `Z0` and
 shows the component values. For Pi and T, zero design Q lets AntennaDesk choose
 a practical value; a positive Q adds the component-loss model to the preview.
-Only one preview overlay is active at a time. The matching preview is a
-starting design, not an optimized or validated construction; manual component
-entry remains a follow-up.
+Only one preview overlay is active at a time. **Edit components...** opens a
+preview-only L/Pi/T editor; manual values move the overlay immediately, but
+they are not saved as the project matching network. The matching preview is a
+starting design, not an optimized or validated construction; network
+optimization remains a follow-up.
 
 **PNG...**, **SVG...**, and **CSV...** export the current chart and the
 simulated, measured, and preview points. The Smith chart is a presentation of

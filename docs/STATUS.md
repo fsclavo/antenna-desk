@@ -254,6 +254,9 @@
   125%/150% checklist passed; see
   [`QA_CHECKLIST_2026-11-27_ux61.md`](archive/qa/QA_CHECKLIST_2026-11-27_ux61.md).
   The UX58–UX61 track is closed.
+- Workbench polish: the Smith matching preview now has **Edit components...**
+  for manual L/Pi/T values (preview-only; not saved as the project network).
+  This closes the DL1 manual-preview gap. No schema or solver change.
 - The adaptive length display-units track is **closed (U1–U6)**; the manual
   desktop light/dark and font-scaling QA was completed on 2026-11-24 with no
   blocking findings.

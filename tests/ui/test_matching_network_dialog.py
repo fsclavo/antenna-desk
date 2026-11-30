@@ -30,6 +30,24 @@ def test_matching_network_dialog_builds_an_l_network(qtbot: QtBot) -> None:
     assert network.shunt_capacitance_f == pytest.approx(100e-12)
 
 
+def test_matching_network_preview_mode_hides_project_controls(qtbot: QtBot) -> None:
+    network = LNetwork(series_inductance_h=1e-6, shunt_capacitance_f=100e-12)
+    dialog = MatchingNetworkDialog(
+        Translator(Language.ENGLISH),
+        network,
+        preview_mode=True,
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog.windowTitle() == "Matching preview"
+    assert dialog._enabled.isHidden() is True
+    assert dialog._position_combo.isHidden() is True
+    assert dialog._use_current_point.isHidden() is True
+    assert dialog._frequency.isReadOnly() is True
+    assert dialog._preview_note.isHidden() is False
+    assert dialog.network() == network
+
+
 def test_matching_network_dialog_returns_the_selected_position(qtbot: QtBot) -> None:
     dialog = MatchingNetworkDialog(
         Translator(Language.ENGLISH),

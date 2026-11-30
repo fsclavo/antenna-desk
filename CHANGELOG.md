@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Manual Smith matching-preview editing.** The matching preview now has an
+  **Edit components...** action that opens a preview-only L/Pi/T editor. Edited
+  values update the locus immediately and are not saved as the project matching
+  network. Network optimization remains a follow-up.
+
 ## [0.12.0] - 2026-11-29
 
 ### Added

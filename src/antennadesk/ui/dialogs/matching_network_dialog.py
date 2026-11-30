@@ -51,6 +51,7 @@ class MatchingNetworkDialog(QDialog):
         design: MatchingNetworkDesign | None = None,
         current_point: MatchingNetworkDesign | None = None,
         position: MatchingNetworkPosition = MatchingNetworkPosition.FEEDPOINT,
+        preview_mode: bool = False,
     ) -> None:
         super().__init__(parent)
         self._translator = translator
@@ -61,11 +62,16 @@ class MatchingNetworkDialog(QDialog):
         self._current_point = current_point
         self._origin = design.origin if design is not None else None
         self._updating_target = False
-        self.setWindowTitle(translator.t("matching_network.title"))
+        self._preview_mode = preview_mode
+        self.setWindowTitle(
+            translator.t(
+                "matching_network.preview_title" if preview_mode else "matching_network.title"
+            )
+        )
         self.resize(*scaled_dialog_size(540, 680))
 
         self._enabled = QCheckBox(translator.t("matching_network.enabled"), self)
-        self._enabled.setChecked(network is not None)
+        self._enabled.setChecked(network is not None or preview_mode)
         self._enabled.toggled.connect(self._update_controls)
 
         def spin(suffix: str) -> QDoubleSpinBox:
@@ -252,6 +258,9 @@ class MatchingNetworkDialog(QDialog):
 
         hint = QLabel(translator.t("matching_network.hint"), self)
         hint.setWordWrap(True)
+        self._preview_note = QLabel(translator.t("matching_network.preview_note"), self)
+        self._preview_note.setWordWrap(True)
+        self._preview_note.setVisible(preview_mode)
         self._override_warning = QLabel(
             translator.t("matching_network.override_warning"),
             self,
@@ -271,12 +280,28 @@ class MatchingNetworkDialog(QDialog):
         layout.addWidget(self._enabled)
         layout.addWidget(target_group)
         layout.addWidget(self._components_group)
+        layout.addWidget(self._preview_note)
         layout.addWidget(self._override_warning)
         layout.addWidget(hint)
         layout.addStretch(1)
         layout.addWidget(buttons)
         for widget in (self._frequency, self._load_r, self._load_x, self._source_impedance):
             widget.valueChanged.connect(self._target_edited)
+        if preview_mode:
+            self._enabled.setVisible(False)
+            self._position_combo.setVisible(False)
+            self._components_label_position.setVisible(False)
+            self._target_label_origin.setVisible(False)
+            self._origin_value.setVisible(False)
+            self._use_current_point.setVisible(False)
+            for widget in (
+                self._frequency,
+                self._load_r,
+                self._load_x,
+                self._source_impedance,
+                self._design_q,
+            ):
+                widget.setReadOnly(True)
         self._update_controls()
         self._topology_changed()
 
@@ -411,7 +436,9 @@ class MatchingNetworkDialog(QDialog):
 
     def _update_controls(self) -> None:
         enabled = self._enabled.isChecked()
-        self._override_warning.setVisible(enabled and self._internal_matching_active)
+        self._override_warning.setVisible(
+            not self._preview_mode and enabled and self._internal_matching_active
+        )
         for widget in (
             self._series_l,
             self._series_c,

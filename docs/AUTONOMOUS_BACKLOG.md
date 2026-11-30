@@ -1039,8 +1039,9 @@ checklist of the known examples mitigate it.
 **Status:** **Done 2026-11-19.** The Smith tab, normalized locus,
 reference-plane selector, measured overlay, hover readout, marker, editable
 feed-line preview, automatic L/Pi/T matching preview, and PNG/SVG/CSV export
-are implemented. Manual matching-component entry and network optimization
-remain follow-ups; the preview is a starting design, not an optimized network.
+are implemented. Manual matching-preview editing landed 2026-11-29; network
+optimization remains a follow-up; the preview is a starting design, not an
+optimized network.
 
 **Goal:** make impedance transformation visible and interactive.
 
@@ -1057,9 +1058,11 @@ remain follow-ups; the preview is a starting design, not an optimized network.
 **Out of scope:** full circuit editor, arbitrary S2P blocks, network optimizer
 (separate).
 
-**Optional follow-up:** per-component branch voltage/current ratings and direct
-L/Pi/T value editing. The current ratings are tuner-input and antenna-load
-estimates, not per-branch component ratings.
+**Optional follow-up:** per-component branch voltage/current ratings. The
+project matching dialog and the Smith preview editor already accept direct
+L/Pi/T values; the preview is not saved as the project network. The current
+ratings are tuner-input and antenna-load estimates, not per-branch component
+ratings.
 
 **Dependencies:** existing `MatchingNetwork`, `FeedLine`, and
 `FrequencyResult`.
@@ -3396,7 +3399,7 @@ decision:
 ## Current baseline
 
 - Schema: **74**; container version 1.
-- Full gate: **4,975 passed, 1 skipped** on 2026-11-28 after C7h, PF2
+- Full gate: **4,977 passed, 1 skipped** on 2026-11-29 after the Smith preview polish, C7h, PF2
   streaming write, the DL3 managed-value closure, and the UX58–UX61 layout
   work. The 0.11.1 release covers the optimizer close/cancel lifecycle fix.
   Real `nec2c` integration: **186 passed**. The suite also covers the QA and

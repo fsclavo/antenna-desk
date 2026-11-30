@@ -2403,6 +2403,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Optional matching-network preview designed from the marker point.",
         Language.SPANISH: "Vista previa opcional de una red de adaptación diseñada desde el marcador.",
     },
+    "help.smith.match.edit": {
+        Language.ENGLISH: "Open the component editor for a manual preview network; the values are not saved as the project network.",
+        Language.SPANISH: "Abre el editor de componentes para una red de vista previa manual; los valores no se guardan como la red del proyecto.",
+    },
     "help.smith.match_topology": {
         Language.ENGLISH: "Preview network topology: L, Pi, or T.",
         Language.SPANISH: "Topología de la red de vista previa: L, Pi o T.",
@@ -7510,6 +7514,20 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "matching_network.title": {
         Language.ENGLISH: "Matching Network",
         Language.SPANISH: "Red de adaptación",
+    },
+    "matching_network.preview_title": {
+        Language.ENGLISH: "Matching preview",
+        Language.SPANISH: "Vista previa de adaptación",
+    },
+    "matching_network.preview_note": {
+        Language.ENGLISH: (
+            "Preview only: edit the component values to move the Smith locus. "
+            "This network is not saved as the project matching network."
+        ),
+        Language.SPANISH: (
+            "Solo vista previa: editá los componentes para mover el locus de Smith. "
+            "Esta red no se guarda como la red de adaptación del proyecto."
+        ),
     },
     "matching_network.design_target": {
         Language.ENGLISH: "Design target",
@@ -17944,6 +17962,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "Vista previa sin pérdidas aplicada al punto de alimentación de la "
             "antena; la línea del proyecto no cambia."
         ),
+    },
+    "smith.match.edit": {
+        Language.ENGLISH: "Edit components...",
+        Language.SPANISH: "Editar componentes...",
     },
     "smith.match_group": {
         Language.ENGLISH: "Matching preview",

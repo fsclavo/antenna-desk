@@ -10,8 +10,11 @@ from pathlib import Path
 
 import pyqtgraph as pg
 import pytest
+from PySide6.QtWidgets import QDialog
 from pytestqt.qtbot import QtBot
 
+import antennadesk.ui.widgets.results_view as results_view_module
+from antennadesk.domain.antennas.matching_network import PiNetwork
 from antennadesk.domain.simulation.frequency import FrequencyPlan
 from antennadesk.domain.simulation.result import (
     CurrentSample,
@@ -1188,6 +1191,41 @@ def test_results_view_smith_matching_preview(qtbot: QtBot) -> None:
     assert view._smith_view.preview_points()
     assert "L:" in view._smith_match_status.text()
     assert "preview," in view._smith_csv_text()
+
+
+def test_results_view_smith_matching_preview_can_be_manually_edited(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    manual = PiNetwork(
+        input_shunt_capacitance_f=80e-12,
+        series_inductance_h=0.8e-6,
+        output_shunt_capacitance_f=120e-12,
+    )
+
+    class _FakeDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            del args, kwargs
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def result_network(self) -> PiNetwork:
+            return manual
+
+    monkeypatch.setattr(results_view_module, "MatchingNetworkDialog", _FakeDialog)
+    view = ResultsView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+    view.set_result(_make_result())
+    view._smith_match_group.setChecked(True)
+    assert view._smith_match_edit.isEnabled() is True
+
+    view._edit_smith_matching_preview()
+
+    assert view._smith_preview_network is manual
+    assert view._smith_match_topology.currentData() == "pi"
+    assert view._smith_match_status.text().startswith("Pi:")
+    assert view._smith_view.preview_points()
 
 
 def test_results_view_smith_feed_length_uses_display_units(qtbot: QtBot) -> None:

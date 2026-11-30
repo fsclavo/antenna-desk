@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+    QDialog,
     QDoubleSpinBox,
     QFileDialog,
     QGroupBox,
@@ -45,6 +46,7 @@ from ...domain.antennas.matching_network import (
 )
 from ...domain.common.validation import Diagnostic, Severity
 from ...domain.design.matching_design import (
+    MATCHING_DESIGN_ORIGIN_MANUAL,
     MatchingNetworkDesign,
     matching_network_design_from_frequency,
 )
@@ -87,6 +89,7 @@ from ...domain.simulation.result import (
 )
 from ...reporting.design_summary import design_evidence_rows
 from ...reporting.result_summary import representative_gain_frequency
+from ..dialogs.matching_network_dialog import MatchingNetworkDialog
 from ..fonts import apply_plot_fonts, scaled_font_copy
 from ..help import apply_help
 from ..i18n import Translator
@@ -310,6 +313,12 @@ class ResultsView(QWidget):
         self._smith_match_q_label = QLabel(self._smith_match_group)
         self._smith_match_status = QLabel(self._smith_match_group)
         self._smith_match_status.setWordWrap(True)
+        self._smith_match_edit = QPushButton(
+            translator.t("smith.match.edit"),
+            self._smith_match_group,
+        )
+        self._smith_match_edit.setEnabled(False)
+        self._smith_match_edit.clicked.connect(self._edit_smith_matching_preview)
         self._smith_match_group.toggled.connect(self._on_smith_matching_toggled)
         self._smith_match_topology.currentIndexChanged.connect(self._on_smith_matching_changed)
         self._smith_match_q.valueChanged.connect(self._on_smith_matching_changed)
@@ -318,6 +327,7 @@ class ResultsView(QWidget):
         match_layout.addWidget(self._smith_match_topology)
         match_layout.addWidget(self._smith_match_q_label)
         match_layout.addWidget(self._smith_match_q)
+        match_layout.addWidget(self._smith_match_edit)
         match_layout.addWidget(self._smith_match_status, 1)
 
         smith_controls = QHBoxLayout()
@@ -1412,6 +1422,7 @@ class ResultsView(QWidget):
             (self._smith_match_group, "smith.match_group"),
             (self._smith_match_topology, "smith.match_topology"),
             (self._smith_match_q, "smith.match_q"),
+            (self._smith_match_edit, "smith.match.edit"),
         ):
             apply_help(widget, self._translator, key)
         for control, key in (
@@ -1601,6 +1612,7 @@ class ResultsView(QWidget):
             self._smith_export_csv,
         ):
             widget.setEnabled(enabled)
+        self._smith_match_edit.setEnabled(enabled and self._smith_match_group.isChecked())
 
     def _smith_selected_measurement(self) -> Measurement | None:
         measurement = self._smith_measurement.currentData()
@@ -1633,9 +1645,9 @@ class ResultsView(QWidget):
 
     def _update_smith_matching_q_enabled(self) -> None:
         topology = self._smith_match_topology.currentData()
-        self._smith_match_q.setEnabled(
-            self._smith_match_group.isChecked() and topology != MatchingPreviewTopology.L.value
-        )
+        checked = self._smith_match_group.isChecked()
+        self._smith_match_q.setEnabled(checked and topology != MatchingPreviewTopology.L.value)
+        self._smith_match_edit.setEnabled(self._result is not None and checked)
 
     def _design_smith_matching_preview(self) -> None:
         self._smith_preview_network = None
@@ -1675,6 +1687,55 @@ class ResultsView(QWidget):
                 f"{summary} · {self._translator.t('smith.match.q_summary', q=f'{loaded_q:g}')}"
             )
         self._smith_match_status.setText(summary)
+
+    def _edit_smith_matching_preview(self) -> None:
+        result = self._result
+        selected = self._selected_smith_point(self._smith_base_points())
+        if result is None or selected is None:
+            return
+        design = MatchingNetworkDesign(
+            frequency_hz=selected.frequency_hz,
+            load_resistance_ohm=selected.impedance_ohm.real,
+            load_reactance_ohm=selected.impedance_ohm.imag,
+            source_impedance_ohm=result.spec.reference_impedance_ohm,
+            origin=MATCHING_DESIGN_ORIGIN_MANUAL,
+        )
+        dialog = MatchingNetworkDialog(
+            self._translator,
+            self._smith_preview_network,
+            self,
+            frequency_hz=selected.frequency_hz,
+            design=design,
+            current_point=design,
+            preview_mode=True,
+        )
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        network = dialog.result_network()
+        if network is None:
+            return
+        self._smith_preview_network = network
+        self._sync_smith_match_controls(network)
+        self._smith_match_status.setText(self._matching_summary(network))
+        self._render_smith()
+
+    def _sync_smith_match_controls(self, network: MatchingNetwork) -> None:
+        if isinstance(network, PiNetwork):
+            topology = MatchingPreviewTopology.PI.value
+        elif isinstance(network, TNetwork):
+            topology = MatchingPreviewTopology.T.value
+        else:
+            topology = MatchingPreviewTopology.L.value
+        index = self._smith_match_topology.findData(topology)
+        if index >= 0:
+            previous = self._smith_match_topology.blockSignals(True)
+            self._smith_match_topology.setCurrentIndex(index)
+            self._smith_match_topology.blockSignals(previous)
+        q_factor = getattr(network, "q_factor", None) or 0.0
+        previous = self._smith_match_q.blockSignals(True)
+        self._smith_match_q.setValue(q_factor)
+        self._smith_match_q.blockSignals(previous)
+        self._update_smith_matching_q_enabled()
 
     def _smith_base_points(self) -> tuple[SmithPoint, ...]:
         result = self._result

@@ -84,10 +84,12 @@ series,frequency_hz,resistance_ohm,reactance_ohm,gamma_real,gamma_imag,swr,refer
   reference-impedance chart.
 - **Feed line only** excludes the matching network and is not a substitute for
   a full simulation.
-- **Matching preview** is an automatic starting design from the marker point;
-  manual component entry and network optimization remain follow-ups. Edit the
-  project matching network and run the normal simulation to evaluate a built or
-  optimized network.
+- **Matching preview** designs an automatic starting network from the marker
+  point. **Edit components...** opens a preview-only editor for the L/Pi/T
+  values; the edited network moves the overlay but is not saved as the project
+  network. Network optimization remains a follow-up. Edit the project matching
+  network and run the normal simulation to evaluate a built or optimized
+  network.
 - The preview overlays are presentation transforms of the stored locus; they do
   not run a new solver pass or change the saved result.
 - The chart is a presentation of the stored result; it does not improve the
