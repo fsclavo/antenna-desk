@@ -31,8 +31,9 @@ external service and must not be invented or simulated into existence.
 The 2026-11-19 product trust and station wave is the active product sequence.
 Wave 0 (TS1–TS7 and DL9) is **done 2026-11-19**; DL1 and DL2 are done, DL5 is
 narrowed, DL7 is implemented as a bounded slice, and DL8 remains post-1.2. DL3
-and DL6 are partial; DL4 is canceled. Its rows are in the table; scope,
-acceptance, evidence, and risk are in §Product trust and station wave below.
+is closed, DL6 is partial, and DL4 is canceled. Its rows are in the table;
+scope, acceptance, evidence, and risk are in §Product trust and station wave
+below.
 
 PF1 is a P0 reliability insertion outside the antenna wave; it landed before
 any further project-format change. It is closed after manual validation on
@@ -118,9 +119,9 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX55 | Compact families, visual QA, and track closure | S–M | UX51 for start; UX52–UX54 for closure | **Implemented 2026-11-26.** Fan dipole, Ringo, inverted V, and inverted L use `FormDialogFrame` without scroll and stay compact/single-column. All 25 family dialogs are in the guard with no exceptions. A 400-check offscreen matrix (light/dark, Medium/Large, EN/ES, 1366×768/1920×1080) passed with no action outside the dialog and no horizontal scrollbar. The manual desktop 125%/150% check passed, including Large font. See §UX55 and `archive/qa/QA_PASS_2026-11-26_ux55.md`. |
 | UX56 | 3D overlay centered on the beam symmetry plane | S–M | UX46; UX48 | **Implemented 2026-11-26.** The overlay is centered on the feed projected onto the beam symmetry plane for families with an explicit forward axis; the feed marker keeps its real cross-boom offset. Verticals, dipoles, loops without a declared axis, and custom models remain feed-centered. The uniform 35% scale is measured from the new center. No solver, domain, schema, or report change. See §UX56. |
 | UX57 | 3D back ray at the actual rear gain | S | UX46 | **Implemented 2026-11-26.** The same-elevation back ray ends at `max gain − F/B`, not at the forward peak radius. A missing or non-finite F/B hides the ray and label, and the minimum-distance guard hides a degenerate marker. No solver, domain, schema, or report change. See §UX57. |
-| UX58 | Deterministic Windows UI layout baseline | S | none | **Implemented locally 2026-11-27; Windows CI verification pending.** Pins `QT_FONT_DPI=96`/`QT_SCALE_FACTOR=1`, normalizes and restores the test font at 9–10 pt, records the resolved font/DPI/DPR/style/metrics, and isolates the dense layout files under a 180 s CI batch. No `skip`/`xfail`. Local layout batch: 182 passed. See §UX58. |
-| UX59 | Wrap long form rows across generator dialogs | M | UX58 | **Implemented locally 2026-11-27; Windows CI verification pending.** Shared `configure_form_layout()` applies `WrapLongRows`, growing fields, zero margins, and explicit spacing to every family `QFormLayout`; single-column labels wrap. Local guard at 920/initial widths and Large font: no horizontal bars; layout batch 226 passed. See §UX59. |
-| UX60 | Layout-based dialog sizing and Yagi table width | S–M | UX59 | **Implemented locally 2026-11-27; Windows CI verification pending.** Initial width grows to the form minimum only when needed and stays under the `scaled_dialog_size()` screen cap; the Yagi table no longer uses `AdjustToContents`; the Basic Antenna template value has a compact policy. All 26 dialogs remain free of horizontal scrolling at 920 px and Large font locally; no 1000 px exception or column collapse was needed. See §UX60. |
+| UX58 | Deterministic Windows UI layout baseline | S | none | **Done 2026-11-27; Windows CI verified by UX61.** Pins `QT_FONT_DPI=96`/`QT_SCALE_FACTOR=1`, normalizes and restores the test font at 9–10 pt, records the resolved font/DPI/DPR/style/metrics, and isolates the dense layout files under a 180 s CI batch. No `skip`/`xfail`. Local layout batch: 182 passed. See §UX58. |
+| UX59 | Wrap long form rows across generator dialogs | M | UX58 | **Done 2026-11-27; Windows CI verified by UX61.** Shared `configure_form_layout()` applies `WrapLongRows`, growing fields, zero margins, and explicit spacing to every family `QFormLayout`; single-column labels wrap. Local guard at 920/initial widths and Large font: no horizontal bars; layout batch 226 passed. See §UX59. |
+| UX60 | Layout-based dialog sizing and Yagi table width | S–M | UX59 | **Done 2026-11-27; Windows CI verified by UX61.** Initial width grows to the form minimum only when needed and stays under the `scaled_dialog_size()` screen cap; the Yagi table no longer uses `AdjustToContents`; the Basic Antenna template value has a compact policy. All 26 dialogs remain free of horizontal scrolling at 920 px and Large font locally; no 1000 px exception or column collapse was needed. See §UX60. |
 | UX61 | Large-font layout guard, Windows closure, and docs | S–M | UX58–UX60 | **Done 2026-11-27.** 26 dialogs × EN/ES × Medium/Large × (920×640 + initial size); no horizontal scrollbar, actions visible/outside the scroll. Windows 3.12/3.13 layout batch: 330 passed. README `tests` badge passing. Manual Linux/Windows light-dark and 125%/150% checklist passed. See §UX61. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Additional full-wave engines | L | engine choice | Deferred until a concrete engine is selected |
@@ -662,7 +663,8 @@ persistence, session, UI, reporting, and benchmark tests.
 
 **Status:** wave 0 (TS1–TS7, DL9) is **done 2026-11-19**; DL1 and DL2 are done,
 DL5 is narrowed, and DL7 is implemented as a bounded slice. Wave 2 remains
-partial (DL3/DL6); DL4 is canceled. Waves 1–2 are the active product sequence.
+partial (DL6 first slice); DL3 is closed and DL4 is canceled. Waves 1–2 are the
+active product sequence.
 **Scope:** product trust, station completeness, and site awareness. **Product
 scope:** [`ROADMAP.md`](ROADMAP.md). This wave pauses new antenna families: the
 catalog is broad enough, and the next value is answering the questions an
@@ -673,9 +675,9 @@ canonical; the subsections below define scope, dependencies, acceptance
 criteria, evidence, and risk for each item.
 
 **Priority:** P0 = TS1–TS7 and DL9, **done 2026-11-19**; P1 = DL5, narrowed
-2026-11-24; P2 = DL3, DL6, and DL7 (DL3/DL6 partial, DL7 implemented bounded);
-P3 = DL8. DL4 is canceled. P0 was the 1.0 gate; P1 and P2 are the 1.1 and 1.2
-slices.
+2026-11-24; P2 = DL3, DL6, and DL7 (DL3 closed, DL6 partial, DL7 implemented
+bounded); P3 = DL8. DL4 is canceled. P0 was the 1.0 gate; P1 and P2 are the 1.1
+and 1.2 slices.
 
 **Not in this wave:** the measurement-calibrated model, true multi-band
 optimization, parametric custom geometry, CLI/API, a second engine as a
@@ -2148,15 +2150,15 @@ Each item must leave the full gate green.
   `docs/ARCHITECTURE.md`.
 - Add the user-visible behavior to `CHANGELOG.md` when the slice lands.
 
-## 3D lobe presentation corrections (proposed 2026-11-26)
+## 3D lobe presentation corrections (implemented 2026-11-26)
 
-**Status:** proposed; not started. **Priority:** P2 presentation correctness.
-**Release:** unassigned; candidate after the current 1.2 presentation track.
-**Dependencies:** UX46 and UX48 (implemented 2026-11-26). UX56 and UX57 are
-independent and may land in either order.
+**Status:** **Implemented 2026-11-26** as UX56–UX57; shipped in 0.11.0.
+**Priority:** P2 presentation correctness.
+**Dependencies:** UX46 and UX48 (implemented 2026-11-26). UX56 and UX57 landed
+together.
 
-**Motivation:** Two orientation aids in the 3D lobe are correct in direction but
-misleading in magnitude:
+**Motivation:** Two orientation aids in the 3D lobe were correct in direction
+but misleading in magnitude:
 
 1. The UX48 overlay is translated so the feed is at the pattern origin. A
    side-fed beam such as the quad beam has its feed on one side of the driven
@@ -2196,14 +2198,14 @@ while keeping the feed marker at its real transverse position. This corrects
 the quad/delta/side-fed-loop case without changing Yagi, vertical, dipole, or
 custom placement.
 
-**Current behavior:** `overlay_from_model()` returns a feed-centered snapshot
+**Previous behavior:** `overlay_from_model()` returned a feed-centered snapshot
 (`ui/pattern_overlay.py`); `overlay_scale()` measures the largest wire extent
 from the feed; `_draw_overlay()` subtracts `overlay.feed` from every point and
 draws the feed marker at the pattern origin. The UX48 note says the overlay is
 schematic and not to scale, but the symmetry offset is still visible and is
 easy to read as a placement error.
 
-**Proposed behavior:** for a family with a declared forward axis, translate the
+**Implemented behavior:** for a family with a declared forward axis, translate the
 wires so the **feed projected onto the beam symmetry plane** is at the pattern
 origin. The feed itself is drawn at its real cross-boom offset. For all other
 families, keep the current feed-centered behavior.
@@ -2332,14 +2334,14 @@ the normalized radius ratio.
 reports. The direction is already correct (same θ, φ+180°); only the radius is
 wrong.
 
-**Current behavior:** `RadiationPattern3DView.paintEvent()` builds
+**Previous behavior:** `RadiationPattern3DView.paintEvent()` built
 `back_marker = screen(max_point[0], (max_point[1] + 180) % 360, max_point[2])`.
 `max_point[2]` is the forward maximum gain, so the ray reaches the forward peak
 radius regardless of the rear gain. The label uses `_back_label()` and correctly
 shows `front_to_back_db()`; the numeric value comes from `ResultsView` and is
 computed from the original far field at the same θ.
 
-**Proposed behavior:** use the rear gain for the marker radius:
+**Implemented behavior:** use the rear gain for the marker radius:
 
 - If `self._front_to_back_db` is finite, `back_gain = max_point[2] −
   self._front_to_back_db`. Draw the marker at `(max_point[0], (max_point[1] +
@@ -2866,11 +2868,11 @@ listed above, new shared widgets under `src/antennadesk/ui/widgets/`,
 `docs/ADR/0056-antenna-dialog-layout.md`, `docs/ARCHITECTURE.md`,
 `docs/USER_GUIDE.md`, and `CHANGELOG.md`.
 
-## Windows layout baseline and cross-platform generator wrapping (proposed 2026-11-27)
+## Windows layout baseline and cross-platform generator wrapping (implemented 2026-11-27)
 
-**Status:** proposed; P1 quality/release track. **Release:** unassigned;
-candidate for a 0.11.2 patch after the layout fixes pass on Windows.
-**Depends on:** none. **Blocks:** a green README `tests` badge on `main`.
+**Status:** **Done 2026-11-27** as UX58–UX61; shipped in 0.11.2. P1
+quality/release track.
+**Depends on:** none. **Result:** the README `tests` badge on `main` is passing.
 **Decision:** follow-up to ADR-0056; update that ADR with the deterministic
 test baseline and the single-column wrapping rule. No new numerical, solver,
 domain, schema, or report decision.
@@ -2953,8 +2955,8 @@ change to the narrow main-window sidebar; no new dependency; no `skip`,
 
 ### UX58 — Deterministic Windows UI layout baseline and batch isolation
 
-**Status:** implemented locally 2026-11-27; Windows CI verification pending.
-**Depends on:** none. **Blocks:** UX59–UX61 verification on Windows.
+**Status:** **Done 2026-11-27; Windows CI verified by UX61.**
+**Depends on:** none. **Enabled:** UX59–UX61 verification on Windows.
 **Effort:** S (0.5–1 day).
 
 **Scope:**
@@ -3010,12 +3012,12 @@ change to the narrow main-window sidebar; no new dependency; no `skip`,
   batch excludes them.
 - Local verification: `182 passed` for the isolated layout batch; the baseline
   prints `Noto Sans 9.00pt / 96 DPI / DPR 1.00 / fusion / 17 px height`.
-- Pending: the Windows 3.12/3.13 run must classify any remaining failure for
-  UX59/UX60 instead of relaxing an assertion.
+- Verified: the Windows 3.12/3.13 jobs pass in UX61; remaining layout
+  failures were fixed by UX59/UX60 instead of relaxing an assertion.
 
 ### UX59 — Wrap long form rows across generator dialogs
 
-**Status:** implemented locally 2026-11-27; Windows CI verification pending.
+**Status:** **Done 2026-11-27; Windows CI verified by UX61.**
 **Depends on:** UX58. **Effort:** M (2–4 days).
 
 **Scope:**
@@ -3068,12 +3070,13 @@ change to the narrow main-window sidebar; no new dependency; no `skip`,
   the full 26-dialog guard at 920×640 with Large Spanish, and the twelve
   scroll-heavy initial widths with Large Spanish. Local layout batch:
   **226 passed**; full UI suite: **2,017 passed**.
-- Pending: the Windows 3.12/3.13 run. If a failure remains, UX60 owns the
-  layout-based sizing fix; do not weaken the assertion.
+- Verified: the Windows 3.12/3.13 layout jobs pass in UX61. The remaining
+  failures were fixed by UX60's layout-based sizing; the assertions were not
+  weakened.
 
 ### UX60 — Layout-based dialog sizing and Yagi table width
 
-**Status:** implemented locally 2026-11-27; Windows CI verification pending.
+**Status:** **Done 2026-11-27; Windows CI verified by UX61.**
 **Depends on:** UX59. **Effort:** S–M (1–3 days).
 
 **Scope:**
@@ -3124,7 +3127,7 @@ change to the narrow main-window sidebar; no new dependency; no `skip`,
   the Yagi default height free of a vertical scrollbar.
 - Local verification: layout batch **247 passed**; full UI **2,024 passed**.
   No 1000 px exception or one-column collapse was needed. Windows 3.12/3.13
-  verification remains pending.
+  verification passed in UX61.
 
 ### UX61 — Large-font layout guard, Windows closure, and docs
 

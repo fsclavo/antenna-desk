@@ -225,26 +225,26 @@
   from 174/84 MB to 45 MB; materialized saves remain dominated by the
   materialized domain runs. See
   [`ADR-0057`](ADR/0057-streaming-container-write.md).
-- UX58 deterministic layout baseline is **implemented locally 2026-11-27**.
-  Tests pin the offscreen 96 DPI / 1× environment, normalize and restore a
-  9–10 pt test font, print the resolved font/DPI/DPR/style metrics, and run the
-  dense generator-layout files in an isolated 180 s CI batch. The local layout
-  batch passes 182 tests; Windows 3.12/3.13 verification is pending. See
-  [`ADR-0056`](ADR/0056-antenna-dialog-layout.md) and
-  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#windows-layout-baseline-and-cross-platform-generator-wrapping-proposed-2026-11-27).
-- UX59 long-label wrapping is **implemented locally 2026-11-27**. A shared
+- UX58 deterministic layout baseline is **closed 2026-11-27** as part of
+  UX61. Tests pin the offscreen 96 DPI / 1× environment, normalize and restore
+  a 9–10 pt test font, print the resolved font/DPI/DPR/style metrics, and run
+  the dense generator-layout files in an isolated 180 s CI batch. The local
+  layout batch passes 182 tests; the Windows 3.12/3.13 layout jobs pass in
+  UX61. See [`ADR-0056`](ADR/0056-antenna-dialog-layout.md) and
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#windows-layout-baseline-and-cross-platform-generator-wrapping-implemented-2026-11-27).
+- UX59 long-label wrapping is **closed 2026-11-27** as part of UX61. A shared
   `configure_form_layout()` applies `WrapLongRows`, growing fields, zero
   margins, and explicit spacing to every family `QFormLayout`; one-column
   labels wrap while two-column layouts keep the existing height budget. Local
-  layout batch: **226 passed**; full UI suite: **2,017 passed**. Windows
-  3.12/3.13 verification is pending. See
+  layout batch: **226 passed**; full UI suite: **2,017 passed**. The Windows
+  3.12/3.13 layout jobs pass in UX61. See
   [`ADR-0056`](ADR/0056-antenna-dialog-layout.md).
-- UX60 layout-based dialog sizing is **implemented locally 2026-11-27**.
+- UX60 layout-based dialog sizing is **closed 2026-11-27** as part of UX61.
   `FormDialogFrame` grows only to the measured form/chrome minimum and keeps
   the screen cap; the Yagi table uses `AdjustIgnored`; Basic Antenna's
   template/family values are compact. Local layout batch: **247 passed**; full
   UI suite: **2,024 passed**. No width exception or column collapse was needed.
-  Windows 3.12/3.13 verification is pending. See
+  The Windows 3.12/3.13 layout jobs pass in UX61. See
   [`ADR-0056`](ADR/0056-antenna-dialog-layout.md).
 - UX61 final layout guard is **closed 2026-11-27**. The fast batch covers 26
   dialogs × English/Spanish × Medium/Large × (920×640 and each initial size),
