@@ -7,6 +7,11 @@
 
 ## Where we are
 
+- 0.13.0 is **prepared 2026-11-30** and awaits the tag/publication step. It
+  packages the manual Smith matching-preview editor, per-branch tuner
+  voltage/current detail, the per-band worst-point sweep, and generic operator
+  branch V/I limits. Full gate: **4,990 passed, 1 skipped**; real `nec2c`
+  integration: **186 passed**. No schema or solver change.
 - 0.12.0 is **published 2026-11-29**. It packages the optional 6 m HexBeam
   band and schema 74. Full gate: **4,975 passed, 1 skipped**; real `nec2c`
   integration: **186 passed**. The tag workflow
@@ -273,15 +278,17 @@
 
 ## Next
 
-1. Verify the published 0.12.0 artifacts and checksums on the target desktops.
-2. Choose the next bounded product slice. C7h is done; DL3 is closed, DL6 has
+1. Tag and publish **0.13.0** after approval. The version bump, changelog,
+   full gate, and package build are ready.
+2. Verify the published 0.13.0 artifacts and checksums on the target desktops.
+3. Choose the next bounded product slice. C7h is done; DL3 is closed, DL6 has
    its first slice, DL7 is bounded, and DL4 is canceled.
-3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
-4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
+4. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
+5. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
-5. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
+6. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
    their own spikes and ADRs exist.
-6. Keep DL8 blocked until a validated terrain model or second engine exists.
+7. Keep DL8 blocked until a validated terrain model or second engine exists.
 
 Active execution details, acceptance criteria, and blockers live in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). Product direction lives in
