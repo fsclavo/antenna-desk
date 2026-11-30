@@ -3440,6 +3440,12 @@ decision:
   icon and the live-tuning GUI-thread worker fix. Windows 3.11/3.12/3.13 and
   Linux CI pass; the Release workflow built and checksum-verified every
   artifact. See [`RELEASE_QA_0.10.1.md`](archive/releases/RELEASE_QA_0.10.1.md).
+- Release: **0.12.0** published on 2026-11-29 with the optional 6 m HexBeam
+  band and schema 74. Full gate: 4,975 passed, 1 skipped; real `nec2c`
+  integration: 186 passed. The tag workflow
+  [`46334164187`](https://github.com/fsclavo/antenna-desk/actions/runs/46334164187)
+  built and published 12 assets; all six checksums verify. See
+  [`RELEASE_QA_0.12.0.md`](archive/releases/RELEASE_QA_0.12.0.md).
 - Release: **0.11.2** published on 2026-11-27 with UX58–UX61 layout/CI
   closure, PF2 streaming container writes, and the DL3 managed-value
   follow-up. Full gate: 4,967 passed, 1 skipped; real `nec2c` integration: 186
