@@ -1155,9 +1155,10 @@ simulation.
 - Tests for cancellation, stale responses, and no accidental persistence.
 
 **Out of scope:** continuous full-pattern solving, GPU acceleration, optimizer
-replacement. Optional UX follow-up: turn the modal dialog into a non-modal tool
-window; that needs explicit stale-baseline and concurrent-simulation handling.
-Additional family-specific managed values remain incremental follow-ups.
+replacement. A non-modal tool-window variant was **declined by product decision
+on 2026-11-30**; it would only change workflow and would add stale-baseline and
+concurrent-simulation lifecycle complexity. Additional family-specific managed
+values remain incremental follow-ups.
 
 **Dependencies:** existing worker/cancellation; no solver change.
 

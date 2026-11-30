@@ -63,7 +63,8 @@
   and structural hardware are deferred pending a dedicated ADR/spike.
 - DL3 live tuning now covers managed length and non-length values plus an
   optional coarse pattern preview; **Apply and Simulate closes the dialog**.
-  Remaining items are optional: non-modal tool window and more family values.
+  A non-modal tool window is **declined** (2026-11-30, workflow-only value and
+  lifecycle complexity); more family values remain optional.
 - VR1 adds one uniform radial droop to the vertical template (ADR-0052):
   physical radial length, ground-tip validation, schema 61 migration, editor
   and help, scene/report rows, managed live-tuning value, and a locked
