@@ -15,6 +15,7 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 
 from ..antennas.matching_network import (
+    BranchStress,
     LNetwork,
     MatchingNetwork,
     PiNetwork,
@@ -94,6 +95,7 @@ class TunerEvaluation:
     input_current_a: float | None = None
     load_voltage_v: float | None = None
     load_current_a: float | None = None
+    branch_stresses: tuple[BranchStress, ...] = ()
 
 
 def nearest_e_series(value: float, series: str) -> float:
@@ -263,6 +265,14 @@ def evaluate_tuner_match(
                 best_loss,
                 None,
                 *ratings,
+                branch_stresses=_branch_stresses(
+                    best_network,
+                    load_impedance_ohm,
+                    frequency_hz,
+                    best_input,
+                    source_impedance_ohm,
+                    power_w,
+                ),
             )
         ratings = _port_ratings(
             load_impedance_ohm,
@@ -305,7 +315,46 @@ def evaluate_tuner_match(
         input_current_a=ratings[1],
         load_voltage_v=ratings[2],
         load_current_a=ratings[3],
+        branch_stresses=_branch_stresses(
+            network,
+            load_impedance_ohm,
+            frequency_hz,
+            input_impedance,
+            source_impedance_ohm,
+            power_w,
+        ),
     )
+
+
+def _input_phasors(
+    input_impedance_ohm: complex,
+    source_impedance_ohm: float,
+    power_w: float,
+) -> tuple[complex, complex] | None:
+    if input_impedance_ohm.real <= 0.0:
+        return None
+    denominator = source_impedance_ohm + input_impedance_ohm
+    if abs(denominator) < 1e-18:
+        return None
+    source_voltage = math.sqrt(4.0 * power_w * source_impedance_ohm)
+    input_current = source_voltage / denominator
+    return input_current * input_impedance_ohm, input_current
+
+
+def _branch_stresses(
+    network: MatchingNetwork | None,
+    load_impedance_ohm: complex,
+    frequency_hz: float,
+    input_impedance_ohm: complex,
+    source_impedance_ohm: float,
+    power_w: float,
+) -> tuple[BranchStress, ...]:
+    if not isinstance(network, (LNetwork, PiNetwork, TNetwork)):
+        return ()
+    phasors = _input_phasors(input_impedance_ohm, source_impedance_ohm, power_w)
+    if phasors is None:
+        return ()
+    return network.branch_stresses(load_impedance_ohm, frequency_hz, *phasors)
 
 
 def _port_ratings(

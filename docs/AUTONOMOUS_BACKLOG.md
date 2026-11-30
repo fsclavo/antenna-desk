@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-11-29
+**Date:** 2026-11-30
 **Status:** active execution queue.
 
 This is the only active execution queue. It contains shippable items,
@@ -1089,8 +1089,8 @@ bounded L/Pi/T network at each simulated frequency or band center, snaps
 components to ideal/E12/E24, applies the optional Q loss, and reports status,
 SWR, loss, limiting part, and input/load voltage/current at the entered power. Out-of-
 range L/Pi/T designs try a bounded best-effort search and bypass when they do
-not improve the raw SWR. Per-part voltage/current ratings and a dedicated
-per-band sweep remain follow-ups.
+not improve the raw SWR. Per-branch L/Pi/T voltage/current detail was added
+2026-11-30. Per-part ratings and a dedicated per-band sweep remain follow-ups.
 
 **Goal:** answer "will my ATU match this, and what real parts do I need?"
 
@@ -3399,7 +3399,7 @@ decision:
 ## Current baseline
 
 - Schema: **74**; container version 1.
-- Full gate: **4,977 passed, 1 skipped** on 2026-11-29 after the Smith preview polish, C7h, PF2
+- Full gate: **4,980 passed, 1 skipped** on 2026-11-30 after the Smith preview and tuner branch detail, C7h, PF2
   streaming write, the DL3 managed-value closure, and the UX58–UX61 layout
   work. The 0.11.1 release covers the optimizer close/cancel lifecycle fix.
   Real `nec2c` integration: **186 passed**. The suite also covers the QA and

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Per-branch tuner voltage/current detail.** Tuner Matchability now shows the
+  selected row's series, shunt, and input/output branch voltage and current for
+  L, Pi, and T networks. These are circuit estimates, not component ratings.
 - **Manual Smith matching-preview editing.** The matching preview now has an
   **Edit components...** action that opens a preview-only L/Pi/T editor. Edited
   values update the locus immediately and are not saved as the project matching

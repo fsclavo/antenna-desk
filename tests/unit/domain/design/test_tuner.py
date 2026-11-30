@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from antennadesk.domain.design.smith_chart import MatchingPreviewTopology
@@ -68,6 +70,44 @@ def test_wide_tuner_matches_and_narrow_tuner_reports_the_limiting_part() -> None
     assert matched.loss_db is not None
     assert narrow.status in {TunerStatus.BEST_EFFORT, TunerStatus.BYPASS}
     assert narrow.limiting is None
+
+
+def test_matched_networks_report_per_branch_stresses() -> None:
+    load = complex(100.0, 0.0)
+    frequency = 14_000_000.0
+    expected_branches = {
+        MatchingPreviewTopology.L: ("series", "shunt"),
+        MatchingPreviewTopology.PI: ("input_shunt", "series", "output_shunt"),
+        MatchingPreviewTopology.T: ("input_series", "shunt", "output_series"),
+    }
+
+    for topology, branches in expected_branches.items():
+        evaluation = evaluate_tuner_match(load, frequency, _limits(), topology)
+        assert evaluation.network is not None
+        assert tuple(stress.branch for stress in evaluation.branch_stresses) == branches
+        for stress in evaluation.branch_stresses:
+            assert math.isfinite(stress.voltage_v)
+            assert math.isfinite(stress.current_a)
+            assert stress.voltage_v >= 0.0
+            assert stress.current_a >= 0.0
+
+
+def test_matched_load_and_bypass_have_no_branch_stresses() -> None:
+    matched = evaluate_tuner_match(
+        complex(50.0, 0.0),
+        14_000_000.0,
+        _limits(),
+        MatchingPreviewTopology.L,
+    )
+    bypass = evaluate_tuner_match(
+        complex(-10.0, 0.0),
+        14_000_000.0,
+        _limits(),
+        MatchingPreviewTopology.L,
+    )
+
+    assert matched.branch_stresses == ()
+    assert bypass.branch_stresses == ()
 
 
 def test_realized_network_uses_e24_values_and_keeps_a_valid_match() -> None:

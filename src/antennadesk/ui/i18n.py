@@ -18291,6 +18291,38 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Iload (A)",
         Language.SPANISH: "Icarga (A)",
     },
+    "tuner.branch.series": {
+        Language.ENGLISH: "series",
+        Language.SPANISH: "serie",
+    },
+    "tuner.branch.shunt": {
+        Language.ENGLISH: "shunt",
+        Language.SPANISH: "paralelo",
+    },
+    "tuner.branch.input_shunt": {
+        Language.ENGLISH: "input shunt",
+        Language.SPANISH: "paralelo de entrada",
+    },
+    "tuner.branch.output_shunt": {
+        Language.ENGLISH: "output shunt",
+        Language.SPANISH: "paralelo de salida",
+    },
+    "tuner.branch.input_series": {
+        Language.ENGLISH: "input series",
+        Language.SPANISH: "serie de entrada",
+    },
+    "tuner.branch.output_series": {
+        Language.ENGLISH: "output series",
+        Language.SPANISH: "serie de salida",
+    },
+    "tuner.branch_detail_value": {
+        Language.ENGLISH: "{branch}: {voltage} V / {current} A",
+        Language.SPANISH: "{branch}: {voltage} V / {current} A",
+    },
+    "tuner.branch_detail_none": {
+        Language.ENGLISH: "No matching network is active for this row; branch stresses are unavailable.",
+        Language.SPANISH: "No hay una red de adaptación activa para esta fila; no hay tensiones ni corrientes por rama.",
+    },
     "help.tuner.topology": {
         Language.ENGLISH: "Tuner topology being checked: L, Pi, or T.",
         Language.SPANISH: "Topología del sintonizador a verificar: L, Pi o T.",
@@ -18326,6 +18358,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.tuner.l_max": {
         Language.ENGLISH: "Highest inductance the tuner can present.",
         Language.SPANISH: "Inductancia máxima que puede presentar el sintonizador.",
+    },
+    "help.tuner.branch_detail": {
+        Language.ENGLISH: "Per-branch peak voltage and current for the selected row. These are circuit estimates, not component ratings.",
+        Language.SPANISH: "Tensión y corriente pico por rama para la fila seleccionada. Son estimaciones de circuito, no ratings de componentes.",
     },
     "plot.pattern": {
         Language.ENGLISH: "Power gain pattern",

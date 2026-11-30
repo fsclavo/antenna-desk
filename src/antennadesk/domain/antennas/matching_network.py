@@ -26,6 +26,15 @@ class MatchingNetworkPosition(StrEnum):
     SHACK = "shack"
 
 
+@dataclass(frozen=True, slots=True)
+class BranchStress:
+    """Peak voltage and current in one matching-network branch."""
+
+    branch: str
+    voltage_v: float
+    current_a: float
+
+
 class MatchingNetworkOrigin(StrEnum):
     """Which owner supplied the effective matching network.
 
@@ -158,6 +167,46 @@ class LNetwork:
         )
         return shunt @ series if self.shunt_at_input else series @ shunt
 
+    def branch_stresses(
+        self,
+        load_impedance_ohm: complex,
+        frequency_hz: float,
+        input_voltage_v: complex,
+        input_current_a: complex,
+    ) -> tuple[BranchStress, ...]:
+        """Return the voltage/current magnitude in each active branch."""
+
+        ensure_positive(frequency_hz, name="frequency_hz")
+        if not self.is_active:
+            return ()
+        omega = 2.0 * math.pi * frequency_hz
+        series = _branch_impedance(
+            self.series_inductance_h,
+            self.series_capacitance_f,
+            omega,
+            self.q_factor,
+        )
+        shunt = _branch_admittance(
+            self.shunt_inductance_h,
+            self.shunt_capacitance_f,
+            omega,
+            self.q_factor,
+        )
+        if self.shunt_at_input:
+            shunt_voltage = input_voltage_v
+            shunt_current = shunt_voltage * shunt
+            series_current = input_current_a - shunt_current
+            series_voltage = series_current * series
+        else:
+            series_current = input_current_a
+            series_voltage = series_current * series
+            shunt_voltage = input_voltage_v - series_voltage
+            shunt_current = shunt_voltage * shunt
+        return (
+            BranchStress("series", abs(series_voltage), abs(series_current)),
+            BranchStress("shunt", abs(shunt_voltage), abs(shunt_current)),
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class PiNetwork:
@@ -253,6 +302,47 @@ class PiNetwork:
         )
         return input_shunt @ series @ output_shunt
 
+    def branch_stresses(
+        self,
+        load_impedance_ohm: complex,
+        frequency_hz: float,
+        input_voltage_v: complex,
+        input_current_a: complex,
+    ) -> tuple[BranchStress, ...]:
+        """Return the voltage/current magnitude in each active branch."""
+
+        del load_impedance_ohm
+        ensure_positive(frequency_hz, name="frequency_hz")
+        omega = 2.0 * math.pi * frequency_hz
+        input_shunt = _branch_admittance(
+            self.input_shunt_inductance_h,
+            self.input_shunt_capacitance_f,
+            omega,
+            self.q_factor,
+        )
+        series = _branch_impedance(
+            self.series_inductance_h,
+            self.series_capacitance_f,
+            omega,
+            self.q_factor,
+        )
+        output_shunt = _branch_admittance(
+            self.output_shunt_inductance_h,
+            self.output_shunt_capacitance_f,
+            omega,
+            self.q_factor,
+        )
+        input_shunt_current = input_voltage_v * input_shunt
+        series_current = input_current_a - input_shunt_current
+        series_voltage = series_current * series
+        output_voltage = input_voltage_v - series_voltage
+        output_shunt_current = output_voltage * output_shunt
+        return (
+            BranchStress("input_shunt", abs(input_voltage_v), abs(input_shunt_current)),
+            BranchStress("series", abs(series_voltage), abs(series_current)),
+            BranchStress("output_shunt", abs(output_voltage), abs(output_shunt_current)),
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class TNetwork:
@@ -346,6 +436,47 @@ class TNetwork:
             )
         )
         return input_series @ shunt @ output_series
+
+    def branch_stresses(
+        self,
+        load_impedance_ohm: complex,
+        frequency_hz: float,
+        input_voltage_v: complex,
+        input_current_a: complex,
+    ) -> tuple[BranchStress, ...]:
+        """Return the voltage/current magnitude in each active branch."""
+
+        del load_impedance_ohm
+        ensure_positive(frequency_hz, name="frequency_hz")
+        omega = 2.0 * math.pi * frequency_hz
+        input_series = _branch_impedance(
+            self.input_series_inductance_h,
+            self.input_series_capacitance_f,
+            omega,
+            self.q_factor,
+        )
+        shunt = _branch_admittance(
+            self.shunt_inductance_h,
+            self.shunt_capacitance_f,
+            omega,
+            self.q_factor,
+        )
+        output_series = _branch_impedance(
+            self.output_series_inductance_h,
+            self.output_series_capacitance_f,
+            omega,
+            self.q_factor,
+        )
+        input_series_voltage = input_current_a * input_series
+        midpoint_voltage = input_voltage_v - input_series_voltage
+        shunt_current = midpoint_voltage * shunt
+        output_current = input_current_a - shunt_current
+        output_voltage = output_current * output_series
+        return (
+            BranchStress("input_series", abs(input_series_voltage), abs(input_current_a)),
+            BranchStress("shunt", abs(midpoint_voltage), abs(shunt_current)),
+            BranchStress("output_series", abs(output_voltage), abs(output_current)),
+        )
 
 
 @dataclass(frozen=True, slots=True)

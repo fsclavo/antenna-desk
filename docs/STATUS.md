@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 2026-11-29
+**Updated:** 2026-11-30
 **Latest published release:** `0.12.0` (2026-11-29)
 **Development schema:** `74`
 **Current product track:** 1.2 Site and exploration
@@ -255,8 +255,10 @@
   [`QA_CHECKLIST_2026-11-27_ux61.md`](archive/qa/QA_CHECKLIST_2026-11-27_ux61.md).
   The UX58–UX61 track is closed.
 - Workbench polish: the Smith matching preview now has **Edit components...**
-  for manual L/Pi/T values (preview-only; not saved as the project network).
-  This closes the DL1 manual-preview gap. No schema or solver change.
+  for manual L/Pi/T values (preview-only; not saved as the project network),
+  and Tuner Matchability shows per-branch L/Pi/T voltage/current detail for the
+  selected row. These close the DL1 manual-preview and DL2 per-branch gaps. No
+  schema or solver change.
 - The adaptive length display-units track is **closed (U1–U6)**; the manual
   desktop light/dark and font-scaling QA was completed on 2026-11-24 with no
   blocking findings.

@@ -46,6 +46,21 @@ def test_tuner_dialog_lists_simulated_points(qtbot: QtBot) -> None:
     assert dialog._table.item(1, 4).text() == "Matched"
 
 
+def test_tuner_dialog_shows_per_branch_stresses(qtbot: QtBot) -> None:
+    dialog = TunerMatchDialog(Translator(Language.ENGLISH), _result())
+    qtbot.addWidget(dialog)
+
+    dialog._table.selectRow(0)
+    text = dialog._branch_detail.text()
+
+    assert "series:" in text
+    assert "shunt:" in text
+    assert " V / " in text
+
+    dialog._table.selectRow(1)
+    assert "unavailable" in dialog._branch_detail.text().lower()
+
+
 def test_tuner_dialog_recomputes_a_narrow_range(qtbot: QtBot) -> None:
     dialog = TunerMatchDialog(Translator(Language.ENGLISH), _result())
     qtbot.addWidget(dialog)

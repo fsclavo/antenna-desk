@@ -1831,8 +1831,9 @@ run a new solver pass or change the project.
 - **Minimum/maximum capacitance and inductance** describe the operator's tuner.
   They are generic inputs, not a specific commercial ATU model.
 - The table shows frequency, band, load R/X, status, SWR, loss, the limiting
-  part, and port voltage/current estimates for the entered input power. The
-  estimates are at the tuner input and antenna load, not per component.
+  part, and port voltage/current estimates for the entered input power. Select
+  a row to see the per-branch L/Pi/T voltage and current detail below the
+  table. These are circuit estimates, not component ratings.
 - **Table rows** selects one row per simulated frequency or one row per amateur
   band center. The load is the raw primary-source impedance when available;
   otherwise it is the post-chain result impedance.

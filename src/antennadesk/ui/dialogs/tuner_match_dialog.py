@@ -22,13 +22,14 @@ from PySide6.QtWidgets import (
 
 from ...domain.design.smith_chart import MatchingPreviewTopology
 from ...domain.design.tuner import (
+    TunerEvaluation,
     TunerLimits,
     evaluate_tuner_match,
 )
 from ...domain.simulation.bands import AMATEUR_BANDS, amateur_band_for
 from ...domain.simulation.result import FrequencyResult, SimulationResult
 from ..fonts import scaled_dialog_size
-from ..help import apply_row_help
+from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 
 
@@ -122,6 +123,11 @@ class TunerMatchDialog(QDialog):
         self._table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self._table.setAlternatingRowColors(True)
         self._table.horizontalHeader().setStretchLastSection(True)
+        self._table.itemSelectionChanged.connect(self._update_branch_detail)
+        self._branch_detail = QLabel(self)
+        self._branch_detail.setWordWrap(True)
+        apply_help(self._branch_detail, translator, "tuner.branch_detail")
+        self._evaluations: list[TunerEvaluation] = []
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Close,
             parent=self,
@@ -133,6 +139,7 @@ class TunerMatchDialog(QDialog):
         layout.addWidget(self._error)
         layout.addLayout(controls)
         layout.addWidget(self._table, 1)
+        layout.addWidget(self._branch_detail)
         layout.addWidget(buttons)
         self._retranslate()
         self._recompute()
@@ -227,6 +234,7 @@ class TunerMatchDialog(QDialog):
                 )
                 band_match = amateur_band_for(frequency.frequency_hz)
                 rows.append((frequency, load, evaluation, band_match.name if band_match else ""))
+        self._evaluations = [evaluation for _frequency, _load, evaluation, _band in rows]
         self._table.setRowCount(len(rows))
         for row, (frequency, load, evaluation, band_name) in enumerate(rows):
             values = (
@@ -252,6 +260,31 @@ class TunerMatchDialog(QDialog):
                 item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self._table.setItem(row, column, item)
         self._table.resizeColumnsToContents()
+        if rows:
+            self._table.selectRow(0)
+        self._update_branch_detail()
+
+    def _update_branch_detail(self) -> None:
+        row = self._table.currentRow()
+        if not 0 <= row < len(self._evaluations):
+            self._branch_detail.clear()
+            return
+        evaluation = self._evaluations[row]
+        if not evaluation.branch_stresses:
+            self._branch_detail.setText(self._translator.t("tuner.branch_detail_none"))
+            return
+        parts = []
+        for stress in evaluation.branch_stresses:
+            branch = self._translator.t(f"tuner.branch.{stress.branch}")
+            parts.append(
+                self._translator.t(
+                    "tuner.branch_detail_value",
+                    branch=branch,
+                    voltage=f"{stress.voltage_v:.1f}",
+                    current=f"{stress.current_a:.3f}",
+                )
+            )
+        self._branch_detail.setText(" · ".join(parts))
 
     def _retranslate(self) -> None:
         self.setWindowTitle(self._translator.t("tuner.title"))
@@ -275,3 +308,4 @@ class TunerMatchDialog(QDialog):
                 self._translator.t("tuner.column.load_current"),
             ]
         )
+        self._update_branch_detail()
