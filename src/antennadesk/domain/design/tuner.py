@@ -11,6 +11,7 @@ snapped to the E12 or E24 series before the check.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
@@ -96,6 +97,32 @@ class TunerEvaluation:
     load_voltage_v: float | None = None
     load_current_a: float | None = None
     branch_stresses: tuple[BranchStress, ...] = ()
+
+
+MAX_SWEEP_POINTS = 25
+
+
+@dataclass(frozen=True, slots=True)
+class TunerSweepResult:
+    """Worst evaluated point in a bounded, per-band simulated sweep.
+
+    Only simulated points are evaluated; the sweep never interpolates an
+    impedance between them. When a band has more points than ``MAX_SWEEP_POINTS``,
+    evenly spaced points are sampled, including both ends of the list.
+    """
+
+    frequency_hz: float
+    load_impedance_ohm: complex
+    evaluation: TunerEvaluation
+    sampled_points: int
+    available_points: int
+
+    def __post_init__(self) -> None:
+        ensure_positive(self.frequency_hz, name="frequency_hz")
+        if self.sampled_points < 1:
+            raise ValueError("sampled_points must be at least 1")
+        if self.available_points < self.sampled_points:
+            raise ValueError("available_points must not be less than sampled_points")
 
 
 def nearest_e_series(value: float, series: str) -> float:
@@ -324,6 +351,75 @@ def evaluate_tuner_match(
             power_w,
         ),
     )
+
+
+def evaluate_tuner_sweep(
+    points: Sequence[tuple[float, complex]],
+    limits: TunerLimits,
+    topology: MatchingPreviewTopology | str,
+    *,
+    source_impedance_ohm: float = 50.0,
+    loaded_q: float | None = None,
+    series: str = "ideal",
+    power_w: float = 100.0,
+    max_points: int = MAX_SWEEP_POINTS,
+) -> TunerSweepResult | None:
+    """Evaluate a band's simulated points and return its worst match.
+
+    The worst point is the one with the highest achieved SWR; a point with no
+    solvable network takes precedence. Ties keep the earliest point in the
+    input order, which is the simulation's frequency order.
+    """
+
+    if max_points < 1:
+        raise ValueError("max_points must be at least 1")
+    ordered = tuple(points)
+    if not ordered:
+        return None
+    sampled = _sample_points(ordered, max_points)
+    worst: TunerSweepResult | None = None
+    for frequency_hz, load_impedance_ohm in sampled:
+        evaluation = evaluate_tuner_match(
+            load_impedance_ohm,
+            frequency_hz,
+            limits,
+            topology,
+            source_impedance_ohm=source_impedance_ohm,
+            loaded_q=loaded_q,
+            series=series,
+            power_w=power_w,
+        )
+        if worst is None or _is_worse(evaluation, worst.evaluation):
+            worst = TunerSweepResult(
+                frequency_hz,
+                load_impedance_ohm,
+                evaluation,
+                len(sampled),
+                len(ordered),
+            )
+    return worst
+
+
+def _sample_points(
+    points: tuple[tuple[float, complex], ...],
+    max_points: int,
+) -> tuple[tuple[float, complex], ...]:
+    if len(points) <= max_points:
+        return points
+    if max_points == 1:
+        return (points[0],)
+    indices = {round(index * (len(points) - 1) / (max_points - 1)) for index in range(max_points)}
+    return tuple(points[index] for index in sorted(indices))
+
+
+def _is_worse(candidate: TunerEvaluation, reference: TunerEvaluation) -> bool:
+    if candidate.swr is None:
+        return reference.swr is not None
+    if reference.swr is None:
+        return False
+    if candidate.swr != reference.swr:
+        return candidate.swr > reference.swr
+    return (candidate.loss_db or 0.0) > (reference.loss_db or 0.0)
 
 
 def _input_phasors(

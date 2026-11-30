@@ -1834,9 +1834,12 @@ run a new solver pass or change the project.
   part, and port voltage/current estimates for the entered input power. Select
   a row to see the per-branch L/Pi/T voltage and current detail below the
   table. These are circuit estimates, not component ratings.
-- **Table rows** selects one row per simulated frequency or one row per amateur
-  band center. The load is the raw primary-source impedance when available;
-  otherwise it is the post-chain result impedance.
+- **Table rows** selects one row per simulated frequency, or one row per amateur
+  band with its worst matching point. Band rows use only simulated points
+  inside the band, keep up to 25 evenly spaced points, and report the point with
+  the highest achieved SWR; a no-solution point takes precedence. Bands with no
+  simulated point inside are omitted. The load is the raw primary-source
+  impedance when available; otherwise it is the post-chain result impedance.
 
 When the exact design exceeds the entered ranges, AntennaDesk tries a bounded
 search for the selected topology and reports **Best effort** if it improves the
@@ -1846,7 +1849,9 @@ not mean the antenna is unusable; it means the designed network needs a part
 outside the entered ranges.
 
 The check runs at the simulated frequencies, not at every point of a full band
-sweep. Use **Analyze Bands** for denser coverage.
+sweep, and it does not interpolate impedance between points. Use **Analyze
+Bands** for denser coverage; with the default 100-point band plan, a band row
+samples 25 of those points.
 
 ### Live tuning
 

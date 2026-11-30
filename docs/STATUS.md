@@ -257,9 +257,9 @@
   The UX58–UX61 track is closed.
 - Workbench polish: the Smith matching preview now has **Edit components...**
   for manual L/Pi/T values (preview-only; not saved as the project network),
-  and Tuner Matchability shows per-branch L/Pi/T voltage/current detail for the
-  selected row. These close the DL1 manual-preview and DL2 per-branch gaps. No
-  schema or solver change.
+  and Tuner Matchability shows per-branch L/Pi/T voltage/current detail plus a
+  per-band worst-point sweep over in-band simulated points. These close the DL1
+  manual-preview and DL2 per-branch gaps. No schema or solver change.
 - The adaptive length display-units track is **closed (U1–U6)**; the manual
   desktop light/dark and font-scaling QA was completed on 2026-11-24 with no
   blocking findings.

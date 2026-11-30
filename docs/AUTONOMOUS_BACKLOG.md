@@ -1058,11 +1058,11 @@ optimized network.
 **Out of scope:** full circuit editor, arbitrary S2P blocks, network optimizer
 (separate).
 
-**Optional follow-up:** per-component branch voltage/current ratings. The
-project matching dialog and the Smith preview editor already accept direct
-L/Pi/T values; the preview is not saved as the project network. The current
-ratings are tuner-input and antenna-load estimates, not per-branch component
-ratings.
+**Optional follow-up:** per-component ratings against voltage/current limits.
+The project matching dialog and the Smith preview editor already accept direct
+L/Pi/T values; the preview is not saved as the project network. Tuner
+Matchability shows per-branch estimates, but it does not compare them with
+component limits.
 
 **Dependencies:** existing `MatchingNetwork`, `FeedLine`, and
 `FrequencyResult`.
@@ -1085,12 +1085,13 @@ the risks; a point cap and pure-domain tests mitigate them.
 ### DL2 — Tuner matchability and realizable components
 
 **Status:** **Done 2026-11-20.** **Tools → Tuner Matchability...** designs a
-bounded L/Pi/T network at each simulated frequency or band center, snaps
-components to ideal/E12/E24, applies the optional Q loss, and reports status,
-SWR, loss, limiting part, and input/load voltage/current at the entered power. Out-of-
-range L/Pi/T designs try a bounded best-effort search and bypass when they do
-not improve the raw SWR. Per-branch L/Pi/T voltage/current detail was added
-2026-11-30. Per-part ratings and a dedicated per-band sweep remain follow-ups.
+bounded L/Pi/T network at each simulated frequency, or at the worst sampled
+point inside each amateur band, snaps components to ideal/E12/E24, applies the
+optional Q loss, and reports status, SWR, loss, limiting part, and input/load
+voltage/current at the entered power. Out-of-range L/Pi/T designs try a bounded
+best-effort search and bypass when they do not improve the raw SWR. Per-branch
+L/Pi/T voltage/current detail and the per-band worst-point sweep were added
+2026-11-30. Per-part ratings remain a follow-up.
 
 **Goal:** answer "will my ATU match this, and what real parts do I need?"
 
@@ -3400,9 +3401,10 @@ decision:
 ## Current baseline
 
 - Schema: **74**; container version 1.
-- Full gate: **4,980 passed, 1 skipped** on 2026-11-30 after the Smith preview and tuner branch detail, C7h, PF2
-  streaming write, the DL3 managed-value closure, and the UX58–UX61 layout
-  work. The 0.11.1 release covers the optimizer close/cancel lifecycle fix.
+- Full gate: **4,986 passed, 1 skipped** on 2026-11-30 after the Smith preview,
+  tuner branch detail, and per-band worst-point sweep, C7h, PF2 streaming
+  write, the DL3 managed-value closure, and the UX58–UX61 layout work. The
+  0.11.1 release covers the optimizer close/cancel lifecycle fix.
   Real `nec2c` integration: **186 passed**. The suite also covers the QA and
   technical-debt closure,
   main-window extractions, the save/load size invariant fix, PF1 container,

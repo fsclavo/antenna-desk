@@ -101,6 +101,49 @@ def test_tuner_dialog_can_group_by_amateur_band(qtbot: QtBot) -> None:
     assert dialog._table.item(0, 1).text() in {"40m", "30m", "20m"}
 
 
+def _band_sweep_result() -> SimulationResult:
+    frequencies = (
+        FrequencyResult(7_000_000.0, 1, 1, complex(100.0, 0.0), 2.0, 0.01),
+        FrequencyResult(7_100_000.0, 1, 1, complex(300.0, 0.0), 6.0, 0.01),
+        FrequencyResult(7_200_000.0, 1, 1, complex(120.0, 0.0), 2.4, 0.01),
+        FrequencyResult(14_000_000.0, 1, 1, complex(50.0, 0.0), 1.0, 0.01),
+    )
+    return SimulationResult(
+        status=SimulationStatus.COMPLETED,
+        spec=SimulationSpec(frequency_plan=FrequencyPlan.sweep(7_000_000.0, 14_000_000.0, 4)),
+        model_fingerprint="b" * 64,
+        solver=SolverMetadata(name="nec2c", version="1.3.3"),
+        frequencies=frequencies,
+        duration_s=0.1,
+        started_at=datetime(2026, 11, 19, tzinfo=UTC),
+        finished_at=datetime(2026, 11, 19, tzinfo=UTC),
+    )
+
+
+def test_tuner_dialog_band_rows_report_the_worst_simulated_point(qtbot: QtBot) -> None:
+    dialog = TunerMatchDialog(Translator(Language.ENGLISH), _band_sweep_result())
+    qtbot.addWidget(dialog)
+
+    dialog._c_min.setValue(1.0)
+    dialog._c_max.setValue(2.0)
+    dialog._l_min.setValue(0.1)
+    dialog._l_max.setValue(0.11)
+    index = dialog._rows.findData("bands")
+    assert index >= 0
+    dialog._rows.setCurrentIndex(index)
+    dialog._recompute()
+
+    assert dialog._table.rowCount() == 2
+    assert dialog._table.item(0, 1).text() == "40m"
+    assert dialog._table.item(0, 0).text() == "7.100000"
+    assert dialog._table.item(0, 4).text() == "Bypass"
+    assert dialog._table.item(0, 5).text() == "6.000"
+    assert "Worst of 3 simulated points in band." in dialog._branch_detail.text()
+    assert dialog._table.item(1, 1).text() == "20m"
+    dialog._table.selectRow(1)
+    assert "Worst of" not in dialog._branch_detail.text()
+
+
 def test_tuner_dialog_reports_port_ratings(qtbot: QtBot) -> None:
     dialog = TunerMatchDialog(Translator(Language.ENGLISH), _result())
     qtbot.addWidget(dialog)

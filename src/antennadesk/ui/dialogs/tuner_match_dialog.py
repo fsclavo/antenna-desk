@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -25,12 +27,23 @@ from ...domain.design.tuner import (
     TunerEvaluation,
     TunerLimits,
     evaluate_tuner_match,
+    evaluate_tuner_sweep,
 )
 from ...domain.simulation.bands import AMATEUR_BANDS, amateur_band_for
 from ...domain.simulation.result import FrequencyResult, SimulationResult
 from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
+
+
+@dataclass(frozen=True, slots=True)
+class _TunerRow:
+    band: str
+    frequency_hz: float
+    load_impedance_ohm: complex
+    evaluation: TunerEvaluation
+    sampled_points: int = 1
+    available_points: int = 1
 
 
 class TunerMatchDialog(QDialog):
@@ -127,7 +140,7 @@ class TunerMatchDialog(QDialog):
         self._branch_detail = QLabel(self)
         self._branch_detail.setWordWrap(True)
         apply_help(self._branch_detail, translator, "tuner.branch_detail")
-        self._evaluations: list[TunerEvaluation] = []
+        self._row_data: list[_TunerRow] = []
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Close,
             parent=self,
@@ -173,75 +186,70 @@ class TunerMatchDialog(QDialog):
             return
         topology = self._topology.currentData() or MatchingPreviewTopology.L.value
         series = self._series.currentData() or "ideal"
+        if not isinstance(series, str):
+            series = "ideal"
         q = self._q.value()
-        rows = []
+        loaded_q = q if q > 0.0 else None
+        rows: list[_TunerRow] = []
         if self._rows.currentData() == "bands":
-            lowest = min(frequency.frequency_hz for frequency in self._result.frequencies)
-            highest = max(frequency.frequency_hz for frequency in self._result.frequencies)
             for band in AMATEUR_BANDS:
-                if band.stop_hz < lowest or band.start_hz > highest:
-                    continue
-                nearest = min(
-                    self._result.frequencies,
-                    key=lambda frequency: abs(frequency.frequency_hz - band.center_hz),
+                points = tuple(
+                    (frequency.frequency_hz, self._load_impedance(frequency))
+                    for frequency in self._result.frequencies
+                    if band.start_hz <= frequency.frequency_hz <= band.stop_hz
                 )
-                load = (
-                    nearest.source_results[0].impedance_ohm
-                    if nearest.source_results
-                    else nearest.impedance_ohm
-                )
-                evaluation = evaluate_tuner_match(
-                    load,
-                    band.center_hz,
+                sweep = evaluate_tuner_sweep(
+                    points,
                     limits,
                     topology,
                     source_impedance_ohm=self._result.spec.reference_impedance_ohm,
-                    loaded_q=q if q > 0.0 else None,
-                    series=series if isinstance(series, str) else "ideal",
+                    loaded_q=loaded_q,
+                    series=series,
                     power_w=self._power.value(),
                 )
+                if sweep is None:
+                    continue
                 rows.append(
-                    (
-                        FrequencyResult(
-                            band.center_hz,
-                            nearest.feed_tag,
-                            nearest.feed_segment,
-                            load,
-                            nearest.swr,
-                            nearest.input_power_w,
-                        ),
-                        load,
-                        evaluation,
+                    _TunerRow(
                         band.name,
+                        sweep.frequency_hz,
+                        sweep.load_impedance_ohm,
+                        sweep.evaluation,
+                        sweep.sampled_points,
+                        sweep.available_points,
                     )
                 )
         else:
             for frequency in self._result.frequencies:
-                load = (
-                    frequency.source_results[0].impedance_ohm
-                    if frequency.source_results
-                    else frequency.impedance_ohm
-                )
+                load = self._load_impedance(frequency)
                 evaluation = evaluate_tuner_match(
                     load,
                     frequency.frequency_hz,
                     limits,
                     topology,
                     source_impedance_ohm=self._result.spec.reference_impedance_ohm,
-                    loaded_q=q if q > 0.0 else None,
-                    series=series if isinstance(series, str) else "ideal",
+                    loaded_q=loaded_q,
+                    series=series,
                     power_w=self._power.value(),
                 )
                 band_match = amateur_band_for(frequency.frequency_hz)
-                rows.append((frequency, load, evaluation, band_match.name if band_match else ""))
-        self._evaluations = [evaluation for _frequency, _load, evaluation, _band in rows]
+                rows.append(
+                    _TunerRow(
+                        band_match.name if band_match else "",
+                        frequency.frequency_hz,
+                        load,
+                        evaluation,
+                    )
+                )
+        self._row_data = rows
         self._table.setRowCount(len(rows))
-        for row, (frequency, load, evaluation, band_name) in enumerate(rows):
+        for row, data in enumerate(rows):
+            evaluation = data.evaluation
             values = (
-                f"{frequency.frequency_hz / 1e6:.6f}",
-                band_name,
-                f"{load.real:.3f}",
-                f"{load.imag:+.3f}",
+                f"{data.frequency_hz / 1e6:.6f}",
+                data.band,
+                f"{data.load_impedance_ohm.real:.3f}",
+                f"{data.load_impedance_ohm.imag:+.3f}",
                 self._translator.t(f"tuner.status.{evaluation.status.value}"),
                 "—" if evaluation.swr is None else f"{evaluation.swr:.3f}",
                 "—" if evaluation.loss_db is None else f"{evaluation.loss_db:.3f}",
@@ -264,27 +272,50 @@ class TunerMatchDialog(QDialog):
             self._table.selectRow(0)
         self._update_branch_detail()
 
+    @staticmethod
+    def _load_impedance(frequency: FrequencyResult) -> complex:
+        return (
+            frequency.source_results[0].impedance_ohm
+            if frequency.source_results
+            else frequency.impedance_ohm
+        )
+
     def _update_branch_detail(self) -> None:
         row = self._table.currentRow()
-        if not 0 <= row < len(self._evaluations):
+        if not 0 <= row < len(self._row_data):
             self._branch_detail.clear()
             return
-        evaluation = self._evaluations[row]
-        if not evaluation.branch_stresses:
-            self._branch_detail.setText(self._translator.t("tuner.branch_detail_none"))
-            return
-        parts = []
-        for stress in evaluation.branch_stresses:
-            branch = self._translator.t(f"tuner.branch.{stress.branch}")
-            parts.append(
-                self._translator.t(
-                    "tuner.branch_detail_value",
-                    branch=branch,
-                    voltage=f"{stress.voltage_v:.1f}",
-                    current=f"{stress.current_a:.3f}",
+        data = self._row_data[row]
+        if not data.evaluation.branch_stresses:
+            detail = self._translator.t("tuner.branch_detail_none")
+        else:
+            parts = []
+            for stress in data.evaluation.branch_stresses:
+                branch = self._translator.t(f"tuner.branch.{stress.branch}")
+                parts.append(
+                    self._translator.t(
+                        "tuner.branch_detail_value",
+                        branch=branch,
+                        voltage=f"{stress.voltage_v:.1f}",
+                        current=f"{stress.current_a:.3f}",
+                    )
                 )
-            )
-        self._branch_detail.setText(" · ".join(parts))
+            detail = " · ".join(parts)
+        if data.sampled_points > 1:
+            if data.sampled_points < data.available_points:
+                detail = self._translator.t(
+                    "tuner.sweep_worst_sampled",
+                    sampled=data.sampled_points,
+                    available=data.available_points,
+                    detail=detail,
+                )
+            else:
+                detail = self._translator.t(
+                    "tuner.sweep_worst_all",
+                    count=data.available_points,
+                    detail=detail,
+                )
+        self._branch_detail.setText(detail)
 
     def _retranslate(self) -> None:
         self.setWindowTitle(self._translator.t("tuner.title"))

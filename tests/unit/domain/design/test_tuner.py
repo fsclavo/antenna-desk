@@ -11,9 +11,11 @@ import pytest
 from antennadesk.domain.design.smith_chart import MatchingPreviewTopology
 from antennadesk.domain.design.tuner import (
     E12,
+    MAX_SWEEP_POINTS,
     TunerLimits,
     TunerStatus,
     evaluate_tuner_match,
+    evaluate_tuner_sweep,
     nearest_e_series,
     realize_network,
 )
@@ -108,6 +110,89 @@ def test_matched_load_and_bypass_have_no_branch_stresses() -> None:
 
     assert matched.branch_stresses == ()
     assert bypass.branch_stresses == ()
+
+
+def test_tuner_sweep_returns_the_highest_swr_point() -> None:
+    limits = TunerLimits(10e-12, 11e-12, 0.1e-6, 0.11e-6)
+    points = (
+        (7_000_000.0, complex(100.0, 0.0)),
+        (7_100_000.0, complex(300.0, 0.0)),
+        (7_200_000.0, complex(120.0, 0.0)),
+    )
+
+    sweep = evaluate_tuner_sweep(points, limits, MatchingPreviewTopology.L)
+
+    assert sweep is not None
+    assert sweep.frequency_hz == pytest.approx(7_100_000.0)
+    assert sweep.evaluation.status is TunerStatus.BYPASS
+    assert sweep.evaluation.swr == pytest.approx(6.0)
+    assert sweep.sampled_points == 3
+    assert sweep.available_points == 3
+
+
+def test_tuner_sweep_prefers_a_no_solution_point_over_any_swr() -> None:
+    points = (
+        (7_000_000.0, complex(10.0, 0.0)),
+        (7_100_000.0, complex(-10.0, 0.0)),
+        (7_200_000.0, complex(200.0, 0.0)),
+    )
+
+    sweep = evaluate_tuner_sweep(points, _limits(), MatchingPreviewTopology.PI)
+
+    assert sweep is not None
+    assert sweep.frequency_hz == pytest.approx(7_100_000.0)
+    assert sweep.evaluation.status is TunerStatus.NO_SOLUTION
+
+
+def test_tuner_sweep_samples_large_bands_deterministically() -> None:
+    points = tuple(
+        (7_000_000.0 + index * 1_000.0, complex(50.0 + index, 0.0)) for index in range(100)
+    )
+
+    sweep = evaluate_tuner_sweep(points, _limits(), MatchingPreviewTopology.L)
+
+    assert sweep is not None
+    assert sweep.sampled_points == MAX_SWEEP_POINTS
+    assert sweep.available_points == 100
+    assert sweep.evaluation.swr is not None
+
+
+def test_tuner_sweep_sampling_keeps_both_band_ends() -> None:
+    limits = TunerLimits(10e-12, 11e-12, 0.1e-6, 0.11e-6)
+    base = [(7_000_000.0 + index * 1_000.0, complex(50.0, 0.0)) for index in range(100)]
+    low_spike = [(base[0][0], complex(300.0, 0.0)), *base[1:]]
+    high_spike = [*base[:-1], (base[-1][0], complex(300.0, 0.0))]
+
+    low = evaluate_tuner_sweep(low_spike, limits, MatchingPreviewTopology.L)
+    high = evaluate_tuner_sweep(high_spike, limits, MatchingPreviewTopology.L)
+
+    assert low is not None
+    assert low.frequency_hz == pytest.approx(base[0][0])
+    assert high is not None
+    assert high.frequency_hz == pytest.approx(base[-1][0])
+    assert low.sampled_points == high.sampled_points == MAX_SWEEP_POINTS
+    assert low.available_points == high.available_points == 100
+
+
+def test_tuner_sweep_handles_empty_and_single_point_inputs() -> None:
+    assert evaluate_tuner_sweep((), _limits(), MatchingPreviewTopology.L) is None
+
+    single = evaluate_tuner_sweep(
+        ((7_000_000.0, complex(100.0, 0.0)),),
+        _limits(),
+        MatchingPreviewTopology.L,
+    )
+
+    assert single is not None
+    assert single.sampled_points == 1
+    assert single.available_points == 1
+    with pytest.raises(ValueError):
+        evaluate_tuner_sweep(
+            ((7_000_000.0, complex(100.0, 0.0)),),
+            _limits(),
+            MatchingPreviewTopology.L,
+            max_points=0,
+        )
 
 
 def test_realized_network_uses_e24_values_and_keeps_a_valid_match() -> None:

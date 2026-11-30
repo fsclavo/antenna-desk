@@ -18148,8 +18148,8 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: "Frecuencias simuladas",
     },
     "tuner.rows.bands": {
-        Language.ENGLISH: "Amateur bands (center)",
-        Language.SPANISH: "Bandas de radioaficionado (centro)",
+        Language.ENGLISH: "Amateur bands (worst point)",
+        Language.SPANISH: "Bandas de radioaficionado (peor punto)",
     },
     "tuner.series": {
         Language.ENGLISH: "Component series",
@@ -18323,13 +18323,30 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "No matching network is active for this row; branch stresses are unavailable.",
         Language.SPANISH: "No hay una red de adaptación activa para esta fila; no hay tensiones ni corrientes por rama.",
     },
+    "tuner.sweep_worst_all": {
+        Language.ENGLISH: "Worst of {count} simulated points in band. {detail}",
+        Language.SPANISH: "Peor de {count} puntos simulados en la banda. {detail}",
+    },
+    "tuner.sweep_worst_sampled": {
+        Language.ENGLISH: "Worst of {sampled} sampled points ({available} in band). {detail}",
+        Language.SPANISH: "Peor de {sampled} puntos muestreados ({available} en la banda). {detail}",
+    },
     "help.tuner.topology": {
         Language.ENGLISH: "Tuner topology being checked: L, Pi, or T.",
         Language.SPANISH: "Topología del sintonizador a verificar: L, Pi o T.",
     },
     "help.tuner.rows": {
-        Language.ENGLISH: "Show one row per simulated frequency or per amateur-band center.",
-        Language.SPANISH: "Mostrá una fila por frecuencia simulada o por centro de banda.",
+        Language.ENGLISH: (
+            "Show one row per simulated frequency, or one row per amateur band with "
+            "its worst matching point. Band rows use only simulated points inside "
+            "the band and sample up to 25 of them; no impedance is interpolated."
+        ),
+        Language.SPANISH: (
+            "Mostrá una fila por frecuencia simulada, o una fila por banda de "
+            "radioaficionado con su peor punto de adaptación. Las filas de banda "
+            "usan solo puntos simulados dentro de la banda y muestrean hasta 25; "
+            "no se interpola ninguna impedancia."
+        ),
     },
     "help.tuner.series": {
         Language.ENGLISH: "Use ideal values or snap components to E12/E24.",
@@ -18360,8 +18377,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: "Inductancia máxima que puede presentar el sintonizador.",
     },
     "help.tuner.branch_detail": {
-        Language.ENGLISH: "Per-branch peak voltage and current for the selected row. These are circuit estimates, not component ratings.",
-        Language.SPANISH: "Tensión y corriente pico por rama para la fila seleccionada. Son estimaciones de circuito, no ratings de componentes.",
+        Language.ENGLISH: (
+            "Per-branch peak voltage and current for the selected row. Band rows "
+            "show the worst simulated point and how many points were evaluated. "
+            "These are circuit estimates, not component ratings."
+        ),
+        Language.SPANISH: (
+            "Tensión y corriente pico por rama para la fila seleccionada. Las "
+            "filas de banda muestran el peor punto simulado y cuántos puntos se "
+            "evaluaron. Son estimaciones de circuito, no ratings de componentes."
+        ),
     },
     "plot.pattern": {
         Language.ENGLISH: "Power gain pattern",
