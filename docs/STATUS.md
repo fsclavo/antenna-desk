@@ -1,12 +1,15 @@
 # Project status
 
-**Updated:** 2026-11-28
+**Updated:** 2026-11-29
 **Latest published release:** `0.11.2` (2026-11-27)
 **Development schema:** `74`
 **Current product track:** 1.2 Site and exploration
 
 ## Where we are
 
+- 0.12.0 is **prepared 2026-11-29** and awaits the tag/publication step. It
+  packages the optional 6 m HexBeam band and schema 74. Full gate:
+  **4,975 passed, 1 skipped**; real `nec2c` integration: **186 passed**.
 - Optional **6 m HexBeam band (C7h)** is **implemented 2026-11-28** with schema
   74. The published K4KIO/G3TXQ row is 58.5/112.5/6.5 in at 53.0 MHz, placed
   4 in below 10 m; the default five-band stack is unchanged. Editor/help,
@@ -260,8 +263,10 @@
 
 ## Next
 
-1. Verify the published 0.11.2 artifacts and checksums on the target desktops.
-2. Choose the next bounded product slice. C7h is done; DL3 is closed, DL6 has
+1. Tag and publish **0.12.0** after approval. The version bump, changelog,
+   full gate, and package build are ready.
+2. Verify the published 0.12.0 artifacts and checksums on the target desktops.
+3. Choose the next bounded product slice. C7h is done; DL3 is closed, DL6 has
    its first slice, DL7 is bounded, and DL4 is canceled.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-29
+
 ### Added
 
 - **Optional 6 m HexBeam band (schema 74).** The HexBeam can add the published
