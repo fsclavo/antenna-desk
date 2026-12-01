@@ -143,7 +143,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX59 | Wrap long form rows across generator dialogs | M | UX58 | **Done 2026-11-27; Windows CI verified by UX61.** Shared `configure_form_layout()` applies `WrapLongRows`, growing fields, zero margins, and explicit spacing to every family `QFormLayout`; single-column labels wrap. Local guard at 920/initial widths and Large font: no horizontal bars; layout batch 226 passed. See §UX59. |
 | UX60 | Layout-based dialog sizing and Yagi table width | S–M | UX59 | **Done 2026-11-27; Windows CI verified by UX61.** Initial width grows to the form minimum only when needed and stays under the `scaled_dialog_size()` screen cap; the Yagi table no longer uses `AdjustToContents`; the Basic Antenna template value has a compact policy. All 26 dialogs remain free of horizontal scrolling at 920 px and Large font locally; no 1000 px exception or column collapse was needed. See §UX60. |
 | UX61 | Large-font layout guard, Windows closure, and docs | S–M | UX58–UX60 | **Done 2026-11-27.** 26 dialogs × EN/ES × Medium/Large × (920×640 + initial size); no horizontal scrollbar, actions visible/outside the scroll. Windows 3.12/3.13 layout batch: 330 passed. README `tests` badge passing. Manual Linux/Windows light-dark and 125%/150% checklist passed. See §UX61. |
-| UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62 and ADR-0059. |
+| UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Planned 2026-12-01; P2.** Decide port/reference semantics, geometry offset, MVP boundaries, and evidence; build a hand NEC deck for H-only, V-only, and CP ±90° and record the results. No production code or schema. See §DP1. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1; schema 75 or next free | **Planned 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP modes, a shared boom axis and mast, both catalog routes, form, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2. |
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054 | **Planned 2026-12-01; P2.** 3-port hybrid input + H/V, isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, and per-port matching. Makes the CP system SWR meaningful. See §DP3. |
@@ -2517,10 +2517,12 @@ without changing any electromagnetic data:
 
 ### UX62 — Pattern radial scale selector and fixed-dB mode
 
-**Status:** **done 2026-12-01.** The shared helper, selector, both views,
-legends, clipping, EN/ES help, tests, ADR-0059, user guide, changelog, and
-status are implemented. No schema or solver change; the manual light/dark and
-font-scaling checklist remains the release QA step.
+**Status:** **done and QA-closed 2026-12-01.** The shared helper, selector, both
+views, legends, clipping, EN/ES help, tests, ADR-0059, user guide, changelog,
+and status are implemented. The manual light/dark, EN/ES, compact-size, and
+font-scaling pass also passed; see
+[`QA_PASS_2026-12-01_ux62.md`](archive/qa/QA_PASS_2026-12-01_ux62.md). No schema
+or solver change.
 
 **Scope:** one presentation slice covering the shared scale helper, the
 selector, the 2D polar cuts, the 3D lobe, legends, help, and tests.

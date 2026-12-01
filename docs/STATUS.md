@@ -7,15 +7,17 @@
 
 ## Where we are
 
-- UX62 is **implemented 2026-12-01**: the Pattern tab has a shared **Scale**
-  selector for the 2D polar cuts and the 3D lobe. **Auto** keeps the previous
-  min–max mapping; **−20/−30/−40/−60 dB** sets 0 dB at the pattern peak and
-  clips below a fixed floor relative to that peak. The 3D legend shows 10 dB
-  ticks, the back ray keeps the exact F/B value and marks below-floor clipping,
-  and the selected mode is session-only. No solver, domain, schema, container,
-  report, storage, or numerical-reference change. Full gate: **5,004 passed, 1
-  skipped** on 2026-12-01. See
-  [`ADR-0059`](ADR/0059-pattern-radial-scale.md).
+- UX62 is **implemented and QA-closed 2026-12-01**: the Pattern tab has a
+  shared **Scale** selector for the 2D polar cuts and the 3D lobe. **Auto**
+  keeps the previous min–max mapping; **−20/−30/−40/−60 dB** sets 0 dB at the
+  pattern peak and clips below a fixed floor relative to that peak. The 3D
+  legend shows 10 dB ticks, the back ray keeps the exact F/B value and marks
+  below-floor clipping, and the selected mode is session-only. No solver,
+  domain, schema, container, report, storage, or numerical-reference change.
+  Full gate: **5,004 passed, 1 skipped** on 2026-12-01; the manual light/dark,
+  EN/ES, compact-size, and font-scaling pass also passed. See
+  [`ADR-0059`](ADR/0059-pattern-radial-scale.md) and
+  [`QA_PASS_2026-12-01_ux62.md`](archive/qa/QA_PASS_2026-12-01_ux62.md).
 - 0.13.0 is **published 2026-11-30**. It packages the manual Smith
   matching-preview editor, per-branch tuner voltage/current detail, the per-band
   worst-point sweep, and generic operator branch V/I limits. Full gate:
@@ -291,18 +293,15 @@
 ## Next
 
 1. Verify the published 0.13.0 artifacts and checksums on the target desktops.
-2. Run the manual light/dark, EN/ES, compact-size, and font-scaling checklist
-   for UX62 before it ships.
-3. Choose the next bounded product slice. UX62 is done; C7h is done, DL3 is
-   closed, DL6 has its first slice, DL7 is bounded, and DL4 is canceled. The
-   next planned bounded slice is the DP1 dual-polarization Yagi spike/ADR, which
-   adds no production code or schema change.
-4. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
-5. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
+2. Start the DP1 dual-polarization Yagi spike/ADR as the next planned bounded
+   slice; it adds no production code or schema change. UX62, C7h, DL3, DL6's
+   first slice, DL7, and the canceled DL4 are closed or bounded.
+3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
+4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
-6. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
+5. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
    their own spikes and ADRs exist.
-7. Keep DL8 blocked until a validated terrain model or second engine exists.
+6. Keep DL8 blocked until a validated terrain model or second engine exists.
 
 Active execution details, acceptance criteria, and blockers live in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). Product direction lives in
