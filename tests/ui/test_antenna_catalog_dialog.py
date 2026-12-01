@@ -5,6 +5,7 @@ from __future__ import annotations
 from pytestqt.qtbot import QtBot
 
 from antennadesk.ui.dialogs.antenna_catalog_dialog import (
+    CATALOG_TYPE_DUAL_POLARIZATION_YAGI,
     CATALOG_TYPE_HEXBEAM,
     CATALOG_TYPE_LOOP,
     CATALOG_TYPE_MOXON,
@@ -56,6 +57,7 @@ def test_catalog_selection_and_search(qtbot: QtBot) -> None:
         CATALOG_TYPE_MOXON,
         CATALOG_TYPE_YAGI,
         CATALOG_TYPE_STACKED_YAGI,
+        CATALOG_TYPE_DUAL_POLARIZATION_YAGI,
     ]
     dialog._list.setCurrentRow(
         next(

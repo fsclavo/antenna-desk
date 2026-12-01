@@ -477,6 +477,27 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
             "solver o una medición."
         ),
     },
+    "dual_polarization_yagi": {
+        "source": (
+            "Spike DP1 a 145 MHz en NEC2C: un Yagi NBS de cinco elementos "
+            "copiado en horizontal y vertical con separación longitudinal "
+            "simétrica; no se usa una medición publicada de Yagi cruzado ni una "
+            "referencia independiente"
+        ),
+        "tolerance": "No aplicable (estructural)",
+        "limitation": (
+            "El Yagi base es un diseño inicial NBS escalado. La geometría "
+            "cruzada, la separación por defecto de 0,025 longitudes de onda, el "
+            "puerto inactivo abierto, las fuentes ideales y las métricas CP no "
+            "están validadas. No se modelan el boom, los soportes de elementos, "
+            "la interacción con el mástil, el híbrido, las líneas de "
+            "alimentación, el relé, el aislamiento ni la ROE del sistema CP. La "
+            "ROE informada es la del puerto primario, no la de un híbrido. La "
+            "ganancia CP y la relación axial son descriptivas hasta que exista "
+            "una medición o una referencia publicada de Yagi cruzado; no se "
+            "declara exactitud de ganancia ni de polarización."
+        ),
+    },
     "log_periodic": {
         "source": (
             "L. B. Cebik, W4RNL, 'A 10-Meter LPDA', fase 3 (28-30 MHz, "

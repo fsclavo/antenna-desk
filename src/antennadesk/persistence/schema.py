@@ -29,6 +29,11 @@ from ..domain.antennas.dipole import (
     DipoleParameters,
 )
 from ..domain.antennas.discone import ANTENNA_TYPE_DISCONE, DisconeParameters
+from ..domain.antennas.dual_polarization_yagi import (
+    ANTENNA_TYPE_DUAL_POLARIZATION_YAGI,
+    DualPolarizationMode,
+    DualPolarizationYagiParameters,
+)
 from ..domain.antennas.endfed import (
     ANTENNA_TYPE_ENDFED,
     EndFedParameters,
@@ -876,6 +881,34 @@ class StackedYagiParametersPayload(StrictModel):
         return self
 
 
+class DualPolarizationYagiParametersPayload(StrictModel):
+    yagi: YagiParametersPayload
+    spacing_m: float = Field(gt=0.0)
+    mode: DualPolarizationMode = DualPolarizationMode.H
+    custom_amplitude: float = Field(default=1.0, gt=0.0)
+    custom_phase_deg: float = Field(default=0.0, ge=-360.0, le=360.0)
+
+    @model_validator(mode="after")
+    def _validate_crossed_yagi(self) -> Self:
+        if self.yagi.polarization is not Polarization.HORIZONTAL:
+            raise ValueError("the dual-polarization Yagi base must be horizontal")
+        if self.yagi.driven_folded:
+            raise ValueError("DP2 supports straight driven elements only")
+        if self.yagi.match_type is not YagiMatchType.NONE:
+            raise ValueError("DP2 does not support a beta/hairpin match")
+        if self.yagi.taper_tip_length_m > 0.0:
+            raise ValueError("DP2 does not support tapered elements")
+        if not math.isclose(self.yagi.transformer_ratio, 1.0, rel_tol=0.0, abs_tol=1e-12):
+            raise ValueError("DP2 does not support a base-Yagi feed transformer")
+        span = max(element.length_m for element in self.yagi.elements)
+        if self.yagi.height_m - span / 2.0 <= 0.0:
+            raise ValueError(
+                "vertical-polarization elements would extend below ground; "
+                "increase the base Yagi height"
+            )
+        return self
+
+
 class CustomParametersPayload(StrictModel):
     frequency_hz: float = Field(gt=0.0)
     wires: list[WirePayload] = Field(min_length=1)
@@ -1190,6 +1223,7 @@ ParameterPayload = (
     | InvertedLParametersPayload
     | YagiParametersPayload
     | StackedYagiParametersPayload
+    | DualPolarizationYagiParametersPayload
     | MoxonParametersPayload
     | FanDipoleParametersPayload
     | DisconeParametersPayload
@@ -1233,6 +1267,8 @@ def _payload_antenna_type(value: ParameterPayload) -> str:
         return ANTENNA_TYPE_YAGI
     if isinstance(value, StackedYagiParametersPayload):
         return ANTENNA_TYPE_STACKED_YAGI
+    if isinstance(value, DualPolarizationYagiParametersPayload):
+        return ANTENNA_TYPE_DUAL_POLARIZATION_YAGI
     if isinstance(value, MoxonParametersPayload):
         return ANTENNA_TYPE_MOXON
     if isinstance(value, FanDipoleParametersPayload):
@@ -1305,6 +1341,8 @@ def _parameters_payload_class(antenna_type: str) -> type[ParameterPayload] | Non
         return YagiParametersPayload
     if antenna_type == ANTENNA_TYPE_STACKED_YAGI:
         return StackedYagiParametersPayload
+    if antenna_type == ANTENNA_TYPE_DUAL_POLARIZATION_YAGI:
+        return DualPolarizationYagiParametersPayload
     if antenna_type == ANTENNA_TYPE_MOXON:
         return MoxonParametersPayload
     if antenna_type == ANTENNA_TYPE_FAN_DIPOLE:
@@ -1789,6 +1827,8 @@ def _parameters_from_domain(value: AntennaDesignParameters) -> ParameterPayload:
         return _yagi_parameters_from_domain(value)
     if isinstance(value, StackedYagiParameters):
         return _stacked_yagi_parameters_from_domain(value)
+    if isinstance(value, DualPolarizationYagiParameters):
+        return _dual_polarization_yagi_parameters_from_domain(value)
     if isinstance(value, MoxonParameters):
         return _moxon_parameters_from_domain(value)
     if isinstance(value, FanDipoleParameters):
@@ -2343,6 +2383,18 @@ def _stacked_yagi_parameters_from_domain(
             isolation_resistor_inductance_h=value.feed.isolation_resistor_inductance_h,
             isolation_resistor_capacitance_f=value.feed.isolation_resistor_capacitance_f,
         ),
+    )
+
+
+def _dual_polarization_yagi_parameters_from_domain(
+    value: DualPolarizationYagiParameters,
+) -> DualPolarizationYagiParametersPayload:
+    return DualPolarizationYagiParametersPayload(
+        yagi=_yagi_parameters_from_domain(value.yagi),
+        spacing_m=value.spacing_m,
+        mode=value.mode,
+        custom_amplitude=value.custom_amplitude,
+        custom_phase_deg=value.custom_phase_deg,
     )
 
 
@@ -3173,6 +3225,10 @@ def _parameters_to_domain(value: DesignPayload) -> AntennaDesignParameters:
         if not isinstance(value.parameters, StackedYagiParametersPayload):
             raise ValueError("stacked Yagi parameters have the wrong shape")
         return _stacked_yagi_parameters_to_domain(value.parameters)
+    if value.antenna_type == ANTENNA_TYPE_DUAL_POLARIZATION_YAGI:
+        if not isinstance(value.parameters, DualPolarizationYagiParametersPayload):
+            raise ValueError("dual-polarization Yagi parameters have the wrong shape")
+        return _dual_polarization_yagi_parameters_to_domain(value.parameters)
     if value.antenna_type == ANTENNA_TYPE_MOXON:
         if not isinstance(value.parameters, MoxonParametersPayload):
             raise ValueError("Moxon parameters have the wrong shape")
@@ -3800,6 +3856,18 @@ def _stacked_yagi_parameters_to_domain(
             isolation_resistor_inductance_h=value.feed.isolation_resistor_inductance_h,
             isolation_resistor_capacitance_f=value.feed.isolation_resistor_capacitance_f,
         ),
+    )
+
+
+def _dual_polarization_yagi_parameters_to_domain(
+    value: DualPolarizationYagiParametersPayload,
+) -> DualPolarizationYagiParameters:
+    return DualPolarizationYagiParameters(
+        yagi=_yagi_parameters_to_domain(value.yagi),
+        spacing_m=value.spacing_m,
+        mode=value.mode,
+        custom_amplitude=value.custom_amplitude,
+        custom_phase_deg=value.custom_phase_deg,
     )
 
 

@@ -1487,6 +1487,32 @@ def test_construction_sheet_uses_automatic_units(sample_project: Project) -> Non
     assert "Length (cm)" in sheet
 
 
+def test_dual_polarization_yagi_construction_sheet_lists_the_ideal_cp_feed(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+
+    design = sample_project.designs[0]
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+    )
+    crossed = design.with_parameters(parameters)
+    sheet = render_construction_sheet(sample_project, crossed, None)
+
+    assert "Dual-polarization Yagi" in sheet
+    assert "LHCP" in sheet
+    assert "Polarization spacing" in sheet
+    assert f"{parameters.spacing_m:.4f} m" in sheet
+    assert "Build two identical 5-element copies" in sheet
+    assert "hybrid input and CP system SWR are not modeled" in sheet
+    assert "evidence C" in sheet
+
+
 def test_stacked_yagi_construction_sheet_lists_the_ideal_feed(
     sample_project: Project,
 ) -> None:

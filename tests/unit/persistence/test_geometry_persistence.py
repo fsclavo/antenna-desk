@@ -1714,6 +1714,31 @@ def test_stacked_yagi_wilkinson_feed_round_trips_through_the_schema() -> None:
     )
 
 
+def test_dual_polarization_yagi_round_trips_through_the_schema() -> None:
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+        custom_amplitude=1.0,
+        custom_phase_deg=0.0,
+    )
+    original = _project(parameters, "Crossed Yagi")
+
+    document = document_from_project(original)
+    restored = project_from_document(document)
+
+    assert restored.designs[0].parameters == parameters
+    assert restored.designs[0].parameters.mode is DualPolarizationMode.LHCP
+    assert restored.designs[0].parameters.spacing_m == pytest.approx(parameters.spacing_m)
+    assert "H-element-2" in {wire.id for wire in restored.designs[0].antenna.wires}
+    assert "V-element-2" in {wire.id for wire in restored.designs[0].antenna.wires}
+
+
 def test_stacked_yagi_folded_driven_element_round_trips_through_the_schema() -> None:
     from antennadesk.domain.antennas.stacked_yagi import (
         StackedYagiFeed,

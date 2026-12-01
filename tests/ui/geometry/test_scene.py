@@ -10,6 +10,10 @@ import pytest
 from antennadesk.domain.antennas.beverage import beverage_parameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
+from antennadesk.domain.antennas.dual_polarization_yagi import (
+    DualPolarizationMode,
+    dual_polarization_yagi_parameters,
+)
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
 from antennadesk.domain.antennas.hexbeam import published_hexbeam_parameters
@@ -1289,6 +1293,30 @@ def test_j_pole_construction_view_labels_the_feed_and_repeated_values() -> None:
     assert "Stub" in labels
     assert "feed offset 0.10 m" in scene.summary
     assert "base 0.25 m" in scene.summary
+
+
+def test_dual_polarization_yagi_preserves_both_copies_and_summary() -> None:
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+    )
+
+    model = parameters.to_antenna()
+    scene = _scene(
+        parameters,
+        "dual_polarization_yagi",
+        GeometryViewMode.ELEVATION,
+    )
+
+    ids = {wire.id for wire in model.wires}
+    assert "H-element-2" in ids
+    assert "V-element-2" in ids
+    assert len(scene.polylines) == len(model.wires) == 10
+    assert "polarization mode LHCP" in scene.summary
+    assert "polarization spacing" in scene.summary
+    assert "boom length" in scene.summary
+    assert "evidence c" in scene.summary.lower()
 
 
 def test_stacked_yagi_preserves_levels_and_labels_additional_sources() -> None:

@@ -10,6 +10,7 @@ _ALUMINUM_TEMPLATES = frozenset(
     {
         "yagi",
         "stacked_yagi",
+        "dual_polarization_yagi",
         "trap_yagi",
         "log_periodic",
         "vertical",

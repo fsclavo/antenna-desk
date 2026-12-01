@@ -12,6 +12,7 @@ from .custom import CustomAntennaParameters
 from .design import AntennaDesignParameters
 from .dipole import ANTENNA_TYPE_WIRE_DIPOLE, DipoleParameters
 from .discone import DisconeParameters
+from .dual_polarization_yagi import DualPolarizationYagiParameters
 from .endfed import EndFedParameters
 from .fan_dipole import FanDipoleParameters
 from .flower_pot import FlowerPotParameters
@@ -104,6 +105,8 @@ def antenna_family(parameters: AntennaDesignParameters) -> AntennaFamily:
         return AntennaFamily.YAGI
     if isinstance(parameters, StackedYagiParameters):
         return AntennaFamily.YAGI
+    if isinstance(parameters, DualPolarizationYagiParameters):
+        return AntennaFamily.YAGI
     if isinstance(parameters, MoxonParameters):
         return AntennaFamily.YAGI
     if isinstance(parameters, FanDipoleParameters):
@@ -172,6 +175,8 @@ def antenna_template_id(parameters: AntennaDesignParameters) -> str:
         return "yagi"
     if isinstance(parameters, StackedYagiParameters):
         return "stacked_yagi"
+    if isinstance(parameters, DualPolarizationYagiParameters):
+        return "dual_polarization_yagi"
     if isinstance(parameters, MoxonParameters):
         return "moxon"
     if isinstance(parameters, FanDipoleParameters):

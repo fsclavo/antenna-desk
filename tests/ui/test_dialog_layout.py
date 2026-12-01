@@ -21,6 +21,9 @@ from antennadesk.ui.dialogs.basic_antenna_dialog import BasicAntennaDialog
 from antennadesk.ui.dialogs.beverage_dialog import BeverageDialog
 from antennadesk.ui.dialogs.biquad_dialog import BiquadDialog
 from antennadesk.ui.dialogs.discone_dialog import DisconeDialog
+from antennadesk.ui.dialogs.dual_polarization_yagi_dialog import (
+    DualPolarizationYagiDialog,
+)
 from antennadesk.ui.dialogs.endfed_dialog import EndFedDialog
 from antennadesk.ui.dialogs.fan_dipole_dialog import FanDipoleDialog
 from antennadesk.ui.dialogs.flower_pot_dialog import FlowerPotDialog
@@ -74,6 +77,7 @@ REGISTRY: tuple[DialogCase, ...] = (
     DialogCase("j_pole", JPoleDialog),
     DialogCase("ocfd", OCFDDialog),
     DialogCase("stacked_yagi", StackedYagiDialog),
+    DialogCase("dual_polarization_yagi", DualPolarizationYagiDialog),
     DialogCase("endfed", EndFedDialog),
     DialogCase("vertical", VerticalDialog),
     DialogCase("log_periodic", LogPeriodicDialog),
@@ -107,6 +111,7 @@ INITIAL_SIZES: dict[str, tuple[int, int]] = {
     "j_pole": (920, 640),
     "ocfd": (920, 640),
     "stacked_yagi": (940, 900),
+    "dual_polarization_yagi": (940, 900),
     "endfed": (620, 780),
     "vertical": (560, 700),
     "log_periodic": (640, 900),
@@ -273,7 +278,7 @@ def test_ux61_initial_sizes_cover_every_registry_dialog() -> None:
 def test_registry_covers_every_family_generator_dialog() -> None:
     names = [case.name for case in REGISTRY]
 
-    assert len(names) == len(set(names)) == 26
+    assert len(names) == len(set(names)) == 27
 
 
 def test_guard_rejects_a_deliberately_tall_form_without_scroll(qtbot: QtBot) -> None:

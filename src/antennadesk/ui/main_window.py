@@ -134,6 +134,9 @@ from ..domain.antennas.design import (
 from ..domain.antennas.dimensions import managed_dimensions
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
+from ..domain.antennas.dual_polarization_yagi import (
+    DualPolarizationYagiParameters,
+)
 from ..domain.antennas.endfed import (
     EndFedParameters,
     EndFedPreset,
@@ -360,6 +363,7 @@ from .widgets.beverage_form import BeverageForm
 from .widgets.biquad_form import BiquadForm
 from .widgets.dipole_form import DipoleForm
 from .widgets.discone_form import DisconeForm
+from .widgets.dual_polarization_yagi_form import DualPolarizationYagiForm
 from .widgets.endfed_form import EndFedForm
 from .widgets.fan_dipole_form import FanDipoleForm
 from .widgets.feed_matching_summary import FeedMatchingSummary
@@ -841,6 +845,18 @@ class MainWindow(QMainWindow):
         self._stacked_yagi_scroll.setMinimumWidth(340)
         self._stacked_yagi_scroll.setMaximumWidth(560)
 
+        self._dual_polarization_yagi_form = DualPolarizationYagiForm(
+            self._translator,
+            self._unit_system,
+            parent=self,
+        )
+        self._dual_polarization_yagi_form.changed.connect(self._on_form_changed)
+        self._dual_polarization_yagi_scroll = QScrollArea(self)
+        self._dual_polarization_yagi_scroll.setWidgetResizable(True)
+        self._dual_polarization_yagi_scroll.setWidget(self._dual_polarization_yagi_form)
+        self._dual_polarization_yagi_scroll.setMinimumWidth(340)
+        self._dual_polarization_yagi_scroll.setMaximumWidth(560)
+
         self._moxon_form = MoxonForm(self._translator, self._unit_system, parent=self)
         self._moxon_form.changed.connect(self._on_form_changed)
         self._moxon_scroll = QScrollArea(self)
@@ -1057,6 +1073,11 @@ class MainWindow(QMainWindow):
             (self._magnetic_loop_form, self._magnetic_loop_scroll, 480),
             (self._yagi_form, self._yagi_scroll, 520),
             (self._stacked_yagi_form, self._stacked_yagi_scroll, 560),
+            (
+                self._dual_polarization_yagi_form,
+                self._dual_polarization_yagi_scroll,
+                560,
+            ),
             (self._moxon_form, self._moxon_scroll, 480),
             (self._fan_dipole_form, self._fan_dipole_scroll, 480),
             (self._trap_dipole_form, self._trap_dipole_scroll, 500),
@@ -1247,6 +1268,7 @@ class MainWindow(QMainWindow):
         self._design_stack.addWidget(self._magnetic_loop_scroll)
         self._design_stack.addWidget(self._yagi_scroll)
         self._design_stack.addWidget(self._stacked_yagi_scroll)
+        self._design_stack.addWidget(self._dual_polarization_yagi_scroll)
         self._design_stack.addWidget(self._moxon_scroll)
         self._design_stack.addWidget(self._fan_dipole_scroll)
         self._design_stack.addWidget(self._trap_dipole_scroll)
@@ -1914,6 +1936,7 @@ class MainWindow(QMainWindow):
         self._magnetic_loop_form.retranslate()
         self._yagi_form.retranslate()
         self._stacked_yagi_form.retranslate()
+        self._dual_polarization_yagi_form.retranslate()
         self._moxon_form.retranslate()
         self._fan_dipole_form.retranslate()
         self._trap_dipole_form.retranslate()
@@ -2789,6 +2812,9 @@ class MainWindow(QMainWindow):
         elif isinstance(design.parameters, StackedYagiParameters):
             self._design_stack.setCurrentWidget(self._stacked_yagi_scroll)
             self._stacked_yagi_form.set_parameters(design.parameters)
+        elif isinstance(design.parameters, DualPolarizationYagiParameters):
+            self._design_stack.setCurrentWidget(self._dual_polarization_yagi_scroll)
+            self._dual_polarization_yagi_form.set_parameters(design.parameters)
         elif isinstance(design.parameters, MoxonParameters):
             self._design_stack.setCurrentWidget(self._moxon_scroll)
             self._moxon_form.set_parameters(design.parameters)
@@ -3536,6 +3562,7 @@ class MainWindow(QMainWindow):
                 DisconeParameters,
                 PhasedVerticalParameters,
                 StackedYagiParameters,
+                DualPolarizationYagiParameters,
                 TrapYagiParameters,
                 HexbeamParameters,
                 QuadBeamParameters,
@@ -3554,6 +3581,8 @@ class MainWindow(QMainWindow):
                 parameters = self._phased_vertical_form.parameters()
             elif isinstance(previous_design.parameters, StackedYagiParameters):
                 parameters = self._stacked_yagi_form.parameters()
+            elif isinstance(previous_design.parameters, DualPolarizationYagiParameters):
+                parameters = self._dual_polarization_yagi_form.parameters()
             elif isinstance(previous_design.parameters, QuadBeamParameters):
                 parameters = self._quad_beam_form.parameters()
             elif isinstance(previous_design.parameters, LogPeriodicParameters):
@@ -4916,6 +4945,8 @@ class MainWindow(QMainWindow):
             self._yagi_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, StackedYagiParameters):
             self._stacked_yagi_form.mark_starting_dimensions_pristine()
+        elif isinstance(parameters, DualPolarizationYagiParameters):
+            self._dual_polarization_yagi_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, MoxonParameters):
             self._moxon_form.mark_starting_dimensions_pristine()
 
@@ -5592,8 +5623,12 @@ class MainWindow(QMainWindow):
             and hasattr(parameters, "material")
             and cast(Any, parameters).material == default_material_for_template(selected)
         ):
-            if isinstance(parameters, StackedYagiParameters) and isinstance(
-                design.parameters, StackedYagiParameters
+            if (
+                isinstance(parameters, StackedYagiParameters)
+                and isinstance(design.parameters, StackedYagiParameters)
+            ) or (
+                isinstance(parameters, DualPolarizationYagiParameters)
+                and isinstance(design.parameters, DualPolarizationYagiParameters)
             ):
                 parameters = replace(
                     parameters,
@@ -7794,6 +7829,7 @@ class MainWindow(QMainWindow):
             self._magnetic_loop_form,
             self._yagi_form,
             self._stacked_yagi_form,
+            self._dual_polarization_yagi_form,
             self._moxon_form,
             self._fan_dipole_form,
             self._trap_dipole_form,

@@ -14,6 +14,9 @@ from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
+from ..domain.antennas.dual_polarization_yagi import (
+    DualPolarizationYagiParameters,
+)
 from ..domain.antennas.endfed import EndFedParameters
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
@@ -1423,6 +1426,41 @@ def render_construction_sheet(
             width=f"{parameters.width_m:.4f}",
             depth=f"{parameters.depth_m:.4f}",
             gap=f"{parameters.gap_m:.4f}",
+        )
+    elif isinstance(parameters, DualPolarizationYagiParameters):
+        yagi = parameters.yagi
+        mode = parameters.mode.value.upper()
+        port_note = (
+            "The active port is the SWR reference; the inactive port is open."
+            if parameters.inactive_polarization is not None
+            else (
+                "The primary port is horizontal; the hybrid input and CP system SWR are not modeled."
+                if parameters.is_circular
+                else "Both copies are driven by ideal sources; the feed network is not modeled."
+            )
+        )
+        feed_rows = f"""
+<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
+<tr><th>Mode</th><td>{_escape(mode)}</td></tr>
+<tr><th>Polarization spacing</th><td>{_length(parameters.spacing_m, display_units)}</td></tr>
+<tr><th>Boom envelope</th><td>{_length(parameters.boom_envelope_m, display_units)}</td></tr>
+<tr><th>Base boom length</th><td>{_length(parameters.boom_length_m, display_units)}</td></tr>
+<tr><th>Base Yagi elements</th><td>{len(yagi.elements)}</td></tr>
+<tr><th>Boom height</th><td>{_length(yagi.height_m, display_units)}</td></tr>
+<tr><th>Highest tip</th><td>{_length(parameters.highest_tip_m, display_units)}</td></tr>
+<tr><th>Vertical source amplitude</th><td>{parameters.vertical_amplitude:.3f}</td></tr>
+<tr><th>Vertical source phase</th><td>{parameters.vertical_phase_deg:.1f}°</td></tr>
+<tr><th>Feed</th><td>{_escape(port_note)}</td></tr>
+<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
+"""
+        construction_note = _note(
+            tr,
+            "Build two identical {elements}-element copies on one boom, separated "
+            "{spacing} along the boom. The active port is the SWR reference; the "
+            "inactive port is open. The boom, mounts, and feed network are not modeled, "
+            "and the CP metrics are evidence C.",
+            elements=len(yagi.elements),
+            spacing=f"{parameters.spacing_m:.4f}",
         )
     elif isinstance(parameters, StackedYagiParameters):
         yagi = parameters.yagi

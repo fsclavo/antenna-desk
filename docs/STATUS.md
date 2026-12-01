@@ -2,11 +2,24 @@
 
 **Updated:** 2026-12-01
 **Latest published release:** `0.13.0` (2026-11-30)
-**Development schema:** `74`
-**Current product track:** 1.2 Site and exploration
+**Development schema:** `75`
+**Current product track:** post-1.2 dual-polarization Yagi (DP2 done; DP3 next)
 
 ## Where we are
 
+- DP2 first slice is **implemented 2026-12-01** with **schema 75**. The
+  dual-polarization Yagi is a composed family: one horizontal and one vertical
+  copy on a shared boom and mast, symmetric longitudinal spacing (default
+  0.025 λ, range 0.01–0.10 λ), H/V/RHCP/LHCP/custom ideal modes, both catalog
+  routes, inline editor, scene, design/construction reports, persistence, and
+  real `nec2c` coverage. H/V modes drive one port and leave the other open; CP
+  modes drive both ideal sources. The primary port is the SWR reference, not a
+  hybrid input; the hybrid, isolation, per-port powers, and CP system SWR
+  remain DP3. Evidence C, no CP optimizer, no conductive boom. Full gate with
+  `NEC2C`: **5,037 passed, 1 skipped**; solver-marked integration: **199
+  passed**. Manual DP2 QA is still pending. See
+  [`ADR-0060`](ADR/0060-dual-polarization-yagi.md) and the
+  [`DP2 QA checklist`](archive/qa/QA_CHECKLIST_2026-12-01_dp2.md).
 - DP1 is **complete 2026-12-01**. ADR-0060 accepts a composed crossed-Yagi
   family for DP2: identical H/V copies, symmetric longitudinal spacing
   (default 0.025 λ, minimum 0.01 λ), a shared boom axis and mast, H/V/RHCP/LHCP
@@ -234,7 +247,7 @@
   work, not another standalone refactor.
 - PF1 is **closed 2026-11-24** after manual validation of the incident-scale
   project. `.antennadesk` is a deterministic ZIP container (container 1,
-  current schema 74) with separate project, design, run, raw-text, and
+  current schema 75) with separate project, design, run, raw-text, and
   optimization entries;
   per-entry limits, CRC32/SHA-256 checks, atomic writes, and no
   gzip/plain-JSON reader or migration from schema 58 and older. Opening is
@@ -303,10 +316,10 @@
 ## Next
 
 1. Verify the published 0.13.0 artifacts and checksums on the target desktops.
-2. Start DP2, the first dual-polarization Yagi family slice, from the accepted
-   ADR-0060 boundary; DP1 is complete and adds no production code or schema.
-   UX62, C7h, DL3, DL6's first slice, DL7, and the canceled DL4 are closed or
-   bounded.
+2. Start DP3, the two-port/quadrature-hybrid feed for the crossed Yagi, from
+   the accepted DP1/DP2 boundary. DP2 is implemented with schema 75; DP3 adds
+   the hybrid input, isolation, per-port powers, feed lines, and a meaningful
+   CP system SWR.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

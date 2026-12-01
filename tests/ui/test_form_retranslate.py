@@ -14,6 +14,9 @@ from antennadesk.ui.units import UnitSystem
 from antennadesk.ui.widgets.beverage_form import BeverageForm
 from antennadesk.ui.widgets.biquad_form import BiquadForm
 from antennadesk.ui.widgets.discone_form import DisconeForm
+from antennadesk.ui.widgets.dual_polarization_yagi_form import (
+    DualPolarizationYagiForm,
+)
 from antennadesk.ui.widgets.endfed_form import EndFedForm
 from antennadesk.ui.widgets.fan_dipole_form import FanDipoleForm
 from antennadesk.ui.widgets.flower_pot_form import FlowerPotForm
@@ -48,6 +51,7 @@ FORMS = (
     (MagneticLoopForm, "magnetic_loop.diameter"),
     (YagiForm, "field.frequency"),
     (StackedYagiForm, "stacked_yagi.level_count"),
+    (DualPolarizationYagiForm, "dual_polarization_yagi.mode"),
     (MoxonForm, "moxon.width"),
     (FanDipoleForm, "field.frequency"),
     (TrapDipoleForm, "trap_dipole.low_band"),

@@ -21,7 +21,16 @@ from ..domain.projects.project import DesignVariant, Project
 from .localization import Labeler, identity_labeler
 
 BEAM_TYPES = frozenset(
-    {"yagi", "stacked_yagi", "moxon", "log_periodic", "hexbeam", "trap_yagi", "quad_beam"}
+    {
+        "yagi",
+        "stacked_yagi",
+        "dual_polarization_yagi",
+        "moxon",
+        "log_periodic",
+        "hexbeam",
+        "trap_yagi",
+        "quad_beam",
+    }
 )
 
 CHECKLIST_LABELS_EN: dict[str, str] = {

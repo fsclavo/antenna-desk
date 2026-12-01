@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Dual-polarization Yagi (schema 75).** A composed crossed-Yagi family copies
+  one horizontal and one vertical Yagi onto a shared boom and mast. It offers
+  H, V, RHCP, LHCP, and custom ideal amplitude/phase modes, a longitudinal
+  spacing field (default 0.025 λ, range 0.01–0.10 λ), per-port source results,
+  and CP metrics from the existing far field. The active port is the SWR
+  reference; the inactive port is open. DP2 uses ideal sources only: no hybrid,
+  feed line, relay, isolation, conductive boom, or CP system SWR. Evidence C.
 - **Pattern radial scale selector.** The Pattern tab now offers a shared
   **Scale** selector for the 2D polar cuts and the 3D lobe. **Auto** keeps the
   current min–max mapping; **−20/−30/−40/−60 dB** puts 0 dB at the pattern peak

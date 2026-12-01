@@ -1378,6 +1378,44 @@ loss-induced input-impedance shift and a measured broadband splitter/isolation
 model are not modeled. Verify the pattern,
 per-port impedance, and match with the solver or a measurement.
 
+## Create a dual-polarization Yagi
+
+Choose **File → New Antenna... → Dual-polarization Yagi** to copy one Yagi
+horizontally and vertically on a shared boom and mast. The editor contains the
+base Yagi table and installation fields plus **Polarization mode**,
+**Polarization spacing**, and, in **Custom** mode, the vertical amplitude and
+phase. The base Yagi must remain horizontal, straight-driven, untapered, and
+1:1; folded driven elements, the beta/hairpin match, per-port transformers,
+gamma matches, and a conductive boom are not modeled.
+
+**Polarization mode** selects:
+
+- **Horizontal** or **Vertical**: one copy is driven and the other port is
+  left open. The active port is the SWR reference; the inactive copy remains
+  as an open parasitic element.
+- **RHCP** or **LHCP**: both copies are driven by ideal sources with equal
+  amplitude and a ±90° phase. The horizontal copy is source 1 and the vertical
+  copy is source 2. The sense is tied to the declared forward axis; reversing
+  the boom flips it.
+- **Custom**: the vertical source uses the entered ideal amplitude and phase.
+
+**Polarization spacing** is the center-to-center longitudinal separation along
+the boom. The default is 0.025 wavelength; the allowed range is 0.01 to 0.10
+wavelength. Zero or coincident feeds are rejected. The boom envelope in the
+summary includes the spacing. One shared mast and guy set, if configured, are
+built once behind the rear-most copy.
+
+The reported SWR is the **primary antenna port**, not a hybrid input. In CP
+modes the horizontal port is primary. The pattern, axial ratio, sense, CP gain,
+and XPD are available in the existing Pattern results, but the hybrid input,
+isolation, per-port powers, feed lines, and CP system SWR require DP3 and are
+not modeled. Realized gain uses only the primary-port mismatch. The family is
+**evidence C**: the crossed geometry and 0.025-wavelength default come from the
+DP1 starting study, not a published crossed-Yagi measurement. The boom, element
+mounts, mast interaction, and feed network remain unmodeled. Verify CP gain,
+axial ratio, and impedance with a measurement before claiming them. The family
+optimizer is unavailable until a CP-aware objective exists.
+
 ## Create a phased vertical array
 
 Choose **File → New Antenna... → Phased vertical array** for two to four

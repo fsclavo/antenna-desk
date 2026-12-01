@@ -255,7 +255,7 @@ The second slice adds two multi-wire templates:
 `AntennaDesignParameters` is the union of the supported parameter types.
 `DesignVariant` stores the union and validates that `antenna_type` matches the
 parameters. The canonical model remains the shared `AntennaModel`, so the
-solver adapter does not need geometry-specific branches. Schema version 74 is
+solver adapter does not need geometry-specific branches. Schema version 75 is
 current: parameter payloads are additive within the current container. A
 design may also store an optional analysis band plan; it is intent metadata
 and never changes the canonical geometry. Series RLC loads are
@@ -406,7 +406,7 @@ debounced after design edits and skipped above 2 MB. A normal save or close
 removes both; startup offers recover or discard. Recording a simulation result
 alone does not trigger autosave. The schema and container history is
 single-sourced in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md#schema-policy); the
-current build has no gzip/plain-JSON reader and migrates schemas 59 through 72
+current build has no gzip/plain-JSON reader and migrates schemas 59 through 74
 in place on open.
 
 Simulation runs are persisted as immutable runs (introduced in schema 30). Raw

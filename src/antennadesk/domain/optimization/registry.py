@@ -18,6 +18,7 @@ from ..antennas.custom import CustomAntennaParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
 from ..antennas.discone import DisconeParameters
+from ..antennas.dual_polarization_yagi import DualPolarizationYagiParameters
 from ..antennas.endfed import EndFedParameters, EndFedPreset
 from ..antennas.fan_dipole import FanDipoleParameters
 from ..antennas.flower_pot import FlowerPotParameters
@@ -85,6 +86,7 @@ _REASON_RANDOM_WIRE = "optimize.unavailable.random_wire"
 _REASON_CUSTOM_GENERATOR = "optimize.unavailable.custom_generator"
 _REASON_CUSTOM_GEOMETRY = "optimize.unavailable.custom_geometry"
 _REASON_HEXBEAM_MULTIBAND = "optimize.unavailable.hexbeam_multiband"
+_REASON_DUAL_POLARIZATION = "optimize.unavailable.dual_polarization_yagi"
 _REASON_FREQUENCY_MISMATCH = "optimize.unavailable.frequency_mismatch"
 _REASON_UNSUPPORTED = "optimize.unavailable.unsupported"
 
@@ -204,6 +206,8 @@ def _optimizer_availability(
         return OptimizerAvailability(descriptor=t2fd_descriptor(parameters))
     if isinstance(parameters, MoxonParameters):
         return OptimizerAvailability(descriptor=moxon_descriptor(parameters))
+    if isinstance(parameters, DualPolarizationYagiParameters):
+        return OptimizerAvailability(reason_key=_REASON_DUAL_POLARIZATION)
     if isinstance(parameters, TransmissionLineDoubletParameters):
         return OptimizerAvailability(descriptor=transmission_line_doublet_descriptor(parameters))
     if isinstance(parameters, ZeppParameters):
@@ -256,6 +260,7 @@ KNOWN_UNAVAILABLE_TYPES = frozenset(
     {
         MagneticLoopParameters,
         LogPeriodicParameters,
+        DualPolarizationYagiParameters,
         CustomAntennaParameters,
     }
 )
@@ -273,6 +278,7 @@ OPTIMIZER_REASON_KEYS = frozenset(
         _REASON_CUSTOM_GENERATOR,
         _REASON_CUSTOM_GEOMETRY,
         _REASON_HEXBEAM_MULTIBAND,
+        _REASON_DUAL_POLARIZATION,
         _REASON_FREQUENCY_MISMATCH,
         _REASON_UNSUPPORTED,
     }

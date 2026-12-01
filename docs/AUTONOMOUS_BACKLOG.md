@@ -92,14 +92,14 @@ deferred by UX56–UX57. See §UX62.
 
 DP1–DP5 are a dual-polarization Yagi track opened 2026-12-01. It is
 post-1.2 product work: it starts only after the active site/exploration wave and
-the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**;
-DP2 is the first family slice, DP3 adds the two-port/quadrature-hybrid feed,
-DP4 adds CP-aware optimization and presentation, and DP5 is the
-conductive-boom/validation follow-up and remains blocked on DL5 and a traceable
-source or measurement. DP2–DP3 are P2; DP4 is P3; DP5 is P3/blocked. Here P2
-means planned post-1.2 work with a committed order, and P3 means optional or
-blocked follow-up. The track is a new composed family, not a flag on
-`YagiParameters`; DP1 changed no current behavior and DP2 has not started.
+the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**; DP2
+(first family slice) is **implemented 2026-12-01 with schema 75**; DP3 adds the
+two-port/quadrature-hybrid feed, DP4 adds CP-aware optimization and presentation,
+and DP5 is the conductive-boom/validation follow-up and remains blocked on DL5
+and a traceable source or measurement. DP3 is P2; DP4 is P3; DP5 is P3/blocked.
+Here P2 means planned post-1.2 work with a committed order, and P3 means optional
+or blocked follow-up. The track is a new composed family, not a flag on
+`YagiParameters`; DP1 changed no behavior and DP2 adds the family additively.
 See §Dual-polarization Yagi.
 
 FP1 is a VHF/portable catalog addition, not part of the active 1.2 sequence.
@@ -145,7 +145,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX61 | Large-font layout guard, Windows closure, and docs | S–M | UX58–UX60 | **Done 2026-11-27.** 26 dialogs × EN/ES × Medium/Large × (920×640 + initial size); no horizontal scrollbar, actions visible/outside the scroll. Windows 3.12/3.13 layout batch: 330 passed. README `tests` badge passing. Manual Linux/Windows light-dark and 125%/150% checklist passed. See §UX61. |
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
-| DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 or next free | **Planned; P2.** New composed family with H/V/RHCP/LHCP modes, a shared boom axis and mast, both catalog routes, form, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2. |
+| DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054 | **Planned 2026-12-01; P2.** 3-port hybrid input + H/V, isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, and per-port matching. Makes the CP system SWR meaningful. See §DP3. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
@@ -3598,7 +3598,7 @@ Do not start any slice by adding a global current-units singleton, a
 Those alternatives are rejected in ADR-0044.
 
 
-## Dual-polarization Yagi family (planned 2026-12-01)
+## Dual-polarization Yagi family (implemented DP1–DP2 2026-12-01)
 
 **Status:** planned; not started. **Priority:** DP1–DP3 P2, DP4 P3, DP5
 P3/blocked. **Order:** DP1 → DP2 → DP3 → DP4 → DP5. **Release:** post-1.2; do
@@ -3739,6 +3739,15 @@ degrades CP unacceptably, stop and choose a different geometry before DP2.
 
 ### DP2 — First family slice (P2, L, 3–5 weeks)
 
+**Status:** **done 2026-12-01** with **schema 75**. The family, canonical
+geometry, persistence, catalog routes, inline editor, dialog, scene, reports,
+optimizer-unavailable reason, and real `nec2c` tests are implemented. Full gate
+with `NEC2C`: **5,037 passed, 1 skipped**; solver-marked integration: **199
+passed**. Manual desktop QA remains pending. The
+hybrid, isolation, per-port powers, and CP system SWR remain DP3; the
+conductive boom and measured validation remain DP5. See ADR-0060 and
+`docs/spikes/dp1-crossed-yagi-spike.md`.
+
 **Goal:** a usable dual-polarization Yagi family for H/V and CP exploration,
 using the existing solver and ideal sources.
 
@@ -3798,8 +3807,8 @@ using the existing solver and ideal sources.
 
 **Persistence:**
 
-- New payload and domain mapping; schema 75 or the next free version; a
-  metadata-only migration from the previous schema because existing designs do
+- New payload and domain mapping; schema 75; a
+  metadata-only migration from 74 because existing designs do
   not change.
 - Round-trip, schema-guard, container, and example/fixture refresh tests.
 - Do not add the derived `AntennaModel` to the file; persist parameters only,
@@ -3859,6 +3868,22 @@ measurement validation.
 **Risks:** the offset/clearance trade-off, UI surface, misleading SWR if the
 labels are weak, and folded/hairpin scope creep. Mitigate with the DP1 decision
 matrix, the out-of-scope list, and a visible limitations card.
+
+**Implementation (2026-12-01):**
+
+- `domain/antennas/dual_polarization_yagi.py` adds the composed family,
+  canonical H/V builders, inactive-port split, CP/custom sources, spacing and
+  ground-clearance validation.
+- Schema 75 adds the payload, additive 74→75 migration, manifest/version
+  support, and domain/payload round-trips.
+- Catalog, inline editor, dialog, main-window stack, scene dimensions, design
+  summary, construction sheet/BOM, evidence registry, and the explicit
+  `optimize.unavailable.dual_polarization_yagi` reason are wired.
+- Real `nec2c` coverage checks H mode (one source) and LHCP (two sources,
+  finite per-port powers, axial ratio, CP gain, sense).
+- Tests cover domain validation/symmetry/schema round-trip, 74→75 container
+  migration, catalog routes, dialog/form, layout, units, retranslate, scene,
+  reports/BOM, optimizer availability, and the real solver.
 
 ### DP3 — Two-port/quadrature-hybrid feed (P2, L, 2–4 weeks)
 
@@ -4069,15 +4094,14 @@ decision:
 
 ## Current baseline
 
-- Schema: **74**; container version 1.
-- Full gate: **5,004 passed, 1 skipped** on 2026-12-01 after UX62, the Smith
-  preview, tuner branch detail, per-band worst-point sweep, and operator branch
-  V/I limits, C7h, PF2 streaming write, the DL3 managed-value closure, and the
-  UX58–UX61 layout work. The 0.11.1 release covers the optimizer close/cancel
-  lifecycle fix.
-  Real `nec2c` integration: **186 passed** in the 0.13.0 gate; UX62 changed no
-  solver code. The suite also covers the QA and technical-debt closure,
-  technical-debt closure,
+- Schema: **75**; container version 1.
+- Full gate: **5,037 passed, 1 skipped** on 2026-12-01 after DP2 (dual-polarization
+  Yagi and schema 75), DP1, UX62, the Smith preview, tuner branch detail,
+  per-band worst-point sweep, and operator branch V/I limits, C7h, PF2 streaming
+  write, the DL3 managed-value closure, and the UX58–UX61 layout work. The
+  0.11.1 release covers the optimizer close/cancel lifecycle fix.
+  Real `nec2c` integration: **199 passed** (solver-marked integration). The suite
+  also covers the QA and technical-debt closure,
   main-window extractions, the save/load size invariant fix, PF1 container,
   lazy open/save/compact, PreparedProject, DL7 site ground, and VR1 radial
   droop (typed simulation specs, pattern presets, and

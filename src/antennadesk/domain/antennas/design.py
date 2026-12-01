@@ -16,6 +16,10 @@ from .biquad import (
 from .custom import ANTENNA_TYPE_CUSTOM, CustomAntennaParameters
 from .dipole import ANTENNA_TYPE_WIRE_DIPOLE, DipoleParameters
 from .discone import ANTENNA_TYPE_DISCONE, DisconeParameters
+from .dual_polarization_yagi import (
+    ANTENNA_TYPE_DUAL_POLARIZATION_YAGI,
+    DualPolarizationYagiParameters,
+)
 from .endfed import ANTENNA_TYPE_ENDFED, EndFedParameters
 from .fan_dipole import ANTENNA_TYPE_FAN_DIPOLE, FanDipoleParameters
 from .flower_pot import ANTENNA_TYPE_FLOWER_POT, FlowerPotParameters
@@ -71,6 +75,7 @@ AntennaDesignParameters = (
     | InvertedLParameters
     | YagiParameters
     | StackedYagiParameters
+    | DualPolarizationYagiParameters
     | MoxonParameters
     | FanDipoleParameters
     | EndFedParameters
@@ -137,6 +142,8 @@ def antenna_type_for(parameters: AntennaDesignParameters) -> str:
         return ANTENNA_TYPE_YAGI
     if isinstance(parameters, StackedYagiParameters):
         return ANTENNA_TYPE_STACKED_YAGI
+    if isinstance(parameters, DualPolarizationYagiParameters):
+        return ANTENNA_TYPE_DUAL_POLARIZATION_YAGI
     if isinstance(parameters, MoxonParameters):
         return ANTENNA_TYPE_MOXON
     if isinstance(parameters, FanDipoleParameters):

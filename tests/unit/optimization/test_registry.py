@@ -17,6 +17,9 @@ from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters, antenna_type_for
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
+from antennadesk.domain.antennas.dual_polarization_yagi import (
+    dual_polarization_yagi_parameters,
+)
 from antennadesk.domain.antennas.endfed import (
     EndFedParameters,
     EndFedPreset,
@@ -1209,11 +1212,16 @@ def test_unavailable_families_have_explicit_reasons() -> None:
         preset=EndFedPreset.RANDOM_WIRE,
     )
     custom = _custom()
+    dual = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+    )
 
     for parameters, expected in (
         (magnetic, "optimize.unavailable.magnetic_loop"),
         (random_wire, "optimize.unavailable.random_wire"),
         (custom, "optimize.unavailable.custom_geometry"),
+        (dual, "optimize.unavailable.dual_polarization_yagi"),
     ):
         availability = optimizer_availability(parameters)
         assert not availability.available

@@ -15,6 +15,9 @@ from antennadesk.domain.antennas.biquad import (
 from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
+from antennadesk.domain.antennas.dual_polarization_yagi import (
+    dual_polarization_yagi_parameters,
+)
 from antennadesk.domain.antennas.endfed import (
     EndFedParameters,
     EndFedPreset,
@@ -156,6 +159,10 @@ def _parameters_for(key: str) -> object:
             count=2,
             spacing_m=10.6,
             phase_step_deg=180.0,
+        ),
+        "dual_polarization_yagi": dual_polarization_yagi_parameters(
+            frequency_hz=145_000_000.0,
+            height_m=12.0,
         ),
         "moxon": MoxonParameters(
             frequency_hz=14_100_000.0,
@@ -421,6 +428,7 @@ ESTIMATORLESS_CATALOG_KEYS = frozenset(
         "trap_yagi",
         "phased_vertical",
         "stacked_yagi",
+        "dual_polarization_yagi",
         "trap_dipole",
         "zepp",
         "zs6bkw",

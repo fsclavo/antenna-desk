@@ -286,10 +286,9 @@ Wilkinson mode, and level 1 in ideal/phase-line mode. A vertical-polarized stack
 the levels farther apart than the longest element or the wire copies overlap.
 The family is experimental and makes no stacking-gain claim.
 
-### DualPolarizationYagiParameters (planned for DP2)
+### DualPolarizationYagiParameters
 
-**Status:** planned; not implemented. ADR-0060 accepts the model, and DP1
-changed no production code or schema.
+**Status:** implemented in DP2 with schema 75. ADR-0060 records the model.
 
 A composed family that holds one base `YagiParameters` and copies it twice on a
 shared boom axis: horizontal (elements along y) and vertical (elements along z).
@@ -982,7 +981,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `74`; the application writes version 74 and
+trusted. The current schema is `75`; the application writes version 75 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -993,7 +992,10 @@ expands its common per-level matching network into one entry per level; a 66
 container loads unchanged because per-level transformer ratios are optional; a
 67 container loads unchanged because tolerance fields default to zero; a 68
 container loads unchanged because branch loss defaults to zero; a 69 container
-loads unchanged because isolation-resistor inductance defaults to zero. The
+loads unchanged because isolation-resistor inductance defaults to zero; schemas
+70–74 load unchanged because their added fields and families are optional; a 74
+container loads unchanged because the dual-polarization Yagi family is additive,
+and saving rewrites it as schema 75. The
 project has not shipped to users, so no legacy reader is retained. The complete
 example
 lives in [`examples/dipole_40m.antennadesk`](../examples/dipole_40m.antennadesk)
@@ -1013,7 +1015,7 @@ migration.
 
 ## Schema policy
 
-- Current version: `74`.
+- Current version: `75`.
 - Container version 1 and schema versions 59 through 70 are accepted. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the

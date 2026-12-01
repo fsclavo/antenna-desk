@@ -621,7 +621,7 @@ and verify the result with simulation or measurement. A frequency change never
 silently rescales tuned geometry. These are model-quality and invariant checks;
 they do not promote the estimate's confidence or establish measured accuracy.
 
-### Dual-polarization Yagi scope (planned, DP2)
+### Dual-polarization Yagi scope (implemented, DP2)
 
 There is no frequency-first estimator for the crossed Yagi. DP2 starts from a
 base `YagiParameters` and copies it twice with the accepted longitudinal spacing

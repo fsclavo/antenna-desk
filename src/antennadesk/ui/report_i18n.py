@@ -887,6 +887,13 @@ REPORT_SPANISH: dict[str, str] = {
         "Construí un rectángulo Moxon con elementos de {width} m, una separación "
         "de {depth} m y puntas dobladas que dejan una separación de {gap} m."
     ),
+    "Build two identical {elements}-element copies on one boom, separated {spacing} along the boom. The active port is the SWR reference; the inactive port is open. The boom, mounts, and feed network are not modeled, and the CP metrics are evidence C.": (  # noqa: E501
+        "Construí dos copias idénticas de {elements} elementos sobre un boom, "
+        "separadas {spacing} a lo largo del boom. El puerto activo es la "
+        "referencia de ROE; el puerto inactivo está abierto. El boom, los "
+        "soportes y la red de alimentación no están modelados, y las métricas CP "
+        "son evidencia C."
+    ),
     "Build an M-shaped driver with {driver} m half-lengths and a U-shaped reflector with {reflector} m half-lengths on a six-spreader frame with a {turning} m turning radius. Set the tip gap to {tip_gap} m and feed the center of the M. The reflector wraps the rear three sides; the frame, spreader sag, feed balun, and multi-band nesting are not modeled.": (  # noqa: E501
         "Construí un excitador en forma de M con semilongitudes de {driver} m y "
         "un reflector en forma de U con semilongitudes de {reflector} m sobre un "

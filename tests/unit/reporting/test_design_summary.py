@@ -921,6 +921,27 @@ def test_installation_profile_rows_describe_the_active_site() -> None:
     assert installation_profile_rows(None) == ()
 
 
+def test_dual_polarization_yagi_summary_reports_mode_and_spacing() -> None:
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+    )
+    rows = dict(design_summary_rows(parameters))
+
+    assert rows["Type"] == "Dual-polarization Yagi"
+    assert rows["Mode"] == "LHCP"
+    assert rows["Elements"] == "5"
+    assert rows["Polarization spacing"] == f"{parameters.spacing_m:.4f} m"
+    assert rows["Feed"] == "ideal H/V sources; no hybrid"
+    assert rows["Boom height"] == "12.0000 m"
+
+
 def test_stacked_yagi_summary_reports_levels_spacing_and_ideal_feed() -> None:
     from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
     from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters

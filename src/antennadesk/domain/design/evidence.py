@@ -182,6 +182,26 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "verify spacing, phase, and matching with the solver or a measurement."
         ),
     ),
+    "dual_polarization_yagi": EvidenceEntry(
+        template="dual_polarization_yagi",
+        level=EvidenceLevel.EXPERIMENTAL,
+        source=(
+            "DP1 145 MHz NEC2C spike: one NBS five-element Yagi copied "
+            "horizontally and vertically with a symmetric longitudinal offset; "
+            "no published crossed-Yagi measurement or independent reference is used"
+        ),
+        tolerance="Not applicable (structural)",
+        limitation=(
+            "The base Yagi is a scaled NBS starting design. The crossed geometry, "
+            "0.025-wavelength default spacing, open inactive port, ideal sources, "
+            "and CP metrics are not validated. The boom, element mounts, mast "
+            "interaction, hybrid, feed lines, relay, isolation, and CP system SWR "
+            "are not modeled. The reported SWR is the primary antenna port, not a "
+            "hybrid input. CP gain and axial ratio are descriptive until a "
+            "measurement or published crossed-Yagi reference exists; no gain or "
+            "polarization accuracy claim is made."
+        ),
+    ),
     "log_periodic": EvidenceEntry(
         template="log_periodic",
         level=EvidenceLevel.PUBLISHED,

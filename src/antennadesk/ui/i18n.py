@@ -1312,6 +1312,20 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "ideales de fase y amplitud; el nivel 1 es la alimentación principal."
         ),
     },
+    "catalog.dual_polarization_yagi": {
+        Language.ENGLISH: "Dual-polarization Yagi",
+        Language.SPANISH: "Yagi de doble polarización",
+    },
+    "catalog.dual_polarization_yagi.description": {
+        Language.ENGLISH: (
+            "One Yagi copied horizontally and vertically on a shared boom, with "
+            "H/V or ideal CP excitation. Evidence C; no hybrid or conductive boom."
+        ),
+        Language.SPANISH: (
+            "Un Yagi copiado en horizontal y vertical sobre un boom compartido, con "
+            "excitación H/V o CP ideal. Evidencia C; sin híbrido ni boom conductor."
+        ),
+    },
     "catalog.yagi.description": {
         Language.ENGLISH: (
             "Editable multi-element Yagi with horizontal or vertical "
@@ -4513,6 +4527,51 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "Reconstruye el Yagi base con el preset inicial NBS en la frecuencia "
             "actual y fija una separación de media onda; conserva la cantidad, la "
             "fase, la relación de amplitud, el conductor y el suelo."
+        ),
+    },
+    "help.dual_polarization_yagi.mode": {
+        Language.ENGLISH: (
+            "H and V drive one copy and leave the other port open. RHCP/LHCP use "
+            "equal ideal sources with the V copy at -90°/+90° for the declared "
+            "forward axis. Custom keeps the requested ideal amplitude and phase."
+        ),
+        Language.SPANISH: (
+            "H y V alimentan una copia y dejan el otro puerto abierto. RHCP/LHCP usan "
+            "fuentes ideales iguales con la copia V a -90°/+90° para el eje frontal "
+            "declarado. Personalizado conserva la amplitud y fase ideales pedidas."
+        ),
+    },
+    "help.dual_polarization_yagi.spacing": {
+        Language.ENGLISH: (
+            "Center-to-center longitudinal separation of the H and V copies. Default "
+            "is 0.025 wavelength; the allowed range is 0.01 to 0.10 wavelength. Zero "
+            "or coincident feeds are rejected."
+        ),
+        Language.SPANISH: (
+            "Separación longitudinal entre centros de las copias H y V. Por defecto "
+            "0,025 longitudes de onda; el rango permitido es 0,01 a 0,10. Se rechazan "
+            "la separación cero y las alimentaciones coincidentes."
+        ),
+    },
+    "help.dual_polarization_yagi.custom_amplitude": {
+        Language.ENGLISH: (
+            "Ideal vertical-source amplitude relative to the horizontal source in "
+            "Custom mode. This is not a hybrid or feed-network model."
+        ),
+        Language.SPANISH: (
+            "Amplitud ideal de la fuente vertical respecto de la horizontal en modo "
+            "Personalizado. No es un modelo de híbrido ni de red de alimentación."
+        ),
+    },
+    "help.dual_polarization_yagi.custom_phase": {
+        Language.ENGLISH: (
+            "Ideal vertical-source phase relative to the horizontal source in Custom "
+            "mode. Use the RHCP/LHCP modes for the conventional ±90° excitation."
+        ),
+        Language.SPANISH: (
+            "Fase ideal de la fuente vertical respecto de la horizontal en modo "
+            "Personalizado. Usá los modos RHCP/LHCP para la excitación convencional "
+            "de ±90°."
         ),
     },
     "help.phased_vertical.load_starting": {
@@ -12178,6 +12237,124 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Stacked Yagi Generator",
         Language.SPANISH: "Generador de Yagi apilado",
     },
+    "dual_polarization_yagi.title": {
+        Language.ENGLISH: "Dual-Polarization Yagi Generator",
+        Language.SPANISH: "Generador de Yagi de doble polarización",
+    },
+    "dual_polarization_yagi.mode": {
+        Language.ENGLISH: "Polarization mode",
+        Language.SPANISH: "Modo de polarización",
+    },
+    "dual_polarization_yagi.mode.h": {
+        Language.ENGLISH: "Horizontal (vertical port open)",
+        Language.SPANISH: "Horizontal (puerto vertical abierto)",
+    },
+    "dual_polarization_yagi.mode.v": {
+        Language.ENGLISH: "Vertical (horizontal port open)",
+        Language.SPANISH: "Vertical (puerto horizontal abierto)",
+    },
+    "dual_polarization_yagi.mode.rhcp": {
+        Language.ENGLISH: "RHCP (ideal -90°)",
+        Language.SPANISH: "RHCP (-90° ideal)",
+    },
+    "dual_polarization_yagi.mode.lhcp": {
+        Language.ENGLISH: "LHCP (ideal +90°)",
+        Language.SPANISH: "LHCP (+90° ideal)",
+    },
+    "dual_polarization_yagi.mode.custom": {
+        Language.ENGLISH: "Custom ideal amplitude/phase",
+        Language.SPANISH: "Amplitud/fase ideal personalizada",
+    },
+    "dual_polarization_yagi.spacing": {
+        Language.ENGLISH: "Polarization spacing",
+        Language.SPANISH: "Separación de polarización",
+    },
+    "dual_polarization_yagi.custom_amplitude": {
+        Language.ENGLISH: "Vertical/Horizontal amplitude",
+        Language.SPANISH: "Amplitud vertical/horizontal",
+    },
+    "dual_polarization_yagi.custom_phase": {
+        Language.ENGLISH: "Vertical phase relative to horizontal",
+        Language.SPANISH: "Fase vertical respecto de la horizontal",
+    },
+    "dual_polarization_yagi.geometry": {
+        Language.ENGLISH: (
+            "Boom envelope {envelope}; polarization spacing {spacing}; "
+            "H and V copies share the mast."
+        ),
+        Language.SPANISH: (
+            "Envolvente del boom {envelope}; separación de polarización {spacing}; "
+            "las copias H y V comparten el mástil."
+        ),
+    },
+    "dual_polarization_yagi.scene_note": {
+        Language.ENGLISH: (
+            "Two identical copies, {spacing} apart along a {envelope} boom; mode "
+            "{mode}; shared mast. Evidence C: boom, mounts, and feed are not modeled."
+        ),
+        Language.SPANISH: (
+            "Dos copias idénticas, separadas {spacing} sobre un boom de {envelope}; "
+            "modo {mode}; mástil compartido. Evidencia C: boom, soportes y "
+            "alimentación no están modelados."
+        ),
+    },
+    "dual_polarization_yagi.plan_note": {
+        Language.ENGLISH: (
+            "Plan view: the vertical elements are edge-on; use the 3D or elevation "
+            "view to inspect both polarizations."
+        ),
+        Language.SPANISH: (
+            "Planta: los elementos verticales se ven de canto; usá la vista 3D o de "
+            "elevación para inspeccionar ambas polarizaciones."
+        ),
+    },
+    "dual_polarization_yagi.port_note": {
+        Language.ENGLISH: (
+            "The active port is the SWR reference. In H/V modes the inactive port "
+            "is open. In CP modes the primary port is horizontal; the hybrid input, "
+            "isolation, and CP system SWR are not modeled."
+        ),
+        Language.SPANISH: (
+            "El puerto activo es la referencia de ROE. En H/V el puerto inactivo "
+            "está abierto. En CP el puerto primario es horizontal; la entrada del "
+            "híbrido, el aislamiento y la ROE del sistema CP no están modelados."
+        ),
+    },
+    "dual_polarization_yagi.feed_note": {
+        Language.ENGLISH: (
+            "DP2 uses ideal voltage sources only. Do not connect a real hybrid or "
+            "read the primary-port SWR as a CP system SWR."
+        ),
+        Language.SPANISH: (
+            "DP2 usa solo fuentes de tensión ideales. No conectes un híbrido real "
+            "ni leas la ROE del puerto primario como ROE del sistema CP."
+        ),
+    },
+    "dual_polarization_yagi.hint": {
+        Language.ENGLISH: (
+            "The NBS five-element Yagi is copied horizontally and vertically on one "
+            "boom. The default 0.025 wavelength spacing is a DP1 starting value, "
+            "not a validated CP design."
+        ),
+        Language.SPANISH: (
+            "El Yagi NBS de cinco elementos se copia en horizontal y vertical sobre "
+            "un boom. La separación por defecto de 0,025 longitudes de onda es un "
+            "valor inicial de DP1, no un diseño CP validado."
+        ),
+    },
+    "dual_polarization_yagi.evidence": {
+        Language.ENGLISH: (
+            "Evidence C: no published crossed-Yagi measurement is used. The boom, "
+            "mounts, feed network, and isolation are not modeled. Verify CP gain, "
+            "axial ratio, and impedance with a measurement before claiming them."
+        ),
+        Language.SPANISH: (
+            "Evidencia C: no se usa una medición publicada de Yagi cruzado. El boom, "
+            "los soportes, la red de alimentación y el aislamiento no están modelados. "
+            "Verificá ganancia CP, relación axial e impedancia con una medición antes "
+            "de afirmarlas."
+        ),
+    },
     "stacked_yagi.level_count": {
         Language.ENGLISH: "Levels",
         Language.SPANISH: "Niveles",
@@ -17557,6 +17734,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "Fijá una altura máxima en el editor de la pila para definir la "
             "envolvente mecánica; la optimización de separación y fase necesita "
             "ese límite."
+        ),
+    },
+    "optimize.unavailable.dual_polarization_yagi": {
+        Language.ENGLISH: (
+            "No CP-aware objective exists yet. DP2 ships without an optimizer; do not "
+            "optimize the linear base Yagi and present it as a CP result."
+        ),
+        Language.SPANISH: (
+            "Todavía no existe un objetivo con CP. DP2 no incluye optimizador; no "
+            "optimices el Yagi lineal base y lo presentes como resultado CP."
         ),
     },
     "optimize.unavailable.magnetic_loop": {

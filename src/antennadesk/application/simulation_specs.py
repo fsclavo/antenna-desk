@@ -20,6 +20,7 @@ from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.discone import DisconeParameters
+from ..domain.antennas.dual_polarization_yagi import DualPolarizationYagiParameters
 from ..domain.antennas.endfed import (
     EndFedParameters,
     endfed_design_matching_network,
@@ -277,6 +278,27 @@ def _stacked_yagi_spec(
             if parameters.feed.mode is StackedYagiFeedMode.WILKINSON
             else None
         ),
+    )
+
+
+def _dual_polarization_yagi_spec(
+    parameters: DualPolarizationYagiParameters,
+    context: SimulationSpecContext,
+) -> SimulationSpec:
+    model = parameters.to_antenna()
+    frequency_hz = parameters.frequency_hz
+    return SimulationSpec(
+        frequency_plan=FrequencyPlan.sweep(
+            frequency_hz * 0.95,
+            frequency_hz * 1.05,
+            DEFAULT_GENERATED_SWEEP_POINTS,
+        ),
+        segmentation=aligned_policy_for_model(
+            model,
+            frequency_hz * 1.05,
+            SegmentationPolicy(min_segments_per_wire=1),
+        ),
+        far_field=far_field_request(context.pattern_step_deg, parameters.ground),
     )
 
 
@@ -773,6 +795,7 @@ _BUILDERS: dict[type[object], Builder] = {
     MagneticLoopParameters: _magnetic_loop_spec,
     YagiParameters: _yagi_spec,
     StackedYagiParameters: _stacked_yagi_spec,
+    DualPolarizationYagiParameters: _dual_polarization_yagi_spec,
     MoxonParameters: _moxon_spec,
     FanDipoleParameters: _fan_dipole_spec,
     TrapDipoleParameters: _trap_dipole_spec,

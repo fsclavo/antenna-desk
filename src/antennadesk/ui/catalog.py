@@ -32,6 +32,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_DISCONE,
     CATALOG_TYPE_DOUBLE_BIQUAD,
     CATALOG_TYPE_DOUBLET,
+    CATALOG_TYPE_DUAL_POLARIZATION_YAGI,
     CATALOG_TYPE_ENDFED,
     CATALOG_TYPE_FAN_DIPOLE,
     CATALOG_TYPE_FLOWER_POT,
@@ -74,6 +75,7 @@ from .dialogs.biquad_dialog import BiquadDialog
 from .dialogs.custom_antenna_dialog import CustomAntennaDialog
 from .dialogs.discone_dialog import DisconeDialog
 from .dialogs.doublet_dialog import DoubletDialog
+from .dialogs.dual_polarization_yagi_dialog import DualPolarizationYagiDialog
 from .dialogs.endfed_dialog import EndFedDialog
 from .dialogs.fan_dipole_dialog import FanDipoleDialog
 from .dialogs.flower_pot_dialog import FlowerPotDialog
@@ -152,6 +154,7 @@ def _dialog_class(name: str) -> Callable[..., QDialog]:
         "CustomAntennaDialog": CustomAntennaDialog,
         "DisconeDialog": DisconeDialog,
         "DoubletDialog": DoubletDialog,
+        "DualPolarizationYagiDialog": DualPolarizationYagiDialog,
         "EndFedDialog": EndFedDialog,
         "FanDipoleDialog": FanDipoleDialog,
         "FlowerPotDialog": FlowerPotDialog,
@@ -328,6 +331,10 @@ NEW_BUILDERS: dict[str, NewBuilder] = {
     ),
     CATALOG_TYPE_YAGI: _new_simple("YagiDialog", "Yagi"),
     CATALOG_TYPE_STACKED_YAGI: _new_simple("StackedYagiDialog", None),
+    CATALOG_TYPE_DUAL_POLARIZATION_YAGI: _new_simple(
+        "DualPolarizationYagiDialog",
+        None,
+    ),
     CATALOG_TYPE_MOXON: _new_simple("MoxonDialog", "Moxon"),
     CATALOG_TYPE_RINGO: _new_simple("RingoDialog", "Ringo"),
     CATALOG_TYPE_FLOWER_POT: _new_simple("FlowerPotDialog", None),
@@ -520,6 +527,9 @@ CHANGE_BUILDERS: dict[str, ChangeBuilder] = {
     ),
     CATALOG_TYPE_YAGI: _change_simple("YagiDialog"),
     CATALOG_TYPE_STACKED_YAGI: _change_simple("StackedYagiDialog"),
+    CATALOG_TYPE_DUAL_POLARIZATION_YAGI: _change_simple(
+        "DualPolarizationYagiDialog",
+    ),
     CATALOG_TYPE_MOXON: _change_simple("MoxonDialog"),
     CATALOG_TYPE_RINGO: _change_simple("RingoDialog"),
     CATALOG_TYPE_FLOWER_POT: _change_simple("FlowerPotDialog"),

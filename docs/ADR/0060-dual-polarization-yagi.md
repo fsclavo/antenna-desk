@@ -1,6 +1,6 @@
 # ADR-0060 — Dual-polarization Yagi as a composed family
 
-- **Status:** accepted 2026-12-01 (DP1 complete; DP2 implementation not started)
+- **Status:** accepted and implemented 2026-12-01 (DP1 spike, DP2 first slice)
 - **Date:** 2026-12-01
 - **Related:** ADR-0023, ADR-0049, ADR-0054, `docs/AUTONOMOUS_BACKLOG.md` §DP1,
   [`../spikes/dp1-crossed-yagi-spike.md`](../spikes/dp1-crossed-yagi-spike.md)
@@ -37,8 +37,10 @@ flag on `YagiParameters`.
    balance; do not maintain separate H and V element tables.
 3. The two copies are separated by a symmetric longitudinal offset ±Δ/2 along
    the boom. Zero spacing is rejected. The default is **Δ = 0.025 λ** (5.1 cm at
-   2 m); the minimum is **0.01 λ** (2.0 cm at 2 m). The spacing is a
-   user-visible construction approximation and adds Δ to the boom envelope.
+   2 m); the allowed range is **0.01–0.10 λ** (2.0–20.7 cm at 2 m). The upper
+   bound keeps the pair a crossed boom rather than two separated antennas. The
+   spacing is a user-visible construction approximation and adds Δ to the boom
+   envelope.
 4. One shared mast and optional guy set are built once, behind the rear-most
    copy. Do not copy a mast per polarization.
 5. The boom is a construction axis only. A conductive boom, element mounts, and
@@ -137,7 +139,7 @@ Costs and limitations:
 In DP2:
 
 - the composed family, identical H/V copies, symmetric Δ = 0.025 λ default,
-  0.01 λ minimum, shared boom axis and mast;
+  0.01–0.10 λ range, shared boom axis and mast;
 - H, V, RHCP, LHCP, and custom ideal modes with the port/sense contract above;
 - both catalog routes, form, scene, design/construction reports, persistence,
   per-port Sources results, and real `nec2c` coverage;
@@ -151,11 +153,19 @@ Out of DP2:
 
 ## Implementation status
 
-DP1 complete 2026-12-01:
+DP2 first slice implemented 2026-12-01 with schema 75:
 
-- spike script and results: `spikes/dp1-crossed-yagi/`;
-- spike note: [`../spikes/dp1-crossed-yagi-spike.md`](../spikes/dp1-crossed-yagi-spike.md);
-- no production code, schema, UI, or report change.
+- DP1 spike script, decks, results, and note under `spikes/dp1-crossed-yagi/`
+  and `docs/spikes/dp1-crossed-yagi-spike.md`;
+- `domain/antennas/dual_polarization_yagi.py`: composed family, H/V builders,
+  inactive-port split, CP/custom sources, spacing/clearance validation;
+- schema 75 payload, additive 74→75 migration, manifest/version support, and
+  domain/payload round-trips;
+- catalog entry and both routes, inline editor, dialog, main-window form stack,
+  scene dimensions/notes, design summary, construction sheet/BOM, evidence
+  registry, and the explicit optimizer-unavailable reason;
+- real `nec2c` H-mode and LHCP coverage, plus domain, persistence, UI, layout,
+  units, retranslate, scene, report, and optimizer tests.
 
-DP2 has not started. The next step is the family implementation boundary in the
-backlog and a schema decision.
+DP3 has not started. The hybrid input, isolation, per-port powers, feed lines,
+and CP system SWR remain unavailable.

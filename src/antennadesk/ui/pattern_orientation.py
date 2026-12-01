@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from ..domain.antennas.design import AntennaDesignParameters
+from ..domain.antennas.dual_polarization_yagi import DualPolarizationYagiParameters
 from ..domain.antennas.hexbeam import HexbeamParameters
 from ..domain.antennas.log_periodic import LogPeriodicParameters
 from ..domain.antennas.moxon import MoxonParameters
@@ -21,6 +22,7 @@ _FORWARD_AXIS_TYPES = (
     LogPeriodicParameters,
     StackedYagiParameters,
     TrapYagiParameters,
+    DualPolarizationYagiParameters,
 )
 
 

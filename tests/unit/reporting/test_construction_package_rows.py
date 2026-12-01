@@ -122,6 +122,28 @@ def test_as_built_and_checklist_rows(sample_project: Project) -> None:
     assert checklist["Check every dimension against the design before cutting."] is False
 
 
+def test_dual_polarization_yagi_bom_uses_one_shared_boom(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        dual_polarization_yagi_parameters,
+    )
+
+    design = sample_project.designs[0].with_parameters(
+        dual_polarization_yagi_parameters(
+            frequency_hz=145_000_000.0,
+            height_m=12.0,
+        )
+    )
+    rows = dict(
+        (item, (quantity, unit, note))
+        for item, quantity, unit, note in hardware_bom_rows(sample_project, design)
+    )
+
+    assert rows["Boom"][0] == "1"
+    assert rows["Element clamps"][0] == "11"
+
+
 def test_stacked_yagi_phase_line_bom_adds_splitter_and_coax(
     sample_project: Project,
 ) -> None:

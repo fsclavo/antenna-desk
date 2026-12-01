@@ -885,6 +885,35 @@ def test_stacked_yagi_preset_uses_the_inline_editor(window: MainWindow) -> None:
     window._dirty = False
 
 
+def test_dual_polarization_yagi_preset_uses_the_inline_editor(
+    window: MainWindow,
+) -> None:
+    from main_window_support import use_parameters
+
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        spacing_m=0.06,
+        mode=DualPolarizationMode.LHCP,
+    )
+    use_parameters(window, parameters)
+    assert window._project is not None
+    assert window._project.designs[0].antenna_type == "dual_polarization_yagi"
+    assert window._design_stack.currentWidget() is window._dual_polarization_yagi_scroll
+    restored = window._dual_polarization_yagi_form.parameters()
+    assert restored.mode is DualPolarizationMode.LHCP
+    assert restored.spacing_m == pytest.approx(0.06, abs=1e-3)
+    assert len(window._project.designs[0].antenna.sources) == 1
+    assert window._optimize_action.isEnabled() is False
+    assert "CP-aware" in window._optimize_action.toolTip()
+    window._dirty = False
+
+
 def test_stacked_yagi_inline_editor_applies_a_new_level_count(window: MainWindow) -> None:
     from main_window_support import use_parameters
 

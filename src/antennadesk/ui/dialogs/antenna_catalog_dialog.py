@@ -38,6 +38,7 @@ CATALOG_TYPE_LOADED_VERTICAL = "loaded_vertical"
 CATALOG_TYPE_DISCONE = "discone"
 CATALOG_TYPE_YAGI = "yagi"
 CATALOG_TYPE_STACKED_YAGI = "stacked_yagi"
+CATALOG_TYPE_DUAL_POLARIZATION_YAGI = "dual_polarization_yagi"
 CATALOG_TYPE_MOXON = "moxon"
 CATALOG_TYPE_LOG_PERIODIC = "log_periodic"
 CATALOG_TYPE_FAN_DIPOLE = "fan_dipole"
@@ -325,6 +326,13 @@ ENTRIES: tuple[CatalogEntry, ...] = (
         label_key="catalog.stacked_yagi",
         family_key="catalog.family.yagi",
         description_key="catalog.stacked_yagi.description",
+        evidence_key="catalog.evidence.experimental",
+    ),
+    CatalogEntry(
+        key=CATALOG_TYPE_DUAL_POLARIZATION_YAGI,
+        label_key="catalog.dual_polarization_yagi",
+        family_key="catalog.family.yagi",
+        description_key="catalog.dual_polarization_yagi.description",
         evidence_key="catalog.evidence.experimental",
     ),
     CatalogEntry(

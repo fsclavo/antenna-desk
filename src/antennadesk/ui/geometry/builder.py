@@ -25,6 +25,10 @@ from ...domain.antennas.dipole import (
     DipoleParameters,
 )
 from ...domain.antennas.discone import ANTENNA_TYPE_DISCONE, DisconeParameters
+from ...domain.antennas.dual_polarization_yagi import (
+    ANTENNA_TYPE_DUAL_POLARIZATION_YAGI,
+    DualPolarizationYagiParameters,
+)
 from ...domain.antennas.endfed import (
     ANTENNA_TYPE_ENDFED,
     EndFedParameters,
@@ -150,6 +154,7 @@ _TYPE_KEYS: dict[str, str] = {
     ANTENNA_TYPE_MAGNETIC_LOOP: "catalog.magnetic_loop",
     ANTENNA_TYPE_YAGI: "catalog.yagi",
     ANTENNA_TYPE_STACKED_YAGI: "catalog.stacked_yagi",
+    ANTENNA_TYPE_DUAL_POLARIZATION_YAGI: "catalog.dual_polarization_yagi",
     ANTENNA_TYPE_MOXON: "catalog.moxon",
     ANTENNA_TYPE_LOG_PERIODIC: "catalog.log_periodic",
     ANTENNA_TYPE_FAN_DIPOLE: "catalog.fan_dipole",
@@ -2647,6 +2652,61 @@ def _add_stacked_yagi_dimensions(
         notes.append(translator.t("geometry.stacked_yagi_plan_note"))
 
 
+def _add_dual_polarization_yagi_dimensions(
+    model: AntennaModel,
+    parameters: DualPolarizationYagiParameters | None,
+    factory: _Factory,
+    dimensions: list[Dimension],
+    notes: list[str],
+    translator: Translator,
+    display_units: LengthFormatter,
+) -> None:
+    if parameters is None:
+        return
+    spacing = _format_length(parameters.spacing_m, translator, display_units)
+    envelope = _format_length(parameters.boom_envelope_m, translator, display_units)
+    notes.append(
+        translator.t(
+            "dual_polarization_yagi.scene_note",
+            spacing=spacing,
+            envelope=envelope,
+            mode=parameters.mode.value.upper(),
+        )
+    )
+    horizontal = next(
+        (wire for wire in model.wires if wire.id == "H-element-2"),
+        None,
+    )
+    vertical = next(
+        (wire for wire in model.wires if wire.id == "V-element-2"),
+        None,
+    )
+    if horizontal is not None and vertical is not None and not factory.projection.vertical:
+        dimensions.append(
+            factory.dimension(
+                _wire_point(horizontal, 0.5),
+                _wire_point(vertical, 0.5),
+                parameters.spacing_m,
+                side="below",
+                priority=95,
+            )
+        )
+    if factory.projection.vertical:
+        span = max(element.length_m for element in parameters.yagi.elements)
+        dimensions.append(
+            factory.vertical_dimension(
+                factory.project(parameters.yagi.to_antenna().feed_wire.start).x_m,
+                parameters.height_m - span / 2.0,
+                parameters.height_m + span / 2.0,
+                span,
+                side="left",
+                priority=65,
+            )
+        )
+    elif not factory.projection.vertical:
+        notes.append(translator.t("dual_polarization_yagi.plan_note"))
+
+
 def _add_array_dimensions(
     model: AntennaModel,
     parameters: object | None,
@@ -3976,6 +4036,40 @@ def _summary(
                 f"{phase_line_z0:.1f} Ω",
             ]
         )
+    elif (
+        isinstance(parameters, DualPolarizationYagiParameters)
+        or antenna_type == ANTENNA_TYPE_DUAL_POLARIZATION_YAGI
+    ):
+        if isinstance(parameters, DualPolarizationYagiParameters):
+            element_count = len(parameters.yagi.elements)
+            spacing_m = parameters.spacing_m
+            boom_m = parameters.boom_envelope_m
+            height_m = parameters.yagi.height_m
+            polarization_mode = parameters.mode.value.upper()
+        else:
+            element_count = len(
+                {
+                    wire.id.split("-", 2)[-1]
+                    for wire in model.wires
+                    if wire.id.startswith(("H-", "V-"))
+                }
+            )
+            spacing_m = 0.0
+            boom_m = 0.0
+            height_m = max_z
+            polarization_mode = "—"
+        parts.extend(
+            [
+                f"{translator.t('dual_polarization_yagi.mode').lower()} {polarization_mode}",
+                f"{translator.t('dual_polarization_yagi.spacing').lower()} "
+                f"{_format_length(spacing_m, translator, display_units)}",
+                f"{translator.t('geometry.elements').lower()} {element_count}",
+                f"{translator.t('geometry.boom_length').lower()} "
+                f"{_format_length(boom_m, translator, display_units)}",
+                f"{translator.t('field.height').lower()} "
+                f"{_format_length(height_m, translator, display_units)}",
+            ]
+        )
     elif isinstance(parameters, StackedYagiParameters) or antenna_type == ANTENNA_TYPE_STACKED_YAGI:
         if isinstance(parameters, StackedYagiParameters):
             level_count = parameters.count
@@ -4688,6 +4782,16 @@ def build_scene(
             dimensions,
             notes,
             translator,
+        )
+    elif effective_type == ANTENNA_TYPE_DUAL_POLARIZATION_YAGI:
+        _add_dual_polarization_yagi_dimensions(
+            model,
+            parameters if isinstance(parameters, DualPolarizationYagiParameters) else None,
+            factory,
+            dimensions,
+            notes,
+            translator,
+            resolved_units,
         )
     elif effective_type in {ANTENNA_TYPE_YAGI, ANTENNA_TYPE_MOXON}:
         _add_array_dimensions(

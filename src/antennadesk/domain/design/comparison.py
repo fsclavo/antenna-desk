@@ -17,6 +17,7 @@ from dataclasses import dataclass, replace
 from ..antennas.beverage import BeverageParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
+from ..antennas.dual_polarization_yagi import DualPolarizationYagiParameters
 from ..antennas.endfed import EndFedParameters
 from ..antennas.fan_dipole import FanDipoleParameters
 from ..antennas.folded_dipole import FoldedDipoleParameters
@@ -106,6 +107,8 @@ def native_height_m(parameters: object) -> float | None:
         return parameters.base_height_m + parameters.height_m
     if isinstance(parameters, StackedYagiParameters):
         return parameters.yagi.height_m
+    if isinstance(parameters, DualPolarizationYagiParameters):
+        return parameters.yagi.height_m
     if isinstance(parameters, EndFedParameters):
         return parameters.feed_height_m
     if isinstance(parameters, InvertedLParameters):
@@ -124,6 +127,11 @@ def apply_comparison_basis(
             design.parameters,
             yagi=replace(design.parameters.yagi, ground=basis.ground),
         )
+    elif isinstance(design.parameters, DualPolarizationYagiParameters):
+        parameters = replace(
+            design.parameters,
+            yagi=replace(design.parameters.yagi, ground=basis.ground),
+        )
     else:
         parameters = replace(design.parameters, ground=basis.ground)
     warnings: list[str] = []
@@ -131,7 +139,10 @@ def apply_comparison_basis(
 
     if basis.reference_height_m is None:
         warnings.append("native_height")
-    elif isinstance(parameters, StackedYagiParameters):
+    elif isinstance(
+        parameters,
+        (StackedYagiParameters, DualPolarizationYagiParameters),
+    ):
         try:
             parameters = replace(
                 parameters,

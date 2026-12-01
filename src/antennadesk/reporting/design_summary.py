@@ -13,6 +13,10 @@ from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
+from ..domain.antennas.dual_polarization_yagi import (
+    DualPolarizationMode,
+    DualPolarizationYagiParameters,
+)
 from ..domain.antennas.endfed import EndFedParameters, EndFedPreset
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.feed_line import FeedLine
@@ -1295,6 +1299,40 @@ def design_summary_rows(
                 ("Ground", ground_text(parameters.ground, labeler)),
             ]
         )
+        return tuple(rows)
+    if isinstance(parameters, DualPolarizationYagiParameters):
+        yagi = parameters.yagi
+        rows.extend(
+            [
+                ("Type", parameters.template_name),
+                ("Elements", str(len(yagi.elements))),
+                ("Mode", parameters.mode.value.upper()),
+                (
+                    "Polarization spacing",
+                    _length(parameters.spacing_m, display_units),
+                ),
+                ("Boom envelope", _length(parameters.boom_envelope_m, display_units)),
+                ("Base boom length", _length(parameters.boom_length_m, display_units)),
+                ("Boom height", _length(yagi.height_m, display_units)),
+                ("Highest tip", _length(parameters.highest_tip_m, display_units)),
+                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
+                ("Material", material_text(parameters.material, labeler)),
+                ("Ground", ground_text(parameters.ground, labeler)),
+                (
+                    "Feed",
+                    "ideal H/V sources; no hybrid"
+                    if parameters.inactive_polarization is None
+                    else "active port; inactive port open",
+                ),
+            ]
+        )
+        if parameters.mode is DualPolarizationMode.CUSTOM:
+            rows.extend(
+                [
+                    ("V amplitude", f"{parameters.custom_amplitude:.3f}"),
+                    ("V phase", f"{parameters.custom_phase_deg:.1f}°"),
+                ]
+            )
         return tuple(rows)
     if isinstance(parameters, StackedYagiParameters):
         yagi = parameters.yagi
