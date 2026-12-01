@@ -286,7 +286,28 @@ Wilkinson mode, and level 1 in ideal/phase-line mode. A vertical-polarized stack
 the levels farther apart than the longest element or the wire copies overlap.
 The family is experimental and makes no stacking-gain claim.
 
-### N-port feed-network solver
+### DualPolarizationYagiParameters (planned for DP2)
+
+**Status:** planned; not implemented. ADR-0060 accepts the model, and DP1
+changed no production code or schema.
+
+A composed family that holds one base `YagiParameters` and copies it twice on a
+shared boom axis: horizontal (elements along y) and vertical (elements along z).
+The copies are separated by a symmetric longitudinal offset ±Δ/2; the default
+is 0.025 λ, the minimum is 0.01 λ, and zero is rejected. The family stores the
+feed mode (H, V, RHCP, LHCP, or custom ideal amplitude/phase), the ideal phase
+and amplitude values, and one shared mast/guy set behind the rear-most copy.
+In H/V modes the inactive port is open and the active port is the SWR reference;
+in CP the primary port is source 1 (horizontal) and source 2 (vertical) is driven
+with the selected phase. The reported SWR is the primary antenna port, never a
+hybrid input. DP2 uses straight driven elements only; folded, beta/hairpin,
+gamma, per-port transformers, relays, terminated ports, a second feed line, and
+per-port matching are out. The conductive boom, mounts, feed hybrid, isolation,
+and CP system SWR are unavailable until DP5/DP3. Evidence is C; the CP metrics
+are descriptive until a measurement or published crossed-Yagi reference exists.
+See ADR-0060 and `spikes/dp1-crossed-yagi-spike.md`.
+
+
 
 `domain/antennas/feed_network.py` contains a small pure-Python N-port solver
 for feed networks that cannot be expressed as NEC two-port TL cards. A network

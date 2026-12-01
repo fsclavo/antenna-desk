@@ -73,6 +73,8 @@ of truth before adding another planning document.
 - [`spikes/fp1-flower-pot-length-representation.md`](spikes/fp1-flower-pot-length-representation.md)
   — FP1 physical-versus-electrical length spike, Option A selection, and the
   explicit 1.087 NEC electrical model scale.
+- [`spikes/dp1-crossed-yagi-spike.md`](spikes/dp1-crossed-yagi-spike.md) — DP1
+  crossed-Yagi geometry, port-semantics, and CP-spacing spike.
 - [`ANTENNA_DESIGN_ESTIMATORS.md`](ANTENNA_DESIGN_ESTIMATORS.md) — estimator
   sources, assumptions, confidence, and tolerances.
 - [`MATERIALS_REFERENCE.md`](MATERIALS_REFERENCE.md) — source-backed wire,
@@ -155,6 +157,7 @@ Completed plans and release/QA records are in [`archive/`](archive/).
 - [ADR-0057 — Streaming project-container write](ADR/0057-streaming-container-write.md)
 - [ADR-0058 — Optional 6 m HexBeam band](ADR/0058-six-band-hexbeam.md)
 - [ADR-0059 — Pattern radial scale and fixed-dB display mode](ADR/0059-pattern-radial-scale.md)
+- [ADR-0060 — Dual-polarization Yagi as a composed family](ADR/0060-dual-polarization-yagi.md)
 
 ## Archive
 

@@ -7,6 +7,16 @@
 
 ## Where we are
 
+- DP1 is **complete 2026-12-01**. ADR-0060 accepts a composed crossed-Yagi
+  family for DP2: identical H/V copies, symmetric longitudinal spacing
+  (default 0.025 λ, minimum 0.01 λ), a shared boom axis and mast, H/V/RHCP/LHCP
+  and custom ideal modes, an open inactive port, and primary-port SWR. The
+  145 MHz NEC2C spike ran 28 cases and recorded H/V symmetry, CP sense flip,
+  AR/XPD versus spacing, the invalid zero/vertical-offset cases, and the
+  inactive-port open/50 Ω comparison. Evidence C; no production code or
+  schema change. The hybrid input, isolation, and CP system SWR remain DP3. See
+  [`ADR-0060`](ADR/0060-dual-polarization-yagi.md) and
+  [`spikes/dp1-crossed-yagi-spike.md`](spikes/dp1-crossed-yagi-spike.md).
 - UX62 is **implemented and QA-closed 2026-12-01**: the Pattern tab has a
   shared **Scale** selector for the 2D polar cuts and the 3D lobe. **Auto**
   keeps the previous min–max mapping; **−20/−30/−40/−60 dB** sets 0 dB at the
@@ -293,9 +303,10 @@
 ## Next
 
 1. Verify the published 0.13.0 artifacts and checksums on the target desktops.
-2. Start the DP1 dual-polarization Yagi spike/ADR as the next planned bounded
-   slice; it adds no production code or schema change. UX62, C7h, DL3, DL6's
-   first slice, DL7, and the canceled DL4 are closed or bounded.
+2. Start DP2, the first dual-polarization Yagi family slice, from the accepted
+   ADR-0060 boundary; DP1 is complete and adds no production code or schema.
+   UX62, C7h, DL3, DL6's first slice, DL7, and the canceled DL4 are closed or
+   bounded.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

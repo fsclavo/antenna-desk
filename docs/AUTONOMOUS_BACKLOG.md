@@ -90,16 +90,16 @@ track, and changed no solver, domain model, project schema, pattern storage,
 report format, or numerical reference. It scopes the "44 dB scale discussion"
 deferred by UX56–UX57. See §UX62.
 
-DP1–DP5 are a planned dual-polarization Yagi track opened 2026-12-01. It is
+DP1–DP5 are a dual-polarization Yagi track opened 2026-12-01. It is
 post-1.2 product work: it starts only after the active site/exploration wave and
-the current bounded queue close. DP1 is a spike/ADR, DP2 is the first family
-slice, DP3 adds the two-port/quadrature-hybrid feed, DP4 adds CP-aware
-optimization and presentation, and DP5 is the conductive-boom/validation
-follow-up and remains blocked on DL5 and a traceable source or measurement.
-DP1–DP3 are P2; DP4 is P3; DP5 is P3/blocked. Here P2 means planned
-post-1.2 work with a committed order, and P3 means optional or blocked
-follow-up. The track is a new composed family, not a flag on
-`YagiParameters`; it does not change current behavior until DP1 is accepted.
+the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**;
+DP2 is the first family slice, DP3 adds the two-port/quadrature-hybrid feed,
+DP4 adds CP-aware optimization and presentation, and DP5 is the
+conductive-boom/validation follow-up and remains blocked on DL5 and a traceable
+source or measurement. DP2–DP3 are P2; DP4 is P3; DP5 is P3/blocked. Here P2
+means planned post-1.2 work with a committed order, and P3 means optional or
+blocked follow-up. The track is a new composed family, not a flag on
+`YagiParameters`; DP1 changed no current behavior and DP2 has not started.
 See §Dual-polarization Yagi.
 
 FP1 is a VHF/portable catalog addition, not part of the active 1.2 sequence.
@@ -144,8 +144,8 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX60 | Layout-based dialog sizing and Yagi table width | S–M | UX59 | **Done 2026-11-27; Windows CI verified by UX61.** Initial width grows to the form minimum only when needed and stays under the `scaled_dialog_size()` screen cap; the Yagi table no longer uses `AdjustToContents`; the Basic Antenna template value has a compact policy. All 26 dialogs remain free of horizontal scrolling at 920 px and Large font locally; no 1000 px exception or column collapse was needed. See §UX60. |
 | UX61 | Large-font layout guard, Windows closure, and docs | S–M | UX58–UX60 | **Done 2026-11-27.** 26 dialogs × EN/ES × Medium/Large × (920×640 + initial size); no horizontal scrollbar, actions visible/outside the scroll. Windows 3.12/3.13 layout batch: 330 passed. README `tests` badge passing. Manual Linux/Windows light-dark and 125%/150% checklist passed. See §UX61. |
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
-| DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Planned 2026-12-01; P2.** Decide port/reference semantics, geometry offset, MVP boundaries, and evidence; build a hand NEC deck for H-only, V-only, and CP ±90° and record the results. No production code or schema. See §DP1. |
-| DP2 | Dual-polarization Yagi first family slice | L | DP1; schema 75 or next free | **Planned 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP modes, a shared boom axis and mast, both catalog routes, form, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2. |
+| DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
+| DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 or next free | **Planned; P2.** New composed family with H/V/RHCP/LHCP modes, a shared boom axis and mast, both catalog routes, form, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2. |
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054 | **Planned 2026-12-01; P2.** 3-port hybrid input + H/V, isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, and per-port matching. Makes the CP system SWR meaningful. See §DP3. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
@@ -3669,6 +3669,16 @@ two-port model.
 
 ### DP1 — Spike and ADR (P2, S, 3–5 days)
 
+**Status:** **complete 2026-12-01.** ADR-0060 is accepted. The spike ran 28
+NEC2C cases for a 145 MHz NBS five-element crossed Yagi (collocated,
+longitudinal 2/5/10 cm, vertical 2/5/10 cm; H, V, CP ±90°, and inactive-port
+open/50 Ω). It selected symmetric longitudinal spacing (default 0.025 λ,
+minimum 0.01 λ), the open inactive port, primary-port SWR, straight driven
+elements, and evidence C. See
+[`ADR-0060`](ADR/0060-dual-polarization-yagi.md) and
+[`spikes/dp1-crossed-yagi-spike.md`](spikes/dp1-crossed-yagi-spike.md). No
+production code or schema change.
+
 **Goal:** settle the model before UI, schema, or production code. Produce an
 accepted ADR and a short spike note; no production code.
 
@@ -3713,8 +3723,7 @@ accepted ADR and a short spike note; no production code.
 
 **Deliverables:**
 
-- an accepted ADR (next free number; UX62 landed as ADR-0059, so DP1 is
-  ADR-0060) that supersedes ADR-0023's dual/circular follow-up
+- an accepted ADR (ADR-0060) that supersedes ADR-0023's dual/circular follow-up
   and records the rejected geometry, termination, and feed alternatives;
 - a spike note with the decks, results, and chosen offset/clearance;
 - an updated implementation boundary in this backlog and a short scope note

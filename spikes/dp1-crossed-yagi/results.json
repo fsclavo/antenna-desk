@@ -1,0 +1,1014 @@
+[
+  {
+    "axial_ratio_db": null,
+    "cp_gain_db": null,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "colocated",
+    "inactive_termination": "absent",
+    "max_gain_db": 11.17,
+    "offset_cm": 0.0,
+    "peak_axial_ratio": 0.0,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LINEAR",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.121453677333749,
+    "primary_z_ohm": [
+      22.199,
+      85.166
+    ],
+    "sense": "linear",
+    "source_results": [
+      {
+        "power_w": 0.0014329,
+        "reactance_ohm": 85.166,
+        "resistance_ohm": 22.199,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": null
+  },
+  {
+    "axial_ratio_db": null,
+    "cp_gain_db": null,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "V",
+    "geometry": "colocated",
+    "inactive_termination": "absent",
+    "max_gain_db": 11.17,
+    "offset_cm": 0.0,
+    "peak_axial_ratio": 0.0,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LINEAR",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.121453677333749,
+    "primary_z_ohm": [
+      22.199,
+      85.166
+    ],
+    "sense": "linear",
+    "source_results": [
+      {
+        "power_w": 0.0014329,
+        "reactance_ohm": 85.166,
+        "resistance_ohm": 22.199,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": null
+  },
+  {
+    "axial_ratio_db": 1.7598124882604331,
+    "cp_gain_db": 4.425958669885021,
+    "cp_phase_deg": 90.0,
+    "diagnostics": [
+      "segmentation.feed_offset",
+      "normalization.source_absorbs_power"
+    ],
+    "drive": "CP",
+    "geometry": "colocated",
+    "inactive_termination": "absent",
+    "max_gain_db": 4.47,
+    "offset_cm": 0.0,
+    "peak_axial_ratio": 0.8166,
+    "peak_phi_deg": 355.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 80.0,
+    "primary_swr": 1.8881759367986617,
+    "primary_z_ohm": [
+      26.483,
+      -0.40517
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.018875,
+        "reactance_ohm": -0.40517,
+        "resistance_ohm": 26.483,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": -0.0044036,
+        "reactance_ohm": -36.967,
+        "resistance_ohm": -13.685,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 19.91719957036722
+  },
+  {
+    "axial_ratio_db": 1.1400081326791898,
+    "cp_gain_db": 4.451390479603629,
+    "cp_phase_deg": -90.0,
+    "diagnostics": [
+      "segmentation.feed_offset",
+      "normalization.source_absorbs_power",
+      "normalization.negative_resistance"
+    ],
+    "drive": "CP",
+    "geometry": "colocated",
+    "inactive_termination": "absent",
+    "max_gain_db": 4.47,
+    "offset_cm": 0.0,
+    "peak_axial_ratio": 0.877,
+    "peak_phi_deg": 5.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 95.0,
+    "primary_swr": Infinity,
+    "primary_z_ohm": [
+      -13.685,
+      -36.967
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": -0.0044036,
+        "reactance_ohm": -36.967,
+        "resistance_ohm": -13.685,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.018875,
+        "reactance_ohm": -0.40517,
+        "resistance_ohm": 26.483,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "error",
+    "xpd_db": 23.67118322363897
+  },
+  {
+    "axial_ratio_db": null,
+    "cp_gain_db": null,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.16,
+    "offset_cm": 2.0,
+    "peak_axial_ratio": 0.0,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LINEAR",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.098089009245955,
+    "primary_z_ohm": [
+      22.401,
+      85.508
+    ],
+    "sense": "linear",
+    "source_results": [
+      {
+        "power_w": 0.0014335,
+        "reactance_ohm": 85.508,
+        "resistance_ohm": 22.401,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": null
+  },
+  {
+    "axial_ratio_db": null,
+    "cp_gain_db": null,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "V",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.16,
+    "offset_cm": 2.0,
+    "peak_axial_ratio": 0.0,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LINEAR",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.098089009245955,
+    "primary_z_ohm": [
+      22.401,
+      85.508
+    ],
+    "sense": "linear",
+    "source_results": [
+      {
+        "power_w": 0.0014335,
+        "reactance_ohm": 85.508,
+        "resistance_ohm": 22.401,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": null
+  },
+  {
+    "axial_ratio_db": 0.5282075314548629,
+    "cp_gain_db": 11.155989147363833,
+    "cp_phase_deg": 90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.16,
+    "offset_cm": 2.0,
+    "peak_axial_ratio": 0.941,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 8.618653114221948,
+    "primary_z_ohm": [
+      23.532,
+      84.991
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.0015129,
+        "reactance_ohm": 84.991,
+        "resistance_ohm": 23.532,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0013544,
+        "reactance_ohm": 86.237,
+        "resistance_ohm": 21.384,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 30.343470474924352
+  },
+  {
+    "axial_ratio_db": 0.5282075314548629,
+    "cp_gain_db": 11.155989147363833,
+    "cp_phase_deg": -90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.16,
+    "offset_cm": 2.0,
+    "peak_axial_ratio": 0.941,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.617398153403695,
+    "primary_z_ohm": [
+      21.384,
+      86.237
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": 0.0013544,
+        "reactance_ohm": 86.237,
+        "resistance_ohm": 21.384,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0015129,
+        "reactance_ohm": 84.991,
+        "resistance_ohm": 23.532,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 30.343470474924352
+  },
+  {
+    "axial_ratio_db": 63.09803919971486,
+    "cp_gain_db": 8.155775911013999,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "longitudinal",
+    "inactive_termination": "terminated",
+    "max_gain_db": 11.16,
+    "offset_cm": 2.0,
+    "peak_axial_ratio": 0.0007,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.095129775797814,
+    "primary_z_ohm": [
+      22.427,
+      85.552
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": 0.0014336,
+        "reactance_ohm": 85.552,
+        "resistance_ohm": 22.427,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 0.012160247479465055
+  },
+  {
+    "axial_ratio_db": null,
+    "cp_gain_db": null,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 5.0,
+    "peak_axial_ratio": 0.0,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LINEAR",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.111804906092312,
+    "primary_z_ohm": [
+      22.278,
+      85.297
+    ],
+    "sense": "linear",
+    "source_results": [
+      {
+        "power_w": 0.0014332,
+        "reactance_ohm": 85.297,
+        "resistance_ohm": 22.278,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": null
+  },
+  {
+    "axial_ratio_db": null,
+    "cp_gain_db": null,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "V",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 5.0,
+    "peak_axial_ratio": 0.0,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LINEAR",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.111804906092312,
+    "primary_z_ohm": [
+      22.278,
+      85.297
+    ],
+    "sense": "linear",
+    "source_results": [
+      {
+        "power_w": 0.0014332,
+        "reactance_ohm": 85.297,
+        "resistance_ohm": 22.278,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": null
+  },
+  {
+    "axial_ratio_db": 1.3251940100612933,
+    "cp_gain_db": 11.144897537182509,
+    "cp_phase_deg": 90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 5.0,
+    "peak_axial_ratio": 0.8585,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 8.863680476207263,
+    "primary_z_ohm": [
+      22.828,
+      84.998
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.0014736,
+        "reactance_ohm": 84.998,
+        "resistance_ohm": 22.828,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0013929,
+        "reactance_ohm": 85.626,
+        "resistance_ohm": 21.742,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 22.36812251142872
+  },
+  {
+    "axial_ratio_db": 1.3251940100612933,
+    "cp_gain_db": 11.144897537182509,
+    "cp_phase_deg": -90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 5.0,
+    "peak_axial_ratio": 0.8585,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.372214742140333,
+    "primary_z_ohm": [
+      21.742,
+      85.626
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": 0.0013929,
+        "reactance_ohm": 85.626,
+        "resistance_ohm": 21.742,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0014736,
+        "reactance_ohm": 84.998,
+        "resistance_ohm": 22.828,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 22.36812251142872
+  },
+  {
+    "axial_ratio_db": 70.45757490560675,
+    "cp_gain_db": 8.162305028599713,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "longitudinal",
+    "inactive_termination": "terminated",
+    "max_gain_db": 11.17,
+    "offset_cm": 5.0,
+    "peak_axial_ratio": 0.0003,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.111462821160362,
+    "primary_z_ohm": [
+      22.283,
+      85.307
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": 0.0014332,
+        "reactance_ohm": 85.307,
+        "resistance_ohm": 22.283,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 0.0052115339391858445
+  },
+  {
+    "axial_ratio_db": null,
+    "cp_gain_db": null,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 10.0,
+    "peak_axial_ratio": 0.0,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LINEAR",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.118664418024416,
+    "primary_z_ohm": [
+      22.219,
+      85.197
+    ],
+    "sense": "linear",
+    "source_results": [
+      {
+        "power_w": 0.0014331,
+        "reactance_ohm": 85.197,
+        "resistance_ohm": 22.219,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": null
+  },
+  {
+    "axial_ratio_db": null,
+    "cp_gain_db": null,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "V",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 10.0,
+    "peak_axial_ratio": 0.0,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LINEAR",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.119044339794176,
+    "primary_z_ohm": [
+      22.218,
+      85.197
+    ],
+    "sense": "linear",
+    "source_results": [
+      {
+        "power_w": 0.001433,
+        "reactance_ohm": 85.197,
+        "resistance_ohm": 22.218,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": null
+  },
+  {
+    "axial_ratio_db": 2.681346636136279,
+    "cp_gain_db": 11.069330313614278,
+    "cp_phase_deg": 90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 10.0,
+    "peak_axial_ratio": 0.7344,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.021281202426403,
+    "primary_z_ohm": [
+      22.428,
+      85.075
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.0014487,
+        "reactance_ohm": 85.075,
+        "resistance_ohm": 22.428,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0014174,
+        "reactance_ohm": 85.321,
+        "resistance_ohm": 22.009,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 16.29842388324626
+  },
+  {
+    "axial_ratio_db": 2.681346636136279,
+    "cp_gain_db": 11.069330313614278,
+    "cp_phase_deg": -90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "longitudinal",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 10.0,
+    "peak_axial_ratio": 0.7344,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.218680884712985,
+    "primary_z_ohm": [
+      22.009,
+      85.321
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": 0.0014174,
+        "reactance_ohm": 85.321,
+        "resistance_ohm": 22.009,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0014487,
+        "reactance_ohm": 85.074,
+        "resistance_ohm": 22.428,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 16.29842388324626
+  },
+  {
+    "axial_ratio_db": 80.0,
+    "cp_gain_db": 8.160568545467994,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "longitudinal",
+    "inactive_termination": "terminated",
+    "max_gain_db": 11.17,
+    "offset_cm": 10.0,
+    "peak_axial_ratio": 0.0001,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.118819662776001,
+    "primary_z_ohm": [
+      22.219,
+      85.198
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": 0.0014331,
+        "reactance_ohm": 85.198,
+        "resistance_ohm": 22.219,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 0.0017371779334040887
+  },
+  {
+    "axial_ratio_db": 58.416375079047505,
+    "cp_gain_db": 8.160110608247864,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 11.16,
+    "offset_cm": 2.0,
+    "peak_axial_ratio": 0.0012,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.074835222297263,
+    "primary_z_ohm": [
+      22.605,
+      85.851
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.0014341,
+        "reactance_ohm": 85.851,
+        "resistance_ohm": 22.605,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 0.020846145137509403
+  },
+  {
+    "axial_ratio_db": 4.451463552213772,
+    "cp_gain_db": 20.54511074014423,
+    "cp_phase_deg": 90.0,
+    "diagnostics": [
+      "segmentation.feed_offset",
+      "normalization.source_absorbs_power"
+    ],
+    "drive": "CP",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 20.81,
+    "offset_cm": 2.0,
+    "peak_axial_ratio": 0.599,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 8.641434777696452,
+    "primary_z_ohm": [
+      23.658,
+      85.435
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.0015052,
+        "reactance_ohm": 85.435,
+        "resistance_ohm": 23.658,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": -0.0012355,
+        "reactance_ohm": 95.273,
+        "resistance_ohm": -23.834,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 12.014081822521048
+  },
+  {
+    "axial_ratio_db": 3.992532902173009,
+    "cp_gain_db": 8.093909431458835,
+    "cp_phase_deg": -90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 8.31,
+    "offset_cm": 2.0,
+    "peak_axial_ratio": 0.6315,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.578706671819116,
+    "primary_z_ohm": [
+      21.741,
+      86.91
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": 0.0013544,
+        "reactance_ohm": 86.91,
+        "resistance_ohm": 21.741,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0035085,
+        "reactance_ohm": 70.863,
+        "resistance_ohm": 63.781,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 12.922991718576469
+  },
+  {
+    "axial_ratio_db": 24.716477352193387,
+    "cp_gain_db": 8.815598930970364,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 11.35,
+    "offset_cm": 5.0,
+    "peak_axial_ratio": 0.0581,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 8.00767591626257,
+    "primary_z_ohm": [
+      32.871,
+      98.923
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.0015125,
+        "reactance_ohm": 98.923,
+        "resistance_ohm": 32.871,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 1.010438349794748
+  },
+  {
+    "axial_ratio_db": 18.06179973983887,
+    "cp_gain_db": 20.795416665718133,
+    "cp_phase_deg": 90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 22.85,
+    "offset_cm": 5.0,
+    "peak_axial_ratio": 0.125,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 29.971098430030427,
+    "primary_z_ohm": [
+      7.0399,
+      89.509
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.00043665,
+        "reactance_ohm": 89.509,
+        "resistance_ohm": 7.0399,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0058457,
+        "reactance_ohm": 8.8767,
+        "resistance_ohm": 0.93137,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 2.1828893885013616
+  },
+  {
+    "axial_ratio_db": 18.380259061782258,
+    "cp_gain_db": 24.305330060291805,
+    "cp_phase_deg": -90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 26.39,
+    "offset_cm": 5.0,
+    "peak_axial_ratio": 0.1205,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 67.75630028089138,
+    "primary_z_ohm": [
+      3.284,
+      92.829
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.00019031,
+        "reactance_ohm": 92.829,
+        "resistance_ohm": 3.284,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0026605,
+        "reactance_ohm": -8.6949,
+        "resistance_ohm": 0.40314,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 2.1035203415519987
+  },
+  {
+    "axial_ratio_db": 48.6359655186601,
+    "cp_gain_db": 8.191719071848537,
+    "cp_phase_deg": null,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "H",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 11.17,
+    "offset_cm": 10.0,
+    "peak_axial_ratio": 0.0037,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.103410704048473,
+    "primary_z_ohm": [
+      22.363,
+      85.45
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.0014332,
+        "reactance_ohm": 85.45,
+        "resistance_ohm": 22.363,
+        "wire_id": "H-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 0.064275876635002
+  },
+  {
+    "axial_ratio_db": 11.007346990598508,
+    "cp_gain_db": 8.703334041909745,
+    "cp_phase_deg": 90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 9.89,
+    "offset_cm": 10.0,
+    "peak_axial_ratio": 0.2816,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "LEFT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 9.652675312291821,
+    "primary_z_ohm": [
+      20.567,
+      84.32
+    ],
+    "sense": "LHCP",
+    "source_results": [
+      {
+        "power_w": 0.0013652,
+        "reactance_ohm": 84.32,
+        "resistance_ohm": 20.567,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0035765,
+        "reactance_ohm": 69.795,
+        "resistance_ohm": 66.033,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 5.02772350161829
+  },
+  {
+    "axial_ratio_db": 8.59147643282055,
+    "cp_gain_db": 9.433545142081764,
+    "cp_phase_deg": -90.0,
+    "diagnostics": [
+      "segmentation.feed_offset"
+    ],
+    "drive": "CP",
+    "geometry": "vertical",
+    "inactive_termination": "open",
+    "max_gain_db": 10.26,
+    "offset_cm": 10.0,
+    "peak_axial_ratio": 0.3719,
+    "peak_phi_deg": 0.0,
+    "peak_polarization": "RIGHT",
+    "peak_theta_deg": 90.0,
+    "primary_swr": 8.473031420027322,
+    "primary_z_ohm": [
+      24.686,
+      86.571
+    ],
+    "sense": "RHCP",
+    "source_results": [
+      {
+        "power_w": 0.0015231,
+        "reactance_ohm": 86.571,
+        "resistance_ohm": 24.686,
+        "wire_id": "H-element-2"
+      },
+      {
+        "power_w": 0.0029576,
+        "reactance_ohm": 78.793,
+        "resistance_ohm": 53.925,
+        "wire_id": "V-element-2"
+      }
+    ],
+    "status": "completed",
+    "xpd_db": 6.785873253925425
+  }
+]

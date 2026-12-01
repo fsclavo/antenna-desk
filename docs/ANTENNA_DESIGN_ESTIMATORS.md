@@ -621,6 +621,18 @@ and verify the result with simulation or measurement. A frequency change never
 silently rescales tuned geometry. These are model-quality and invariant checks;
 they do not promote the estimate's confidence or establish measured accuracy.
 
+### Dual-polarization Yagi scope (planned, DP2)
+
+There is no frequency-first estimator for the crossed Yagi. DP2 starts from a
+base `YagiParameters` and copies it twice with the accepted longitudinal spacing
+(default 0.025 λ, minimum 0.01 λ). That spacing is a construction default from
+the DP1 spike, not an optimized or validated CP design. Do not predict axial
+ratio, CP gain, isolation, or a CP system SWR from the frequency-only Yagi
+estimator; use NEC and keep the evidence at C. DP2 allows straight driven
+elements only; folded, beta/hairpin, gamma, per-port transformer, terminated
+port, hybrid, and per-port matching are out. See ADR-0060 and
+`spikes/dp1-crossed-yagi-spike.md`.
+
 ## Source policy
 
 Each estimator declares source identifiers. Add a source only when the formula
