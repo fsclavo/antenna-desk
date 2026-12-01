@@ -2481,6 +2481,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Gain metric shown in both cuts and the 3D lobe.",
         Language.SPANISH: "Métrica de ganancia mostrada en ambos cortes y el lóbulo 3D.",
     },
+    "help.pattern.scale": {
+        Language.ENGLISH: (
+            "Radial scale for the polar cuts and 3D lobe. Auto uses the pattern "
+            "min-max and is not comparable across runs. Fixed dB puts 0 dB at the "
+            "peak and clips below the floor. A 3D gain volume is not power."
+        ),
+        Language.SPANISH: (
+            "Escala radial de los cortes polares y el lóbulo 3D. Auto usa el "
+            "mínimo-máximo del patrón y no es comparable entre corridas. dB fijo "
+            "pone 0 dB en el pico y recorta bajo el piso. El volumen 3D no es potencia."
+        ),
+    },
     "help.pattern.metric_summary": {
         Language.ENGLISH: ("Power gain, directivity, and realized gain at the selected frequency."),
         Language.SPANISH: (
@@ -10250,6 +10262,38 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Metric",
         Language.SPANISH: "Métrica",
     },
+    "pattern.scale": {
+        Language.ENGLISH: "Scale",
+        Language.SPANISH: "Escala",
+    },
+    "pattern.scale.auto": {
+        Language.ENGLISH: "Auto",
+        Language.SPANISH: "Auto",
+    },
+    "pattern.scale.fixed_option": {
+        Language.ENGLISH: "-{floor} dB",
+        Language.SPANISH: "-{floor} dB",
+    },
+    "pattern.scale.auto_caption": {
+        Language.ENGLISH: "Auto · {minimum} to {maximum} dBi",
+        Language.SPANISH: "Auto · {minimum} a {maximum} dBi",
+    },
+    "pattern.scale.auto_flat": {
+        Language.ENGLISH: "Auto · flat {gain} dBi",
+        Language.SPANISH: "Auto · plano {gain} dBi",
+    },
+    "pattern.scale.fixed_caption": {
+        Language.ENGLISH: "{floor} dB relative to max · peak {peak} dBi",
+        Language.SPANISH: "{floor} dB respecto al máximo · pico {peak} dBi",
+    },
+    "pattern.scale.relative": {
+        Language.ENGLISH: "dB rel. max",
+        Language.SPANISH: "dB rel. máx.",
+    },
+    "pattern.back_clipped": {
+        Language.ENGLISH: "≤ -{floor} dB",
+        Language.SPANISH: "≤ -{floor} dB",
+    },
     "pattern.metric.power": {
         Language.ENGLISH: "Power gain",
         Language.SPANISH: "Ganancia de potencia",
@@ -10290,8 +10334,8 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: "Lóbulos de elevación",
     },
     "pattern.polar_scale": {
-        Language.ENGLISH: "{metric} scale · {gain:g} dBi",
-        Language.SPANISH: "Escala de {metric} · {gain:g} dBi",
+        Language.ENGLISH: "{metric} · {scale}",
+        Language.SPANISH: "{metric} · {scale}",
     },
     "currents.frequency": {Language.ENGLISH: "Frequency", Language.SPANISH: "Frecuencia"},
     "compare.title": {Language.ENGLISH: "Compare Designs", Language.SPANISH: "Comparar diseños"},

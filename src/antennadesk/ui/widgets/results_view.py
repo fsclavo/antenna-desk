@@ -95,6 +95,11 @@ from ..help import apply_help
 from ..i18n import Translator
 from ..pattern_orientation import antenna_orientation, forward_axis_azimuth
 from ..pattern_overlay import OverlayMode, overlay_from_model
+from ..pattern_scale import (
+    DEFAULT_FIXED_FLOOR_DB,
+    FIXED_FLOOR_CHOICES_DB,
+    PatternRadialScale,
+)
 from ..theme import theme_colors
 from ..units import DisplayUnits
 from .chart_cursor import ChartCursor, CursorSeries
@@ -375,6 +380,12 @@ class ResultsView(QWidget):
         for metric in PatternGainMetric:
             self._pattern_metric.addItem("", metric.value)
         self._pattern_metric_label = QLabel(self._pattern_tab)
+        self._pattern_scale = QComboBox(self._pattern_tab)
+        self._pattern_scale.addItem("", PatternRadialScale.AUTO.value)
+        for floor_db in FIXED_FLOOR_CHOICES_DB:
+            self._pattern_scale.addItem("", floor_db)
+        self._pattern_scale_label = QLabel(self._pattern_tab)
+        self._pattern_scale.currentIndexChanged.connect(self._on_pattern_scale_changed)
         self._pattern_metric_summary = QLabel(self._pattern_tab)
         self._pattern_metric_summary.setWordWrap(True)
         self._azimuth_plot = self._make_plot()
@@ -411,6 +422,9 @@ class ResultsView(QWidget):
         pattern_controls.addSpacing(12)
         pattern_controls.addWidget(self._pattern_metric_label)
         pattern_controls.addWidget(self._pattern_metric)
+        pattern_controls.addSpacing(12)
+        pattern_controls.addWidget(self._pattern_scale_label)
+        pattern_controls.addWidget(self._pattern_scale)
         pattern_controls.addStretch(1)
         pattern_layout = QVBoxLayout(self._pattern_tab)
         pattern_layout.setContentsMargins(0, 0, 0, 0)
@@ -1314,6 +1328,15 @@ class ResultsView(QWidget):
                 index,
                 self._translator.t(f"pattern.metric.{metric.value}"),
             )
+        self._pattern_scale_label.setText(self._translator.t("pattern.scale"))
+        self._pattern_scale.setItemText(0, self._translator.t("pattern.scale.auto"))
+        for index in range(1, self._pattern_scale.count()):
+            data = self._pattern_scale.itemData(index)
+            if isinstance(data, (int, float)) and not isinstance(data, bool):
+                self._pattern_scale.setItemText(
+                    index,
+                    self._translator.t("pattern.scale.fixed_option", floor=f"{float(data):g}"),
+                )
         self._currents_frequency_label.setText(self._translator.t("currents.frequency"))
         self._measurement_selector_label.setText(self._translator.t("measurement.select"))
         self._measurement_metric_label.setText(self._translator.t("measurement.metric"))
@@ -1431,6 +1454,7 @@ class ResultsView(QWidget):
             (self._azimuth_cut, "pattern.azimuth_cut"),
             (self._elevation_cut, "pattern.elevation_cut"),
             (self._pattern_metric, "pattern.metric"),
+            (self._pattern_scale, "pattern.scale"),
             (self._currents_frequency, "currents.frequency"),
             (self._smith_plane, "smith.plane"),
             (self._smith_frequency, "smith.frequency"),
@@ -2335,6 +2359,23 @@ class ResultsView(QWidget):
             label=lambda value: f"φ={value:g}°",
         )
 
+    def _pattern_scale_value(self) -> tuple[PatternRadialScale, float]:
+        data = self._pattern_scale.currentData()
+        if isinstance(data, (int, float)) and not isinstance(data, bool):
+            floor_db = float(data)
+            if math.isfinite(floor_db) and floor_db > 0.0:
+                return PatternRadialScale.FIXED_DB, floor_db
+        return PatternRadialScale.AUTO, DEFAULT_FIXED_FLOOR_DB
+
+    def _on_pattern_scale_changed(self, _index: int = -1) -> None:
+        self._apply_pattern_scale()
+
+    def _apply_pattern_scale(self) -> None:
+        mode, floor_db = self._pattern_scale_value()
+        self._azimuth_polar.set_scale(mode, floor_db)
+        self._elevation_polar.set_scale(mode, floor_db)
+        self._pattern_3d.set_scale(mode, floor_db)
+
     def _render_patterns(self) -> None:
         for plot in (self._azimuth_plot, self._elevation_plot):
             plot.clear()
@@ -2344,6 +2385,7 @@ class ResultsView(QWidget):
         self._elevation_polar.set_points(())
         self._pattern_3d.set_points(())
         self._pattern_metric_summary.setText("")
+        self._pattern_scale.setEnabled(False)
         if self._result is None or not self._result.frequencies:
             self._set_empty_pattern(self._translator.t("results.none"))
             return
@@ -2371,6 +2413,7 @@ class ResultsView(QWidget):
         self._azimuth_polar.set_metric_label(metric_label)
         self._elevation_polar.set_metric_label(metric_label)
         self._pattern_3d.set_metric_label(metric_label)
+        self._pattern_scale.setEnabled(max_power_gain_db(frequency.far_field) is not None)
         self._render_azimuth_cut(frequency, metric_label, offset)
         self._render_elevation_cut(frequency, metric_label, offset)
         ground = (
@@ -2413,6 +2456,7 @@ class ResultsView(QWidget):
             feed_point=feed_point,
         )
         self._update_metric_summary(frequency)
+        self._apply_pattern_scale()
 
     def _set_empty_pattern(self, title: str) -> None:
         for plot in (self._azimuth_plot, self._elevation_plot):
@@ -2422,6 +2466,7 @@ class ResultsView(QWidget):
         self._azimuth_polar.set_points(())
         self._elevation_polar.set_points(())
         self._pattern_3d.set_points(())
+        self._pattern_scale.setEnabled(False)
 
     def _render_azimuth_cut(
         self,

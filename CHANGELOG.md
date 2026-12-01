@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Pattern radial scale selector.** The Pattern tab now offers a shared
+  **Scale** selector for the 2D polar cuts and the 3D lobe. **Auto** keeps the
+  current min–max mapping; **−20/−30/−40/−60 dB** puts 0 dB at the pattern peak
+  and uses a fixed floor relative to that peak. Below-floor directions clamp to
+  the center and are labeled **≤ -X dB**, the 3D legend shows 10 dB ticks, and
+  the F/B readout still comes from the original far field. No solver, domain,
+  schema, storage, or report change.
+
 ## [0.13.0] - 2026-11-30
 
 ### Added

@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-11-30
+**Date:** 2026-12-01
 **Status:** active execution queue.
 
 This is the only active execution queue. It contains shippable items,
@@ -82,6 +82,26 @@ Windows offscreen font. It changes no solver, domain model, project schema,
 report, or numerical reference. It is not part of the active 1.2 sequence; see
 §Windows layout baseline and cross-platform generator wrapping.
 
+UX62 is an implemented presentation-only follow-up to UX46–UX57, closed
+2026-12-01. It adds a radial scale selector to the Pattern tab: the previous
+auto min–max mapping or a fixed dB floor relative to the peak, applied to the
+2D polar cuts and the 3D lobe. It is P2, independent of the active 1.2 site
+track, and changed no solver, domain model, project schema, pattern storage,
+report format, or numerical reference. It scopes the "44 dB scale discussion"
+deferred by UX56–UX57. See §UX62.
+
+DP1–DP5 are a planned dual-polarization Yagi track opened 2026-12-01. It is
+post-1.2 product work: it starts only after the active site/exploration wave and
+the current bounded queue close. DP1 is a spike/ADR, DP2 is the first family
+slice, DP3 adds the two-port/quadrature-hybrid feed, DP4 adds CP-aware
+optimization and presentation, and DP5 is the conductive-boom/validation
+follow-up and remains blocked on DL5 and a traceable source or measurement.
+DP1–DP3 are P2; DP4 is P3; DP5 is P3/blocked. Here P2 means planned
+post-1.2 work with a committed order, and P3 means optional or blocked
+follow-up. The track is a new composed family, not a flag on
+`YagiParameters`; it does not change current behavior until DP1 is accepted.
+See §Dual-polarization Yagi.
+
 FP1 is a VHF/portable catalog addition, not part of the active 1.2 sequence.
 Its length-representation spike is complete and ADR-0055 is updated;
 implementation is the next bounded slice. The 5/8, double 5/8, dual-band
@@ -123,6 +143,12 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX59 | Wrap long form rows across generator dialogs | M | UX58 | **Done 2026-11-27; Windows CI verified by UX61.** Shared `configure_form_layout()` applies `WrapLongRows`, growing fields, zero margins, and explicit spacing to every family `QFormLayout`; single-column labels wrap. Local guard at 920/initial widths and Large font: no horizontal bars; layout batch 226 passed. See §UX59. |
 | UX60 | Layout-based dialog sizing and Yagi table width | S–M | UX59 | **Done 2026-11-27; Windows CI verified by UX61.** Initial width grows to the form minimum only when needed and stays under the `scaled_dialog_size()` screen cap; the Yagi table no longer uses `AdjustToContents`; the Basic Antenna template value has a compact policy. All 26 dialogs remain free of horizontal scrolling at 920 px and Large font locally; no 1000 px exception or column collapse was needed. See §UX60. |
 | UX61 | Large-font layout guard, Windows closure, and docs | S–M | UX58–UX60 | **Done 2026-11-27.** 26 dialogs × EN/ES × Medium/Large × (920×640 + initial size); no horizontal scrollbar, actions visible/outside the scroll. Windows 3.12/3.13 layout batch: 330 passed. README `tests` badge passing. Manual Linux/Windows light-dark and 125%/150% checklist passed. See §UX61. |
+| UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62 and ADR-0059. |
+| DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Planned 2026-12-01; P2.** Decide port/reference semantics, geometry offset, MVP boundaries, and evidence; build a hand NEC deck for H-only, V-only, and CP ±90° and record the results. No production code or schema. See §DP1. |
+| DP2 | Dual-polarization Yagi first family slice | L | DP1; schema 75 or next free | **Planned 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP modes, a shared boom axis and mast, both catalog routes, form, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2. |
+| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054 | **Planned 2026-12-01; P2.** 3-port hybrid input + H/V, isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, and per-port matching. Makes the CP system SWR meaningful. See §DP3. |
+| DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
+| DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Additional full-wave engines | L | engine choice | Deferred until a concrete engine is selected |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
@@ -2425,6 +2451,212 @@ tests above are separate.
 coverage manifest; record light/dark and font-scaling QA; add the user-visible
 change to `CHANGELOG.md`; no commit or push unless requested.
 
+## Pattern radial scale selector (implemented 2026-12-01; closed)
+
+**Status:** **done 2026-12-01.** **Priority:** P2 presentation clarity.
+**Order:** after UX61 and before the deferred D1–D3 rows; independent of the
+active 1.2 site/exploration wave, so it was the next bounded presentation
+slice. **Dependencies:** UX46 and UX57 (closed) for the 3D front/back ray; the
+2D polar view already existed. No solver, domain, schema, storage, report, or
+numerical-reference dependency.
+
+**Motivation:** The 3D lobe and the 2D polar cuts currently map radius and
+color linearly between the pattern's own minimum and maximum gain
+(`radiation_pattern_3d_view.py:70-75`, `:128-138`, `:987-988`;
+`polar_pattern_view.py:105-109`, `:141-143`). The deepest null therefore
+becomes the origin (with a 2 % paint floor), and a direction only 20.8 dB below
+the peak can be drawn at 60–80 % of the peak radius when the pattern spans
+50–85 dB. In the reported case the F/B readout is correct at 20.8 dB, but the
+rear lobe looks almost as large as the main lobe because the auto scale
+stretches the whole pattern. The "44 dB scale discussion" deferred by
+UX56–UX57 is now scoped here.
+
+`front_to_back_db()` compares one same-elevation point 180° away in azimuth
+(`domain/simulation/pattern.py:64-88`). The 3D silhouette also contains
+sidelobes at other elevations, and the volume of a gain surface is not
+radiated power. The UI must not let the apparent lobe size contradict the
+numeric F/B without telling the user which radial scale is active.
+
+**Goal:** add two explicitly labeled radial/color scales to the Pattern tab
+without changing any electromagnetic data:
+
+1. **Auto (min–max)** — current behavior: radius and color from the pattern's
+   own minimum to maximum. Keep it as the default so existing behavior,
+   screenshots, and tests do not change. Label it with the actual min/max
+   values and state that it is not comparable across runs or frequencies.
+2. **Fixed dB** — 0 dB at the selected pattern maximum and a fixed floor
+   relative to that maximum. Offer 20, 30, 40, and 60 dB floors; default to
+   30 dB when the user first selects the mode. Radius and color use the same
+   mapping. Values below the floor clamp to the center/floor and are marked
+   "≤ −X dB"; never silently expand or hide them.
+
+**Scientific and display contract:**
+
+- The far-field gain is the data; the radial/color scale is a presentation
+  transform. No solver, domain, schema, container, report, or stored-pattern
+  change. No new numerical reference or accuracy claim.
+- Fixed dB is relative to the pattern peak, not absolute dBi. This keeps the
+  shape comparable across frequencies, metric selections, and runs. Absolute
+  dBi, true logarithmic power radius, and arbitrary user floors are out of
+  scope.
+- Auto and fixed modes use one pure mapping function for radius and color. Do
+  not normalize color separately from radius.
+- The F/B number always comes from the original far field and does not depend
+  on the display scale. The same-elevation back ray uses the display mapping;
+  if the rear gain is below the floor, draw it at the floor and add
+  "≤ −X dB" to the label while keeping the exact F/B value.
+- The 2D polar cuts and the 3D lobe use the same selector. Cartesian line cuts
+  keep their current y-axis; only polar radius and 3D radius/color change.
+- In fixed mode the 3D legend and the 2D polar caption show the peak, the
+  floor, and intermediate ticks at 10 dB steps, with the caption "dB relative
+  to max" (not absolute dBi); in auto mode they show the actual min and max.
+  The scale caption is always visible and localized.
+- The help text explains that auto min–max is for null structure and is not
+  comparable across patterns, that fixed dB is the engineering-comparison
+  mode, and that a 3D gain surface's volume is not radiated power.
+
+### UX62 — Pattern radial scale selector and fixed-dB mode
+
+**Status:** **done 2026-12-01.** The shared helper, selector, both views,
+legends, clipping, EN/ES help, tests, ADR-0059, user guide, changelog, and
+status are implemented. No schema or solver change; the manual light/dark and
+font-scaling checklist remains the release QA step.
+
+**Scope:** one presentation slice covering the shared scale helper, the
+selector, the 2D polar cuts, the 3D lobe, legends, help, and tests.
+
+**Implementation order:**
+
+1. Add the pure `PatternScale` helper and its unit tests, including auto
+   parity and a synthetic 20.8 dB F/B fixed-30 dB case.
+2. Refactor the 3D mesh/color path to map at paint time; keep auto output
+   unchanged and add view tests.
+3. Add the 3D legend and back-ray clipping behavior.
+4. Apply the helper to `PolarPatternView` and its caption/rings.
+5. Add the selector wiring, EN/ES help, ADR, and manual visual QA.
+
+**Design:**
+
+- Add a Qt-free `ui/pattern_scale.py` (name may change) with:
+  - `PatternRadialScale` (`AUTO`, `FIXED_DB`) and a frozen `PatternScale`
+    descriptor carrying the mode, floor dB, and the pattern min/max.
+  - `fraction(gain_db)` returning the clamped 0..1 display radius, and
+    `is_clipped(gain_db)`; the same fraction drives color.
+  - `min_display_db`, `max_display_db`, and tick values so the 3D legend and
+    the 2D polar caption share one source of truth.
+  - Validation: finite max/min; floor > 0 and finite; flat patterns return a
+    stable fraction (no division by zero).
+- Add a selector to the shared pattern controls row in `ResultsView`, after the
+  metric selector, so it applies to both sub-tabs. Options: Auto (min–max),
+  −20 dB, −30 dB, −40 dB, −60 dB. Label and help via i18n. Default Auto. Do
+  not place it only inside the 3D tab: that would leave the 2D polar
+  auto-normalized without a visible comparison mode.
+- Refactor `RadiationPattern3DView` so the scale is not baked into
+  `_MeshVertex.normalized_gain` and `_segment_bin` at `set_points`. Retain the
+  actual gain (or an affine-equivalent value) and compute the radial fraction
+  and color bin at paint time. `_interpolated_mesh` must interpolate a
+  scale-independent quantity so switching modes does not re-interpolate the
+  shape. If a rebuild-on-change approach is chosen instead, preserve the
+  current auto output and keep switching responsive; prefer paint-time
+  mapping.
+- Route the maximum ray, back ray, extent bounds, gain legend, and color ramp
+  through the same `PatternScale`. The back-ray gain remains
+  `max_gain − F/B`; clipping is presentation-only.
+- Refactor `PolarPatternView` to accept the same scale and draw the outer ring
+  at `max`, the center at the floor (fixed) or min (auto), and label the
+  scale. Do not change the azimuth/elevation line plots.
+- Preserve the current behavior exactly in Auto mode: same geometry, colors,
+  labels, and existing golden tests. The selector is disabled when there is
+  no finite pattern.
+- Remember the last selector value for the application session; do not add a
+  project field or schema change. A QSettings preference is optional only if
+  it reuses the existing preferences store without a new migration.
+
+**Acceptance:**
+
+- With a result, the Pattern tab offers Auto and fixed 20/30/40/60 dB; changing
+  it updates the 2D polar cuts and the 3D lobe together and immediately.
+- Auto mode keeps the current 3D min–max geometry. The 2D polar view uses the
+  same exact bounds instead of the previous 5 dB rounding, so both views agree;
+  existing 3D output is unchanged and any screenshot that showed only the
+  rounded polar rings needs updating.
+- Fixed 30 dB maps the peak to radius 1.0, a sample 20.8 dB below the peak to
+  radius 0.307, and the floor to radius 0; color uses the same fractions.
+- A rear sample below the floor is drawn at the floor and its label says
+  "≤ −X dB"; the numeric F/B readout is unchanged and still comes from
+  `front_to_back_db()`.
+- The 2D polar caption and the 3D legend name the active mode and show the
+  actual peak and floor/min; no unlabeled radial scale remains in fixed mode.
+- Light/dark, Medium/Large font, EN/ES, compact sizes, and help/accessibility
+  checks pass; no label overlaps or clipping regressions.
+- No solver, domain, schema, container, report, or storage change; full gate
+  green.
+
+**Tests:**
+
+- New `tests/ui/test_pattern_scale.py`: auto min/max, fixed peak/floor,
+  below-floor clip, flat pattern, non-finite input, invalid floor, metric
+  offset invariance, and radius/color agreement.
+- Extend `tests/ui/test_pattern_3d_orientation.py` or add a focused view test:
+  a synthetic pattern with a known F/B at 20.8 dB; assert the auto and fixed
+  radii from the pure helper, the clipped back-ray label, the legend values,
+  and that the default matches the current output.
+- Extend `tests/ui/test_polar_pattern_view.py`: same scale in the polar cut,
+  ring/caption values, and auto parity.
+- Extend `tests/ui/test_results_view.py`: selector presence/order,
+  propagation to both views, disabled empty state, metric/frequency changes
+  preserving the selected mode, EN/ES strings, and help coverage.
+- Add a scene/grab smoke test for compact-size label collisions if feasible;
+  keep light/dark and font-scaling checks in the manual QA checklist.
+
+**Implementation (2026-12-01):**
+
+- `ui/pattern_scale.py` adds the Qt-free `PatternRadialScale` and frozen
+  `PatternScale` descriptor with `fraction`, `is_clipped`, `tick_values`, and
+  finite/flat-pattern validation.
+- `RadiationPattern3DView` stores actual gains in the mesh and maps radius/color
+  at paint time, so a scale change does not rebuild or re-interpolate the shape.
+  Auto output is unchanged; the fixed-dB legend uses 10 dB ticks, and a
+  below-floor back ray is labeled `≤ -X dB` with the exact F/B preserved.
+- `PolarPatternView` uses the same mapping, fixed-dB rings, and localized
+  captions; `ResultsView` adds the shared **Scale** selector after **Metric**,
+  disables it when no finite pattern exists, and keeps the choice for the
+  session.
+- EN/ES strings and `help.pattern.scale` are covered by the help manifest;
+  tests cover Auto parity, fixed 30 dB fractions, clipping, flat patterns,
+  invalid floors, metric-offset invariance, selector propagation, and both
+  languages.
+
+**Docs/help:** [`ADR-0059`](ADR/0059-pattern-radial-scale.md) records
+the two-mode contract, the relative-to-peak decision, the rejected absolute
+dBi/log-power/arbitrary-floor alternatives, and the "3D volume is not power"
+note. Update `docs/USER_GUIDE.md`, `CHANGELOG.md` (Unreleased), and
+`docs/STATUS.md` when implemented; add EN/ES strings and help manifest
+entries.
+
+**Out of scope:** absolute dBi radial scale; true logarithmic power radius;
+per-frequency comparison overlays; changing pattern resolution or solver
+output; report/PDF pattern plots; the geometry 3D view; a new 3D engine or
+dependency; changing the F/B definition; storing the scale in the project
+schema.
+
+**Risks:** low–moderate. The mesh/color refactor can change the current auto
+rendering and label placement, and users can still misread auto mode as a
+physical comparison. Mitigate with a pure shared mapping, default Auto,
+auto-parity goldens, explicit legends/help, and manual light/dark/font QA. No
+electromagnetic risk.
+
+**Effort:** M (3–5 days), including helper, view refactor, selector, tests,
+help, ADR, and manual QA.
+
+**Likely files:** a new `ui/pattern_scale.py`;
+`ui/widgets/radiation_pattern_3d_view.py`;
+`ui/widgets/polar_pattern_view.py`; `ui/widgets/results_view.py`;
+`ui/i18n.py`; `ui/help.py` and the help coverage manifest;
+`tests/ui/test_pattern_scale.py`, `test_pattern_3d_orientation.py`,
+`test_polar_pattern_view.py`, `test_results_view.py`; `docs/ADR/` (new),
+`docs/USER_GUIDE.md`, `docs/STATUS.md`, `CHANGELOG.md`.
+
 ## Antenna generator dialog layout standard (implemented 2026-11-26; closed)
 
 **Status:** implemented and closed 2026-11-26 by UX50–UX55. **Release:**
@@ -3364,6 +3596,427 @@ Do not start any slice by adding a global current-units singleton, a
 Those alternatives are rejected in ADR-0044.
 
 
+## Dual-polarization Yagi family (planned 2026-12-01)
+
+**Status:** planned; not started. **Priority:** DP1–DP3 P2, DP4 P3, DP5
+P3/blocked. **Order:** DP1 → DP2 → DP3 → DP4 → DP5. **Release:** post-1.2; do
+not start before the active site/exploration wave and the current bounded queue
+close. **Architecture:** a new composed family, not a flag on
+`YagiParameters`.
+
+**Why this is a separate track.** The app can already generate a horizontal or
+a vertical Yagi, but not both on one boom with two feeds. `YagiParameters`
+produces one primary feed; `CustomAntennaParameters` has no additional
+`Source`; and the NEC importer ignores extra `EX` cards. Two separate Yagi
+designs can be compared, but they do not model the shared boom, mutual
+coupling between polarizations, switching, or circular polarization.
+
+The solver side is further along than the UI suggests: `AntennaModel` already
+carries additional sources with amplitude and phase, the NEC writer emits one
+`EX` per source, `SourceResult` exposes per-source V/I/Z/P, and `FarFieldPoint`
+already stores axial ratio, tilt, polarization, and the `e_theta`/`e_phi`
+components. `circular_metrics()` already derives axial ratio, sense, CP gain,
+and cross-polar discrimination. The N-port antenna Y-matrix extraction and the
+feed-network solver also exist. The gaps are a two-port/reference model, the
+orthogonal geometry, a hybrid/relay feed, and the conductive boom.
+
+ADR-0023 explicitly deferred dual/circular polarization until a two-port model
+exists. DP1 must either satisfy that condition or record exactly which part of
+it remains unavailable; it must not add a second ideal source and call it a
+two-port model.
+
+### Track decisions
+
+1. **Composed family, not a flag.** Add a new
+   `DualPolarizationYagiParameters` (final name may change) that holds one base
+   `YagiParameters`, a longitudinal polarization spacing, a feed mode, and the
+   ideal phase/amplitude. Do not add `dual_polarization` to `YagiParameters`.
+   This follows the ADR-0049 precedent for the stacked Yagi.
+2. **One geometry, two orthogonal copies.** Use one element table and copy it
+   twice; do not maintain separate H and V element tables. CP balance depends
+   on the copies being identical.
+3. **Positive longitudinal spacing.** The two copies are separated along the
+   boom by a small symmetric offset. Zero spacing is rejected: it would create
+   wire crossings and coincident feed points. The offset is a construction
+   approximation and must be visible in help and reports.
+4. **One shared support.** The mast and optional guy set are built once for the
+   whole antenna, behind the rear-most copy. Do not copy a mast per
+   polarization.
+5. **Modes are topology.** H, V, RHCP, LHCP, and a custom phase/amplitude mode
+   are user choices, not optimizer variables. The base Yagi's polarization
+   selects the primary copy where possible; the UI must label which port is
+   primary.
+6. **Ideal sources in DP2.** DP2 models the active antenna terminal or
+   terminals with ideal voltage sources. It does not model a hybrid, a relay,
+   a terminated inactive port, or a second feed line. CP pattern and axial
+   ratio are valid for that forced excitation; the displayed SWR and realized
+   gain remain primary-port values and must say so.
+7. **No conductive boom in DP2.** The shared boom is a construction axis. The
+   boom conductor, element mounts, and bonding are not modeled. This makes
+   isolation and axial ratio optimistic, especially with an aluminum boom.
+8. **Optimizer unavailable in DP2.** DP2 ships with an explicit unavailable
+   reason because the current optimizer has no axial-ratio/CP-gain objective.
+   DP4 adds the CP-aware descriptor; do not silently optimize the linear Yagi
+   and present it as a CP result.
+9. **Evidence C until a source exists.** The base Yagi evidence does not
+   transfer to the crossed geometry, the feed, or the CP metrics. No satellite,
+   axial-ratio, isolation, or gain guarantee is made.
+10. **Schema 75 or the next free version.** The new family is additive. If
+    another slice takes the next schema first, renumber DP2 at implementation
+    time; do not reserve a version in code before the slice starts.
+
+### DP1 — Spike and ADR (P2, S, 3–5 days)
+
+**Goal:** settle the model before UI, schema, or production code. Produce an
+accepted ADR and a short spike note; no production code.
+
+**Questions the spike must answer:**
+
+- **Port/reference semantics:** in H-only/V-only, is the inactive port open,
+  shorted, or terminated in 50 Ω? In CP, is the reported SWR the primary
+  antenna port or the hybrid input? What do realized gain and mismatch loss
+  mean in each case?
+- **Geometry:** symmetric longitudinal spacing, z-offset, or a split element at
+  the boom? What is the minimum clearance? How much boom length and turning
+  radius does each option add? Where does the shared mast sit?
+- **Feed scope:** straight driven elements only in DP2? Are folded and
+  beta/hairpin driven elements allowed? One transformer ratio for both ports,
+  or per-port ratios? Gamma remains unavailable because NEC-2 is unreliable for
+  close-spaced gamma assemblies.
+- **CP convention:** which copy is source 1; what phase sign gives RHCP versus
+  LHCP for the chosen boom direction; how amplitude/phase errors are exposed.
+- **Evidence:** is there a traceable published crossed-Yagi design or
+  measurement? If not, record C and define the measurement plan.
+- **MVP boundary:** boom, hybrid, relay, second feed line, termination,
+  per-port matching, CP optimizer, axial-ratio chart, and dual-band must each
+  be explicitly in or out.
+
+**Spike work:**
+
+1. Build hand NEC decks for a 2 m crossed Yagi from the existing NBS/DL6WU base
+   geometry.
+2. Run at least three geometries: exact collocation, symmetric longitudinal
+   offset, and a z-offset; sweep the offset at roughly 0, 2, 5, and 10 cm.
+3. For each, run H-only, V-only, CP +90°, and CP −90°.
+4. Record per-source Z, total pattern, axial ratio, sense, CP gain, XPD, and
+   the change caused by the offset. Do not invent a reference gain or axial
+   ratio.
+5. Run a free-space symmetry check: H-only should match V-only rotated 90°;
+   reversing the CP phase should flip the reported sense.
+6. If feasible, compare the primary-port active impedance with a 50 Ω
+   terminated inactive port and with a hand-built hybrid input. This is a
+   diagnostic, not a reference.
+7. Check that the chosen minimum spacing has no wire crossings or coincident
+   source points and keeps the vertical copy above ground.
+
+**Deliverables:**
+
+- an accepted ADR (next free number; UX62 landed as ADR-0059, so DP1 is
+  ADR-0060) that supersedes ADR-0023's dual/circular follow-up
+  and records the rejected geometry, termination, and feed alternatives;
+- a spike note with the decks, results, and chosen offset/clearance;
+- an updated implementation boundary in this backlog and a short scope note
+  for `docs/DOMAIN_MODEL.md` and `docs/ANTENNA_DESIGN_ESTIMATORS.md`;
+- a decision matrix for DP2: geometry, mode set, allowed driven elements,
+  transformer policy, and the exact limitation text.
+
+**Acceptance:** ADR accepted; no production code or schema change; the chosen
+geometry has no crossings at the declared spacing; the vertical copy clears the
+ground; the SWR/realized-gain meaning is written down per mode; the evidence
+level and measurement gap are explicit. If the spike shows that the offset
+degrades CP unacceptably, stop and choose a different geometry before DP2.
+
+### DP2 — First family slice (P2, L, 3–5 weeks)
+
+**Goal:** a usable dual-polarization Yagi family for H/V and CP exploration,
+using the existing solver and ideal sources.
+
+**Domain:**
+
+- Add `DualPolarizationYagiParameters` with:
+  - `yagi: YagiParameters` as the single base geometry;
+  - `polarization_spacing_m` (> 0, default from DP1);
+  - `feed_mode`: `horizontal`, `vertical`, `rhcp`, `lhcp`, or `custom`;
+  - `phase_deg` (finite; default ±90° for the CP modes);
+  - `amplitude_ratio` (> 0; default 1.0);
+  - an explicit primary-polarization field only if the base Yagi's
+    `polarization` cannot carry that meaning without ambiguity;
+  - no new feed-network fields in DP2.
+- `to_antenna()`:
+  - copy the base Yagi twice with support disabled and
+    `replace(..., polarization=...)`;
+  - apply the DP1 offset in the family wire builder or an internal Yagi
+    builder offset; do not write negative `position_m` into `YagiElement`,
+    which rejects it. The symmetric `±polarization_spacing_m / 2` placement is
+    allowed only if the offset is applied after element validation;
+  - prefix wire IDs `h-` and `v-`; keep every wire ID unique;
+  - add one primary feed on the active/primary copy;
+  - add one additional `Source` only in CP/custom mode, with the configured
+    amplitude and phase;
+  - add the shared mast and guy set once, behind the rear-most copy;
+  - add no splitter node, no transmission line, and no second feed line.
+- Properties: boom length, lowest/highest tip, source phases, source amplitudes,
+  turning radius, and a `source_polarizations` label mapping.
+- Validation:
+  - spacing at or above the DP1 minimum; zero rejected;
+  - vertical-copy lowest tip above ground;
+  - folded/beta-hairpin only if DP1 proved the clearance and transformer
+    semantics; otherwise reject with a clear message;
+  - `transformer_ratio` must be 1.0 unless DP1 defines a safe symmetric case;
+  - unique wire IDs and source points;
+  - supported element count and Yagi gross-frequency checks reused.
+- Add the stable `ANTENNA_TYPE_DUAL_POLARIZATION_YAGI`, `antenna_type_for()`,
+  family mapping (`AntennaFamily.YAGI`), template ID, and aluminum material
+  default.
+
+**Application:**
+
+- Simulation spec: the standard ±5% generated sweep, aligned segmentation, and
+  the normal far-field request. No feed network. Apply the base transformer
+  ratio only if DP1 allows it for both ports.
+- Estimator: reuse the Yagi estimator and preserve the dual-polarization
+  fields; document that the crossed/CP version is a starting geometry, not a
+  validated CP design. No new numerical reference.
+- Comparison: reference height/ground from the base Yagi; feed mode is design
+  context, not an optimized dimension.
+- Optimizer availability: explicit unavailable reason (`optimize.unavailable.
+  dual_polarization_yagi` or similar). The registry, field-coverage, budget,
+  and Apply Best tests must see the reason; there is no fallback to the Yagi
+  form.
+- Band analysis: use the generic path; no family-specific batch code.
+
+**Persistence:**
+
+- New payload and domain mapping; schema 75 or the next free version; a
+  metadata-only migration from the previous schema because existing designs do
+  not change.
+- Round-trip, schema-guard, container, and example/fixture refresh tests.
+- Do not add the derived `AntennaModel` to the file; persist parameters only,
+  as the other families do.
+
+**UI:**
+
+- Add a `DualPolarizationYagiForm`/dialog that embeds the existing Yagi editor
+  and adds only the dual-polarization controls: mode, spacing, phase/amplitude,
+  and primary polarization. Use `FormDialogFrame`/`SectionedForm`; actions stay
+  outside the scroll; fit the 920×640 and 1366×768 guards.
+- Add the catalog entry and both routes: **New Antenna** and **Change
+  Template**. Add the main-window form stack, retranslate, get/set, unit
+  conversion, and material-default branches.
+- Geometry: draw the canonical H and V wires, distinguish the two sets in the
+  legend/style without inventing a replacement shape, add the front view plus
+  plan inset, semantic dimensions, default-view assertion, and wire schedule.
+- Reports/BOM: design-summary rows for mode/phase/amplitude/spacing, one boom,
+  two element sets, two driven elements, two balun/feed notes, and the visible
+  limitations. Include the H/V/CP labels in the Sources table help.
+- EN/ES help for every new field, section, mode, note, and limitation; update
+  the help coverage manifest and run the help tests.
+
+**Tests:**
+
+- Domain: validation, spacing/clearance, ground clearance, duplicate source,
+  mode/source count, H/V symmetry, CP phase, and persistence.
+- Application: spec mapping, estimator, comparison, optimizer unavailable, and
+  band analysis.
+- Solver: real `nec2c` H-only, V-only, CP +90°, and CP −90°; two sources in CP;
+  per-source results; axial ratio/sense; free-space H/V symmetry; no invented
+  reference.
+- UI: form/dialog, both catalog routes, main window, help coverage, layout,
+  retranslate, units, scene contract/default/dimensions, and reports/BOM.
+- Acceptance: full gate green; both catalog routes work; mode switching changes
+  the sources and the displayed pattern; H/V show one source and CP shows two;
+  the report states the primary-port/CP limitations; the schema round-trip
+  passes.
+
+**Out of scope for DP2 (must remain explicit):** conductive boom, hybrid,
+relay, terminated inactive port, second feed line, per-port matching or
+transformers, CP optimizer, axial-ratio chart, dual-band, gamma match, and
+measurement validation.
+
+**Visible limitations in DP2:**
+
+- the boom is not modeled; isolation and axial ratio are optimistic, especially
+  with an aluminum boom;
+- the inactive port is open in H/V mode; a 50 Ω receiver/relay termination is
+  not modeled;
+- in CP mode, SWR is the primary antenna port under dual drive, not the hybrid
+  input;
+- realized gain is primary-port-based, not the system CP gain;
+- the CP metrics are descriptive (DL9), not a validated circular reference;
+- no satellite performance guarantee; evidence C.
+
+**Risks:** the offset/clearance trade-off, UI surface, misleading SWR if the
+labels are weak, and folded/hairpin scope creep. Mitigate with the DP1 decision
+matrix, the out-of-scope list, and a visible limitations card.
+
+### DP3 — Two-port/quadrature-hybrid feed (P2, L, 2–4 weeks)
+
+**Goal:** make the CP system metrics meaningful: input SWR, isolation, per-port
+powers, and feed losses.
+
+**Work items:**
+
+- Add a feed-network kind for the dual-polarization feed (for example
+  `DUAL_POLARIZATION` or `QUADRATURE_HYBRID`), or generalize the existing
+  feed-network abstraction if that is cleaner.
+- Build a 3-port network: **input, H, V**. The hybrid's isolated port is
+  terminated internally. A branch-line hybrid may be built from four
+  quarter-wave transmission-line sections; an ideal hybrid block with phase
+  error, amplitude imbalance, isolation, and excess loss is the alternative.
+  The ADR must choose one and state its bandwidth limitation.
+- Extend the feed specification with two feed-line lengths, Z0, velocity
+  factor, matched loss, per-port matching networks, per-port transformer
+  ratios, hybrid design frequency, phase/amplitude error, isolation, and
+  excess loss. Keep the existing project-level feed line as the primary input
+  reference, not as a hidden second-port model.
+- Ensure both antenna port locations are available to the Y-matrix extractor
+  independent of the active display mode. Do not use a single-source model for
+  the two-port solve.
+- Extract the 2×2 antenna Y, solve the hybrid network, reconstruct the pattern
+  with the solved port voltages, and report:
+  - hybrid input impedance and SWR;
+  - isolation between H and V;
+  - per-port powers and impedances;
+  - network loss and excess loss;
+  - primary reference port.
+- Add the schema bump (76 or next free), UI controls, EN/ES help, design
+  summary, construction-sheet rows, and a limitation note for the chosen
+  hybrid.
+- Tests: the hybrid S-matrix against the standard branch-line equations and a
+  development-only scikit-rf cross-check; a NEC co-simulation cross-check; power
+  balance; input SWR/isolation; CP axial ratio/sense under an ideal lossless
+  hybrid; phase/amplitude error effects; real `nec2c` coverage.
+
+**Acceptance:** CP system SWR and isolation are no longer reported as the
+primary-port active values; H/V independent mode still works; the reference
+port is visible in results and reports; the branch-line/ideal-hybrid limitation
+is explicit; no measured hybrid or relay data is invented. If the branch-line
+is used, the design-frequency/narrowband limitation is shown like the
+Wilkinson mode.
+
+**Out of scope:** measured hybrid/relay S-parameters, broadband coupled-line
+hybrids, a general arbitrary S-parameter block if the bounded network is
+sufficient, and satellite link-budget analysis.
+
+### DP4 — CP-aware optimizer and axial-ratio presentation (P3, M, 2–3 weeks)
+
+**Goal:** optimize the crossed Yagi for circular polarization rather than only
+linear SWR/gain.
+
+**Work items:**
+
+- Add a family descriptor with the base-Yagi geometry variables plus spacing,
+  phase, and amplitude. The feed mode is topology and stays fixed.
+- Add objectives/constraints for CP gain, axial ratio at the beam
+  center/peak, SWR at the hybrid input (from DP3), and front-to-back. Keep
+  ground clearance and minimum spacing as hard constraints.
+- Implement Apply Best through the dual-polarization adapter, determinism,
+  field coverage, budget, constraint, and solver-QA tests.
+- Add an axial-ratio-versus-angle view and a CP-gain overlay using the existing
+  stored far-field data; do not add a second solver path.
+- State that the objective is model-relative and the CP metrics are
+  descriptive; do not claim a validated satellite gain.
+- Tests: synthetic perfect-circular and linear cases, phase/amplitude
+  imbalance, offset sensitivity, determinism, Apply Best, and one real `nec2c`
+  case.
+
+**Out of scope:** conductive boom, measured hybrid, satellite link budget, and
+absolute CP-gain validation.
+
+### DP5 — Conductive boom and crossed-Yagi validation (P3/blocked, XL)
+
+**Goal:** close the main physical gap or keep it explicitly unavailable.
+
+**Work items:**
+
+- Depend on the DL5 boom ADR/spike and on a traceable measurement or published
+  crossed-Yagi reference.
+- Model the boom tube, element mounts, and bonding as conductors, or document
+  why the bounded wire model cannot represent them. This is a geometry and
+  electromagnetic change, not a scalar "boom correction".
+- Validate isolation and axial ratio against the reference. If no source or
+  measurement exists, keep the item blocked and keep the DP2 limitation
+  visible; do not invent a correction factor.
+- Consider a non-conductive-boom guidance path for users who need better
+  polarization purity before DP5 exists.
+
+**Acceptance:** a traceable reference or measurement is reproduced within its
+stated tolerance, or the item remains blocked with the limitation visible. No
+satellite-ready claim before this closes.
+
+### Track acceptance and documentation
+
+Each slice must leave the full gate green and update the documents that its
+behavior changes:
+
+- `docs/DOMAIN_MODEL.md`, `docs/ANTENNA_DESIGN_ESTIMATORS.md`,
+  `docs/EVIDENCE_AUDIT.md`, `docs/VALIDATION_PLAN.md`,
+  `docs/GEOMETRY_PRESENTATION.md`, `docs/USER_GUIDE.md`, `docs/STATUS.md`,
+  `docs/ROADMAP.md` (product scope), and `CHANGELOG.md`.
+- The DP2 family must satisfy the `docs/GEOMETRY_PRESENTATION.md` Definition of
+  Done for a new family, including the scene contract, default view, catalog
+  routes in both New Antenna and Change Template, wire schedule, and layout
+  guard.
+- The DP2 family must satisfy the `docs/ANTENNA_DESIGN_ESTIMATORS.md`
+  Definition of Done for a new estimator entry, even when it reuses the Yagi
+  estimator.
+- The DP2 optimizer entry must satisfy ADR-0026: either a descriptor with
+  field coverage, budget, constraints, determinism, Apply Best, and solver QA,
+  or an explicit unavailable reason with a visible explanation. DP2 chooses the
+  explicit reason; DP4 replaces it with the CP-aware descriptor.
+- ADR-0023's dual/circular restriction must be explicitly superseded or
+  narrowed by DP1's ADR. Do not leave two contradictory decisions.
+
+### Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| The CP SWR is mistaken for the hybrid input SWR | Label it in DP2; make DP3 the release gate for a trustworthy CP system SWR |
+| The unmodeled boom makes isolation/axial ratio optimistic | Visible limitation; prefer a non-conductive boom; DP5 for a conductor model |
+| The longitudinal offset is mistaken for exact collocation | Expose the spacing; reject zero; document the construction approximation; DP1 spike compares options |
+| The CP metrics are treated as validated gain | Evidence C; descriptive CP label; no satellite performance claim; DP5/measurement for validation |
+| Scope creep into hybrid, relay, boom, dual-band, and optimizer | DP2 out-of-scope list; DP3/DP4/DP5 are separate slices |
+| The family surface breaks an exhaustive registry | Add domain/UI/optimizer/simulation-spec/registry tests at DP2; no fallback to the Yagi form |
+| Folded/hairpin driven elements and per-port transformers are under-specified | DP1 decides; otherwise DP2 allows straight driven elements only |
+| The second port's feed line is silently ignored | Keep the project feed line on the primary input; state the second port is ideal until DP3 |
+
+### Effort and order summary
+
+| Slice | Priority | Size | Depends on | Outcome |
+|---|---|---|---|---|
+| DP1 | P2 | S (3–5 days) | post-1.2 decision | Accepted ADR, spike evidence, MVP boundary |
+| DP2 | P2 | L (3–5 weeks) | DP1; schema | Usable H/V/CP family, scene, reports, schema; ideal sources only |
+| DP3 | P2 | L (2–4 weeks) | DP2; ADR-0054 | Hybrid input SWR, isolation, per-port powers, feed lines |
+| DP4 | P3 | M (2–3 weeks) | DP3 | CP-aware optimizer and axial-ratio view |
+| DP5 | P3/blocked | XL | DL5; DP3; reference | Conductive boom or explicit permanent limitation; validation |
+
+The P2 path (DP1–DP3) is roughly **6–10 weeks** of focused work for one
+developer familiar with the codebase. DP4 adds **2–3 weeks**. DP5 is a separate
+XL effort and should not be promised as part of the initial family.
+
+### Likely files
+
+- New domain module: `src/antennadesk/domain/antennas/dual_polarization_yagi.py`.
+- Domain registration and helpers: `design.py`, `family.py`, `footprint.py`,
+  `dimensions.py`, `design/estimators.py`, `design/evidence.py`,
+  `design/comparison.py`, `design/feed_balance.py`,
+  `design/feed_connection.py`.
+- Optimizer: `domain/optimization/registry.py` and a new family descriptor.
+- Application: `application/simulation_specs.py`; a new dual-polarization feed
+  solver or a generalization of `application/wilkinson_feed.py`; reuse
+  `application/feed_network_y.py`.
+- Persistence: `persistence/schema.py` and `persistence/constants.py`.
+- UI: `ui/catalog.py`, a new dialog/form pair, `ui/main_window.py`,
+  `ui/geometry/builder.py`, `ui/geometry/views.py`, `ui/pattern_orientation.py`,
+  `ui/optimization_adapters.py`, `ui/i18n.py`, `ui/help.py`.
+- Reporting: `reporting/design_summary.py`, `construction_sheet.py`,
+  `construction_package.py`, `csv_export.py`.
+- Tests: new domain, persistence, application, integration/`nec2c`, UI,
+  geometry, reporting, and help tests, plus the existing exhaustive registry
+  and catalog-routing guards.
+- Docs: the ADR, spike note, user guide, domain model, estimator guide,
+  evidence/validation, geometry presentation, status, roadmap, and changelog.
+
 ## Historical design notes
 
 Completed design notes, research, and historical sequencing are archived:
@@ -3394,6 +4047,7 @@ decision:
 | Measured or optimized 20/10 m fan-dipole preset | Needs a traceable source or measurement | [`ROADMAP.md`](ROADMAP.md) |
 | Gamma match for the Yagi | NEC-2 is unreliable for close-spaced gamma assemblies; the beta/hairpin match is implemented | [`ROADMAP.md`](ROADMAP.md) item 6 |
 | Boom-mounting correction | No universal published model. DL5 models the boom, mast, tower, and guy wires as conductors; an empirical correction factor remains deferred. | [`ROADMAP.md`](ROADMAP.md) item 14 and §DL5, [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
+| Conductive crossed-Yagi boom and polarization validation (DP5) | Needs the DL5 boom ADR/spike and a traceable crossed-Yagi reference or measurement; DP5 is blocked and must not invent a correction factor | §DP5, [`ROADMAP.md`](ROADMAP.md), [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Report-specific metric selection for power, directivity, and realized gain | The UI selector exists; export-specific selection is optional | [`ROADMAP.md`](ROADMAP.md) |
 | General radial-screen and transmission-line geometry beyond the current subset | DL7 covers the native NEC-2 radial screen and the bounded cliff/second-medium case; arbitrary radial screens and general transmission-line geometry remain deferred | [`ROADMAP.md`](ROADMAP.md), §DL7, [`founding-decisions.md`](archive/founding-decisions.md) |
 | Custom/imported geometry optimization | Deliberately unavailable because arbitrary geometry has no parameterized topology | [`ADR/0026-family-optimizer-architecture.md`](ADR/0026-family-optimizer-architecture.md) |
@@ -3405,12 +4059,13 @@ decision:
 ## Current baseline
 
 - Schema: **74**; container version 1.
-- Full gate: **4,990 passed, 1 skipped** on 2026-11-30 after the Smith preview,
-  tuner branch detail, per-band worst-point sweep, and operator branch V/I
-  limits, C7h, PF2 streaming write, the DL3 managed-value closure, and the
+- Full gate: **5,004 passed, 1 skipped** on 2026-12-01 after UX62, the Smith
+  preview, tuner branch detail, per-band worst-point sweep, and operator branch
+  V/I limits, C7h, PF2 streaming write, the DL3 managed-value closure, and the
   UX58–UX61 layout work. The 0.11.1 release covers the optimizer close/cancel
   lifecycle fix.
-  Real `nec2c` integration: **186 passed**. The suite also covers the QA and
+  Real `nec2c` integration: **186 passed** in the 0.13.0 gate; UX62 changed no
+  solver code. The suite also covers the QA and technical-debt closure,
   technical-debt closure,
   main-window extractions, the save/load size invariant fix, PF1 container,
   lazy open/save/compact, PreparedProject, DL7 site ground, and VR1 radial

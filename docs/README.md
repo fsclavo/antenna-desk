@@ -154,6 +154,7 @@ Completed plans and release/QA records are in [`archive/`](archive/).
 - [ADR-0056 — Antenna generator dialog layout and height budget](ADR/0056-antenna-dialog-layout.md)
 - [ADR-0057 — Streaming project-container write](ADR/0057-streaming-container-write.md)
 - [ADR-0058 — Optional 6 m HexBeam band](ADR/0058-six-band-hexbeam.md)
+- [ADR-0059 — Pattern radial scale and fixed-dB display mode](ADR/0059-pattern-radial-scale.md)
 
 ## Archive
 

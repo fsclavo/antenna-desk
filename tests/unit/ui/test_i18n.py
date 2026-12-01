@@ -151,6 +151,7 @@ HELP_MANIFEST = frozenset(
         "help.pattern.azimuth_cut",
         "help.pattern.elevation_cut",
         "help.pattern.metric_summary",
+        "help.pattern.scale",
         "help.matching_network.use_current_point",
         "help.feed_matching.current_balun",
         "help.feed_matching.balance",
@@ -567,16 +568,16 @@ def test_polar_scale_footer_names_the_metric_and_scale() -> None:
     english = Translator(Language.ENGLISH).t(
         "pattern.polar_scale",
         metric="Directivity",
-        gain=5.0,
+        scale="Auto · -5.0 to 5.0 dBi",
     )
     spanish = Translator(Language.SPANISH).t(
         "pattern.polar_scale",
         metric="Directividad",
-        gain=5.0,
+        scale="Auto · -5,0 a 5,0 dBi",
     )
 
-    assert english == "Directivity scale · 5 dBi"
-    assert spanish == "Escala de Directividad · 5 dBi"
+    assert english == "Directivity · Auto · -5.0 to 5.0 dBi"
+    assert spanish == "Directividad · Auto · -5,0 a 5,0 dBi"
 
 
 def test_materials_reference_rows_have_bilingual_names_and_notes() -> None:

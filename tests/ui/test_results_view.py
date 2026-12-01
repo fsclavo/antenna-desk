@@ -1238,3 +1238,89 @@ def test_results_view_smith_feed_length_uses_display_units(qtbot: QtBot) -> None
     view.set_display_units(DisplayUnits(UnitSystem.IMPERIAL, LengthPolicy.AUTO))
 
     assert "ft" in view._smith_feed_length.suffix()
+
+
+def test_results_view_pattern_scale_selector_propagates_and_persists(
+    qtbot: QtBot,
+) -> None:
+    from antennadesk.domain.simulation.pattern import PatternGainMetric
+    from antennadesk.domain.simulation.result import FarFieldPoint
+    from antennadesk.ui.pattern_scale import PatternRadialScale
+
+    points = tuple(
+        FarFieldPoint(
+            theta_deg=theta,
+            phi_deg=phi,
+            gain_vertical_db=gain,
+            gain_horizontal_db=None,
+            gain_total_db=gain,
+            axial_ratio=None,
+            tilt_deg=None,
+            polarization="LINEAR",
+            e_theta_magnitude_v_per_m=None,
+            e_theta_phase_deg=None,
+            e_phi_magnitude_v_per_m=None,
+            e_phi_phase_deg=None,
+        )
+        for phi in (0.0, 90.0)
+        for theta, gain in ((0.0, 2.0), (45.0, 1.0), (90.0, -2.0), (180.0, -8.0))
+    )
+    base = _make_result()
+    result = replace(
+        base,
+        frequencies=(
+            replace(base.frequencies[0], far_field=points),
+            replace(base.frequencies[1], far_field=points),
+        ),
+    )
+    view = ResultsView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+
+    assert view._pattern_scale.isEnabled() is False
+    view.set_result(result)
+    assert view._pattern_scale.isEnabled() is True
+    assert view._pattern_scale.count() == 5
+    assert [view._pattern_scale.itemText(index) for index in range(5)] == [
+        "Auto",
+        "-20 dB",
+        "-30 dB",
+        "-40 dB",
+        "-60 dB",
+    ]
+    index = view._pattern_scale.findData(30.0)
+    view._pattern_scale.setCurrentIndex(index)
+
+    assert view._pattern_scale_label.text() == "Scale"
+    assert view._pattern_3d._scale_mode is PatternRadialScale.FIXED_DB
+    assert view._pattern_3d._scale_floor_db == pytest.approx(30.0)
+    assert view._azimuth_polar._scale_mode is PatternRadialScale.FIXED_DB
+    assert view._elevation_polar._scale_floor_db == pytest.approx(30.0)
+    assert "30 dB relative to max" in view._pattern_3d._scale_caption()
+
+    view._pattern_metric.setCurrentIndex(
+        view._pattern_metric.findData(PatternGainMetric.DIRECTIVITY.value)
+    )
+    view._pattern_frequency.setCurrentIndex(1)
+    assert view._pattern_3d._scale_mode is PatternRadialScale.FIXED_DB
+    assert view._pattern_3d._scale_floor_db == pytest.approx(30.0)
+
+    blank = replace(points[0], gain_vertical_db=None, gain_total_db=None)
+    blank_result = replace(
+        base,
+        frequencies=(replace(base.frequencies[0], far_field=(blank,)),),
+    )
+    view.set_result(blank_result)
+    assert view._pattern_scale.isEnabled() is False
+
+    view.set_result(None)
+    assert view._pattern_scale.isEnabled() is False
+
+    translator = Translator(Language.SPANISH)
+    spanish = ResultsView(translator)
+    qtbot.addWidget(spanish)
+    spanish.set_result(result)
+    spanish.retranslate()
+    assert spanish._pattern_scale_label.text() == "Escala"
+    assert spanish._pattern_scale.itemText(0) == "Auto"
+    assert spanish._pattern_scale.itemText(spanish._pattern_scale.findData(30.0)) == "-30 dB"
+    assert "escala" in spanish._pattern_scale.toolTip().lower()

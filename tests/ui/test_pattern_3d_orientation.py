@@ -12,6 +12,7 @@ from pytestqt.qtbot import QtBot
 
 from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.pattern_overlay import OverlayMode
+from antennadesk.ui.pattern_scale import PatternRadialScale, PatternScale
 from antennadesk.ui.widgets.radiation_pattern_3d_view import (
     RadiationPattern3DView,
     back_gain_db,
@@ -222,6 +223,73 @@ def test_results_view_centers_a_quad_overlay_on_the_symmetry_plane(
     assert overlay.center[1] == pytest.approx(0.0)
     assert overlay.feed[1] < overlay.center[1]
     assert "Schematic" in view._pattern_3d._overlay_note()
+
+
+def test_pattern_3d_fixed_scale_clips_the_back_ray_and_legend(
+    qtbot: QtBot,
+) -> None:
+    view = RadiationPattern3DView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+    points = (
+        (45.0, 0.0, 10.0),
+        (45.0, 90.0, 0.0),
+        (90.0, 0.0, -5.0),
+        (90.0, 180.0, -10.0),
+    )
+    view.set_points(
+        points,
+        forward_azimuth=0.0,
+        front_to_back_db=42.0,
+    )
+    view.set_scale(PatternRadialScale.FIXED_DB, 30.0)
+
+    scale = view._current_scale()
+    assert scale is not None
+    assert scale.is_fixed is True
+    assert scale.fraction(-10.8) == pytest.approx(PatternScale.fixed(10.0, 30.0).fraction(-10.8))
+    assert view._scale_caption() == "30 dB relative to max · peak 10.0 dBi"
+    assert view._back_label() == "Back (same elevation) · F/B 42.0 dB · ≤ -30 dB"
+
+    view.resize(720, 480)
+    view.show()
+    qtbot.wait(10)
+    assert view.grab().isNull() is False
+
+
+def test_pattern_3d_auto_scale_keeps_the_current_radius_mapping(qtbot: QtBot) -> None:
+    view = RadiationPattern3DView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+    view.set_points(POINTS)
+
+    scale = view._current_scale()
+    assert scale is not None
+    assert scale.fraction(1.0) == pytest.approx(pattern_radius_fraction(1.0, 0.5, 12.3))
+    assert view._scale_caption() == "Auto · 0.5 to 12.3 dBi"
+    assert view._back_label() == "Back (same elevation)"
+    with pytest.raises(ValueError, match="floor"):
+        view.set_scale(PatternRadialScale.FIXED_DB, 0.0)
+
+
+def test_pattern_3d_flat_auto_scale_stays_at_the_midpoint(qtbot: QtBot) -> None:
+    view = RadiationPattern3DView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+    view.resize(640, 420)
+    view.set_points(
+        (
+            (0.0, 0.0, 3.0),
+            (45.0, 0.0, 3.0),
+            (90.0, 0.0, 3.0),
+            (90.0, 90.0, 3.0),
+            (180.0, 0.0, 3.0),
+        )
+    )
+
+    scale = view._current_scale()
+    assert scale is not None
+    assert scale.uniform is True
+    assert scale.fraction(3.0) == pytest.approx(0.5)
+    assert view._scale_caption() == "Auto · flat 3.0 dBi"
+    assert view.grab().isNull() is False
 
 
 def test_pattern_3d_draws_a_plan_inset_with_footprint_and_feed(qtbot: QtBot) -> None:

@@ -1634,12 +1634,22 @@ with a large top load.
   maximum-gain direction and keep their selections when the frequency or band
   changes. A shared **Metric** selector offers **Power gain**, **Directivity**,
   or **Realized gain**, and a compact summary lists all three values for the
-  selected frequency. The azimuth diagram includes a dashed line showing the
+  selected frequency. A shared **Scale** selector controls the radial and color
+  mapping of the polar cuts and the 3D lobe. **Auto** keeps the pattern's own
+  minimum and maximum and is useful for null structure, but it is not
+  comparable across runs or frequencies. **−20 dB**, **−30 dB**, **−40 dB**, and
+  **−60 dB** put 0 dB at the pattern peak and use a fixed floor relative to that
+  peak, which makes lobe sizes comparable between patterns; directions below
+  the floor are clamped to the center and labeled **≤ -X dB**. The scale is a
+  presentation transform only: the numeric gain, directivity, realized gain, and
+  F/B values still come from the original far field. A 3D gain surface's volume
+  is not radiated power. The azimuth diagram includes a dashed line showing the
   antenna orientation. Above-ground elevation cuts are drawn as open arcs rather
   than closed lobes. The pattern PNG export saves the whole 2×2 Cuts view; the
   **3D lobe** tab saves the 3D view. The **3D lobe** tab shows a projected
   wireframe of the complete pattern, with each line colored by gain (green low,
-  yellow intermediate, red high) and a min/max dBi legend. The interior stays
+  yellow intermediate, red high) and a scale-aware legend: min/max dBi in Auto,
+  or 0 dB at the peak with ticks down to the selected floor. The interior stays
   transparent because only lines are drawn. The angular resolution comes from
   **Pattern resolution** in the global **Simulation pattern** group in the
   **Simulation** tab; higher resolution samples the same NEC solution more
@@ -1667,10 +1677,14 @@ with a large top load.
   wire; **Outline** is a simplified convex-hull projection for large arrays.
   The 3D lobe also shows a maximum-gain ray and a dashed same-elevation back ray
   ending at the actual rear gain when the family has an explicit forward axis
-  and a finite F/B; the label carries the project F/B value. An antenna azimuth
+  and a finite F/B; the label carries the project F/B value. In a fixed-dB
+  scale, a rear gain below the floor is drawn at the floor and the label adds
+  **≤ -X dB**; the numeric F/B value is unchanged. An antenna azimuth
   marker and a top-view plan inset with the feed and azimuth arrows complete the
   orientation aids. The **Metric** selector changes the cut titles, axis labels, polar
-  footers, 3D label, and cursor readout.
+  footers, 3D label, and cursor readout. The **Scale** selector changes only the
+  radial and color mapping of the polar cuts and the 3D lobe; line-chart axes and
+  cursor readouts keep the selected metric in dBi.
   The geometry panel has a **Link 3D** checkbox, off by default. Enabling
   it switches Construction to 3D, if needed, and adopts the geometry camera;
   after that, dragging or double-clicking either view rotates both. Only yaw and

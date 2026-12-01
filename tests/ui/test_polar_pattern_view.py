@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import pytest
 from PySide6.QtCore import QEvent, QSize
 from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
@@ -62,3 +63,31 @@ def test_polar_view_handles_equal_gains_and_palette_changes(qtbot: QtBot) -> Non
     view._on_application_font_changed(view.font())
 
     assert not view.grab().isNull()
+
+
+def test_polar_view_fixed_scale_paints_rings_and_clips_below_floor(
+    qtbot: QtBot,
+) -> None:
+    from antennadesk.ui.pattern_scale import PatternRadialScale
+
+    view = _view(qtbot)
+    view.resize(520, 380)
+    view.set_points(
+        (
+            (0.0, 10.0),
+            (30.0, 2.0),
+            (60.0, -10.8),
+            (90.0, -20.0),
+            (180.0, -30.0),
+        )
+    )
+    view.set_scale(PatternRadialScale.FIXED_DB, 30.0)
+
+    assert view._scale_mode is PatternRadialScale.FIXED_DB
+    assert not view.grab().isNull()
+
+    view.set_scale(PatternRadialScale.AUTO)
+    assert not view.grab().isNull()
+
+    with pytest.raises(ValueError, match="floor"):
+        view.set_scale(PatternRadialScale.FIXED_DB, -1.0)

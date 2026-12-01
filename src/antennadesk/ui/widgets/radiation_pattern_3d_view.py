@@ -36,6 +36,7 @@ from ..pattern_overlay import (
     convex_hull,
     overlay_scale,
 )
+from ..pattern_scale import DEFAULT_FIXED_FLOOR_DB, PatternRadialScale, PatternScale
 from ..theme import theme_colors
 
 GAIN_COLOR_BINS = 24
@@ -70,9 +71,7 @@ def gain_color(normalized: float, alpha: int = GAIN_LINE_ALPHA) -> QColor:
 def pattern_radius_fraction(gain: float, min_gain: float, max_gain: float) -> float:
     """Map a gain to the normalized 3D pattern radius, before the paint floor."""
 
-    if max_gain <= min_gain:
-        return 0.0
-    return max((gain - min_gain) / (max_gain - min_gain), 0.0)
+    return PatternScale.auto(min_gain, max_gain).fraction(gain)
 
 
 def back_gain_db(forward_gain: float, front_to_back_db: float | None) -> float | None:
@@ -93,7 +92,7 @@ class _MeshVertex:
     x: float
     y: float
     z: float
-    normalized_gain: float
+    gain_db: float
     theta_deg: float
     phi_deg: float
     theta_index: int
@@ -103,18 +102,10 @@ class _MeshVertex:
 @dataclass(frozen=True, slots=True)
 class _Mesh:
     vertices: tuple[_MeshVertex, ...]
-    segments: tuple[tuple[int, int, int], ...]
+    segments: tuple[tuple[int, int], ...]
     raw_min_gain: float
     raw_max_gain: float
-    min_gain: float
-    max_gain: float
-    uniform_gain: bool
     max_point: tuple[float, float, float]
-
-
-def _segment_bin(first: float, second: float) -> int:
-    normalized = (first + second) / 2.0
-    return min(int(normalized * GAIN_COLOR_BINS), GAIN_COLOR_BINS - 1)
 
 
 def _build_mesh(points: tuple[tuple[float, float, float], ...]) -> _Mesh | None:
@@ -127,15 +118,6 @@ def _build_mesh(points: tuple[tuple[float, float, float], ...]) -> _Mesh | None:
     gains = [gain for _, _, gain in filtered]
     raw_min_gain = min(gains)
     raw_max_gain = max(gains)
-    uniform_gain = math.isclose(raw_max_gain, raw_min_gain)
-    min_gain = raw_min_gain
-    max_gain = raw_max_gain if not uniform_gain else raw_min_gain + 1.0
-    span = max(max_gain - min_gain, 1e-9)
-
-    def normalized_gain(gain: float) -> float:
-        if uniform_gain:
-            return 0.5
-        return min(max((gain - min_gain) / span, 0.0), 1.0)
 
     theta_values = sorted({theta for theta, _, _ in filtered})
     phi_values = sorted({phi for _, phi, _ in filtered})
@@ -162,7 +144,7 @@ def _build_mesh(points: tuple[tuple[float, float, float], ...]) -> _Mesh | None:
                     x=sin_theta * math.cos(phi_rad),
                     y=sin_theta * math.sin(phi_rad),
                     z=cos_theta,
-                    normalized_gain=normalized_gain(grid_gain),
+                    gain_db=grid_gain,
                     theta_deg=theta,
                     phi_deg=phi,
                     theta_index=theta_position,
@@ -170,18 +152,17 @@ def _build_mesh(points: tuple[tuple[float, float, float], ...]) -> _Mesh | None:
                 )
             )
 
-    segments: list[tuple[int, int, int]] = []
+    segments: list[tuple[int, int]] = []
     for phi_position in range(len(phi_values)):
-        previous: tuple[int, float] | None = None
+        previous: int | None = None
         for theta_position in range(len(theta_values)):
             vertex_index = vertex_by_grid.get((theta_position, phi_position))
             if vertex_index is None:
                 previous = None
                 continue
-            current = (vertex_index, vertices[vertex_index].normalized_gain)
             if previous is not None:
-                segments.append((previous[0], current[0], _segment_bin(previous[1], current[1])))
-            previous = current
+                segments.append((previous, vertex_index))
+            previous = vertex_index
 
     for theta_position in range(len(theta_values)):
         previous = None
@@ -190,19 +171,15 @@ def _build_mesh(points: tuple[tuple[float, float, float], ...]) -> _Mesh | None:
             if vertex_index is None:
                 previous = None
                 continue
-            current = (vertex_index, vertices[vertex_index].normalized_gain)
             if previous is not None:
-                segments.append((previous[0], current[0], _segment_bin(previous[1], current[1])))
-            previous = current
+                segments.append((previous, vertex_index))
+            previous = vertex_index
 
     return _Mesh(
         vertices=tuple(vertices),
         segments=tuple(segments),
         raw_min_gain=raw_min_gain,
         raw_max_gain=raw_max_gain,
-        min_gain=min_gain,
-        max_gain=max_gain,
-        uniform_gain=uniform_gain,
         max_point=max(filtered, key=lambda item: item[2]),
     )
 
@@ -238,18 +215,17 @@ def _resampled_mesh(
     if len(vertices) < 4:
         return mesh
 
-    segments: list[tuple[int, int, int]] = []
+    segments: list[tuple[int, int]] = []
     for phi_position in phi_positions:
-        previous: tuple[int, float] | None = None
+        previous: int | None = None
         for theta_position in theta_positions:
             index = index_by_grid.get((theta_position, phi_position))
             if index is None:
                 previous = None
                 continue
-            current = (index, vertices[index].normalized_gain)
             if previous is not None:
-                segments.append((previous[0], current[0], _segment_bin(previous[1], current[1])))
-            previous = current
+                segments.append((previous, index))
+            previous = index
     for theta_position in theta_positions:
         previous = None
         for phi_position in phi_positions:
@@ -257,19 +233,15 @@ def _resampled_mesh(
             if index is None:
                 previous = None
                 continue
-            current = (index, vertices[index].normalized_gain)
             if previous is not None:
-                segments.append((previous[0], current[0], _segment_bin(previous[1], current[1])))
-            previous = current
+                segments.append((previous, index))
+            previous = index
 
     return _Mesh(
         vertices=tuple(vertices),
         segments=tuple(segments),
         raw_min_gain=mesh.raw_min_gain,
         raw_max_gain=mesh.raw_max_gain,
-        min_gain=mesh.min_gain,
-        max_gain=mesh.max_gain,
-        uniform_gain=mesh.uniform_gain,
         max_point=mesh.max_point,
     )
 
@@ -295,7 +267,7 @@ def _interpolated_mesh(
     phi_min = min(vertex.phi_deg for vertex in mesh.vertices)
     phi_max = max(vertex.phi_deg for vertex in mesh.vertices)
     gain_by_grid = {
-        (vertex.theta_index, vertex.phi_index): vertex.normalized_gain for vertex in mesh.vertices
+        (vertex.theta_index, vertex.phi_index): vertex.gain_db for vertex in mesh.vertices
     }
 
     def interpolate_gain(theta_position: float, phi_position: float) -> float | None:
@@ -351,7 +323,7 @@ def _interpolated_mesh(
                     x=sin_theta * math.cos(phi_rad),
                     y=sin_theta * math.sin(phi_rad),
                     z=cos_theta,
-                    normalized_gain=gain,
+                    gain_db=gain,
                     theta_deg=theta_deg,
                     phi_deg=phi_deg,
                     theta_index=theta_position,
@@ -361,18 +333,17 @@ def _interpolated_mesh(
     if len(vertices) < 4:
         return mesh
 
-    segments: list[tuple[int, int, int]] = []
+    segments: list[tuple[int, int]] = []
     for phi_position in range(phi_count):
-        previous: tuple[int, float] | None = None
+        previous: int | None = None
         for theta_position in range(theta_count):
             index = index_by_grid.get((theta_position, phi_position))
             if index is None:
                 previous = None
                 continue
-            current = (index, vertices[index].normalized_gain)
             if previous is not None:
-                segments.append((previous[0], current[0], _segment_bin(previous[1], current[1])))
-            previous = current
+                segments.append((previous, index))
+            previous = index
     for theta_position in range(theta_count):
         previous = None
         for phi_position in range(phi_count):
@@ -380,19 +351,15 @@ def _interpolated_mesh(
             if index is None:
                 previous = None
                 continue
-            current = (index, vertices[index].normalized_gain)
             if previous is not None:
-                segments.append((previous[0], current[0], _segment_bin(previous[1], current[1])))
-            previous = current
+                segments.append((previous, index))
+            previous = index
 
     return _Mesh(
         vertices=tuple(vertices),
         segments=tuple(segments),
         raw_min_gain=mesh.raw_min_gain,
         raw_max_gain=mesh.raw_max_gain,
-        min_gain=mesh.min_gain,
-        max_gain=mesh.max_gain,
-        uniform_gain=mesh.uniform_gain,
         max_point=mesh.max_point,
     )
 
@@ -432,6 +399,8 @@ class RadiationPattern3DView(QWidget):
         super().__init__(parent)
         self._translator = translator
         self._metric_label = translator.t("pattern.metric.power")
+        self._scale_mode = PatternRadialScale.AUTO
+        self._scale_floor_db = DEFAULT_FIXED_FLOOR_DB
         self._antenna_azimuth: float | None = None
         self._antenna_vertical = False
         self._forward_azimuth: float | None = None
@@ -471,6 +440,54 @@ class RadiationPattern3DView(QWidget):
     def set_metric_label(self, label: str) -> None:
         self._metric_label = label
         self.update()
+
+    def set_scale(
+        self,
+        mode: PatternRadialScale,
+        floor_db: float = DEFAULT_FIXED_FLOOR_DB,
+    ) -> None:
+        """Set the radial/color scale without rebuilding the pattern mesh."""
+
+        self._scale_mode = PatternRadialScale(mode)
+        if not math.isfinite(floor_db) or floor_db <= 0.0:
+            raise ValueError("pattern scale floor must be finite and positive")
+        self._scale_floor_db = floor_db
+        self.update()
+
+    def _active_mesh(self) -> _Mesh | None:
+        return self._interactive_mesh if self._interacting else self._full_mesh
+
+    def _current_scale(self) -> PatternScale | None:
+        mesh = self._active_mesh()
+        if mesh is not None:
+            return self._scale_from_mesh(mesh)
+        return None
+
+    def _scale_from_mesh(self, mesh: _Mesh) -> PatternScale:
+        if self._scale_mode is PatternRadialScale.FIXED_DB:
+            return PatternScale.fixed(mesh.raw_max_gain, self._scale_floor_db)
+        return PatternScale.auto(mesh.raw_min_gain, mesh.raw_max_gain)
+
+    def _scale_caption(self) -> str:
+        scale = self._current_scale()
+        if scale is None:
+            return ""
+        if scale.is_fixed:
+            return self._translator.t(
+                "pattern.scale.fixed_caption",
+                floor=f"{scale.floor_db:g}",
+                peak=f"{scale.maximum_db:.1f}",
+            )
+        if scale.uniform:
+            return self._translator.t(
+                "pattern.scale.auto_flat",
+                gain=f"{scale.minimum_db:.1f}",
+            )
+        return self._translator.t(
+            "pattern.scale.auto_caption",
+            minimum=f"{scale.minimum_db:.1f}",
+            maximum=f"{scale.maximum_db:.1f}",
+        )
 
     def set_points(
         self,
@@ -660,10 +677,20 @@ class RadiationPattern3DView(QWidget):
 
     def _back_label(self) -> str:
         if self._front_to_back_db is not None and math.isfinite(self._front_to_back_db):
-            return self._translator.t(
+            label = self._translator.t(
                 "pattern.back_with_fb",
                 value=f"{self._front_to_back_db:.1f}",
             )
+            scale = self._current_scale()
+            if scale is not None and scale.is_fixed:
+                rear = self._back_gain(scale.maximum_db)
+                if rear is not None and scale.is_clipped(rear):
+                    floor = scale.floor_db if scale.floor_db is not None else 0.0
+                    label = (
+                        f"{label} · "
+                        f"{self._translator.t('pattern.back_clipped', floor=f'{floor:g}')}"
+                    )
+            return label
         return self._translator.t("pattern.back_same_elevation")
 
     def _antenna_label(self) -> str:
@@ -968,11 +995,20 @@ class RadiationPattern3DView(QWidget):
             painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self._translator.t("pattern.none"))
             return
 
-        raw_min_gain = mesh.raw_min_gain
-        raw_max_gain = mesh.raw_max_gain
-        uniform_gain = mesh.uniform_gain
-        min_gain = mesh.min_gain
-        max_gain = mesh.max_gain
+        scale = self._scale_from_mesh(mesh)
+        min_gain = scale.minimum_db
+        max_gain = scale.maximum_db
+        fractions = [scale.fraction(vertex.gain_db) for vertex in mesh.vertices]
+
+        def display_fraction(gain: float) -> float:
+            # A flat auto pattern keeps its data points at the midpoint, but the
+            # axes and extent endpoints still need the full 0..1 display span.
+            if not scale.uniform:
+                return scale.fraction(gain)
+            span = scale.maximum_db - scale.minimum_db
+            if span <= 0.0:
+                return 0.5
+            return min(max((gain - scale.minimum_db) / span, 0.0), 1.0)
 
         yaw = math.radians(self._yaw_deg)
         pitch = math.radians(self._pitch_deg)
@@ -984,7 +1020,7 @@ class RadiationPattern3DView(QWidget):
         ) -> tuple[float, float, float]:
             theta = math.radians(theta_deg)
             phi = math.radians(phi_deg)
-            radial = pattern_radius_fraction(gain, min_gain, max_gain)
+            radial = display_fraction(gain)
             radius = max(radial, 0.02)
             x = math.sin(theta) * math.cos(phi) * radius
             y = math.sin(theta) * math.sin(phi) * radius
@@ -1004,8 +1040,8 @@ class RadiationPattern3DView(QWidget):
             )
 
         projected: list[tuple[float, float]] = []
-        for vertex in mesh.vertices:
-            radius = max(vertex.normalized_gain, 0.02)
+        for vertex, fraction in zip(mesh.vertices, fractions, strict=True):
+            radius = max(fraction, 0.02)
             projected.append(
                 self._project_world_point(
                     vertex.x * radius,
@@ -1038,8 +1074,10 @@ class RadiationPattern3DView(QWidget):
             rect.width() - 88.0,
             rect.height() - 78.0,
         )
-        scale = min(draw_rect.width() / span_x, draw_rect.height() / span_y) * 0.8 * self._zoom
-        if scale <= 0.0:
+        pixel_scale = (
+            min(draw_rect.width() / span_x, draw_rect.height() / span_y) * 0.8 * self._zoom
+        )
+        if pixel_scale <= 0.0:
             return
         center = draw_rect.center()
         center_px = (min_px + max_px) / 2.0
@@ -1048,8 +1086,8 @@ class RadiationPattern3DView(QWidget):
         def screen(theta_deg: float, phi_deg: float, gain: float) -> QPointF:
             px, py = project(theta_deg, phi_deg, gain)
             return QPointF(
-                center.x() + (px - center_px) * scale,
-                center.y() - (py - center_py) * scale,
+                center.x() + (px - center_px) * pixel_scale,
+                center.y() - (py - center_py) * pixel_scale,
             )
 
         def screen_world(x: float, y: float, z: float) -> QPointF:
@@ -1063,19 +1101,23 @@ class RadiationPattern3DView(QWidget):
                 sin_pitch,
             )
             return QPointF(
-                center.x() + (px - center_px) * scale,
-                center.y() - (py - center_py) * scale,
+                center.x() + (px - center_px) * pixel_scale,
+                center.y() - (py - center_py) * pixel_scale,
             )
 
         screen_points = [
             QPointF(
-                center.x() + (px - center_px) * scale,
-                center.y() - (py - center_py) * scale,
+                center.x() + (px - center_px) * pixel_scale,
+                center.y() - (py - center_py) * pixel_scale,
             )
             for px, py in projected
         ]
         gain_paths = [QPainterPath() for _ in range(GAIN_COLOR_BINS)]
-        for first, second, bin_index in mesh.segments:
+        for first, second in mesh.segments:
+            bin_index = min(
+                int((fractions[first] + fractions[second]) / 2.0 * GAIN_COLOR_BINS),
+                GAIN_COLOR_BINS - 1,
+            )
             path = gain_paths[bin_index]
             path.moveTo(screen_points[first])
             path.lineTo(screen_points[second])
@@ -1147,6 +1189,7 @@ class RadiationPattern3DView(QWidget):
         marker = screen(*max_point)
         max_ray_px = math.hypot(marker.x() - origin.x(), marker.y() - origin.y())
         back_marker: QPointF | None = None
+        back_clipped = False
         back_gain = self._back_gain(max_point[2]) if self._shows_back_ray() else None
         if back_gain is not None:
             candidate = screen(
@@ -1155,10 +1198,13 @@ class RadiationPattern3DView(QWidget):
                 back_gain,
             )
             distance = math.hypot(candidate.x() - origin.x(), candidate.y() - origin.y())
-            if distance >= max(8.0, max_ray_px * 0.03):
+            back_clipped = scale.is_clipped(back_gain)
+            if back_clipped:
+                back_marker = origin
+            elif distance >= max(8.0, max_ray_px * 0.03):
                 back_marker = candidate
         self._draw_arrow(painter, origin, marker, self._colors.feed)
-        if back_marker is not None:
+        if back_marker is not None and not back_clipped:
             self._draw_arrow(
                 painter,
                 origin,
@@ -1253,19 +1299,21 @@ class RadiationPattern3DView(QWidget):
         if minimap is not None:
             self._draw_minimap(painter, minimap, max_point[1])
 
-        self._draw_gain_legend(
-            painter,
-            draw_rect,
-            raw_min_gain,
-            raw_max_gain,
-            uniform_gain,
-        )
+        self._draw_gain_legend(painter, draw_rect, scale)
 
         painter.setPen(self._colors.secondary_text)
         painter.setFont(scaled_font(8))
         painter.drawText(
             QRectF(rect.left() + 14.0, rect.top() + 8.0, rect.width() - 28.0, 18.0),
             f"{self._translator.t('pattern.3d_polar')} · {self._metric_label}",
+        )
+        painter.drawText(
+            QRectF(rect.left() + 14.0, rect.top() + 26.0, rect.width() - 28.0, 16.0),
+            painter.fontMetrics().elidedText(
+                self._scale_caption(),
+                Qt.TextElideMode.ElideRight,
+                max(int(rect.width()) - 28, 0),
+            ),
         )
         painter.drawText(
             QRectF(rect.left() + 14.0, rect.bottom() - 22.0, rect.width() - 28.0, 16.0),
@@ -1276,9 +1324,7 @@ class RadiationPattern3DView(QWidget):
         self,
         painter: QPainter,
         draw_rect: QRectF,
-        min_gain: float,
-        max_gain: float,
-        uniform: bool,
+        scale: PatternScale,
     ) -> None:
         if draw_rect.width() < 360.0 or draw_rect.height() < 180.0:
             return
@@ -1290,7 +1336,7 @@ class RadiationPattern3DView(QWidget):
             min(120.0, draw_rect.height() * 0.38),
         )
         painter.setFont(scaled_font(7))
-        if uniform:
+        if scale.uniform and not scale.is_fixed:
             painter.setPen(QPen(gain_color(0.5, 255), 0.8))
             painter.setBrush(gain_color(0.5, 255))
             painter.drawRoundedRect(bar, 2.0, 2.0)
@@ -1299,7 +1345,7 @@ class RadiationPattern3DView(QWidget):
             painter.drawText(
                 QRectF(bar.right() + 4.0, bar.center().y() - 7.0, 72.0, 14.0),
                 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                f"{max_gain:.1f} dBi",
+                f"{scale.minimum_db:.1f} dBi",
             )
             return
 
@@ -1313,17 +1359,32 @@ class RadiationPattern3DView(QWidget):
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(self._colors.secondary_text)
         painter.drawText(
-            QRectF(bar.left() - 12.0, bar.top() - 18.0, 60.0, 14.0),
+            QRectF(bar.left() - 16.0, bar.top() - 18.0, 68.0, 14.0),
             Qt.AlignmentFlag.AlignCenter,
-            "dBi",
+            self._translator.t("pattern.scale.relative") if scale.is_fixed else "dBi",
         )
+        if scale.is_fixed:
+            for tick in scale.tick_values():
+                fraction = scale.fraction(scale.maximum_db + tick)
+                y = bar.top() + (1.0 - fraction) * bar.height()
+                painter.drawLine(
+                    QPointF(bar.right(), y),
+                    QPointF(bar.right() + 3.0, y),
+                )
+                painter.drawText(
+                    QRectF(bar.right() + 5.0, y - 6.0, 52.0, 12.0),
+                    Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                    f"{tick:g}",
+                )
+            return
+
         painter.drawText(
             QRectF(bar.right() + 4.0, bar.top() - 7.0, 62.0, 14.0),
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-            f"{max_gain:.1f}",
+            f"{scale.maximum_db:.1f}",
         )
         painter.drawText(
             QRectF(bar.right() + 4.0, bar.bottom() - 7.0, 62.0, 14.0),
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-            f"{min_gain:.1f}",
+            f"{scale.minimum_db:.1f}",
         )

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication, QSizePolicy, QWidget
 
 from ..fonts import scaled_font
 from ..i18n import Translator
+from ..pattern_scale import DEFAULT_FIXED_FLOOR_DB, PatternRadialScale, PatternScale
 from ..theme import theme_colors
 
 
@@ -32,6 +33,8 @@ class PolarPatternView(QWidget):
         self._antenna_vertical = False
         self._title: str | None = None
         self._metric_label = translator.t("pattern.metric.power")
+        self._scale_mode = PatternRadialScale.AUTO
+        self._scale_floor_db = DEFAULT_FIXED_FLOOR_DB
         self._colors = theme_colors(self.palette())
         self.setMinimumHeight(220)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -76,6 +79,37 @@ class PolarPatternView(QWidget):
         self._metric_label = label
         self.update()
 
+    def set_scale(
+        self,
+        mode: PatternRadialScale,
+        floor_db: float = DEFAULT_FIXED_FLOOR_DB,
+    ) -> None:
+        """Set the radial scale used by the polar cut."""
+
+        self._scale_mode = PatternRadialScale(mode)
+        if not math.isfinite(floor_db) or floor_db <= 0.0:
+            raise ValueError("pattern scale floor must be finite and positive")
+        self._scale_floor_db = floor_db
+        self.update()
+
+    def _scale_caption(self, scale: PatternScale) -> str:
+        if scale.is_fixed:
+            return self._translator.t(
+                "pattern.scale.fixed_caption",
+                floor=f"{scale.floor_db:g}",
+                peak=f"{scale.maximum_db:.1f}",
+            )
+        if scale.uniform:
+            return self._translator.t(
+                "pattern.scale.auto_flat",
+                gain=f"{scale.minimum_db:.1f}",
+            )
+        return self._translator.t(
+            "pattern.scale.auto_caption",
+            minimum=f"{scale.minimum_db:.1f}",
+            maximum=f"{scale.maximum_db:.1f}",
+        )
+
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.Type.PaletteChange:
             self._colors = theme_colors(self.palette())
@@ -103,10 +137,11 @@ class PolarPatternView(QWidget):
             return
 
         gains = [gain for _, gain in points]
-        min_gain = math.floor(min(gains) / 5.0) * 5.0
-        max_gain = math.ceil(max(gains) / 5.0) * 5.0
-        if max_gain <= min_gain:
-            max_gain = min_gain + 5.0
+        scale = PatternScale.from_gains(
+            self._scale_mode,
+            gains,
+            self._scale_floor_db,
+        )
 
         center = QPointF(rect.center().x(), rect.center().y() + 8.0)
         radius = min(rect.width() * 0.36, rect.height() * 0.42)
@@ -115,10 +150,32 @@ class PolarPatternView(QWidget):
 
         painter.setFont(scaled_font(8))
         painter.setPen(QPen(self._colors.light_line, 1.0))
-        for step in range(4):
-            ratio = (step + 1) / 4.0
-            ring = radius * ratio
-            painter.drawEllipse(center, ring, ring)
+        if scale.is_fixed:
+            for tick in scale.tick_values():
+                ratio = scale.fraction(scale.maximum_db + tick)
+                if ratio <= 0.0:
+                    continue
+                painter.drawEllipse(center, radius * ratio, radius * ratio)
+                if radius >= 80.0:
+                    painter.setPen(self._colors.secondary_text)
+                    painter.setFont(scaled_font(7))
+                    painter.drawText(
+                        QRectF(
+                            center.x() + radius * ratio - 58.0,
+                            center.y() - 16.0,
+                            54.0,
+                            12.0,
+                        ),
+                        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                        f"{tick:g} dB",
+                    )
+                    painter.setPen(QPen(self._colors.light_line, 1.0))
+                    painter.setFont(scaled_font(8))
+        else:
+            for step in range(4):
+                ratio = (step + 1) / 4.0
+                ring = radius * ratio
+                painter.drawEllipse(center, ring, ring)
         painter.setPen(QPen(self._colors.light_line, 1.0, Qt.PenStyle.DashLine))
         for angle_deg in range(0, 360, 30):
             angle = math.radians(angle_deg)
@@ -139,8 +196,7 @@ class PolarPatternView(QWidget):
             points = sorted([*points, *mirrored], key=lambda item: item[0])
 
         def to_xy(theta_deg: float, gain: float) -> QPointF:
-            ratio = (gain - min_gain) / (max_gain - min_gain)
-            distance = radius * min(max(ratio, 0.0), 1.0)
+            distance = radius * scale.fraction(gain)
             angle = math.radians(theta_deg)
             return QPointF(
                 center.x() + math.sin(angle) * distance,
@@ -221,12 +277,17 @@ class PolarPatternView(QWidget):
             QRectF(rect.left() + 14.0, rect.top() + 8.0, rect.width() - 28.0, 18.0),
             title,
         )
+        footer = self._translator.t(
+            "pattern.polar_scale",
+            metric=self._metric_label,
+            scale=self._scale_caption(scale),
+        )
         painter.drawText(
             QRectF(rect.left() + 14.0, rect.bottom() - 22.0, rect.width() - 28.0, 16.0),
-            self._translator.t(
-                "pattern.polar_scale",
-                metric=self._metric_label,
-                gain=max_gain,
+            painter.fontMetrics().elidedText(
+                footer,
+                Qt.TextElideMode.ElideRight,
+                max(int(rect.width()) - 28, 0),
             ),
         )
 
