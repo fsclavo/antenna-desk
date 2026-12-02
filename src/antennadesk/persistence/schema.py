@@ -31,6 +31,8 @@ from ..domain.antennas.dipole import (
 from ..domain.antennas.discone import ANTENNA_TYPE_DISCONE, DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     ANTENNA_TYPE_DUAL_POLARIZATION_YAGI,
+    DualPolarizationFeed,
+    DualPolarizationFeedMode,
     DualPolarizationMode,
     DualPolarizationYagiParameters,
 )
@@ -881,15 +883,49 @@ class StackedYagiParametersPayload(StrictModel):
         return self
 
 
+class DualPolarizationFeedPayload(StrictModel):
+    mode: DualPolarizationFeedMode = DualPolarizationFeedMode.IDEAL
+    design_frequency_hz: float = Field(default=0.0, ge=0.0)
+    characteristic_impedance_ohm: float = Field(default=50.0, gt=0.0)
+    branch_loss_db_per_100m: float = Field(default=0.0, ge=0.0)
+    branch_velocity_factor: float = Field(default=1.0, gt=0.0, le=1.0)
+    feed_line_lengths_m: list[float] = Field(default_factory=lambda: [0.0, 0.0])
+    feed_line_velocity_factor: float = Field(default=1.0, gt=0.0, le=1.0)
+    feed_line_loss_db_per_100m: float = Field(default=0.0, ge=0.0)
+    level_matching_networks: list[LNetworkPayload | None] = Field(default_factory=list)
+    level_transformer_ratios: list[float] = Field(default_factory=list)
+    isolated_load_ohm: float = Field(default=0.0, ge=0.0)
+
+    @model_validator(mode="after")
+    def _validate_feed(self) -> Self:
+        if len(self.feed_line_lengths_m) != 2:
+            raise ValueError("feed_line_lengths_m must contain the H and V lengths")
+        if any(not math.isfinite(length) or length < 0.0 for length in self.feed_line_lengths_m):
+            raise ValueError("feed_line_lengths_m must be finite and non-negative")
+        if self.level_matching_networks and len(self.level_matching_networks) != 2:
+            raise ValueError("level_matching_networks must contain the H and V entries")
+        if self.level_transformer_ratios and len(self.level_transformer_ratios) != 2:
+            raise ValueError("level_transformer_ratios must contain the H and V ratios")
+        if any(not math.isfinite(ratio) or ratio <= 0.0 for ratio in self.level_transformer_ratios):
+            raise ValueError("level_transformer_ratios must be positive and finite")
+        return self
+
+
 class DualPolarizationYagiParametersPayload(StrictModel):
     yagi: YagiParametersPayload
     spacing_m: float = Field(gt=0.0)
     mode: DualPolarizationMode = DualPolarizationMode.H
     custom_amplitude: float = Field(default=1.0, gt=0.0)
     custom_phase_deg: float = Field(default=0.0, ge=-360.0, le=360.0)
+    feed: DualPolarizationFeedPayload = Field(default_factory=DualPolarizationFeedPayload)
 
     @model_validator(mode="after")
     def _validate_crossed_yagi(self) -> Self:
+        if self.feed.mode is DualPolarizationFeedMode.BRANCH_LINE_HYBRID and self.mode not in {
+            DualPolarizationMode.RHCP,
+            DualPolarizationMode.LHCP,
+        }:
+            raise ValueError("the branch-line hybrid feed requires RHCP or LHCP mode")
         if self.yagi.polarization is not Polarization.HORIZONTAL:
             raise ValueError("the dual-polarization Yagi base must be horizontal")
         if self.yagi.driven_folded:
@@ -1015,12 +1051,21 @@ class FeedNetworkSpecPayload(StrictModel):
     branch_loss_db_per_100m: float = Field(default=0.0, ge=0.0)
     isolation_resistor_inductance_h: float = Field(default=0.0, ge=0.0)
     isolation_resistor_capacitance_f: float = Field(default=0.0, ge=0.0)
+    branch_velocity_factor: float = Field(default=1.0, gt=0.0, le=1.0)
+    isolated_load_ohm: float = Field(default=0.0, ge=0.0)
 
     @model_validator(mode="after")
     def _validate_feed_network(self) -> Self:
         if len(self.feed_line_lengths_m) != self.port_count:
             raise ValueError("feed_line_lengths_m must have one length per port")
-        if any(length <= 0.0 for length in self.feed_line_lengths_m):
+        if self.kind is FeedNetworkKind.BRANCH_LINE_HYBRID:
+            if self.port_count != 2:
+                raise ValueError("the branch-line hybrid needs exactly two antenna ports")
+            if any(
+                not math.isfinite(length) or length < 0.0 for length in self.feed_line_lengths_m
+            ):
+                raise ValueError("feed_line_lengths_m must be finite and non-negative")
+        elif any(length <= 0.0 for length in self.feed_line_lengths_m):
             raise ValueError("feed_line_lengths_m must be positive")
         if self.level_matching_networks and len(self.level_matching_networks) != self.port_count:
             raise ValueError("level_matching_networks must have one entry per port")
@@ -1135,6 +1180,8 @@ class FrequencyResultPayload(StrictModel):
     mismatch_loss_db: float | None = None
     feed_line_loss_db: float | None = None
     network_loss_db: float | None = None
+    branch_loss_db: float | None = None
+    isolation_db: float | None = None
     balun_loss_db: float | None = None
     transformer_loss_db: float | None = None
 
@@ -2386,6 +2433,27 @@ def _stacked_yagi_parameters_from_domain(
     )
 
 
+def _dual_polarization_feed_from_domain(
+    value: DualPolarizationFeed,
+) -> DualPolarizationFeedPayload:
+    return DualPolarizationFeedPayload(
+        mode=value.mode,
+        design_frequency_hz=value.design_frequency_hz,
+        characteristic_impedance_ohm=value.characteristic_impedance_ohm,
+        branch_loss_db_per_100m=value.branch_loss_db_per_100m,
+        branch_velocity_factor=value.branch_velocity_factor,
+        feed_line_lengths_m=list(value.feed_line_lengths_m),
+        feed_line_velocity_factor=value.feed_line_velocity_factor,
+        feed_line_loss_db_per_100m=value.feed_line_loss_db_per_100m,
+        level_matching_networks=[
+            _matching_network_from_domain(network) if network is not None else None
+            for network in value.level_matching_networks
+        ],
+        level_transformer_ratios=list(value.level_transformer_ratios),
+        isolated_load_ohm=value.isolated_load_ohm,
+    )
+
+
 def _dual_polarization_yagi_parameters_from_domain(
     value: DualPolarizationYagiParameters,
 ) -> DualPolarizationYagiParametersPayload:
@@ -2395,6 +2463,7 @@ def _dual_polarization_yagi_parameters_from_domain(
         mode=value.mode,
         custom_amplitude=value.custom_amplitude,
         custom_phase_deg=value.custom_phase_deg,
+        feed=_dual_polarization_feed_from_domain(value.feed),
     )
 
 
@@ -2589,6 +2658,8 @@ def _simulation_spec_from_domain(value: SimulationSpec) -> SimulationSpecPayload
                 isolation_resistor_capacitance_f=(
                     value.feed_network.isolation_resistor_capacitance_f
                 ),
+                branch_velocity_factor=value.feed_network.branch_velocity_factor,
+                isolated_load_ohm=value.feed_network.isolated_load_ohm,
             )
             if value.feed_network is not None
             else None
@@ -2712,6 +2783,8 @@ def _frequency_result_from_domain(value: FrequencyResult) -> FrequencyResultPayl
         mismatch_loss_db=value.mismatch_loss_db,
         feed_line_loss_db=value.feed_line_loss_db,
         network_loss_db=value.network_loss_db,
+        branch_loss_db=value.branch_loss_db,
+        isolation_db=value.isolation_db,
         balun_loss_db=value.balun_loss_db,
         transformer_loss_db=value.transformer_loss_db,
     )
@@ -3859,6 +3932,27 @@ def _stacked_yagi_parameters_to_domain(
     )
 
 
+def _dual_polarization_feed_to_domain(
+    value: DualPolarizationFeedPayload,
+) -> DualPolarizationFeed:
+    return DualPolarizationFeed(
+        mode=value.mode,
+        design_frequency_hz=value.design_frequency_hz,
+        characteristic_impedance_ohm=value.characteristic_impedance_ohm,
+        branch_loss_db_per_100m=value.branch_loss_db_per_100m,
+        branch_velocity_factor=value.branch_velocity_factor,
+        feed_line_lengths_m=(value.feed_line_lengths_m[0], value.feed_line_lengths_m[1]),
+        feed_line_velocity_factor=value.feed_line_velocity_factor,
+        feed_line_loss_db_per_100m=value.feed_line_loss_db_per_100m,
+        level_matching_networks=tuple(
+            _matching_network_to_domain(network) if network is not None else None
+            for network in value.level_matching_networks
+        ),
+        level_transformer_ratios=tuple(value.level_transformer_ratios),
+        isolated_load_ohm=value.isolated_load_ohm,
+    )
+
+
 def _dual_polarization_yagi_parameters_to_domain(
     value: DualPolarizationYagiParametersPayload,
 ) -> DualPolarizationYagiParameters:
@@ -3868,6 +3962,7 @@ def _dual_polarization_yagi_parameters_to_domain(
         mode=value.mode,
         custom_amplitude=value.custom_amplitude,
         custom_phase_deg=value.custom_phase_deg,
+        feed=_dual_polarization_feed_to_domain(value.feed),
     )
 
 
@@ -4026,6 +4121,8 @@ def _simulation_spec_to_domain(value: SimulationSpecPayload) -> SimulationSpec:
                 isolation_resistor_capacitance_f=(
                     value.feed_network.isolation_resistor_capacitance_f
                 ),
+                branch_velocity_factor=value.feed_network.branch_velocity_factor,
+                isolated_load_ohm=value.feed_network.isolated_load_ohm,
             )
             if value.feed_network is not None
             else None
@@ -4112,6 +4209,8 @@ def _frequency_result_to_domain(value: FrequencyResultPayload) -> FrequencyResul
         mismatch_loss_db=value.mismatch_loss_db,
         feed_line_loss_db=value.feed_line_loss_db,
         network_loss_db=value.network_loss_db,
+        branch_loss_db=value.branch_loss_db,
+        isolation_db=value.isolation_db,
         balun_loss_db=value.balun_loss_db,
         transformer_loss_db=value.transformer_loss_db,
     )

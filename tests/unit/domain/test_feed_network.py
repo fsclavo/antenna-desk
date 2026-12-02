@@ -230,6 +230,89 @@ def test_branch_line_hybrid_validates_its_parameters() -> None:
         branch_line_hybrid(frequency_hz=FREQUENCY_HZ, isolated_load_ohm=0.0)
 
 
+def test_branch_line_hybrid_exposes_the_isolated_node_dissipation() -> None:
+    network = branch_line_hybrid(frequency_hz=FREQUENCY_HZ)
+    solution = solve_feed_network(
+        network,
+        [
+            [1.0 / 50.0 + 0.0j, 0.0j],
+            [0.0j, 1.0 / 50.0 + 1.0j / 50.0],
+        ],
+        frequency_hz=FREQUENCY_HZ,
+    )
+    internal = network.internal_node_voltages(
+        FREQUENCY_HZ,
+        solution.port_voltages_v,
+    )
+    isolated_power = 0.5 * abs(internal[0]) ** 2 / 50.0
+
+    assert len(internal) == 1
+    assert isolated_power == pytest.approx(solution.network_loss_w, rel=1e-9)
+
+
+def test_branch_line_hybrid_feed_lines_and_matching_deliver_a_matched_load() -> None:
+    matching = design_l_network(100.0 + 0.0j, FREQUENCY_HZ)
+    assert matching is not None
+    network = branch_line_hybrid(
+        frequency_hz=FREQUENCY_HZ,
+        feed_line_lengths_m=(0.2, 0.2),
+        feed_line_velocity_factor=0.8,
+        level_matching_networks=(matching, matching),
+    )
+    solution = solve_feed_network(
+        network,
+        [[1.0 / 100.0 + 0.0j, 0.0j], [0.0j, 1.0 / 100.0 + 0.0j]],
+        frequency_hz=FREQUENCY_HZ,
+    )
+
+    assert solution.input_impedance_ohm == pytest.approx(complex(50.0, 0.0), abs=1e-9)
+    assert solution.network_loss_w == pytest.approx(0.0, abs=1e-9)
+    assert len(network.internal_node_voltages(FREQUENCY_HZ, solution.port_voltages_v)) == 5
+
+
+def test_branch_line_hybrid_loss_groups_reconstruct_the_network_loss() -> None:
+    network = branch_line_hybrid(
+        frequency_hz=FREQUENCY_HZ,
+        branch_loss_db_per_100m=10.0,
+        feed_line_lengths_m=(0.2, 0.2),
+        feed_line_loss_db_per_100m=5.0,
+    )
+    solution = solve_feed_network(
+        network,
+        [[1.0 / 25.0 + 0.0j, 0.0j], [0.0j, 1.0 / 25.0 + 0.0j]],
+        frequency_hz=FREQUENCY_HZ,
+    )
+    node_voltages = (
+        *solution.port_voltages_v,
+        *network.internal_node_voltages(FREQUENCY_HZ, solution.port_voltages_v),
+    )
+    hybrid_loss = network.loss_group_power_w("hybrid", FREQUENCY_HZ, node_voltages)
+    feed_loss = network.loss_group_power_w("feed_lines", FREQUENCY_HZ, node_voltages)
+    isolated_loss = network.loss_group_power_w("isolated", FREQUENCY_HZ, node_voltages)
+
+    assert hybrid_loss > 0.0
+    assert feed_loss > 0.0
+    assert isolated_loss > 0.0
+    assert hybrid_loss + feed_loss + isolated_loss == pytest.approx(
+        solution.network_loss_w,
+        rel=1e-9,
+        abs=1e-12,
+    )
+
+
+def test_branch_line_hybrid_validates_feed_line_and_matching_inputs() -> None:
+    with pytest.raises(ValueError, match="feed_line_lengths_m"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, feed_line_lengths_m=(0.2,))
+    with pytest.raises(ValueError, match="feed_line_lengths_m"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, feed_line_lengths_m=(0.2, -0.1))
+    with pytest.raises(ValueError, match="feed_line_velocity_factor"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, feed_line_velocity_factor=0.0)
+    with pytest.raises(ValueError, match="feed_line_loss"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, feed_line_loss_db_per_100m=-1.0)
+    with pytest.raises(ValueError, match="level_matching_networks"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, level_matching_networks=(None,))
+
+
 def test_single_line_into_a_matched_load_is_matched() -> None:
     quarter = SPEED_OF_LIGHT / FREQUENCY_HZ / 4.0
     network = NPortNetwork(

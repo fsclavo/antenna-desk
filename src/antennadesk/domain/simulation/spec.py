@@ -32,6 +32,7 @@ class FeedNetworkKind(StrEnum):
     """The bounded feed-network model attached to a simulation spec."""
 
     WILKINSON = "wilkinson"
+    BRANCH_LINE_HYBRID = "branch_line_hybrid"
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,20 +54,33 @@ class FeedNetworkSpec:
     branch_loss_db_per_100m: float = 0.0
     isolation_resistor_inductance_h: float = 0.0
     isolation_resistor_capacitance_f: float = 0.0
+    branch_velocity_factor: float = 1.0
+    isolated_load_ohm: float = 0.0
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "kind", FeedNetworkKind(self.kind))
         ensure_positive(self.design_frequency_hz, name="design_frequency_hz")
         if self.port_count < 2:
             raise ValueError("feed_network port_count must be at least 2")
+        if self.kind is FeedNetworkKind.BRANCH_LINE_HYBRID and self.port_count != 2:
+            raise ValueError("the branch-line hybrid needs exactly two antenna ports")
         if len(self.feed_line_lengths_m) != self.port_count:
             raise ValueError("feed_line_lengths_m must have one length per port")
         for length_m in self.feed_line_lengths_m:
-            ensure_positive(length_m, name="feed_line_lengths_m")
+            if self.kind is FeedNetworkKind.BRANCH_LINE_HYBRID:
+                if not math.isfinite(length_m) or length_m < 0.0:
+                    raise ValueError("feed_line_lengths_m must be finite and non-negative")
+            else:
+                ensure_positive(length_m, name="feed_line_lengths_m")
         ensure_positive(self.feed_line_impedance_ohm, name="feed_line_impedance_ohm")
         ensure_positive(self.velocity_factor, name="velocity_factor")
         if self.velocity_factor > 1.0:
             raise ValueError("velocity_factor must not exceed 1")
+        ensure_positive(self.branch_velocity_factor, name="branch_velocity_factor")
+        if self.branch_velocity_factor > 1.0:
+            raise ValueError("branch_velocity_factor must not exceed 1")
+        if not math.isfinite(self.isolated_load_ohm) or self.isolated_load_ohm < 0.0:
+            raise ValueError("isolated_load_ohm must be finite and non-negative")
         for name, value in (
             ("splitter_excess_loss_db", self.splitter_excess_loss_db),
             ("line_loss_db_per_100m", self.line_loss_db_per_100m),

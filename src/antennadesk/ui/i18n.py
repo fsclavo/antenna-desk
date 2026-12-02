@@ -4574,6 +4574,123 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "de ±90°."
         ),
     },
+    "help.dual_polarization_yagi.feed_mode": {
+        Language.ENGLISH: (
+            "Ideal H/V sources keep the DP2 behavior. The branch-line quadrature "
+            "hybrid is available only for RHCP/LHCP and makes the hybrid input the "
+            "CP system SWR reference."
+        ),
+        Language.SPANISH: (
+            "Las fuentes H/V ideales conservan el comportamiento DP2. El híbrido de "
+            "cuadratura de línea ramificada solo está disponible para RHCP/LHCP y "
+            "hace que la entrada del híbrido sea la referencia de ROE del sistema CP."
+        ),
+    },
+    "help.dual_polarization_yagi.hybrid_group": {
+        Language.ENGLISH: (
+            "Bounded ideal branch-line hybrid: four quarter-wave arms, an internal "
+            "isolated termination, and two feed lines to the H/V antenna ports. It is "
+            "narrowband and uses no measured hybrid data."
+        ),
+        Language.SPANISH: (
+            "Híbrido de línea ramificada ideal y acotado: cuatro ramas de cuarto de "
+            "onda, una terminación aislada interna y dos líneas a los puertos H/V. Es "
+            "de banda estrecha y no usa datos medidos del híbrido."
+        ),
+    },
+    "help.dual_polarization_yagi.hybrid_design_frequency": {
+        Language.ENGLISH: (
+            "Design frequency where the four hybrid arms are quarter-wave. Auto uses "
+            "the antenna design frequency. The network is solved at every sweep "
+            "frequency but is not broadband."
+        ),
+        Language.SPANISH: (
+            "Frecuencia de diseño donde las cuatro ramas del híbrido son de cuarto de "
+            "onda. Auto usa la frecuencia de diseño de la antena. La red se resuelve "
+            "en cada frecuencia del barrido pero no es de banda ancha."
+        ),
+    },
+    "help.dual_polarization_yagi.hybrid_z0": {
+        Language.ENGLISH: (
+            "Reference impedance for the hybrid arms, the two feed lines, the SWR, "
+            "and the internal isolated termination."
+        ),
+        Language.SPANISH: (
+            "Impedancia de referencia de las ramas del híbrido, las dos líneas, la ROE "
+            "y la terminación aislada interna."
+        ),
+    },
+    "help.dual_polarization_yagi.branch_loss": {
+        Language.ENGLISH: (
+            "Matched loss per 100 m applied to each hybrid arm. It is a bounded "
+            "approximation, not a measured hybrid loss model."
+        ),
+        Language.SPANISH: (
+            "Pérdida adaptada por cada 100 m aplicada a cada rama del híbrido. Es una "
+            "aproximación acotada, no un modelo de pérdida medido."
+        ),
+    },
+    "help.dual_polarization_yagi.feed_line_h": {
+        Language.ENGLISH: (
+            "Physical line from the horizontal hybrid output to the H antenna port. "
+            "Zero means a direct connection. The line uses the system impedance."
+        ),
+        Language.SPANISH: (
+            "Línea física desde la salida horizontal del híbrido al puerto H. Cero "
+            "significa conexión directa. La línea usa la impedancia del sistema."
+        ),
+    },
+    "help.dual_polarization_yagi.feed_line_v": {
+        Language.ENGLISH: (
+            "Physical line from the vertical hybrid output to the V antenna port. "
+            "Zero means a direct connection. The line uses the system impedance."
+        ),
+        Language.SPANISH: (
+            "Línea física desde la salida vertical del híbrido al puerto V. Cero "
+            "significa conexión directa. La línea usa la impedancia del sistema."
+        ),
+    },
+    "help.dual_polarization_yagi.feed_line_velocity": {
+        Language.ENGLISH: (
+            "Velocity factor of both internal port lines. It sets their electrical "
+            "length at every solver frequency."
+        ),
+        Language.SPANISH: (
+            "Factor de velocidad de ambas líneas internas. Fija su largo eléctrico en "
+            "cada frecuencia del solver."
+        ),
+    },
+    "help.dual_polarization_yagi.feed_line_loss": {
+        Language.ENGLISH: (
+            "Matched loss per 100 m for both internal port lines; it is applied with "
+            "the actual line length and mismatch."
+        ),
+        Language.SPANISH: (
+            "Pérdida adaptada por cada 100 m para ambas líneas internas; se aplica con "
+            "el largo real y el desadapto."
+        ),
+    },
+    "help.dual_polarization_yagi.port_matching": {
+        Language.ENGLISH: (
+            "Optional ideal L, Pi, or T network at each antenna port. It is placed "
+            "after the port line, at the antenna end."
+        ),
+        Language.SPANISH: (
+            "Red L, Pi o T ideal opcional en cada puerto de antena. Se ubica después "
+            "de la línea de puerto, en el extremo de la antena."
+        ),
+    },
+    "help.dual_polarization_yagi.port_transformer": {
+        Language.ENGLISH: (
+            "Optional ideal transformer ratio at each antenna port. A ratio r means "
+            "the feed sees the antenna impedance divided by r."
+        ),
+        Language.SPANISH: (
+            "Relación de transformador ideal opcional en cada puerto de antena. Una "
+            "relación r hace que la alimentación vea la impedancia de antena dividida "
+            "por r."
+        ),
+    },
     "help.phased_vertical.load_starting": {
         Language.ENGLISH: (
             "Set the element length, spacing, and radial length to a quarter wave at "
@@ -7471,9 +7588,17 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Line",
         Language.SPANISH: "Línea",
     },
+    "feed_chain.branch": {
+        Language.ENGLISH: "Branch",
+        Language.SPANISH: "Ramas",
+    },
     "feed_chain.network": {
         Language.ENGLISH: "Network",
         Language.SPANISH: "Red",
+    },
+    "feed_chain.isolation": {
+        Language.ENGLISH: "Isolation",
+        Language.SPANISH: "Aislamiento",
     },
     "feed_chain.balun": {
         Language.ENGLISH: "Balun",
@@ -12277,6 +12402,98 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Vertical phase relative to horizontal",
         Language.SPANISH: "Fase vertical respecto de la horizontal",
     },
+    "dual_polarization_yagi.feed_mode": {
+        Language.ENGLISH: "Excitation",
+        Language.SPANISH: "Excitación",
+    },
+    "dual_polarization_yagi.feed_mode.ideal": {
+        Language.ENGLISH: "Ideal H/V sources",
+        Language.SPANISH: "Fuentes H/V ideales",
+    },
+    "dual_polarization_yagi.feed_mode.hybrid": {
+        Language.ENGLISH: "Branch-line quadrature hybrid",
+        Language.SPANISH: "Híbrido de cuadratura de línea ramificada",
+    },
+    "dual_polarization_yagi.hybrid_group": {
+        Language.ENGLISH: "Branch-line hybrid feed",
+        Language.SPANISH: "Alimentación por híbrido de línea ramificada",
+    },
+    "dual_polarization_yagi.hybrid_design_frequency": {
+        Language.ENGLISH: "Hybrid design frequency",
+        Language.SPANISH: "Frecuencia de diseño del híbrido",
+    },
+    "dual_polarization_yagi.hybrid_design_frequency_auto": {
+        Language.ENGLISH: "Auto (antenna)",
+        Language.SPANISH: "Auto (antena)",
+    },
+    "dual_polarization_yagi.hybrid_z0": {
+        Language.ENGLISH: "System / line impedance",
+        Language.SPANISH: "Impedancia de sistema / línea",
+    },
+    "dual_polarization_yagi.branch_loss": {
+        Language.ENGLISH: "Hybrid branch loss",
+        Language.SPANISH: "Pérdida de ramas del híbrido",
+    },
+    "dual_polarization_yagi.feed_line_h": {
+        Language.ENGLISH: "Horizontal port line length",
+        Language.SPANISH: "Largo de línea al puerto horizontal",
+    },
+    "dual_polarization_yagi.feed_line_v": {
+        Language.ENGLISH: "Vertical port line length",
+        Language.SPANISH: "Largo de línea al puerto vertical",
+    },
+    "dual_polarization_yagi.feed_line_velocity": {
+        Language.ENGLISH: "Port line velocity factor",
+        Language.SPANISH: "Factor de velocidad de la línea de puerto",
+    },
+    "dual_polarization_yagi.feed_line_loss": {
+        Language.ENGLISH: "Port line loss",
+        Language.SPANISH: "Pérdida de la línea de puerto",
+    },
+    "dual_polarization_yagi.port_matching": {
+        Language.ENGLISH: "Port matching",
+        Language.SPANISH: "Adaptación por puerto",
+    },
+    "dual_polarization_yagi.port_transformer": {
+        Language.ENGLISH: "Port transformer ratio",
+        Language.SPANISH: "Relación de transformador por puerto",
+    },
+    "dual_polarization_yagi.port_matching_none": {
+        Language.ENGLISH: "Direct (no network)",
+        Language.SPANISH: "Directa (sin red)",
+    },
+    "dual_polarization_yagi.port_matching_l": {
+        Language.ENGLISH: "L network",
+        Language.SPANISH: "Red L",
+    },
+    "dual_polarization_yagi.port_matching_pi": {
+        Language.ENGLISH: "Pi network",
+        Language.SPANISH: "Red Pi",
+    },
+    "dual_polarization_yagi.port_matching_t": {
+        Language.ENGLISH: "T network",
+        Language.SPANISH: "Red T",
+    },
+    "dual_polarization_yagi.port_matching_inactive": {
+        Language.ENGLISH: "Hybrid mode only",
+        Language.SPANISH: "Solo en modo híbrido",
+    },
+    "dual_polarization_yagi.hybrid_note": {
+        Language.ENGLISH: (
+            "The branch-line is narrowband at its design frequency. Both driven "
+            "elements stay continuous; the hybrid input is the CP system SWR "
+            "reference. The isolated termination is internal."
+        ),
+        Language.SPANISH: (
+            "La línea ramificada es de banda estrecha en su frecuencia de diseño. "
+            "Ambos elementos excitados permanecen continuos; la entrada del híbrido "
+            "es la referencia de ROE del sistema CP. La terminación aislada es interna."
+        ),
+    },
+    "action.edit_port_matching": {
+        Language.ENGLISH: "Edit {port} matching...",
+        Language.SPANISH: "Editar adaptación {port}...",
+    },
     "dual_polarization_yagi.geometry": {
         Language.ENGLISH: (
             "Boom envelope {envelope}; polarization spacing {spacing}; "
@@ -12290,12 +12507,12 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "dual_polarization_yagi.scene_note": {
         Language.ENGLISH: (
             "Two identical copies, {spacing} apart along a {envelope} boom; mode "
-            "{mode}; shared mast. Evidence C: boom, mounts, and feed are not modeled."
+            "{mode}; shared mast. Evidence C: boom and mounts are not modeled."
         ),
         Language.SPANISH: (
             "Dos copias idénticas, separadas {spacing} sobre un boom de {envelope}; "
-            "modo {mode}; mástil compartido. Evidencia C: boom, soportes y "
-            "alimentación no están modelados."
+            "modo {mode}; mástil compartido. Evidencia C: boom y soportes no están "
+            "modelados."
         ),
     },
     "dual_polarization_yagi.plan_note": {
@@ -12310,24 +12527,28 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "dual_polarization_yagi.port_note": {
         Language.ENGLISH: (
-            "The active port is the SWR reference. In H/V modes the inactive port "
-            "is open. In CP modes the primary port is horizontal; the hybrid input, "
-            "isolation, and CP system SWR are not modeled."
+            "In H/V modes the active port is the SWR reference and the inactive port "
+            "is open. In CP ideal mode the primary port is horizontal. In hybrid mode "
+            "the hybrid input is the SWR reference and both antenna ports are network "
+            "ports."
         ),
         Language.SPANISH: (
-            "El puerto activo es la referencia de ROE. En H/V el puerto inactivo "
-            "está abierto. En CP el puerto primario es horizontal; la entrada del "
-            "híbrido, el aislamiento y la ROE del sistema CP no están modelados."
+            "En H/V el puerto activo es la referencia de ROE y el inactivo está "
+            "abierto. En CP ideal el puerto primario es horizontal. En modo híbrido la "
+            "entrada del híbrido es la referencia de ROE y ambos puertos de antena son "
+            "puertos de la red."
         ),
     },
     "dual_polarization_yagi.feed_note": {
         Language.ENGLISH: (
-            "DP2 uses ideal voltage sources only. Do not connect a real hybrid or "
-            "read the primary-port SWR as a CP system SWR."
+            "Ideal mode uses voltage sources only. Hybrid mode solves the branch-line "
+            "hybrid, the internal port lines, and the isolated termination; it is not "
+            "a measured hybrid model."
         ),
         Language.SPANISH: (
-            "DP2 usa solo fuentes de tensión ideales. No conectes un híbrido real "
-            "ni leas la ROE del puerto primario como ROE del sistema CP."
+            "El modo ideal usa solo fuentes de tensión. El modo híbrido resuelve el "
+            "híbrido de línea ramificada, las líneas internas y la terminación "
+            "aislada; no es un modelo de híbrido medido."
         ),
     },
     "dual_polarization_yagi.hint": {
@@ -12344,15 +12565,17 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "dual_polarization_yagi.evidence": {
         Language.ENGLISH: (
-            "Evidence C: no published crossed-Yagi measurement is used. The boom, "
-            "mounts, feed network, and isolation are not modeled. Verify CP gain, "
-            "axial ratio, and impedance with a measurement before claiming them."
+            "Evidence C: no published crossed-Yagi or measured hybrid data is used. "
+            "The boom and mounts are not modeled. The branch-line hybrid is ideal and "
+            "narrowband. Verify CP gain, axial ratio, isolation, and impedance with a "
+            "measurement before claiming them."
         ),
         Language.SPANISH: (
-            "Evidencia C: no se usa una medición publicada de Yagi cruzado. El boom, "
-            "los soportes, la red de alimentación y el aislamiento no están modelados. "
-            "Verificá ganancia CP, relación axial e impedancia con una medición antes "
-            "de afirmarlas."
+            "Evidencia C: no se usa una medición publicada de Yagi cruzado ni datos "
+            "medidos del híbrido. El boom y los soportes no están modelados. El híbrido "
+            "de línea ramificada es ideal y de banda estrecha. Verificá ganancia CP, "
+            "relación axial, aislamiento e impedancia con una medición antes de "
+            "afirmarlos."
         ),
     },
     "stacked_yagi.level_count": {
@@ -19377,12 +19600,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "results.link_summary": {
         Language.ENGLISH: (
-            "Mismatch {mismatch} · line {line} · network {network} · balun {balun} · "
-            "transformer {transformer} at {frequency} MHz"
+            "Mismatch {mismatch} · line {line} · branch {branch} · network {network} · "
+            "isolation {isolation} · balun {balun} · transformer {transformer} at "
+            "{frequency} MHz"
         ),
         Language.SPANISH: (
-            "Desadaptación {mismatch} · línea {line} · red {network} · balun {balun} · "
-            "transformador {transformer} a {frequency} MHz"
+            "Desadaptación {mismatch} · línea {line} · ramas {branch} · red {network} · "
+            "aislamiento {isolation} · balun {balun} · transformador {transformer} a "
+            "{frequency} MHz"
         ),
     },
     "results.summary": {

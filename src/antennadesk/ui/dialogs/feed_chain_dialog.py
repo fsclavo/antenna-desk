@@ -67,7 +67,7 @@ class FeedChainDialog(QDialog):
         power_form.addRow(self._power_label, self._power)
         apply_help(self._power_label, translator, "feed_chain.power")
 
-        self._table = QTableWidget(0, 10, self)
+        self._table = QTableWidget(0, 12, self)
         self._table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._table.setAlternatingRowColors(True)
         self._table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
@@ -124,7 +124,9 @@ class FeedChainDialog(QDialog):
                 t("feed_chain.swr"),
                 t("feed_chain.mismatch"),
                 t("feed_chain.line"),
+                t("feed_chain.branch"),
                 t("feed_chain.network"),
+                t("feed_chain.isolation"),
                 t("feed_chain.balun"),
                 t("feed_chain.transformer"),
                 t("feed_chain.delivered"),
@@ -158,6 +160,7 @@ class FeedChainDialog(QDialog):
             components: tuple[tuple[str, float | None], ...] = (
                 (t("feed_chain.mismatch"), frequency.mismatch_loss_db),
                 (t("feed_chain.line"), frequency.feed_line_loss_db),
+                (t("feed_chain.branch"), frequency.branch_loss_db),
                 (t("feed_chain.network"), frequency.network_loss_db),
                 (t("feed_chain.balun"), frequency.balun_loss_db),
                 (t("feed_chain.transformer"), frequency.transformer_loss_db),
@@ -181,7 +184,9 @@ class FeedChainDialog(QDialog):
                 self._value(frequency.swr, ""),
                 self._value(frequency.mismatch_loss_db),
                 self._value(frequency.feed_line_loss_db),
+                self._value(frequency.branch_loss_db),
                 self._value(frequency.network_loss_db),
+                self._value(frequency.isolation_db),
                 self._value(frequency.balun_loss_db),
                 self._value(frequency.transformer_loss_db),
                 f"{delivered:.2f} W",

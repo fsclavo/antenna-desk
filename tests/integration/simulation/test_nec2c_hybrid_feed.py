@@ -13,7 +13,10 @@ import pytest
 
 from antennadesk.application.feed_network_y import extract_antenna_y_matrix
 from antennadesk.application.hybrid_feed import HybridFeedConfig, HybridFeedSolver
+from antennadesk.application.simulation_specs import build_typed_family_simulation_spec
 from antennadesk.domain.antennas.dual_polarization_yagi import (
+    DualPolarizationFeed,
+    DualPolarizationFeedMode,
     DualPolarizationMode,
     dual_polarization_yagi_parameters,
 )
@@ -126,6 +129,41 @@ def test_hybrid_wrapper_reconstructs_the_cp_pattern() -> None:
         "hybrid.isolation_semantics",
     } <= diagnostics
     assert result.raw_input.count("EX 0 ") == 2
+
+
+def test_hybrid_feed_spec_dispatches_through_the_wrapper() -> None:
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=FREQUENCY_HZ,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+        feed=DualPolarizationFeed(
+            mode=DualPolarizationFeedMode.BRANCH_LINE_HYBRID,
+            feed_line_lengths_m=(0.2, 0.2),
+            feed_line_loss_db_per_100m=100.0,
+            branch_loss_db_per_100m=0.2,
+        ),
+    )
+    spec = replace(
+        build_typed_family_simulation_spec(parameters),
+        frequency_plan=FrequencyPlan.single(FREQUENCY_HZ),
+    )
+    assert spec.feed_network is not None
+
+    result = HybridFeedSolver(Nec2cSolver(Path(os.environ["NEC2C"]))).run(
+        parameters.to_antenna(),
+        spec,
+    )
+
+    assert result.status is SimulationStatus.COMPLETED
+    point = result.frequencies[0]
+    assert point.feed_line_loss_db is not None
+    assert point.feed_line_loss_db > 0.0
+    assert point.network_loss_db is not None
+    assert point.network_loss_db > 0.0
+    assert point.isolation_db is not None
+    assert math.isfinite(point.isolation_db)
+    assert math.isfinite(point.swr)
+    assert len(point.source_results) == 2
 
 
 def test_hybrid_solution_matches_the_extracted_y_matrix_and_a_direct_nec_run() -> None:

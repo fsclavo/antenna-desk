@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 
 import pytest
@@ -12,10 +13,13 @@ from antennadesk.domain.antennas.dual_polarization_yagi import (
     DUAL_POLARIZATION_DEFAULT_SPACING_FACTOR,
     DUAL_POLARIZATION_MAX_SPACING_FACTOR,
     DUAL_POLARIZATION_MIN_SPACING_FACTOR,
+    DualPolarizationFeed,
+    DualPolarizationFeedMode,
     DualPolarizationMode,
     DualPolarizationYagiParameters,
     dual_polarization_yagi_parameters,
 )
+from antennadesk.domain.antennas.matching_network import PiNetwork
 from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.yagi import YagiMatchType
 
@@ -129,6 +133,84 @@ def test_copies_are_identical_and_separated_by_the_declared_spacing() -> None:
     assert vertical[0].start.z_m == pytest.approx(
         parameters.height_m - horizontal[0].length_m / 2.0
     )
+
+
+def test_hybrid_feed_requires_a_cp_mode() -> None:
+    for mode in (DualPolarizationMode.H, DualPolarizationMode.V, DualPolarizationMode.CUSTOM):
+        with pytest.raises(ValueError, match="RHCP or LHCP"):
+            dual_polarization_yagi_parameters(
+                frequency_hz=FREQUENCY_HZ,
+                height_m=12.0,
+                mode=mode,
+                feed=DualPolarizationFeed(mode=DualPolarizationFeedMode.BRANCH_LINE_HYBRID),
+            )
+
+
+def test_hybrid_feed_uses_the_two_port_model_and_declared_design_frequency() -> None:
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=FREQUENCY_HZ,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+        feed=DualPolarizationFeed(
+            mode=DualPolarizationFeedMode.BRANCH_LINE_HYBRID,
+            design_frequency_hz=146_000_000.0,
+            characteristic_impedance_ohm=50.0,
+            branch_loss_db_per_100m=0.2,
+            branch_velocity_factor=0.95,
+            feed_line_lengths_m=(0.5, 0.75),
+            feed_line_velocity_factor=0.8,
+            feed_line_loss_db_per_100m=1.5,
+            level_matching_networks=(PiNetwork(series_inductance_h=1e-6), None),
+            level_transformer_ratios=(1.0, 1.5),
+        ),
+    )
+
+    antenna = parameters.to_antenna()
+
+    assert parameters.uses_hybrid_feed
+    assert parameters.hybrid_design_frequency_hz == pytest.approx(146_000_000.0)
+    assert parameters.hybrid_arm_length_m == pytest.approx(
+        299_792_458.0 / 146_000_000.0 / 4.0 * 0.95
+    )
+    assert parameters.hybrid_series_impedance_ohm == pytest.approx(50.0 / math.sqrt(2.0))
+    assert parameters.hybrid_shunt_impedance_ohm == pytest.approx(50.0)
+    assert parameters.feed.matching_network_for_port(0) is not None
+    assert parameters.feed.matching_network_for_port(1) is None
+    assert parameters.feed.transformer_ratio_for_port(0) == pytest.approx(1.0)
+    assert parameters.feed.transformer_ratio_for_port(1) == pytest.approx(1.5)
+    assert parameters.feed.isolated_load_for(50.0) == pytest.approx(50.0)
+    assert antenna.feed.wire_id == "H-element-2"
+    assert antenna.sources[0].wire_id == "V-element-2"
+    assert antenna.name == parameters.template_name
+
+
+def test_hybrid_feed_defaults_the_design_frequency_to_the_antenna() -> None:
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=FREQUENCY_HZ,
+        height_m=12.0,
+        mode=DualPolarizationMode.RHCP,
+        feed=DualPolarizationFeed(mode=DualPolarizationFeedMode.BRANCH_LINE_HYBRID),
+    )
+
+    assert parameters.hybrid_design_frequency_hz == pytest.approx(FREQUENCY_HZ)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"feed_line_lengths_m": (0.5,)},
+        {"feed_line_lengths_m": (0.5, -0.1)},
+        {"level_matching_networks": (PiNetwork(series_inductance_h=1e-6),)},
+        {"level_transformer_ratios": (1.0,)},
+        {"level_transformer_ratios": (1.0, 0.0)},
+        {"branch_velocity_factor": 1.1},
+        {"feed_line_velocity_factor": 0.0},
+        {"isolated_load_ohm": -1.0},
+    ],
+)
+def test_hybrid_feed_rejects_invalid_values(values: dict[str, object]) -> None:
+    with pytest.raises(ValueError):
+        DualPolarizationFeed(**values)
 
 
 def test_two_port_builder_keeps_both_driven_elements_continuous() -> None:

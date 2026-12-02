@@ -97,6 +97,8 @@ class FrequencyResult:
     mismatch_loss_db: float | None = None
     feed_line_loss_db: float | None = None
     network_loss_db: float | None = None
+    branch_loss_db: float | None = None
+    isolation_db: float | None = None
     balun_loss_db: float | None = None
     transformer_loss_db: float | None = None
 

@@ -9,14 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **DP3 two-port hybrid solve (internal).** The crossed Yagi can now be built
-  with both driven elements continuous and solved through the branch-line
-  quadrature hybrid: 2×2 antenna Y extraction, hybrid input impedance/SWR,
-  per-port powers and impedances, network loss including isolated-termination
-  dissipation, and pattern reconstruction from the solved port voltages. Not
-  yet exposed in the UI or project schema; H/V ideal modes are unchanged.
-  Evidence C; real `nec2c` cross-checks cover the Y matrix, power balance, and
-  reconstructed pattern.
+- **Dual-polarization branch-line hybrid feed (schema 76).** The crossed Yagi
+  now offers ideal and branch-line quadrature-hybrid excitation for RHCP/LHCP.
+  The editor stores the hybrid design frequency, system/line impedance, branch
+  loss, two internal port lines, per-port L/Pi/T matching and transformer
+  ratios, and an internal isolated termination. Both driven elements remain
+  continuous for the 2×2 antenna Y solve. Results report hybrid input SWR,
+  per-port powers and impedances, branch/line/network loss, and
+  input-to-isolated-termination isolation; the CP pattern is reconstructed from
+  the solved port voltages. H/V ideal modes are unchanged. Evidence C; the
+  hybrid is ideal and narrowband, with no measured S-parameters.
 
 ## [0.14.0] - 2026-12-01
 

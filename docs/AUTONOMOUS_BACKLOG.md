@@ -101,8 +101,8 @@ post-1.2 product work: it starts only after the active site/exploration wave and
 the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**; DP2
 (first family slice) is **implemented 2026-12-01 with schema 75**; DP3
 (two-port/quadrature-hybrid feed) has **ADR-0061 accepted 2026-12-01** with the
-branch-line network and two-port antenna/Y/pattern phases implemented
-2026-12-02; schema/UI/report integration and tolerance corners remain. DP4 adds
+branch-line network, two-port antenna/Y/pattern, and schema 76/UI/report phases
+implemented 2026-12-02; deterministic branch tolerance corners remain. DP4 adds
 CP-aware optimization and presentation, and DP5 is the
 conductive-boom/validation follow-up and remains blocked on DL5 and a traceable
 source or measurement. DP3 is P2; DP4 is P3; DP5 is P3/blocked.
@@ -155,7 +155,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
-| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **ADR-0061 accepted 2026-12-01; branch-line network and two-port antenna/Y/pattern implemented 2026-12-02; schema/UI/reports and tolerance corners pending; P2.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, per-port matching, and deterministic branch tolerance corners. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
+| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **ADR-0061 accepted 2026-12-01; branch-line network, two-port antenna/Y/pattern, and schema 76/UI/reports implemented 2026-12-02; branch tolerance corners pending; P2.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, per-port matching, and deterministic branch tolerance corners. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
 | MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Planned 2026-12-01; P1.** ADR: `nec2c` default, MoMWire experimental, application-level preference, capability gating per model/spec, recorded solver/basis/version, no per-antenna preference, no silent fallback, evidence and naming policy, kill criteria. No production code. See §MW1. |
@@ -3905,14 +3905,14 @@ matrix, the out-of-scope list, and a visible limitations card.
 
 ### DP3 — Two-port/quadrature-hybrid feed (P2, L, 2–4 weeks)
 
-**Status:** **ADR-0061 accepted 2026-12-01; phase 1 branch-line network and
-phase 2 two-port antenna/Y/pattern implemented 2026-12-02; phases 3–4
-pending.** The decision is a branch-line quadrature hybrid solved by the
-existing N-port solver, with a two-port antenna model, internal isolated
-termination, two internal feed lines, per-port matching/transformers, and
-explicit hybrid isolation. No measured hybrid or relay S-parameters are
-modeled. Full gate after phase 2: **5,061 passed, 1 skipped**; solver-marked
-integration: **201 passed**. See
+**Status:** **ADR-0061 accepted 2026-12-01; phases 1–3 (branch-line network,
+two-port antenna/Y/pattern, and schema 76/UI/reports) implemented 2026-12-02;
+phase 4 tolerance corners pending.** The decision is a branch-line quadrature
+hybrid solved by the existing N-port solver, with a two-port antenna model,
+internal isolated termination, two internal feed lines, per-port
+matching/transformers, and explicit hybrid isolation. No measured hybrid or
+relay S-parameters are modeled. Full gate after phase 3: **5,089 passed, 1
+skipped**; solver-marked integration: **202 passed**. See
 [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 
 **Goal:** make the CP system metrics meaningful: input SWR, isolation, per-port
@@ -4358,16 +4358,18 @@ decision:
 
 ## Current baseline
 
-- Schema: **75**; container version 1.
-- Full gate: **5,061 passed, 1 skipped** on 2026-12-02 after DP3 phase 2
-  (two-port antenna, 2×2 Y extraction, branch-line hybrid pattern
-  reconstruction, and real `nec2c` cross-checks), DP3 phase 1 (branch-line
-  quadrature hybrid network), DP2 (dual-polarization Yagi and schema 75), DP1,
+- Schema: **76**; container version 1.
+- Full gate: **5,089 passed, 1 skipped** on 2026-12-02 after DP3 phase 3
+  (dual-polarization hybrid feed, schema 76, editor/help/reports, isolation and
+  loss separation), DP3 phase 2 (two-port antenna, 2×2 Y extraction, branch-line
+  hybrid pattern reconstruction, and real `nec2c` cross-checks), DP3 phase 1
+  (branch-line quadrature hybrid network), DP2 (dual-polarization Yagi and schema
+  75), DP1,
   UX62, the Smith preview, tuner branch detail, per-band worst-point sweep, and
   operator branch V/I limits, C7h, PF2 streaming write, the DL3 managed-value
   closure, and the UX58–UX61 layout work. The 0.11.1 release covers the
   optimizer close/cancel lifecycle fix.
-  Real `nec2c` integration: **201 passed** (solver-marked integration). The suite
+  Real `nec2c` integration: **202 passed** (solver-marked integration). The suite
   also covers the QA and technical-debt closure,
   main-window extractions, the save/load size invariant fix, PF1 container,
   lazy open/save/compact, PreparedProject, DL7 site ground, and VR1 radial

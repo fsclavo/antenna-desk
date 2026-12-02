@@ -299,6 +299,24 @@ def _dual_polarization_yagi_spec(
             SegmentationPolicy(min_segments_per_wire=1),
         ),
         far_field=far_field_request(context.pattern_step_deg, parameters.ground),
+        feed_network=(
+            FeedNetworkSpec(
+                kind=FeedNetworkKind.BRANCH_LINE_HYBRID,
+                design_frequency_hz=parameters.hybrid_design_frequency_hz,
+                port_count=2,
+                feed_line_lengths_m=parameters.feed.feed_line_lengths_m,
+                feed_line_impedance_ohm=parameters.feed.characteristic_impedance_ohm,
+                velocity_factor=parameters.feed.feed_line_velocity_factor,
+                line_loss_db_per_100m=parameters.feed.feed_line_loss_db_per_100m,
+                level_matching_networks=parameters.feed.level_matching_networks,
+                level_transformer_ratios=parameters.feed.level_transformer_ratios,
+                branch_loss_db_per_100m=parameters.feed.branch_loss_db_per_100m,
+                branch_velocity_factor=parameters.feed.branch_velocity_factor,
+                isolated_load_ohm=parameters.feed.isolated_load_ohm,
+            )
+            if parameters.uses_hybrid_feed
+            else None
+        ),
     )
 
 

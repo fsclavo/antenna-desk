@@ -288,23 +288,38 @@ The family is experimental and makes no stacking-gain claim.
 
 ### DualPolarizationYagiParameters
 
-**Status:** implemented in DP2 with schema 75. ADR-0060 records the model.
+**Status:** implemented in DP2 with schema 75; DP3 adds the branch-line hybrid
+feed in schema 76. ADR-0060 and ADR-0061 record the model.
 
 A composed family that holds one base `YagiParameters` and copies it twice on a
 shared boom axis: horizontal (elements along y) and vertical (elements along z).
 The copies are separated by a symmetric longitudinal offset ±Δ/2; the default
 is 0.025 λ, the minimum is 0.01 λ, and zero is rejected. The family stores the
-feed mode (H, V, RHCP, LHCP, or custom ideal amplitude/phase), the ideal phase
-and amplitude values, and one shared mast/guy set behind the rear-most copy.
-In H/V modes the inactive port is open and the active port is the SWR reference;
-in CP the primary port is source 1 (horizontal) and source 2 (vertical) is driven
-with the selected phase. The reported SWR is the primary antenna port, never a
-hybrid input. DP2 uses straight driven elements only; folded, beta/hairpin,
-gamma, per-port transformers, relays, terminated ports, a second feed line, and
-per-port matching are out. The conductive boom, mounts, feed hybrid, isolation,
-and CP system SWR are unavailable until DP5/DP3. Evidence is C; the CP metrics
+polarization mode (H, V, RHCP, LHCP, or custom ideal amplitude/phase), the ideal
+phase and amplitude values, one shared mast/guy set behind the rear-most copy,
+and a `DualPolarizationFeed`. In H/V modes the inactive port is open and the
+active port is the SWR reference. In CP ideal mode the primary port is source 1
+(horizontal) and source 2 (vertical) is driven with the selected phase. In
+hybrid mode both driven elements remain continuous, the 2×2 antenna Y is
+extracted at both center ports, and the branch-line hybrid makes its input the
+CP system SWR reference. The hybrid is valid only for RHCP/LHCP. Straight driven
+elements only; folded, beta/hairpin, gamma, and relays are out. The conductive
+boom and mounts remain DP5. Evidence is C; CP gain, axial ratio, and isolation
 are descriptive until a measurement or published crossed-Yagi reference exists.
 See ADR-0060 and `spikes/dp1-crossed-yagi-spike.md`.
+
+`DualPolarizationFeed` selects `IDEAL` or `BRANCH_LINE_HYBRID`. The hybrid feed
+stores the design frequency (zero means the antenna frequency), system/line
+impedance, branch matched loss, branch velocity factor, two internal feed-line
+lengths, feed-line velocity factor and matched loss, one optional L/Pi/T
+matching network per antenna port, one optional ideal transformer ratio per
+port, and an optional isolated-load impedance (zero means the system impedance).
+The isolated termination is internal and is not an external connector. The two
+port lines are included in the N-port network; the matching networks are at the
+antenna end and the transformer ratios are applied by the solver at each port.
+The hybrid input impedance/SWR, per-port powers and impedances, branch loss,
+feed-line loss, network loss, and input-to-isolated-termination isolation are
+solved results; H/V output coupling is a separate antenna quantity.
 
 
 
@@ -319,20 +334,27 @@ has named external ports and an optional set of internal nodes:
 - `TwoPortBranch` for an L/Pi/T matching network in the feed path;
 - `NPortNetwork.y_matrix(frequency)` with internal-node elimination;
 - `NPortNetwork.s_matrix(frequency, z0)` for equal real reference impedances;
+- `NPortNetwork.internal_node_voltages()` and named branch-loss groups for
+  solved isolation and loss separation;
 - `solve_feed_network(network, antenna_admittance, ...)` for the input
   impedance, per-port powers, network loss, and optional per-level ideal
   transformer ratios;
 - `two_way_wilkinson()` and `n_way_wilkinson()` builders with optional feed
   lines, an optional `level_matching_networks` tuple with one entry per output,
-  and a common `level_matching_network` convenience argument.
+  and a common `level_matching_network` convenience argument;
+- `branch_line_hybrid()` with four quarter-wave arms, an internal isolated
+  termination, optional H/V port lines, and optional per-port matching.
 
 The antenna admittance matrix is extracted from NEC in
 `application/feed_network_y.py`: each level port is driven with 1 V while the
 other ports are held at a near-zero 1 µV source (a nec2c workaround for its
 zero-EX default), and the source currents form the short-circuit Y-matrix.
 `application/wilkinson_feed.py` wraps the NEC solver, solves the feed network,
-and reconstructs the combined pattern. The solver is validated against the
-standard Wilkinson equations, scikit-rf, and the existing NEC TL co-simulation.
+and reconstructs the combined pattern. `application/hybrid_feed.py` does the
+same for the crossed-Yagi branch-line hybrid and adds the hybrid input,
+isolation, per-port results, and branch/feed-line loss separation. The solver is
+validated against the standard Wilkinson/branch-line equations, scikit-rf, and
+the existing NEC TL co-simulation.
 The stacked-Yagi **Wilkinson divider** feed mode exposes it in the editor,
 schema 71, reports, and construction sheet; the feed-network power budget is
 not reported because the reconstructed multi-source budget is ambiguous. The
@@ -981,7 +1003,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `75`; the application writes version 75 and
+trusted. The current schema is `76`; the application writes version 76 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -993,10 +1015,11 @@ container loads unchanged because per-level transformer ratios are optional; a
 67 container loads unchanged because tolerance fields default to zero; a 68
 container loads unchanged because branch loss defaults to zero; a 69 container
 loads unchanged because isolation-resistor inductance defaults to zero; schemas
-70–74 load unchanged because their added fields and families are optional; a 74
-container loads unchanged because the dual-polarization Yagi family is additive,
-and saving rewrites it as schema 75. The
-project has not shipped to users, so no legacy reader is retained. The complete
+70–74 load unchanged because their added fields are optional; 74 is the
+predecessor of the dual-polarization Yagi family; a 75 container loads with the
+ideal dual-polarization feed default and no hybrid fields, and saving rewrites
+it as schema 76. The project has not shipped to users, so no legacy reader is
+retained. The complete
 example
 lives in [`examples/dipole_40m.antennadesk`](../examples/dipole_40m.antennadesk)
 and is written in the current container format.
@@ -1015,8 +1038,8 @@ migration.
 
 ## Schema policy
 
-- Current version: `75`.
-- Container version 1 and schema versions 59 through 70 are accepted. A 59
+- Current version: `76`.
+- Container version 1 and schema versions 59 through 75 are accepted. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the

@@ -46,6 +46,8 @@ def _result() -> SimulationResult:
         mismatch_loss_db=0.20,
         feed_line_loss_db=0.10,
         network_loss_db=0.05,
+        branch_loss_db=0.04,
+        isolation_db=24.0,
         balun_loss_db=0.03,
         transformer_loss_db=0.30,
     )
@@ -66,10 +68,12 @@ def test_gain_metrics_report_power_directivity_and_realized_gain() -> None:
     assert rows["Max realized gain"] == "1.85 dBi"
     assert rows["Mismatch loss"] == "0.200 dB"
     assert rows["Feed-line loss"] == "0.100 dB"
+    assert rows["Branch loss"] == "0.040 dB"
     assert rows["Network loss"] == "0.050 dB"
+    assert rows["Hybrid isolation"] == "24.000 dB"
     assert rows["Balun/unun loss"] == "0.030 dB"
     assert rows["Transformer loss"] == "0.300 dB"
-    assert rows["Total feed-chain loss"] == "0.680 dB"
+    assert rows["Total feed-chain loss"] == "0.720 dB"
     assert rows["Link metrics at"] == "7.100000 MHz"
 
 

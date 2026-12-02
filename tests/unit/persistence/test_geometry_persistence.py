@@ -1739,6 +1739,73 @@ def test_dual_polarization_yagi_round_trips_through_the_schema() -> None:
     assert "V-element-2" in {wire.id for wire in restored.designs[0].antenna.wires}
 
 
+def test_dual_polarization_hybrid_feed_round_trips_through_the_schema() -> None:
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationFeed,
+        DualPolarizationFeedMode,
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+    from antennadesk.domain.antennas.matching_network import PiNetwork
+
+    feed = DualPolarizationFeed(
+        mode=DualPolarizationFeedMode.BRANCH_LINE_HYBRID,
+        design_frequency_hz=146_000_000.0,
+        characteristic_impedance_ohm=50.0,
+        branch_loss_db_per_100m=0.2,
+        branch_velocity_factor=0.95,
+        feed_line_lengths_m=(0.4, 0.6),
+        feed_line_velocity_factor=0.8,
+        feed_line_loss_db_per_100m=1.5,
+        level_matching_networks=(PiNetwork(series_inductance_h=1e-6), None),
+        level_transformer_ratios=(1.0, 1.5),
+        isolated_load_ohm=75.0,
+    )
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+        feed=feed,
+    )
+    original = _project(parameters, "Hybrid crossed Yagi")
+
+    document = document_from_project(original)
+    restored = project_from_document(document)
+
+    assert restored.designs[0].parameters == parameters
+    restored_feed = restored.designs[0].parameters.feed
+    assert restored_feed.mode is DualPolarizationFeedMode.BRANCH_LINE_HYBRID
+    assert restored_feed.feed_line_lengths_m == pytest.approx((0.4, 0.6))
+    assert restored_feed.level_matching_networks[0] == feed.level_matching_networks[0]
+    assert restored_feed.level_matching_networks[1] is None
+    assert restored_feed.level_transformer_ratios == pytest.approx((1.0, 1.5))
+    assert "H-element-2" in {wire.id for wire in restored.designs[0].antenna.wires}
+    assert "V-element-2" in {wire.id for wire in restored.designs[0].antenna.wires}
+
+
+def test_schema_75_dual_polarization_payload_defaults_to_the_ideal_feed() -> None:
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationFeedMode,
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+    )
+    original = _project(parameters, "Legacy crossed Yagi")
+    document = document_from_project(original)
+    data = document.model_dump(mode="json")
+    data["project"]["designs"][0]["parameters"].pop("feed", None)
+
+    restored = project_from_document(ProjectDocument.model_validate(data))
+
+    assert restored.designs[0].parameters.feed.mode is DualPolarizationFeedMode.IDEAL
+    assert restored == original
+
+
 def test_stacked_yagi_folded_driven_element_round_trips_through_the_schema() -> None:
     from antennadesk.domain.antennas.stacked_yagi import (
         StackedYagiFeed,

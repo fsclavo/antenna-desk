@@ -766,6 +766,8 @@ def _rich_result() -> SimulationResult:
             mismatch_loss_db=0.20,
             feed_line_loss_db=0.45,
             network_loss_db=0.05,
+            branch_loss_db=0.04,
+            isolation_db=24.0,
             balun_loss_db=0.03,
             transformer_loss_db=0.30,
         ),
@@ -893,6 +895,8 @@ def test_round_trip_with_a_simulation_run(
     assert run.result.frequencies[0].mismatch_loss_db == pytest.approx(0.20)
     assert run.result.frequencies[0].feed_line_loss_db == pytest.approx(0.45)
     assert run.result.frequencies[0].network_loss_db == pytest.approx(0.05)
+    assert run.result.frequencies[0].branch_loss_db == pytest.approx(0.04)
+    assert run.result.frequencies[0].isolation_db == pytest.approx(24.0)
     assert run.result.frequencies[0].balun_loss_db == pytest.approx(0.03)
     assert run.result.frequencies[0].transformer_loss_db == pytest.approx(0.30)
     assert run.result.spec.transformer_loss == SQUASH_PRACTICE_49_1_LOSS
@@ -2485,6 +2489,34 @@ def test_schema_74_container_migrates_to_current(
 
     assert loaded == sample_project
     target = tmp_path / "schema-current-74.antennadesk"
+    repository.save(loaded, target)
+    assert _manifest(target)["schema_version"] == SCHEMA_VERSION
+
+
+def test_schema_75_container_migrates_to_current(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "schema-75.antennadesk"
+    repository.save(sample_project, source)
+    entries = _read_entries(source)
+    manifest = json.loads(entries["manifest.json"])
+    manifest["schema_version"] = 75
+    entries["manifest.json"] = json.dumps(manifest, separators=(",", ":")).encode("utf-8")
+    for name, payload in tuple(entries.items()):
+        if not name.endswith(".json"):
+            continue
+        document = json.loads(payload)
+        if isinstance(document, dict) and document.get("schema_version") == SCHEMA_VERSION:
+            document["schema_version"] = 75
+            entries[name] = json.dumps(document, separators=(",", ":")).encode("utf-8")
+    _write_container(source, entries)
+
+    loaded = repository.load(source)
+
+    assert loaded == sample_project
+    target = tmp_path / "schema-current-75.antennadesk"
     repository.save(loaded, target)
     assert _manifest(target)["schema_version"] == SCHEMA_VERSION
 

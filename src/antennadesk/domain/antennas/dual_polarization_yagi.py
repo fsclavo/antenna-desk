@@ -13,15 +13,16 @@ conductive boom, and CP optimizer are later slices. See ADR-0060 and ADR-0061.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 
 from ..common import units
-from ..common.units import ensure_positive, wavelength_m
+from ..common.units import ensure_non_negative, ensure_positive, wavelength_m
 from ..environment.ground import FREE_SPACE, GroundModel
 from .antenna import AntennaModel
 from .feed import FeedPoint, Source
 from .geometry import Point3D
+from .matching_network import LNetwork, MatchingNetwork, PiNetwork, TNetwork
 from .materials import ALUMINUM, ConductorMaterial
 from .polarization import Polarization
 from .wire import Wire
@@ -44,6 +45,100 @@ class DualPolarizationMode(StrEnum):
     CUSTOM = "custom"
 
 
+class DualPolarizationFeedMode(StrEnum):
+    """How the selected polarization is excited."""
+
+    IDEAL = "ideal"
+    BRANCH_LINE_HYBRID = "branch_line_hybrid"
+
+
+@dataclass(frozen=True, slots=True)
+class DualPolarizationFeed:
+    """Ideal two-port source or branch-line quadrature-hybrid excitation.
+
+    The branch-line hybrid is valid only for the RHCP/LHCP modes. Its two
+    internal feed lines run from the hybrid outputs to the H/V antenna ports.
+    A zero feed-line length means a direct connection. Per-port matching
+    networks and ideal transformer ratios are at the antenna end. The isolated
+    hybrid node is terminated in ``isolated_load_ohm``; zero means the system
+    characteristic impedance.
+    """
+
+    mode: DualPolarizationFeedMode = DualPolarizationFeedMode.IDEAL
+    design_frequency_hz: float = 0.0
+    characteristic_impedance_ohm: float = 50.0
+    branch_loss_db_per_100m: float = 0.0
+    branch_velocity_factor: float = 1.0
+    feed_line_lengths_m: tuple[float, float] = (0.0, 0.0)
+    feed_line_velocity_factor: float = 1.0
+    feed_line_loss_db_per_100m: float = 0.0
+    level_matching_networks: tuple[MatchingNetwork | None, ...] = ()
+    level_transformer_ratios: tuple[float, ...] = ()
+    isolated_load_ohm: float = 0.0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "mode", DualPolarizationFeedMode(self.mode))
+        if not math.isfinite(self.design_frequency_hz) or self.design_frequency_hz < 0.0:
+            raise ValueError("design_frequency_hz must be finite and non-negative")
+        ensure_positive(
+            self.characteristic_impedance_ohm,
+            name="characteristic_impedance_ohm",
+        )
+        ensure_non_negative(self.branch_loss_db_per_100m, name="branch_loss_db_per_100m")
+        ensure_positive(self.branch_velocity_factor, name="branch_velocity_factor")
+        if self.branch_velocity_factor > 1.0:
+            raise ValueError("branch_velocity_factor must not exceed 1")
+        if len(self.feed_line_lengths_m) != 2:
+            raise ValueError("feed_line_lengths_m must contain the H and V lengths")
+        for length_m in self.feed_line_lengths_m:
+            ensure_non_negative(length_m, name="feed_line_lengths_m")
+        ensure_positive(
+            self.feed_line_velocity_factor,
+            name="feed_line_velocity_factor",
+        )
+        if self.feed_line_velocity_factor > 1.0:
+            raise ValueError("feed_line_velocity_factor must not exceed 1")
+        ensure_non_negative(
+            self.feed_line_loss_db_per_100m,
+            name="feed_line_loss_db_per_100m",
+        )
+        if self.level_matching_networks and len(self.level_matching_networks) != 2:
+            raise ValueError("level_matching_networks must contain the H and V entries")
+        for network in self.level_matching_networks:
+            if network is not None and not isinstance(network, (LNetwork, PiNetwork, TNetwork)):
+                raise ValueError("per-port matching supports L, Pi, or T networks only")
+        if self.level_transformer_ratios and len(self.level_transformer_ratios) != 2:
+            raise ValueError("level_transformer_ratios must contain the H and V ratios")
+        for ratio in self.level_transformer_ratios:
+            ensure_positive(ratio, name="level_transformer_ratios")
+            if not math.isfinite(ratio):
+                raise ValueError("level_transformer_ratios must be finite")
+        if not math.isfinite(self.isolated_load_ohm) or self.isolated_load_ohm < 0.0:
+            raise ValueError("isolated_load_ohm must be finite and non-negative")
+
+    def design_frequency_for(self, default_frequency_hz: float) -> float:
+        """Return the declared hybrid design frequency or the antenna default."""
+
+        if self.design_frequency_hz > 0.0:
+            return self.design_frequency_hz
+        return default_frequency_hz
+
+    def matching_network_for_port(self, port_index: int) -> MatchingNetwork | None:
+        if 0 <= port_index < len(self.level_matching_networks):
+            return self.level_matching_networks[port_index]
+        return None
+
+    def transformer_ratio_for_port(self, port_index: int) -> float:
+        if 0 <= port_index < len(self.level_transformer_ratios):
+            return self.level_transformer_ratios[port_index]
+        return 1.0
+
+    def isolated_load_for(self, characteristic_impedance_ohm: float) -> float:
+        if self.isolated_load_ohm > 0.0:
+            return self.isolated_load_ohm
+        return characteristic_impedance_ohm
+
+
 @dataclass(frozen=True, slots=True)
 class DualPolarizationYagiParameters:
     """Two identical Yagi copies on one shared boom.
@@ -60,9 +155,17 @@ class DualPolarizationYagiParameters:
     mode: DualPolarizationMode = DualPolarizationMode.H
     custom_amplitude: float = 1.0
     custom_phase_deg: float = 0.0
+    feed: DualPolarizationFeed = field(default_factory=DualPolarizationFeed)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "mode", DualPolarizationMode(self.mode))
+        if not isinstance(self.feed, DualPolarizationFeed):
+            raise TypeError("feed must be a DualPolarizationFeed")
+        if self.feed.mode is DualPolarizationFeedMode.BRANCH_LINE_HYBRID and self.mode not in {
+            DualPolarizationMode.RHCP,
+            DualPolarizationMode.LHCP,
+        }:
+            raise ValueError("the branch-line hybrid feed requires RHCP or LHCP mode")
         if self.yagi.polarization is not Polarization.HORIZONTAL:
             raise ValueError(
                 "the dual-polarization Yagi base must be horizontal; "
@@ -161,6 +264,28 @@ class DualPolarizationYagiParameters:
         return self.mode in {DualPolarizationMode.RHCP, DualPolarizationMode.LHCP}
 
     @property
+    def uses_hybrid_feed(self) -> bool:
+        return self.feed.mode is DualPolarizationFeedMode.BRANCH_LINE_HYBRID
+
+    @property
+    def hybrid_design_frequency_hz(self) -> float:
+        return self.feed.design_frequency_for(self.frequency_hz)
+
+    @property
+    def hybrid_arm_length_m(self) -> float:
+        return (
+            299_792_458.0 / self.hybrid_design_frequency_hz / 4.0 * self.feed.branch_velocity_factor
+        )
+
+    @property
+    def hybrid_series_impedance_ohm(self) -> float:
+        return self.feed.characteristic_impedance_ohm / math.sqrt(2.0)
+
+    @property
+    def hybrid_shunt_impedance_ohm(self) -> float:
+        return self.feed.characteristic_impedance_ohm
+
+    @property
     def primary_polarization(self) -> Polarization:
         if self.mode is DualPolarizationMode.V:
             return Polarization.VERTICAL
@@ -238,6 +363,8 @@ class DualPolarizationYagiParameters:
         )
 
     def to_antenna(self, *, name: str | None = None) -> AntennaModel:
+        if self.uses_hybrid_feed:
+            return self.to_two_port_antenna(name=name or self.template_name)
         base = self.yagi.to_antenna(include_support=False)
         horizontal = tuple(
             _shift(_rename(wire, "H"), dx_m=-self.spacing_m / 2.0) for wire in base.wires
@@ -313,6 +440,7 @@ def dual_polarization_yagi_parameters(
     radius_m: float | None = None,
     custom_amplitude: float = 1.0,
     custom_phase_deg: float = 0.0,
+    feed: DualPolarizationFeed | None = None,
 ) -> DualPolarizationYagiParameters:
     """Return the NBS five-element crossed Yagi starting design.
 
@@ -341,6 +469,7 @@ def dual_polarization_yagi_parameters(
         mode=mode,
         custom_amplitude=custom_amplitude,
         custom_phase_deg=custom_phase_deg,
+        feed=feed or DualPolarizationFeed(),
     )
 
 

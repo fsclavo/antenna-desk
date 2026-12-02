@@ -255,7 +255,7 @@ The second slice adds two multi-wire templates:
 `AntennaDesignParameters` is the union of the supported parameter types.
 `DesignVariant` stores the union and validates that `antenna_type` matches the
 parameters. The canonical model remains the shared `AntennaModel`, so the
-solver adapter does not need geometry-specific branches. Schema version 75 is
+solver adapter does not need geometry-specific branches. Schema version 76 is
 current: parameter payloads are additive within the current container. A
 design may also store an optional analysis band plan; it is intent metadata
 and never changes the canonical geometry. Series RLC loads are
@@ -280,8 +280,11 @@ N-port feed-network solver (`domain/antennas/feed_network.py`) combines a
 feed-network admittance matrix with the antenna Y-matrix extracted at the level
 ports. The Wilkinson feed mode uses it to solve an equal N-way divider and feed
 lines, then reconstructs the pattern with ideal sources at the solved port
-voltages. The solver and its input/impedance/port results are exposed in schema
-64 and the editor.
+voltages. The DP3 dual-polarization hybrid mode uses the same solver with a
+branch-line quadrature network, two internal port lines, per-port matching, and
+an internal isolated termination; it reconstructs the CP pattern from the
+solved H/V voltages. The Wilkinson results are exposed in schema 64 and the
+hybrid feed in schema 76.
 The quad beam uses a reflector loop, a driven loop,
 and an optional director loop on a single feed. The log-periodic family uses
 one `TransmissionLine` between adjacent element centers with the generic
@@ -395,7 +398,7 @@ keeps schema concerns out of the domain while still rejecting malformed or
 untrusted files.
 
 Project files use the `antennadesk.project` ZIP container with container
-version 1 and current schema version 74. Saves are atomic: prepare a bounded
+version 1 and current schema version 76. Saves are atomic: prepare a bounded
 temporary spool, stream the container into a temporary file in the target
 directory, flush and `fsync`, then replace the destination with `os.replace`.
 Autosave uses the
@@ -412,7 +415,7 @@ in place on open.
 Simulation runs are persisted as immutable runs (introduced in schema 30). Raw
 solver text is stored in optional separate entries so it can be omitted without
 rewriting the normalized result. Project files are versioned ZIP containers
-(container version 1, current schema version 74) with a manifest, project
+(container version 1, current schema version 76) with a manifest, project
 metadata, designs, runs, raw text, and optimization summaries as separate
 validated entries. Saves are atomic and deterministic. The UI warns at 32 MB, blocks a
 container above 64 MB, blocks total expanded entries above 256 MB, and offers

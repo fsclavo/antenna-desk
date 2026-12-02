@@ -940,6 +940,43 @@ def test_dual_polarization_yagi_summary_reports_mode_and_spacing() -> None:
     assert rows["Polarization spacing"] == f"{parameters.spacing_m:.4f} m"
     assert rows["Feed"] == "ideal H/V sources; no hybrid"
     assert rows["Boom height"] == "12.0000 m"
+    assert "Hybrid design frequency" not in rows
+
+
+def test_dual_polarization_yagi_summary_reports_the_hybrid_feed() -> None:
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationFeed,
+        DualPolarizationFeedMode,
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+        feed=DualPolarizationFeed(
+            mode=DualPolarizationFeedMode.BRANCH_LINE_HYBRID,
+            design_frequency_hz=146_000_000.0,
+            characteristic_impedance_ohm=50.0,
+            feed_line_lengths_m=(0.4, 0.6),
+            feed_line_velocity_factor=0.8,
+            feed_line_loss_db_per_100m=1.5,
+            branch_loss_db_per_100m=0.2,
+        ),
+    )
+    rows = dict(design_summary_rows(parameters))
+
+    assert rows["Feed"] == "branch-line hybrid input (primary); H and V are network ports"
+    assert rows["Hybrid design frequency"] == "146.000000 MHz"
+    assert rows["Hybrid impedance"] == "50.0 Ω"
+    assert rows["Hybrid series arms"] == "35.36 Ω"
+    assert rows["Hybrid shunt arms"] == "50.00 Ω"
+    assert rows["Isolated termination"] == "50.0 Ω"
+    assert rows["H port line"].startswith("0.4000 m")
+    assert rows["H port matching"] == "—"
+    assert rows["V port transformer"] == "1.00:1"
+    assert "narrowband" in rows["Hybrid limitation"]
 
 
 def test_stacked_yagi_summary_reports_levels_spacing_and_ideal_feed() -> None:

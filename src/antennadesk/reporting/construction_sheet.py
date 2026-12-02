@@ -1430,15 +1430,58 @@ def render_construction_sheet(
     elif isinstance(parameters, DualPolarizationYagiParameters):
         yagi = parameters.yagi
         mode = parameters.mode.value.upper()
-        port_note = (
-            "The active port is the SWR reference; the inactive port is open."
-            if parameters.inactive_polarization is not None
-            else (
-                "The primary port is horizontal; the hybrid input and CP system SWR are not modeled."
-                if parameters.is_circular
-                else "Both copies are driven by ideal sources; the feed network is not modeled."
+        if parameters.uses_hybrid_feed:
+            port_note = (
+                "The branch-line hybrid input is the SWR reference; both antenna ports "
+                "are network ports. Hybrid isolation is input-to-isolated-termination, "
+                "not H/V output coupling."
             )
-        )
+        else:
+            port_note = (
+                "The active port is the SWR reference; the inactive port is open."
+                if parameters.inactive_polarization is not None
+                else (
+                    "The primary port is horizontal; use hybrid feed mode for a CP system SWR."
+                    if parameters.is_circular
+                    else "Both copies are driven by ideal sources; the feed network is not modeled."
+                )
+            )
+        hybrid_rows = ""
+        hybrid_note = ""
+        if parameters.uses_hybrid_feed:
+            hybrid_feed = parameters.feed
+            isolated_load_ohm = hybrid_feed.isolated_load_for(
+                hybrid_feed.characteristic_impedance_ohm
+            )
+            matching_h = hybrid_feed.matching_network_for_port(0)
+            matching_v = hybrid_feed.matching_network_for_port(1)
+            matching_h_text = (
+                "—" if matching_h is None else _escape(matching_network_description(matching_h, tr))
+            )
+            matching_v_text = (
+                "—" if matching_v is None else _escape(matching_network_description(matching_v, tr))
+            )
+            hybrid_rows = f"""
+<tr><th>Feed mode</th><td>branch-line quadrature hybrid</td></tr>
+<tr><th>Hybrid design frequency</th><td>{parameters.hybrid_design_frequency_hz / 1e6:.6f} MHz</td></tr>
+<tr><th>Hybrid impedance</th><td>{hybrid_feed.characteristic_impedance_ohm:.1f} Ω</td></tr>
+<tr><th>Series arm impedance</th><td>{parameters.hybrid_series_impedance_ohm:.2f} Ω</td></tr>
+<tr><th>Shunt arm impedance</th><td>{parameters.hybrid_shunt_impedance_ohm:.2f} Ω</td></tr>
+<tr><th>Quarter-wave arm length</th><td>{_length(parameters.hybrid_arm_length_m, display_units)}</td></tr>
+<tr><th>Branch loss</th><td>{hybrid_feed.branch_loss_db_per_100m:.2f} dB/100 m</td></tr>
+<tr><th>Isolated termination</th><td>{isolated_load_ohm:.1f} Ω</td></tr>
+<tr><th>H port line</th><td>{_length(hybrid_feed.feed_line_lengths_m[0], display_units)}; {hybrid_feed.feed_line_velocity_factor:.3f} velocity factor; {hybrid_feed.feed_line_loss_db_per_100m:.2f} dB/100 m</td></tr>
+<tr><th>V port line</th><td>{_length(hybrid_feed.feed_line_lengths_m[1], display_units)}; {hybrid_feed.feed_line_velocity_factor:.3f} velocity factor; {hybrid_feed.feed_line_loss_db_per_100m:.2f} dB/100 m</td></tr>
+<tr><th>H port matching</th><td>{matching_h_text}</td></tr>
+<tr><th>V port matching</th><td>{matching_v_text}</td></tr>
+<tr><th>H port transformer</th><td>{hybrid_feed.transformer_ratio_for_port(0):.2f}:1</td></tr>
+<tr><th>V port transformer</th><td>{hybrid_feed.transformer_ratio_for_port(1):.2f}:1</td></tr>
+"""
+            hybrid_note = tr(
+                "Build the four quarter-wave hybrid arms, the internal isolated "
+                "termination, and the two port lines. The branch-line is narrowband and "
+                "the hybrid is ideal; no measured hybrid data is used."
+            )
         feed_rows = f"""
 <tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
 <tr><th>Mode</th><td>{_escape(mode)}</td></tr>
@@ -1451,16 +1494,17 @@ def render_construction_sheet(
 <tr><th>Vertical source amplitude</th><td>{parameters.vertical_amplitude:.3f}</td></tr>
 <tr><th>Vertical source phase</th><td>{parameters.vertical_phase_deg:.1f}°</td></tr>
 <tr><th>Feed</th><td>{_escape(port_note)}</td></tr>
+{hybrid_rows}
 <tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
 """
         construction_note = _note(
             tr,
             "Build two identical {elements}-element copies on one boom, separated "
-            "{spacing} along the boom. The active port is the SWR reference; the "
-            "inactive port is open. The boom, mounts, and feed network are not modeled, "
-            "and the CP metrics are evidence C.",
+            "{spacing} along the boom. {hybrid_note} The boom, mounts, and CP metrics "
+            "are evidence C.",
             elements=len(yagi.elements),
             spacing=f"{parameters.spacing_m:.4f}",
+            hybrid_note=hybrid_note,
         )
     elif isinstance(parameters, StackedYagiParameters):
         yagi = parameters.yagi

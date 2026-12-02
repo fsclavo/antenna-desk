@@ -1509,13 +1509,48 @@ def test_dual_polarization_yagi_construction_sheet_lists_the_ideal_cp_feed(
     assert "Polarization spacing" in sheet
     assert f"{parameters.spacing_m:.4f} m" in sheet
     assert "Build two identical 5-element copies" in sheet
-    assert "hybrid input and CP system SWR are not modeled" in sheet
+    assert "use hybrid feed mode for a CP system SWR" in sheet
     assert "evidence C" in sheet
 
 
-def test_stacked_yagi_construction_sheet_lists_the_ideal_feed(
+def test_dual_polarization_yagi_construction_sheet_lists_the_hybrid_feed(
     sample_project: Project,
 ) -> None:
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationFeed,
+        DualPolarizationFeedMode,
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+
+    design = sample_project.designs[0]
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+        feed=DualPolarizationFeed(
+            mode=DualPolarizationFeedMode.BRANCH_LINE_HYBRID,
+            design_frequency_hz=146_000_000.0,
+            characteristic_impedance_ohm=50.0,
+            feed_line_lengths_m=(0.4, 0.6),
+            feed_line_velocity_factor=0.8,
+            feed_line_loss_db_per_100m=1.5,
+            branch_loss_db_per_100m=0.2,
+        ),
+    )
+    crossed = design.with_parameters(parameters)
+    sheet = render_construction_sheet(sample_project, crossed, None)
+
+    assert "branch-line quadrature hybrid" in sheet
+    assert "Hybrid design frequency" in sheet
+    assert "146.000000 MHz" in sheet
+    assert "Series arm impedance" in sheet
+    assert "35.36 Ω" in sheet
+    assert "Quarter-wave arm length" in sheet
+    assert "Isolated termination" in sheet
+    assert "H port line" in sheet
+    assert "Build the four quarter-wave hybrid arms" in sheet
+    assert "Hybrid isolation is input-to-isolated-termination" in sheet
     from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
     from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
 

@@ -15,7 +15,8 @@ CSV_HEADER = (
     "frequency_hz,frequency_mhz,resistance_ohm,reactance_ohm,"
     "impedance_magnitude_ohm,swr,input_power_w,max_gain_dbi,"
     "directivity_dbi,realized_gain_dbi,mismatch_loss_db,"
-    "feed_line_loss_db,network_loss_db,balun_loss_db,transformer_loss_db,"
+    "feed_line_loss_db,branch_loss_db,network_loss_db,isolation_db,balun_loss_db,"
+    "transformer_loss_db,"
     "swr_2_1_bandwidth_hz,swr_2_1_bracketed,hpbw_azimuth_deg,"
     "hpbw_elevation_deg,front_to_back_db,sidelobe_level_db,takeoff_deg,"
     "efficiency_percent,axial_ratio_db,polarization_sense,cp_gain_dbi,"
@@ -42,7 +43,9 @@ def _result_rows(result: SimulationResult) -> list[str]:
         line_loss = (
             "" if frequency.feed_line_loss_db is None else f"{frequency.feed_line_loss_db:.6f}"
         )
+        branch = "" if frequency.branch_loss_db is None else f"{frequency.branch_loss_db:.6f}"
         network = "" if frequency.network_loss_db is None else f"{frequency.network_loss_db:.6f}"
+        isolation = "" if frequency.isolation_db is None else f"{frequency.isolation_db:.6f}"
         balun = "" if frequency.balun_loss_db is None else f"{frequency.balun_loss_db:.6f}"
         transformer = (
             "" if frequency.transformer_loss_db is None else f"{frequency.transformer_loss_db:.6f}"
@@ -67,7 +70,9 @@ def _result_rows(result: SimulationResult) -> list[str]:
                     realized,
                     mismatch,
                     line_loss,
+                    branch,
                     network,
+                    isolation,
                     balun,
                     transformer,
                     (

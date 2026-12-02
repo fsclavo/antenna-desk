@@ -397,6 +397,37 @@ REPORT_SPANISH: dict[str, str] = {
     "Far field": "Campo lejano",
     "Feed": "Alimentación",
     "Feed network": "Red de alimentación",
+    "Feed mode": "Modo de alimentación",
+    "Hybrid design frequency": "Frecuencia de diseño del híbrido",
+    "Hybrid impedance": "Impedancia del híbrido",
+    "Hybrid series arms": "Ramas serie del híbrido",
+    "Hybrid shunt arms": "Ramas derivadas del híbrido",
+    "Quarter-wave arm length": "Largo de rama de cuarto de onda",
+    "Hybrid branch loss": "Pérdida de ramas del híbrido",
+    "Isolated termination": "Terminación aislada",
+    "H port line": "Línea del puerto H",
+    "V port line": "Línea del puerto V",
+    "H port matching": "Adaptación del puerto H",
+    "V port matching": "Adaptación del puerto V",
+    "H port transformer": "Transformador del puerto H",
+    "V port transformer": "Transformador del puerto V",
+    "Hybrid limitation": "Limitación del híbrido",
+    "branch-line quadrature hybrid": "híbrido de cuadratura de línea ramificada",
+    "branch-line hybrid input (primary); H and V are network ports": (
+        "entrada del híbrido de línea ramificada (primaria); H y V son puertos de red"
+    ),
+    "branch-line narrowband; ideal components; no measured hybrid data": (
+        "línea ramificada de banda estrecha; componentes ideales; sin datos medidos del híbrido"
+    ),
+    "The branch-line hybrid input is the SWR reference; both antenna ports are network ports. Hybrid isolation is input-to-isolated-termination, not H/V output coupling.": (  # noqa: E501
+        "La entrada del híbrido de línea ramificada es la referencia de ROE; ambos "
+        "puertos de antena son puertos de red. El aislamiento del híbrido es de "
+        "entrada a terminación aislada, no el acoplamiento entre las salidas H y V."
+    ),
+    "The primary port is horizontal; use hybrid feed mode for a CP system SWR.": (
+        "El puerto primario es horizontal; usá el modo de alimentación híbrida para "
+        "una ROE del sistema CP."
+    ),
     "co-simulated TL network": "Red de líneas co-simulada",
     "Splitter": "Divisor",
     "Phase-line coax": "Coaxil de línea de fase",
@@ -771,6 +802,8 @@ REPORT_SPANISH: dict[str, str] = {
     "Max realized gain": "Ganancia realizada máxima",
     "Mismatch loss": "Pérdida por desadaptación",
     "Network loss": "Pérdida de la red",
+    "Hybrid isolation": "Aislamiento del híbrido",
+    "Branch loss": "Pérdida de ramas",
     # Dynamic table labels.
     "Load {index} ({kind})": "Carga {index} ({kind})",
     "Transmission line {index}": "Línea de transmisión {index}",
@@ -887,12 +920,15 @@ REPORT_SPANISH: dict[str, str] = {
         "Construí un rectángulo Moxon con elementos de {width} m, una separación "
         "de {depth} m y puntas dobladas que dejan una separación de {gap} m."
     ),
-    "Build two identical {elements}-element copies on one boom, separated {spacing} along the boom. The active port is the SWR reference; the inactive port is open. The boom, mounts, and feed network are not modeled, and the CP metrics are evidence C.": (  # noqa: E501
+    "Build two identical {elements}-element copies on one boom, separated {spacing} along the boom. {hybrid_note} The boom, mounts, and CP metrics are evidence C.": (  # noqa: E501
         "Construí dos copias idénticas de {elements} elementos sobre un boom, "
-        "separadas {spacing} a lo largo del boom. El puerto activo es la "
-        "referencia de ROE; el puerto inactivo está abierto. El boom, los "
-        "soportes y la red de alimentación no están modelados, y las métricas CP "
-        "son evidencia C."
+        "separadas {spacing} a lo largo del boom. {hybrid_note} El boom, los "
+        "soportes y las métricas CP son evidencia C."
+    ),
+    "Build the four quarter-wave hybrid arms, the internal isolated termination, and the two port lines. The branch-line is narrowband and the hybrid is ideal; no measured hybrid data is used.": (  # noqa: E501
+        "Construí las cuatro ramas de cuarto de onda del híbrido, la terminación "
+        "aislada interna y las dos líneas de puerto. La línea ramificada es de banda "
+        "estrecha y el híbrido es ideal; no se usan datos medidos del híbrido."
     ),
     "Build an M-shaped driver with {driver} m half-lengths and a U-shaped reflector with {reflector} m half-lengths on a six-spreader frame with a {turning} m turning radius. Set the tip gap to {tip_gap} m and feed the center of the M. The reflector wraps the rear three sides; the frame, spreader sag, feed balun, and multi-band nesting are not modeled.": (  # noqa: E501
         "Construí un excitador en forma de M con semilongitudes de {driver} m y "

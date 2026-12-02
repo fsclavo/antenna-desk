@@ -26,6 +26,10 @@ from .matching_network import LNetwork, MatchingNetwork, PiNetwork, TNetwork
 Matrix = list[list[complex]]
 Vector = list[complex]
 
+# The branch-line hybrid keeps its isolated termination at the first internal
+# node, immediately after the three external ports.
+BRANCH_LINE_HYBRID_ISOLATED_INTERNAL_INDEX = 0
+
 
 def _zero_matrix(size: int) -> Matrix:
     return [[0.0 + 0.0j for _ in range(size)] for _ in range(size)]
@@ -301,6 +305,7 @@ class NPortNetwork:
     port_names: tuple[str, ...]
     branches: tuple[NetworkBranch, ...]
     internal_node_count: int = 0
+    branch_loss_groups: tuple[tuple[str, tuple[int, ...]], ...] = ()
 
     def __post_init__(self) -> None:
         if len(self.port_names) < 1:
@@ -314,6 +319,18 @@ class NPortNetwork:
             for node in self._branch_nodes(branch):
                 if node >= node_count:
                     raise ValueError("a branch references an unknown node")
+        group_names: set[str] = set()
+        grouped_branches: set[int] = set()
+        for name, indices in self.branch_loss_groups:
+            if not name or name in group_names:
+                raise ValueError("branch loss group names must be unique and non-empty")
+            group_names.add(name)
+            for index in indices:
+                if not 0 <= index < len(self.branches):
+                    raise ValueError("a branch loss group references an unknown branch")
+                if index in grouped_branches:
+                    raise ValueError("a branch may belong to only one loss group")
+                grouped_branches.add(index)
 
     @staticmethod
     def _branch_nodes(branch: NetworkBranch) -> tuple[int, ...]:
@@ -328,6 +345,94 @@ class NPortNetwork:
     def y_matrix(self, frequency_hz: float) -> Matrix:
         """Return the port admittance matrix with internal nodes eliminated."""
 
+        admittance = self._full_admittance(frequency_hz)
+        port_count = len(self.port_names)
+        if self.internal_node_count == 0:
+            return admittance
+
+        port_admittance = [row[:port_count] for row in admittance[:port_count]]
+        port_to_internal = [row[port_count:] for row in admittance[:port_count]]
+        internal_to_port = [row[:port_count] for row in admittance[port_count:]]
+        internal_admittance = [row[port_count:] for row in admittance[port_count:]]
+        inverse_internal = _inverse(internal_admittance)
+        return _subtract(
+            port_admittance,
+            _multiply(_multiply(port_to_internal, inverse_internal), internal_to_port),
+        )
+
+    def internal_node_voltages(
+        self,
+        frequency_hz: float,
+        port_voltages: Sequence[complex],
+    ) -> tuple[complex, ...]:
+        """Return internal node voltages for the given external port voltages."""
+
+        if len(port_voltages) != len(self.port_names):
+            raise ValueError("port_voltages size does not match the feed-network ports")
+        if self.internal_node_count == 0:
+            return ()
+        admittance = self._full_admittance(frequency_hz)
+        port_count = len(self.port_names)
+        internal_to_port = [row[:port_count] for row in admittance[port_count:]]
+        internal_admittance = [row[port_count:] for row in admittance[port_count:]]
+        drive = _matvec(internal_to_port, list(port_voltages))
+        return tuple(_solve(internal_admittance, [-value for value in drive]))
+
+    def branch_power_losses_w(
+        self,
+        frequency_hz: float,
+        node_voltages: Sequence[complex],
+    ) -> tuple[float, ...]:
+        """Return the real power absorbed by every branch at the node voltages."""
+
+        if len(node_voltages) != self.node_count:
+            raise ValueError("node_voltages size does not match the feed-network nodes")
+        losses: list[float] = []
+        for branch in self.branches:
+            if isinstance(branch, (TransmissionLineBranch, TwoPortBranch)):
+                y11, y12, y21, y22 = branch.y_parameters(frequency_hz)
+                voltage_a = node_voltages[branch.node_a]
+                voltage_b = node_voltages[branch.node_b]
+                current_a = y11 * voltage_a + y12 * voltage_b
+                current_b = y21 * voltage_a + y22 * voltage_b
+                loss = (
+                    0.5
+                    * (voltage_a * current_a.conjugate() + voltage_b * current_b.conjugate()).real
+                )
+            elif isinstance(branch, ShuntBranch):
+                voltage = node_voltages[branch.node]
+                current = voltage / branch.impedance_ohm
+                loss = 0.5 * (voltage * current.conjugate()).real
+            elif isinstance(branch, SeriesRlBranch):
+                voltage = node_voltages[branch.node_a] - node_voltages[branch.node_b]
+                current = voltage / branch.impedance_ohm_at(frequency_hz)
+                loss = 0.5 * (voltage * current.conjugate()).real
+            elif isinstance(branch, IsolationResistorBranch):
+                voltage = node_voltages[branch.node_a] - node_voltages[branch.node_b]
+                current = branch.admittance_s_at(frequency_hz) * voltage
+                loss = 0.5 * (voltage * current.conjugate()).real
+            else:
+                voltage = node_voltages[branch.node_a] - node_voltages[branch.node_b]
+                current = voltage / branch.impedance_ohm
+                loss = 0.5 * (voltage * current.conjugate()).real
+            losses.append(max(0.0, loss))
+        return tuple(losses)
+
+    def loss_group_power_w(
+        self,
+        name: str,
+        frequency_hz: float,
+        node_voltages: Sequence[complex],
+    ) -> float:
+        """Return the absorbed power in one named branch group."""
+
+        losses = self.branch_power_losses_w(frequency_hz, node_voltages)
+        for group_name, indices in self.branch_loss_groups:
+            if group_name == name:
+                return sum(losses[index] for index in indices)
+        return 0.0
+
+    def _full_admittance(self, frequency_hz: float) -> Matrix:
         size = self.node_count
         admittance = _zero_matrix(size)
         for branch in self.branches:
@@ -364,20 +469,7 @@ class NPortNetwork:
             admittance[b][b] += series
             admittance[a][b] -= series
             admittance[b][a] -= series
-
-        port_count = len(self.port_names)
-        if self.internal_node_count == 0:
-            return admittance
-
-        port_admittance = [row[:port_count] for row in admittance[:port_count]]
-        port_to_internal = [row[port_count:] for row in admittance[:port_count]]
-        internal_to_port = [row[:port_count] for row in admittance[port_count:]]
-        internal_admittance = [row[port_count:] for row in admittance[port_count:]]
-        inverse_internal = _inverse(internal_admittance)
-        return _subtract(
-            port_admittance,
-            _multiply(_multiply(port_to_internal, inverse_internal), internal_to_port),
-        )
+        return admittance
 
     def s_matrix(self, frequency_hz: float, reference_impedance_ohm: float = 50.0) -> Matrix:
         """Return the port S-matrix for equal real reference impedances."""
@@ -551,6 +643,10 @@ def branch_line_hybrid(
     length_m: float | None = None,
     branch_loss_db_per_100m: float = 0.0,
     isolated_load_ohm: float | None = None,
+    feed_line_lengths_m: Sequence[float] = (0.0, 0.0),
+    feed_line_velocity_factor: float = 1.0,
+    feed_line_loss_db_per_100m: float = 0.0,
+    level_matching_networks: Sequence[MatchingNetwork | None] | None = None,
 ) -> NPortNetwork:
     """Return an ideal branch-line quadrature hybrid at ``frequency_hz``.
 
@@ -563,6 +659,11 @@ def branch_line_hybrid(
     90 degrees for the tested forward-axis convention. The network is
     narrowband; the design frequency is explicit and no broadband claim is
     made.
+
+    Optional ``feed_line_lengths_m`` add the H and V lines from the hybrid
+    outputs to the antenna ports; a zero length is a direct connection.
+    ``level_matching_networks`` supplies one optional L/Pi/T network at each
+    antenna end. The hybrid and feed lines use the same system impedance.
     """
 
     ensure_positive(frequency_hz, name="frequency_hz")
@@ -574,26 +675,91 @@ def branch_line_hybrid(
         raise ValueError("branch_loss_db_per_100m must be finite and non-negative")
     load_ohm = system_impedance_ohm if isolated_load_ohm is None else isolated_load_ohm
     ensure_positive(load_ohm, name="isolated_load_ohm")
+    feed_lengths = tuple(feed_line_lengths_m)
+    if len(feed_lengths) != 2:
+        raise ValueError("feed_line_lengths_m must contain the H and V lengths")
+    for feed_length_m in feed_lengths:
+        if not math.isfinite(feed_length_m) or feed_length_m < 0.0:
+            raise ValueError("feed_line_lengths_m must be finite and non-negative")
+    ensure_positive(feed_line_velocity_factor, name="feed_line_velocity_factor")
+    if feed_line_velocity_factor > 1.0:
+        raise ValueError("feed_line_velocity_factor must not exceed 1")
+    if not math.isfinite(feed_line_loss_db_per_100m) or feed_line_loss_db_per_100m < 0.0:
+        raise ValueError("feed_line_loss_db_per_100m must be finite and non-negative")
+    matching_networks = (
+        (None, None) if level_matching_networks is None else tuple(level_matching_networks)
+    )
+    if len(matching_networks) != 2:
+        raise ValueError("level_matching_networks must contain the H and V entries")
+    for network in matching_networks:
+        if network is not None and not isinstance(network, (LNetwork, PiNetwork, TNetwork)):
+            raise ValueError("per-port matching supports L, Pi, or T networks only")
+
     quarter_wave_m = _SPEED_OF_LIGHT_M_PER_S / frequency_hz / 4.0 * velocity_factor
     line_length = quarter_wave_m if length_m is None else length_m
     ensure_positive(line_length, name="length_m")
     series_impedance_ohm = system_impedance_ohm / math.sqrt(2.0)
 
-    return NPortNetwork(
-        port_names=("input", "h", "v"),
-        branches=(
+    branches: list[NetworkBranch] = []
+    feed_line_branches: list[int] = []
+    matching_branches: list[int] = []
+    isolated_node = 3
+    next_internal_node = 4
+    h_arm_node = 1
+    v_arm_node = 2
+    for port_node, feed_length_m, matching in (
+        (1, feed_lengths[0], matching_networks[0]),
+        (2, feed_lengths[1], matching_networks[1]),
+    ):
+        if feed_length_m <= 0.0 and matching is None:
+            continue
+        arm_node = next_internal_node
+        next_internal_node += 1
+        if port_node == 1:
+            h_arm_node = arm_node
+        else:
+            v_arm_node = arm_node
+        line_end_node = port_node
+        if feed_length_m > 0.0:
+            if matching is not None:
+                line_end_node = next_internal_node
+                next_internal_node += 1
+            feed_line_branches.append(len(branches))
+            branches.append(
+                TransmissionLineBranch(
+                    node_a=arm_node,
+                    node_b=line_end_node,
+                    characteristic_impedance_ohm=system_impedance_ohm,
+                    length_m=feed_length_m,
+                    velocity_factor=feed_line_velocity_factor,
+                    matched_loss_db_per_100m=feed_line_loss_db_per_100m,
+                )
+            )
+        if matching is not None:
+            matching_branches.append(len(branches))
+            branches.append(
+                TwoPortBranch(
+                    node_a=line_end_node,
+                    node_b=port_node,
+                    network=matching,
+                )
+            )
+
+    hybrid_start = len(branches)
+    branches.extend(
+        (
             # Series input-to-vertical and isolated-to-horizontal arms.
             TransmissionLineBranch(
                 node_a=0,
-                node_b=2,
+                node_b=v_arm_node,
                 characteristic_impedance_ohm=series_impedance_ohm,
                 length_m=line_length,
                 velocity_factor=velocity_factor,
                 matched_loss_db_per_100m=branch_loss_db_per_100m,
             ),
             TransmissionLineBranch(
-                node_a=3,
-                node_b=1,
+                node_a=isolated_node,
+                node_b=h_arm_node,
                 characteristic_impedance_ohm=series_impedance_ohm,
                 length_m=line_length,
                 velocity_factor=velocity_factor,
@@ -602,26 +768,39 @@ def branch_line_hybrid(
             # Shunt input-to-isolated and horizontal-to-vertical arms.
             TransmissionLineBranch(
                 node_a=0,
-                node_b=3,
+                node_b=isolated_node,
                 characteristic_impedance_ohm=system_impedance_ohm,
                 length_m=line_length,
                 velocity_factor=velocity_factor,
                 matched_loss_db_per_100m=branch_loss_db_per_100m,
             ),
             TransmissionLineBranch(
-                node_a=1,
-                node_b=2,
+                node_a=h_arm_node,
+                node_b=v_arm_node,
                 characteristic_impedance_ohm=system_impedance_ohm,
                 length_m=line_length,
                 velocity_factor=velocity_factor,
                 matched_loss_db_per_100m=branch_loss_db_per_100m,
             ),
             ShuntBranch(
-                node=3,
+                node=isolated_node,
                 impedance_ohm=complex(load_ohm, 0.0),
             ),
-        ),
-        internal_node_count=1,
+        )
+    )
+    loss_groups: list[tuple[str, tuple[int, ...]]] = [
+        ("hybrid", tuple(range(hybrid_start, hybrid_start + 4))),
+        ("isolated", (len(branches) - 1,)),
+    ]
+    if feed_line_branches:
+        loss_groups.append(("feed_lines", tuple(feed_line_branches)))
+    if matching_branches:
+        loss_groups.append(("matching", tuple(matching_branches)))
+    return NPortNetwork(
+        port_names=("input", "h", "v"),
+        branches=tuple(branches),
+        internal_node_count=next_internal_node - 3,
+        branch_loss_groups=tuple(loss_groups),
     )
 
 

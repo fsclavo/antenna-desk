@@ -1,7 +1,8 @@
 # ADR-0061 — Quadrature hybrid feed for the dual-polarization Yagi
 
-- **Status:** accepted 2026-12-01; phase 1 (branch-line network) and phase 2
-  (two-port antenna/Y/pattern) implemented, phases 3–4 pending
+- **Status:** accepted 2026-12-01; phases 1–3 (branch-line network, two-port
+  antenna/Y/pattern, and schema/UI/report integration) implemented; phase 4
+  (tolerance corners) pending
 - **Date:** 2026-12-01
 - **Related:** ADR-0054, ADR-0060,
   [`../AUTONOMOUS_BACKLOG.md`](../AUTONOMOUS_BACKLOG.md) §DP3
@@ -244,8 +245,27 @@ Phase 2 is implemented 2026-12-02:
 - real `nec2c` coverage cross-checks Y-matrix reciprocity, the circuit power
   balance, and a direct two-source NEC reconstruction of the same pattern.
 
-Phases 3–4 are pending: feed lines and per-port matching, explicit isolation
-reporting, schema/UI/reports, and deterministic branch tolerance corners.
+Phase 3 is implemented 2026-12-02:
+
+- `DualPolarizationFeed` stores the hybrid design frequency, system/line
+  impedance, branch loss, two internal feed-line lengths and loss/velocity,
+  per-port L/Pi/T matching and transformer ratios, and the isolated-load
+  impedance; schema **76** migrates 75 projects with the ideal feed default;
+- the branch-line builder now includes the two H/V port lines and per-port
+  matching, and the N-port solver exposes internal node voltages and named
+  branch-loss groups;
+- the hybrid wrapper reports the hybrid input SWR, per-port V/I/Z/P, branch
+  loss, feed-line loss, network loss, and input-to-isolated-termination
+  isolation; the CP pattern is reconstructed from the solved port voltages;
+- the dual-polarization editor exposes the ideal/hybrid excitation, the hybrid
+  controls, port matching, and transformer ratios with EN/ES help; H/V modes
+  remain ideal and unchanged;
+- the design summary, construction sheet, result summary, CSV export, feed-chain
+  dialog, and evidence limitation text expose the hybrid reference, isolation,
+  and the branch-line/narrowband limitation.
+
+Phase 4 remains pending: deterministic branch-length/impedance tolerance
+corners, phase/amplitude imbalance, and isolation sweep reporting.
 
 ## Implementation phases
 

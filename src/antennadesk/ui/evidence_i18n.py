@@ -481,21 +481,25 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
         "source": (
             "Spike DP1 a 145 MHz en NEC2C: un Yagi NBS de cinco elementos "
             "copiado en horizontal y vertical con separación longitudinal "
-            "simétrica; no se usa una medición publicada de Yagi cruzado ni una "
-            "referencia independiente"
+            "simétrica; DP3 agrega un híbrido de cuadratura de línea ramificada "
+            "ideal y dos líneas internas. No se usa una medición publicada de "
+            "Yagi cruzado ni datos medidos del híbrido"
         ),
-        "tolerance": "No aplicable (estructural)",
+        "tolerance": "No aplicable (estructural; híbrido ideal)",
         "limitation": (
             "El Yagi base es un diseño inicial NBS escalado. La geometría "
             "cruzada, la separación por defecto de 0,025 longitudes de onda, el "
             "puerto inactivo abierto, las fuentes ideales y las métricas CP no "
-            "están validadas. No se modelan el boom, los soportes de elementos, "
-            "la interacción con el mástil, el híbrido, las líneas de "
-            "alimentación, el relé, el aislamiento ni la ROE del sistema CP. La "
-            "ROE informada es la del puerto primario, no la de un híbrido. La "
-            "ganancia CP y la relación axial son descriptivas hasta que exista "
-            "una medición o una referencia publicada de Yagi cruzado; no se "
-            "declara exactitud de ganancia ni de polarización."
+            "están validadas. El híbrido de línea ramificada, la terminación "
+            "aislada, las líneas de puerto, las redes de adaptación y los "
+            "transformadores son ideales; el híbrido es de banda estrecha. No se "
+            "modelan el boom, los soportes de elementos, la interacción con el "
+            "mástil, el relé ni el comportamiento medido del híbrido. Los modos "
+            "H/V siguen informando el puerto primario; el modo híbrido informa la "
+            "entrada del híbrido. La ganancia CP, la relación axial y el "
+            "aislamiento son descriptivos hasta que exista una medición o una "
+            "referencia publicada de Yagi cruzado; no se declara exactitud de "
+            "ganancia ni de polarización."
         ),
     },
     "log_periodic": {

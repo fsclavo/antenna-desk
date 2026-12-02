@@ -2,20 +2,23 @@
 
 **Updated:** 2026-12-02
 **Latest published release:** `0.14.0` (2026-12-01)
-**Development schema:** `75`
-**Current product track:** post-1.2 dual-polarization Yagi (DP3 phase 2 implemented; phase 3 next)
+**Development schema:** `76`
+**Current product track:** post-1.2 dual-polarization Yagi (DP3 phase 3 implemented; phase 4 next)
 
 ## Where we are
 
-- DP3 **ADR-0061 is accepted 2026-12-01**. The **branch-line network** and
-  **two-port antenna/Y/pattern** phases are implemented, with phases 3–4
-  pending. The decision is a branch-line quadrature hybrid solved by the
-  existing N-port solver: four quarter-wave arms, an internally terminated
-  isolated port, two internal feed lines, per-port matching/transformers, a
-  two-port antenna Y-matrix, and explicit hybrid isolation. The hybrid input
-  becomes the CP system SWR reference. Narrowband; no measured hybrid or relay
-  data. Full gate after phase 2: **5,061 passed, 1 skipped**; solver-marked
-  integration: **201 passed**. See
+- DP3 **ADR-0061 is accepted 2026-12-01**. Phases **1–3** are implemented:
+  branch-line network, two-port antenna/Y/pattern, and schema 76/UI/report
+  integration. Phase 4 (deterministic branch tolerance corners) is pending.
+  The branch-line quadrature hybrid uses four quarter-wave arms, an internally
+  terminated isolated port, two internal port lines, optional per-port
+  matching/transformers, and a two-port antenna Y-matrix. The hybrid input is
+  the CP system SWR reference; branch loss, feed-line loss, network loss, and
+  input-to-isolated-termination isolation are solved results. The editor,
+  EN/ES help, design summary, construction sheet, result summary, CSV, and
+  feed-chain dialog expose the hybrid. Narrowband; no measured hybrid or relay
+  data; H/V ideal modes are unchanged. Full gate after phase 3:
+  **5,089 passed, 1 skipped**; solver-marked integration: **202 passed**. See
   [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 - 0.14.0 is **published 2026-12-01**. It packages UX62 pattern radial scales,
   DP2 dual-polarization Yagi with schema 75, and the embedded-Yagi
@@ -33,8 +36,9 @@
   routes, inline editor, scene, design/construction reports, persistence, and
   real `nec2c` coverage. H/V modes drive one port and leave the other open; CP
   modes drive both ideal sources. The primary port is the SWR reference, not a
-  hybrid input; the hybrid, isolation, per-port powers, and CP system SWR
-  remain DP3. Evidence C, no CP optimizer, no conductive boom. Full gate with
+  hybrid input; DP3 now adds the hybrid feed, isolation, per-port powers, and CP
+  system SWR with schema 76. Evidence C, no CP optimizer, no conductive boom.
+  Full gate with
   `NEC2C`: **5,038 passed, 1 skipped**; solver-marked integration: **199
   passed**. The manual desktop pass also passed on 2026-12-01. See
   [`ADR-0060`](ADR/0060-dual-polarization-yagi.md) and
@@ -266,7 +270,7 @@
   work, not another standalone refactor.
 - PF1 is **closed 2026-11-24** after manual validation of the incident-scale
   project. `.antennadesk` is a deterministic ZIP container (container 1,
-  current schema 75) with separate project, design, run, raw-text, and
+  current schema 76) with separate project, design, run, raw-text, and
   optimization entries;
   per-entry limits, CRC32/SHA-256 checks, atomic writes, and no
   gzip/plain-JSON reader or migration from schema 58 and older. Opening is
@@ -337,10 +341,9 @@
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Continue DP3 from ADR-0061: phases 1–2 (branch-line network and two-port
-   antenna/Y/pattern) are implemented; next are feed lines and per-port
-   matching, explicit isolation reporting, schema 76/UI/reports, and branch
-   tolerance corners.
+2. Continue DP3 from ADR-0061: phases 1–3 (branch-line network, two-port
+   antenna/Y/pattern, and schema 76/UI/reports) are implemented; next is the
+   deterministic branch-length/impedance tolerance and isolation-sweep slice.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

@@ -3209,7 +3209,9 @@ class ResultsView(QWidget):
                 *metrics,
                 frequency.mismatch_loss_db,
                 frequency.feed_line_loss_db,
+                frequency.branch_loss_db,
                 frequency.network_loss_db,
+                frequency.isolation_db,
                 frequency.balun_loss_db,
                 frequency.transformer_loss_db,
             )
@@ -3233,7 +3235,9 @@ class ResultsView(QWidget):
             frequency=f"{frequency.frequency_hz / 1e6:.3f}",
             mismatch=value(frequency.mismatch_loss_db, "dB"),
             line=value(frequency.feed_line_loss_db, "dB"),
+            branch=value(frequency.branch_loss_db, "dB"),
             network=value(frequency.network_loss_db, "dB"),
+            isolation=value(frequency.isolation_db, "dB"),
             balun=value(frequency.balun_loss_db, "dB"),
             transformer=value(frequency.transformer_loss_db, "dB"),
         )

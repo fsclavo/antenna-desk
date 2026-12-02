@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Branch-line quadrature-hybrid feed solver for the crossed Yagi.
 
-This is the DP3 phase-2 application wrapper. The base NEC solver extracts the
-two-port antenna admittance matrix, the bounded N-port solver connects it to
-the branch-line hybrid, and the base solver reconstructs the pattern with ideal
-sources at the solved H/V port voltages. Feed lines, per-port matching,
-isolation reporting, schema, and UI integration are later phases. ``run``
-takes the hybrid configuration explicitly until the feed specification and
-schema carry it.
+The base NEC solver extracts the two-port antenna admittance matrix, the
+bounded N-port solver connects it to the branch-line hybrid, and the base solver
+reconstructs the pattern with ideal sources at the solved H/V port voltages.
+The wrapper reads a persisted branch-line feed specification, or accepts an
+explicit configuration for direct phase-2 use. Feed lines, per-port matching,
+branch/line loss separation, and input-to-isolated-termination isolation are
+solved and reported.
 """
 
 from __future__ import annotations
@@ -21,11 +21,13 @@ from datetime import UTC, datetime
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.feed import FeedPoint, Source
 from ..domain.antennas.feed_network import (
+    BRANCH_LINE_HYBRID_ISOLATED_INTERNAL_INDEX,
     FeedNetworkSolution,
     NPortNetwork,
     branch_line_hybrid,
     solve_feed_network,
 )
+from ..domain.antennas.matching_network import LNetwork, MatchingNetwork, PiNetwork, TNetwork
 from ..domain.common.reflection import calculate_reflection_coefficient, calculate_swr
 from ..domain.common.validation import Diagnostic, Severity
 from ..domain.simulation.frequency import FrequencyPlan
@@ -36,7 +38,7 @@ from ..domain.simulation.result import (
     SourceResult,
 )
 from ..domain.simulation.solver import SolverCapabilities, SolverMetadata
-from ..domain.simulation.spec import SimulationSpec
+from ..domain.simulation.spec import FeedNetworkKind, FeedNetworkSpec, SimulationSpec
 from .feed_network_y import AntennaYMatrix, extract_antenna_y_matrices
 from .fingerprint import model_fingerprint
 from .ports.antenna_solver import AntennaSolver, ProgressCallback
@@ -52,6 +54,11 @@ class HybridFeedConfig:
     velocity_factor: float = 1.0
     branch_loss_db_per_100m: float = 0.0
     isolated_load_ohm: float | None = None
+    feed_line_lengths_m: tuple[float, float] = (0.0, 0.0)
+    feed_line_velocity_factor: float = 1.0
+    feed_line_loss_db_per_100m: float = 0.0
+    level_matching_networks: tuple[MatchingNetwork | None, ...] = ()
+    level_transformer_ratios: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         if not math.isfinite(self.design_frequency_hz) or self.design_frequency_hz <= 0.0:
@@ -66,16 +73,42 @@ class HybridFeedConfig:
             not math.isfinite(self.isolated_load_ohm) or self.isolated_load_ohm <= 0.0
         ):
             raise ValueError("isolated_load_ohm must be finite and positive")
+        if len(self.feed_line_lengths_m) != 2:
+            raise ValueError("feed_line_lengths_m must contain the H and V lengths")
+        for length_m in self.feed_line_lengths_m:
+            if not math.isfinite(length_m) or length_m < 0.0:
+                raise ValueError("feed_line_lengths_m must be finite and non-negative")
+        if (
+            not math.isfinite(self.feed_line_velocity_factor)
+            or not 0.0 < self.feed_line_velocity_factor <= 1.0
+        ):
+            raise ValueError("feed_line_velocity_factor must be finite and between 0 and 1")
+        if (
+            not math.isfinite(self.feed_line_loss_db_per_100m)
+            or self.feed_line_loss_db_per_100m < 0.0
+        ):
+            raise ValueError("feed_line_loss_db_per_100m must be finite and non-negative")
+        if self.level_matching_networks and len(self.level_matching_networks) != 2:
+            raise ValueError("level_matching_networks must contain the H and V entries")
+        for network in self.level_matching_networks:
+            if network is not None and not isinstance(network, (LNetwork, PiNetwork, TNetwork)):
+                raise ValueError("per-port matching supports L, Pi, or T networks only")
+        if self.level_transformer_ratios and len(self.level_transformer_ratios) != 2:
+            raise ValueError("level_transformer_ratios must contain the H and V ratios")
+        for ratio in self.level_transformer_ratios:
+            if not math.isfinite(ratio) or ratio <= 0.0:
+                raise ValueError("level_transformer_ratios must be positive and finite")
 
 
 class HybridFeedSolver:
     """Wrap a base solver and solve the DP3 branch-line hybrid.
 
-    Phase 2 takes the hybrid configuration as an explicit ``run`` argument.
-    Phase 3 will dispatch it from the persisted feed specification. The
-    reported ``network_loss_db`` includes power absorbed by the isolated
-    termination and the matched branch loss; a separate isolation result is
-    added with the feed/report slice.
+    ``run`` dispatches a ``BRANCH_LINE_HYBRID`` feed specification from the
+    simulation spec, or accepts an explicit ``HybridFeedConfig``. Other specs
+    are delegated to the wrapped solver. Branch loss, feed-line loss, network
+    loss, and the internal isolated-termination power are separated in the
+    result; the isolation value is input-to-isolated-termination, not H/V
+    output coupling.
     """
 
     def __init__(self, base: AntennaSolver) -> None:
@@ -96,7 +129,11 @@ class HybridFeedSolver:
         spec: SimulationSpec,
     ) -> tuple[Diagnostic, ...]:
         diagnostics = list(self._base.validate(model, spec))
-        if len(model.effective_sources) != 2:
+        feed_network = spec.feed_network
+        hybrid_requested = (
+            feed_network is None or feed_network.kind is FeedNetworkKind.BRANCH_LINE_HYBRID
+        )
+        if hybrid_requested and len(model.effective_sources) != 2:
             diagnostics.append(
                 Diagnostic(
                     code="hybrid.port_count_mismatch",
@@ -105,29 +142,49 @@ class HybridFeedSolver:
                     field="model.sources",
                 )
             )
-        if spec.feed_network is not None:
-            diagnostics.append(
-                Diagnostic(
-                    code="hybrid.feed_network_conflict",
-                    severity=Severity.ERROR,
-                    message=(
-                        "the hybrid wrapper takes its network from HybridFeedConfig; "
-                        "the simulation spec must not also carry a feed network"
-                    ),
-                    field="feed_network",
-                )
-            )
         return tuple(diagnostics)
+
+    @staticmethod
+    def config_from_spec(feed_network: FeedNetworkSpec) -> HybridFeedConfig:
+        """Map a persisted hybrid feed specification to the solver config."""
+
+        if feed_network.kind is not FeedNetworkKind.BRANCH_LINE_HYBRID:
+            raise ValueError("the feed specification is not a branch-line hybrid")
+        return HybridFeedConfig(
+            design_frequency_hz=feed_network.design_frequency_hz,
+            system_impedance_ohm=feed_network.feed_line_impedance_ohm,
+            velocity_factor=feed_network.branch_velocity_factor,
+            branch_loss_db_per_100m=feed_network.branch_loss_db_per_100m,
+            isolated_load_ohm=feed_network.isolated_load_ohm or None,
+            feed_line_lengths_m=(
+                feed_network.feed_line_lengths_m[0],
+                feed_network.feed_line_lengths_m[1],
+            ),
+            feed_line_velocity_factor=feed_network.velocity_factor,
+            feed_line_loss_db_per_100m=feed_network.line_loss_db_per_100m,
+            level_matching_networks=feed_network.level_matching_networks,
+            level_transformer_ratios=feed_network.level_transformer_ratios,
+        )
 
     def run(
         self,
         model: AntennaModel,
         spec: SimulationSpec,
-        config: HybridFeedConfig,
+        config: HybridFeedConfig | None = None,
         *,
         progress_callback: ProgressCallback | None = None,
         cancel_token: CancelToken | None = None,
     ) -> SimulationResult:
+        feed_network = spec.feed_network
+        if config is None:
+            if feed_network is None or feed_network.kind is not FeedNetworkKind.BRANCH_LINE_HYBRID:
+                return self._base.run(
+                    model,
+                    spec,
+                    progress_callback=progress_callback,
+                    cancel_token=cancel_token,
+                )
+            config = self.config_from_spec(feed_network)
         started_at = datetime.now(UTC)
         started = time.perf_counter()
         self._raw_inputs.clear()
@@ -153,6 +210,10 @@ class HybridFeedSolver:
             velocity_factor=config.velocity_factor,
             branch_loss_db_per_100m=config.branch_loss_db_per_100m,
             isolated_load_ohm=config.isolated_load_ohm,
+            feed_line_lengths_m=config.feed_line_lengths_m,
+            feed_line_velocity_factor=config.feed_line_velocity_factor,
+            feed_line_loss_db_per_100m=config.feed_line_loss_db_per_100m,
+            level_matching_networks=config.level_matching_networks or None,
         )
         ports = tuple((source.wire_id, source.offset_m) for source in model.effective_sources)
         try:
@@ -267,6 +328,33 @@ class HybridFeedSolver:
             y_matrix.matrix,
             frequency_hz=y_matrix.frequency_hz,
             source_current_a=1.0,
+            level_transformer_ratios=config.level_transformer_ratios or None,
+        )
+        internal_voltages = network.internal_node_voltages(
+            y_matrix.frequency_hz,
+            solution.port_voltages_v,
+        )
+        isolated_voltage = internal_voltages[BRANCH_LINE_HYBRID_ISOLATED_INTERNAL_INDEX]
+        isolated_load_ohm = config.isolated_load_ohm or config.system_impedance_ohm
+        isolated_power_w = 0.5 * abs(isolated_voltage) ** 2 / isolated_load_ohm
+        isolation_db = (
+            min(
+                120.0,
+                -10.0 * math.log10(max(isolated_power_w / solution.input_power_w, 1e-12)),
+            )
+            if solution.input_power_w > 0.0
+            else None
+        )
+        node_voltages = (*solution.port_voltages_v, *internal_voltages)
+        feed_line_loss_w = network.loss_group_power_w(
+            "feed_lines",
+            y_matrix.frequency_hz,
+            node_voltages,
+        )
+        branch_loss_w = network.loss_group_power_w(
+            "hybrid",
+            y_matrix.frequency_hz,
+            node_voltages,
         )
         port_voltages = solution.antenna_port_voltages_v
         if not port_voltages or max(abs(value) for value in port_voltages) <= 1e-15:
@@ -334,7 +422,16 @@ class HybridFeedSolver:
             solution,
             y_matrix.ports,
             config,
+            isolation_db,
+            feed_line_loss_w,
+            branch_loss_w,
         )
+
+
+def _loss_db(power_loss_w: float, input_power_w: float) -> float:
+    if input_power_w <= 0.0:
+        return 0.0
+    return -10.0 * math.log10(max(1.0 - power_loss_w / input_power_w, 1e-12))
 
 
 def _adjusted_result(
@@ -342,6 +439,9 @@ def _adjusted_result(
     solution: FeedNetworkSolution,
     ports: tuple[tuple[str, float], ...],
     config: HybridFeedConfig,
+    isolation_db: float | None,
+    feed_line_loss_w: float,
+    branch_loss_w: float,
 ) -> FrequencyResult:
     antenna_powers = solution.antenna_port_powers_w
     antenna_currents = solution.antenna_port_currents_a
@@ -359,8 +459,13 @@ def _adjusted_result(
     else:
         scale = 1.0
     input_power_actual = input_power * scale
-    efficiency = min(1.0, max(0.0, delivered_power / input_power)) if input_power > 0.0 else 0.0
-    network_loss_db = -10.0 * math.log10(max(efficiency, 1e-12))
+    total_loss_w = max(0.0, solution.network_loss_w)
+    feed_line_loss_w = min(max(feed_line_loss_w, 0.0), total_loss_w)
+    branch_loss_w = min(max(branch_loss_w, 0.0), total_loss_w - feed_line_loss_w)
+    network_loss_w = total_loss_w - feed_line_loss_w - branch_loss_w
+    network_loss_db = _loss_db(network_loss_w, input_power)
+    branch_loss_db = _loss_db(branch_loss_w, input_power)
+    feed_line_loss_db = _loss_db(feed_line_loss_w, input_power)
     try:
         gamma = calculate_reflection_coefficient(
             solution.input_impedance_ohm,
@@ -375,6 +480,8 @@ def _adjusted_result(
             realized_gain_db
             + (point.mismatch_loss_db or 0.0)
             - network_loss_db
+            - branch_loss_db
+            - feed_line_loss_db
             - (mismatch_loss_db or 0.0)
         )
     source_results = _solver_source_results(
@@ -398,8 +505,10 @@ def _adjusted_result(
         power_budget=None,
         realized_gain_db=realized_gain_db,
         mismatch_loss_db=mismatch_loss_db,
-        feed_line_loss_db=0.0,
+        feed_line_loss_db=feed_line_loss_db,
         network_loss_db=network_loss_db,
+        branch_loss_db=branch_loss_db,
+        isolation_db=isolation_db,
     )
 
 

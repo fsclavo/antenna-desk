@@ -1320,12 +1320,75 @@ def design_summary_rows(
                 ("Ground", ground_text(parameters.ground, labeler)),
                 (
                     "Feed",
-                    "ideal H/V sources; no hybrid"
+                    "branch-line hybrid input (primary); H and V are network ports"
+                    if parameters.uses_hybrid_feed
+                    else "ideal H/V sources; no hybrid"
                     if parameters.inactive_polarization is None
                     else "active port; inactive port open",
                 ),
             ]
         )
+        if parameters.uses_hybrid_feed:
+            feed = parameters.feed
+            isolated_load_ohm = feed.isolated_load_for(feed.characteristic_impedance_ohm)
+            matching_h = feed.matching_network_for_port(0)
+            matching_v = feed.matching_network_for_port(1)
+            rows.extend(
+                [
+                    (
+                        "Hybrid design frequency",
+                        f"{parameters.hybrid_design_frequency_hz / 1e6:.6f} MHz",
+                    ),
+                    ("Hybrid impedance", f"{feed.characteristic_impedance_ohm:.1f} Ω"),
+                    ("Hybrid series arms", f"{parameters.hybrid_series_impedance_ohm:.2f} Ω"),
+                    ("Hybrid shunt arms", f"{parameters.hybrid_shunt_impedance_ohm:.2f} Ω"),
+                    (
+                        "Quarter-wave arm length",
+                        _length(parameters.hybrid_arm_length_m, display_units),
+                    ),
+                    (
+                        "Hybrid branch loss",
+                        f"{feed.branch_loss_db_per_100m:.2f} dB/100 m",
+                    ),
+                    ("Isolated termination", f"{isolated_load_ohm:.1f} Ω"),
+                    (
+                        "H port line",
+                        f"{_length(feed.feed_line_lengths_m[0], display_units)}; "
+                        f"{feed.feed_line_velocity_factor:.3f} velocity factor; "
+                        f"{feed.feed_line_loss_db_per_100m:.2f} dB/100 m",
+                    ),
+                    (
+                        "V port line",
+                        f"{_length(feed.feed_line_lengths_m[1], display_units)}; "
+                        f"{feed.feed_line_velocity_factor:.3f} velocity factor; "
+                        f"{feed.feed_line_loss_db_per_100m:.2f} dB/100 m",
+                    ),
+                    (
+                        "H port matching",
+                        "—"
+                        if matching_h is None
+                        else matching_network_description(matching_h, labeler),
+                    ),
+                    (
+                        "V port matching",
+                        "—"
+                        if matching_v is None
+                        else matching_network_description(matching_v, labeler),
+                    ),
+                    (
+                        "H port transformer",
+                        f"{feed.transformer_ratio_for_port(0):.2f}:1",
+                    ),
+                    (
+                        "V port transformer",
+                        f"{feed.transformer_ratio_for_port(1):.2f}:1",
+                    ),
+                    (
+                        "Hybrid limitation",
+                        "branch-line narrowband; ideal components; no measured hybrid data",
+                    ),
+                ]
+            )
         if parameters.mode is DualPolarizationMode.CUSTOM:
             rows.extend(
                 [

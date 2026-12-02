@@ -20,6 +20,12 @@ from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
+from antennadesk.domain.antennas.dual_polarization_yagi import (
+    DualPolarizationFeed,
+    DualPolarizationFeedMode,
+    DualPolarizationMode,
+    dual_polarization_yagi_parameters,
+)
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters, FanElement
 from antennadesk.domain.antennas.feed import FeedPoint
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -32,6 +38,7 @@ from antennadesk.domain.antennas.loaded_dipole import loaded_dipole_parameters
 from antennadesk.domain.antennas.log_periodic import cebik_10m_log_periodic_parameters
 from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
+from antennadesk.domain.antennas.matching_network import PiNetwork
 from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.moxon import moxon_20m_wire
 from antennadesk.domain.antennas.ocfd import OCFDParameters
@@ -311,6 +318,55 @@ def test_stacked_yagi_network_mode_passes_the_line_loss() -> None:
     assert spec.co_simulate_feed_network is True
     assert spec.feed_network_loss_db == pytest.approx(0.4)
     assert spec.feed_network_line_loss_db_per_100m == pytest.approx(1.5)
+
+
+def test_dual_polarization_hybrid_mode_builds_a_feed_network_spec() -> None:
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+        feed=DualPolarizationFeed(
+            mode=DualPolarizationFeedMode.BRANCH_LINE_HYBRID,
+            design_frequency_hz=146_000_000.0,
+            characteristic_impedance_ohm=50.0,
+            branch_loss_db_per_100m=0.2,
+            branch_velocity_factor=0.95,
+            feed_line_lengths_m=(0.4, 0.6),
+            feed_line_velocity_factor=0.8,
+            feed_line_loss_db_per_100m=1.5,
+            level_matching_networks=(PiNetwork(series_inductance_h=1e-6), None),
+            level_transformer_ratios=(1.0, 1.5),
+            isolated_load_ohm=75.0,
+        ),
+    )
+
+    spec = build_typed_family_simulation_spec(parameters)
+
+    assert spec.feed_network is not None
+    assert spec.feed_network.kind is FeedNetworkKind.BRANCH_LINE_HYBRID
+    assert spec.feed_network.design_frequency_hz == pytest.approx(146_000_000.0)
+    assert spec.feed_network.port_count == 2
+    assert spec.feed_network.feed_line_lengths_m == pytest.approx((0.4, 0.6))
+    assert spec.feed_network.velocity_factor == pytest.approx(0.8)
+    assert spec.feed_network.branch_velocity_factor == pytest.approx(0.95)
+    assert spec.feed_network.branch_loss_db_per_100m == pytest.approx(0.2)
+    assert spec.feed_network.isolated_load_ohm == pytest.approx(75.0)
+    assert spec.feed_network.level_matching_networks[0] is not None
+    assert spec.feed_network.level_transformer_ratios == pytest.approx((1.0, 1.5))
+    assert len(parameters.to_antenna().effective_sources) == 2
+
+
+def test_dual_polarization_ideal_mode_keeps_the_feed_network_out() -> None:
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+    )
+
+    spec = build_typed_family_simulation_spec(parameters)
+
+    assert spec.feed_network is None
+    assert spec.co_simulate_feed_network is False
 
 
 def test_stacked_yagi_wilkinson_mode_builds_a_feed_network_spec() -> None:

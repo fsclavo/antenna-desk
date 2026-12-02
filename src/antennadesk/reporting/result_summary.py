@@ -67,8 +67,12 @@ def gain_metric_rows(result: SimulationResult | None) -> tuple[tuple[str, str], 
             rows.append(("Mismatch loss", f"{frequency.mismatch_loss_db:.3f} dB"))
         if frequency.feed_line_loss_db is not None:
             rows.append(("Feed-line loss", f"{frequency.feed_line_loss_db:.3f} dB"))
+        if frequency.branch_loss_db is not None:
+            rows.append(("Branch loss", f"{frequency.branch_loss_db:.3f} dB"))
         if frequency.network_loss_db is not None:
             rows.append(("Network loss", f"{frequency.network_loss_db:.3f} dB"))
+        if frequency.isolation_db is not None:
+            rows.append(("Hybrid isolation", f"{frequency.isolation_db:.3f} dB"))
         if frequency.balun_loss_db is not None:
             rows.append(("Balun/unun loss", f"{frequency.balun_loss_db:.3f} dB"))
         if frequency.transformer_loss_db is not None:
@@ -78,6 +82,7 @@ def gain_metric_rows(result: SimulationResult | None) -> tuple[tuple[str, str], 
             for value in (
                 frequency.mismatch_loss_db,
                 frequency.feed_line_loss_db,
+                frequency.branch_loss_db,
                 frequency.network_loss_db,
                 frequency.balun_loss_db,
                 frequency.transformer_loss_db,
