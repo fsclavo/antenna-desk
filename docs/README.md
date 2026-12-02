@@ -161,6 +161,7 @@ Completed plans and release/QA records are in [`archive/`](archive/).
 - [ADR-0058 — Optional 6 m HexBeam band](ADR/0058-six-band-hexbeam.md)
 - [ADR-0059 — Pattern radial scale and fixed-dB display mode](ADR/0059-pattern-radial-scale.md)
 - [ADR-0060 — Dual-polarization Yagi as a composed family](ADR/0060-dual-polarization-yagi.md)
+- [ADR-0061 — Quadrature hybrid feed for the dual-polarization Yagi](ADR/0061-quadrature-hybrid-feed.md)
 
 ## Archive
 

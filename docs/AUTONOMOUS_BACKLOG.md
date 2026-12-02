@@ -99,8 +99,9 @@ solver stays explicitly experimental. See §Optional high-fidelity solver track.
 DP1–DP5 are a dual-polarization Yagi track opened 2026-12-01. It is
 post-1.2 product work: it starts only after the active site/exploration wave and
 the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**; DP2
-(first family slice) is **implemented 2026-12-01 with schema 75**; DP3 adds the
-two-port/quadrature-hybrid feed, DP4 adds CP-aware optimization and presentation,
+(first family slice) is **implemented 2026-12-01 with schema 75**; DP3
+(two-port/quadrature-hybrid feed) has **ADR-0061 accepted 2026-12-01** and is
+the next implementation slice; DP4 adds CP-aware optimization and presentation,
 and DP5 is the conductive-boom/validation follow-up and remains blocked on DL5
 and a traceable source or measurement. DP3 is P2; DP4 is P3; DP5 is P3/blocked.
 Here P2 means planned post-1.2 work with a committed order, and P3 means optional
@@ -152,7 +153,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
-| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054 | **Planned 2026-12-01; P2.** 3-port hybrid input + H/V, isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, and per-port matching. Makes the CP system SWR meaningful. See §DP3. |
+| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **ADR-0061 accepted 2026-12-01; implementation not started; P2.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, per-port matching, and deterministic branch tolerance corners. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
 | MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Planned 2026-12-01; P1.** ADR: `nec2c` default, MoMWire experimental, application-level preference, capability gating per model/spec, recorded solver/basis/version, no per-antenna preference, no silent fallback, evidence and naming policy, kill criteria. No production code. See §MW1. |
@@ -3902,6 +3903,13 @@ matrix, the out-of-scope list, and a visible limitations card.
 
 ### DP3 — Two-port/quadrature-hybrid feed (P2, L, 2–4 weeks)
 
+**Status:** **ADR-0061 accepted 2026-12-01; implementation not started.** The
+decision is a branch-line quadrature hybrid solved by the existing N-port
+solver, with a two-port antenna model, internal isolated termination, two
+internal feed lines, per-port matching/transformers, and explicit hybrid
+isolation. No measured hybrid or relay S-parameters are modeled. See
+[`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
+
 **Goal:** make the CP system metrics meaningful: input SWR, isolation, per-port
 powers, and feed losses.
 
@@ -3910,44 +3918,48 @@ powers, and feed losses.
 - Add a feed-network kind for the dual-polarization feed (for example
   `DUAL_POLARIZATION` or `QUADRATURE_HYBRID`), or generalize the existing
   feed-network abstraction if that is cleaner.
-- Build a 3-port network: **input, H, V**. The hybrid's isolated port is
-  terminated internally. A branch-line hybrid may be built from four
-  quarter-wave transmission-line sections; an ideal hybrid block with phase
-  error, amplitude imbalance, isolation, and excess loss is the alternative.
-  The ADR must choose one and state its bandwidth limitation.
+- **ADR-0061 chooses the branch-line quadrature hybrid**: four quarter-wave
+  arms, an internal isolated-port termination, and a narrowband design
+  frequency. The ideal black-box hybrid with direct phase/amplitude/isolation
+  sliders is rejected for DP3.
 - Extend the feed specification with two feed-line lengths, Z0, velocity
   factor, matched loss, per-port matching networks, per-port transformer
-  ratios, hybrid design frequency, phase/amplitude error, isolation, and
-  excess loss. Keep the existing project-level feed line as the primary input
-  reference, not as a hidden second-port model.
+  ratios, hybrid design frequency, branch matched loss, and deterministic
+  branch-length/impedance error corners. Do not add a scalar isolation loss or
+  direct phase/amplitude correction sliders; isolation and imbalance are solved
+  network results. Keep the existing project-level feed line as the primary
+  input reference, not as a hidden second-port model.
 - Ensure both antenna port locations are available to the Y-matrix extractor
-  independent of the active display mode. Do not use a single-source model for
-  the two-port solve.
+  independent of the active display mode. Add a two-port builder with both
+  driven elements continuous; do not use a single-source model for the
+  two-port solve, and do not interchange it silently with the DP2 H/V
+  split-open model.
 - Extract the 2×2 antenna Y, solve the hybrid network, reconstruct the pattern
   with the solved port voltages, and report:
   - hybrid input impedance and SWR;
-  - isolation between H and V;
-  - per-port powers and impedances;
-  - network loss and excess loss;
+  - hybrid input-to-isolated-termination isolation;
+  - H/V per-port powers, impedances, and coupling;
+  - network loss, branch loss, and feed-line loss;
   - primary reference port.
-- Add the schema bump (76 or next free), UI controls, EN/ES help, design
-  summary, construction-sheet rows, and a limitation note for the chosen
-  hybrid.
+- Add schema **76** (or next free), UI controls, EN/ES help, design summary,
+  construction-sheet rows, and a limitation note for the branch-line hybrid.
 - Tests: the hybrid S-matrix against the standard branch-line equations and a
   development-only scikit-rf cross-check; a NEC co-simulation cross-check; power
-  balance; input SWR/isolation; CP axial ratio/sense under an ideal lossless
-  hybrid; phase/amplitude error effects; real `nec2c` coverage.
+  balance including the isolated termination; input SWR/isolation; CP axial
+  ratio/sense under an ideal lossless hybrid; branch-length/impedance error
+  effects; real `nec2c` coverage.
 
 **Acceptance:** CP system SWR and isolation are no longer reported as the
-primary-port active values; H/V independent mode still works; the reference
-port is visible in results and reports; the branch-line/ideal-hybrid limitation
-is explicit; no measured hybrid or relay data is invented. If the branch-line
-is used, the design-frequency/narrowband limitation is shown like the
-Wilkinson mode.
+primary-port active values; H/V independent mode still works unchanged; the
+reference port is visible in results and reports; the branch-line/narrowband
+limitation is explicit; no measured hybrid or relay data is invented. The
+hybrid input-to-isolated-port isolation and the H/V output coupling are named
+separately; they are not the same quantity. The design-frequency/narrowband
+limitation is shown like the Wilkinson mode.
 
 **Out of scope:** measured hybrid/relay S-parameters, broadband coupled-line
-hybrids, a general arbitrary S-parameter block if the bounded network is
-sufficient, and satellite link-budget analysis.
+hybrids, direct phase/amplitude/isolation sliders, a general arbitrary
+S-parameter block, and satellite link-budget analysis.
 
 ### DP4 — CP-aware optimizer and axial-ratio presentation (P3, M, 2–3 weeks)
 

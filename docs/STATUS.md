@@ -3,10 +3,17 @@
 **Updated:** 2026-12-01
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `75`
-**Current product track:** post-1.2 dual-polarization Yagi (DP2 done; DP3 next)
+**Current product track:** post-1.2 dual-polarization Yagi (DP3 ADR accepted; implementation next)
 
 ## Where we are
 
+- DP3 **ADR-0061 is accepted 2026-12-01**; implementation has not started. The
+  decision is a branch-line quadrature hybrid solved by the existing N-port
+  solver: four quarter-wave arms, an internally terminated isolated port, two
+  internal feed lines, per-port matching/transformers, a two-port antenna
+  Y-matrix, and explicit hybrid isolation. The hybrid input becomes the CP
+  system SWR reference. Narrowband; no measured hybrid or relay data. See
+  [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 - 0.14.0 is **published 2026-12-01**. It packages UX62 pattern radial scales,
   DP2 dual-polarization Yagi with schema 75, and the embedded-Yagi
   hidden-control fix. Full gate with `NEC2C`: **5,038 passed, 1 skipped**;
@@ -327,10 +334,10 @@
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Start DP3, the two-port/quadrature-hybrid feed for the crossed Yagi, from
-   the accepted DP1/DP2 boundary. DP2 is implemented with schema 75; DP3 adds
-   the hybrid input, isolation, per-port powers, feed lines, and a meaningful
-   CP system SWR.
+2. Implement DP3 from the accepted ADR-0061 boundary: branch-line quadrature
+   hybrid, two-port antenna Y extraction, internal isolated termination, input
+   SWR/isolation/per-port powers, two feed lines, per-port matching, schema 76,
+   UI/help, and reports.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
