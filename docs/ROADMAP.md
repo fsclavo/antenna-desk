@@ -1,6 +1,6 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-11-24
+**Updated:** 2026-12-01
 **Status:** active product roadmap after catalog, measurement, optimization,
 packaging, the 2026-11-11 product-experience review, and the 2026-11-19
 trust/station review.
@@ -150,12 +150,38 @@ Completed:
 Deferred:
 
 - Live VNA/hardware control.
-- Additional full-wave engines. A future review of **momwire** as an optional
-  high-fidelity engine is deferred; start it only with the owner's explicit
-  approval. The review must cover release maturity, Linux/Windows packaging,
-  independent validation, and parity with the reference cases before any
-  integration work.
+- Additional full-wave engines. The owner approved a gated **MoMWire**
+  evaluation on 2026-12-01. The post-1.2 MW1–MW8 track is planned but not
+  active; `nec2c` remains the default. No production integration or "high
+  accuracy" claim until the measured, process-lifecycle, and packaging gates
+  pass. Other engines remain deferred.
 - Physical antenna validation until measurements are available.
+
+### Post-1.2 optional high-fidelity solver (planned, gated)
+
+The 2026-12-01 evaluation found MoMWire technically viable as an optional
+experimental solver: the Galerkin bases are consistent with the published
+corrected-MININEC gamma comparator, free-space and finite-ground results agree
+with `nec2c` within about 0.1 dB, the project's NEC decks parse, and the
+existing parser/normalizer accept the output. Evidence is B; no measured
+reference is recorded yet.
+
+The planned track is MW1–MW8 in
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md):
+
+1. **MW1** strategy ADR and evidence contract;
+2. **MW2** cross-engine regression benchmark;
+3. **MW3** measured validation gate;
+4. **MW4** process lifecycle, cancellation, and concurrency spike;
+5. **MW5** packaging, licensing, and CI spike;
+6. **MW6** optional experimental solver MVP, application-level preference,
+   fixed `bs2`, capability gating;
+7. **MW7** promotion/evidence decision;
+8. **MW8** dependency maintenance and update automation.
+
+The preference is application-level, not per antenna. Capability gating is per
+model/spec; unsupported designs do not silently fall back. The existing gamma
+equivalent-network path is independent and is not blocked by this track.
 
 ## Milestones
 

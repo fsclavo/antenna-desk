@@ -75,6 +75,9 @@ of truth before adding another planning document.
   explicit 1.087 NEC electrical model scale.
 - [`spikes/dp1-crossed-yagi-spike.md`](spikes/dp1-crossed-yagi-spike.md) — DP1
   crossed-Yagi geometry, port-semantics, and CP-spacing spike.
+- [`spikes/momwire-solver-evaluation.md`](spikes/momwire-solver-evaluation.md) —
+  MoMWire cross-engine, gamma, ground, feature-parity, and integration
+  evaluation for the gated MW1–MW8 solver track.
 - [`ANTENNA_DESIGN_ESTIMATORS.md`](ANTENNA_DESIGN_ESTIMATORS.md) — estimator
   sources, assumptions, confidence, and tolerances.
 - [`MATERIALS_REFERENCE.md`](MATERIALS_REFERENCE.md) — source-backed wire,

@@ -90,6 +90,12 @@ track, and changed no solver, domain model, project schema, pattern storage,
 report format, or numerical reference. It scopes the "44 dB scale discussion"
 deferred by UX56–UX57. See §UX62.
 
+MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
+2026-12-01. They are planned, not active: `nec2c` remains the default and no
+production integration starts until the MW2/MW4/MW5 gate. MW3 is the measured
+validation gate for any "high accuracy" claim; until it passes, the optional
+solver stays explicitly experimental. See §Optional high-fidelity solver track.
+
 DP1–DP5 are a dual-polarization Yagi track opened 2026-12-01. It is
 post-1.2 product work: it starts only after the active site/exploration wave and
 the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**; DP2
@@ -149,8 +155,16 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054 | **Planned 2026-12-01; P2.** 3-port hybrid input + H/V, isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, and per-port matching. Makes the CP system SWR meaningful. See §DP3. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
+| MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Planned 2026-12-01; P1.** ADR: `nec2c` default, MoMWire experimental, application-level preference, capability gating per model/spec, recorded solver/basis/version, no per-antenna preference, no silent fallback, evidence and naming policy, kill criteria. No production code. See §MW1. |
+| MW2 | Cross-engine regression benchmark | M | MW1 | **Planned; P1.** Dev-only harness over dipole, folded, Yagi, Moxon, loop, log-periodic, trap, stacked Yagi, ground, `LD`/`TL`/`EK`; Z, upper-hemisphere gain/angle, AGT, runtime; published references and explicit tolerances. Evidence B. See §MW2. |
+| MW3 | Measured validation gate | M | MW1; traceable measurement | **Planned; P1/blocked.** One measured ground case and one measured gamma/close-spaced case; if unavailable, no "high accuracy" claim and the solver stays experimental. Do not invent a reference. See §MW3. |
+| MW4 | Process lifecycle and concurrency spike | M | MW1 | **Planned; P1.** Compare subprocess-per-run, resident process per worker, in-process drop-in with lock, and solver API; prove cancellation, timeout, mixed-basis safety, parallel optimizer behavior, Windows behavior, and crash recovery. ADR update. See §MW4. |
+| MW5 | Packaging, licensing, and CI spike | M | MW1 | **Planned; P1.** Optional dependency group, wheels/accelerators, Linux/Windows/macOS, PyInstaller, NumPy/SciPy size, license audit, CI matrix, and Dependabot/Renovate proposal. See §MW5. |
+| MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Planned; P2.** Adapter reusing `write_nec2_input`, `parse_nec2_output`, and `normalize_nec2_result`; fixed `bs2`; application-level solver preference; capability gating; diagnostics; result/report metadata; cancellation/timeout; tests/docs. No default change. See §MW6. |
+| MW7 | Promotion gate and evidence closure | M | MW3, MW6 | **Planned; P2/P3.** Measured evidence, parallel optimizer, performance budget, report/UX review, release notes, and a keep-experimental or promote decision. No promotion without MW3. See §MW7. |
+| MW8 | Dependency maintenance and update automation | S | MW6 | **Planned; P3.** Version policy, optional-extra packaging, Dependabot/Renovate, cross-engine CI, upstream watch, and packaging rebuild procedure. No auto-merge. See §MW8. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
-| D2 | Additional full-wave engines | L | engine choice | Deferred until a concrete engine is selected |
+| D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
 
 
@@ -4054,6 +4068,237 @@ XL effort and should not be promised as part of the initial family.
 - Docs: the ADR, spike note, user guide, domain model, estimator guide,
   evidence/validation, geometry presentation, status, roadmap, and changelog.
 
+## Optional high-fidelity solver track (MW1–MW8, planned 2026-12-01)
+
+**Status:** planned post-1.2 and gated; no production code, dependency, schema,
+or UI change is authorized by this section. **Priorities:** P1 for the ADR and
+spikes, P2 for the experimental MVP, P3 for maintenance. **Owner approval:**
+given 2026-12-01 for a gated evaluation, not for a wholesale migration.
+
+**Motivation:** the 2026-12-01 evaluation found that MoMWire 0.100.0 with the
+Galerkin `bs2`/`sg` bases is numerically consistent with a published
+corrected-MININEC gamma model, agrees with `nec2c` on free-space and
+finite-ground gain within about 0.1 dB, parses the project's NEC-2 decks
+(including `LD`, `TL`, `EK`, and multiport), and can feed the existing parser
+and normalizer. The NEC-2-compatible `sinusoidal` basis reproduces `nec2c`, so
+the basis choice is part of the solver contract. See
+[`spikes/momwire-solver-evaluation.md`](spikes/momwire-solver-evaluation.md).
+
+**Evidence:** B for the published model/reference comparisons; no A-level
+measurement is recorded. The finite-ground cross-engine agreement is
+consistency, not an independent measurement. MW3 is the gate for any
+"high accuracy" claim.
+
+**Scope:** an optional, application-level experimental solver that reuses the
+existing NEC deck writer, parser, and normalizer. `nec2c` remains the default.
+The track does not replace `nec2c`, does not add a per-antenna solver
+preference, and does not change the gamma work: the gamma equivalent network is
+a separate product path. A full-wave gamma option may be evaluated after MW6,
+but it is not part of this track.
+
+**Non-goals:** no default solver switch; no solver mixing inside one
+optimization, comparison, or result; no silent fallback; no per-family or
+per-antenna solver preference; no "high accuracy" label before MW3/MW7; no new
+canonical model translation beyond the existing NEC deck path.
+
+**Naming and claims:** until MW3 and MW7 pass, the UI and reports say
+**"MoMWire (experimental)"** and record the basis and version. "High accuracy"
+is prohibited. The solver choice is an application-level preference
+(`nec2c` default, MoMWire experimental) with capability gating per model/spec;
+an unsupported feature disables the option or returns an explicit diagnostic.
+
+### MW1 — Solver strategy ADR and evidence contract
+
+**Priority:** P1. **Depends on:** owner approval (given). **Size:** S.
+
+Write an ADR that fixes the policy before any adapter code:
+
+- `nec2c` remains the default; MoMWire is an opt-in experimental solver.
+- The preference is application-level, not per antenna. Record solver name,
+  version, basis, and engine in the simulation result and report.
+- Capability gating is per canonical model/spec, not per family. If a model or
+  spec uses an unsupported feature, the solver is unavailable or the run fails
+  visibly; never fall back silently.
+- No solver mixing: an optimization, comparison, or report uses one solver.
+  Switching solvers invalidates saved comparisons and must be explicit.
+- Evidence levels and naming: B until MW3; A requires a measured reference.
+- Kill criteria: if MW2/MW4/MW5 fail, close the track as a dev-only
+  cross-engine and keep MoMWire out of production.
+
+**Acceptance:** ADR accepted, backlog and roadmap cross-linked, no production
+code, no dependency change.
+
+### MW2 — Cross-engine regression benchmark
+
+**Priority:** P1. **Depends on:** MW1. **Size:** M.
+
+Build a dev-only harness that generates decks with `write_nec2_input` and runs
+`nec2c` and MoMWire on identical input. Cover at least:
+
+- dipole, folded dipole, NBS Yagi, Moxon, full-wave loop, log-periodic,
+  trap dipole, and a finite-ground dipole/vertical;
+- stacked-Yagi ideal multiport and network/`TL` modes;
+- `LD 5` conductor losses and `EK`;
+- the Cebik gamma benchmark and the published Moxon/NBS references.
+
+Record Z, upper-hemisphere maximum gain and takeoff angle, AGT (free space),
+runtime, and any refusal. Define metric-specific tolerances in the ADR or the
+harness; do not hide a difference behind an average. The harness must skip
+cleanly when MoMWire is absent and must not become a production dependency.
+
+**Acceptance:** deterministic results; published references within the agreed
+tolerance; known differences (for example folded/loop impedance and the
+Galerkin/NEC basis split) recorded; no production code path uses the harness.
+
+### MW3 — Measured validation gate
+
+**Priority:** P1, **blocked on a traceable measurement**. **Depends on:** MW1.
+**Size:** M.
+
+Obtain at least one measured ground case (dipole or vertical over known soil)
+and one measured gamma/close-spaced case. Compare impedance, gain, takeoff
+angle, and SWR with the measurement conditions and uncertainty; record the
+reference plane, soil data, and instrument. If no measurement is available,
+the solver remains experimental and no "high accuracy" claim is made. A
+published model is not a substitute for this gate.
+
+**Acceptance:** measurement record with source, conditions, uncertainty, and
+tolerance; pass/fail decision in the ADR/evidence audit. If it fails, MW7 does
+not promote the solver.
+
+### MW4 — Process lifecycle and concurrency spike
+
+**Priority:** P1. **Depends on:** MW1. **Size:** M.
+
+Compare four designs on the same decks:
+
+1. subprocess per run (safe, simple, about 0.5 s startup);
+2. resident MoMWire process per worker (fast, cancellable, timeout by process
+   termination);
+3. in-process drop-in with a global lock and one pinned basis;
+4. direct solver API with an explicit cancellation/timeout design.
+
+The spike must reproduce the known mixed-basis race (2/160 wrong results in the
+current in-process drop-in), prove cancellation and timeout, exercise the
+parallel optimizer path, and check Windows console/no-console behavior and
+process crash recovery. It must not rely on the drop-in's process-global engine
+for mixed bases.
+
+**Acceptance:** a chosen architecture with measured startup/solve/cancel
+behavior, a written failure record for the rejected options, and an ADR
+amendment if the chosen design differs from the existing `nec2c` subprocess
+model.
+
+### MW5 — Packaging, licensing, and CI spike
+
+**Priority:** P1. **Depends on:** MW1. **Size:** M.
+
+Evaluate the cost of an optional dependency:
+
+- PyPI/wheel availability and C++ accelerator variants on Linux, Windows, and
+  macOS; `libomp`/runtime requirements;
+- PyInstaller/desktop bundling, NumPy/SciPy size, and startup impact;
+- MIT compatibility and third-party license notices for the wheel and
+  accelerators;
+- an optional dependency group (`solvers` or equivalent) that does not force
+  MoMWire on every install;
+- CI matrix and a Dependabot/Renovate proposal.
+
+**Acceptance:** a buildable optional extra on the supported platforms, measured
+size delta, license audit, and a documented update-automation recommendation.
+If the packaging cost is unacceptable, the track stops before MW6.
+
+### MW6 — Optional MoMWire solver MVP (experimental)
+
+**Priority:** P2. **Depends on:** MW2, MW4, MW5. **Size:** L.
+
+Implement the optional solver behind an explicit application-level setting:
+
+- adapter implementing the existing solver port; reuse `write_nec2_input`,
+  `parse_nec2_output`, and `normalize_nec2_result`;
+- fixed `bs2` basis in the first slice; no basis selector;
+- the process lifecycle chosen in MW4, with cancellation, timeout, and
+  diagnostic handling;
+- capability gating per model/spec and a visible "experimental" label;
+- solver/basis/version metadata in results, reports, and exports;
+- no default change, no silent fallback, no per-antenna preference;
+- UI/i18n/help coverage and tests for unsupported models, solver switching,
+  comparisons, and optimizer behavior.
+
+**Acceptance:** default `nec2c` path unchanged; optional path works on the MW2
+matrix; unsupported features fail visibly; cancellation and timeout pass;
+parallel optimizer tests pass with one basis; full project gate green. Evidence
+B; no "high accuracy" claim.
+
+### MW7 — Promotion gate and evidence closure
+
+**Priority:** P2/P3. **Depends on:** MW3, MW6. **Size:** M.
+
+Review measured evidence, the cross-engine matrix, optimizer performance,
+reports/UX, and maintenance cost. Decide one of:
+
+- keep the solver experimental;
+- keep it as a cross-engine/validation tool only;
+- promote an optional "high fidelity" mode (still not the default).
+
+Promotion requires MW3 and a documented performance budget. A failed
+measurement or an unacceptable packaging cost closes the track without
+production integration.
+
+**Acceptance:** evidence audit updated; release/QA notes; explicit keep/close
+decision; no promotion without MW3.
+
+### MW8 — Dependency maintenance and update automation
+
+**Priority:** P3. **Depends on:** MW6. **Size:** S.
+
+Define the version policy and update workflow:
+
+- pin a compatible MoMWire range; keep the optional extra separate from core;
+- Dependabot (pip ecosystem) and/or Renovate for the optional/dev dependency;
+  verify `uv.lock` support before relying on it;
+- require cross-engine tests and packaging checks on every update; no
+  auto-merge;
+- watch upstream API, wheel, accelerator, and license changes;
+- document the fallback to `nec2c` if an update is incompatible.
+
+**Acceptance:** an update PR changes the lockfile, passes the cross-engine
+matrix, rebuilds the optional package, and leaves the default `nec2c` path
+green. Dependabot/Renovate configuration is recorded; no automatic merge.
+
+### Gate, ADRs, tests, and decision rules
+
+**Gate after MW1–MW5:** only if the reference matrix, measured gate plan,
+process lifecycle, packaging, and CI are acceptable does MW6 start. If any of
+those fail, the track closes as a dev-only cross-engine; MoMWire stays in the
+dev/test environment and the gamma equivalent network remains the product path.
+
+**ADRs to write or amend:**
+
+- MW1: optional solver strategy, application-level preference, capability
+  gating, evidence/claims, kill criteria.
+- MW4: process lifecycle, cancellation/timeout, and concurrency policy if it
+  differs from the existing subprocess adapter.
+- MW6: adapter/result metadata and capability matrix if the implementation
+  departs from the existing NEC adapter contract.
+
+**Tests and spikes to register:**
+
+- cross-engine regression harness and published-reference tests (MW2);
+- measured ground/gamma record (MW3);
+- cancellation, timeout, mixed-basis, parallel-optimizer, Windows, and crash
+  recovery tests (MW4);
+- optional-extra packaging and license checks (MW5);
+- adapter/parser/normalizer, capability gating, solver switching, reports, and
+  UI/help tests (MW6);
+- dependency-update CI and packaging rebuild (MW8).
+
+**Dependabot:** MoMWire is MIT and available on PyPI. If MW6 adds it as an
+optional extra, Dependabot's pip ecosystem can update it when the manifest is
+supported; `uv.lock` support must be verified, with Renovate as the fallback.
+Updates must run the cross-engine matrix and packaging checks and must not
+auto-merge. Dependabot does not cover C++ wheel/platform or PyInstaller risk.
+
 ## Historical design notes
 
 Completed design notes, research, and historical sequencing are archived:
@@ -4082,7 +4327,7 @@ decision:
 | Near-field and RF exposure (DL4) | Canceled 2026-11-24; not relevant enough to the amateur design workflow for the required safety-claim work | [`ROADMAP.md`](ROADMAP.md) |
 | Fan-dipole angle optimization and an explicit per-element feed model | Needs a different antenna model, not another scalar correction | [`ROADMAP.md`](ROADMAP.md), [`FAN_DIPOLE_CALIBRATION.md`](FAN_DIPOLE_CALIBRATION.md) |
 | Measured or optimized 20/10 m fan-dipole preset | Needs a traceable source or measurement | [`ROADMAP.md`](ROADMAP.md) |
-| Gamma match for the Yagi | NEC-2 is unreliable for close-spaced gamma assemblies; the beta/hairpin match is implemented | [`ROADMAP.md`](ROADMAP.md) item 6 |
+| Gamma match for the Yagi | NEC-2 is unreliable for close-spaced gamma assemblies; the beta/hairpin match is implemented. The product path is an equivalent gamma network to be scoped separately; full-wave gamma is gated behind the MW1–MW8 solver track. | [`ROADMAP.md`](ROADMAP.md) item 6, §Optional high-fidelity solver track |
 | Boom-mounting correction | No universal published model. DL5 models the boom, mast, tower, and guy wires as conductors; an empirical correction factor remains deferred. | [`ROADMAP.md`](ROADMAP.md) item 14 and §DL5, [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Conductive crossed-Yagi boom and polarization validation (DP5) | Needs the DL5 boom ADR/spike and a traceable crossed-Yagi reference or measurement; DP5 is blocked and must not invent a correction factor | §DP5, [`ROADMAP.md`](ROADMAP.md), [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Report-specific metric selection for power, directivity, and realized gain | The UI selector exists; export-specific selection is optional | [`ROADMAP.md`](ROADMAP.md) |
@@ -4091,7 +4336,8 @@ decision:
 | Physical antenna validation | Blocked on measurements; tracked as B4 in the active queue table | [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Segmented frequency plan in one NEC deck | Closed by ADR-0042; per-band batching retained | [`MULTIBAND_PERFORMANCE.md`](MULTIBAND_PERFORMANCE.md), [ADR-0042](ADR/0042-per-band-frequency-plan.md) |
 | True per-frequency simulation progress | Needs an ADR and benchmark to choose between chunked execution and incremental parsing; not justified until simulations are long enough | [`archive/backlog/workflow-and-sequencing.md`](archive/backlog/workflow-and-sequencing.md), [ADR-0042](ADR/0042-per-band-frequency-plan.md) |
-| Live VNA control, additional full-wave engines, and release signing | Need hardware, an engine decision, or release credentials | D1–D3 in the active queue table, [`ROADMAP.md`](ROADMAP.md) |
+| Additional full-wave engines (MoMWire) | Owner approved a gated evaluation; no production integration until MW3/MW4/MW5 pass, and no "high accuracy" claim without MW3 | MW1–MW8 in the active queue table, [`ROADMAP.md`](ROADMAP.md), [`spikes/momwire-solver-evaluation.md`](spikes/momwire-solver-evaluation.md) |
+| Live VNA control and release signing | Need hardware or release credentials | D1 and D3 in the active queue table, [`ROADMAP.md`](ROADMAP.md) |
 
 ## Current baseline
 
