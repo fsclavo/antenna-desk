@@ -19008,6 +19008,68 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "The Wilkinson feed-network solve failed.",
         Language.SPANISH: "Falló la resolución de la red Wilkinson.",
     },
+    "diagnostic.hybrid.pattern_reconstruction": {
+        Language.ENGLISH: (
+            "Pattern reconstructed from the branch-line hybrid port voltages; the hybrid "
+            "input is the CP system SWR reference."
+        ),
+        Language.SPANISH: (
+            "Patrón reconstruido desde las tensiones de puerto del híbrido de línea "
+            "ramificada; la entrada del híbrido es la referencia de ROE del sistema de "
+            "polarización circular."
+        ),
+    },
+    "diagnostic.hybrid.ideal_branch_line": {
+        Language.ENGLISH: (
+            "The branch-line hybrid, isolated termination, and feed are ideal; measured "
+            "data, broadband behavior, and component parasitics are not modeled."
+        ),
+        Language.SPANISH: (
+            "El híbrido de línea ramificada, la terminación aislada y la alimentación son "
+            "ideales; no se modelan datos medidos, comportamiento de banda ancha ni "
+            "parásitos de componentes."
+        ),
+    },
+    "diagnostic.hybrid.isolation_semantics": {
+        Language.ENGLISH: (
+            "The isolated termination is internal and its dissipation is included in "
+            "network loss; explicit hybrid isolation and H/V output coupling are separate "
+            "results in the feed/report slice."
+        ),
+        Language.SPANISH: (
+            "La terminación aislada es interna y su disipación se incluye en la pérdida de "
+            "red; el aislamiento explícito del híbrido y el acoplamiento entre las salidas "
+            "H y V son resultados separados en la etapa de red e informes."
+        ),
+    },
+    "diagnostic.hybrid.power_budget_unavailable": {
+        Language.ENGLISH: (
+            "The reconstructed multi-source power budget is not used; realized gain is "
+            "adjusted from the N-port hybrid solution."
+        ),
+        Language.SPANISH: (
+            "No se usa el balance de potencia multifuente reconstruido; la ganancia "
+            "realizada se ajusta desde la solución N-port del híbrido."
+        ),
+    },
+    "diagnostic.hybrid.port_count_mismatch": {
+        Language.ENGLISH: "The branch-line hybrid requires exactly two antenna ports.",
+        Language.SPANISH: "El híbrido de línea ramificada requiere exactamente dos puertos de antena.",
+    },
+    "diagnostic.hybrid.feed_network_conflict": {
+        Language.ENGLISH: (
+            "The hybrid solve takes its network from the hybrid configuration; the "
+            "simulation spec must not also carry a feed network."
+        ),
+        Language.SPANISH: (
+            "La resolución del híbrido toma su red de la configuración del híbrido; la "
+            "especificación de simulación no debe incluir también una red de alimentación."
+        ),
+    },
+    "diagnostic.hybrid.solve_failed": {
+        Language.ENGLISH: "The branch-line hybrid feed-network solve failed.",
+        Language.SPANISH: "Falló la resolución de la red de alimentación del híbrido de línea ramificada.",
+    },
     "diagnostic.normalization.negative_resistance": {
         Language.ENGLISH: (
             "Negative input resistance: the passive antenna model is invalid. "

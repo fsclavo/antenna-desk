@@ -131,6 +131,24 @@ def test_copies_are_identical_and_separated_by_the_declared_spacing() -> None:
     )
 
 
+def test_two_port_builder_keeps_both_driven_elements_continuous() -> None:
+    for mode in DualPolarizationMode:
+        parameters = dual_polarization_yagi_parameters(
+            frequency_hz=FREQUENCY_HZ,
+            height_m=12.0,
+            mode=mode,
+        )
+
+        antenna = parameters.to_two_port_antenna()
+
+        assert antenna.feed.wire_id == "H-element-2"
+        assert len(antenna.sources) == 1
+        assert antenna.sources[0].wire_id == "V-element-2"
+        assert "H-element-2" in {wire.id for wire in antenna.wires}
+        assert "V-element-2" in {wire.id for wire in antenna.wires}
+        assert len(antenna.wires) == 10
+
+
 def test_spacing_bounds_are_enforced() -> None:
     wavelength = 299_792_458.0 / FREQUENCY_HZ
     with pytest.raises(ValueError, match="at least"):

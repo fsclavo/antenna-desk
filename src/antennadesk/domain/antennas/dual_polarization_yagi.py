@@ -5,8 +5,9 @@
 The base Yagi is copied twice on a shared boom axis: horizontal elements along
 y and vertical elements along z. The two copies are separated by a symmetric
 longitudinal offset, so their element centers do not coincide. DP2 uses ideal
-sources; the hybrid, feed lines, terminated port, conductive boom, and CP
-optimizer are later slices. See ADR-0060.
+sources or the split-open inactive-port model; DP3 adds a two-port builder with
+both driven elements continuous. The hybrid feed, feed lines, terminated port,
+conductive boom, and CP optimizer are later slices. See ADR-0060 and ADR-0061.
 """
 
 from __future__ import annotations
@@ -188,6 +189,53 @@ class DualPolarizationYagiParameters:
         if self.mode is DualPolarizationMode.CUSTOM:
             return self.custom_phase_deg
         return 0.0
+
+    def to_two_port_antenna(self, *, name: str | None = None) -> AntennaModel:
+        """Build the two-port antenna used by the hybrid Y-matrix solve.
+
+        Both driven elements remain continuous and both ports are present,
+        independent of the display/feed mode. The vertical source is a port
+        marker; the Y-matrix extractor replaces both amplitudes with its own
+        drive pattern.
+        """
+
+        base = self.yagi.to_antenna(include_support=False)
+        horizontal = tuple(
+            _shift(_rename(wire, "H"), dx_m=-self.spacing_m / 2.0) for wire in base.wires
+        )
+        vertical = tuple(
+            _shift(
+                _rename(
+                    _rotate_about_boom(wire, axis_z_m=self.yagi.height_m),
+                    "V",
+                ),
+                dx_m=self.spacing_m / 2.0,
+            )
+            for wire in base.wires
+        )
+        driven_id = base.feed.wire_id
+        driven = next(wire for wire in base.wires if wire.id == driven_id)
+        support = tuple(
+            _shift(wire, dx_m=-self.spacing_m / 2.0) for wire in self.yagi.support_wires()
+        )
+        return AntennaModel(
+            name=name or f"{self.template_name} (two-port)",
+            design_frequency_hz=base.design_frequency_hz,
+            wires=(*horizontal, *vertical, *support),
+            feed=FeedPoint(
+                wire_id=f"H-{driven_id}",
+                offset_m=driven.length_m / 2.0,
+            ),
+            environment=base.environment,
+            sources=(
+                Source(
+                    wire_id=f"V-{driven_id}",
+                    offset_m=driven.length_m / 2.0,
+                    amplitude=1.0,
+                    phase_deg=0.0,
+                ),
+            ),
+        )
 
     def to_antenna(self, *, name: str | None = None) -> AntennaModel:
         base = self.yagi.to_antenna(include_support=False)

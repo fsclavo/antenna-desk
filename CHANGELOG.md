@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **DP3 two-port hybrid solve (internal).** The crossed Yagi can now be built
+  with both driven elements continuous and solved through the branch-line
+  quadrature hybrid: 2×2 antenna Y extraction, hybrid input impedance/SWR,
+  per-port powers and impedances, network loss including isolated-termination
+  dissipation, and pattern reconstruction from the solved port voltages. Not
+  yet exposed in the UI or project schema; H/V ideal modes are unchanged.
+  Evidence C; real `nec2c` cross-checks cover the Y matrix, power balance, and
+  reconstructed pattern.
+
 ## [0.14.0] - 2026-12-01
 
 ### Added

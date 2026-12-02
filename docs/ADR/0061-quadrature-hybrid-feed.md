@@ -1,7 +1,7 @@
 # ADR-0061 — Quadrature hybrid feed for the dual-polarization Yagi
 
-- **Status:** accepted 2026-12-01; phase 1 (branch-line network) implemented,
-  phases 2–4 pending
+- **Status:** accepted 2026-12-01; phase 1 (branch-line network) and phase 2
+  (two-port antenna/Y/pattern) implemented, phases 3–4 pending
 - **Date:** 2026-12-01
 - **Related:** ADR-0054, ADR-0060,
   [`../AUTONOMOUS_BACKLOG.md`](../AUTONOMOUS_BACKLOG.md) §DP3
@@ -229,8 +229,23 @@ Phase 1 is implemented 2026-12-01:
   and mismatched power balance, branch loss, the narrowband design-frequency
   behavior, and parameter validation.
 
-Phases 2–4 are pending: two-port antenna extraction, feed lines and matching,
-schema/UI/reports, and deterministic branch tolerance corners.
+Phase 2 is implemented 2026-12-02:
+
+- `DualPolarizationYagiParameters.to_two_port_antenna()` keeps both driven
+  elements continuous and exposes both center ports independent of the display
+  mode;
+- `application/hybrid_feed.py` extracts the 2×2 antenna Y with the existing
+  `extract_antenna_y_matrices()`, solves `branch_line_hybrid()` through the
+  N-port solver, and reconstructs the pattern from the solved H/V port
+  voltages;
+- the hybrid input impedance/SWR, per-port V/I/Z/P, total network loss
+  (including isolated-termination dissipation), and the CP pattern, axial
+  ratio, and sense are reported;
+- real `nec2c` coverage cross-checks Y-matrix reciprocity, the circuit power
+  balance, and a direct two-source NEC reconstruction of the same pattern.
+
+Phases 3–4 are pending: feed lines and per-port matching, explicit isolation
+reporting, schema/UI/reports, and deterministic branch tolerance corners.
 
 ## Implementation phases
 
