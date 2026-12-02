@@ -134,6 +134,16 @@ Its length-representation spike is complete and ADR-0055 is updated;
 implementation is the next bounded slice. The 5/8, double 5/8, dual-band
 sleeve, and high-gain variants are deliberately excluded.
 
+QA1–QA3 are a cross-cutting test-strength track opened 2026-12-02 and planned
+after the active PIO/DP3P slices. The project already has Hypothesis property
+tests, a weekly report-only `mutmut` job on three domain files, and targeted
+failure-path tests, but it does not have a fault-injection matrix or a mutation
+threshold. The track strengthens the existing evidence without changing the
+solver, domain, schema, container, report, or UI behavior. Recommended order:
+QA1 → QA2 → QA3. QA1 is test-only and can run alongside product work; QA2 adds
+deterministic boundary fault injection; QA3 widens mutation coverage and only
+then considers a threshold. No runtime dependency is added.
+
 Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archive/backlog-completed-2026-11-20.md).
 
 | ID | Task | Size | Depends on | Acceptance |
@@ -197,6 +207,9 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Planned; P2.** Adapter reusing `write_nec2_input`, `parse_nec2_output`, and `normalize_nec2_result`; fixed `bs2`; application-level solver preference; capability gating; diagnostics; result/report metadata; cancellation/timeout; tests/docs. No default change. See §MW6. |
 | MW7 | Promotion gate and evidence closure | M | MW3, MW6 | **Planned; P2/P3.** Measured evidence, parallel optimizer, performance budget, report/UX review, release notes, and a keep-experimental or promote decision. No promotion without MW3. See §MW7. |
 | MW8 | Dependency maintenance and update automation | S | MW6 | **Planned; P3.** Version policy, optional-extra packaging, Dependabot/Renovate, cross-engine CI, upstream watch, and packaging rebuild procedure. No auto-merge. See §MW8. |
+| QA1 | Property-based coverage expansion | S–M | none | **Planned 2026-12-02; P2.** Extend Hypothesis to persistence/container round trips, schema migrations, geometry/units/segmentation, optimizer determinism and bounds, and two-port invariants; keep the solver out of the property loop and add `@example` regressions. See §QA1. |
+| QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Planned 2026-12-02; P2.** Add a test-only fault matrix for atomic save/load, `nec2c` lifecycle, importers, and UI workers; assert rollback, cleanup, structured diagnostics, and no partial state. No production hooks or new dependency. See §QA2. |
+| QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Planned 2026-12-02; P3.** Classify survivors, add tests for real gaps, expand `mutmut` to high-value pure modules, and enforce a documented behavioral score only after three stable weekly runs. No UI mutation and no PR gate. See §QA3. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
@@ -4897,6 +4910,232 @@ optional extra, Dependabot's pip ecosystem can update it when the manifest is
 supported; `uv.lock` support must be verified, with Renovate as the fallback.
 Updates must run the cross-engine matrix and packaging checks and must not
 auto-merge. Dependabot does not cover C++ wheel/platform or PyInstaller risk.
+
+## Test-strength track (QA1–QA3, planned 2026-12-02)
+
+**Status:** planned 2026-12-02; not active. **Priority:** QA1–QA2 P2; QA3 P3.
+**Recommended order:** QA1 → QA2 → QA3. The track is test-only and does not
+block the active PIO/DP3P slices.
+
+**Trigger:** a 2026-12-02 review found three different maturity levels in the
+current test strategy. Property-based testing is already part of the normal
+suite and has found real defects. Mutation testing runs weekly but is narrow and
+report-only. Fault injection exists only as isolated failure-path tests, not as
+a repeatable boundary matrix.
+
+**Current state (2026-12-02):**
+
+- **Property-based:** `hypothesis>=6.170,<7` is a dev dependency. Twelve
+  `@given` tests live in
+  `tests/unit/domain/test_units_properties.py`,
+  `tests/unit/domain/test_geometry_properties.py`,
+  `tests/unit/persistence/test_persistence_properties.py`, and
+  `tests/unit/importers/test_importer_robustness.py`. The
+  [historical QA strategy](archive/qa/QA_STRATEGY_2026-11-04.md) records real
+  defects found by these tests, including an `IndexError` on
+  `parse_nec2_deck(",")` and a `normalize_azimuth_degrees` boundary case.
+- **Mutation:** `mutmut>=3.8,<4` is configured in `[tool.mutmut]` for
+  `domain/design/formulas.py`, `domain/design/intent.py`, and
+  `domain/antennas/dipole.py`. `.github/workflows/mutation.yml` runs weekly on
+  Linux with `continue-on-error: true`. The historical baseline was 304
+  mutants, 240 killed, and 64 message-only survivors; the behavioral score was
+  100 % on that focused subset. It is not a pull-request gate and has no
+  enforced threshold.
+- **Fault injection:** there is no reusable fault-injection helper or matrix.
+  Targeted tests already simulate an atomic-save `os.replace` failure
+  (`tests/integration/persistence/test_project_container.py`), a `nec2c`
+  timeout/cancel (`tests/unit/simulation/test_nec2c_process_wait.py`), failing
+  solvers in application/UI tests, and bundle-import rollback. These are
+  valuable but ad hoc.
+
+**Goal:** make property testing a deliberate, deterministic gate; add a small,
+repeatable fault-injection matrix at the filesystem, subprocess, importer, and
+UI-worker boundaries; and turn mutation testing into a stable weekly signal
+with a documented behavioral threshold. Keep the fast lane fast.
+
+**Non-goals:** no production fault-injection hooks, feature flags, or chaos
+framework; no network/distributed testing (not applicable to a local desktop
+application); no solver calls inside Hypothesis loops; no new numerical
+reference or accuracy claim; no mutation testing on `ui/`; no exact-message
+assertions added only to kill equivalent mutants; no schema, container, solver,
+report, or UI behavior change; no new runtime dependency.
+
+### QA1 — Property-based coverage expansion (P2, S–M)
+
+**Goal:** close the highest-value gaps in the existing property suite without
+turning it into a slow or flaky integration suite.
+
+**Scope:**
+
+1. **Persistence and container invariants.** For generated valid projects,
+   designs, runs, and optimizations within small limits, assert save/load round
+   trips preserve IDs, schema version, fingerprints, and required numeric
+   fields; deterministic saves produce identical bytes; invalid generated
+   payloads raise the documented format/validation error, never an unexpected
+   `KeyError`, `TypeError`, or `OverflowError`.
+2. **Schema migrations.** For every supported migration step, generate
+   representative older payloads, assert the migration is total, reaches the
+   documented version, preserves required fields, and is idempotent where the
+   contract says so. Keep fixtures small; do not generate full pattern arrays.
+3. **Geometry, units, and segmentation.** For every estimator family with a
+   valid intent, assert finite positive dimensions where required, ground
+   clearance where the family requires it, azimuth normalization in `[0, 360)`
+   and idempotent, unit round-trip within the documented tolerance, and
+   segmentation counts/feed placement inside the domain bounds.
+4. **Optimization contracts.** Same seed produces the same result; bounds and
+   locks are respected; an invalid candidate is rejected rather than clamped;
+   Apply Best never returns an out-of-bounds design.
+5. **Two-port/link math.** Assert passive-network invariants, cascade
+   associativity, reciprocity for reciprocal constructs, and finite
+   impedance/SWR over the supported parameter ranges. Keep the existing
+   scikit-rf comparisons as deterministic oracles; do not duplicate them as
+   random tests.
+6. **Harness.** Register one CI Hypothesis profile with explicit
+   `max_examples`, `deadline`, and health-check policy in `tests/conftest.py`;
+   do not rely on a local `.hypothesis` database in CI. Add an explicit
+   `@example` regression for every defect found in this item. Mark genuinely
+   slow properties so the `fast` lane stays fast.
+
+**Out of scope:** real `nec2c` runs; full 1°/2° pattern payloads; UI event
+loops; performance assertions.
+
+**Acceptance:**
+
+- At least one property test per area above, with documented strategies and
+  bounds.
+- All new properties are deterministic and pass in the normal CI pytest
+  invocation; no new flaky test, sleep, or solver dependency.
+- Every new failure becomes a deterministic `@example` regression; the fast
+  lane runtime is recorded before and after and does not grow materially.
+- Full gate green: `ruff check`, `ruff format --check`, both `mypy` passes, and
+  `pytest`.
+
+**Likely files:** the four existing property-test modules, new
+`tests/unit/optimization/test_*_properties.py` and
+`tests/unit/persistence/test_*_properties.py` files, and
+`tests/conftest.py`. Test-only; no production module should change.
+
+**Effort:** S–M (2–4 days). **Risk:** low; the main risk is slow or flaky
+strategies, mitigated by small bounds and explicit CI settings.
+
+### QA2 — Boundary fault-injection matrix (P2, M)
+
+**Goal:** make failure behavior at the application's real boundaries
+repeatable and explicit, without adding production hooks or a chaos framework.
+
+**Scope:** add a small test-only helper, for example
+`tests/support/faults.py`, with context managers/fakes for the matrix below.
+Reuse and extend the existing failure tests rather than replacing them.
+
+| Boundary | Injected fault | Required behavior |
+|---|---|---|
+| Project save | `os.replace`, `fsync`, or a streamed write raises `OSError`, `ENOSPC`, or `PermissionError`; partial write | Previous project remains intact; temporary/spool files are removed; a structured `ProjectFormatError`/size error reaches the caller |
+| Project load | Truncated ZIP, missing/extra entry, duplicate or traversal path, CRC/SHA mismatch, oversized entry | `ProjectFormatError`; no partial project; bounded reads; no path escape |
+| `nec2c` process | Spawn failure, timeout, cancellation, non-zero exit, empty/truncated/invalid-UTF-8/oversized output | `SimulationStatus.FAILED` or `CANCELLED`; specific diagnostic code; no partial run persisted; child terminated/killed |
+| Imports | Truncated/corrupt VNA, NEC, MMANA, or Touchstone input; bad bundle asset or manifest | Documented `ValueError`/format error with a useful message; no unexpected exception; no partial state |
+| UI/application worker | Exception in `run`, cancellation, stale completion after a newer request | Error surfaced once; controls restored; newest generation wins; no modal hang or crash |
+
+**Assertions:** the matrix must assert the contract, not the mock: no silent
+success, no partial file/run, cleanup of temporary paths, structured
+diagnostics, unchanged state after failure, and no GUI-thread blocking. Use
+`monkeypatch`, fakes, and `tmp_path`; keep at least one real-filesystem test per
+boundary so the fakes do not become the only evidence.
+
+**Out of scope:** network faults, latency injection, random chaos, production
+fault hooks, retry policy changes, and solver-output numerical changes.
+
+**Acceptance:**
+
+- Every row in the matrix has at least one deterministic test, with the
+  expected exception/diagnostic and cleanup asserted.
+- Existing real-`nec2c` integration tests remain the end-to-end oracle; the
+  injected process tests stay unit-level.
+- No new dependency; no sleep-based synchronization in UI tests.
+- Full gate green.
+
+**Likely files:** new `tests/support/faults.py`;
+`tests/integration/persistence/test_project_container.py`;
+`tests/unit/simulation/test_nec2c_*`;
+`tests/unit/importers/*`; `tests/unit/application/*`;
+`tests/ui/test_workers.py`; `tests/conftest.py`.
+
+**Effort:** M (1–2 weeks). **Risk:** medium; over-mocking can hide real
+behavior. Mitigate with one real-filesystem and one real-process regression per
+boundary where practical.
+
+### QA3 — Mutation scope and behavioral threshold (P3, S–M)
+
+**Goal:** turn the weekly mutation run from a narrow report into a stable,
+documented signal that protects high-value pure logic without slowing pull
+requests.
+
+**Scope:**
+
+1. Re-run the current `[tool.mutmut]` subset and record total, killed, survived,
+   and runtime. Classify every survivor as equivalent/message-only, missing
+   assertion, or untested branch. Do not add exact-message assertions only to
+   kill equivalent mutants.
+2. Add deterministic tests for the real gaps. Prefer behavioral assertions and
+   public contracts over implementation details.
+3. Expand `source_paths` one module or one small group at a time, measuring
+   runtime after each step. Candidate pure/high-value modules:
+   `domain/design/estimate.py`, `estimators.py`, `band_plan.py`,
+   `frequency_scale.py`, `component_calculators.py`, `tuner.py`, `smith_chart.py`;
+   `domain/simulation/bands.py`, `budget.py`, `link.py`, `metrics.py`,
+   `pattern.py`, `resonance.py`, `segmentation.py`;
+   `domain/optimization/constraints.py`, `variables.py`, `pareto.py`,
+   `recommendations.py`. Add `persistence/schema.py` only after the smaller
+   modules are stable; migrations are slow and deserve their own slice.
+4. Update `pytest_add_cli_args_test_selection` and the `also_copy` list with each
+   expansion. Keep the weekly Linux job; `mutmut` is Unix-only.
+5. Define a **behavioral mutation score** that excludes documented
+   equivalent/message-only mutants. Set a threshold only after at least three
+   consecutive weekly runs are stable; then remove `continue-on-error` for the
+   threshold check while keeping the job weekly and out of the pull-request
+   gate. If a threshold is not yet defensible, keep the job report-only and
+   record the reason.
+
+**Out of scope:** mutation testing on `ui/`, `application/` orchestration, or
+the whole package; per-PR mutation runs; asserting exact exception messages
+solely to raise the score; changing runtime behavior for testability.
+
+**Acceptance:**
+
+- Baseline and survivor classification are recorded in this backlog or
+  `docs/VALIDATION_PLAN.md`.
+- `source_paths` covers the agreed high-value modules, with matching test
+  selection and `also_copy` entries; runtime stays within the weekly job's
+  30-minute budget or the job is split into documented groups.
+- A behavioral threshold is documented and enforced only after the stability
+  period; the weekly job is green on the agreed baseline.
+- No production code change; full gate green.
+
+**Likely files:** `pyproject.toml` (`[tool.mutmut]`),
+`.github/workflows/mutation.yml`, tests for the newly covered modules, and
+`docs/VALIDATION_PLAN.md`.
+
+**Effort:** S–M (3–5 days, spread over weekly runs). **Risk:** medium;
+equivalent mutants and runtime can grow quickly. Mitigate by widening one
+module at a time, documenting equivalents, and keeping the job weekly.
+
+### Track order and acceptance
+
+| Item | Priority | Size | Depends on | Outcome |
+|---|---|---|---|---|
+| QA1 | P2 | S–M | none | Deterministic property coverage for persistence/migrations, geometry/units, optimization, and link math |
+| QA2 | P2 | M | QA1 (soft) | Repeatable fault matrix for save/load, `nec2c`, imports, and UI workers |
+| QA3 | P3 | S–M | QA1; QA2 (soft) | Wider mutation scope and a documented behavioral threshold |
+
+The recommended order is **QA1 → QA2 → QA3**. QA1 is test-only and can run
+alongside product work. QA2 is independent of product code and follows QA1.
+QA3 comes last because a stronger property/fault suite makes mutation survivors
+more meaningful and reduces the risk of chasing equivalent mutants.
+
+**Cross-cutting acceptance:** each item leaves the full gate green; no solver,
+schema, container, report, or UI behavior changes; no new runtime dependency;
+the fast lane remains fast; every discovered defect gets a deterministic
+regression test; and Windows/Linux behavior is not weakened with platform
+skips.
 
 ## Historical design notes
 
