@@ -280,7 +280,8 @@ N-port feed-network solver (`domain/antennas/feed_network.py`) combines a
 feed-network admittance matrix with the antenna Y-matrix extracted at the level
 ports. The Wilkinson feed mode uses it to solve an equal N-way divider and feed
 lines, then reconstructs the pattern with ideal sources at the solved port
-voltages. The DP3 dual-polarization hybrid mode uses the same solver with a
+voltages. The driven Y-matrix runs request no far field; only the port currents
+are needed. The DP3 dual-polarization hybrid mode uses the same solver with a
 branch-line quadrature network, two internal port lines, per-port matching, and
 an internal isolated termination; it reconstructs the CP pattern from the
 solved H/V voltages. Both wrappers request the far field only at the planned

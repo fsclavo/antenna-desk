@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   five planned snapshots now carries five patterns instead of 100, restoring
   the planned run and save size. A disabled far field and the legacy empty
   snapshot list keep their previous behavior.
+- **Antenna Y-matrix extraction no longer computes far fields.** The driven
+  extraction runs only need port currents, so `extract_antenna_y_matrices()`
+  forces the far field off and clears the pattern list. Hybrid and Wilkinson
+  results are unchanged; the two extraction runs no longer spend time or memory
+  on pattern output.
 
 ### Added
 

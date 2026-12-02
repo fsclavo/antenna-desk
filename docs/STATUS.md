@@ -4,9 +4,18 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P1 snapshot-aware reconstruction complete; DP3P2 next)
+DP3P1/DP3P2 complete; DP3P3 next)
 
 ## Where we are
+
+- DP3P2 is **implemented 2026-12-02**. The antenna Y-matrix extraction now
+  forces the far field off and clears the pattern list for every driven run;
+  only the port currents are needed. A recording fake verifies the driven
+  specs, the absent patterns, and the unchanged Y matrix, and the real NEC
+  hybrid, Wilkinson, and network Y-matrix regressions pass unchanged. No
+  solver, domain, schema, pattern, or numerical-reference change. Gate:
+  **5,112 passed, 1 skipped**; solver-marked integration: **203 passed**.
+  DP3P3 is next.
 
 - DP3P1 is **implemented 2026-12-02**. Hybrid and Wilkinson single-frequency
   reconstructions now request the far field only at the planned pattern
@@ -16,8 +25,8 @@ DP3P1 snapshot-aware reconstruction complete; DP3P2 next)
   empty snapshot list keeps the legacy every-frequency behavior and a disabled
   far field stays disabled. No container, schema, solver, or numerical-
   reference change. Gate: **5,109 passed, 1 skipped**; solver-marked
-  integration: **203 passed**. DP3P2 (disable far field for Y extraction) is
-  next. See §DP3P in [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+  integration: **203 passed**. See §DP3P in
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 
 - DP3 **ADR-0061 is accepted 2026-12-01 and implemented 2026-12-02**.
   Phases **1–4** are complete: branch-line network, two-port antenna/Y/pattern,
@@ -354,11 +363,11 @@ DP3P1 snapshot-aware reconstruction complete; DP3P2 next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Continue **DP3P**: DP3P1 is done; implement DP3P2 (disable far field for Y
-   extraction), then DP3P3 (oversized-pattern warning), and DP3P4 (performance
-   and save-size benchmark record). DP3P5 is optional. Then DP4: CP-aware
-   optimization and axial-ratio presentation, after its own design pass. Keep
-   DP5 blocked on the boom ADR and a traceable reference.
+2. Continue **DP3P**: DP3P1 and DP3P2 are done; implement DP3P3 (oversized
+   pattern-run warning) and DP3P4 (performance and save-size benchmark record).
+   DP3P5 is optional. Then DP4: CP-aware optimization and axial-ratio
+   presentation, after its own design pass. Keep DP5 blocked on the boom ADR
+   and a traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

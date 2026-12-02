@@ -16,6 +16,7 @@ from dataclasses import dataclass, replace
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.feed import FeedPoint, Source
 from ..domain.antennas.feed_network import Matrix
+from ..domain.simulation.far_field import FarFieldRequest
 from ..domain.simulation.result import SimulationResult, SimulationStatus
 from ..domain.simulation.spec import SimulationSpec
 from .ports.antenna_solver import AntennaSolver, ProgressCallback
@@ -58,7 +59,13 @@ def extract_antenna_y_matrices(
         raise ValueError("antenna port locations must be unique")
 
     antenna_model = replace(model, transmission_lines=())
-    driven_spec = replace(spec, co_simulate_feed_network=False, feed_network=None)
+    driven_spec = replace(
+        spec,
+        co_simulate_feed_network=False,
+        feed_network=None,
+        far_field=FarFieldRequest(enabled=False),
+        pattern_frequencies_hz=(),
+    )
     runs: list[SimulationResult] = []
     for driven_index, (wire_id, offset_m) in enumerate(ports):
         sources = tuple(

@@ -354,7 +354,9 @@ has named external ports and an optional set of internal nodes:
 The antenna admittance matrix is extracted from NEC in
 `application/feed_network_y.py`: each level port is driven with 1 V while the
 other ports are held at a near-zero 1 µV source (a nec2c workaround for its
-zero-EX default), and the source currents form the short-circuit Y-matrix.
+zero-EX default), and the source currents form the short-circuit Y-matrix. The
+driven runs disable the far field and clear the pattern list; only the port
+currents are used.
 `application/wilkinson_feed.py` wraps the NEC solver, solves the feed network,
 and reconstructs the combined pattern. `application/hybrid_feed.py` does the
 same for the crossed-Yagi branch-line hybrid and adds the hybrid input,
