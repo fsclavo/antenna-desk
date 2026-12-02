@@ -3743,7 +3743,8 @@ degrades CP unacceptably, stop and choose a different geometry before DP2.
 geometry, persistence, catalog routes, inline editor, dialog, scene, reports,
 optimizer-unavailable reason, and real `nec2c` tests are implemented. Full gate
 with `NEC2C`: **5,038 passed, 1 skipped**; solver-marked integration: **199
-passed**. Manual desktop QA remains pending. The
+passed**. Manual desktop QA passed on 2026-12-01; see
+`docs/archive/qa/QA_PASS_2026-12-01_dp2.md`. The
 hybrid, isolation, per-port powers, and CP system SWR remain DP3; the
 conductive boom and measured validation remain DP5. See ADR-0060 and
 `docs/spikes/dp1-crossed-yagi-spike.md`.

@@ -17,9 +17,9 @@
   hybrid input; the hybrid, isolation, per-port powers, and CP system SWR
   remain DP3. Evidence C, no CP optimizer, no conductive boom. Full gate with
   `NEC2C`: **5,038 passed, 1 skipped**; solver-marked integration: **199
-  passed**. Manual DP2 QA is still pending. See
-  [`ADR-0060`](ADR/0060-dual-polarization-yagi.md) and the
-  [`DP2 QA checklist`](archive/qa/QA_CHECKLIST_2026-12-01_dp2.md).
+  passed**. The manual desktop pass also passed on 2026-12-01. See
+  [`ADR-0060`](ADR/0060-dual-polarization-yagi.md) and
+  [`QA_PASS_2026-12-01_dp2.md`](archive/qa/QA_PASS_2026-12-01_dp2.md).
 - DP1 is **complete 2026-12-01**. ADR-0060 accepts a composed crossed-Yagi
   family for DP2: identical H/V copies, symmetric longitudinal spacing
   (default 0.025 λ, minimum 0.01 λ), a shared boom axis and mast, H/V/RHCP/LHCP
@@ -315,17 +315,21 @@
 
 ## Next
 
-1. Verify the published 0.13.0 artifacts and checksums on the target desktops.
-2. Start DP3, the two-port/quadrature-hybrid feed for the crossed Yagi, from
+1. Publish `0.14.0`: tag `v0.14.0`, push, verify the 12 assets and six
+   checksums, and smoke-test the Windows installer/portable zip. The candidate
+   gate, local artifact checksums, and publication checklist are in
+   [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
+2. Verify the published 0.13.0 artifacts and checksums on the target desktops.
+3. Start DP3, the two-port/quadrature-hybrid feed for the crossed Yagi, from
    the accepted DP1/DP2 boundary. DP2 is implemented with schema 75; DP3 adds
    the hybrid input, isolation, per-port powers, feed lines, and a meaningful
    CP system SWR.
-3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
-4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
+4. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
+5. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
-5. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
+6. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
    their own spikes and ADRs exist.
-6. Keep DL8 blocked until a validated terrain model or second engine exists.
+7. Keep DL8 blocked until a validated terrain model or second engine exists.
 
 Active execution details, acceptance criteria, and blockers live in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). Product direction lives in

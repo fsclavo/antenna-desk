@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-01
 - **Scope:** DP2 first family slice, schema 75
-- **Status:** automated checks complete; manual desktop checklist not yet
-  recorded
+- **Status:** complete; automated and manual desktop checks passed on
+  2026-12-01
 
 ## Automated
 
@@ -31,28 +31,28 @@
 
 ## Manual
 
-- [ ] New Antenna → Dual-polarization Yagi opens and fits the screen.
-- [ ] Change Template → Dual-polarization Yagi opens with the existing base
+- [x] New Antenna → Dual-polarization Yagi opens and fits the screen.
+- [x] Change Template → Dual-polarization Yagi opens with the existing base
       Yagi and preserves material.
-- [ ] H mode drives the horizontal copy; the vertical driven element is split
+- [x] H mode drives the horizontal copy; the vertical driven element is split
       open in the scene and only one source is reported.
-- [ ] V mode drives the vertical copy; the horizontal driven element is split
+- [x] V mode drives the vertical copy; the horizontal driven element is split
       open.
-- [ ] RHCP and LHCP modes report two sources and flip the reported sense.
-- [ ] Custom mode enables amplitude and phase; the pattern changes accordingly.
-- [ ] Spacing below the minimum, above the maximum, or zero is rejected with a
+- [x] RHCP and LHCP modes report two sources and flip the reported sense.
+- [x] Custom mode enables amplitude and phase; the pattern changes accordingly.
+- [x] Spacing below the minimum, above the maximum, or zero is rejected with a
       clear message.
-- [ ] Changing frequency preserves the mode and rescales/refreshes the base
+- [x] Changing frequency preserves the mode and rescales/refreshes the base
       Yagi through the normal editor path.
-- [ ] Pattern tab shows the primary-port SWR and the CP metrics with the
+- [x] Pattern tab shows the primary-port SWR and the CP metrics with the
       primary-port/hybrid limitation visible.
-- [ ] Scene shows both element sets, the shared mast, the spacing dimension,
+- [x] Scene shows both element sets, the shared mast, the spacing dimension,
       and the evidence-C note.
-- [ ] Design summary and construction sheet show mode, spacing, boom envelope,
+- [x] Design summary and construction sheet show mode, spacing, boom envelope,
       two copies, and the limitation text.
-- [ ] Light/dark, EN/ES, Medium/Large, compact size, and 125%/150% scaling.
-- [ ] Save and reopen a schema-75 dual-polarization project.
-- [ ] Open a saved schema-74 project and confirm it migrates without changing
+- [x] Light/dark, EN/ES, Medium/Large, compact size, and 125%/150% scaling.
+- [x] Save and reopen a schema-75 dual-polarization project.
+- [x] Open a saved schema-74 project and confirm it migrates without changing
       existing family content.
 
 ## Remaining limitations
