@@ -1,6 +1,7 @@
 # ADR-0061 — Quadrature hybrid feed for the dual-polarization Yagi
 
-- **Status:** accepted for DP3 2026-12-01; implementation not started
+- **Status:** accepted 2026-12-01; phase 1 (branch-line network) implemented,
+  phases 2–4 pending
 - **Date:** 2026-12-01
 - **Related:** ADR-0054, ADR-0060,
   [`../AUTONOMOUS_BACKLOG.md`](../AUTONOMOUS_BACKLOG.md) §DP3
@@ -37,21 +38,21 @@ black-box ideal S-parameter block for DP3.
 
 ### Topology and port numbering
 
-The four hybrid nodes are:
+The hybrid has three external ports plus one internal node:
 
-| Node | Role |
+| Port | Role |
 |---|---|
-| 1 | transmitter input |
-| 2 | isolated port, terminated internally in the reference impedance |
-| 3 | output that feeds the **vertical** antenna port for the default LHCP mapping |
-| 4 | output that feeds the **horizontal** antenna port for the default LHCP mapping |
+| `input` | transmitter input |
+| `h` | horizontal output, coupled arm; default LHCP mapping |
+| `v` | vertical output, through arm; default LHCP mapping |
+| `isolated` | internal node terminated in the reference impedance |
 
 The branch-line is the standard four-arm network:
 
-- series arms **1–3** and **2–4** are quarter-wave lines of
+- series arms **input–v** and **isolated–h** are quarter-wave lines of
   `Z0 / sqrt(2)`;
-- shunt arms **1–2** and **3–4** are quarter-wave lines of `Z0`;
-- the isolated node **2** has a shunt `Z0` termination to the common reference.
+- shunt arms **input–isolated** and **h–v** are quarter-wave lines of `Z0`;
+- the isolated node has a shunt `Z0` termination to the common reference.
 
 The network is solved at the hybrid design frequency `f0`, with the quarter-wave
 lengths evaluated at `f0`. It is narrowband: the solver evaluates the network
@@ -59,10 +60,10 @@ at every requested frequency, but the ADR makes no broadband, coupled-line, or
 multi-section guarantee. The UI must show `f0` and the frequency-sweep
 limitation, as the Wilkinson mode does.
 
-The output naming is chosen so that, for the tested +x forward axis, node 3
-(vertical) leads node 4 (horizontal) by 90°. That matches the DP2 convention
-where the vertical source at +90° reports LHCP. The exact sign is locked by the
-real NEC CP regression; the other sense is obtained by swapping the two output
+The output naming is chosen so that, for the tested +x forward axis, `v`
+(through) leads `h` (coupled) by 90°. That matches the DP2 convention where the
+vertical source at +90° reports LHCP. The exact sign is locked by the real NEC
+CP regression; the other sense is obtained by swapping the two output
 connections, not by adding a scalar phase correction. The UI labels the
 selected sense and the reference port.
 
@@ -212,6 +213,24 @@ Costs and limitations:
 - Satellite link-budget analysis.
 - A conductive boom or measured crossed-Yagi validation; those remain DP5.
 - A CP optimizer; that remains DP4.
+
+## Implementation status
+
+Phase 1 is implemented 2026-12-01:
+
+- `branch_line_hybrid()` in `domain/antennas/feed_network.py` builds the
+  three-external-port network with an internal isolated `Z0` termination;
+- the four quarter-wave arms use `Z0 / sqrt(2)` series and `Z0` shunt lines;
+- port `v` (through) leads port `h` (coupled) by 90° for the default LHCP
+  mapping;
+- optional branch matched loss, velocity factor, length override, and isolated
+  load are supported;
+- tests cover the ideal S-matrix, the standard scikit-rf cross-check, matched
+  and mismatched power balance, branch loss, the narrowband design-frequency
+  behavior, and parameter validation.
+
+Phases 2–4 are pending: two-port antenna extraction, feed lines and matching,
+schema/UI/reports, and deterministic branch tolerance corners.
 
 ## Implementation phases
 

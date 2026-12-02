@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import cmath
 import math
 
 import pytest
@@ -14,6 +15,7 @@ from antennadesk.domain.antennas.feed_network import (
     SeriesRlBranch,
     TransmissionLineBranch,
     TwoPortBranch,
+    branch_line_hybrid,
     n_way_wilkinson,
     solve_feed_network,
     two_way_wilkinson,
@@ -85,6 +87,147 @@ def test_two_way_wilkinson_matches_scikit_rf() -> None:
                 reference[row, column],
                 abs=1e-9,
             )
+
+
+def test_branch_line_hybrid_s_matrix_is_ideal() -> None:
+    network = branch_line_hybrid(frequency_hz=FREQUENCY_HZ)
+    s = network.s_matrix(FREQUENCY_HZ)
+
+    assert s[0][0] == pytest.approx(0.0, abs=1e-12)
+    assert s[1][1] == pytest.approx(0.0, abs=1e-12)
+    assert s[2][2] == pytest.approx(0.0, abs=1e-12)
+    assert abs(s[1][0]) == pytest.approx(1.0 / math.sqrt(2.0))
+    assert abs(s[2][0]) == pytest.approx(1.0 / math.sqrt(2.0))
+    assert s[1][0] == pytest.approx(-1.0 / math.sqrt(2.0))
+    assert s[2][0] == pytest.approx(-1j / math.sqrt(2.0))
+    assert cmath.phase(s[2][0] / s[1][0]) == pytest.approx(math.pi / 2.0)
+    assert s[1][2] == pytest.approx(0.0, abs=1e-12)
+    assert s[2][1] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_branch_line_hybrid_matches_scikit_rf() -> None:
+    skrf = pytest.importorskip("skrf")
+    from skrf.circuit import Circuit
+
+    frequency = skrf.Frequency.from_f([FREQUENCY_HZ], unit="Hz")
+    media = skrf.media.DefinedGammaZ0(
+        frequency,
+        z0=50.0,
+        gamma=1j * math.tau * FREQUENCY_HZ / SPEED_OF_LIGHT,
+    )
+    length = SPEED_OF_LIGHT / FREQUENCY_HZ / 4.0
+    series_z = 50.0 / math.sqrt(2.0)
+    input_v = media.line(d=length, unit="m", z0=series_z)
+    input_v.name = "input-v"
+    isolated_h = media.line(d=length, unit="m", z0=series_z)
+    isolated_h.name = "isolated-h"
+    input_isolated = media.line(d=length, unit="m", z0=50.0)
+    input_isolated.name = "input-isolated"
+    h_v = media.line(d=length, unit="m", z0=50.0)
+    h_v.name = "h-v"
+    port_input = Circuit.Port(frequency, "input")
+    port_h = Circuit.Port(frequency, "h")
+    port_v = Circuit.Port(frequency, "v")
+    ground = Circuit.Ground(frequency, "ground")
+    load = Circuit.SeriesImpedance(frequency, 50.0, "isolated-load")
+    circuit = Circuit(
+        [
+            [(port_input, 0), (input_v, 0), (input_isolated, 0)],
+            [(port_v, 0), (input_v, 1), (h_v, 1)],
+            [(port_h, 0), (isolated_h, 1), (h_v, 0)],
+            [(input_isolated, 1), (isolated_h, 0), (load, 0)],
+            [(load, 1), (ground, 0)],
+        ]
+    )
+    reference = circuit.s_external[0]
+    ours = branch_line_hybrid(frequency_hz=FREQUENCY_HZ).s_matrix(FREQUENCY_HZ)
+    # skrf reports the external ports as input, v, h for this circuit.
+    permutation = (0, 2, 1)
+
+    for row in range(3):
+        for column in range(3):
+            assert ours[row][column] == pytest.approx(
+                reference[permutation[row], permutation[column]],
+                abs=1e-9,
+            )
+
+
+def test_branch_line_hybrid_power_balance_with_matched_loads() -> None:
+    network = branch_line_hybrid(frequency_hz=FREQUENCY_HZ)
+    solution = solve_feed_network(
+        network,
+        [[1.0 / 50.0 + 0.0j, 0.0j], [0.0j, 1.0 / 50.0 + 0.0j]],
+        frequency_hz=FREQUENCY_HZ,
+    )
+
+    assert solution.input_impedance_ohm == pytest.approx(50.0 + 0.0j, abs=1e-9)
+    assert solution.antenna_port_powers_w[0] == pytest.approx(
+        solution.antenna_port_powers_w[1],
+        rel=1e-12,
+    )
+    assert sum(solution.antenna_port_powers_w) == pytest.approx(
+        solution.input_power_w,
+        rel=1e-12,
+    )
+    assert solution.network_loss_w == pytest.approx(0.0, abs=1e-9)
+
+
+def test_branch_line_hybrid_power_balance_with_mismatched_loads() -> None:
+    network = branch_line_hybrid(frequency_hz=FREQUENCY_HZ)
+    solution = solve_feed_network(
+        network,
+        [
+            [1.0 / 50.0 + 0.0j, 0.0j],
+            [0.0j, 1.0 / 50.0 + 1.0j / 50.0],
+        ],
+        frequency_hz=FREQUENCY_HZ,
+    )
+
+    assert solution.input_impedance_ohm != pytest.approx(50.0 + 0.0j, abs=1.0)
+    assert sum(solution.antenna_port_powers_w) < solution.input_power_w
+    assert solution.network_loss_w > 0.0
+    assert sum(solution.antenna_port_powers_w) + solution.network_loss_w == pytest.approx(
+        solution.input_power_w,
+        rel=1e-9,
+        abs=1e-9,
+    )
+
+
+def test_branch_line_hybrid_branch_loss_appears_in_network_loss() -> None:
+    network = branch_line_hybrid(
+        frequency_hz=FREQUENCY_HZ,
+        branch_loss_db_per_100m=10.0,
+    )
+    solution = solve_feed_network(
+        network,
+        [[1.0 / 50.0 + 0.0j, 0.0j], [0.0j, 1.0 / 50.0 + 0.0j]],
+        frequency_hz=FREQUENCY_HZ,
+    )
+
+    assert solution.network_loss_w > 0.0
+    assert sum(solution.antenna_port_powers_w) < solution.input_power_w
+
+
+def test_branch_line_hybrid_is_narrowband_at_the_design_frequency() -> None:
+    network = branch_line_hybrid(frequency_hz=FREQUENCY_HZ)
+    at_design = network.s_matrix(FREQUENCY_HZ)
+    off_design = network.s_matrix(FREQUENCY_HZ * 0.8)
+
+    assert abs(at_design[0][0]) == pytest.approx(0.0, abs=1e-12)
+    assert abs(off_design[0][0]) > 0.1
+
+
+def test_branch_line_hybrid_validates_its_parameters() -> None:
+    with pytest.raises(ValueError, match="frequency_hz"):
+        branch_line_hybrid(frequency_hz=0.0)
+    with pytest.raises(ValueError, match="velocity_factor"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, velocity_factor=1.1)
+    with pytest.raises(ValueError, match="branch_loss"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, branch_loss_db_per_100m=-1.0)
+    with pytest.raises(ValueError, match="length_m"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, length_m=0.0)
+    with pytest.raises(ValueError, match="isolated_load_ohm"):
+        branch_line_hybrid(frequency_hz=FREQUENCY_HZ, isolated_load_ohm=0.0)
 
 
 def test_single_line_into_a_matched_load_is_matched() -> None:

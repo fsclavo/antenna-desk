@@ -7,12 +7,13 @@
 
 ## Where we are
 
-- DP3 **ADR-0061 is accepted 2026-12-01**; implementation has not started. The
-  decision is a branch-line quadrature hybrid solved by the existing N-port
-  solver: four quarter-wave arms, an internally terminated isolated port, two
-  internal feed lines, per-port matching/transformers, a two-port antenna
-  Y-matrix, and explicit hybrid isolation. The hybrid input becomes the CP
-  system SWR reference. Narrowband; no measured hybrid or relay data. See
+- DP3 **ADR-0061 is accepted 2026-12-01**; the **branch-line network phase is
+  implemented**, with phases 2–4 pending. The decision is a branch-line
+  quadrature hybrid solved by the existing N-port solver: four quarter-wave
+  arms, an internally terminated isolated port, two internal feed lines,
+  per-port matching/transformers, a two-port antenna Y-matrix, and explicit
+  hybrid isolation. The hybrid input becomes the CP system SWR reference.
+  Narrowband; no measured hybrid or relay data. See
   [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 - 0.14.0 is **published 2026-12-01**. It packages UX62 pattern radial scales,
   DP2 dual-polarization Yagi with schema 75, and the embedded-Yagi
@@ -334,10 +335,9 @@
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Implement DP3 from the accepted ADR-0061 boundary: branch-line quadrature
-   hybrid, two-port antenna Y extraction, internal isolated termination, input
-   SWR/isolation/per-port powers, two feed lines, per-port matching, schema 76,
-   UI/help, and reports.
+2. Continue DP3 from ADR-0061: phase 1 (branch-line network) is implemented;
+   next are the two-port antenna extraction/pattern, feed lines and per-port
+   matching, schema 76/UI/reports, and branch tolerance corners.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

@@ -543,6 +543,88 @@ def two_way_wilkinson(
     )
 
 
+def branch_line_hybrid(
+    *,
+    frequency_hz: float,
+    system_impedance_ohm: float = 50.0,
+    velocity_factor: float = 1.0,
+    length_m: float | None = None,
+    branch_loss_db_per_100m: float = 0.0,
+    isolated_load_ohm: float | None = None,
+) -> NPortNetwork:
+    """Return an ideal branch-line quadrature hybrid at ``frequency_hz``.
+
+    External ports are ``input``, ``h``, and ``v``. The fourth hybrid port is an
+    internal isolated node terminated in ``isolated_load_ohm`` (default: the
+    system impedance). The four arms are quarter-wave lines: two series arms of
+    ``system_impedance_ohm / sqrt(2)`` and two shunt arms of the system
+    impedance. The horizontal output is the coupled arm and the vertical output
+    is the through arm, so the vertical output leads the horizontal output by
+    90 degrees for the tested forward-axis convention. The network is
+    narrowband; the design frequency is explicit and no broadband claim is
+    made.
+    """
+
+    ensure_positive(frequency_hz, name="frequency_hz")
+    ensure_positive(system_impedance_ohm, name="system_impedance_ohm")
+    ensure_positive(velocity_factor, name="velocity_factor")
+    if velocity_factor > 1.0:
+        raise ValueError("velocity_factor must not exceed 1")
+    if not math.isfinite(branch_loss_db_per_100m) or branch_loss_db_per_100m < 0.0:
+        raise ValueError("branch_loss_db_per_100m must be finite and non-negative")
+    load_ohm = system_impedance_ohm if isolated_load_ohm is None else isolated_load_ohm
+    ensure_positive(load_ohm, name="isolated_load_ohm")
+    quarter_wave_m = _SPEED_OF_LIGHT_M_PER_S / frequency_hz / 4.0 * velocity_factor
+    line_length = quarter_wave_m if length_m is None else length_m
+    ensure_positive(line_length, name="length_m")
+    series_impedance_ohm = system_impedance_ohm / math.sqrt(2.0)
+
+    return NPortNetwork(
+        port_names=("input", "h", "v"),
+        branches=(
+            # Series input-to-vertical and isolated-to-horizontal arms.
+            TransmissionLineBranch(
+                node_a=0,
+                node_b=2,
+                characteristic_impedance_ohm=series_impedance_ohm,
+                length_m=line_length,
+                velocity_factor=velocity_factor,
+                matched_loss_db_per_100m=branch_loss_db_per_100m,
+            ),
+            TransmissionLineBranch(
+                node_a=3,
+                node_b=1,
+                characteristic_impedance_ohm=series_impedance_ohm,
+                length_m=line_length,
+                velocity_factor=velocity_factor,
+                matched_loss_db_per_100m=branch_loss_db_per_100m,
+            ),
+            # Shunt input-to-isolated and horizontal-to-vertical arms.
+            TransmissionLineBranch(
+                node_a=0,
+                node_b=3,
+                characteristic_impedance_ohm=system_impedance_ohm,
+                length_m=line_length,
+                velocity_factor=velocity_factor,
+                matched_loss_db_per_100m=branch_loss_db_per_100m,
+            ),
+            TransmissionLineBranch(
+                node_a=1,
+                node_b=2,
+                characteristic_impedance_ohm=system_impedance_ohm,
+                length_m=line_length,
+                velocity_factor=velocity_factor,
+                matched_loss_db_per_100m=branch_loss_db_per_100m,
+            ),
+            ShuntBranch(
+                node=3,
+                impedance_ohm=complex(load_ohm, 0.0),
+            ),
+        ),
+        internal_node_count=1,
+    )
+
+
 def n_way_wilkinson(
     *,
     frequency_hz: float,

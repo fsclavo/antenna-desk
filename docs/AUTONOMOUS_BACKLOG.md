@@ -100,10 +100,11 @@ DP1–DP5 are a dual-polarization Yagi track opened 2026-12-01. It is
 post-1.2 product work: it starts only after the active site/exploration wave and
 the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**; DP2
 (first family slice) is **implemented 2026-12-01 with schema 75**; DP3
-(two-port/quadrature-hybrid feed) has **ADR-0061 accepted 2026-12-01** and is
-the next implementation slice; DP4 adds CP-aware optimization and presentation,
-and DP5 is the conductive-boom/validation follow-up and remains blocked on DL5
-and a traceable source or measurement. DP3 is P2; DP4 is P3; DP5 is P3/blocked.
+(two-port/quadrature-hybrid feed) has **ADR-0061 accepted 2026-12-01** with the
+branch-line network phase implemented; phases 2–4 remain. DP4 adds CP-aware
+optimization and presentation, and DP5 is the conductive-boom/validation
+follow-up and remains blocked on DL5 and a traceable source or measurement.
+DP3 is P2; DP4 is P3; DP5 is P3/blocked.
 Here P2 means planned post-1.2 work with a committed order, and P3 means optional
 or blocked follow-up. The track is a new composed family, not a flag on
 `YagiParameters`; DP1 changed no behavior and DP2 adds the family additively.
@@ -153,7 +154,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
-| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **ADR-0061 accepted 2026-12-01; implementation not started; P2.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, per-port matching, and deterministic branch tolerance corners. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
+| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **ADR-0061 accepted 2026-12-01; phase 1 branch-line network implemented; phases 2–4 pending; P2.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, per-port matching, and deterministic branch tolerance corners. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
 | MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Planned 2026-12-01; P1.** ADR: `nec2c` default, MoMWire experimental, application-level preference, capability gating per model/spec, recorded solver/basis/version, no per-antenna preference, no silent fallback, evidence and naming policy, kill criteria. No production code. See §MW1. |
@@ -3903,11 +3904,12 @@ matrix, the out-of-scope list, and a visible limitations card.
 
 ### DP3 — Two-port/quadrature-hybrid feed (P2, L, 2–4 weeks)
 
-**Status:** **ADR-0061 accepted 2026-12-01; implementation not started.** The
-decision is a branch-line quadrature hybrid solved by the existing N-port
-solver, with a two-port antenna model, internal isolated termination, two
-internal feed lines, per-port matching/transformers, and explicit hybrid
-isolation. No measured hybrid or relay S-parameters are modeled. See
+**Status:** **ADR-0061 accepted 2026-12-01; phase 1 branch-line network
+implemented; phases 2–4 pending.** The decision is a branch-line quadrature
+hybrid solved by the existing N-port solver, with a two-port antenna model,
+internal isolated termination, two internal feed lines, per-port
+matching/transformers, and explicit hybrid isolation. No measured hybrid or
+relay S-parameters are modeled. See
 [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 
 **Goal:** make the CP system metrics meaningful: input SWR, isolation, per-port
