@@ -183,6 +183,25 @@ def test_a_planned_result_over_the_per_run_budget_warns(
     assert "run budget" in audit.diagnostic.message
 
 
+def test_a_planned_result_over_the_entry_limit_warns(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "antennadesk.application.pattern_audit.MAX_ENTRY_BYTES",
+        1,
+    )
+    spec = _spec()
+    result = _result(spec, pattern_indices=_snapshot_indices(spec))
+
+    audit = audit_pattern_output(result)
+
+    assert audit.entry_exceeded
+    assert audit.exceeded
+    assert audit.diagnostic is not None
+    assert audit.diagnostic.code == PATTERN_BUDGET_EXCEEDED_CODE
+    assert "entry limit" in audit.diagnostic.message
+
+
 def test_run_simulation_appends_the_warning_without_changing_the_result() -> None:
     spec = _spec()
     result = _result(spec, pattern_indices=None)

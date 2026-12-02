@@ -92,6 +92,8 @@ of truth before adding another planning document.
 
 ## Measurements
 
+- [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md) — crossed-Yagi
+  branch-line hybrid snapshot, memory, run-size, and container-size benchmark.
 - [`MULTIBAND_PERFORMANCE.md`](MULTIBAND_PERFORMANCE.md) — per-band benchmark,
   parallel worker measurement, and architecture decision.
 - [`FAN_DIPOLE_CALIBRATION.md`](FAN_DIPOLE_CALIBRATION.md) — fan-dipole

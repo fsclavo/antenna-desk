@@ -6,10 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from antennadesk.application.pattern_snapshots import (
-    PATTERN_SNAPSHOT_TOLERANCE_HZ,
-    reconstruction_far_field,
-)
+from antennadesk.application.pattern_snapshots import reconstruction_far_field
 from antennadesk.domain.simulation.far_field import FarFieldRequest
 from antennadesk.domain.simulation.frequency import FrequencyPlan
 from antennadesk.domain.simulation.spec import SimulationSpec
@@ -35,18 +32,14 @@ def test_far_field_is_requested_only_at_planned_snapshots() -> None:
     assert not reconstruction_far_field(spec, START_HZ).enabled
 
 
-def test_snapshot_membership_uses_a_one_microhertz_tolerance() -> None:
+def test_a_frequency_rounded_by_the_solver_still_matches_its_snapshot() -> None:
+    # nec2c prints five significant digits, so 144.375 MHz comes back as
+    # 144.37 MHz. The helper maps it back to the plan grid before matching.
     snapshot = 144_500_000.0
     spec = _spec(snapshots=(snapshot,))
 
-    assert reconstruction_far_field(
-        spec,
-        snapshot + 0.5 * PATTERN_SNAPSHOT_TOLERANCE_HZ,
-    ).enabled
-    assert not reconstruction_far_field(
-        spec,
-        snapshot + 2.0 * PATTERN_SNAPSHOT_TOLERANCE_HZ,
-    ).enabled
+    assert reconstruction_far_field(spec, snapshot - 5_000.0).enabled
+    assert not reconstruction_far_field(spec, 145_000_000.0 - 5_000.0).enabled
 
 
 def test_the_request_keeps_the_planned_sampling() -> None:

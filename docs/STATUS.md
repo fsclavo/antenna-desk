@@ -4,9 +4,23 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P1–DP3P3 complete; DP3P4 next)
+DP3P1–DP3P4 complete; DP3P5 optional, then DP4)
 
 ## Where we are
+
+- DP3P4 is **implemented 2026-12-02**. The new
+  `scripts/benchmark_hybrid_feed.py` measures the 2 m LHCP branch-line hybrid
+  in separate processes at 5°/2°/1° and 21/51/100 points. 5°/100 fits
+  (1.30 MB container, 5.6 MB run entry, 2.0 s, 156 MB); 2°/100 fits but is
+  heavy (5.64 MB, 24.8 MB, 3.1 s, 493 MB); 1°/five snapshots exceeds the
+  64 MiB run-entry limit. The legacy every-frequency 5°/100 case is 20×
+  larger in far-field points and 13.7× larger in run JSON. The measurements
+  also fixed two follow-ups: snapshot matching maps nec2c's
+  five-significant-digit frequency to the plan grid, and the pattern audit now
+  warns when the estimated run entry exceeds the 64 MiB limit. See
+  [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md). Gate:
+  **5,121 passed, 1 skipped**; solver-marked integration: **203 passed**.
+  DP3P5 is optional; DP4 is next.
 
 - DP3P3 is **implemented 2026-12-02**. A new `application/pattern_audit.py`
   compares each completed run's actual pattern frequencies, far-field points,
@@ -17,7 +31,8 @@ DP3P1–DP3P3 complete; DP3P4 next)
   oversized, planned, disabled-pattern, budget-only, and empty results plus the
   use-case integration. No solver, domain, schema, or numerical-reference
   change. Gate: **5,120 passed, 1 skipped**; solver-marked integration:
-  **203 passed**. DP3P4 is next.
+  **203 passed**. A DP3P4 follow-up adds the 64 MiB run-entry estimate as a
+  third warning condition.
 
 - DP3P2 is **implemented 2026-12-02**. The antenna Y-matrix extraction now
   forces the far field off and clears the pattern list for every driven run;
@@ -373,10 +388,10 @@ DP3P1–DP3P3 complete; DP3P4 next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Continue **DP3P**: DP3P1–DP3P3 are done; implement DP3P4 (performance and
-   save-size benchmark record). DP3P5 is optional. Then DP4: CP-aware
-   optimization and axial-ratio presentation, after its own design pass. Keep
-   DP5 blocked on the boom ADR and a traceable reference.
+2. Continue **DP3P**: DP3P1–DP3P4 are done. DP3P5 (circuit-only non-pattern
+   results) is optional and needs its own speedup measurement. Then DP4:
+   CP-aware optimization and axial-ratio presentation, after its own design
+   pass. Keep DP5 blocked on the boom ADR and a traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

@@ -35,6 +35,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   snapshots and the 24 MiB per-run budget. An oversized result gets a
   translated `solver.pattern_budget_exceeded` warning in Diagnostics before the
   save flow, with the actual and planned counts.
+- **Hybrid snapshot matching uses the plan grid.** `nec2c` reports frequencies
+  with five significant digits, so a planned 141.375 MHz snapshot can come
+  back as 141.370 MHz. The reconstruction now maps the reported value to the
+  nearest plan point instead of silently dropping the pattern.
+- **The pattern audit also checks the 64 MiB run-entry limit.** A fine 1°
+  hybrid run at five snapshots is estimated over the per-entry limit even when
+  its compressed estimate fits the 24 MiB run budget; it now reaches
+  Diagnostics before the save fails.
 
 ### Added
 

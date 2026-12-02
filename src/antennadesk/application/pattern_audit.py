@@ -22,6 +22,7 @@ from ..domain.simulation.budget import (
 )
 from ..domain.simulation.result import SimulationResult
 from ..domain.simulation.spec import SimulationSpec
+from .project_limits import MAX_ENTRY_BYTES
 
 PATTERN_BUDGET_EXCEEDED_CODE = "solver.pattern_budget_exceeded"
 
@@ -36,6 +37,7 @@ class PatternRunAudit:
     estimated_project_bytes: int
     estimated_compressed_bytes: int
     raw_text_bytes: int
+    entry_exceeded: bool
     exceeded: bool
     diagnostic: Diagnostic | None = None
 
@@ -68,6 +70,7 @@ def audit_pattern_output(result: SimulationResult) -> PatternRunAudit:
             estimated_project_bytes=0,
             estimated_compressed_bytes=0,
             raw_text_bytes=raw_text_bytes,
+            entry_exceeded=False,
             exceeded=False,
         )
     estimated_json_bytes = estimate_project_bytes(
@@ -85,7 +88,8 @@ def audit_pattern_output(result: SimulationResult) -> PatternRunAudit:
     )
     count_exceeded = actual_patterns > planned
     budget_exceeded = estimated_compressed_bytes > DEFAULT_MAX_PROJECT_BYTES
-    exceeded = count_exceeded or budget_exceeded
+    entry_exceeded = estimated_json_bytes > MAX_ENTRY_BYTES
+    exceeded = count_exceeded or budget_exceeded or entry_exceeded
     diagnostic = None
     if exceeded:
         reasons: list[str] = []
@@ -97,6 +101,11 @@ def audit_pattern_output(result: SimulationResult) -> PatternRunAudit:
             reasons.append(
                 f"{estimated_compressed_bytes / (1024 * 1024):.1f} MiB estimated against "
                 f"the {DEFAULT_MAX_PROJECT_BYTES / (1024 * 1024):.0f} MiB run budget"
+            )
+        if entry_exceeded:
+            reasons.append(
+                f"{estimated_json_bytes / (1024 * 1024):.1f} MiB estimated run entry against "
+                f"the {MAX_ENTRY_BYTES / (1024 * 1024):.0f} MiB entry limit"
             )
         diagnostic = Diagnostic(
             code=PATTERN_BUDGET_EXCEEDED_CODE,
@@ -117,6 +126,7 @@ def audit_pattern_output(result: SimulationResult) -> PatternRunAudit:
         estimated_project_bytes=estimated_json_bytes,
         estimated_compressed_bytes=estimated_compressed_bytes,
         raw_text_bytes=raw_text_bytes,
+        entry_exceeded=entry_exceeded,
         exceeded=exceeded,
         diagnostic=diagnostic,
     )
