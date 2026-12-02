@@ -9,11 +9,11 @@ Desktop application for designing, simulating, and building antennas for
 amateur radio. Local-first, Linux and Windows, powered by a NEC-2
 electromagnetic engine.
 
-**Status:** pre-1.0. Latest published release: `0.13.0` (2026-11-30). The
+**Status:** pre-1.0. Latest published release: `0.14.0` (2026-12-01). The
 current development schema is `75`; unreleased work is tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
-Native AppImage, Debian, and Windows packages include `nec2c`. Version `0.13.0`
+Native AppImage, Debian, and Windows packages include `nec2c`. Version `0.14.0`
 is published; signing is optional and deferred for later releases. Center-fed
 dipoles, folded dipoles, trap dipoles, T2FDs, vertical and horizontal loops,
 magnetic loops, custom wires, Yagis, Moxon, log-periodic arrays, fan dipoles,

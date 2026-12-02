@@ -2,8 +2,9 @@
 
 - **Version:** `0.14.0`
 - **Date:** 2026-12-01
-- **Tag:** `v0.14.0` (pending)
-- **Status:** release candidate prepared 2026-12-01; tag and publication pending
+- **Tag:** `v0.14.0`
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.14.0>
+- **Status:** published 2026-12-01
 - **Schema:** 75 (74 opens and migrates on save)
 - **Previous release:** `0.13.0` (2026-11-30)
 
@@ -62,13 +63,28 @@ their payloads are unchanged.
 - Windows installer and portable zip are built by the tag workflow; local
   Windows packaging was not available in this environment.
 
+## Publication verification (2026-12-01)
+
+- Tag workflow
+  [`46786038967`](https://github.com/fsclavo/antenna-desk/actions/runs/46786038967)
+  completed successfully; the build, Windows bundle, and publish jobs passed.
+- The GitHub release is public and contains **12 assets** (six packages and six
+  checksum files).
+- All six published checksums verify with `sha256sum -c` after downloading the
+  release assets.
+- The published wheel reports `0.14.0` in a clean Python 3.12 environment.
+- The published AppImage and extracted Debian launcher report `0.14.0`;
+  `--check-solver` resolves the bundled `nec2c`.
+- The release workflow smoke-tested the Windows frozen executable and installer
+  before publishing.
+
 ## Publication checklist
 
-- [ ] Tag `v0.14.0` and push.
-- [ ] Verify the tag workflow builds and publishes all 12 assets.
-- [ ] Verify all six checksums.
-- [ ] Smoke-test the Windows installer/portable zip.
-- [ ] Update `STATUS.md`, `README.md`, and this document with the publication
+- [x] Tag `v0.14.0` and push.
+- [x] Verify the tag workflow builds and publishes all 12 assets.
+- [x] Verify all six checksums.
+- [x] Smoke-test the Windows installer/portable zip (release workflow).
+- [x] Update `STATUS.md`, `README.md`, and this document with the publication
       date and workflow links.
 
 ## Known limitations

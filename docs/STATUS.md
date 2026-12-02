@@ -1,11 +1,20 @@
 # Project status
 
 **Updated:** 2026-12-01
-**Latest published release:** `0.13.0` (2026-11-30)
+**Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `75`
 **Current product track:** post-1.2 dual-polarization Yagi (DP2 done; DP3 next)
 
 ## Where we are
+
+- 0.14.0 is **published 2026-12-01**. It packages UX62 pattern radial scales,
+  DP2 dual-polarization Yagi with schema 75, and the embedded-Yagi
+  hidden-control fix. Full gate with `NEC2C`: **5,038 passed, 1 skipped**;
+  solver-marked integration: **199 passed**. Tag workflow
+  [`46786038967`](https://github.com/fsclavo/antenna-desk/actions/runs/46786038967)
+  built and published 12 assets; all six checksums verify; the workflow
+  smoke-tested the Windows installer and portable zip. See
+  [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
 
 - DP2 first slice is **implemented 2026-12-01** with **schema 75**. The
   dual-polarization Yagi is a composed family: one horizontal and one vertical
@@ -315,21 +324,19 @@
 
 ## Next
 
-1. Publish `0.14.0`: tag `v0.14.0`, push, verify the 12 assets and six
-   checksums, and smoke-test the Windows installer/portable zip. The candidate
-   gate, local artifact checksums, and publication checklist are in
+1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
+   including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Verify the published 0.13.0 artifacts and checksums on the target desktops.
-3. Start DP3, the two-port/quadrature-hybrid feed for the crossed Yagi, from
+2. Start DP3, the two-port/quadrature-hybrid feed for the crossed Yagi, from
    the accepted DP1/DP2 boundary. DP2 is implemented with schema 75; DP3 adds
    the hybrid input, isolation, per-port powers, feed lines, and a meaningful
    CP system SWR.
-4. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
-5. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
+3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
+4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
-6. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
+5. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
    their own spikes and ADRs exist.
-7. Keep DL8 blocked until a validated terrain model or second engine exists.
+6. Keep DL8 blocked until a validated terrain model or second engine exists.
 
 Active execution details, acceptance criteria, and blockers live in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). Product direction lives in
