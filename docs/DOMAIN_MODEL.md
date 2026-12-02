@@ -1289,7 +1289,10 @@ Solver-independent simulation types:
   `application/simulation_specs.py`; the basic dipole forms keep their editor
   sweep and reference-impedance controls. Pattern snapshots and the
   project-size pattern budget are planned by
-  `application/pattern_planning.py`.
+  `application/pattern_planning.py`; a completed result is audited by
+  `application/pattern_audit.py`, which appends a
+  `solver.pattern_budget_exceeded` warning when the actual pattern output
+  exceeds the plan or the run budget.
 - `BalunLoss`: a project-level matched balun/unun insertion loss fitted as
   `Lref x (f/fref)^n`; it reduces realized gain but does not change geometry,
   impedance, or SWR.

@@ -4,12 +4,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ...domain.antennas.antenna import AntennaModel
 from ...domain.common.validation import raise_if_errors
 from ...domain.simulation.result import SimulationResult
 from ...domain.simulation.spec import SimulationSpec
+from ..pattern_audit import audit_pattern_output
 from ..ports.antenna_solver import AntennaSolver
 from ..ports.cancellation import CancelToken
 
@@ -28,8 +29,15 @@ class RunSimulation:
     def execute(self, command: RunSimulationCommand) -> SimulationResult:
         diagnostics = self.solver.validate(command.model, command.spec)
         raise_if_errors(diagnostics)
-        return self.solver.run(
+        result = self.solver.run(
             command.model,
             command.spec,
             cancel_token=command.cancel_token,
+        )
+        audit = audit_pattern_output(result)
+        if audit.diagnostic is None:
+            return result
+        return replace(
+            result,
+            diagnostics=(*result.diagnostics, audit.diagnostic),
         )

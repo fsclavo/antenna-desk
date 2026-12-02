@@ -13,6 +13,8 @@ from antennadesk.application.use_cases.compare_designs import (
     ComparisonRun,
 )
 from antennadesk.domain.simulation.frequency import FrequencyPlan
+from antennadesk.domain.simulation.result import SimulationResult, SimulationStatus
+from antennadesk.domain.simulation.solver import SolverMetadata
 from antennadesk.domain.simulation.spec import SimulationSpec
 
 
@@ -24,11 +26,17 @@ class _FakeSolver:
     def validate(self, model: object, spec: object) -> tuple[object, ...]:
         return ()
 
-    def run(self, model: object, spec: object, **_kwargs: object) -> object:
+    def run(self, model: object, spec: object, **_kwargs: object) -> SimulationResult:
         self.calls += 1
         if self.fail_on == self.calls:
             raise RuntimeError("solver failed")
-        return object()
+        return SimulationResult(
+            status=SimulationStatus.COMPLETED,
+            spec=spec,  # type: ignore[arg-type]
+            model_fingerprint="f" * 64,
+            solver=SolverMetadata(name="fake", version="1.0"),
+            frequencies=(),
+        )
 
 
 def _runs(count: int = 2) -> tuple[ComparisonRun, ...]:

@@ -617,3 +617,13 @@ def test_moxon_and_yagi_default_help_names_the_catalog_frequencies() -> None:
     assert "14,17 MHz" in spanish.t("moxon.evidence")
     assert "145,000 MHz" in spanish.t("yagi.hint")
     assert "50,1 MHz" in spanish.t("yagi.evidence")
+
+
+def test_pattern_budget_exceeded_diagnostic_has_both_languages() -> None:
+    english = Translator(Language.ENGLISH).t("diagnostic.solver.pattern_budget_exceeded")
+    spanish = Translator(Language.SPANISH).t("diagnostic.solver.pattern_budget_exceeded")
+
+    assert english != "diagnostic.solver.pattern_budget_exceeded"
+    assert spanish != "diagnostic.solver.pattern_budget_exceeded"
+    assert "far-field patterns" in english
+    assert "campo lejano" in spanish

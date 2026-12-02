@@ -116,10 +116,11 @@ the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**; DP2
 implemented 2026-12-02 with schema 76**: branch-line network, two-port
 antenna/Y/pattern, schema/UI/reports, and deterministic tolerance corners. A
 P1 performance/save-size follow-up, **DP3P**, is queued after a 2 m hybrid run
-was found to expand every sweep point into a full pattern. DP3P1 and DP3P2 are
+was found to expand every sweep point into a full pattern. DP3P1–DP3P3 are
 implemented 2026-12-02: the hybrid and Wilkinson reconstructions request the
-far field only at the planned snapshots, and the Y-matrix extraction requests
-no far field at all. DP3P3 is next. DP4 adds CP-aware
+far field only at the planned snapshots, the Y-matrix extraction requests
+no far field at all, and a post-run audit warns when the actual pattern output
+exceeds the plan or the run budget. DP3P4 is next. DP4 adds CP-aware
 optimization and presentation, and DP5 is the conductive-boom/validation
 follow-up and remains blocked on DL5 and a traceable source or measurement.
 DP3 is P2; DP3P is P1; DP4 is P3; DP5 is P3/blocked.
@@ -183,7 +184,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **Done 2026-12-02; P2; schema 76.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, hybrid input SWR, input-to-isolated-termination isolation, per-port powers/impedances, two feed lines, per-port matching/transformers, and deterministic branch-length/impedance tolerance corners. H/V ideal modes unchanged. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
 | DP3P1 | Snapshot-aware hybrid/Wilkinson pattern reconstruction | S | DP3 | **Done 2026-12-02; P1.** One shared helper decides the reconstruction far field; the hybrid and Wilkinson wrappers request patterns only at the planned snapshots (1e-6 Hz tolerance). A 100-point sweep with five snapshots yields five patterns, not 100; empty snapshots keep the legacy every-frequency behavior and a disabled far field stays disabled. No container, schema, solver, or numerical-reference change. See §DP3P. |
 | DP3P2 | Disable far field for antenna Y-matrix extraction | S | none | **Done 2026-12-02; P1.** Every driven extraction run forces `FarFieldRequest(enabled=False)` and clears the snapshot list; the extractor only reads port currents. A recording fake asserts the driven specs, the absence of far field, and the unchanged Y matrix; real NEC hybrid, Wilkinson, and network Y-matrix regressions pass unchanged. No solver, domain, schema, or numerical-reference change. See §DP3P. |
-| DP3P3 | Post-run pattern-size audit and warning | S | DP3P1 | **Planned 2026-12-02; P2.** Compare actual far-field points and raw text with the planned snapshot budget, and emit a visible diagnostic when a run is oversized. Unit tests for normal, oversized, and disabled-pattern results. See §DP3P. |
+| DP3P3 | Post-run pattern-size audit and warning | S | DP3P1 | **Done 2026-12-02; P2.** `application/pattern_audit.py` compares the actual pattern frequencies and points with the planned snapshots and the per-run budget. `RunSimulation` appends a translated `solver.pattern_budget_exceeded` warning (actual/planned counts, estimated bytes, raw text) when either is exceeded, so an oversized run reaches Diagnostics before saving. No solver, domain, schema, or numerical-reference change. See §DP3P. |
 | DP3P4 | Hybrid performance and save-size benchmark record | S | DP3P1; DP3P2 | **Planned 2026-12-02; P2.** Re-run the 2 m hybrid at 1°/2°/5° and 21/51/100 points; record elapsed time, peak RSS, run JSON size, and saved container size. No flaky timing assertion in CI. See §DP3P. |
 | DP3P5 | Evaluate circuit-only results at non-pattern frequencies | M | DP3P1; DP3P2; DP3P4 | **Planned 2026-12-02; P3 optional.** Skip NEC reconstruction when no pattern or wire-current output is needed; synthesize impedance/SWR/source powers from the circuit solution and measure the speedup. See §DP3P. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
@@ -4399,7 +4400,7 @@ S-parameter block, and satellite link-budget analysis.
 
 ### DP3P — Hybrid feed simulation performance and save-size follow-up (P1, S–M)
 
-**Status:** DP3P1 and DP3P2 implemented 2026-12-02; DP3P3 is next. **Priority:**
+**Status:** DP3P1–DP3P3 implemented 2026-12-02; DP3P4 is next. **Priority:**
 P1, before DP4. **Recommended order:** DP3P1 → DP3P2 → DP3P3 → DP3P4 → DP3P5
 (optional).
 
@@ -4499,6 +4500,21 @@ or numerical-reference change.
   - the diagnostic is translated in EN/ES.
 - **Acceptance:** oversized pattern runs are visible in Diagnostics and the
   pre-save flow before the user writes the project.
+
+**Implementation (2026-12-02):** `application/pattern_audit.py` returns a
+`PatternRunAudit` with the planned and actual pattern counts, actual far-field
+points, the calibrated project-size estimate, the compressed estimate, and the
+raw solver-text bytes. The warning fires when the actual pattern count exceeds
+the plan or the compressed estimate exceeds the 24 MiB per-run budget. The
+message carries the actual/planned counts, estimated size, and raw-text size;
+the UI translates it through `diagnostic.solver.pattern_budget_exceeded` in
+EN/ES. `RunSimulation` appends the diagnostic to the returned result, so it
+reaches Diagnostics and the persisted run before the save flow. Tests cover an
+oversized 100-pattern/five-snapshot result, a planned five-snapshot result, a
+disabled pattern, an empty result, the budget-only case, the use-case
+integration, and both translations. Gate: **5,120 passed, 1 skipped**;
+solver-marked integration: **203 passed**. No solver, domain, schema, or
+numerical-reference change.
 
 **DP3P4 — Performance and save-size benchmark record (P2, S)**
 

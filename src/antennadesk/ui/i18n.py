@@ -19428,6 +19428,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "demasiado grande para el límite de almacenamiento del proyecto."
         ),
     },
+    "diagnostic.solver.pattern_budget_exceeded": {
+        Language.ENGLISH: (
+            "The run produced more far-field patterns than the plan allows. "
+            "Reduce sweep points, use a coarser pattern step, or disable the "
+            "far-field pattern before saving."
+        ),
+        Language.SPANISH: (
+            "La corrida produjo más patrones de campo lejano de los que permite "
+            "el plan. Reducí los puntos del barrido, usá un paso de patrón más "
+            "grueso o desactivá el patrón de campo lejano antes de guardar."
+        ),
+    },
     "diagnostic.geometry.ground_clearance": {
         Language.ENGLISH: (
             "The model was raised slightly above the ground plane so NEC can "

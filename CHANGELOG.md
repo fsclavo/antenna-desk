@@ -29,6 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   forces the far field off and clears the pattern list. Hybrid and Wilkinson
   results are unchanged; the two extraction runs no longer spend time or memory
   on pattern output.
+- **Oversized pattern runs now raise a visible warning.** After each run,
+  `RunSimulation` compares the actual pattern frequencies, far-field points,
+  calibrated project-size estimate, and raw solver-text bytes with the planned
+  snapshots and the 24 MiB per-run budget. An oversized result gets a
+  translated `solver.pattern_budget_exceeded` warning in Diagnostics before the
+  save flow, with the actual and planned counts.
 
 ### Added
 

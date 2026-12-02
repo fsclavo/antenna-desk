@@ -460,7 +460,11 @@ project reconstructs the latest batch from those runs. Band plans default to
 one per band by default; the batch pattern budget coarsens or disables patterns
 to stay within its 24 MB working estimate. After fitting, the UI classifies the
 estimated compressed project size: above 32 MB it asks for confirmation, and
-above the 64 MB project limit it blocks the run before starting any worker. The
+above the 64 MB project limit it blocks the run before starting any worker.
+Once a run finishes, `application/pattern_audit.py` compares the actual pattern
+frequencies and estimated persisted size with the plan and the run budget;
+`RunSimulation` appends a `solver.pattern_budget_exceeded` warning so an
+oversized run is visible in Diagnostics before the save flow. The
 architecture leaves a future segmented `FrequencyPlan` or multi-`FR` deck as an
 optimization, not a prerequisite for the user workflow.
 
