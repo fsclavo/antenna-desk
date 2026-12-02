@@ -17,6 +17,7 @@ from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
+from ..domain.antennas.dual_polarization_yagi import DualPolarizationYagiParameters
 from ..domain.antennas.endfed import EndFedParameters
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
@@ -152,6 +153,10 @@ ADAPTERS: dict[type[AntennaDesignParameters], OptimizationUiAdapter] = {
     YagiParameters: OptimizationUiAdapter(
         lambda window, parameters: window._typed_simulation_spec(parameters),
         lambda window, parameters: window._yagi_form.set_parameters(parameters),
+    ),
+    DualPolarizationYagiParameters: OptimizationUiAdapter(
+        lambda window, parameters: window._typed_simulation_spec(parameters),
+        lambda window, parameters: window._dual_polarization_yagi_form.set_parameters(parameters),
     ),
     MoxonParameters: OptimizationUiAdapter(
         lambda window, parameters: window._typed_simulation_spec(parameters),

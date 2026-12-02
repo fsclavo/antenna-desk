@@ -932,3 +932,55 @@ def test_stacked_yagi_wilkinson_passes_a_candidate_spec_builder(
     assert spec.feed_network is not None
     assert spec.feed_network.feed_line_lengths_m == (2.0, 4.0)
     window._dirty = False
+
+
+def test_optimize_dual_polarization_applies_cp_parameters(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from antennadesk.domain.antennas.dual_polarization_yagi import (
+        DualPolarizationMode,
+        dual_polarization_yagi_parameters,
+    )
+
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+    )
+    use_parameters(window, parameters)
+    optimized = replace(parameters, spacing_m=parameters.spacing_m * 1.15)
+
+    class FakeFamilyOptimizationDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def selected_parameters(self) -> object:
+            return optimized
+
+    monkeypatch.setattr(
+        optimization_actions_module,
+        "FamilyOptimizationDialog",
+        FakeFamilyOptimizationDialog,
+    )
+    monkeypatch.setattr(window, "simulate", lambda: None)
+
+    window._update_actions()
+    assert window._optimize_action.isEnabled() is True
+    window.optimize_current_design()
+    window._dirty = False
+
+    assert window._project is not None
+    assert window._project.designs[0].antenna_type == "dual_polarization_yagi"
+    applied = window._project.designs[0].parameters
+    assert applied.spacing_m == pytest.approx(optimized.spacing_m, abs=1e-3)
+    assert window._dual_polarization_yagi_form.parameters().spacing_m == pytest.approx(
+        optimized.spacing_m,
+        abs=1e-3,
+    )
+    window._dirty = False

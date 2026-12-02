@@ -52,6 +52,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **CP-aware dual-polarization Yagi optimizer.** The family now offers a
+  descriptor over the base-Yagi lengths, gaps, height, H/V spacing, and custom
+  amplitude/phase; `MAX_CP_GAIN` and `MIN_AXIAL_RATIO` objectives; and Apply
+  Best through the family adapter. The feed mode and hybrid network stay fixed.
+  Axial ratio and CP gain come from the stored far field and are
+  model-relative; no satellite-gain claim is made.
 - **Dual-polarization branch-line hybrid feed (schema 76).** The crossed Yagi
   now offers ideal and branch-line quadrature-hybrid excitation for RHCP/LHCP.
   The editor stores the hybrid design frequency, system/line impedance, branch

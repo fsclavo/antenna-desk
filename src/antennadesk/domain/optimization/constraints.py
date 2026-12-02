@@ -18,6 +18,8 @@ class OptimizationMetric(StrEnum):
     SWR = "swr"
     TARGET_ERROR_OHM = "target_error_ohm"
     GAIN_DB = "max_gain_db"
+    CP_GAIN_DB = "cp_gain_db"
+    AXIAL_RATIO_DB = "axial_ratio_db"
     FRONT_TO_BACK_DB = "front_to_back_db"
     EFFICIENCY_PERCENT = "efficiency_percent"
     BANDWIDTH_HZ = "bandwidth_hz"

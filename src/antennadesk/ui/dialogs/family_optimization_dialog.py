@@ -80,6 +80,8 @@ _OBJECTIVE_KEYS = {
     FamilyOptimizationObjective.MIN_SWR: "optimize.min_swr_edges_objective",
     FamilyOptimizationObjective.MIN_SWR_OPERATING: "optimize.min_swr_operating_objective",
     FamilyOptimizationObjective.MAX_GAIN: "optimize.max_gain_objective",
+    FamilyOptimizationObjective.MAX_CP_GAIN: "optimize.max_cp_gain_objective",
+    FamilyOptimizationObjective.MIN_AXIAL_RATIO: "optimize.min_axial_ratio_objective",
     FamilyOptimizationObjective.MAX_FRONT_TO_BACK: "element_optimize.objective.max_front_to_back",
     FamilyOptimizationObjective.MAX_EFFICIENCY: "optimize.max_efficiency_objective",
     FamilyOptimizationObjective.MAX_BANDWIDTH: "optimize.max_bandwidth_objective",

@@ -25,6 +25,8 @@ class FamilyOptimizationObjective(StrEnum):
     MIN_SWR = "min_swr"
     MIN_SWR_OPERATING = "min_swr_operating"
     MAX_GAIN = "max_gain"
+    MAX_CP_GAIN = "max_cp_gain"
+    MIN_AXIAL_RATIO = "min_axial_ratio"
     MAX_FRONT_TO_BACK = "max_front_to_back"
     MAX_EFFICIENCY = "max_efficiency"
     MAX_BANDWIDTH = "max_bandwidth"

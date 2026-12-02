@@ -909,8 +909,8 @@ def test_dual_polarization_yagi_preset_uses_the_inline_editor(
     assert restored.mode is DualPolarizationMode.LHCP
     assert restored.spacing_m == pytest.approx(0.06, abs=1e-3)
     assert len(window._project.designs[0].antenna.sources) == 1
-    assert window._optimize_action.isEnabled() is False
-    assert "CP-aware" in window._optimize_action.toolTip()
+    assert window._optimize_action.isEnabled() is True
+    assert "optimizer" in window._optimize_action.toolTip()
     window._dirty = False
 
 

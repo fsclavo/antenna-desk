@@ -18,6 +18,10 @@ from antennadesk.domain.antennas.beverage import beverage_parameters
 from antennadesk.domain.antennas.biquad import BiquadKind, biquad_parameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
+from antennadesk.domain.antennas.dual_polarization_yagi import (
+    DualPolarizationMode,
+    dual_polarization_yagi_parameters,
+)
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.hexbeam import (
     HexbeamParameters,
@@ -444,3 +448,42 @@ def test_stacked_yagi_network_optimizer_co_simulates_each_candidate(
     assert result.best_score is not None
     assert math.isfinite(result.best_score)
     assert result.evaluations
+
+
+def test_dual_polarization_cp_optimizer_runs_against_nec2c(
+    solver: Nec2cSolver,
+) -> None:
+    frequency_hz = 145_000_000.0
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=frequency_hz,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+    )
+    availability = optimizer_availability(parameters)
+    assert availability.descriptor is not None
+    descriptor = availability.descriptor
+    locked = frozenset(
+        variable.name for variable in descriptor.variables if variable.name != "spacing_m"
+    )
+    spec = SimulationSpec(
+        frequency_plan=FrequencyPlan.single(frequency_hz),
+        segmentation=SegmentationPolicy(min_segments_per_wire=3),
+        far_field=FarFieldRequest(enabled=True, theta_count=19, phi_count=37),
+    )
+
+    result = OptimizeAntenna(solver).execute(
+        OptimizeAntennaCommand(
+            descriptor=descriptor,
+            base_spec=spec,
+            objective=FamilyOptimizationObjective.MIN_AXIAL_RATIO,
+            budget=OptimizationBudget(12, 8, 4),
+            locked_variables=locked,
+            seed=9,
+        )
+    )
+
+    assert result.status is not OptimizationStatus.ERROR
+    assert result.best_values is not None
+    assert "spacing_m" in result.best_values
+    assert result.best_metrics["axial_ratio_db"] >= 0.0
+    assert math.isfinite(result.best_metrics["cp_gain_db"])

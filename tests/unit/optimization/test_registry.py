@@ -18,6 +18,7 @@ from antennadesk.domain.antennas.design import AntennaDesignParameters, antenna_
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
 from antennadesk.domain.antennas.dual_polarization_yagi import (
+    DualPolarizationMode,
     dual_polarization_yagi_parameters,
 )
 from antennadesk.domain.antennas.endfed import (
@@ -443,6 +444,11 @@ def _typed_samples() -> list[AntennaDesignParameters]:
         doublet_starting_parameters(DoubletPreset.G5RV),
         doublet_starting_parameters(DoubletPreset.ZS6BKW),
         zepp_starting_parameters(),
+        dual_polarization_yagi_parameters(
+            frequency_hz=145_000_000.0,
+            height_m=12.0,
+            mode=DualPolarizationMode.LHCP,
+        ),
     ]
 
 
@@ -530,6 +536,9 @@ _CONTEXT_FIELDS = {
     "guy_diameter_m",
     "yagi",
     "feed",
+    "mode",
+    "custom_amplitude",
+    "custom_phase_deg",
 }
 
 
@@ -1212,16 +1221,11 @@ def test_unavailable_families_have_explicit_reasons() -> None:
         preset=EndFedPreset.RANDOM_WIRE,
     )
     custom = _custom()
-    dual = dual_polarization_yagi_parameters(
-        frequency_hz=145_000_000.0,
-        height_m=12.0,
-    )
 
     for parameters, expected in (
         (magnetic, "optimize.unavailable.magnetic_loop"),
         (random_wire, "optimize.unavailable.random_wire"),
         (custom, "optimize.unavailable.custom_geometry"),
-        (dual, "optimize.unavailable.dual_polarization_yagi"),
     ):
         availability = optimizer_availability(parameters)
         assert not availability.available
@@ -1396,3 +1400,66 @@ def test_stacked_yagi_wilkinson_optimizer_keeps_matching_one_per_level() -> None
 
     assert candidate.count == 4
     assert candidate.feed.level_matching_networks == (matching, matching, None, None)
+
+
+def test_dual_polarization_yagi_optimizer_is_cp_aware() -> None:
+    from antennadesk.domain.optimization.descriptor import FamilyOptimizationObjective
+
+    parameters = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.LHCP,
+    )
+    availability = optimizer_availability(parameters)
+    assert availability.available
+    descriptor = availability.descriptor
+    assert descriptor is not None
+    assert descriptor.key == "dual_polarization_yagi"
+    names = {variable.name for variable in descriptor.variables}
+    assert {"length_0", "length_4", "gap_1", "height_m", "spacing_m"} <= names
+    assert "custom_amplitude" not in names
+    assert descriptor.default_objective is FamilyOptimizationObjective.MIN_AXIAL_RATIO
+    assert FamilyOptimizationObjective.MAX_CP_GAIN in descriptor.objectives
+    assert descriptor.build_parameters(descriptor.initial_values) == parameters
+    assert descriptor.validate(descriptor.initial_values) == ()
+
+    custom = replace(
+        parameters,
+        mode=DualPolarizationMode.CUSTOM,
+        custom_amplitude=0.8,
+        custom_phase_deg=90.0,
+    )
+    custom_availability = optimizer_availability(custom)
+    assert custom_availability.descriptor is not None
+    custom_descriptor = custom_availability.descriptor
+    custom_names = {variable.name for variable in custom_descriptor.variables}
+    assert {"custom_amplitude", "custom_phase_deg"} <= custom_names
+    rebuilt = custom_descriptor.build_parameters(custom_descriptor.initial_values)
+    assert rebuilt.custom_amplitude == pytest.approx(0.8)
+    assert rebuilt.custom_phase_deg == pytest.approx(90.0)
+
+    linear = dual_polarization_yagi_parameters(
+        frequency_hz=145_000_000.0,
+        height_m=12.0,
+        mode=DualPolarizationMode.H,
+    )
+    linear_availability = optimizer_availability(linear)
+    assert linear_availability.descriptor is not None
+    assert (
+        FamilyOptimizationObjective.MIN_AXIAL_RATIO not in linear_availability.descriptor.objectives
+    )
+    assert linear_availability.descriptor.default_objective is FamilyOptimizationObjective.MAX_GAIN
+
+    values = dict(descriptor.initial_values)
+    values["spacing_m"] = 0.001
+    assert any(
+        item.message_key == "optimize.constraint.dual_polarization_spacing"
+        for item in descriptor.validate(values)
+    )
+
+    low = dict(descriptor.initial_values)
+    low["height_m"] = 0.1
+    assert any(
+        item.message_key == "optimize.constraint.vertical_clearance"
+        for item in descriptor.validate(low)
+    )

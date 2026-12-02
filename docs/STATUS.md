@@ -4,9 +4,21 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 next)
+DP3P complete; DP4 optimizer core complete; AR/CP presentation next)
 
 ## Where we are
+
+- DP4's optimizer core is **implemented 2026-12-02**. The dual-polarization
+  family now has a CP-aware descriptor: base-Yagi lengths/gaps/height, H/V
+  spacing, and custom amplitude/phase; the feed mode and hybrid network stay
+  fixed. `MAX_CP_GAIN` and `MIN_AXIAL_RATIO` objectives use the existing stored
+  far-field CP metrics, the family dialog lists them, Apply Best writes through
+  the dedicated adapter, and the registry/matrix coverage is exhaustive. Tests
+  cover perfect/linear synthetic patterns, spacing-driven CP optimization,
+  determinism, Apply Best, and one real `nec2c` run. Gate: **5,142 passed, 1
+  skipped**; solver-marked integration: **205 passed**. The
+  axial-ratio-versus-angle view and CP-gain overlay remain. See §DP4 in
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 
 - DP3P5 is **implemented 2026-12-02**. Frequencies without a pattern snapshot
   now skip the NEC reconstruction and build impedance, SWR, source powers, and
@@ -400,9 +412,9 @@ DP3P complete; DP4 next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Implement **DP4**: CP-aware optimization and axial-ratio presentation, after
-   its own design pass. The DP3P track is complete (DP3P1–DP3P5). Keep DP5
-   blocked on the boom ADR and a traceable reference.
+2. Finish **DP4**: add the axial-ratio-versus-angle view and CP-gain overlay
+   from the stored far field. The CP-aware optimizer core and the DP3P track are
+   complete. Keep DP5 blocked on the boom ADR and a traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

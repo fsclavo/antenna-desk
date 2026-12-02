@@ -17194,6 +17194,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Maximum power gain",
         Language.SPANISH: "Ganancia máxima de potencia",
     },
+    "optimize.max_cp_gain_objective": {
+        Language.ENGLISH: "Maximum circular-polarization gain",
+        Language.SPANISH: "Ganancia máxima de polarización circular",
+    },
+    "optimize.min_axial_ratio_objective": {
+        Language.ENGLISH: "Minimum axial ratio at the pattern peak",
+        Language.SPANISH: "Relación axial mínima en el pico del patrón",
+    },
     "optimize.max_efficiency_objective": {
         Language.ENGLISH: "Maximum efficiency",
         Language.SPANISH: "Máxima eficiencia",
@@ -17605,6 +17613,19 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "simulación excita únicamente la banda elegida."
         ),
     },
+    "optimize.context.dual_polarization_yagi": {
+        Language.ENGLISH: (
+            "The feed mode and hybrid network are fixed. The optimizer searches the "
+            "base-Yagi lengths, gaps, height, and H/V spacing; custom mode also "
+            "searches amplitude and phase. The CP metrics are model-relative."
+        ),
+        Language.SPANISH: (
+            "El modo de alimentación y la red híbrida quedan fijos. El optimizador "
+            "busca las longitudes, separaciones y altura del Yagi base, y el "
+            "espaciado H/V; el modo personalizado también busca amplitud y fase. "
+            "Las métricas CP son relativas al modelo."
+        ),
+    },
     "optimize.variables": {
         Language.ENGLISH: "Design variables",
         Language.SPANISH: "Variables de diseño",
@@ -17957,6 +17978,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "optimize.constraint.vertical_clearance": {
         Language.ENGLISH: "A vertically polarized array must clear the ground.",
         Language.SPANISH: "Un conjunto con polarización vertical debe quedar por encima del suelo.",
+    },
+    "optimize.constraint.dual_polarization_spacing": {
+        Language.ENGLISH: (
+            "The H/V spacing must stay between the family's minimum and maximum "
+            "longitudinal offset and clear both element radii."
+        ),
+        Language.SPANISH: (
+            "El espaciado H/V debe quedar entre el desplazamiento longitudinal "
+            "mínimo y máximo de la familia y dejar libre ambos radios de elemento."
+        ),
     },
     "optimize.constraint.radial_tip_height": {
         Language.ENGLISH: "Radial tips must stay above the ground plane.",

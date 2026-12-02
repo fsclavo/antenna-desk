@@ -169,3 +169,19 @@ DP2 first slice implemented 2026-12-01 with schema 75:
 
 DP3 has not started. The hybrid input, isolation, per-port powers, feed lines,
 and CP system SWR remain unavailable.
+
+## Amendment 2026-12-02 — DP3 hybrid and DP4 CP optimizer
+
+DP3 is implemented with schema 76 (ADR-0061): branch-line quadrature feed,
+internal isolated termination, two-port antenna Y, per-port feed lines and
+matching, and CP system SWR. The H/V ideal modes are unchanged.
+
+DP4's optimizer core is implemented. The family now registers a descriptor that
+searches the base-Yagi element lengths/gaps/height, the H/V longitudinal
+spacing, and the custom amplitude/phase; the feed mode and hybrid network are
+topology and stay fixed. `MAX_CP_GAIN` and `MIN_AXIAL_RATIO` join the standard
+objectives, and their metrics come from the stored far field through the
+existing `circular_metrics`. Apply Best is routed through the dual-polarization
+UI adapter. The CP objectives are model-relative and descriptive; no satellite
+or absolute CP-gain claim is made. The axial-ratio-versus-angle view and CP-gain
+overlay remain as the DP4 presentation follow-up.

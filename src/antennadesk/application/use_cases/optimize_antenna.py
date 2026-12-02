@@ -45,6 +45,7 @@ from ...domain.optimization.variables import (
 )
 from ...domain.simulation.far_field import FarFieldRequest
 from ...domain.simulation.frequency import FrequencyPlan
+from ...domain.simulation.metrics import circular_metrics
 from ...domain.simulation.pattern import front_to_back_db, max_power_gain_db
 from ...domain.simulation.result import SimulationResult, SimulationStatus
 from ...domain.simulation.segmentation import SegmentationPolicy, aligned_policy_for_model
@@ -239,12 +240,16 @@ class OptimizeAntenna:
         )
         pattern_metrics = {
             OptimizationMetric.GAIN_DB,
+            OptimizationMetric.CP_GAIN_DB,
+            OptimizationMetric.AXIAL_RATIO_DB,
             OptimizationMetric.FRONT_TO_BACK_DB,
         }
         needs_pattern = (
             command.objective
             in {
                 FamilyOptimizationObjective.MAX_GAIN,
+                FamilyOptimizationObjective.MAX_CP_GAIN,
+                FamilyOptimizationObjective.MIN_AXIAL_RATIO,
                 FamilyOptimizationObjective.MAX_FRONT_TO_BACK,
             }
             or (
@@ -892,6 +897,8 @@ def _multi_metrics(
         ("target_error_ohm", max),
         ("target_swr", max),
         ("max_gain_db", min),
+        ("cp_gain_db", min),
+        ("axial_ratio_db", max),
         ("front_to_back_db", min),
         ("efficiency_percent", min),
     ):
@@ -926,6 +933,8 @@ def _aggregate_metrics(
     metrics["target_swr"] = max(item[1]["target_swr"] for item in points)
     for name, reducer in (
         ("max_gain_db", min),
+        ("cp_gain_db", min),
+        ("axial_ratio_db", max),
         ("front_to_back_db", min),
         ("efficiency_percent", min),
     ):
@@ -1065,6 +1074,11 @@ def _metrics(
             metrics["max_gain_db"] = gain
         if front_to_back is not None:
             metrics["front_to_back_db"] = front_to_back
+        circular = circular_metrics(point)
+        if circular.axial_ratio_db is not None:
+            metrics["axial_ratio_db"] = circular.axial_ratio_db
+        if circular.cp_gain_db is not None:
+            metrics["cp_gain_db"] = circular.cp_gain_db
     efficiency = point.power_budget.efficiency_percent if point.power_budget is not None else None
     if efficiency is not None:
         metrics["efficiency_percent"] = efficiency
@@ -1093,6 +1107,10 @@ def _score(
         score = _required(metrics, "swr")
     elif objective is FamilyOptimizationObjective.MAX_GAIN:
         score = -_required(metrics, "max_gain_db")
+    elif objective is FamilyOptimizationObjective.MAX_CP_GAIN:
+        score = -_required(metrics, "cp_gain_db")
+    elif objective is FamilyOptimizationObjective.MIN_AXIAL_RATIO:
+        score = _required(metrics, "axial_ratio_db")
     elif objective is FamilyOptimizationObjective.MAX_FRONT_TO_BACK:
         score = -_required(metrics, "front_to_back_db")
     elif objective is FamilyOptimizationObjective.MAX_EFFICIENCY:

@@ -123,9 +123,10 @@ no far field at all, a post-run audit warns when the actual pattern output
 exceeds the plan or the run budget, the measured benchmark is recorded in
 [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md), and non-pattern
 frequencies use the circuit solution without a NEC reconstruction. The track
-is complete. DP4 adds CP-aware
-optimization and presentation, and DP5 is the conductive-boom/validation
-follow-up and remains blocked on DL5 and a traceable source or measurement.
+is complete. DP4 is partially delivered: the CP-aware optimizer and Apply Best
+are implemented, while the axial-ratio-versus-angle/CP-gain presentation
+remains. DP5 is the conductive-boom/validation follow-up and remains blocked
+on DL5 and a traceable source or measurement.
 DP3 is P2; DP3P is P1; DP4 is P3; DP5 is P3/blocked.
 Here P2 means planned post-1.2 work with a committed order, and P3 means optional
 or blocked follow-up. The track is a new composed family, not a flag on
@@ -200,7 +201,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | DP3P3 | Post-run pattern-size audit and warning | S | DP3P1 | **Done 2026-12-02; P2.** `application/pattern_audit.py` compares the actual pattern frequencies and points with the planned snapshots and the per-run budget. `RunSimulation` appends a translated `solver.pattern_budget_exceeded` warning (actual/planned counts, estimated bytes, raw text) when either is exceeded, so an oversized run reaches Diagnostics before saving. No solver, domain, schema, or numerical-reference change. See §DP3P. |
 | DP3P4 | Hybrid performance and save-size benchmark record | S | DP3P1; DP3P2 | **Done 2026-12-02; P2.** `scripts/benchmark_hybrid_feed.py` measures the 2 m LHCP hybrid at 5°/2°/1° and 21/51/100 points in separate processes. 5°/100 fits (1.30 MB container, 5.6 MB run entry, 2.0 s, 156 MB); 2°/100 fits but is heavy (5.64 MB, 24.8 MB run entry, 493 MB); 1°/five snapshots exceeds the 64 MiB entry limit. The legacy every-frequency 5°/100 case is 20× larger in points and 13.7× larger in run JSON. See §DP3P and [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md). |
 | DP3P5 | Evaluate circuit-only results at non-pattern frequencies | M | DP3P1; DP3P2; DP3P4 | **Done 2026-12-02; P3 optional.** Frequencies without a pattern skip the NEC reconstruction and build impedance/SWR/source powers/losses from the extracted Y and feed-network solution; wire currents and gain are absent and the Currents tab explains the circuit-only mode. 5°/100 fell from 2.0 s/156 MB/5.6 MB to 1.0 s/116 MB/4.0 MB; 2°/100 from 3.1 s/493 MB/24.8 MB to 1.9 s/452 MB/23.1 MB. Pattern-bearing results are unchanged. See §DP3P. |
-| DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
+| DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Partially delivered 2026-12-02; P3.** The family descriptor now searches base-Yagi lengths/gaps/height, H/V spacing, and custom amplitude/phase; `MAX_CP_GAIN` and `MIN_AXIAL_RATIO` objectives, CP metrics, registry/UI Apply Best, determinism, and a real `nec2c` case are implemented. The feed mode and hybrid network stay fixed. Remaining: the axial-ratio-versus-angle view and CP-gain overlay. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
 | MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Planned 2026-12-01; P1.** ADR: `nec2c` default, MoMWire experimental, application-level preference, capability gating per model/spec, recorded solver/basis/version, no per-antenna preference, no silent fallback, evidence and naming policy, kill criteria. No production code. See §MW1. |
 | MW2 | Cross-engine regression benchmark | M | MW1 | **Planned; P1.** Dev-only harness over dipole, folded, Yagi, Moxon, loop, log-periodic, trap, stacked Yagi, ground, `LD`/`TL`/`EK`; Z, upper-hemisphere gain/angle, AGT, runtime; published references and explicit tolerances. Evidence B. See §MW2. |
@@ -4604,6 +4605,9 @@ loading, raising container limits, or inventing measured hybrid data.
 
 ### DP4 — CP-aware optimizer and axial-ratio presentation (P3, M, 2–3 weeks)
 
+**Status:** partially delivered 2026-12-02. The optimizer core is implemented;
+the axial-ratio-versus-angle view and CP-gain overlay remain.
+
 **Goal:** optimize the crossed Yagi for circular polarization rather than only
 linear SWR/gain.
 
@@ -4626,6 +4630,19 @@ linear SWR/gain.
 
 **Out of scope:** conductive boom, measured hybrid, satellite link budget, and
 absolute CP-gain validation.
+
+**Implementation (2026-12-02, optimizer core):** the dual-polarization
+descriptor reuses the base-Yagi length/gap/height/taper validation and adds the
+H/V spacing plus custom amplitude/phase variables. `MAX_CP_GAIN` and
+`MIN_AXIAL_RATIO` are objectives; the scoring extracts axial ratio and CP gain
+from the stored far field with the existing `circular_metrics`. The registry,
+the family dialog objective list, and the Apply Best adapter include the
+family; the feed mode and hybrid network stay fixed. Tests cover perfect and
+linear synthetic patterns, spacing-driven CP optimization with determinism and
+Apply Best, field coverage, the registry, and one real `nec2c` run.
+Gate: **5,142 passed, 1 skipped**; solver-marked integration: **205 passed**.
+Remaining: the axial-ratio-versus-angle view and CP-gain overlay from the
+stored far field. No boom or measured-hybrid claim.
 
 ### DP5 — Conductive boom and crossed-Yagi validation (P3/blocked, XL)
 

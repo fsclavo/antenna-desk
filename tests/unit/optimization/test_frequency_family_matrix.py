@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 
 import pytest
 
@@ -15,6 +15,10 @@ from antennadesk.domain.antennas.biquad import BiquadKind, biquad_parameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters, antenna_type_for
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
+from antennadesk.domain.antennas.dual_polarization_yagi import (
+    DualPolarizationMode,
+    DualPolarizationYagiParameters,
+)
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters, FanElement
 from antennadesk.domain.antennas.flower_pot import (
@@ -269,6 +273,18 @@ def _yagi(frequency_hz: float) -> AntennaDesignParameters:
     )
 
 
+def _dual_polarization(frequency_hz: float) -> AntennaDesignParameters:
+    yagi = _yagi(frequency_hz)
+    assert isinstance(yagi, YagiParameters)
+    span = max(element.length_m for element in yagi.elements)
+    yagi = replace(yagi, height_m=max(yagi.height_m, 0.55 * span))
+    return DualPolarizationYagiParameters(
+        yagi=yagi,
+        spacing_m=0.025 * _wavelength(frequency_hz),
+        mode=DualPolarizationMode.LHCP,
+    )
+
+
 def _stacked_yagi(frequency_hz: float) -> AntennaDesignParameters:
     wavelength = _wavelength(frequency_hz)
     yagi = _yagi(frequency_hz)
@@ -481,6 +497,7 @@ CASES = (
     _MatrixCase("zepp", _zepp, ALL_FREQUENCIES),
     _MatrixCase("phased-vertical", _phased_vertical, FREQUENCIES_HZ[:8]),
     _MatrixCase("stacked-yagi", _stacked_yagi, ALL_FREQUENCIES),
+    _MatrixCase("dual-polarization-yagi", _dual_polarization, ALL_FREQUENCIES),
     _MatrixCase("hexbeam", _hexbeam, (7_000_000.0, 14_000_000.0, 28_000_000.0, 50_000_000.0)),
     _MatrixCase("scv-half-square", _scv, LOW_VHF_FREQUENCIES),
     _MatrixCase("beverage", _beverage, HF_FREQUENCIES),
