@@ -285,8 +285,10 @@ are needed. The DP3 dual-polarization hybrid mode uses the same solver with a
 branch-line quadrature network, two internal port lines, per-port matching, and
 an internal isolated termination; it reconstructs the CP pattern from the
 solved H/V voltages. Both wrappers request the far field only at the planned
-pattern snapshots; the remaining sweep points reconstruct impedance, currents,
-source powers, and losses without a pattern. A bounded design-frequency
+pattern snapshots. The remaining sweep points are built from the extracted Y
+and the feed-network solution without a NEC run, so they keep impedance, SWR,
+source powers, and losses but no wire currents or gain. A bounded
+design-frequency
 analyzer evaluates the four
 hybrid arms over deterministic length/impedance corners. The Wilkinson results
 are exposed in schema 64 and the hybrid feed in schema 76.

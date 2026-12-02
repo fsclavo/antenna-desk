@@ -204,6 +204,51 @@ def test_wilkinson_reconstruction_requests_patterns_only_at_planned_snapshots() 
     )
 
 
+def test_wilkinson_circuit_only_frequencies_match_the_reconstruction_result() -> None:
+    plan = FrequencyPlan.sweep(FREQUENCY_HZ * 0.98, FREQUENCY_HZ * 1.02, 3)
+    spec = SimulationSpec(
+        frequency_plan=plan,
+        far_field=FarFieldRequest(enabled=True, theta_count=9, phi_count=17),
+        pattern_frequencies_hz=(FREQUENCY_HZ,),
+        feed_network=_wilkinson_feed_spec(),
+    )
+    solver = FakeSweepSolver(_diagonal_admittance(50.0))
+
+    result = WilkinsonFeedSolver(solver).run(_two_port_model(), spec)
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert len(solver.models) == 3  # two Y extraction runs + one snapshot reconstruction
+    circuit_points = tuple(point for point in result.frequencies if not point.far_field)
+    assert len(circuit_points) == 2
+    for point in circuit_points:
+        assert point.currents == ()
+        assert point.realized_gain_db is None
+        reference = (
+            WilkinsonFeedSolver(FakeSweepSolver(_diagonal_admittance(50.0)))
+            .run(
+                _two_port_model(),
+                SimulationSpec(
+                    frequency_plan=FrequencyPlan.single(point.frequency_hz),
+                    far_field=FarFieldRequest(enabled=True, theta_count=9, phi_count=17),
+                    feed_network=_wilkinson_feed_spec(),
+                ),
+            )
+            .frequencies[0]
+        )
+        assert point.impedance_ohm == pytest.approx(reference.impedance_ohm, rel=1e-9)
+        assert point.swr == pytest.approx(reference.swr, rel=1e-9)
+        assert point.input_power_w == pytest.approx(reference.input_power_w, rel=1e-5)
+        assert point.network_loss_db == pytest.approx(reference.network_loss_db, rel=1e-9)
+        assert point.feed_line_loss_db == pytest.approx(reference.feed_line_loss_db, rel=1e-9)
+        by_wire = {source.wire_id: source for source in point.source_results}
+        reference_by_wire = {source.wire_id: source for source in reference.source_results}
+        assert set(by_wire) == set(reference_by_wire)
+        for wire_id, source in by_wire.items():
+            expected = reference_by_wire[wire_id]
+            assert source.power_w == pytest.approx(expected.power_w, rel=1e-5)
+            assert source.current_a == pytest.approx(expected.current_a, rel=1e-5)
+
+
 def test_wilkinson_empty_snapshot_list_keeps_patterns_at_every_frequency() -> None:
     plan = FrequencyPlan.sweep(FREQUENCY_HZ * 0.99, FREQUENCY_HZ * 1.01, 3)
     spec = SimulationSpec(

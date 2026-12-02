@@ -361,8 +361,9 @@ currents are used.
 and reconstructs the combined pattern. `application/hybrid_feed.py` does the
 same for the crossed-Yagi branch-line hybrid and adds the hybrid input,
 isolation, per-port results, and branch/feed-line loss separation. Both request
-the far field only at the planned pattern snapshots; the other sweep points
-keep impedance, currents, source powers, and losses without a pattern. The
+the far field only at the planned pattern snapshots; the other sweep points use
+the extracted Y and the feed-network solution without a NEC run, keeping
+impedance, SWR, source powers, and losses but no wire currents or gain. The
 solver is validated against the standard Wilkinson/branch-line equations, scikit-rf, and
 the existing NEC TL co-simulation.
 The stacked-Yagi **Wilkinson divider** feed mode exposes it in the editor,

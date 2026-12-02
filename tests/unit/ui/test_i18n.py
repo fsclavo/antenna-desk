@@ -627,3 +627,11 @@ def test_pattern_budget_exceeded_diagnostic_has_both_languages() -> None:
     assert spanish != "diagnostic.solver.pattern_budget_exceeded"
     assert "far-field patterns" in english
     assert "campo lejano" in spanish
+
+
+def test_currents_none_explains_the_circuit_only_mode() -> None:
+    english = Translator(Language.ENGLISH).t("currents.none")
+    spanish = Translator(Language.SPANISH).t("currents.none")
+
+    assert "circuit solution" in english
+    assert "solución de circuito" in spanish

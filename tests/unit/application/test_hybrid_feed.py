@@ -495,6 +495,53 @@ def test_disabled_far_field_skips_every_reconstruction_pattern() -> None:
     assert all(not point.far_field for point in result.frequencies)
 
 
+def test_circuit_only_frequencies_match_the_reconstruction_result() -> None:
+    plan = FrequencyPlan.sweep(FREQUENCY_HZ * 0.95, FREQUENCY_HZ * 1.05, 3)
+    spec = SimulationSpec(frequency_plan=plan, pattern_frequencies_hz=(FREQUENCY_HZ,))
+    solver = FakeTwoPortSolver(_diagonal_admittance(50.0))
+
+    result = HybridFeedSolver(solver).run(
+        _two_port_model(),
+        spec,
+        HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+    )
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert len(solver.models) == 3  # two Y extraction runs + one snapshot reconstruction
+    circuit_points = tuple(point for point in result.frequencies if not point.far_field)
+    assert len(circuit_points) == 2
+    for point in circuit_points:
+        assert point.currents == ()
+        assert point.realized_gain_db is None
+        assert point.directivity_db is None
+        reference = (
+            HybridFeedSolver(FakeTwoPortSolver(_diagonal_admittance(50.0)))
+            .run(
+                _two_port_model(),
+                SimulationSpec(
+                    frequency_plan=FrequencyPlan.single(point.frequency_hz),
+                    far_field=FarFieldRequest(enabled=True, theta_count=19, phi_count=37),
+                ),
+                HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+            )
+            .frequencies[0]
+        )
+        assert point.impedance_ohm == pytest.approx(reference.impedance_ohm, rel=1e-9)
+        assert point.swr == pytest.approx(reference.swr, rel=1e-9)
+        assert point.input_power_w == pytest.approx(reference.input_power_w, rel=1e-5)
+        assert point.network_loss_db == pytest.approx(reference.network_loss_db, rel=1e-9)
+        assert point.feed_line_loss_db == pytest.approx(reference.feed_line_loss_db, rel=1e-9)
+        assert point.branch_loss_db == pytest.approx(reference.branch_loss_db, rel=1e-9)
+        assert point.isolation_db == pytest.approx(reference.isolation_db, rel=1e-9)
+        by_wire = {source.wire_id: source for source in point.source_results}
+        reference_by_wire = {source.wire_id: source for source in reference.source_results}
+        assert set(by_wire) == set(reference_by_wire)
+        for wire_id, source in by_wire.items():
+            expected = reference_by_wire[wire_id]
+            assert source.power_w == pytest.approx(expected.power_w, rel=1e-5)
+            assert source.current_a == pytest.approx(expected.current_a, rel=1e-5)
+
+
 def test_reconstruction_failure_is_reported_as_a_solver_error() -> None:
     solver = FakeTwoPortSolver(
         _diagonal_admittance(50.0),

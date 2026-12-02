@@ -18279,8 +18279,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: "Cancelá la síntesis en curso antes de cerrar.",
     },
     "currents.none": {
-        Language.ENGLISH: "No current data.",
-        Language.SPANISH: "Sin datos de corriente.",
+        Language.ENGLISH: (
+            "No wire currents. Frequencies without a pattern snapshot use the "
+            "circuit solution only."
+        ),
+        Language.SPANISH: (
+            "Sin corrientes de hilo. Las frecuencias sin snapshot de patrón usan "
+            "solo la solución de circuito."
+        ),
     },
     "currents.segment": {Language.ENGLISH: "Segment", Language.SPANISH: "Segmento"},
     "currents.magnitude": {Language.ENGLISH: "Current (A)", Language.SPANISH: "Corriente (A)"},

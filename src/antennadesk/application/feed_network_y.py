@@ -17,7 +17,7 @@ from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.feed import FeedPoint, Source
 from ..domain.antennas.feed_network import Matrix
 from ..domain.simulation.far_field import FarFieldRequest
-from ..domain.simulation.result import SimulationResult, SimulationStatus
+from ..domain.simulation.result import SimulationResult, SimulationStatus, SourceResult
 from ..domain.simulation.spec import SimulationSpec
 from .ports.antenna_solver import AntennaSolver, ProgressCallback
 from .ports.cancellation import CancelToken
@@ -32,6 +32,8 @@ class AntennaYMatrix:
     ports: tuple[tuple[str, float], ...]
     matrix: Matrix
     frequency_hz: float
+    port_tags: tuple[int, ...] = ()
+    port_segments: tuple[int, ...] = ()
 
 
 def extract_antenna_y_matrices(
@@ -108,14 +110,51 @@ def extract_antenna_y_matrices(
                         f"the solver did not report port {port_wire_id} at {port_offset_m:g} m"
                     )
                 matrix[port_index][driven_index] = source.current_a
+        first_point = runs[0].frequencies[frequency_index]
+        metadata = {
+            (source.wire_id, round(source.offset_m, 9)): source
+            for source in first_point.source_results
+        }
+        port_tags = tuple(
+            metadata[(wire_id, round(offset_m, 9))].tag for wire_id, offset_m in ports
+        )
+        port_segments = tuple(
+            metadata[(wire_id, round(offset_m, 9))].segment for wire_id, offset_m in ports
+        )
         matrices.append(
             AntennaYMatrix(
                 ports=ports,
                 matrix=matrix,
-                frequency_hz=runs[0].frequencies[frequency_index].frequency_hz,
+                frequency_hz=first_point.frequency_hz,
+                port_tags=port_tags,
+                port_segments=port_segments,
             )
         )
     return tuple(matrices)
+
+
+def metadata_source_results(
+    ports: tuple[tuple[str, float], ...],
+    port_tags: tuple[int, ...],
+    port_segments: tuple[int, ...],
+) -> tuple[SourceResult, ...]:
+    """Source placeholders that only carry the port tag/segment metadata."""
+
+    return tuple(
+        SourceResult(
+            wire_id=wire_id,
+            offset_m=offset_m,
+            tag=tag,
+            segment=segment,
+            amplitude=1.0,
+            phase_deg=0.0,
+            voltage_v=complex(1.0, 0.0),
+            current_a=complex(1.0, 0.0),
+            impedance_ohm=complex(50.0, 0.0),
+            power_w=0.0,
+        )
+        for (wire_id, offset_m), tag, segment in zip(ports, port_tags, port_segments, strict=True)
+    )
 
 
 def extract_antenna_y_matrix(

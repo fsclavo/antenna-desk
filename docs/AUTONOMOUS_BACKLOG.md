@@ -116,13 +116,14 @@ the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**; DP2
 implemented 2026-12-02 with schema 76**: branch-line network, two-port
 antenna/Y/pattern, schema/UI/reports, and deterministic tolerance corners. A
 P1 performance/save-size follow-up, **DP3P**, is queued after a 2 m hybrid run
-was found to expand every sweep point into a full pattern. DP3P1–DP3P4 are
+was found to expand every sweep point into a full pattern. DP3P1–DP3P5 are
 implemented 2026-12-02: the hybrid and Wilkinson reconstructions request the
 far field only at the planned snapshots, the Y-matrix extraction requests
 no far field at all, a post-run audit warns when the actual pattern output
-exceeds the plan or the run budget, and the measured benchmark is recorded in
-[`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md). DP3P5 is optional.
-DP4 adds CP-aware
+exceeds the plan or the run budget, the measured benchmark is recorded in
+[`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md), and non-pattern
+frequencies use the circuit solution without a NEC reconstruction. The track
+is complete. DP4 adds CP-aware
 optimization and presentation, and DP5 is the conductive-boom/validation
 follow-up and remains blocked on DL5 and a traceable source or measurement.
 DP3 is P2; DP3P is P1; DP4 is P3; DP5 is P3/blocked.
@@ -198,7 +199,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | DP3P2 | Disable far field for antenna Y-matrix extraction | S | none | **Done 2026-12-02; P1.** Every driven extraction run forces `FarFieldRequest(enabled=False)` and clears the snapshot list; the extractor only reads port currents. A recording fake asserts the driven specs, the absence of far field, and the unchanged Y matrix; real NEC hybrid, Wilkinson, and network Y-matrix regressions pass unchanged. No solver, domain, schema, or numerical-reference change. See §DP3P. |
 | DP3P3 | Post-run pattern-size audit and warning | S | DP3P1 | **Done 2026-12-02; P2.** `application/pattern_audit.py` compares the actual pattern frequencies and points with the planned snapshots and the per-run budget. `RunSimulation` appends a translated `solver.pattern_budget_exceeded` warning (actual/planned counts, estimated bytes, raw text) when either is exceeded, so an oversized run reaches Diagnostics before saving. No solver, domain, schema, or numerical-reference change. See §DP3P. |
 | DP3P4 | Hybrid performance and save-size benchmark record | S | DP3P1; DP3P2 | **Done 2026-12-02; P2.** `scripts/benchmark_hybrid_feed.py` measures the 2 m LHCP hybrid at 5°/2°/1° and 21/51/100 points in separate processes. 5°/100 fits (1.30 MB container, 5.6 MB run entry, 2.0 s, 156 MB); 2°/100 fits but is heavy (5.64 MB, 24.8 MB run entry, 493 MB); 1°/five snapshots exceeds the 64 MiB entry limit. The legacy every-frequency 5°/100 case is 20× larger in points and 13.7× larger in run JSON. See §DP3P and [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md). |
-| DP3P5 | Evaluate circuit-only results at non-pattern frequencies | M | DP3P1; DP3P2; DP3P4 | **Planned 2026-12-02; P3 optional.** Skip NEC reconstruction when no pattern or wire-current output is needed; synthesize impedance/SWR/source powers from the circuit solution and measure the speedup. See §DP3P. |
+| DP3P5 | Evaluate circuit-only results at non-pattern frequencies | M | DP3P1; DP3P2; DP3P4 | **Done 2026-12-02; P3 optional.** Frequencies without a pattern skip the NEC reconstruction and build impedance/SWR/source powers/losses from the extracted Y and feed-network solution; wire currents and gain are absent and the Currents tab explains the circuit-only mode. 5°/100 fell from 2.0 s/156 MB/5.6 MB to 1.0 s/116 MB/4.0 MB; 2°/100 from 3.1 s/493 MB/24.8 MB to 1.9 s/452 MB/23.1 MB. Pattern-bearing results are unchanged. See §DP3P. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
 | MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Planned 2026-12-01; P1.** ADR: `nec2c` default, MoMWire experimental, application-level preference, capability gating per model/spec, recorded solver/basis/version, no per-antenna preference, no silent fallback, evidence and naming policy, kill criteria. No production code. See §MW1. |
@@ -4415,9 +4416,8 @@ S-parameter block, and satellite link-budget analysis.
 
 ### DP3P — Hybrid feed simulation performance and save-size follow-up (P1, S–M)
 
-**Status:** DP3P1–DP3P4 implemented 2026-12-02; DP3P5 is optional. **Priority:**
-P1, before DP4. **Recommended order:** DP3P1 → DP3P2 → DP3P3 → DP3P4 → DP3P5
-(optional).
+**Status:** DP3P1–DP3P5 implemented 2026-12-02; the track is complete.
+**Priority:** P1/P3 as marked. **Order:** DP3P1 → DP3P2 → DP3P3 → DP3P4 → DP3P5.
 
 **Diagnosis (2026-12-02):** reproduced with the 2 m crossed-Yagi design
 (LHCP, branch-line hybrid, 145 MHz, 100-point 95–105% sweep, five planned
@@ -4552,15 +4552,16 @@ case in a separate process and records elapsed time, peak RSS, the exact run
 entry size, the written one-run container size, raw solver text, pattern
 counts, and far-field points. `snapshot` mode uses the five planned snapshots;
 `every-frequency` mode keeps the legacy empty snapshot list as a lower-bound
-before case. Results: 5°/100 fits (1.30 MB container, 5.6 MB run entry, 2.0 s,
-156 MB); 2°/100 fits but is heavy (5.64 MB, 24.8 MB, 3.1 s, 493 MB); 1°/five
-snapshots is unsaveable because the run entry is 92.8–97.3 MB, over the 64 MiB
-entry limit. The legacy 5°/100 case produces 100 patterns, 270,100 points,
-6.0 s, 1.44 GB, and a 77.0 MB run entry. The same measurements exposed two
-follow-up defects: `nec2c` reports five significant digits, so snapshot
-matching now maps the reported frequency to the plan grid, and the pattern
-audit now also warns when the estimated run entry exceeds the 64 MiB limit.
-The full table and recommendation are in
+before case. At DP3P4 time: 5°/100 fits (1.30 MB container, 5.6 MB run entry,
+2.0 s, 156 MB); 2°/100 fits but is heavy (5.64 MB, 24.8 MB, 3.1 s, 493 MB);
+1°/five snapshots is unsaveable because the run entry is 92.8–97.3 MB, over
+the 64 MiB entry limit. DP3P5 later reduced those to 0.92 MB/4.0 MB/1.0 s/
+116 MB, 5.25 MB/23.1 MB/1.9 s/452 MB, and 91.0–91.1 MB. The legacy 5°/100 case
+produces 100 patterns, 270,100 points, 6.0 s, 1.44 GB, and a 77.0 MB run
+entry. The same measurements exposed two follow-up defects: `nec2c` reports
+five significant digits, so snapshot matching now maps the reported frequency
+to the plan grid, and the pattern audit now also warns when the estimated run
+entry exceeds the 64 MiB limit. The full table and recommendation are in
 [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md). No timing
 assertion is added to CI. Gate: **5,121 passed, 1 skipped**; solver-marked
 integration: **203 passed**.
@@ -4578,6 +4579,22 @@ integration: **203 passed**.
   - the UI clearly states when wire currents are unavailable.
 - **Acceptance:** measured speedup with no change to pattern-bearing results;
   reject the optimization if currents or result semantics regress.
+
+**Implementation (2026-12-02):** `AntennaYMatrix` now carries the port
+tag/segment metadata from the driven extraction. When a frequency has no
+pattern request, both wrappers build the `FrequencyResult` from the extracted Y
+and the feed-network solution with the same power scale as the reconstruction
+path, without a NEC run. The result keeps impedance, SWR, source powers, and
+loss fields; wire currents and gain are empty, and the Currents tab states that
+these frequencies use the circuit solution. The contract has no explicit
+wire-current consumer beyond the UI plot, so no reconstruction is retained for
+currents. Measurements: 5°/100 fell from 2.0 s/156 MB/5.6 MB to 1.0 s/116 MB/
+4.0 MB; 2°/100 from 3.1 s/493 MB/24.8 MB to 1.9 s/452 MB/23.1 MB. Tests compare
+the circuit-only points with the legacy reconstruction on the same mesh:
+impedance, SWR, and losses within 1e-6, normalized source powers within 1%,
+and pattern-bearing points unchanged. Gate: **5,125 passed, 1 skipped**;
+solver-marked integration: **204 passed**. See
+[`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md).
 
 **Track acceptance:** the 2 m hybrid design at 5°/100 points completes and saves
 without the multi-GB spike; only the planned snapshots carry patterns; H/V

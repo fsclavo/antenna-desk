@@ -277,3 +277,59 @@ def test_hybrid_wrapper_reconstructs_patterns_only_at_planned_snapshots() -> Non
             continue
         assert point.far_field == ()
         assert point.realized_gain_db is None
+
+
+def test_hybrid_circuit_only_frequencies_match_a_direct_reconstruction() -> None:
+    model = _parameters().to_two_port_antenna()
+    plan = FrequencyPlan.sweep(143_550_000.0, 146_450_000.0, 3)
+    spec = replace(
+        _spec(),
+        frequency_plan=plan,
+        pattern_frequencies_hz=(FREQUENCY_HZ,),
+    )
+
+    result = HybridFeedSolver(Nec2cSolver(Path(os.environ["NEC2C"]))).run(
+        model,
+        spec,
+        HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+    )
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert len(result.frequencies) == 3
+    pattern_point = result.frequencies[1]
+    assert pattern_point.far_field
+    assert pattern_point.currents
+    assert pattern_point.realized_gain_db is not None
+    for point in (result.frequencies[0], result.frequencies[2]):
+        assert point.far_field == ()
+        assert point.currents == ()
+        assert point.realized_gain_db is None
+
+    # The legacy empty snapshot list reconstructs every frequency, so it gives
+    # the reference result on exactly the same mesh and frequency plan.
+    reference_spec = replace(
+        _spec(),
+        frequency_plan=plan,
+        pattern_frequencies_hz=(),
+    )
+    reference = HybridFeedSolver(Nec2cSolver(Path(os.environ["NEC2C"]))).run(
+        model,
+        reference_spec,
+        HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+    )
+    assert len(reference.frequencies) == 3
+    for index in (0, 2):
+        point = result.frequencies[index]
+        expected = reference.frequencies[index]
+        assert point.impedance_ohm == pytest.approx(expected.impedance_ohm, rel=1e-6)
+        assert point.swr == pytest.approx(expected.swr, rel=1e-6)
+        assert point.input_power_w == pytest.approx(expected.input_power_w, rel=0.01)
+        assert point.network_loss_db == pytest.approx(expected.network_loss_db, rel=1e-3)
+        assert point.feed_line_loss_db == pytest.approx(expected.feed_line_loss_db, rel=1e-3)
+        by_wire = {source.wire_id: source for source in point.source_results}
+        reference_by_wire = {source.wire_id: source for source in expected.source_results}
+        assert set(by_wire) == set(reference_by_wire)
+        for wire_id, source in by_wire.items():
+            reference_source = reference_by_wire[wire_id]
+            assert source.power_w == pytest.approx(reference_source.power_w, rel=0.01)
+            assert source.current_a == pytest.approx(reference_source.current_a, rel=0.01)

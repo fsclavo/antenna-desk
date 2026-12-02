@@ -39,7 +39,7 @@ from ..domain.simulation.result import (
 )
 from ..domain.simulation.solver import SolverCapabilities, SolverMetadata
 from ..domain.simulation.spec import FeedNetworkKind, FeedNetworkSpec, SimulationSpec
-from .feed_network_y import AntennaYMatrix, extract_antenna_y_matrices
+from .feed_network_y import AntennaYMatrix, extract_antenna_y_matrices, metadata_source_results
 from .fingerprint import model_fingerprint
 from .pattern_snapshots import reconstruction_far_field
 from .ports.antenna_solver import AntennaSolver, ProgressCallback
@@ -388,6 +388,24 @@ class HybridFeedSolver:
             for index, (wire_id, offset_m) in enumerate(ports)
             if index != reference_index and abs(port_voltages[index] / reference_voltage) > 1e-12
         )
+        port_tags = y_matrix.port_tags or (0,) * len(ports)
+        port_segments = y_matrix.port_segments or (0,) * len(ports)
+        far_field_request = reconstruction_far_field(spec, y_matrix.frequency_hz)
+        if not far_field_request.enabled:
+            return _circuit_result(
+                y_matrix.frequency_hz,
+                feed_tag=port_tags[reference_index],
+                feed_segment=port_segments[reference_index],
+                solution=solution,
+                ports=ports,
+                port_tags=port_tags,
+                port_segments=port_segments,
+                reference_voltage=reference_voltage,
+                config=config,
+                isolation_db=isolation_db,
+                feed_line_loss_w=feed_line_loss_w,
+                branch_loss_w=branch_loss_w,
+            )
         reconstruction_model = replace(
             model,
             feed=FeedPoint(
@@ -400,7 +418,7 @@ class HybridFeedSolver:
         reconstruction_spec = replace(
             spec,
             frequency_plan=FrequencyPlan.single(y_matrix.frequency_hz),
-            far_field=reconstruction_far_field(spec, y_matrix.frequency_hz),
+            far_field=far_field_request,
             pattern_frequencies_hz=(),
             feed_network=None,
             co_simulate_feed_network=False,
@@ -438,6 +456,44 @@ class HybridFeedSolver:
         )
 
 
+def _circuit_result(
+    frequency_hz: float,
+    *,
+    feed_tag: int,
+    feed_segment: int,
+    solution: FeedNetworkSolution,
+    ports: tuple[tuple[str, float], ...],
+    port_tags: tuple[int, ...],
+    port_segments: tuple[int, ...],
+    reference_voltage: complex,
+    config: HybridFeedConfig,
+    isolation_db: float | None,
+    feed_line_loss_w: float,
+    branch_loss_w: float,
+) -> FrequencyResult:
+    """Build one frequency result from the N-port solution only."""
+
+    point = FrequencyResult(
+        frequency_hz=frequency_hz,
+        feed_tag=feed_tag,
+        feed_segment=feed_segment,
+        impedance_ohm=solution.input_impedance_ohm,
+        swr=calculate_swr(solution.input_impedance_ohm, config.system_impedance_ohm),
+        input_power_w=solution.input_power_w,
+        source_results=metadata_source_results(ports, port_tags, port_segments),
+    )
+    return _adjusted_result(
+        point,
+        solution,
+        ports,
+        config,
+        isolation_db,
+        feed_line_loss_w,
+        branch_loss_w,
+        scale=1.0 / abs(reference_voltage) ** 2,
+    )
+
+
 def _loss_db(power_loss_w: float, input_power_w: float) -> float:
     if input_power_w <= 0.0:
         return 0.0
@@ -452,6 +508,8 @@ def _adjusted_result(
     isolation_db: float | None,
     feed_line_loss_w: float,
     branch_loss_w: float,
+    *,
+    scale: float | None = None,
 ) -> FrequencyResult:
     antenna_powers = solution.antenna_port_powers_w
     antenna_currents = solution.antenna_port_currents_a
@@ -459,15 +517,16 @@ def _adjusted_result(
     antenna_impedances = solution.antenna_port_impedances_ohm
     input_power = solution.input_power_w
     delivered_power = sum(antenna_powers)
-    reconstruction_power = sum(source.power_w for source in point.source_results)
-    if (
-        delivered_power > 1e-15
-        and math.isfinite(reconstruction_power)
-        and reconstruction_power > 0.0
-    ):
-        scale = reconstruction_power / delivered_power
-    else:
-        scale = 1.0
+    if scale is None:
+        reconstruction_power = sum(source.power_w for source in point.source_results)
+        if (
+            delivered_power > 1e-15
+            and math.isfinite(reconstruction_power)
+            and reconstruction_power > 0.0
+        ):
+            scale = reconstruction_power / delivered_power
+        else:
+            scale = 1.0
     input_power_actual = input_power * scale
     total_loss_w = max(0.0, solution.network_loss_w)
     feed_line_loss_w = min(max(feed_line_loss_w, 0.0), total_loss_w)

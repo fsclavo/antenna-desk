@@ -43,6 +43,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   hybrid run at five snapshots is estimated over the per-entry limit even when
   its compressed estimate fits the 24 MiB run budget; it now reaches
   Diagnostics before the save fails.
+- **Hybrid and Wilkinson sweeps use the circuit solution without a pattern.**
+  Frequencies outside the planned snapshots now skip the NEC reconstruction and
+  report impedance, SWR, source powers, and losses from the extracted Y and
+  feed-network solution. Wire currents and gain are absent at those
+  frequencies; the Currents tab explains the circuit-only mode. A 100-point
+  5° hybrid run fell from 2.0 s/156 MB/5.6 MB to 1.0 s/116 MB/4.0 MB.
 
 ### Added
 
