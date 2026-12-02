@@ -3909,7 +3909,8 @@ implemented; phases 2–4 pending.** The decision is a branch-line quadrature
 hybrid solved by the existing N-port solver, with a two-port antenna model,
 internal isolated termination, two internal feed lines, per-port
 matching/transformers, and explicit hybrid isolation. No measured hybrid or
-relay S-parameters are modeled. See
+relay S-parameters are modeled. Full gate after phase 1: **5,045 passed, 1
+skipped**; solver-marked integration: **199 passed**. See
 [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 
 **Goal:** make the CP system metrics meaningful: input SWR, isolation, per-port
@@ -4356,11 +4357,12 @@ decision:
 ## Current baseline
 
 - Schema: **75**; container version 1.
-- Full gate: **5,038 passed, 1 skipped** on 2026-12-01 after DP2 (dual-polarization
-  Yagi and schema 75), DP1, UX62, the Smith preview, tuner branch detail,
-  per-band worst-point sweep, and operator branch V/I limits, C7h, PF2 streaming
-  write, the DL3 managed-value closure, and the UX58–UX61 layout work. The
-  0.11.1 release covers the optimizer close/cancel lifecycle fix.
+- Full gate: **5,045 passed, 1 skipped** on 2026-12-01 after DP3 phase 1
+  (branch-line quadrature hybrid network), DP2 (dual-polarization Yagi and
+  schema 75), DP1, UX62, the Smith preview, tuner branch detail, per-band
+  worst-point sweep, and operator branch V/I limits, C7h, PF2 streaming write,
+  the DL3 managed-value closure, and the UX58–UX61 layout work. The 0.11.1
+  release covers the optimizer close/cancel lifecycle fix.
   Real `nec2c` integration: **199 passed** (solver-marked integration). The suite
   also covers the QA and technical-debt closure,
   main-window extractions, the save/load size invariant fix, PF1 container,

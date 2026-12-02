@@ -13,7 +13,8 @@
   arms, an internally terminated isolated port, two internal feed lines,
   per-port matching/transformers, a two-port antenna Y-matrix, and explicit
   hybrid isolation. The hybrid input becomes the CP system SWR reference.
-  Narrowband; no measured hybrid or relay data. See
+  Narrowband; no measured hybrid or relay data. Full gate after phase 1:
+  **5,045 passed, 1 skipped**; solver-marked integration: **199 passed**. See
   [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 - 0.14.0 is **published 2026-12-01**. It packages UX62 pattern radial scales,
   DP2 dual-polarization Yagi with schema 75, and the embedded-Yagi
