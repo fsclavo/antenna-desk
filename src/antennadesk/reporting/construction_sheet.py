@@ -11,6 +11,9 @@ from pathlib import Path
 
 from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import BiquadParameters
+from ..domain.antennas.branch_line_hybrid_tolerance import (
+    analyze_branch_line_hybrid_tolerances,
+)
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
@@ -1461,6 +1464,16 @@ def render_construction_sheet(
             matching_v_text = (
                 "—" if matching_v is None else _escape(matching_network_description(matching_v, tr))
             )
+            hybrid_tolerance = analyze_branch_line_hybrid_tolerances(parameters)
+            tolerance_rows = ""
+            if hybrid_tolerance is not None:
+                tolerance_rows = f"""
+<tr><th>Tolerance corners</th><td>{hybrid_tolerance.corner_count}</td></tr>
+<tr><th>Worst input return loss</th><td>{hybrid_tolerance.worst_input_return_loss_db:.2f} dB</td></tr>
+<tr><th>Worst isolation</th><td>{hybrid_tolerance.worst_isolation_db:.2f} dB</td></tr>
+<tr><th>Worst amplitude imbalance</th><td>{hybrid_tolerance.worst_amplitude_imbalance_db:.2f} dB</td></tr>
+<tr><th>Worst phase error</th><td>{hybrid_tolerance.worst_phase_error_deg:.2f}°</td></tr>
+"""
             hybrid_rows = f"""
 <tr><th>Feed mode</th><td>branch-line quadrature hybrid</td></tr>
 <tr><th>Hybrid design frequency</th><td>{parameters.hybrid_design_frequency_hz / 1e6:.6f} MHz</td></tr>
@@ -1469,6 +1482,8 @@ def render_construction_sheet(
 <tr><th>Shunt arm impedance</th><td>{parameters.hybrid_shunt_impedance_ohm:.2f} Ω</td></tr>
 <tr><th>Quarter-wave arm length</th><td>{_length(parameters.hybrid_arm_length_m, display_units)}</td></tr>
 <tr><th>Branch loss</th><td>{hybrid_feed.branch_loss_db_per_100m:.2f} dB/100 m</td></tr>
+<tr><th>Branch length tolerance</th><td>{hybrid_feed.branch_length_tolerance_pct:.1f}%</td></tr>
+<tr><th>Branch impedance tolerance</th><td>{hybrid_feed.branch_impedance_tolerance_pct:.1f}%</td></tr>
 <tr><th>Isolated termination</th><td>{isolated_load_ohm:.1f} Ω</td></tr>
 <tr><th>H port line</th><td>{_length(hybrid_feed.feed_line_lengths_m[0], display_units)}; {hybrid_feed.feed_line_velocity_factor:.3f} velocity factor; {hybrid_feed.feed_line_loss_db_per_100m:.2f} dB/100 m</td></tr>
 <tr><th>V port line</th><td>{_length(hybrid_feed.feed_line_lengths_m[1], display_units)}; {hybrid_feed.feed_line_velocity_factor:.3f} velocity factor; {hybrid_feed.feed_line_loss_db_per_100m:.2f} dB/100 m</td></tr>
@@ -1476,12 +1491,17 @@ def render_construction_sheet(
 <tr><th>V port matching</th><td>{matching_v_text}</td></tr>
 <tr><th>H port transformer</th><td>{hybrid_feed.transformer_ratio_for_port(0):.2f}:1</td></tr>
 <tr><th>V port transformer</th><td>{hybrid_feed.transformer_ratio_for_port(1):.2f}:1</td></tr>
-"""
+{tolerance_rows}"""
             hybrid_note = tr(
                 "Build the four quarter-wave hybrid arms, the internal isolated "
                 "termination, and the two port lines. The branch-line is narrowband and "
                 "the hybrid is ideal; no measured hybrid data is used."
             )
+            if hybrid_tolerance is not None:
+                hybrid_note = (
+                    f"{hybrid_note} "
+                    f"{tr('The tolerance corners are a bounded design-frequency check of the four hybrid arms; port lines and matching networks are excluded.')}"
+                )
         feed_rows = f"""
 <tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
 <tr><th>Mode</th><td>{_escape(mode)}</td></tr>

@@ -3,23 +3,36 @@
 **Updated:** 2026-12-02
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
-**Current product track:** post-1.2 dual-polarization Yagi (DP3 phase 3 implemented; phase 4 next)
+**Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
+DP3P1 snapshot-aware reconstruction complete; DP3P2 next)
 
 ## Where we are
 
-- DP3 **ADR-0061 is accepted 2026-12-01**. Phases **1–3** are implemented:
-  branch-line network, two-port antenna/Y/pattern, and schema 76/UI/report
-  integration. Phase 4 (deterministic branch tolerance corners) is pending.
-  The branch-line quadrature hybrid uses four quarter-wave arms, an internally
-  terminated isolated port, two internal port lines, optional per-port
-  matching/transformers, and a two-port antenna Y-matrix. The hybrid input is
-  the CP system SWR reference; branch loss, feed-line loss, network loss, and
-  input-to-isolated-termination isolation are solved results. The editor,
-  EN/ES help, design summary, construction sheet, result summary, CSV, and
-  feed-chain dialog expose the hybrid. Narrowband; no measured hybrid or relay
-  data; H/V ideal modes are unchanged. Full gate after phase 3:
-  **5,089 passed, 1 skipped**; solver-marked integration: **202 passed**. See
-  [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
+- DP3P1 is **implemented 2026-12-02**. Hybrid and Wilkinson single-frequency
+  reconstructions now request the far field only at the planned pattern
+  snapshots (1e-6 Hz tolerance); impedance, SWR, source powers, and losses stay
+  at every sweep point. A 100-point hybrid sweep with five snapshots produces
+  five patterns instead of 100, restoring the planned run and save size. An
+  empty snapshot list keeps the legacy every-frequency behavior and a disabled
+  far field stays disabled. No container, schema, solver, or numerical-
+  reference change. Gate: **5,109 passed, 1 skipped**; solver-marked
+  integration: **203 passed**. DP3P2 (disable far field for Y extraction) is
+  next. See §DP3P in [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+
+- DP3 **ADR-0061 is accepted 2026-12-01 and implemented 2026-12-02**.
+  Phases **1–4** are complete: branch-line network, two-port antenna/Y/pattern,
+  schema 76/UI/report integration, and deterministic branch-length/impedance
+  tolerance corners. The branch-line quadrature hybrid uses four quarter-wave
+  arms, an internally terminated isolated port, two internal port lines,
+  optional per-port matching/transformers, and a two-port antenna Y-matrix. The
+  hybrid input is the CP system SWR reference; branch loss, feed-line loss,
+  network loss, and input-to-isolated-termination isolation are solved results.
+  The editor, EN/ES help, design summary, construction sheet, result summary,
+  CSV, feed-chain dialog, and tolerance summary expose the hybrid. Narrowband;
+  no measured hybrid or relay data; H/V ideal modes are unchanged. Full gate
+  after phase 4: **5,099 passed, 1 skipped**; solver-marked integration:
+  **202 passed**. A P1 performance/save-size follow-up (**DP3P**) is queued
+  before DP4. See [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 - 0.14.0 is **published 2026-12-01**. It packages UX62 pattern radial scales,
   DP2 dual-polarization Yagi with schema 75, and the embedded-Yagi
   hidden-control fix. Full gate with `NEC2C`: **5,038 passed, 1 skipped**;
@@ -341,9 +354,11 @@
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Continue DP3 from ADR-0061: phases 1–3 (branch-line network, two-port
-   antenna/Y/pattern, and schema 76/UI/reports) are implemented; next is the
-   deterministic branch-length/impedance tolerance and isolation-sweep slice.
+2. Continue **DP3P**: DP3P1 is done; implement DP3P2 (disable far field for Y
+   extraction), then DP3P3 (oversized-pattern warning), and DP3P4 (performance
+   and save-size benchmark record). DP3P5 is optional. Then DP4: CP-aware
+   optimization and axial-ratio presentation, after its own design pass. Keep
+   DP5 blocked on the boom ADR and a traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

@@ -38,6 +38,7 @@ from ..domain.simulation.solver import SolverCapabilities, SolverMetadata
 from ..domain.simulation.spec import FeedNetworkKind, FeedNetworkSpec, SimulationSpec
 from .feed_network_y import AntennaYMatrix, extract_antenna_y_matrices
 from .fingerprint import model_fingerprint
+from .pattern_snapshots import reconstruction_far_field
 from .ports.antenna_solver import AntennaSolver, ProgressCallback
 from .ports.cancellation import CancelToken
 
@@ -249,6 +250,8 @@ class WilkinsonFeedSolver:
         reconstruction_spec = replace(
             spec,
             frequency_plan=FrequencyPlan.single(y_matrix.frequency_hz),
+            far_field=reconstruction_far_field(spec, y_matrix.frequency_hz),
+            pattern_frequencies_hz=(),
             feed_network=None,
             co_simulate_feed_network=False,
             feed_network_loss_db=0.0,

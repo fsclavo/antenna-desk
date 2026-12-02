@@ -19,8 +19,10 @@ from antennadesk.domain.antennas.feed_network import Matrix
 from antennadesk.domain.antennas.matching_network import PiNetwork
 from antennadesk.domain.common.reflection import calculate_swr
 from antennadesk.domain.common.validation import Diagnostic, Severity
+from antennadesk.domain.simulation.far_field import FarFieldRequest
 from antennadesk.domain.simulation.frequency import FrequencyPlan
 from antennadesk.domain.simulation.result import (
+    FarFieldPoint,
     FrequencyResult,
     SimulationResult,
     SimulationStatus,
@@ -92,7 +94,7 @@ class FakeTwoPortSolver:
                 ),
             )
         sources = model.effective_sources
-        assert len(sources) == 2
+        assert 1 <= len(sources) <= 2
         voltages = [
             complex(
                 source.amplitude * math.cos(math.radians(source.phase_deg)),
@@ -121,32 +123,54 @@ class FakeTwoPortSolver:
                 zip(sources, voltages, currents, strict=True)
             )
         )
-        frequency_hz = spec.frequency_plan.start_hz
+        far_field = _fake_far_field() if spec.far_field.enabled else ()
+        frequencies = tuple(
+            FrequencyResult(
+                frequency_hz=frequency_hz,
+                feed_tag=1,
+                feed_segment=1,
+                impedance_ohm=source_results[0].impedance_ohm,
+                swr=calculate_swr(
+                    source_results[0].impedance_ohm,
+                    spec.reference_impedance_ohm,
+                ),
+                input_power_w=sum(source.power_w for source in source_results),
+                far_field=far_field,
+                source_results=source_results,
+                directivity_db=7.0 if far_field else None,
+                realized_gain_db=6.0 if far_field else None,
+                mismatch_loss_db=1.0,
+            )
+            for frequency_hz in spec.frequency_plan.frequencies_hz
+        )
         return SimulationResult(
             status=SimulationStatus.COMPLETED,
             spec=spec,
             model_fingerprint="f" * 64,
             solver=self.version(),
-            frequencies=(
-                FrequencyResult(
-                    frequency_hz=frequency_hz,
-                    feed_tag=1,
-                    feed_segment=1,
-                    impedance_ohm=source_results[0].impedance_ohm,
-                    swr=calculate_swr(
-                        source_results[0].impedance_ohm,
-                        spec.reference_impedance_ohm,
-                    ),
-                    input_power_w=sum(source.power_w for source in source_results),
-                    source_results=source_results,
-                    directivity_db=7.0,
-                    realized_gain_db=6.0,
-                    mismatch_loss_db=1.0,
-                ),
-            ),
+            frequencies=frequencies,
             raw_input=f"fake run {len(self.models)}",
             raw_output="fake output",
         )
+
+
+def _fake_far_field() -> tuple[FarFieldPoint, ...]:
+    return (
+        FarFieldPoint(
+            theta_deg=0.0,
+            phi_deg=0.0,
+            gain_vertical_db=0.0,
+            gain_horizontal_db=0.0,
+            gain_total_db=6.0,
+            axial_ratio=1.0,
+            tilt_deg=0.0,
+            polarization="linear",
+            e_theta_magnitude_v_per_m=None,
+            e_theta_phase_deg=None,
+            e_phi_magnitude_v_per_m=None,
+            e_phi_phase_deg=None,
+        ),
+    )
 
 
 def _diagonal_admittance(load_ohm: float) -> Matrix:
@@ -162,6 +186,14 @@ def _two_port_model() -> AntennaModel:
         height_m=12.0,
         mode=DualPolarizationMode.LHCP,
     ).to_two_port_antenna()
+
+
+def _single_port_model() -> AntennaModel:
+    return dual_polarization_yagi_parameters(
+        frequency_hz=FREQUENCY_HZ,
+        height_m=12.0,
+        mode=DualPolarizationMode.H,
+    ).to_antenna()
 
 
 def _spec() -> SimulationSpec:
@@ -300,13 +332,8 @@ def test_validate_dispatches_only_for_hybrid_specs() -> None:
 
     assert wrapper.validate(_two_port_model(), _spec()) == ()
 
-    single_port = dual_polarization_yagi_parameters(
-        frequency_hz=FREQUENCY_HZ,
-        height_m=12.0,
-        mode=DualPolarizationMode.H,
-    ).to_antenna()
-    codes = {diagnostic.code for diagnostic in wrapper.validate(single_port, _spec())}
-    assert "hybrid.port_count_mismatch" in codes
+    single_port = _single_port_model()
+    assert wrapper.validate(single_port, _spec()) == ()
 
     wilkinson = FeedNetworkSpec(
         kind=FeedNetworkKind.WILKINSON,
@@ -364,13 +391,29 @@ def test_hybrid_spec_dispatches_without_an_explicit_config() -> None:
     assert result.frequencies[0].isolation_db is not None
 
 
-def test_non_hybrid_spec_delegates_to_the_base_solver() -> None:
+def test_non_hybrid_spec_delegates_a_one_port_model_to_the_base_solver() -> None:
     solver = FakeTwoPortSolver(_diagonal_admittance(50.0))
 
-    result = HybridFeedSolver(solver).run(_two_port_model(), _spec())
+    result = HybridFeedSolver(solver).run(_single_port_model(), _spec())
 
     assert result.status is SimulationStatus.COMPLETED
     assert len(solver.models) == 1
+
+
+def test_explicit_hybrid_config_rejects_a_one_port_model() -> None:
+    solver = FakeTwoPortSolver(_diagonal_admittance(50.0))
+
+    result = HybridFeedSolver(solver).run(
+        _single_port_model(),
+        _spec(),
+        HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+    )
+
+    assert result.status is SimulationStatus.ERROR
+    assert result.frequencies == ()
+    assert len(result.diagnostics) == 1
+    assert result.diagnostics[0].code == "hybrid.port_count_mismatch"
+    assert solver.models == []
 
 
 @pytest.mark.parametrize(
@@ -391,6 +434,65 @@ def test_hybrid_feed_config_rejects_invalid_values(field: str, value: float) -> 
     values[field] = value
     with pytest.raises(ValueError):
         HybridFeedConfig(**values)
+
+
+def test_reconstruction_requests_patterns_only_at_planned_snapshots() -> None:
+    plan = FrequencyPlan.sweep(FREQUENCY_HZ * 0.95, FREQUENCY_HZ * 1.05, 100)
+    snapshots = plan.snapshot_frequencies(5, preferred_frequency_hz=FREQUENCY_HZ)
+    solver = FakeTwoPortSolver(_diagonal_admittance(50.0))
+    spec = SimulationSpec(frequency_plan=plan, pattern_frequencies_hz=snapshots)
+
+    result = HybridFeedSolver(solver).run(
+        _two_port_model(),
+        spec,
+        HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+    )
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert len(result.frequencies) == 100
+    pattern_points = tuple(point for point in result.frequencies if point.far_field)
+    assert len(pattern_points) == 5
+    assert tuple(point.frequency_hz for point in pattern_points) == pytest.approx(snapshots)
+    for point in result.frequencies:
+        if point.far_field:
+            continue
+        assert point.realized_gain_db is None
+        assert point.directivity_db is None
+
+
+def test_empty_snapshot_list_keeps_patterns_at_every_frequency() -> None:
+    plan = FrequencyPlan.sweep(FREQUENCY_HZ * 0.98, FREQUENCY_HZ * 1.02, 3)
+    solver = FakeTwoPortSolver(_diagonal_admittance(50.0))
+
+    result = HybridFeedSolver(solver).run(
+        _two_port_model(),
+        SimulationSpec(frequency_plan=plan),
+        HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+    )
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert len(result.frequencies) == 3
+    assert all(point.far_field for point in result.frequencies)
+
+
+def test_disabled_far_field_skips_every_reconstruction_pattern() -> None:
+    plan = FrequencyPlan.sweep(FREQUENCY_HZ * 0.98, FREQUENCY_HZ * 1.02, 3)
+    solver = FakeTwoPortSolver(_diagonal_admittance(50.0))
+    spec = SimulationSpec(
+        frequency_plan=plan,
+        far_field=FarFieldRequest(enabled=False),
+        pattern_frequencies_hz=(FREQUENCY_HZ,),
+    )
+
+    result = HybridFeedSolver(solver).run(
+        _two_port_model(),
+        spec,
+        HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+    )
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert len(result.frequencies) == 3
+    assert all(not point.far_field for point in result.frequencies)
 
 
 def test_reconstruction_failure_is_reported_as_a_solver_error() -> None:

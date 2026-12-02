@@ -496,10 +496,13 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
             "modelan el boom, los soportes de elementos, la interacción con el "
             "mástil, el relé ni el comportamiento medido del híbrido. Los modos "
             "H/V siguen informando el puerto primario; el modo híbrido informa la "
-            "entrada del híbrido. La ganancia CP, la relación axial y el "
-            "aislamiento son descriptivos hasta que exista una medición o una "
-            "referencia publicada de Yagi cruzado; no se declara exactitud de "
-            "ganancia ni de polarización."
+            "entrada del híbrido. Las esquinas de tolerancia de ramas son una "
+            "verificación acotada a la frecuencia de diseño de las cuatro ramas "
+            "del híbrido; se excluyen líneas de puerto, redes de adaptación y "
+            "transformadores. La ganancia CP, la relación axial y el aislamiento "
+            "son descriptivos hasta que exista una medición o una referencia "
+            "publicada de Yagi cruzado; no se declara exactitud de ganancia ni de "
+            "polarización."
         ),
     },
     "log_periodic": {

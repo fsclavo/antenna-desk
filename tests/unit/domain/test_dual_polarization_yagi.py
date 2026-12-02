@@ -206,6 +206,8 @@ def test_hybrid_feed_defaults_the_design_frequency_to_the_antenna() -> None:
         {"branch_velocity_factor": 1.1},
         {"feed_line_velocity_factor": 0.0},
         {"isolated_load_ohm": -1.0},
+        {"branch_length_tolerance_pct": -1.0},
+        {"branch_impedance_tolerance_pct": 100.0},
     ],
 )
 def test_hybrid_feed_rejects_invalid_values(values: dict[str, object]) -> None:

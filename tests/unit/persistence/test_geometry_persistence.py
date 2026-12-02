@@ -1754,6 +1754,8 @@ def test_dual_polarization_hybrid_feed_round_trips_through_the_schema() -> None:
         characteristic_impedance_ohm=50.0,
         branch_loss_db_per_100m=0.2,
         branch_velocity_factor=0.95,
+        branch_length_tolerance_pct=1.5,
+        branch_impedance_tolerance_pct=2.5,
         feed_line_lengths_m=(0.4, 0.6),
         feed_line_velocity_factor=0.8,
         feed_line_loss_db_per_100m=1.5,
@@ -1776,6 +1778,8 @@ def test_dual_polarization_hybrid_feed_round_trips_through_the_schema() -> None:
     restored_feed = restored.designs[0].parameters.feed
     assert restored_feed.mode is DualPolarizationFeedMode.BRANCH_LINE_HYBRID
     assert restored_feed.feed_line_lengths_m == pytest.approx((0.4, 0.6))
+    assert restored_feed.branch_length_tolerance_pct == pytest.approx(1.5)
+    assert restored_feed.branch_impedance_tolerance_pct == pytest.approx(2.5)
     assert restored_feed.level_matching_networks[0] == feed.level_matching_networks[0]
     assert restored_feed.level_matching_networks[1] is None
     assert restored_feed.level_transformer_ratios == pytest.approx((1.0, 1.5))

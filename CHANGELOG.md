@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Ideal H/V dual-polarization simulations no longer fail the hybrid port
+  check.** The hybrid wrapper now requires two antenna ports only when the
+  simulation actually carries a branch-line hybrid feed, so a normal H or V
+  design runs through the base solver again.
+- **Hybrid and Wilkinson pattern reconstruction no longer inherits sweep
+  pattern frequencies.** The single-frequency reconstruction clears the
+  selected pattern-frequency list before running, so a sweep selection no
+  longer fails the single-frequency plan validation.
+- **Hybrid and Wilkinson sweeps compute the far field only at planned pattern
+  snapshots.** Each single-frequency reconstruction requests a pattern only
+  when its frequency is in the planned snapshot list; impedance, SWR, source
+  powers, and losses remain at every sweep point. A 100-point hybrid run with
+  five planned snapshots now carries five patterns instead of 100, restoring
+  the planned run and save size. A disabled far field and the legacy empty
+  snapshot list keep their previous behavior.
+
 ### Added
 
 - **Dual-polarization branch-line hybrid feed (schema 76).** The crossed Yagi
@@ -19,6 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   input-to-isolated-termination isolation; the CP pattern is reconstructed from
   the solved port voltages. H/V ideal modes are unchanged. Evidence C; the
   hybrid is ideal and narrowband, with no measured S-parameters.
+- **Deterministic hybrid branch-tolerance corners.** The hybrid editor accepts
+  symmetric branch-length and branch-impedance percentages and shows a compact
+  worst-case summary. The design summary and construction sheet report the
+  corner count, worst input return loss, isolation, amplitude imbalance, and
+  phase error. The analysis is bounded to the four hybrid arms at the design
+  frequency; port lines, matching networks, and transformers are excluded.
 
 ## [0.14.0] - 2026-12-01
 

@@ -963,6 +963,8 @@ def test_dual_polarization_yagi_summary_reports_the_hybrid_feed() -> None:
             feed_line_velocity_factor=0.8,
             feed_line_loss_db_per_100m=1.5,
             branch_loss_db_per_100m=0.2,
+            branch_length_tolerance_pct=1.5,
+            branch_impedance_tolerance_pct=2.5,
         ),
     )
     rows = dict(design_summary_rows(parameters))
@@ -976,6 +978,13 @@ def test_dual_polarization_yagi_summary_reports_the_hybrid_feed() -> None:
     assert rows["H port line"].startswith("0.4000 m")
     assert rows["H port matching"] == "—"
     assert rows["V port transformer"] == "1.00:1"
+    assert rows["Branch length tolerance"] == "1.5%"
+    assert rows["Branch impedance tolerance"] == "2.5%"
+    assert int(rows["Tolerance corners"]) == 25
+    assert rows["Worst input return loss"].endswith(" dB")
+    assert rows["Worst isolation"].endswith(" dB")
+    assert rows["Worst amplitude imbalance"].endswith(" dB")
+    assert rows["Worst phase error"].endswith("°")
     assert "narrowband" in rows["Hybrid limitation"]
 
 

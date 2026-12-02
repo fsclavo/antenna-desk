@@ -247,3 +247,28 @@ def test_hybrid_solution_matches_the_extracted_y_matrix_and_a_direct_nec_run() -
         assert wrapped.theta_deg == rebuilt.theta_deg
         assert wrapped.phi_deg == rebuilt.phi_deg
         assert wrapped.gain_total_db == pytest.approx(rebuilt.gain_total_db, abs=1e-9)
+
+
+def test_hybrid_wrapper_reconstructs_patterns_only_at_planned_snapshots() -> None:
+    model = _parameters().to_two_port_antenna()
+    plan = FrequencyPlan.sweep(FREQUENCY_HZ * 0.99, FREQUENCY_HZ * 1.01, 3)
+    snapshots = (plan.frequencies_hz[0], plan.frequencies_hz[-1])
+    spec = replace(_spec(), frequency_plan=plan, pattern_frequencies_hz=snapshots)
+
+    result = HybridFeedSolver(Nec2cSolver(Path(os.environ["NEC2C"]))).run(
+        model,
+        spec,
+        HybridFeedConfig(design_frequency_hz=FREQUENCY_HZ),
+    )
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert len(result.frequencies) == 3
+    pattern_frequencies = tuple(
+        point.frequency_hz for point in result.frequencies if point.far_field
+    )
+    assert pattern_frequencies == pytest.approx(snapshots)
+    for point in result.frequencies:
+        assert math.isfinite(point.impedance_ohm.real)
+        assert math.isfinite(point.impedance_ohm.imag)
+    assert result.frequencies[1].far_field == ()
+    assert result.frequencies[1].realized_gain_db is None

@@ -41,6 +41,7 @@ from ..domain.simulation.solver import SolverCapabilities, SolverMetadata
 from ..domain.simulation.spec import FeedNetworkKind, FeedNetworkSpec, SimulationSpec
 from .feed_network_y import AntennaYMatrix, extract_antenna_y_matrices
 from .fingerprint import model_fingerprint
+from .pattern_snapshots import reconstruction_far_field
 from .ports.antenna_solver import AntennaSolver, ProgressCallback
 from .ports.cancellation import CancelToken
 
@@ -123,6 +124,17 @@ class HybridFeedSolver:
     def version(self) -> SolverMetadata:
         return self._base.version()
 
+    @staticmethod
+    def _port_count_diagnostic(model: AntennaModel) -> Diagnostic | None:
+        if len(model.effective_sources) == 2:
+            return None
+        return Diagnostic(
+            code="hybrid.port_count_mismatch",
+            severity=Severity.ERROR,
+            message="the hybrid requires exactly two antenna ports",
+            field="model.sources",
+        )
+
     def validate(
         self,
         model: AntennaModel,
@@ -130,18 +142,10 @@ class HybridFeedSolver:
     ) -> tuple[Diagnostic, ...]:
         diagnostics = list(self._base.validate(model, spec))
         feed_network = spec.feed_network
-        hybrid_requested = (
-            feed_network is None or feed_network.kind is FeedNetworkKind.BRANCH_LINE_HYBRID
-        )
-        if hybrid_requested and len(model.effective_sources) != 2:
-            diagnostics.append(
-                Diagnostic(
-                    code="hybrid.port_count_mismatch",
-                    severity=Severity.ERROR,
-                    message="the hybrid requires exactly two antenna ports",
-                    field="model.sources",
-                )
-            )
+        if feed_network is not None and feed_network.kind is FeedNetworkKind.BRANCH_LINE_HYBRID:
+            diagnostic = self._port_count_diagnostic(model)
+            if diagnostic is not None:
+                diagnostics.append(diagnostic)
         return tuple(diagnostics)
 
     @staticmethod
@@ -190,7 +194,11 @@ class HybridFeedSolver:
         self._raw_inputs.clear()
         self._raw_outputs.clear()
         self._reconstruction_diagnostics.clear()
-        diagnostics = self.validate(model, spec)
+        diagnostics = list(self.validate(model, spec))
+        if not any(item.code == "hybrid.port_count_mismatch" for item in diagnostics):
+            port_diagnostic = self._port_count_diagnostic(model)
+            if port_diagnostic is not None:
+                diagnostics.append(port_diagnostic)
         if any(item.severity is Severity.ERROR for item in diagnostics):
             return SimulationResult(
                 status=SimulationStatus.ERROR,
@@ -392,6 +400,8 @@ class HybridFeedSolver:
         reconstruction_spec = replace(
             spec,
             frequency_plan=FrequencyPlan.single(y_matrix.frequency_hz),
+            far_field=reconstruction_far_field(spec, y_matrix.frequency_hz),
+            pattern_frequencies_hz=(),
             feed_network=None,
             co_simulate_feed_network=False,
             feed_network_loss_db=0.0,

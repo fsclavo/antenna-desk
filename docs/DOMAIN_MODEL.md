@@ -310,16 +310,22 @@ See ADR-0060 and `spikes/dp1-crossed-yagi-spike.md`.
 
 `DualPolarizationFeed` selects `IDEAL` or `BRANCH_LINE_HYBRID`. The hybrid feed
 stores the design frequency (zero means the antenna frequency), system/line
-impedance, branch matched loss, branch velocity factor, two internal feed-line
-lengths, feed-line velocity factor and matched loss, one optional L/Pi/T
-matching network per antenna port, one optional ideal transformer ratio per
-port, and an optional isolated-load impedance (zero means the system impedance).
+impedance, branch matched loss, branch velocity factor, branch-length and
+branch-impedance tolerance percentages, two internal feed-line lengths,
+feed-line velocity factor and matched loss, one optional L/Pi/T matching network
+per antenna port, one optional ideal transformer ratio per port, and an
+optional isolated-load impedance (zero means the system impedance).
 The isolated termination is internal and is not an external connector. The two
 port lines are included in the N-port network; the matching networks are at the
 antenna end and the transformer ratios are applied by the solver at each port.
 The hybrid input impedance/SWR, per-port powers and impedances, branch loss,
 feed-line loss, network loss, and input-to-isolated-termination isolation are
 solved results; H/V output coupling is a separate antenna quantity.
+`branch_line_hybrid_tolerance.py` evaluates the deterministic branch-length and
+branch-impedance corners of the four quarter-wave arms and reports worst input
+return loss, isolation, amplitude imbalance, and phase error. The analysis is
+bounded to the design frequency and excludes the port lines, matching networks,
+and transformers; it is not a Monte Carlo or measured component model.
 
 
 
@@ -352,8 +358,10 @@ zero-EX default), and the source currents form the short-circuit Y-matrix.
 `application/wilkinson_feed.py` wraps the NEC solver, solves the feed network,
 and reconstructs the combined pattern. `application/hybrid_feed.py` does the
 same for the crossed-Yagi branch-line hybrid and adds the hybrid input,
-isolation, per-port results, and branch/feed-line loss separation. The solver is
-validated against the standard Wilkinson/branch-line equations, scikit-rf, and
+isolation, per-port results, and branch/feed-line loss separation. Both request
+the far field only at the planned pattern snapshots; the other sweep points
+keep impedance, currents, source powers, and losses without a pattern. The
+solver is validated against the standard Wilkinson/branch-line equations, scikit-rf, and
 the existing NEC TL co-simulation.
 The stacked-Yagi **Wilkinson divider** feed mode exposes it in the editor,
 schema 71, reports, and construction sheet; the feed-network power budget is

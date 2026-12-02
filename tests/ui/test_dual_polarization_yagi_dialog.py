@@ -136,6 +136,8 @@ def test_hybrid_controls_require_cp_mode_and_build_the_feed(qtbot: QtBot) -> Non
     form._hybrid_design_frequency.setValue(146.0)
     form._hybrid_z0.setValue(75.0)
     form._branch_loss.setValue(0.2)
+    form._branch_length_tolerance.setValue(1.0)
+    form._branch_impedance_tolerance.setValue(2.0)
     form._feed_line_h_field.configure(0.4)
     form._feed_line_v_field.configure(0.6)
     form._feed_line_velocity.setValue(0.8)
@@ -150,7 +152,11 @@ def test_hybrid_controls_require_cp_mode_and_build_the_feed(qtbot: QtBot) -> Non
     assert parameters.feed.design_frequency_hz == pytest.approx(146_000_000.0)
     assert parameters.feed.characteristic_impedance_ohm == pytest.approx(75.0)
     assert parameters.feed.feed_line_lengths_m == pytest.approx((0.4, 0.6))
+    assert parameters.feed.branch_length_tolerance_pct == pytest.approx(1.0)
+    assert parameters.feed.branch_impedance_tolerance_pct == pytest.approx(2.0)
     assert parameters.feed.feed_line_velocity_factor == pytest.approx(0.8)
+    assert form._tolerance_summary.isHidden() is False
+    assert "corners" in form._tolerance_summary.text()
     assert parameters.feed.level_matching_networks[0] is not None
     assert parameters.feed.level_transformer_ratios == pytest.approx((1.0, 1.5))
     assert len(parameters.to_antenna().effective_sources) == 2
@@ -166,6 +172,7 @@ def test_switching_out_of_cp_mode_falls_back_to_ideal_feed(qtbot: QtBot) -> None
 
     assert form._feed_mode.currentData() == DualPolarizationFeedMode.IDEAL.value
     assert form._hybrid_group.isHidden() is True
+    assert form._tolerance_summary.isHidden() is True
     parameters = form.parameters()
     assert parameters.uses_hybrid_feed is False
 

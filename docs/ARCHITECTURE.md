@@ -283,8 +283,12 @@ lines, then reconstructs the pattern with ideal sources at the solved port
 voltages. The DP3 dual-polarization hybrid mode uses the same solver with a
 branch-line quadrature network, two internal port lines, per-port matching, and
 an internal isolated termination; it reconstructs the CP pattern from the
-solved H/V voltages. The Wilkinson results are exposed in schema 64 and the
-hybrid feed in schema 76.
+solved H/V voltages. Both wrappers request the far field only at the planned
+pattern snapshots; the remaining sweep points reconstruct impedance, currents,
+source powers, and losses without a pattern. A bounded design-frequency
+analyzer evaluates the four
+hybrid arms over deterministic length/impedance corners. The Wilkinson results
+are exposed in schema 64 and the hybrid feed in schema 76.
 The quad beam uses a reflector loop, a driven loop,
 and an optional director loop on a single feed. The log-periodic family uses
 one `TransmissionLine` between adjacent element centers with the generic

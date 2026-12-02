@@ -199,6 +199,8 @@ HELP_MANIFEST = frozenset(
         "help.dual_polarization_yagi.hybrid_design_frequency",
         "help.dual_polarization_yagi.hybrid_z0",
         "help.dual_polarization_yagi.branch_loss",
+        "help.dual_polarization_yagi.branch_length_tolerance",
+        "help.dual_polarization_yagi.branch_impedance_tolerance",
         "help.dual_polarization_yagi.feed_line_h",
         "help.dual_polarization_yagi.feed_line_v",
         "help.dual_polarization_yagi.feed_line_velocity",

@@ -9,6 +9,9 @@ import math
 from ..domain.antennas.balun import BalunLoss
 from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import BiquadParameters
+from ..domain.antennas.branch_line_hybrid_tolerance import (
+    analyze_branch_line_hybrid_tolerances,
+)
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
@@ -1350,6 +1353,14 @@ def design_summary_rows(
                         "Hybrid branch loss",
                         f"{feed.branch_loss_db_per_100m:.2f} dB/100 m",
                     ),
+                    (
+                        "Branch length tolerance",
+                        f"{feed.branch_length_tolerance_pct:.1f}%",
+                    ),
+                    (
+                        "Branch impedance tolerance",
+                        f"{feed.branch_impedance_tolerance_pct:.1f}%",
+                    ),
                     ("Isolated termination", f"{isolated_load_ohm:.1f} Ω"),
                     (
                         "H port line",
@@ -1389,6 +1400,29 @@ def design_summary_rows(
                     ),
                 ]
             )
+            hybrid_tolerance = analyze_branch_line_hybrid_tolerances(parameters)
+            if hybrid_tolerance is not None:
+                rows.extend(
+                    [
+                        ("Tolerance corners", str(hybrid_tolerance.corner_count)),
+                        (
+                            "Worst input return loss",
+                            f"{hybrid_tolerance.worst_input_return_loss_db:.2f} dB",
+                        ),
+                        (
+                            "Worst isolation",
+                            f"{hybrid_tolerance.worst_isolation_db:.2f} dB",
+                        ),
+                        (
+                            "Worst amplitude imbalance",
+                            f"{hybrid_tolerance.worst_amplitude_imbalance_db:.2f} dB",
+                        ),
+                        (
+                            "Worst phase error",
+                            f"{hybrid_tolerance.worst_phase_error_deg:.2f}°",
+                        ),
+                    ]
+                )
         if parameters.mode is DualPolarizationMode.CUSTOM:
             rows.extend(
                 [

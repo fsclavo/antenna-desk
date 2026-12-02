@@ -889,6 +889,8 @@ class DualPolarizationFeedPayload(StrictModel):
     characteristic_impedance_ohm: float = Field(default=50.0, gt=0.0)
     branch_loss_db_per_100m: float = Field(default=0.0, ge=0.0)
     branch_velocity_factor: float = Field(default=1.0, gt=0.0, le=1.0)
+    branch_length_tolerance_pct: float = Field(default=0.0, ge=0.0, lt=100.0)
+    branch_impedance_tolerance_pct: float = Field(default=0.0, ge=0.0, lt=100.0)
     feed_line_lengths_m: list[float] = Field(default_factory=lambda: [0.0, 0.0])
     feed_line_velocity_factor: float = Field(default=1.0, gt=0.0, le=1.0)
     feed_line_loss_db_per_100m: float = Field(default=0.0, ge=0.0)
@@ -2442,6 +2444,8 @@ def _dual_polarization_feed_from_domain(
         characteristic_impedance_ohm=value.characteristic_impedance_ohm,
         branch_loss_db_per_100m=value.branch_loss_db_per_100m,
         branch_velocity_factor=value.branch_velocity_factor,
+        branch_length_tolerance_pct=value.branch_length_tolerance_pct,
+        branch_impedance_tolerance_pct=value.branch_impedance_tolerance_pct,
         feed_line_lengths_m=list(value.feed_line_lengths_m),
         feed_line_velocity_factor=value.feed_line_velocity_factor,
         feed_line_loss_db_per_100m=value.feed_line_loss_db_per_100m,
@@ -3941,6 +3945,8 @@ def _dual_polarization_feed_to_domain(
         characteristic_impedance_ohm=value.characteristic_impedance_ohm,
         branch_loss_db_per_100m=value.branch_loss_db_per_100m,
         branch_velocity_factor=value.branch_velocity_factor,
+        branch_length_tolerance_pct=value.branch_length_tolerance_pct,
+        branch_impedance_tolerance_pct=value.branch_impedance_tolerance_pct,
         feed_line_lengths_m=(value.feed_line_lengths_m[0], value.feed_line_lengths_m[1]),
         feed_line_velocity_factor=value.feed_line_velocity_factor,
         feed_line_loss_db_per_100m=value.feed_line_loss_db_per_100m,

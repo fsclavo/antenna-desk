@@ -647,6 +647,8 @@ def branch_line_hybrid(
     feed_line_velocity_factor: float = 1.0,
     feed_line_loss_db_per_100m: float = 0.0,
     level_matching_networks: Sequence[MatchingNetwork | None] | None = None,
+    branch_length_scales: Sequence[float] | None = None,
+    branch_impedance_scales: Sequence[float] | None = None,
 ) -> NPortNetwork:
     """Return an ideal branch-line quadrature hybrid at ``frequency_hz``.
 
@@ -664,6 +666,9 @@ def branch_line_hybrid(
     outputs to the antenna ports; a zero length is a direct connection.
     ``level_matching_networks`` supplies one optional L/Pi/T network at each
     antenna end. The hybrid and feed lines use the same system impedance.
+    ``branch_length_scales`` and ``branch_impedance_scales`` apply a per-arm
+    multiplier to the four quarter-wave arms for deterministic tolerance
+    corners; omitted means 1.0 everywhere.
     """
 
     ensure_positive(frequency_hz, name="frequency_hz")
@@ -694,6 +699,17 @@ def branch_line_hybrid(
     for network in matching_networks:
         if network is not None and not isinstance(network, (LNetwork, PiNetwork, TNetwork)):
             raise ValueError("per-port matching supports L, Pi, or T networks only")
+    length_scales = (
+        (1.0, 1.0, 1.0, 1.0) if branch_length_scales is None else tuple(branch_length_scales)
+    )
+    impedance_scales = (
+        (1.0, 1.0, 1.0, 1.0) if branch_impedance_scales is None else tuple(branch_impedance_scales)
+    )
+    if len(length_scales) != 4 or len(impedance_scales) != 4:
+        raise ValueError("branch tolerance scales must contain four arms")
+    for scale in (*length_scales, *impedance_scales):
+        if not math.isfinite(scale) or scale <= 0.0:
+            raise ValueError("branch tolerance scales must be positive and finite")
 
     quarter_wave_m = _SPEED_OF_LIGHT_M_PER_S / frequency_hz / 4.0 * velocity_factor
     line_length = quarter_wave_m if length_m is None else length_m
@@ -746,46 +762,30 @@ def branch_line_hybrid(
             )
 
     hybrid_start = len(branches)
-    branches.extend(
+    for index, (node_a, node_b, nominal_impedance_ohm) in enumerate(
         (
             # Series input-to-vertical and isolated-to-horizontal arms.
-            TransmissionLineBranch(
-                node_a=0,
-                node_b=v_arm_node,
-                characteristic_impedance_ohm=series_impedance_ohm,
-                length_m=line_length,
-                velocity_factor=velocity_factor,
-                matched_loss_db_per_100m=branch_loss_db_per_100m,
-            ),
-            TransmissionLineBranch(
-                node_a=isolated_node,
-                node_b=h_arm_node,
-                characteristic_impedance_ohm=series_impedance_ohm,
-                length_m=line_length,
-                velocity_factor=velocity_factor,
-                matched_loss_db_per_100m=branch_loss_db_per_100m,
-            ),
+            (0, v_arm_node, series_impedance_ohm),
+            (isolated_node, h_arm_node, series_impedance_ohm),
             # Shunt input-to-isolated and horizontal-to-vertical arms.
+            (0, isolated_node, system_impedance_ohm),
+            (h_arm_node, v_arm_node, system_impedance_ohm),
+        )
+    ):
+        branches.append(
             TransmissionLineBranch(
-                node_a=0,
-                node_b=isolated_node,
-                characteristic_impedance_ohm=system_impedance_ohm,
-                length_m=line_length,
+                node_a=node_a,
+                node_b=node_b,
+                characteristic_impedance_ohm=(nominal_impedance_ohm * impedance_scales[index]),
+                length_m=line_length * length_scales[index],
                 velocity_factor=velocity_factor,
                 matched_loss_db_per_100m=branch_loss_db_per_100m,
-            ),
-            TransmissionLineBranch(
-                node_a=h_arm_node,
-                node_b=v_arm_node,
-                characteristic_impedance_ohm=system_impedance_ohm,
-                length_m=line_length,
-                velocity_factor=velocity_factor,
-                matched_loss_db_per_100m=branch_loss_db_per_100m,
-            ),
-            ShuntBranch(
-                node=isolated_node,
-                impedance_ohm=complex(load_ohm, 0.0),
-            ),
+            )
+        )
+    branches.append(
+        ShuntBranch(
+            node=isolated_node,
+            impedance_ohm=complex(load_ohm, 0.0),
         )
     )
     loss_groups: list[tuple[str, tuple[int, ...]]] = [

@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-01
+**Date:** 2026-12-02
 **Status:** active execution queue.
 
 This is the only active execution queue. It contains shippable items,
@@ -40,6 +40,18 @@ any further project-format change. It is closed after manual validation on
 2026-11-24. PF2 streaming write is done 2026-11-27; pattern-level lazy loading
 (PF3) is deferred 2026-11-27 because it requires a pattern-entry ADR and a
 container/schema change.
+
+PIO1–PIO8 are a P1 project-file operation and responsiveness track opened
+2026-12-02. A 23.5 MB project (138.7 MB expanded, two runs) blocked the GUI for
+10.6 s when opened from Recent Projects: metadata opened in 2 ms, so the 250 ms
+progress dialog never appeared, and then two runs were materialized on the GUI
+thread (5.2 s + 4.9 s), followed by 0.8 s of result rendering. The track gives
+native project reads and writes one coordinator each, keeps run materialization
+and multi-megabyte I/O off the GUI thread, and reuses the same task/progress
+infrastructure for design switches, undo, autosave, bundles, and explicit
+imports. It changes no container, schema, solver, or numerical value. PIO1–PIO5
+and PIO8 are P1; PIO6–PIO7 are P2. See
+§Project file operation consistency and responsiveness.
 
 VR1 is a vertical-geometry enhancement implemented ahead of the remaining 1.1/1.2
 items. It is bounded to one uniform droop, physical radial length, schema 61, and
@@ -100,12 +112,16 @@ DP1–DP5 are a dual-polarization Yagi track opened 2026-12-01. It is
 post-1.2 product work: it starts only after the active site/exploration wave and
 the current bounded queue close. DP1 (spike/ADR) is **complete 2026-12-01**; DP2
 (first family slice) is **implemented 2026-12-01 with schema 75**; DP3
-(two-port/quadrature-hybrid feed) has **ADR-0061 accepted 2026-12-01** with the
-branch-line network, two-port antenna/Y/pattern, and schema 76/UI/report phases
-implemented 2026-12-02; deterministic branch tolerance corners remain. DP4 adds
-CP-aware optimization and presentation, and DP5 is the
-conductive-boom/validation follow-up and remains blocked on DL5 and a traceable
-source or measurement. DP3 is P2; DP4 is P3; DP5 is P3/blocked.
+(two-port/quadrature-hybrid feed) has **ADR-0061 accepted 2026-12-01 and is
+implemented 2026-12-02 with schema 76**: branch-line network, two-port
+antenna/Y/pattern, schema/UI/reports, and deterministic tolerance corners. A
+P1 performance/save-size follow-up, **DP3P**, is queued after a 2 m hybrid run
+was found to expand every sweep point into a full pattern. DP3P1 is
+implemented 2026-12-02: the hybrid and Wilkinson reconstructions now request the
+far field only at the planned snapshots; DP3P2 is next. DP4 adds CP-aware
+optimization and presentation, and DP5 is the conductive-boom/validation
+follow-up and remains blocked on DL5 and a traceable source or measurement.
+DP3 is P2; DP3P is P1; DP4 is P3; DP5 is P3/blocked.
 Here P2 means planned post-1.2 work with a committed order, and P3 means optional
 or blocked follow-up. The track is a new composed family, not a flag on
 `YagiParameters`; DP1 changed no behavior and DP2 adds the family additively.
@@ -123,6 +139,14 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. No backward compatibility. PF2 is done; PF3 is deferred. See §PF1. |
 | PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
 | PF3 | Pattern-level lazy loading | L | PF1 (closed); pattern-entry ADR; schema decision | **Deferred 2026-11-27.** Requires a pattern-entry ADR and a container/schema change, so it is not scheduled in the 0.11.x patch line. Split far-field patterns into validated per-run entries and load them only for the Pattern/3D/report consumers; distinguish "not loaded/available" from "no pattern". Revisit only when open/select memory becomes a release blocker. See §PF3. |
+| PIO1 | Project file operation ADR and contract | S | none | **Planned 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task and progress contract, ownership, cancellation, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
+| PIO2 | Latest project result from the run index | S–M | PIO1 | **Planned 2026-12-02; P1.** Choose the latest single run or band batch from `run_index.created_at` and load only the winner; a stale run is never materialized just to compare timestamps. See §PIO2. |
+| PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Planned 2026-12-02; P1.** Open the session, resolve the initial design view, and load its result in one worker; migrate File > Open, Recent Projects, and startup restore. Progress covers the whole read. See §PIO3. |
+| PIO4 | Read path for design switch and undo/redo | M | PIO3 | **Planned 2026-12-02; P1.** Design changes and undo/redo load only the selected design through the read path; stale results are generation-guarded. No all-design materialization. See §PIO4. |
+| PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Planned 2026-12-02; P1.** Prepare, confirm size, write, and reopen the session in one coordinator; migrate Save, Save As, Save Design Only, and compaction. No GUI prepare/write. See §PIO5. |
+| PIO6 | Background autosave and recovery write | S–M | PIO5 | **Planned 2026-12-02; P2.** Recovery uses the write pipeline off the GUI thread, coalesces snapshots, and never opens a modal dialog. See §PIO6. |
+| PIO7 | Shared progress for bundles and explicit imports | M | PIO3; PIO5 | **Planned 2026-12-02; P2, optional.** Reuse the task/progress presenter and one error contract for bundle export/import and slow VNA/NEC/MMANA imports; keep format use cases separate. See §PIO7. |
+| PIO8 | UI responsiveness benchmark, QA, and closure | S | PIO1–PIO6; PIO7 optional | **Planned 2026-12-02; P1.** Add a deterministic slow-store regression and a development benchmark; record before/after; update ADR/docs; close the track. See §PIO8. |
 | B4 | Fan-dipole coupling calibration | M | measurement | A coupled-fan measurement is reproduced; no scalar correction is invented |
 | C7h | Optional 6 m HexBeam band | S | C7c; published 6 m row | **Done 2026-11-28.** Optional sixth band from the K4KIO G3TXQ row: 58.5 in driver half, 112.5 in reflector total, 6.5 in tip gap, 53.0 MHz, 4 in below 10 m. Schema 74, editor/help, frame fit, optimizer, reports, and 60-wire scene coverage. Evidence B; no performance claim. See ADR-0058. |
 | C7i | HexBeam feed harness and inter-band coupling | L | traceable harness data or measurement | Model the parallel coax feed harness/jumper lengths and inter-band coupling, or keep it explicitly unavailable; no invented values. Blocked until a source or measurement exists. |
@@ -155,7 +179,12 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
-| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **ADR-0061 accepted 2026-12-01; branch-line network, two-port antenna/Y/pattern, and schema 76/UI/reports implemented 2026-12-02; branch tolerance corners pending; P2.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, input SWR/isolation/per-port powers, two feed lines, per-port matching, and deterministic branch tolerance corners. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
+| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **Done 2026-12-02; P2; schema 76.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, hybrid input SWR, input-to-isolated-termination isolation, per-port powers/impedances, two feed lines, per-port matching/transformers, and deterministic branch-length/impedance tolerance corners. H/V ideal modes unchanged. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
+| DP3P1 | Snapshot-aware hybrid/Wilkinson pattern reconstruction | S | DP3 | **Done 2026-12-02; P1.** One shared helper decides the reconstruction far field; the hybrid and Wilkinson wrappers request patterns only at the planned snapshots (1e-6 Hz tolerance). A 100-point sweep with five snapshots yields five patterns, not 100; empty snapshots keep the legacy every-frequency behavior and a disabled far field stays disabled. No container, schema, solver, or numerical-reference change. See §DP3P. |
+| DP3P2 | Disable far field for antenna Y-matrix extraction | S | none | **Planned 2026-12-02; P1.** The two Y-extraction runs need currents, not patterns. Force `FarFieldRequest(enabled=False)` in the extractor and test that the Y matrix and currents are unchanged. See §DP3P. |
+| DP3P3 | Post-run pattern-size audit and warning | S | DP3P1 | **Planned 2026-12-02; P2.** Compare actual far-field points and raw text with the planned snapshot budget, and emit a visible diagnostic when a run is oversized. Unit tests for normal, oversized, and disabled-pattern results. See §DP3P. |
+| DP3P4 | Hybrid performance and save-size benchmark record | S | DP3P1; DP3P2 | **Planned 2026-12-02; P2.** Re-run the 2 m hybrid at 1°/2°/5° and 21/51/100 points; record elapsed time, peak RSS, run JSON size, and saved container size. No flaky timing assertion in CI. See §DP3P. |
+| DP3P5 | Evaluate circuit-only results at non-pattern frequencies | M | DP3P1; DP3P2; DP3P4 | **Planned 2026-12-02; P3 optional.** Skip NEC reconstruction when no pattern or wire-current output is needed; synthesize impedance/SWR/source powers from the circuit solution and measure the speedup. See §DP3P. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Planned 2026-12-01; P3.** Add axial-ratio/CP-gain objectives and constraints to the family descriptor, base-Yagi geometry plus spacing/phase/amplitude variables, Apply Best, determinism, field coverage, and an axial-ratio-versus-angle view. No boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
 | MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Planned 2026-12-01; P1.** ADR: `nec2c` default, MoMWire experimental, application-level preference, capability gating per model/spec, recorded solver/basis/version, no per-antenna preference, no silent fallback, evidence and naming policy, kill criteria. No production code. See §MW1. |
@@ -701,6 +730,407 @@ persistence, session, UI, reporting, and benchmark tests.
 5. Do not change PF1's container version, entry order, compression level, or
    deterministic output without an explicit ADR; keep the save/load invariant
    test green.
+
+## Project file operation consistency and responsiveness (PIO1–PIO8, planned 2026-12-02)
+
+**Status:** planned 2026-12-02. **Priority:** PIO1–PIO5 and PIO8 are P1;
+PIO6–PIO7 are P2. **Recommended order:** PIO1 → PIO2 → PIO3 → PIO4 → PIO5 →
+PIO6 → PIO8. PIO7 is optional after PIO5 and does not block closure. PIO1–PIO5
+and PIO8 should land before DP4. They may run before or alongside DP3P because
+they touch different code, but must not be mixed into the same change set.
+
+**Trigger (2026-12-02):** a 23.5 MB compressed project (138.7 MB expanded, two
+runs, six run entries) opened from Recent Projects froze the window for 10.6 s.
+The container had one older single run and one newer one-band batch:
+
+| Stage | Observed | Thread |
+|---|---:|---|
+| `OpenProjectSession` / `open_session` | 0.002 s | worker |
+| `latest_band_analysis()` | 5.2 s | GUI |
+| `latest_run()` | 4.9 s | GUI |
+| `_set_project` and result rendering | 0.8 s | GUI |
+| **Total** | **10.6 s** | |
+
+The 250 ms `QProgressDialog` closed at 4 ms because metadata opened long before
+the minimum duration. The two run loads then blocked the Qt event loop; the
+Linux window manager showed "not responding". The older single run was
+materialized only to compare `created_at`, although that value is already in
+`run_index`. Recent Projects, `File → Open`, and startup restore share
+`_open_project_path`, so this is not a recent-list bug.
+
+**Why the fix must be broader than one branch:** design switches and undo/redo
+also call `_latest_band_analysis_for()` and `_latest_run_for()` on the GUI
+thread. Undo/redo currently iterates every design. Save prepares the payload in
+a worker but writes and reopens the session on the GUI thread; the measured
+write was only 0.02 s, but the split leaves no margin for slow disks, network
+mounts, or larger containers. Autosave/recovery prepares and writes entirely on
+the GUI thread. Bundles already use a worker but have a separate progress and
+error style. VNA/NEC/MMANA imports parse on the GUI thread.
+
+**Goal:** one read path and one write path for native `.antennadesk` files.
+Every explicit open/save exposes progress for the whole operation. No GUI
+handler materializes a simulation run, parses a multi-megabyte payload, writes
+a multi-megabyte container, or reopens a session. Design switches, undo/redo,
+autosave, bundles, and explicit imports reuse the same execution and progress
+infrastructure without sharing format logic.
+
+**Target contract (working names; ADR-0062 may adjust):**
+
+```text
+ProjectReadTask          ProjectWriteTask
+  open session            prepare payload
+  select design           confirm size (GUI)
+  resolve latest result   write payload atomically
+  load only the winner    reopen session
+  return view DTO         return saved DTO
+```
+
+- `ProjectReadRequest`/`ProjectReadResult` carry the path, optional design id,
+  session, project, selected design id, band analysis or run, and warnings. No
+  Qt object or widget belongs in the DTO; `ProjectSession` is plain Python.
+- `ProjectWriteRequest`/`ProjectWriteResult` carry the path, project, session,
+  design-only/retained-only options, prepared sizes, and the reopened session.
+  The result must distinguish "written but reopen failed" from "not written".
+- Both tasks use `ui/workers/task_runner.TaskRunner`; explicit operations may
+  keep `run_worker_blocking()` for a modal API. Background operations use the
+  same controller without a modal dialog.
+- Progress policy is explicit: modal for explicit open/save/bundle/import,
+  status-bar for design switch/undo, and silent for autosave unless an error is
+  surfaced. Do not use a wait cursor as the only feedback.
+- Ownership is single: the write coordinator closes `PreparedProject` exactly
+  once on success, cancel, confirmation failure, or exception. The read task
+  returns a live `ProjectSession`; no worker keeps a reference after finishing.
+- Error mapping is central. Keep structured exceptions such as
+  `ProjectPayloadTooLargeError` across the worker boundary; do not convert them
+  to strings. Preserve the design-only recovery offer and the existing EN/ES
+  messages unless a new phase label is required.
+
+**PIO1 — Project file operation ADR and contract (P1, S)**
+
+- Write `docs/ADR/0062-project-file-operation-contract.md` before code changes.
+- Decide and document:
+  - the read/write request/result field names and ownership;
+  - the task protocol (`run`, success signal, `failed(object)`, optional
+    `progress(phase, completed, total)`, cancellation);
+  - the progress-policy matrix and which presenter owns each dialog;
+  - the single-owner `PreparedProject` lifetime and close path;
+  - behavior when write succeeds but session reopen fails;
+  - generation/stale-result rules for design switches and undo/redo;
+  - error mapping and the design-only/oversized fallbacks;
+  - the consumer inventory: File > Open, Recent Projects, startup restore,
+    design switch, undo/redo, Save, Save As, Save Design Only, compaction,
+    autosave/recovery, bundle import/export, VNA/NEC/MMANA imports.
+- State explicitly that this track does not change the container, schema,
+  solver, numerical results, or report format. PF3 pattern-level lazy loading
+  remains separate.
+- Tests: documentation/link checks only; no production behavior change.
+- **Acceptance:** ADR accepted; every consumer above is assigned to a task and
+  a progress policy; PIO2–PIO8 can proceed without reopening the contract.
+
+**PIO2 — Latest project result from the run index (P1, S–M)**
+
+- Add one application accessor, for example
+  `ProjectSession.latest_result(design_id) -> LatestProjectResult`, or an
+  equivalent `LoadLatestProjectResult` use case. Do not put this selection in
+  `MainWindow`.
+- Selection rules, preserving current behavior:
+  - `latest_single` is the newest index entry with `batch_id is None`;
+  - `latest_batch` is the batch with the newest `created_at` entry;
+  - the single run wins only when strictly newer than the batch; a tie keeps
+    the batch, matching the current `latest_band_analysis` behavior;
+  - load only the winning batch's runs or the winning single run;
+  - after loading the winner, apply the existing site-ground compatibility
+    check; an incompatible winner returns no result and does not fall back to
+    an older run.
+- The stale loser must never be read. `run_index.created_at` is enough to
+  decide; do not load a run payload to compare timestamps.
+- Keep `latest_band_analysis()` and `latest_run()` available for callers that
+  need them, but `MainWindow` should stop combining them.
+- If a winning band batch has several bands, it may load each run; if the
+  benchmark shows repeated ZIP validation dominates, add a bounded
+  `load_runs(ids)` accessor to validate the archive once. Do not change the
+  container format.
+- Tests:
+  - a recording fake `ProjectRunStore` with an older single and a newer batch:
+    only the batch ids are requested; the older single is never loaded;
+  - the reverse case loads only the single;
+  - equal timestamps select the batch;
+  - a corrupt or unreadable stale loser does not affect the open;
+  - a site-ground-incompatible winner returns no result with no extra load;
+  - a design with no runs returns no result;
+  - result identity, band selection, and status keys match the current UI.
+- **Acceptance:** opening or selecting a design no longer materializes a stale
+  run solely for timestamp comparison; existing displayed results are
+  unchanged; the accessor is reusable by open, design switch, and undo.
+
+**PIO3 — `ProjectReadTask` and `ProjectIO.read_project` (P1, M)**
+
+- Add a read worker (extend `OpenProjectWorker` or add a sibling) whose `run()`
+  performs:
+  1. `OpenProjectSession.execute(path)`;
+  2. validate the project;
+  3. select the initial design;
+  4. call the PIO2 accessor to load only the winning result;
+  5. emit a `ProjectReadResult` DTO.
+- Expose one facade method, for example
+  `ProjectIO.read_project(path, *, show_error: bool = True)`. Keep
+  `choose_open_path()`; remove `load_session()` from the public call surface.
+- `_open_project_path()` must not call `session.latest_band_analysis()` or
+  `session.latest_run()`. It binds the DTO into `_set_project` and updates the
+  status text. `_set_project` gets a fast path that consumes the DTO's cached
+  selection instead of requesting the design again.
+- Keep the modal nested event loop (`run_worker_blocking`) for `File → Open`,
+  Recent Projects, and startup restore so the current synchronous callers and
+  return values stay compatible. The worker does the heavy work. Scope the
+  progress presenter around the bind step (a small context manager or a bind
+  callback owned by `ProjectIO`) so it closes after `_set_project`, not after
+  metadata alone; close it before any error or design-only confirmation dialog
+  and reopen only if another read starts.
+- Move `open_design_only()` into the same read worker path. If the full read
+  fails or exceeds a payload limit, the existing design-only offer remains and
+  the recovery read is also off the GUI thread.
+- Progress: one dialog with phase labels ("Opening", "Loading results",
+  "Preparing recovery") and an indeterminate busy bar initially. A determinate
+  byte fraction is optional only if the manifest gives a cheap total; do not
+  fake a percentage.
+- Tests:
+  - a slow fake `ProjectRunStore` (sleep plus thread-id recording) proves run
+    loading happens outside the GUI thread;
+  - `_open_project_path()` returns the same result/status as today for the
+    normal, oversized, corrupt-run, and design-only cases;
+  - the progress dialog is visible after 250 ms for a slow read and is closed
+    on success, failure, cancel, and exception;
+  - Recent Projects and startup restore use the same read path;
+  - the existing lazy-open tests still show `session.run_count()` and no
+    materialized runs in `project.simulation_runs`.
+- **Acceptance:** opening a project with large runs never blocks the GUI for
+  the run payload; the progress dialog covers metadata plus result hydration;
+  File > Open, Recent Projects, and startup restore are behaviorally identical;
+  no container/schema change.
+
+**PIO4 — Read path for design switch and undo/redo (P1, M)**
+
+- Add `ProjectIO.read_design(session, design_id)` using the same read worker and
+  PIO2 accessor, but without reopening the container. It returns the cached
+  band analysis or run for that design.
+- Replace the synchronous load block in `_select_design()` with a request:
+  - clear or mark the previous result as loading;
+  - disable result-dependent actions while the request is in flight;
+  - use `TaskRunner` asynchronously (not a nested modal loop) so changing the
+    design again remains possible;
+  - `TaskRunner` admits one task: if a read is active, cancel it and remember
+    only the newest requested design; start the pending read after `finished`
+    instead of letting `start()` reject the request;
+  - show the status-bar progress after the 250 ms threshold;
+  - apply only the newest generation's result; ignore stale completions;
+  - show the existing error text on failure and leave the result empty.
+- Change `_restore_project_snapshot()` to request only the selected design.
+  Do not loop over every design and load every latest result. Other designs
+  load lazily when selected. Preserve the current undo/redo semantics and
+  status keys.
+- Keep the synchronous fast path for the initial open when the
+  `ProjectReadResult` already contains the selected design's result.
+- Tests:
+  - switching to a heavy design does not block the event loop;
+  - two rapid switches apply only the last result;
+  - a failed load leaves the previous project state usable;
+  - undo/redo loads only the selected design and does not request unrelated
+    designs;
+  - the existing undo/redo, variant, and result-selection tests remain green.
+- **Acceptance:** design switch and undo/redo never materialize unrelated runs
+  on the GUI thread; stale results cannot overwrite the current design; result
+  values and status text are unchanged.
+
+**PIO5 — `ProjectWriteTask` and `ProjectIO.write_project` (P1, M)**
+
+- Add one write coordinator/worker that owns this state machine:
+  1. validate and prepare the payload in a worker;
+  2. return the prepared sizes to the GUI;
+  3. run the size/oversized/design-only confirmation on the GUI;
+  4. write the payload atomically in a worker;
+  5. reopen the session in a worker;
+  6. emit a `ProjectWriteResult`.
+- Keep `PreparedProject` alive across the confirmation boundary and close it
+  exactly once in a `finally` path. On cancel, close it and write nothing.
+- Do not block a worker while the GUI confirmation is open. Use one coordinator
+  state machine with separate prepare/write/reopen worker invocations (or
+  explicit worker slots) through `TaskRunner`; the DTO and `PreparedProject`
+  carry state between phases.
+- Expose one facade method, for example
+  `ProjectIO.write_project(request, *, confirm=...)`. `MainWindow` must not
+  call `prepare_payload()`, `prepare_session_payload()`, or `write()` directly.
+- Progress: one presenter with "Preparing", "Writing", and "Reopening" phases.
+  The write phase can be determinate from `compressed_bytes` only if
+  `write_payload()` exposes a real progress callback; otherwise keep it
+  indeterminate rather than inventing a timer. Resume or reopen the dialog
+  around the modal confirmation instead of leaving only a wait cursor.
+- Preserve the existing decisions:
+  - Save and Save As use the current project/session and path;
+  - Save Design Only strips runs and optimization summaries;
+  - compaction sets `retained_only` and reopens the new session;
+  - oversized projects still offer compaction, design-only, or cancel.
+- Handle the post-write edge case explicitly: if the write succeeds and the
+  reopen fails, the file is already written. Return a result that reports the
+  written path plus the reopen error; do not report a plain failed save or
+  silently keep the old path. The ADR decides whether the window keeps the old
+  session or becomes read-only until reopened.
+- Tests:
+  - a slow fake repository proves prepare, write, and reopen all run outside
+    the GUI thread;
+  - confirmation cancel writes nothing and closes the spool;
+  - prepare failure, write failure, and reopen failure have distinct results;
+  - the written container is byte-identical to the current writer for the
+    same payload;
+  - Save, Save As, Save Design Only, and compaction keep their status keys and
+    on-disk results;
+  - no temp spool remains after success, cancel, or exception.
+- **Acceptance:** explicit saves use one coordinated pipeline; no GUI handler
+  prepares or writes a project payload; progress covers prepare through
+  reopen; the existing save/load invariant and atomic-write tests pass.
+
+**PIO6 — Background autosave and recovery write (P2, S–M)**
+
+- Route `RecoveryController.save()` through the same prepare/write worker steps
+  as PIO5, not through the modal `ProjectIO.write_project` facade. Recovery
+  keeps its own metadata write and uses a background policy: no modal dialog,
+  no `QApplication` wait cursor, and no user-visible interruption.
+- Keep the existing cadence: 30 s timer plus the 2 s debounce, the
+  `self._simulating` guard, the design-only payload, the 2 MB recovery limit,
+  the metadata file, and silent failure behavior.
+- Coalesce requests:
+  - at most one recovery write in flight;
+  - if a newer snapshot arrives during a write, keep only the newest pending
+    snapshot and start it after the current write finishes;
+  - do not grow an unbounded queue;
+  - skip autosave while an explicit save is running and retry after it.
+- On window close, stop the timers, cancel or wait with a bounded timeout, and
+  let `TaskRunner` detach a stuck write rather than blocking shutdown. Do not
+  reintroduce `thread.wait()` without a timeout on the GUI thread.
+- Tests:
+  - a slow fake recovery repository proves the timer callback returns
+    immediately and the GUI loop keeps processing events;
+  - two snapshots during one write produce one follow-up write with the newest
+    project;
+  - explicit save and autosave do not overlap;
+  - close during a write is bounded and does not crash;
+  - recovery round-trip, corruption handling, and the oversize guard are
+    unchanged.
+- **Acceptance:** autosave never blocks the GUI thread; recovery files and
+  metadata remain identical; failures stay silent as today; no modal dialog is
+  introduced.
+
+**PIO7 — Shared progress for bundles and explicit imports (P2, M, optional)**
+
+- Extract the common modal task presenter from `ProjectIO` (dialog creation,
+  phase labels, minimum duration, close/failure handling) and reuse it for
+  bundle export/import and explicit file imports.
+- Standardize the worker failure contract to `failed(object)` and map
+  exceptions in one UI helper. Keep the bundle use cases and their DTOs
+  unchanged; this is an execution/progress unification, not a format merge.
+- Add progress callbacks to bundle import/export only where the use case can
+  report real file/byte counts. Do not invent percentages.
+- Measure VNA/NEC/MMANA import parsing first. Move an import to a worker only
+  when a representative file exceeds the 250 ms threshold; leave trivial
+  parses on the simple path. Keep the parser and importer modules independent
+  of Qt. If no explicit import exceeds the threshold and bundle progress is
+  already adequate, close PIO7 as not needed instead of refactoring for
+  symmetry.
+- Tests:
+  - open, save, bundle export, and bundle import use the same presenter and
+    error mapping;
+  - a slow bundle or import keeps the GUI responsive and shows progress;
+  - failures and cancel paths preserve the current messages;
+  - no duplicate `QProgressDialog` implementation remains in `project_io.py`
+    and the bundle workers.
+- **Acceptance:** shared execution/progress infrastructure is used by all
+  explicit file operations that can exceed 250 ms; format-specific use cases
+  remain separate; no generic read/write file API is introduced.
+
+**PIO8 — UI responsiveness benchmark, QA, and closure (P1, S)**
+
+- Extend the development benchmark with an offscreen UI step: open from a
+  path, open from a recent entry, switch design, undo/redo, save, and autosave
+  on a synthetic project with at least one large run and one band batch.
+  Record wall time, peak RSS, and the maximum GUI event-loop gap measured by a
+  heartbeat timer. This is a benchmark, not a CI timing assertion.
+- Add deterministic regressions:
+  - recording fake stores assert run loading, payload preparation, writing,
+    and reopening happen outside the GUI thread;
+  - a slow read shows the progress dialog after 250 ms and closes it on all
+    outcomes;
+  - a stale loser run is never requested (PIO2);
+  - design-switch generations discard stale results (PIO4);
+  - save confirmation cancel, write failure, and reopen failure are distinct
+    (PIO5);
+  - autosave coalescing and close are bounded (PIO6).
+- Update `docs/ADR/0062-project-file-operation-contract.md`,
+  `docs/ARCHITECTURE.md` (project flow and worker boundary), `docs/STATUS.md`,
+  `CHANGELOG.md`, and the user guide if progress text or behavior changes.
+  Keep EN/ES help in sync for any new phase or dialog label.
+- Run the full gate: `ruff check`, `ruff format --check`, both `mypy` passes,
+  and the full `pytest` suite, including real `nec2c` tests.
+- Manual QA: open the large project from Recent Projects and `File → Open`,
+  switch to a heavy design, undo/redo, save, save as, save design only,
+  compact, trigger autosave, close during a write, light/dark, EN/ES, and
+  font scaling.
+- **Acceptance:** the measured 10.6 s open freeze is gone; no GUI handler
+  materializes runs or performs multi-megabyte I/O; progress is visible for
+  any explicit operation over 250 ms; PIO1–PIO6 are closed; PIO7 is either
+  closed or explicitly deferred; the benchmark and QA record are linked; the
+  full gate is green.
+
+**Track acceptance:** native project open/save has one read path and one write
+path; File > Open, Recent Projects, startup restore, design switch, undo/redo,
+Save, Save As, Save Design Only, compaction, and autosave all use the shared
+contract; bundle/import operations share progress and error handling where
+PIO7 applies. No container, schema, solver, numerical, report, or project-file
+format change is included.
+
+**Out of scope:** PF3 pattern-level lazy loading; changing container entries,
+manifest, schema, or compression; a generic byte-level read/write service;
+a thread pool, async/await framework, or parallel scheduler; changing solver
+execution; changing report layouts; relying on OS/network caching for
+responsiveness; rewriting unrelated import or export formats.
+
+**Risks and mitigations:**
+
+- Asynchronous design switches can reorder results or act on a deleted design.
+  Mitigate with generation checks, disabling result actions while loading, and
+  a fast path for the initial open DTO.
+- `PreparedProject` temp spools can leak or be closed twice. Mitigate with one
+  coordinator owner, `finally`, and explicit success/cancel/failure tests.
+- The save confirmation creates a natural state-machine boundary. Keep the
+  states small and test cancel at each point; do not hide a second write in a
+  worker callback.
+- Autosave can race an explicit save or close. Use one writer/queue, coalesce,
+  and bound close waits.
+- Timing tests are flaky. Use fake slow stores and thread-id assertions for
+  CI; keep wall-clock and event-loop-gap measurements in the benchmark record.
+- Behavior parity of "latest result" is subtle. Keep the current tie and
+  site-ground rules and add a parity test against the old selection logic
+  before removing it.
+
+**Effort:** PIO1 S; PIO2 S–M; PIO3 M; PIO4 M; PIO5 M; PIO6 S–M; PIO7 M
+(optional); PIO8 S. Estimate 4–6 weeks total, validated after PIO1.
+
+**Likely files:** `docs/ADR/0062-project-file-operation-contract.md`;
+`application/project_session.py`; `application/use_cases/open_project.py`;
+`application/use_cases/save_project.py`; `application/ports/project_repository.py`
+(if a batch accessor is justified); `ui/project_io.py`;
+`ui/workers/open_project_worker.py`; `ui/workers/save_project_worker.py`;
+new `ui/workers/project_read_worker.py` and `project_write_worker.py` (or
+equivalent); `ui/workers/task_runner.py`; `ui/workers/project_bundle_worker.py`;
+`ui/main_window.py`; `ui/recovery_actions.py`; `ui/recovery.py`;
+`ui/import_actions.py`; `scripts/benchmark_project_io.py` and a new UI
+benchmark script; `tests/ui/test_main_window_project.py`,
+`tests/ui/test_recent_project_flow.py`, `tests/ui/test_recovery_flow.py`,
+`tests/ui/test_workers.py`, `tests/integration/persistence/test_project_container.py`,
+and new application/session/fake-store tests.
+
+**Evidence:** the 2026-12-02 reproduction above; the existing PF1/PF2 scale
+benchmark (`select` is already 3.75 s for one large run); the current
+`scripts/benchmark_project_io.py`; and the new UI benchmark. No new numerical
+reference or accuracy claim.
 
 ## Product trust and station wave
 
@@ -3905,15 +4335,15 @@ matrix, the out-of-scope list, and a visible limitations card.
 
 ### DP3 — Two-port/quadrature-hybrid feed (P2, L, 2–4 weeks)
 
-**Status:** **ADR-0061 accepted 2026-12-01; phases 1–3 (branch-line network,
-two-port antenna/Y/pattern, and schema 76/UI/reports) implemented 2026-12-02;
-phase 4 tolerance corners pending.** The decision is a branch-line quadrature
-hybrid solved by the existing N-port solver, with a two-port antenna model,
-internal isolated termination, two internal feed lines, per-port
-matching/transformers, and explicit hybrid isolation. No measured hybrid or
-relay S-parameters are modeled. Full gate after phase 3: **5,089 passed, 1
-skipped**; solver-marked integration: **202 passed**. See
-[`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
+**Status:** **Done 2026-12-02; ADR-0061 accepted 2026-12-01; schema 76.** All
+four phases are implemented: branch-line network, two-port antenna/Y/pattern,
+schema/UI/reports, and deterministic branch-length/impedance tolerance corners.
+The decision is a branch-line quadrature hybrid solved by the existing N-port
+solver, with a two-port antenna model, internal isolated termination, two
+internal feed lines, per-port matching/transformers, and explicit hybrid
+isolation. No measured hybrid or relay S-parameters are modeled. Full gate
+after phase 4: **5,099 passed, 1 skipped**; solver-marked integration: **202
+passed**. See [`ADR-0061`](ADR/0061-quadrature-hybrid-feed.md).
 
 **Goal:** make the CP system metrics meaningful: input SWR, isolation, per-port
 powers, and feed losses.
@@ -3965,6 +4395,132 @@ limitation is shown like the Wilkinson mode.
 **Out of scope:** measured hybrid/relay S-parameters, broadband coupled-line
 hybrids, direct phase/amplitude/isolation sliders, a general arbitrary
 S-parameter block, and satellite link-budget analysis.
+
+### DP3P — Hybrid feed simulation performance and save-size follow-up (P1, S–M)
+
+**Status:** DP3P1 implemented 2026-12-02; DP3P2 is next. **Priority:** P1,
+before DP4. **Recommended order:** DP3P1 → DP3P2 → DP3P3 → DP3P4 → DP3P5
+(optional).
+
+**Diagnosis (2026-12-02):** reproduced with the 2 m crossed-Yagi design
+(LHCP, branch-line hybrid, 145 MHz, 100-point 95–105% sweep, five planned
+pattern snapshots). The hybrid wrapper currently reconstructs a full far field
+at every sweep frequency. The pattern planner expected five snapshot patterns,
+so the run and save payload are about twenty times larger than planned.
+
+| Pattern step | Far-field points | Wall time | Peak RSS | Run JSON |
+|---|---:|---:|---:|---:|
+| 5° | 270,100 | 6.6 s | 290 MB | 111 MB (measured) |
+| 2° | 1,647,100 | 30 s | 1.5 GB | ~680 MB (estimated) |
+| 1° | 6,534,100 | ~1.5–2 min | several GB | ~2.7 GB (estimated) |
+
+The attached project contained only the design, no saved run; the table comes
+from reproducing that design with the same five-snapshot plan. The main causes:
+
+- `HybridFeedSolver._solve_frequency()` clears `pattern_frequencies_hz` and
+  leaves `far_field.enabled` on, so every single-frequency reconstruction
+  computes a pattern instead of only the planned snapshots.
+- `extract_antenna_y_matrices()` receives the original spec and also computes
+  patterns for both Y-extraction runs, although only currents are needed.
+- The project budget planner estimates five patterns, not 100, so it cannot
+  warn before the oversized run is saved.
+- Saving materializes the domain result, payload, JSON, and raw solver text;
+  the oversized pattern list multiplies every stage.
+
+**DP3P1 — Snapshot-aware hybrid/Wilkinson reconstruction (P1, S)**
+
+- Add one shared helper for the reconstruction far-field decision:
+  - pattern requested when `far_field.enabled` and the frequency is in
+    `pattern_frequencies_hz`, or when the snapshot list is empty (legacy
+    "pattern at every frequency" behavior);
+  - use a 1e-6 Hz membership tolerance;
+  - set the reconstruction `far_field.enabled` from that decision, clear
+    `pattern_frequencies_hz`, and keep the single-frequency plan.
+- Use it in `application/hybrid_feed.py` and `application/wilkinson_feed.py`.
+- Tests:
+  - `tests/unit/application/test_hybrid_feed.py`: 100-point fake sweep with
+    five snapshots returns exactly five non-empty `far_field` results at those
+    snapshots and 95 empty ones; no pattern-frequency validation error.
+  - a new `tests/unit/application/test_wilkinson_feed.py` (or a direct helper
+    truth-table test) covers the same rule for the stacked-Yagi wrapper;
+  - empty snapshot list keeps the legacy all-frequency pattern behavior;
+  - `far_field.enabled = False` yields no patterns;
+  - `tests/integration/simulation/test_nec2c_hybrid_feed.py`: a small real
+    three-frequency sweep with two snapshots has exactly two non-empty patterns.
+- **Acceptance:** only planned snapshots carry far field; single-frequency and
+  no-snapshot behavior is unchanged; result point count equals snapshots ×
+  pattern counts.
+
+**Implementation (2026-12-02):** `application/pattern_snapshots.py` adds
+`reconstruction_far_field()`: far field is requested only when
+`far_field.enabled` and the frequency is in `pattern_frequencies_hz` (1e-6 Hz
+tolerance), or when the snapshot list is empty. Both wrappers pass it into the
+single-frequency reconstruction and keep the list cleared. A 100-point sweep
+with five snapshots now yields five pattern-bearing results and 95 impedance/
+current-only results; non-snapshot points report no realized gain or
+directivity. Unit coverage: the helper truth table, a 100-point hybrid fake
+sweep, the Wilkinson fake sweep, disabled far field, and the legacy empty list;
+a real `nec2c` three-frequency/two-snapshot regression covers the hybrid.
+Gate: **5,109 passed, 1 skipped**; solver-marked integration: **203 passed**.
+No container, schema, solver, or numerical-reference change.
+
+**DP3P2 — Disable far field for Y-matrix extraction (P1, S)**
+
+- In `application/feed_network_y.py`, run the driven extractions with
+  `far_field=FarFieldRequest(enabled=False)` and
+  `pattern_frequencies_hz=()`; the extractor only needs port currents.
+- Tests:
+  - a new fake-solver unit test captures the extraction specs and asserts
+    `far_field.enabled is False` and an empty snapshot list for every run;
+  - the extracted Y matrix, currents, and integration results are unchanged.
+- **Acceptance:** no pattern cards or pattern parsing in Y extraction; identical
+  matrices and no regression in the hybrid/Wilkinson solves.
+
+**DP3P3 — Post-run pattern-size audit and warning (P2, S)**
+
+- After the run, compare actual far-field points and raw-text bytes with the
+  planned snapshot count and the project budget. Emit a structured
+  `solver.pattern_budget_exceeded` warning (with actual/planned counts and
+  estimated bytes) instead of silently producing a multi-GB run.
+- Tests:
+  - a synthetic result with 100 patterns against a five-snapshot plan warns;
+  - a five-snapshot result does not warn;
+  - a disabled-pattern result does not warn;
+  - the diagnostic is translated in EN/ES.
+- **Acceptance:** oversized pattern runs are visible in Diagnostics and the
+  pre-save flow before the user writes the project.
+
+**DP3P4 — Performance and save-size benchmark record (P2, S)**
+
+- Add a development-only benchmark (not a timing assertion) over this design at
+  1°/2°/5° and 21/51/100 points. Record elapsed time, peak RSS, run JSON size,
+  and saved container size; include the five-snapshot count.
+- Add the results to a short spike/QA note and index it in `docs/README.md`.
+- Tests: reuse the small unit/integration regressions; no wall-clock threshold
+  in CI.
+- **Acceptance:** a documented before/after table proves the snapshot fix,
+  identifies whether 5°/100 points fits the existing container budget, and
+  gives the recommended pattern-step warning for fine-resolution hybrids.
+
+**DP3P5 — Evaluate circuit-only results at non-pattern frequencies (P3, M, optional)**
+
+- For frequencies with no pattern request, build impedance/SWR/source powers
+  and loss fields from the extracted Y and `FeedNetworkSolution` without a NEC
+  reconstruction. Keep NEC reconstruction for pattern snapshots and for any
+  frequency where wire currents are explicitly required.
+- Tests:
+  - compare the circuit-only `FrequencyResult` with the current NEC result at
+    three frequencies for impedance, SWR, source powers, and losses;
+  - pattern frequencies still reconstruct the pattern from NEC;
+  - the UI clearly states when wire currents are unavailable.
+- **Acceptance:** measured speedup with no change to pattern-bearing results;
+  reject the optimization if currents or result semantics regress.
+
+**Track acceptance:** the 2 m hybrid design at 5°/100 points completes and saves
+without the multi-GB spike; only the planned snapshots carry patterns; H/V
+ideal modes, single-frequency simulations, and existing Wilkinson behavior are
+unchanged. **Out of scope:** changing the default pattern resolution, PF3 lazy
+loading, raising container limits, or inventing measured hybrid data.
 
 ### DP4 — CP-aware optimizer and axial-ratio presentation (P3, M, 2–3 weeks)
 
@@ -4054,7 +4610,7 @@ behavior changes:
 |---|---|---|---|---|
 | DP1 | P2 | S (3–5 days) | post-1.2 decision | Accepted ADR, spike evidence, MVP boundary |
 | DP2 | P2 | L (3–5 weeks) | DP1; schema | Usable H/V/CP family, scene, reports, schema; ideal sources only |
-| DP3 | P2 | L (2–4 weeks) | DP2; ADR-0054 | Hybrid input SWR, isolation, per-port powers, feed lines |
+| DP3 | P2 | L (2–4 weeks) | DP2; ADR-0054 | Done: hybrid input SWR, isolation, per-port powers, feed lines, tolerance corners |
 | DP4 | P3 | M (2–3 weeks) | DP3 | CP-aware optimizer and axial-ratio view |
 | DP5 | P3/blocked | XL | DL5; DP3; reference | Conductive boom or explicit permanent limitation; validation |
 
@@ -4359,7 +4915,8 @@ decision:
 ## Current baseline
 
 - Schema: **76**; container version 1.
-- Full gate: **5,089 passed, 1 skipped** on 2026-12-02 after DP3 phase 3
+- Full gate: **5,099 passed, 1 skipped** on 2026-12-02 after DP3 phase 4
+  (deterministic branch-length/impedance tolerance corners), DP3 phase 3
   (dual-polarization hybrid feed, schema 76, editor/help/reports, isolation and
   loss separation), DP3 phase 2 (two-port antenna, 2×2 Y extraction, branch-line
   hybrid pattern reconstruction, and real `nec2c` cross-checks), DP3 phase 1

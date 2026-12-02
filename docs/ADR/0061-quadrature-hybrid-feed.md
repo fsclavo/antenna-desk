@@ -1,8 +1,8 @@
 # ADR-0061 — Quadrature hybrid feed for the dual-polarization Yagi
 
-- **Status:** accepted 2026-12-01; phases 1–3 (branch-line network, two-port
-  antenna/Y/pattern, and schema/UI/report integration) implemented; phase 4
-  (tolerance corners) pending
+- **Status:** accepted 2026-12-01; phases 1–4 (branch-line network, two-port
+  antenna/Y/pattern, schema/UI/report integration, and deterministic tolerance
+  corners) implemented
 - **Date:** 2026-12-01
 - **Related:** ADR-0054, ADR-0060,
   [`../AUTONOMOUS_BACKLOG.md`](../AUTONOMOUS_BACKLOG.md) §DP3
@@ -264,8 +264,21 @@ Phase 3 is implemented 2026-12-02:
   dialog, and evidence limitation text expose the hybrid reference, isolation,
   and the branch-line/narrowband limitation.
 
-Phase 4 remains pending: deterministic branch-length/impedance tolerance
-corners, phase/amplitude imbalance, and isolation sweep reporting.
+Phase 4 is implemented 2026-12-02:
+
+- `DualPolarizationFeed` stores symmetric branch-length and branch-impedance
+  tolerance percentages; the editor exposes both and shows a compact worst-case
+  summary;
+- `branch_line_hybrid()` accepts per-arm length and impedance scales;
+- `domain/antennas/branch_line_hybrid_tolerance.py` evaluates deterministic
+  nominal, all-arm, per-arm, and combined corners at the design frequency and
+  reports worst input return loss, isolation, amplitude imbalance, and phase
+  error;
+- the design summary and construction sheet list the tolerance inputs, corner
+  count, and worst-case metrics;
+- the analysis is bounded to the four hybrid arms; it excludes the port lines,
+  matching networks, and transformers, and is not a Monte Carlo, broadband, or
+  measured component model.
 
 ## Implementation phases
 

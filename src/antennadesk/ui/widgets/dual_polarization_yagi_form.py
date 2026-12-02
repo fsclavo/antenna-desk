@@ -20,6 +20,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ...domain.antennas.branch_line_hybrid_tolerance import (
+    analyze_branch_line_hybrid_tolerances,
+)
 from ...domain.antennas.dual_polarization_yagi import (
     DUAL_POLARIZATION_DEFAULT_SPACING_FACTOR,
     DualPolarizationFeed,
@@ -182,6 +185,20 @@ class DualPolarizationYagiForm(QWidget):
         self._branch_loss.setDecimals(2)
         self._branch_loss.setSingleStep(0.1)
         self._branch_loss.setSuffix(" dB/100 m")
+        self._branch_length_tolerance = QDoubleSpinBox(self._hybrid_group)
+        self._branch_length_tolerance.setRange(0.0, 50.0)
+        self._branch_length_tolerance.setDecimals(1)
+        self._branch_length_tolerance.setSingleStep(0.5)
+        self._branch_length_tolerance.setSuffix(" %")
+        self._branch_impedance_tolerance = QDoubleSpinBox(self._hybrid_group)
+        self._branch_impedance_tolerance.setRange(0.0, 50.0)
+        self._branch_impedance_tolerance.setDecimals(1)
+        self._branch_impedance_tolerance.setSingleStep(0.5)
+        self._branch_impedance_tolerance.setSuffix(" %")
+        self._tolerance_summary = QLabel(self._hybrid_group)
+        self._tolerance_summary.setWordWrap(True)
+        self._tolerance_summary.setStyleSheet("font-style: italic;")
+        self._tolerance_summary.setVisible(False)
         self._feed_line_h = QDoubleSpinBox(self._hybrid_group)
         self._feed_line_h.setRange(0.0, maximum_length)
         self._feed_line_h.setDecimals(3)
@@ -293,6 +310,15 @@ class DualPolarizationYagiForm(QWidget):
             self._branch_loss,
         )
         hybrid_form.addRow(
+            self._hybrid_labels.label("dual_polarization_yagi.branch_length_tolerance"),
+            self._branch_length_tolerance,
+        )
+        hybrid_form.addRow(
+            self._hybrid_labels.label("dual_polarization_yagi.branch_impedance_tolerance"),
+            self._branch_impedance_tolerance,
+        )
+        hybrid_form.addRow("", self._tolerance_summary)
+        hybrid_form.addRow(
             self._hybrid_labels.label("dual_polarization_yagi.feed_line_h"),
             self._feed_line_h,
         )
@@ -329,6 +355,10 @@ class DualPolarizationYagiForm(QWidget):
             )
             self._hybrid_z0.setValue(parameters.feed.characteristic_impedance_ohm)
             self._branch_loss.setValue(parameters.feed.branch_loss_db_per_100m)
+            self._branch_length_tolerance.setValue(parameters.feed.branch_length_tolerance_pct)
+            self._branch_impedance_tolerance.setValue(
+                parameters.feed.branch_impedance_tolerance_pct
+            )
             self._feed_line_h_field.configure(parameters.feed.feed_line_lengths_m[0])
             self._feed_line_v_field.configure(parameters.feed.feed_line_lengths_m[1])
             self._feed_line_velocity.setValue(parameters.feed.feed_line_velocity_factor)
@@ -390,6 +420,8 @@ class DualPolarizationYagiForm(QWidget):
             *self._port_transformer_fields,
         ):
             widget.valueChanged.connect(self._emit_changed)
+        self._branch_length_tolerance.valueChanged.connect(self._tolerance_changed)
+        self._branch_impedance_tolerance.valueChanged.connect(self._tolerance_changed)
         self._update_custom_controls()
         self._update_feed_controls()
         self._update_port_matching_rows()
@@ -415,6 +447,10 @@ class DualPolarizationYagiForm(QWidget):
             )
             self._hybrid_z0.setValue(parameters.feed.characteristic_impedance_ohm)
             self._branch_loss.setValue(parameters.feed.branch_loss_db_per_100m)
+            self._branch_length_tolerance.setValue(parameters.feed.branch_length_tolerance_pct)
+            self._branch_impedance_tolerance.setValue(
+                parameters.feed.branch_impedance_tolerance_pct
+            )
             self._feed_line_h_field.configure(parameters.feed.feed_line_lengths_m[0])
             self._feed_line_v_field.configure(parameters.feed.feed_line_lengths_m[1])
             self._feed_line_velocity.setValue(parameters.feed.feed_line_velocity_factor)
@@ -477,6 +513,8 @@ class DualPolarizationYagiForm(QWidget):
             design_frequency_hz=self._hybrid_design_frequency.value() * 1_000_000.0,
             characteristic_impedance_ohm=self._hybrid_z0.value(),
             branch_loss_db_per_100m=self._branch_loss.value(),
+            branch_length_tolerance_pct=self._branch_length_tolerance.value(),
+            branch_impedance_tolerance_pct=self._branch_impedance_tolerance.value(),
             feed_line_lengths_m=(
                 self._feed_line_h_field.value_m(),
                 self._feed_line_v_field.value_m(),
@@ -544,6 +582,42 @@ class DualPolarizationYagiForm(QWidget):
             and self._feed_mode.currentData() == DualPolarizationFeedMode.BRANCH_LINE_HYBRID.value
         )
         self._hybrid_group.setVisible(hybrid)
+        self._update_tolerance_summary()
+
+    def _tolerance_changed(self, _value: float) -> None:
+        self._update_tolerance_summary()
+        self._emit_changed()
+
+    def _update_tolerance_summary(self) -> None:
+        hybrid = self._feed_mode.currentData() == DualPolarizationFeedMode.BRANCH_LINE_HYBRID.value
+        if not hybrid or (
+            self._branch_length_tolerance.value() <= 0.0
+            and self._branch_impedance_tolerance.value() <= 0.0
+        ):
+            self._tolerance_summary.setText("")
+            self._tolerance_summary.setVisible(False)
+            return
+        try:
+            result = analyze_branch_line_hybrid_tolerances(self.parameters())
+        except (ValueError, TypeError):
+            self._tolerance_summary.setText("")
+            self._tolerance_summary.setVisible(False)
+            return
+        if result is None:
+            self._tolerance_summary.setText("")
+            self._tolerance_summary.setVisible(False)
+            return
+        self._tolerance_summary.setText(
+            self._translator.t(
+                "dual_polarization_yagi.hybrid_tolerance_summary",
+                corners=result.corner_count,
+                return_loss=f"{result.worst_input_return_loss_db:.1f}",
+                isolation=f"{result.worst_isolation_db:.1f}",
+                imbalance=f"{result.worst_amplitude_imbalance_db:.2f}",
+                phase=f"{result.worst_phase_error_deg:.1f}",
+            )
+        )
+        self._tolerance_summary.setVisible(True)
 
     def _update_port_matching_rows(self) -> None:
         hybrid = self._feed_mode.currentData() == DualPolarizationFeedMode.BRANCH_LINE_HYBRID.value
@@ -654,5 +728,6 @@ class DualPolarizationYagiForm(QWidget):
                 family="dual_polarization_yagi",
             )
         self._update_port_matching_rows()
+        self._update_tolerance_summary()
         self._port_note.setText(self._translator.t("dual_polarization_yagi.port_note"))
         self._update_geometry()

@@ -1536,6 +1536,8 @@ def test_dual_polarization_yagi_construction_sheet_lists_the_hybrid_feed(
             feed_line_velocity_factor=0.8,
             feed_line_loss_db_per_100m=1.5,
             branch_loss_db_per_100m=0.2,
+            branch_length_tolerance_pct=1.5,
+            branch_impedance_tolerance_pct=2.5,
         ),
     )
     crossed = design.with_parameters(parameters)
@@ -1549,7 +1551,11 @@ def test_dual_polarization_yagi_construction_sheet_lists_the_hybrid_feed(
     assert "Quarter-wave arm length" in sheet
     assert "Isolated termination" in sheet
     assert "H port line" in sheet
+    assert "Branch length tolerance" in sheet
+    assert "Tolerance corners" in sheet
+    assert "Worst isolation" in sheet
     assert "Build the four quarter-wave hybrid arms" in sheet
+    assert "bounded design-frequency check" in sheet
     assert "Hybrid isolation is input-to-isolated-termination" in sheet
     from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
     from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters

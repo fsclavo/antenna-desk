@@ -61,7 +61,9 @@ class DualPolarizationFeed:
     A zero feed-line length means a direct connection. Per-port matching
     networks and ideal transformer ratios are at the antenna end. The isolated
     hybrid node is terminated in ``isolated_load_ohm``; zero means the system
-    characteristic impedance.
+    characteristic impedance. The two tolerance percentages bound the
+    deterministic branch-length and branch-impedance corners; they are not
+    direct phase/amplitude sliders.
     """
 
     mode: DualPolarizationFeedMode = DualPolarizationFeedMode.IDEAL
@@ -69,6 +71,8 @@ class DualPolarizationFeed:
     characteristic_impedance_ohm: float = 50.0
     branch_loss_db_per_100m: float = 0.0
     branch_velocity_factor: float = 1.0
+    branch_length_tolerance_pct: float = 0.0
+    branch_impedance_tolerance_pct: float = 0.0
     feed_line_lengths_m: tuple[float, float] = (0.0, 0.0)
     feed_line_velocity_factor: float = 1.0
     feed_line_loss_db_per_100m: float = 0.0
@@ -88,6 +92,12 @@ class DualPolarizationFeed:
         ensure_positive(self.branch_velocity_factor, name="branch_velocity_factor")
         if self.branch_velocity_factor > 1.0:
             raise ValueError("branch_velocity_factor must not exceed 1")
+        for name, value in (
+            ("branch_length_tolerance_pct", self.branch_length_tolerance_pct),
+            ("branch_impedance_tolerance_pct", self.branch_impedance_tolerance_pct),
+        ):
+            if not math.isfinite(value) or not 0.0 <= value < 100.0:
+                raise ValueError(f"{name} must be finite and between 0 and 100")
         if len(self.feed_line_lengths_m) != 2:
             raise ValueError("feed_line_lengths_m must contain the H and V lengths")
         for length_m in self.feed_line_lengths_m:

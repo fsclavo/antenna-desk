@@ -201,9 +201,11 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "ideal; the hybrid is narrowband. The boom, element mounts, mast "
             "interaction, relay, and measured hybrid behavior are not modeled. H/V "
             "modes still report the primary antenna port; hybrid mode reports the "
-            "hybrid input. CP gain, axial ratio, and isolation are descriptive until "
-            "a measurement or published crossed-Yagi reference exists; no gain or "
-            "polarization accuracy claim is made."
+            "hybrid input. Branch tolerance corners are a bounded design-frequency "
+            "check of the four hybrid arms; port lines, matching networks, and "
+            "transformers are excluded. CP gain, axial ratio, and isolation are "
+            "descriptive until a measurement or published crossed-Yagi reference "
+            "exists; no gain or polarization accuracy claim is made."
         ),
     ),
     "log_periodic": EvidenceEntry(

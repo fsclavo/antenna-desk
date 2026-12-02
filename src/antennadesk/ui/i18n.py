@@ -4630,6 +4630,27 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "aproximación acotada, no un modelo de pérdida medido."
         ),
     },
+    "help.dual_polarization_yagi.branch_length_tolerance": {
+        Language.ENGLISH: (
+            "Symmetric percentage error applied to each hybrid arm length in the "
+            "deterministic tolerance corners. It is not a direct phase slider."
+        ),
+        Language.SPANISH: (
+            "Error porcentual simétrico aplicado al largo de cada rama del híbrido "
+            "en las esquinas deterministas. No es un control directo de fase."
+        ),
+    },
+    "help.dual_polarization_yagi.branch_impedance_tolerance": {
+        Language.ENGLISH: (
+            "Symmetric percentage error applied to each hybrid arm impedance in the "
+            "deterministic tolerance corners. It is not a direct amplitude slider."
+        ),
+        Language.SPANISH: (
+            "Error porcentual simétrico aplicado a la impedancia de cada rama del "
+            "híbrido en las esquinas deterministas. No es un control directo de "
+            "amplitud."
+        ),
+    },
     "help.dual_polarization_yagi.feed_line_h": {
         Language.ENGLISH: (
             "Physical line from the horizontal hybrid output to the H antenna port. "
@@ -12433,6 +12454,24 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "dual_polarization_yagi.branch_loss": {
         Language.ENGLISH: "Hybrid branch loss",
         Language.SPANISH: "Pérdida de ramas del híbrido",
+    },
+    "dual_polarization_yagi.branch_length_tolerance": {
+        Language.ENGLISH: "Branch length tolerance",
+        Language.SPANISH: "Tolerancia de largo de ramas",
+    },
+    "dual_polarization_yagi.branch_impedance_tolerance": {
+        Language.ENGLISH: "Branch impedance tolerance",
+        Language.SPANISH: "Tolerancia de impedancia de ramas",
+    },
+    "dual_polarization_yagi.hybrid_tolerance_summary": {
+        Language.ENGLISH: (
+            "{corners} corners · worst return loss {return_loss} dB · isolation "
+            "{isolation} dB · amplitude {imbalance} dB · phase {phase}°"
+        ),
+        Language.SPANISH: (
+            "{corners} esquinas · peor pérdida de retorno {return_loss} dB · "
+            "aislamiento {isolation} dB · amplitud {imbalance} dB · fase {phase}°"
+        ),
     },
     "dual_polarization_yagi.feed_line_h": {
         Language.ENGLISH: "Horizontal port line length",

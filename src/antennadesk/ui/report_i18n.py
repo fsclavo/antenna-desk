@@ -404,6 +404,10 @@ REPORT_SPANISH: dict[str, str] = {
     "Hybrid shunt arms": "Ramas derivadas del híbrido",
     "Quarter-wave arm length": "Largo de rama de cuarto de onda",
     "Hybrid branch loss": "Pérdida de ramas del híbrido",
+    "Branch length tolerance": "Tolerancia de largo de ramas",
+    "Worst isolation": "Peor aislamiento",
+    "Worst amplitude imbalance": "Peor desbalance de amplitud",
+    "Worst phase error": "Peor error de fase",
     "Isolated termination": "Terminación aislada",
     "H port line": "Línea del puerto H",
     "V port line": "Línea del puerto V",
@@ -929,6 +933,11 @@ REPORT_SPANISH: dict[str, str] = {
         "Construí las cuatro ramas de cuarto de onda del híbrido, la terminación "
         "aislada interna y las dos líneas de puerto. La línea ramificada es de banda "
         "estrecha y el híbrido es ideal; no se usan datos medidos del híbrido."
+    ),
+    "The tolerance corners are a bounded design-frequency check of the four hybrid arms; port lines and matching networks are excluded.": (  # noqa: E501
+        "Las esquinas de tolerancia son una verificación acotada a la frecuencia de "
+        "diseño de las cuatro ramas del híbrido; se excluyen las líneas de puerto y "
+        "las redes de adaptación."
     ),
     "Build an M-shaped driver with {driver} m half-lengths and a U-shaped reflector with {reflector} m half-lengths on a six-spreader frame with a {turning} m turning radius. Set the tip gap to {tip_gap} m and feed the center of the M. The reflector wraps the rear three sides; the frame, spreader sag, feed balun, and multi-band nesting are not modeled.": (  # noqa: E501
         "Construí un excitador en forma de M con semilongitudes de {driver} m y "

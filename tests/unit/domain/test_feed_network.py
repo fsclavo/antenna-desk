@@ -217,6 +217,48 @@ def test_branch_line_hybrid_is_narrowband_at_the_design_frequency() -> None:
     assert abs(off_design[0][0]) > 0.1
 
 
+def test_branch_line_hybrid_branch_scales_create_a_deterministic_imbalance() -> None:
+    nominal = branch_line_hybrid(frequency_hz=FREQUENCY_HZ)
+    perturbed = branch_line_hybrid(
+        frequency_hz=FREQUENCY_HZ,
+        branch_length_scales=(1.01, 1.0, 1.0, 1.0),
+        branch_impedance_scales=(1.0, 1.02, 1.0, 1.0),
+    )
+    nominal_s = nominal.s_matrix(FREQUENCY_HZ)
+    perturbed_s = perturbed.s_matrix(FREQUENCY_HZ)
+
+    assert abs(nominal_s[0][0]) == pytest.approx(0.0, abs=1e-12)
+    assert abs(perturbed_s[0][0]) > 0.001
+    assert abs(perturbed_s[1][0]) != pytest.approx(abs(perturbed_s[2][0]), rel=1e-6)
+    assert cmath.phase(perturbed_s[2][0] / perturbed_s[1][0]) != pytest.approx(
+        math.pi / 2.0,
+        abs=1e-3,
+    )
+
+
+def test_branch_line_hybrid_validates_branch_scales() -> None:
+    with pytest.raises(ValueError, match="four arms"):
+        branch_line_hybrid(
+            frequency_hz=FREQUENCY_HZ,
+            branch_length_scales=(1.0, 1.0, 1.0),
+        )
+    with pytest.raises(ValueError, match="four arms"):
+        branch_line_hybrid(
+            frequency_hz=FREQUENCY_HZ,
+            branch_impedance_scales=(1.0, 1.0, 1.0, 1.0, 1.0),
+        )
+    with pytest.raises(ValueError, match="positive and finite"):
+        branch_line_hybrid(
+            frequency_hz=FREQUENCY_HZ,
+            branch_length_scales=(1.0, 0.0, 1.0, 1.0),
+        )
+    with pytest.raises(ValueError, match="positive and finite"):
+        branch_line_hybrid(
+            frequency_hz=FREQUENCY_HZ,
+            branch_impedance_scales=(1.0, 1.0, -1.0, 1.0),
+        )
+
+
 def test_branch_line_hybrid_validates_its_parameters() -> None:
     with pytest.raises(ValueError, match="frequency_hz"):
         branch_line_hybrid(frequency_hz=0.0)
