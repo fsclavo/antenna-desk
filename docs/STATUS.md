@@ -16,7 +16,7 @@
   modes drive both ideal sources. The primary port is the SWR reference, not a
   hybrid input; the hybrid, isolation, per-port powers, and CP system SWR
   remain DP3. Evidence C, no CP optimizer, no conductive boom. Full gate with
-  `NEC2C`: **5,037 passed, 1 skipped**; solver-marked integration: **199
+  `NEC2C`: **5,038 passed, 1 skipped**; solver-marked integration: **199
   passed**. Manual DP2 QA is still pending. See
   [`ADR-0060`](ADR/0060-dual-polarization-yagi.md) and the
   [`DP2 QA checklist`](archive/qa/QA_CHECKLIST_2026-12-01_dp2.md).

@@ -34,6 +34,29 @@ def test_yagi_element_table_fills_the_available_width(qtbot: QtBot) -> None:
     assert dialog._table.minimumHeight() == 140
 
 
+def test_yagi_form_hides_controls_that_are_not_in_its_rows(qtbot: QtBot) -> None:
+    from antennadesk.ui.widgets.yagi_form import YagiForm
+
+    form = YagiForm(
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+        include_feed_hardware=False,
+        include_feed_transformer=False,
+        include_match_hardware=False,
+    )
+    qtbot.addWidget(form)
+
+    assert form._driven_folded.isHidden() is True
+    assert form._driven_fold_spacing.isHidden() is True
+    assert form._transformer.isHidden() is True
+    assert form._transformer_label.isHidden() is True
+    assert form._match_type.isHidden() is True
+    assert form._match_length.isHidden() is True
+    assert form._match_spacing.isHidden() is True
+    assert form._match_note.isHidden() is True
+    assert form._match_warning.isHidden() is True
+
+
 def test_yagi_dialog_loads_the_nbs_preset(qtbot: QtBot) -> None:
     dialog = YagiDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
     qtbot.addWidget(dialog)

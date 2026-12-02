@@ -3742,7 +3742,7 @@ degrades CP unacceptably, stop and choose a different geometry before DP2.
 **Status:** **done 2026-12-01** with **schema 75**. The family, canonical
 geometry, persistence, catalog routes, inline editor, dialog, scene, reports,
 optimizer-unavailable reason, and real `nec2c` tests are implemented. Full gate
-with `NEC2C`: **5,037 passed, 1 skipped**; solver-marked integration: **199
+with `NEC2C`: **5,038 passed, 1 skipped**; solver-marked integration: **199
 passed**. Manual desktop QA remains pending. The
 hybrid, isolation, per-port powers, and CP system SWR remain DP3; the
 conductive boom and measured validation remain DP5. See ADR-0060 and
@@ -4095,7 +4095,7 @@ decision:
 ## Current baseline
 
 - Schema: **75**; container version 1.
-- Full gate: **5,037 passed, 1 skipped** on 2026-12-01 after DP2 (dual-polarization
+- Full gate: **5,038 passed, 1 skipped** on 2026-12-01 after DP2 (dual-polarization
   Yagi and schema 75), DP1, UX62, the Smith preview, tuner branch detail,
   per-band worst-point sweep, and operator branch V/I limits, C7h, PF2 streaming
   write, the DL3 managed-value closure, and the UX58–UX61 layout work. The

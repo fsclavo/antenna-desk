@@ -432,6 +432,39 @@ class YagiForm(QWidget):
         self._update_ground_controls()
         self._update_folded_controls()
         self._update_match_controls()
+        self._hide_omitted_controls()
+
+    def _hide_omitted_controls(self) -> None:
+        """Hide controls that the selected form scope does not add to a row.
+
+        Widgets left out of every layout keep a default (0, 0) geometry and
+        would otherwise paint over the first label of the form.
+        """
+
+        if not self._include_feed_hardware:
+            self._driven_folded.setVisible(False)
+            self._driven_fold_spacing.setVisible(False)
+        if not self._include_feed_transformer:
+            self._transformer.setVisible(False)
+            self._transformer_label.setVisible(False)
+        if not self._include_feed_hardware and not self._include_match_hardware:
+            for widget in (
+                self._match_type,
+                self._match_length,
+                self._match_spacing,
+                self._match_note,
+                self._match_warning,
+            ):
+                widget.setVisible(False)
+        if not self._include_support_structures:
+            for widget in (
+                self._mast_diameter,
+                self._mast_offset,
+                self._guy_count,
+                self._guy_anchor,
+                self._guy_diameter,
+            ):
+                widget.setVisible(False)
 
     def _emit_changed(self, *_args: object) -> None:
         if not self._updating:

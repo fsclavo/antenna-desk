@@ -7,7 +7,7 @@
 
 ## Automated
 
-- Full gate with `NEC2C`: **5,037 passed, 1 skipped** (Windows-only console
+- Full gate with `NEC2C`: **5,038 passed, 1 skipped** (Windows-only console
   check).
 - Solver-marked integration: **199 passed**.
 - [x] `uv run ruff check .`
@@ -22,6 +22,8 @@
 - [x] dual-polarization schema round-trip
 - [x] catalog has New Antenna and Change Template routes
 - [x] form/dialog layout passes the 920×640 and Large-font guard
+- [x] the embedded Yagi editor hides folded/match/transformer controls that
+      are outside the dual-polarization row set
 - [x] form retranslate and unit conversion
 - [x] scene preserves both copies, dimensions, summary, and evidence note
 - [x] design summary, construction sheet, and BOM

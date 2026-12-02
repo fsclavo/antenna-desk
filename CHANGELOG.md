@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the F/B readout still comes from the original far field. No solver, domain,
   schema, storage, or report change.
 
+### Fixed
+
+- **Dual-polarization generator hidden-control overlap.** The embedded Yagi
+  editor now hides the folded/match/transformer controls that its reduced scope
+  does not place in a form row, so they no longer paint over the Frequency row.
+
 ## [0.13.0] - 2026-11-30
 
 ### Added
