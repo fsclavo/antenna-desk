@@ -105,6 +105,7 @@ from ..application.use_cases.project_bundle import (
     ExportProjectBundle,
     ImportProjectBundle,
 )
+from ..application.use_cases.read_project import ProjectReadError, ProjectReadResult
 from ..application.use_cases.record_simulation_run import (
     RecordSimulationRun,
     RecordSimulationRunCommand,
@@ -486,6 +487,7 @@ class MainWindow(QMainWindow):
         self._last_result: SimulationResult | None = None
         self._simulation_results: dict[UUID, SimulationResult] = {}
         self._band_analysis_results: dict[UUID, BandAnalysisResult] = {}
+        self._skip_lazy_result_load: UUID | None = None
         self._band_plans: dict[UUID, BandPlan] = {}
         self._selected_band_ids: dict[UUID, str] = {}
         self._simulation_design_id: UUID | None = None
@@ -2865,8 +2867,10 @@ class MainWindow(QMainWindow):
         self._set_geometry_model(design)
         self._auto_select_view(design)
         self._set_variant_combo(design_id)
+        skip_lazy_result = self._skip_lazy_result_load == design_id
+        self._skip_lazy_result_load = None
         analysis = self._band_analysis_results.get(design_id)
-        if analysis is None and self._project is not None:
+        if analysis is None and self._project is not None and not skip_lazy_result:
             try:
                 analysis = self._latest_band_analysis_for(self._project, design_id)
             except Exception as exc:
@@ -2887,7 +2891,7 @@ class MainWindow(QMainWindow):
             self._results.set_band_analysis(analysis)
         else:
             self._results.set_band_analysis(None)
-            if result is None and self._project is not None:
+            if result is None and self._project is not None and not skip_lazy_result:
                 try:
                     latest_run = self._latest_run_for(design_id)
                 except Exception as exc:
@@ -2987,6 +2991,7 @@ class MainWindow(QMainWindow):
         path: Path | None,
         dirty: bool,
         session: ProjectSession | None = None,
+        read_result: ProjectReadResult | None = None,
     ) -> None:
         self._recovery_controller.clear()
         self._project = project
@@ -3012,6 +3017,16 @@ class MainWindow(QMainWindow):
         self._band_analysis_results = {}
         self._band_plans = {}
         self._selected_band_ids = {}
+        self._skip_lazy_result_load = None
+        if read_result is not None and read_result.design_id is not None:
+            selected = read_result.design_id
+            if read_result.band_analysis is not None and read_result.band_analysis.bands:
+                self._band_analysis_results[selected] = read_result.band_analysis
+                self._remember_band_plan(read_result.band_analysis)
+                self._simulation_results[selected] = read_result.band_analysis.bands[0].result
+            elif read_result.run is not None:
+                self._simulation_results[selected] = read_result.run.result
+            self._skip_lazy_result_load = selected
         for project_design in project.designs:
             if project_design.band_plan is not None:
                 self._band_plans[project_design.id] = project_design.band_plan
@@ -5756,37 +5771,43 @@ class MainWindow(QMainWindow):
         self._recent_actions.refresh()
 
     def _open_project_path(self, path: Path, *, show_error: bool = True) -> bool:
-        session_loaded = False
         try:
-            session = self._project_io.load_session(path)
-            session_loaded = True
-            project = session.project
-            if not project.designs:
-                raise ValueError("project has no designs")
-            selected = project.designs[0].id
-            session.latest_result(selected, site_ground=project.site_ground)
-        except ProjectPayloadTooLargeError as exc:
-            if show_error and session_loaded and self._offer_design_only_open(path, str(exc)):
+            self._project_io.read_project(
+                path,
+                on_loaded=self._bind_project_read,
+            )
+        except ProjectReadError as exc:
+            if (
+                show_error
+                and exc.session_loaded
+                and self._offer_design_only_open(
+                    path,
+                    str(exc.cause),
+                )
+            ):
                 return True
             if show_error:
-                self._show_error(self._translator.t("error.open", message=str(exc)))
+                self._show_error(self._translator.t("error.open", message=str(exc.cause)))
             return False
         except Exception as exc:
-            if show_error and session_loaded and self._offer_design_only_open(path, str(exc)):
-                return True
             if show_error:
                 self._show_error(self._translator.t("error.open", message=str(exc)))
             return False
-        self._set_project(
-            project,
-            project.designs[0].id,
-            path=path,
-            dirty=False,
-            session=session,
-        )
         self._last_status_key = "status.opened"
         self._update_status_text()
         return True
+
+    def _bind_project_read(self, result: ProjectReadResult) -> None:
+        if result.design_id is None:
+            raise ValueError("project has no designs")
+        self._set_project(
+            result.project,
+            result.design_id,
+            path=result.path,
+            dirty=False,
+            session=result.session,
+            read_result=result,
+        )
 
     def _offer_design_only_open(self, path: Path, message: str) -> bool:
         answer = QMessageBox.question(
@@ -5799,18 +5820,14 @@ class MainWindow(QMainWindow):
         if answer != QMessageBox.StandardButton.Yes:
             return False
         try:
-            project = self._project_io.open_design_only(path)
-            if not project.designs:
-                raise ValueError("project has no designs")
+            self._project_io.read_project(
+                path,
+                design_only=True,
+                on_loaded=self._bind_project_read,
+            )
         except Exception as exc:
             self._show_error(self._translator.t("error.open", message=str(exc)))
             return False
-        self._set_project(
-            project,
-            project.designs[0].id,
-            path=path,
-            dirty=False,
-        )
         self._last_status_key = "status.opened_design_only"
         self._update_status_text()
         return True

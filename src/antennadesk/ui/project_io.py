@@ -4,8 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from uuid import UUID
 
 from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import (
@@ -18,11 +20,15 @@ from PySide6.QtWidgets import (
 from ..application.ports.project_repository import ProjectRepository
 from ..application.project_payload import PreparedProject
 from ..application.project_session import ProjectSession
-from ..application.use_cases.open_project import OpenProjectSession
+from ..application.use_cases.read_project import (
+    ProjectReadRequest,
+    ProjectReadResult,
+    ReadProject,
+)
 from ..application.use_cases.save_project import SaveProject
 from ..domain.projects.project import Project
 from .i18n import Translator
-from .workers.open_project_worker import OpenProjectWorker
+from .workers.project_read_worker import ProjectReadWorker
 from .workers.save_project_worker import SaveProjectWorker
 from .workers.task_runner import run_worker_blocking
 
@@ -59,25 +65,45 @@ class ProjectIO:
             path = path.with_suffix(".antennadesk")
         return path
 
-    def load_session(self, path: Path) -> ProjectSession:
-        progress = self._progress_dialog("status.opening", "dialog.open_title")
+    def read_project(
+        self,
+        path: Path,
+        *,
+        design_id: UUID | None = None,
+        design_only: bool = False,
+        on_loaded: Callable[[ProjectReadResult], None] | None = None,
+    ) -> ProjectReadResult:
+        """Open a project and hydrate only its initial result.
+
+        The progress dialog stays open through ``on_loaded`` so the caller can
+        bind the DTO before the dialog closes. Errors propagate as
+        :class:`ProjectReadError` for the caller's design-only decision.
+        """
+
+        progress = self._progress_dialog(
+            "status.preparing_recovery" if design_only else "status.opening",
+            "dialog.open_title",
+        )
+        worker = ProjectReadWorker(
+            ReadProject(self.repository),
+            ProjectReadRequest(
+                path=path,
+                design_id=design_id,
+                design_only=design_only,
+            ),
+        )
+        worker.progress.connect(
+            lambda phase, completed, total: progress.setLabelText(self.translator.t(phase))
+        )
         try:
-            value = self._run_worker(
-                OpenProjectWorker(OpenProjectSession(self.repository), path),
-                "finished",
-            )
+            value = self._run_worker(worker, "finished")
+            if not isinstance(value, ProjectReadResult):
+                raise RuntimeError("read worker produced no project result")
+            if on_loaded is not None:
+                on_loaded(value)
+            return value
         finally:
             progress.close()
-        if not isinstance(value, ProjectSession):
-            raise RuntimeError("open worker produced no project session")
-        return value
-
-    def open_design_only(self, path: Path) -> Project:
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            return self.repository.open_design_only(path)
-        finally:
-            QApplication.restoreOverrideCursor()
 
     def prepare_payload(self, project: Project) -> PreparedProject:
         return self._prepare_worker(SaveProjectWorker(SaveProject(self.repository), project))

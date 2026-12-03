@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Project open hydrates the initial result off the GUI thread.** One read
+  worker opens the session, selects the design, and loads only the winning
+  result; the progress dialog covers metadata plus result hydration and stays
+  open through the bind. Recent Projects, startup restore, and design-only
+  recovery use the same path.
 - **Project open and design switch load only the winning result.** The
   application selects the newest single run or band batch from the run index
   and loads only that winner; the stale loser is never materialized for a

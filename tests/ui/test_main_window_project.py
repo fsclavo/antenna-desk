@@ -1088,3 +1088,41 @@ def test_simulation_spec_carries_the_project_site_ground(
     assert window._last_result is not None
     assert window._last_result.spec.site_ground == profile
     window._dirty = False
+
+
+def test_open_hydrates_the_result_off_the_gui_thread(
+    window: MainWindow,
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    import threading
+    import time
+
+    from antennadesk.application.project_session import LatestProjectResult
+
+    source = tmp_path / "thread-read.antennadesk"
+    assert window._save_to(source) is True
+    loaded = MainWindow(
+        ProjectContainerRepository(),
+        FakeSolver(),
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+    )
+    qtbot.addWidget(loaded)
+    seen_threads: list[int] = []
+
+    def slow_latest(self: ProjectSession, design_id: object, **kwargs: object) -> object:
+        del self, kwargs
+        seen_threads.append(threading.get_ident())
+        time.sleep(0.3)
+        return LatestProjectResult(design_id)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(ProjectSession, "latest_result", slow_latest)
+
+    assert loaded._open_project_path(source) is True
+
+    assert seen_threads
+    assert seen_threads[0] != threading.get_ident()
+    loaded._dirty = False
+    loaded.close()

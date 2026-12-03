@@ -156,7 +156,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PF3 | Pattern-level lazy loading | L | PF1 (closed); pattern-entry ADR; schema decision | **Deferred 2026-11-27.** Requires a pattern-entry ADR and a container/schema change, so it is not scheduled in the 0.11.x patch line. Split far-field patterns into validated per-run entries and load them only for the Pattern/3D/report consumers; distinguish "not loaded/available" from "no pattern". Revisit only when open/select memory becomes a release blocker. See §PF3. |
 | PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
 | PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
-| PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Planned 2026-12-02; P1.** Open the session, resolve the initial design view, and load its result in one worker; migrate File > Open, Recent Projects, and startup restore. Progress covers the whole read. See §PIO3. |
+| PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
 | PIO4 | Read path for design switch and undo/redo | M | PIO3 | **Planned 2026-12-02; P1.** Design changes and undo/redo load only the selected design through the read path; stale results are generation-guarded. No all-design materialization. See §PIO4. |
 | PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Planned 2026-12-02; P1.** Prepare, confirm size, write, and reopen the session in one coordinator; migrate Save, Save As, Save Design Only, and compaction. No GUI prepare/write. See §PIO5. |
 | PIO6 | Background autosave and recovery write | S–M | PIO5 | **Planned 2026-12-02; P2.** Recovery uses the write pipeline off the GUI thread, coalesces snapshots, and never opens a modal dialog. See §PIO6. |
@@ -912,6 +912,8 @@ No container, schema, solver, numerical, or report change.
 
 **PIO3 — `ProjectReadTask` and `ProjectIO.read_project` (P1, M)**
 
+**Status:** done 2026-12-02. PIO4 is next.
+
 - Add a read worker (extend `OpenProjectWorker` or add a sibling) whose `run()`
   performs:
   1. `OpenProjectSession.execute(path)`;
@@ -954,6 +956,18 @@ No container, schema, solver, numerical, or report change.
   the run payload; the progress dialog covers metadata plus result hydration;
   File > Open, Recent Projects, and startup restore are behaviorally identical;
   no container/schema change.
+
+**Implementation (2026-12-02):** `application/use_cases/read_project.py` adds
+`ProjectReadRequest`/`ProjectReadResult`, `ReadProject`, and a
+`ProjectReadError` that preserves the structured cause and whether the session
+opened. `ui/workers/project_read_worker.py` runs it with phase progress;
+`ProjectIO.read_project()` owns the modal presenter and keeps it open through
+the bind callback. `MainWindow._open_project_path()` binds the DTO,
+`_set_project()` consumes the cached winner without a second accessor call, and
+design-only recovery runs through the same read worker. A Qt test records the
+run-hydration thread and proves it is not the GUI thread; the existing lazy
+open, oversized, corrupt, and design-only tests pass. Gate: **5,153 passed, 1
+skipped**; solver-marked integration: **205 passed**.
 
 **PIO4 — Read path for design switch and undo/redo (P1, M)**
 

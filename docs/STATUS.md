@@ -4,9 +4,18 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO2 done, PIO3 next)
+DP3P complete; DP4 complete; PIO3 done, PIO4 next)
 
 ## Where we are
+
+- PIO3 is **done 2026-12-02**. `ReadProject` and `ProjectReadWorker` open the
+  session, select the design, and hydrate only the initial result in one
+  worker. `ProjectIO.read_project()` keeps the progress dialog open through the
+  bind; File > Open, Recent Projects, startup restore, and design-only recovery
+  share it. `_set_project()` consumes the DTO's cached winner without a second
+  accessor call. A Qt test proves result hydration runs off the GUI thread.
+  Gate: **5,153 passed, 1 skipped**; solver-marked integration: **205 passed**.
+  PIO4 is next. No container/schema change.
 
 - PIO2 is **done 2026-12-02**. `ProjectSession.latest_result()` selects the
   newest single run or band batch from `run_index.created_at`, merges
@@ -432,10 +441,10 @@ DP3P complete; DP4 complete; PIO2 done, PIO3 next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Continue the **PIO** project-file track: PIO1 and PIO2 are done; implement
-   PIO3 (`ProjectReadTask` and `ProjectIO.read_project`), then PIO4 and PIO5.
-   DP4 and the DP3P track are complete. Keep DP5 blocked on the boom ADR and a
-   traceable reference.
+2. Continue the **PIO** project-file track: PIO1–PIO3 are done; implement PIO4
+   (read path for design switch and undo/redo), then PIO5. DP4 and the DP3P
+   track are complete. Keep DP5 blocked on the boom ADR and a traceable
+   reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
