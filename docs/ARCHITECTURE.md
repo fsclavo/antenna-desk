@@ -434,7 +434,11 @@ zip bomb or a manifest mismatch is rejected before the domain model is built.
 An optional project-level `SiteGroundProfile` is carried by the simulation
 specification; the NEC adapter emits the second-medium/cliff fields and
 `RP 2`/`RP 3`, with the explicit far-field-only limitation.
-`prepare_payload()` returns a `PreparedProject` with the exact compressed and
+The read/write DTOs, task protocol, progress policy, and ownership rules are
+defined by [ADR-0062](ADR/0062-project-file-operation-contract.md); the PIO
+track moves every native open/save consumer onto them without changing this
+container. `prepare_payload()` returns a `PreparedProject` with the exact
+compressed and
 expanded sizes, entry count, and limits; production values carry a temporary
 spool file instead of the whole container in memory, and the UI reports both
 sizes. The writer stages each entry in a temporary ZIP, builds the
