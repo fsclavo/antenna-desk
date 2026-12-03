@@ -38,6 +38,46 @@ class ProjectReadResult:
     design_only: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class ProjectDesignReadRequest:
+    session: ProjectSession
+    design_id: UUID
+    in_memory_runs: tuple[SimulationRun, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectDesignReadResult:
+    project: Project
+    session: ProjectSession
+    design_id: UUID
+    band_analysis: BandAnalysisResult | None = None
+    run: SimulationRun | None = None
+    warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ReadProjectDesign:
+    """Load one design's winning result without reopening the container."""
+
+    def execute(self, request: ProjectDesignReadRequest) -> ProjectDesignReadResult:
+        project = request.session.project
+        project.design_by_id(request.design_id)
+        latest = request.session.latest_result(
+            request.design_id,
+            in_memory_runs=request.in_memory_runs,
+            site_ground=project.site_ground,
+        )
+        warnings = ("project.site_ground_incompatible",) if latest.site_ground_incompatible else ()
+        return ProjectDesignReadResult(
+            project=project,
+            session=request.session,
+            design_id=request.design_id,
+            band_analysis=latest.band_analysis,
+            run=latest.run,
+            warnings=warnings,
+        )
+
+
 class ProjectReadError(Exception):
     """A read failure that preserves the structured cause and session state."""
 
