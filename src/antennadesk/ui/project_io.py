@@ -21,14 +21,18 @@ from ..application.ports.project_repository import ProjectRepository
 from ..application.project_payload import PreparedProject
 from ..application.project_session import ProjectSession
 from ..application.use_cases.read_project import (
+    ProjectDesignReadRequest,
+    ProjectDesignReadResult,
     ProjectReadRequest,
     ProjectReadResult,
     ReadProject,
+    ReadProjectDesign,
 )
 from ..application.use_cases.save_project import SaveProject
 from ..domain.projects.project import Project
+from ..domain.simulation.run import SimulationRun
 from .i18n import Translator
-from .workers.project_read_worker import ProjectReadWorker
+from .workers.project_read_worker import ProjectDesignReadWorker, ProjectReadWorker
 from .workers.save_project_worker import SaveProjectWorker
 from .workers.task_runner import run_worker_blocking
 
@@ -104,6 +108,28 @@ class ProjectIO:
             return value
         finally:
             progress.close()
+
+    def read_design(
+        self,
+        session: ProjectSession,
+        design_id: UUID,
+        *,
+        in_memory_runs: tuple[SimulationRun, ...] = (),
+    ) -> ProjectDesignReadResult:
+        """Load one design's winning result without reopening the container."""
+
+        worker = ProjectDesignReadWorker(
+            ReadProjectDesign(),
+            ProjectDesignReadRequest(
+                session=session,
+                design_id=design_id,
+                in_memory_runs=in_memory_runs,
+            ),
+        )
+        value = self._run_worker(worker, "finished")
+        if not isinstance(value, ProjectDesignReadResult):
+            raise RuntimeError("design read worker produced no result")
+        return value
 
     def prepare_payload(self, project: Project) -> PreparedProject:
         return self._prepare_worker(SaveProjectWorker(SaveProject(self.repository), project))

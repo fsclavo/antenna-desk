@@ -2003,10 +2003,16 @@ class MainWindow(QMainWindow):
         design_id: UUID,
     ) -> LatestProjectResult:
         if self._session is not None:
-            return self._session.latest_result(
+            read = self._project_io.read_design(
+                self._session,
                 design_id,
                 in_memory_runs=project.simulation_runs,
-                site_ground=project.site_ground,
+            )
+            return LatestProjectResult(
+                design_id,
+                band_analysis=read.band_analysis,
+                run=read.run,
+                site_ground_incompatible=("project.site_ground_incompatible" in read.warnings),
             )
         return latest_project_result(
             project.simulation_runs,
