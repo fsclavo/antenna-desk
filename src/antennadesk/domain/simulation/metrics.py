@@ -284,6 +284,32 @@ def sidelobe_level_db(
     return peak[1] - max(local)
 
 
+def _linear_axial_ratio(point: FarFieldPoint) -> float | None:
+    raw = point.axial_ratio
+    if raw is None or not math.isfinite(raw) or raw <= 0.0:
+        return None
+    return max(raw, 1.0 / raw)
+
+
+def axial_ratio_db(point: FarFieldPoint) -> float | None:
+    """Return the axial ratio of one far-field point in dB."""
+
+    axial_ratio = _linear_axial_ratio(point)
+    if axial_ratio is None:
+        return None
+    return 20.0 * math.log10(axial_ratio)
+
+
+def cp_gain_db(point: FarFieldPoint) -> float | None:
+    """Return the circular-polarization gain of one far-field point in dB."""
+
+    axial_ratio = _linear_axial_ratio(point)
+    if axial_ratio is None or point.gain_total_db is None:
+        return None
+    mismatch = 10.0 * math.log10((1.0 + axial_ratio) ** 2 / (2.0 * (1.0 + axial_ratio**2)))
+    return point.gain_total_db + mismatch
+
+
 def circular_metrics(frequency: FrequencyResult) -> CircularMetrics:
     peak = _peak_point(frequency)
     if peak is None:

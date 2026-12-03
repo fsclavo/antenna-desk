@@ -58,6 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Best through the family adapter. The feed mode and hybrid network stay fixed.
   Axial ratio and CP gain come from the stored far field and are
   model-relative; no satellite-gain claim is made.
+- **Polarization view and CP-gain overlay.** The Pattern tab adds an
+  axial-ratio-versus-angle view for the selected azimuth and elevation cuts,
+  with a 3 dB reference, plus a CP-gain overlay on the 2D gain cuts. Both use
+  the stored far field; no second solver path is added.
 - **Dual-polarization branch-line hybrid feed (schema 76).** The crossed Yagi
   now offers ideal and branch-line quadrature-hybrid excitation for RHCP/LHCP.
   The editor stores the hybrid design frequency, system/line impedance, branch

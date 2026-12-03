@@ -4,11 +4,11 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 optimizer core complete; AR/CP presentation next)
+DP3P complete; DP4 complete; PIO project-file track next)
 
 ## Where we are
 
-- DP4's optimizer core is **implemented 2026-12-02**. The dual-polarization
+- DP4 is **implemented 2026-12-02**. The dual-polarization
   family now has a CP-aware descriptor: base-Yagi lengths/gaps/height, H/V
   spacing, and custom amplitude/phase; the feed mode and hybrid network stay
   fixed. `MAX_CP_GAIN` and `MIN_AXIAL_RATIO` objectives use the existing stored
@@ -16,9 +16,10 @@ DP3P complete; DP4 optimizer core complete; AR/CP presentation next)
   the dedicated adapter, and the registry/matrix coverage is exhaustive. Tests
   cover perfect/linear synthetic patterns, spacing-driven CP optimization,
   determinism, Apply Best, and one real `nec2c` run. Gate: **5,142 passed, 1
-  skipped**; solver-marked integration: **205 passed**. The
-  axial-ratio-versus-angle view and CP-gain overlay remain. See §DP4 in
-  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+  skipped**; solver-marked integration: **205 passed**. The Pattern tab now
+  adds a Polarization view with azimuth/elevation axial-ratio cuts, a 3 dB
+  reference, and a CP-gain overlay on the 2D gain cuts. DP4 is complete. See
+  §DP4 in [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 
 - DP3P5 is **implemented 2026-12-02**. Frequencies without a pattern snapshot
   now skip the NEC reconstruction and build impedance, SWR, source powers, and
@@ -30,7 +31,7 @@ DP3P complete; DP4 optimizer core complete; AR/CP presentation next)
   unchanged; circuit-only points match the legacy reconstruction on the same
   mesh within 1e-6 for impedance/SWR/losses and 1% for normalized source
   powers. Gate: **5,125 passed, 1 skipped**; solver-marked integration:
-  **204 passed**. The DP3P track is complete; DP4 is next.
+  **204 passed**. The DP3P track is complete.
 
 - DP3P4 is **implemented 2026-12-02**. The new
   `scripts/benchmark_hybrid_feed.py` measures the 2 m LHCP branch-line hybrid
@@ -412,9 +413,10 @@ DP3P complete; DP4 optimizer core complete; AR/CP presentation next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Finish **DP4**: add the axial-ratio-versus-angle view and CP-gain overlay
-   from the stored far field. The CP-aware optimizer core and the DP3P track are
-   complete. Keep DP5 blocked on the boom ADR and a traceable reference.
+2. Start the **PIO** project-file track: PIO1 (ADR-0062) → PIO2 (latest result
+   from the run index) → PIO3 (`ProjectReadTask`) → PIO4 → PIO5. DP4 and the
+   DP3P track are complete. Keep DP5 blocked on the boom ADR and a traceable
+   reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

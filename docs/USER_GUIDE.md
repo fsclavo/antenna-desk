@@ -1683,8 +1683,12 @@ with a large top load.
   F/B values still come from the original far field. A 3D gain surface's volume
   is not radiated power. The azimuth diagram includes a dashed line showing the
   antenna orientation. Above-ground elevation cuts are drawn as open arcs rather
-  than closed lobes. The pattern PNG export saves the whole 2×2 Cuts view; the
-  **3D lobe** tab saves the 3D view. The **3D lobe** tab shows a projected
+  than closed lobes. A **CP gain** checkbox overlays the per-point
+  circular-polarization gain on the 2D gain cuts. The **Polarization** tab plots
+  axial ratio in dB versus angle for the same azimuth and elevation cuts, with a
+  dashed 3 dB reference. Both use the stored far field and are descriptive; they
+  do not change the solver, gain, or reports. The pattern PNG export saves the
+  whole 2×2 Cuts view; the **3D lobe** tab saves the 3D view. The **3D lobe** tab shows a projected
   wireframe of the complete pattern, with each line colored by gain (green low,
   yellow intermediate, red high) and a scale-aware legend: min/max dBi in Auto,
   or 0 dB at the peak with ticks down to the selected floor. The interior stays

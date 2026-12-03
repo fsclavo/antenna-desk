@@ -184,4 +184,4 @@ objectives, and their metrics come from the stored far field through the
 existing `circular_metrics`. Apply Best is routed through the dual-polarization
 UI adapter. The CP objectives are model-relative and descriptive; no satellite
 or absolute CP-gain claim is made. The axial-ratio-versus-angle view and CP-gain
-overlay remain as the DP4 presentation follow-up.
+overlay are implemented in the Pattern tab. DP4 is complete.

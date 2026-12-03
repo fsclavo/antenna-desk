@@ -2361,6 +2361,17 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Far-field gain pattern at the selected snapshot frequency.",
         Language.SPANISH: "Patrón de ganancia de campo lejano en la frecuencia seleccionada.",
     },
+    "help.chart.axial_ratio": {
+        Language.ENGLISH: (
+            "Axial ratio versus angle for the selected cut. The dashed reference "
+            "is 3 dB. Values come from the stored far field and are descriptive."
+        ),
+        Language.SPANISH: (
+            "Relación axial versus ángulo para el corte elegido. La referencia "
+            "punteada es 3 dB. Los valores provienen del campo lejano guardado y "
+            "son descriptivos."
+        ),
+    },
     "help.chart.currents": {
         Language.ENGLISH: "Current magnitude along the modeled wires.",
         Language.SPANISH: "Magnitud de corriente a lo largo de los hilos modelados.",
@@ -2453,6 +2464,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "plano de simetría; las demás, en la alimentación. Orientación exacta; "
             "tamaño y altura no a escala; el marcador de alimentación conserva su "
             "desplazamiento real."
+        ),
+    },
+    "help.pattern.cp_overlay": {
+        Language.ENGLISH: (
+            "Overlay circular-polarization gain on the 2D gain cuts. It uses each "
+            "stored point's axial ratio and is descriptive, not a satellite link "
+            "budget."
+        ),
+        Language.SPANISH: (
+            "Superponé la ganancia de polarización circular en los cortes 2D. Usa "
+            "la relación axial guardada de cada punto y es descriptiva, no un "
+            "presupuesto de enlace satelital."
         ),
     },
     "help.pattern.overlay_mode": {
@@ -6760,10 +6783,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "help.tab.pattern": {
         Language.ENGLISH: (
-            "Side-by-side azimuth and elevation cuts, plus the 3D radiation pattern."
+            "Side-by-side azimuth and elevation cuts, the 3D radiation pattern, "
+            "and the axial-ratio view."
         ),
         Language.SPANISH: (
-            "Cortes de azimut y elevación lado a lado, más el patrón de radiación 3D."
+            "Cortes de azimut y elevación lado a lado, el patrón de radiación 3D "
+            "y la vista de relación axial."
+        ),
+    },
+    "help.tab.polarization": {
+        Language.ENGLISH: ("Axial ratio versus angle for the selected azimuth and elevation cuts."),
+        Language.SPANISH: (
+            "Relación axial versus ángulo para los cortes de azimut y elevación seleccionados."
         ),
     },
     "help.tab.currents": {
@@ -10421,6 +10452,34 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "pattern.3d_tab": {
         Language.ENGLISH: "3D lobe",
         Language.SPANISH: "Lóbulo 3D",
+    },
+    "pattern.polarization_tab": {
+        Language.ENGLISH: "Polarization",
+        Language.SPANISH: "Polarización",
+    },
+    "pattern.cp_overlay": {
+        Language.ENGLISH: "CP gain",
+        Language.SPANISH: "Ganancia CP",
+    },
+    "pattern.ar_azimuth_title": {
+        Language.ENGLISH: "Axial ratio · azimuth cut θ={cut}°",
+        Language.SPANISH: "Relación axial · corte de azimut θ={cut}°",
+    },
+    "pattern.ar_elevation_title": {
+        Language.ENGLISH: "Axial ratio · elevation cut φ={cut}°",
+        Language.SPANISH: "Relación axial · corte de elevación φ={cut}°",
+    },
+    "pattern.ar_axis": {
+        Language.ENGLISH: "Axial ratio (dB)",
+        Language.SPANISH: "Relación axial (dB)",
+    },
+    "pattern.ar_reference": {
+        Language.ENGLISH: "3 dB reference",
+        Language.SPANISH: "Referencia 3 dB",
+    },
+    "pattern.ar_none": {
+        Language.ENGLISH: "No axial-ratio data for this pattern.",
+        Language.SPANISH: "Sin datos de relación axial para este patrón.",
     },
     "pattern.ground": {
         Language.ENGLISH: "Ground",

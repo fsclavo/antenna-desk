@@ -73,7 +73,7 @@ from ...domain.projects.project import DesignVariant
 from ...domain.simulation.band_result import BandAnalysisResult, BandResult
 from ...domain.simulation.band_summary import summarize_band
 from ...domain.simulation.bands import AMATEUR_BANDS, amateur_band_for
-from ...domain.simulation.metrics import decision_metrics
+from ...domain.simulation.metrics import axial_ratio_db, cp_gain_db, decision_metrics
 from ...domain.simulation.pattern import (
     PatternGainMetric,
     front_to_back_db,
@@ -410,6 +410,19 @@ class ResultsView(QWidget):
         overlay_controls.addStretch(1)
         self._pattern_3d_tab_layout.addLayout(overlay_controls)
         self._pattern_3d_tab_layout.addWidget(self._pattern_3d)
+        self._cp_gain_overlay = QCheckBox(self._pattern_tab)
+        self._cp_gain_overlay.toggled.connect(self._render_patterns)
+        self._polarization_tab = QWidget(self._pattern_tab)
+        self._ar_azimuth_plot = self._make_plot()
+        self._ar_elevation_plot = self._make_plot()
+        polarization_splitter = QSplitter(Qt.Orientation.Horizontal, self._polarization_tab)
+        polarization_splitter.addWidget(self._ar_azimuth_plot)
+        polarization_splitter.addWidget(self._ar_elevation_plot)
+        polarization_splitter.setStretchFactor(0, 1)
+        polarization_splitter.setStretchFactor(1, 1)
+        polarization_layout = QVBoxLayout(self._polarization_tab)
+        polarization_layout.setContentsMargins(0, 0, 0, 0)
+        polarization_layout.addWidget(polarization_splitter)
         pattern_controls = QHBoxLayout()
         pattern_controls.addWidget(self._pattern_frequency_label)
         pattern_controls.addWidget(self._pattern_frequency)
@@ -425,6 +438,8 @@ class ResultsView(QWidget):
         pattern_controls.addSpacing(12)
         pattern_controls.addWidget(self._pattern_scale_label)
         pattern_controls.addWidget(self._pattern_scale)
+        pattern_controls.addSpacing(12)
+        pattern_controls.addWidget(self._cp_gain_overlay)
         pattern_controls.addStretch(1)
         pattern_layout = QVBoxLayout(self._pattern_tab)
         pattern_layout.setContentsMargins(0, 0, 0, 0)
@@ -452,6 +467,7 @@ class ResultsView(QWidget):
         self._pattern_view_tabs = QTabWidget(self._pattern_tab)
         self._pattern_view_tabs.addTab(self._cut_tab, "")
         self._pattern_view_tabs.addTab(self._pattern_3d_tab, "")
+        self._pattern_view_tabs.addTab(self._polarization_tab, "")
         pattern_layout.addWidget(self._pattern_view_tabs)
 
         self._currents_frequency = QComboBox(self._currents_tab)
@@ -693,6 +709,8 @@ class ResultsView(QWidget):
             self._swr_plot,
             self._azimuth_plot,
             self._elevation_plot,
+            self._ar_azimuth_plot,
+            self._ar_elevation_plot,
             self._currents_plot,
             self._measurement_plot,
         )
@@ -1285,8 +1303,11 @@ class ResultsView(QWidget):
         )
         self._pattern_view_tabs.setTabText(0, self._translator.t("pattern.cut_tab"))
         self._pattern_view_tabs.setTabText(1, self._translator.t("pattern.3d_tab"))
+        self._pattern_view_tabs.setTabText(2, self._translator.t("pattern.polarization_tab"))
         self._pattern_view_tabs.setTabToolTip(0, self._translator.t("help.tab.pattern"))
         self._pattern_view_tabs.setTabToolTip(1, self._translator.t("help.tab.pattern"))
+        self._pattern_view_tabs.setTabToolTip(2, self._translator.t("help.tab.polarization"))
+        self._cp_gain_overlay.setText(self._translator.t("pattern.cp_overlay"))
         self._raw_tabs.setTabToolTip(0, self._translator.t("help.tab.raw"))
         self._raw_tabs.setTabToolTip(1, self._translator.t("help.tab.raw"))
         self._apply_accessibility()
@@ -1464,6 +1485,9 @@ class ResultsView(QWidget):
         apply_help(self._pattern_metric_summary, self._translator, "pattern.metric_summary")
         apply_help(self._pattern_overlay_show, self._translator, "pattern.overlay_show")
         apply_help(self._pattern_overlay_mode, self._translator, "pattern.overlay_mode")
+        apply_help(self._cp_gain_overlay, self._translator, "help.pattern.cp_overlay")
+        apply_help(self._ar_azimuth_plot, self._translator, "help.chart.axial_ratio")
+        apply_help(self._ar_elevation_plot, self._translator, "help.chart.axial_ratio")
         self._pattern_view_tabs.setAccessibleDescription(self._translator.t("help.tab.pattern"))
         self._raw_tabs.setAccessibleDescription(self._translator.t("help.tab.raw"))
 
@@ -2379,6 +2403,9 @@ class ResultsView(QWidget):
     def _render_patterns(self) -> None:
         for plot in (self._azimuth_plot, self._elevation_plot):
             plot.clear()
+        for plot in (self._ar_azimuth_plot, self._ar_elevation_plot):
+            plot.clear()
+            plot.setTitle(self._translator.t("pattern.ar_none"), color=self._colors.text)
         for cursor in (self._azimuth_cursor, self._elevation_cursor):
             cursor.clear()
         self._azimuth_polar.set_points(())
@@ -2386,6 +2413,7 @@ class ResultsView(QWidget):
         self._pattern_3d.set_points(())
         self._pattern_metric_summary.setText("")
         self._pattern_scale.setEnabled(False)
+        self._cp_gain_overlay.setEnabled(False)
         if self._result is None or not self._result.frequencies:
             self._set_empty_pattern(self._translator.t("results.none"))
             return
@@ -2398,6 +2426,10 @@ class ResultsView(QWidget):
             )
             self._set_empty_pattern(title)
             return
+        has_axial_ratio = any(axial_ratio_db(point) is not None for point in frequency.far_field)
+        self._cp_gain_overlay.setEnabled(has_axial_ratio)
+        if has_axial_ratio:
+            self._render_polarization_cuts(frequency)
         metric = self._pattern_metric_value()
         metric_label = self._pattern_metric_name()
         offset = pattern_gain_offset_db(frequency, metric)
@@ -2496,14 +2528,15 @@ class ResultsView(QWidget):
         points.sort(key=lambda item: item[0])
         angle = [item[0] for item in points]
         gain = [item[1] for item in points]
-        self._azimuth_plot.setTitle(
-            self._translator.t(
-                "pattern.azimuth_title",
-                cut=f"{cut:g}",
-                metric=metric_label,
-            ),
-            color=self._colors.text,
+        overlay = self._cp_overlay_points(frequency, cut=cut, axis="phi")
+        title = self._translator.t(
+            "pattern.azimuth_title",
+            cut=f"{cut:g}",
+            metric=metric_label,
         )
+        if overlay:
+            title = f"{title} · {self._translator.t('pattern.cp_overlay')}"
+        self._azimuth_plot.setTitle(title, color=self._colors.text)
         self._azimuth_plot.setLabel(
             "bottom",
             self._translator.t("pattern.azimuth"),
@@ -2521,6 +2554,14 @@ class ResultsView(QWidget):
             symbol="o",
             symbolSize=4,
         )
+        if overlay:
+            self._azimuth_plot.plot(
+                [item[0] for item in overlay],
+                [item[1] for item in overlay],
+                pen=pg.mkPen(self._colors.series_b, width=2, style=Qt.PenStyle.DashLine),
+                symbol="t",
+                symbolSize=4,
+            )
         self._azimuth_plot.setXRange(min(angle), max(angle), padding=0.02)
         self._azimuth_cursor.set_series(
             (
@@ -2576,14 +2617,15 @@ class ResultsView(QWidget):
         points.sort(key=lambda item: item[0])
         angle = [item[0] for item in points]
         gain = [item[1] for item in points]
-        self._elevation_plot.setTitle(
-            self._translator.t(
-                "pattern.elevation_title",
-                cut=f"{cut:g}",
-                metric=metric_label,
-            ),
-            color=self._colors.text,
+        overlay = self._cp_overlay_points(frequency, cut=cut, axis="theta")
+        title = self._translator.t(
+            "pattern.elevation_title",
+            cut=f"{cut:g}",
+            metric=metric_label,
         )
+        if overlay:
+            title = f"{title} · {self._translator.t('pattern.cp_overlay')}"
+        self._elevation_plot.setTitle(title, color=self._colors.text)
         self._elevation_plot.setLabel(
             "bottom",
             self._translator.t("pattern.elevation"),
@@ -2601,6 +2643,14 @@ class ResultsView(QWidget):
             symbol="o",
             symbolSize=4,
         )
+        if overlay:
+            self._elevation_plot.plot(
+                [item[0] for item in overlay],
+                [item[1] for item in overlay],
+                pen=pg.mkPen(self._colors.series_b, width=2, style=Qt.PenStyle.DashLine),
+                symbol="t",
+                symbolSize=4,
+            )
         self._elevation_plot.setXRange(min(angle), max(angle), padding=0.02)
         self._elevation_cursor.set_series(
             (
@@ -2624,6 +2674,95 @@ class ResultsView(QWidget):
             f"{self._translator.t('pattern.polar_elevation')} · {metric_label}"
         )
         self._elevation_polar.set_points(tuple(zip(angle, gain, strict=True)))
+
+    def _cp_overlay_points(
+        self,
+        frequency: FrequencyResult,
+        *,
+        cut: float | None,
+        axis: str,
+    ) -> list[tuple[float, float]]:
+        if cut is None or not self._cp_gain_overlay.isChecked():
+            return []
+        points: list[tuple[float, float]] = []
+        for point in frequency.far_field:
+            other = point.theta_deg if axis == "phi" else point.phi_deg
+            if abs(other - cut) >= 1e-6:
+                continue
+            value = cp_gain_db(point)
+            if value is not None:
+                points.append((point.phi_deg if axis == "phi" else point.theta_deg, value))
+        points.sort(key=lambda item: item[0])
+        return points
+
+    def _render_polarization_cuts(self, frequency: FrequencyResult) -> None:
+        azimuth_cut = self._cut_value(self._azimuth_cut)
+        elevation_cut = self._cut_value(self._elevation_cut)
+        azimuth: list[tuple[float, float]] = []
+        if azimuth_cut is not None:
+            for point in frequency.far_field:
+                if abs(point.theta_deg - azimuth_cut) >= 1e-6:
+                    continue
+                value = axial_ratio_db(point)
+                if value is not None:
+                    azimuth.append((point.phi_deg, value))
+        elevation: list[tuple[float, float]] = []
+        if elevation_cut is not None:
+            for point in frequency.far_field:
+                if abs(point.phi_deg - elevation_cut) >= 1e-6:
+                    continue
+                value = axial_ratio_db(point)
+                if value is not None:
+                    elevation.append((point.theta_deg, value))
+        self._plot_axial_ratio(
+            self._ar_azimuth_plot,
+            azimuth,
+            title_key="pattern.ar_azimuth_title",
+            cut=azimuth_cut,
+            x_key="pattern.azimuth",
+        )
+        self._plot_axial_ratio(
+            self._ar_elevation_plot,
+            elevation,
+            title_key="pattern.ar_elevation_title",
+            cut=elevation_cut,
+            x_key="pattern.elevation",
+        )
+
+    def _plot_axial_ratio(
+        self,
+        plot: pg.PlotWidget,
+        points: list[tuple[float, float]],
+        *,
+        title_key: str,
+        cut: float | None,
+        x_key: str,
+    ) -> None:
+        if not points or cut is None:
+            plot.setTitle(self._translator.t("pattern.ar_none"), color=self._colors.text)
+            return
+        points.sort(key=lambda item: item[0])
+        angles = [item[0] for item in points]
+        values = [item[1] for item in points]
+        title = self._translator.t(title_key, cut=f"{cut:g}")
+        title = f"{title} · {self._translator.t('pattern.ar_reference')}"
+        plot.setTitle(title, color=self._colors.text)
+        plot.setLabel("bottom", self._translator.t(x_key), color=self._colors.text)
+        plot.setLabel("left", self._translator.t("pattern.ar_axis"), color=self._colors.text)
+        plot.plot(
+            angles,
+            values,
+            pen=pg.mkPen(self._colors.pattern, width=2),
+            symbol="d",
+            symbolSize=4,
+        )
+        plot.plot(
+            [min(angles), max(angles)],
+            [3.0, 3.0],
+            pen=pg.mkPen(self._colors.secondary_text, width=1, style=Qt.PenStyle.DashLine),
+        )
+        plot.setXRange(min(angles), max(angles), padding=0.02)
+        plot.setYRange(0.0, max(6.0, max(values) * 1.15))
 
     def _update_metric_summary(self, frequency: FrequencyResult) -> None:
         self._pattern_metric_summary.setText(

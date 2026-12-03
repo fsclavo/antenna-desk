@@ -18,6 +18,7 @@ from antennadesk.domain.antennas.matching_network import PiNetwork
 from antennadesk.domain.simulation.frequency import FrequencyPlan
 from antennadesk.domain.simulation.result import (
     CurrentSample,
+    FarFieldPoint,
     FrequencyResult,
     SimulationResult,
     SimulationStatus,
@@ -1324,3 +1325,50 @@ def test_results_view_pattern_scale_selector_propagates_and_persists(
     assert spanish._pattern_scale.itemText(0) == "Auto"
     assert spanish._pattern_scale.itemText(spanish._pattern_scale.findData(30.0)) == "-30 dB"
     assert "escala" in spanish._pattern_scale.toolTip().lower()
+
+
+def _circular_result() -> SimulationResult:
+    base = _make_result()
+
+    def point(theta: float, phi: float, axial_ratio: float) -> FarFieldPoint:
+        return FarFieldPoint(
+            theta_deg=theta,
+            phi_deg=phi,
+            gain_vertical_db=10.0,
+            gain_horizontal_db=10.0,
+            gain_total_db=10.0,
+            axial_ratio=axial_ratio,
+            tilt_deg=0.0,
+            polarization="RHCP",
+            e_theta_magnitude_v_per_m=None,
+            e_theta_phase_deg=None,
+            e_phi_magnitude_v_per_m=None,
+            e_phi_phase_deg=None,
+        )
+
+    far_field = (
+        point(0.0, 0.0, 1.0),
+        point(0.0, 90.0, 2.0),
+        point(0.0, 180.0, 1.0),
+        point(0.0, 270.0, 2.0),
+        point(45.0, 0.0, 1.5),
+    )
+    frequency = replace(base.frequencies[1], far_field=far_field, directivity_db=10.0)
+    return replace(base, frequencies=(base.frequencies[0], frequency, base.frequencies[2]))
+
+
+def test_polarization_tab_plots_axial_ratio_and_cp_overlay(qtbot: QtBot) -> None:
+    view = ResultsView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+
+    view.set_result(_circular_result())
+
+    assert view._pattern_view_tabs.count() == 3
+    assert view._ar_azimuth_plot.listDataItems()
+    assert view._ar_elevation_plot.listDataItems()
+    assert view._cp_gain_overlay.isEnabled()
+
+    view._cp_gain_overlay.setChecked(True)
+
+    assert len(view._azimuth_plot.listDataItems()) >= 2
+    assert "CP gain" in view._azimuth_plot.plotItem.titleLabel.text

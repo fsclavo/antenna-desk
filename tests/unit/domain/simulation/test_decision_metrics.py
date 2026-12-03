@@ -9,7 +9,9 @@ import math
 import pytest
 
 from antennadesk.domain.simulation.metrics import (
+    axial_ratio_db,
     circular_metrics,
+    cp_gain_db,
     decision_metrics,
     half_power_beamwidth,
     measure_swr_bandwidth,
@@ -153,3 +155,16 @@ def test_linear_polarization_is_labelled_and_cp_gain_is_three_db_below() -> None
     assert circular.cp_gain_db == pytest.approx(7.0, abs=0.1)
     assert circular.axial_ratio_db is not None
     assert circular.axial_ratio_db > 50.0
+
+
+def test_point_level_axial_ratio_and_cp_gain_helpers() -> None:
+    circular = _point(0.0, 0.0, 10.0, axial_ratio=1.0)
+    linear = _point(0.0, 0.0, 10.0, axial_ratio=1000.0)
+    invalid = _point(0.0, 0.0, 10.0, axial_ratio=0.0)
+
+    assert axial_ratio_db(circular) == pytest.approx(0.0)
+    assert cp_gain_db(circular) == pytest.approx(10.0)
+    assert axial_ratio_db(linear) == pytest.approx(60.0)
+    assert cp_gain_db(linear) == pytest.approx(7.0, abs=0.1)
+    assert axial_ratio_db(invalid) is None
+    assert cp_gain_db(invalid) is None
