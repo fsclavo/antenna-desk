@@ -4,9 +4,15 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO3 done, PIO4 next)
+DP3P complete; DP4 complete; PIO4 partial (selected-only undo/redo); async switch next)
 
 ## Where we are
+
+- PIO4 is **partially delivered 2026-12-03**. Undo/redo snapshot restore now
+  collects band plans for every design but loads results only for the
+  selected design; the previous all-design loop is gone. The asynchronous
+  design-switch read with generation-guarded stale results remains. Tests:
+  `tests/ui/test_main_window_undo.py` and the project suite pass (55 passed).
 
 - PIO3 is **done 2026-12-02**. `ReadProject` and `ProjectReadWorker` open the
   session, select the design, and hydrate only the initial result in one

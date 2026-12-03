@@ -2614,15 +2614,6 @@ class MainWindow(QMainWindow):
             for project_design in project.designs:
                 if project_design.band_plan is not None:
                     self._band_plans[project_design.id] = project_design.band_plan
-                analysis = self._latest_band_analysis_for(project, project_design.id)
-                if analysis is not None and analysis.bands:
-                    self._band_analysis_results[project_design.id] = analysis
-                    self._remember_band_plan(analysis)
-                    self._simulation_results[project_design.id] = analysis.bands[0].result
-                    continue
-                latest_run = self._latest_run_for(project_design.id)
-                if latest_run is not None:
-                    self._simulation_results[project_design.id] = latest_run.result
             self._results.set_band_analysis(None)
             self._refresh_measurements()
             self._project_name_updating = True

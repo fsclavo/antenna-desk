@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Undo/redo no longer loads every design.** Snapshot restore loads the
+  selected design's result only; other designs stay lazy until selected.
 - **Project open hydrates the initial result off the GUI thread.** One read
   worker opens the session, selects the design, and loads only the winning
   result; the progress dialog covers metadata plus result hydration and stays
