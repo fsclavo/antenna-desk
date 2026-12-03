@@ -427,8 +427,8 @@ metadata, designs, runs, raw text, and optimization summaries as separate
 validated entries. Saves are atomic and deterministic. The UI warns at 32 MB, blocks a
 container above 64 MB, blocks total expanded entries above 256 MB, and offers
 simulation-history compaction. Opening reads the manifest, metadata, and
-designs, then exposes runs through a `ProjectSession` that loads only the
-selected design's latest run or batch. The reader verifies every loaded entry's
+designs, then exposes runs through a `ProjectSession` that selects the newest
+single run or band batch from the run index and loads only that winner. The reader verifies every loaded entry's
 size, CRC32, and SHA-256 against the manifest through a bounded stream, so a
 zip bomb or a manifest mismatch is rejected before the domain model is built.
 An optional project-level `SiteGroundProfile` is carried by the simulation

@@ -155,7 +155,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
 | PF3 | Pattern-level lazy loading | L | PF1 (closed); pattern-entry ADR; schema decision | **Deferred 2026-11-27.** Requires a pattern-entry ADR and a container/schema change, so it is not scheduled in the 0.11.x patch line. Split far-field patterns into validated per-run entries and load them only for the Pattern/3D/report consumers; distinguish "not loaded/available" from "no pattern". Revisit only when open/select memory becomes a release blocker. See §PF3. |
 | PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
-| PIO2 | Latest project result from the run index | S–M | PIO1 | **Planned 2026-12-02; P1.** Choose the latest single run or band batch from `run_index.created_at` and load only the winner; a stale run is never materialized just to compare timestamps. See §PIO2. |
+| PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Planned 2026-12-02; P1.** Open the session, resolve the initial design view, and load its result in one worker; migrate File > Open, Recent Projects, and startup restore. Progress covers the whole read. See §PIO3. |
 | PIO4 | Read path for design switch and undo/redo | M | PIO3 | **Planned 2026-12-02; P1.** Design changes and undo/redo load only the selected design through the read path; stale results are generation-guarded. No all-design materialization. See §PIO4. |
 | PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Planned 2026-12-02; P1.** Prepare, confirm size, write, and reopen the session in one coordinator; migrate Save, Save As, Save Design Only, and compaction. No GUI prepare/write. See §PIO5. |
@@ -859,6 +859,8 @@ code changed in PIO1.
 
 **PIO2 — Latest project result from the run index (P1, S–M)**
 
+**Status:** done 2026-12-02. PIO3 is next.
+
 - Add one application accessor, for example
   `ProjectSession.latest_result(design_id) -> LatestProjectResult`, or an
   equivalent `LoadLatestProjectResult` use case. Do not put this selection in
@@ -892,6 +894,21 @@ code changed in PIO1.
 - **Acceptance:** opening or selecting a design no longer materializes a stale
   run solely for timestamp comparison; existing displayed results are
   unchanged; the accessor is reusable by open, design switch, and undo.
+
+**Implementation (2026-12-02):** `application/project_session.py` adds
+`LatestProjectResult` and `latest_project_result()` plus
+`ProjectSession.latest_result(design_id, in_memory_runs=..., site_ground=...)`.
+It merges already-materialized runs with the manifest index, deduplicates by
+run id, chooses the newest single by `created_at` (a tie keeps the batch) and
+loads only the winner. The site-ground check runs after the winner is loaded;
+an incompatible winner returns no result and never falls back. `MainWindow`
+now uses one `_latest_project_result_for()` helper for open, design switch, and
+snapshot restore; `_open_project_path` calls the accessor once instead of both
+old helpers. `latest_run()`/`latest_band_analysis()` remain for reports and
+tests. Eight unit tests cover the stale loser, equal timestamps, corrupt loser,
+ground mismatch, empty design, in-memory winner, and materialized-only parity.
+Gate: **5,152 passed, 1 skipped**; solver-marked integration: **205 passed**.
+No container, schema, solver, numerical, or report change.
 
 **PIO3 — `ProjectReadTask` and `ProjectIO.read_project` (P1, M)**
 

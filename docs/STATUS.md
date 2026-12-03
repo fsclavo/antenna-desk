@@ -4,17 +4,27 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO1 contract done, PIO2 next)
+DP3P complete; DP4 complete; PIO2 done, PIO3 next)
 
 ## Where we are
+
+- PIO2 is **done 2026-12-02**. `ProjectSession.latest_result()` selects the
+  newest single run or band batch from `run_index.created_at`, merges
+  already-materialized runs, and loads only the winner; a tie keeps the batch.
+  The site-ground check runs after the winner is loaded and never falls back.
+  `MainWindow` now uses one `_latest_project_result_for()` helper for open,
+  design switch, and snapshot restore. Eight unit tests cover the stale loser,
+  ties, corrupt losers, ground mismatch, empty designs, in-memory winners, and
+  the no-session parity path. Gate: **5,152 passed, 1 skipped**; solver-marked
+  integration: **205 passed**. PIO3 is next. No container, schema, solver,
+  numerical, or report change.
 
 - PIO1 is **done 2026-12-02**. ADR-0062 accepts the one-read/one-write
   contract: read/write DTOs, the `run`/`progress`/`finished`/`failed` task
   protocol, the modal/status-bar/silent progress matrix, single-owner
   `PreparedProject` lifetime, written-but-reopen-failed behavior, generation
   rules for design switches and undo/redo, centralized error mapping, and the
-  full consumer inventory. No behavior or container change. PIO2 (latest result
-  from the run index) is next. See
+  full consumer inventory. No behavior or container change. See
   [`ADR-0062`](ADR/0062-project-file-operation-contract.md).
 
 - DP4 is **implemented 2026-12-02**. The dual-polarization
@@ -422,10 +432,10 @@ DP3P complete; DP4 complete; PIO1 contract done, PIO2 next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Continue the **PIO** project-file track: PIO1 is done; implement PIO2
-   (latest result from the run index), then PIO3 (`ProjectReadTask`), PIO4,
-   and PIO5. DP4 and the DP3P track are complete. Keep DP5 blocked on the boom
-   ADR and a traceable reference.
+2. Continue the **PIO** project-file track: PIO1 and PIO2 are done; implement
+   PIO3 (`ProjectReadTask` and `ProjectIO.read_project`), then PIO4 and PIO5.
+   DP4 and the DP3P track are complete. Keep DP5 blocked on the boom ADR and a
+   traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

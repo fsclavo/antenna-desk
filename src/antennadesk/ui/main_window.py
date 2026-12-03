@@ -74,7 +74,7 @@ from ..application.project_limits import (
     PROJECT_SIZE_WARNING_BYTES,
 )
 from ..application.project_payload import PreparedProject
-from ..application.project_session import ProjectSession
+from ..application.project_session import LatestProjectResult, ProjectSession, latest_project_result
 from ..application.simulation_specs import (
     DEFAULT_GENERATED_SWEEP_POINTS,
     CustomSweepOptions,
@@ -1995,51 +1995,34 @@ class MainWindow(QMainWindow):
         )
         self._provenance_label.setVisible(True)
 
-    def _result_site_ground_matches(self, result: SimulationResult) -> bool:
-        expected = self._project.site_ground if self._project is not None else None
-        return result.spec.site_ground == expected
+    def _latest_project_result_for(
+        self,
+        project: Project,
+        design_id: UUID,
+    ) -> LatestProjectResult:
+        if self._session is not None:
+            return self._session.latest_result(
+                design_id,
+                in_memory_runs=project.simulation_runs,
+                site_ground=project.site_ground,
+            )
+        return latest_project_result(
+            project.simulation_runs,
+            design_id=design_id,
+            site_ground=project.site_ground,
+        )
 
     def _latest_run_for(self, design_id: UUID) -> SimulationRun | None:
-        if self._project is not None:
-            run = self._project.latest_simulation_run(design_id)
-            if run is not None:
-                return run if self._result_site_ground_matches(run.result) else None
-        if self._session is not None:
-            run = self._session.latest_run(design_id)
-            if run is not None and not self._result_site_ground_matches(run.result):
-                return None
-            return run
-        return None
+        if self._project is None:
+            return None
+        return self._latest_project_result_for(self._project, design_id).run
 
     def _latest_band_analysis_for(
         self,
         project: Project,
         design_id: UUID,
     ) -> BandAnalysisResult | None:
-        analyses: list[BandAnalysisResult] = []
-        in_memory = project.latest_band_analysis(design_id)
-        if in_memory is not None:
-            analyses.append(in_memory)
-        if self._session is not None:
-            stored = self._session.latest_band_analysis(design_id)
-            if stored is not None:
-                analyses.append(stored)
-        if not analyses:
-            return None
-        analysis = max(analyses, key=lambda value: value.created_at)
-        latest_runs = [
-            run
-            for run in (
-                project.latest_simulation_run(design_id),
-                self._session.latest_run(design_id) if self._session is not None else None,
-            )
-            if run is not None
-        ]
-        if latest_runs and max(run.created_at for run in latest_runs) > analysis.created_at:
-            return None
-        if any(not self._result_site_ground_matches(band.result) for band in analysis.bands):
-            return None
-        return analysis
+        return self._latest_project_result_for(project, design_id).band_analysis
 
     def _materialize_session(self) -> None:
         if self._session is None or self._project is None:
@@ -3034,15 +3017,14 @@ class MainWindow(QMainWindow):
                 self._band_plans[project_design.id] = project_design.band_plan
             if session is not None:
                 continue
-            analysis = self._latest_band_analysis_for(project, project_design.id)
-            if analysis is not None and analysis.bands:
-                self._band_analysis_results[project_design.id] = analysis
-                self._remember_band_plan(analysis)
-                self._simulation_results[project_design.id] = analysis.bands[0].result
+            latest = self._latest_project_result_for(project, project_design.id)
+            if latest.band_analysis is not None and latest.band_analysis.bands:
+                self._band_analysis_results[project_design.id] = latest.band_analysis
+                self._remember_band_plan(latest.band_analysis)
+                self._simulation_results[project_design.id] = latest.band_analysis.bands[0].result
                 continue
-            latest_run = project.latest_simulation_run(project_design.id)
-            if latest_run is not None:
-                self._simulation_results[project_design.id] = latest_run.result
+            if latest.run is not None:
+                self._simulation_results[project_design.id] = latest.run.result
         self._simulation_design_id = None
         self._band_analysis_design_id = None
         self._workflow_reviewed_swr.clear()
@@ -5782,8 +5764,7 @@ class MainWindow(QMainWindow):
             if not project.designs:
                 raise ValueError("project has no designs")
             selected = project.designs[0].id
-            session.latest_band_analysis(selected)
-            session.latest_run(selected)
+            session.latest_result(selected, site_ground=project.site_ground)
         except ProjectPayloadTooLargeError as exc:
             if show_error and session_loaded and self._offer_design_only_open(path, str(exc)):
                 return True

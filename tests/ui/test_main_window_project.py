@@ -916,8 +916,8 @@ def test_open_offers_design_only_recovery(
     )
     qtbot.addWidget(loaded)
 
-    def fail_run(session: ProjectSession, design_id: object) -> object:
-        del session, design_id
+    def fail_result(session: ProjectSession, design_id: object, **kwargs: object) -> object:
+        del session, design_id, kwargs
         raise ProjectPayloadTooLargeError(
             "project run is too large",
             size=300 * 1024 * 1024,
@@ -925,7 +925,7 @@ def test_open_offers_design_only_recovery(
             expanded=True,
         )
 
-    monkeypatch.setattr(ProjectSession, "latest_run", fail_run)
+    monkeypatch.setattr(ProjectSession, "latest_result", fail_result)
     monkeypatch.setattr(
         loaded._repository,
         "open_design_only",

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Project open and design switch load only the winning result.** The
+  application selects the newest single run or band batch from the run index
+  and loads only that winner; the stale loser is never materialized for a
+  timestamp comparison. Result identity, band selection, the tie rule, and the
+  site-ground compatibility check are preserved.
 - **Ideal H/V dual-polarization simulations no longer fail the hybrid port
   check.** The hybrid wrapper now requires two antenna ports only when the
   simulation actually carries a branch-line hybrid feed, so a normal H or V
