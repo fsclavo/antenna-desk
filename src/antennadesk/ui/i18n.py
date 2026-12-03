@@ -8154,6 +8154,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Opening project...",
         Language.SPANISH: "Abriendo proyecto...",
     },
+    "status.writing": {
+        Language.ENGLISH: "Writing project…",
+        Language.SPANISH: "Escribiendo proyecto…",
+    },
+    "status.reopening": {
+        Language.ENGLISH: "Reopening project…",
+        Language.SPANISH: "Reabriendo proyecto…",
+    },
     "status.saved": {Language.ENGLISH: "Project saved.", Language.SPANISH: "Proyecto guardado."},
     "status.opened": {Language.ENGLISH: "Project opened.", Language.SPANISH: "Proyecto abierto."},
     "status.opened_design_only": {

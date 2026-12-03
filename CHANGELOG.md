@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Project saves write and reopen off the GUI thread.** The prepared
+  container is written and its session reopened in one worker; a successful
+  write with a failed reopen is reported as such instead of a save failure.
 - **Design switches read results asynchronously.** A dedicated task runner
   loads only the selected design's winner, coalesces rapid switches, and
   discards stale completions. Undo/redo no longer requests unrelated designs.

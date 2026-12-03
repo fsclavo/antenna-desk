@@ -124,6 +124,7 @@ from ..application.use_cases.update_dipole_design import (
     UpdateDipoleDesign,
     UpdateDipoleDesignCommand,
 )
+from ..application.use_cases.write_project import ProjectWriteResult
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.balun import BalunLoss
 from ..domain.antennas.beverage import BeverageParameters
@@ -6185,6 +6186,7 @@ class MainWindow(QMainWindow):
             retained_only = self._retained_only_on_save
         before = self._history_snapshot()
         prepared: PreparedProject | None = None
+        write_result: ProjectWriteResult | None = None
         try:
             if design_only:
                 project = self._apply_fields()
@@ -6238,7 +6240,7 @@ class MainWindow(QMainWindow):
                 )
                 if answer != QMessageBox.StandardButton.Save:
                     return False
-            self._project_io.write(path, prepared)
+            write_result = self._project_io.write_project(path, prepared)
         except ProjectPayloadTooLargeError as exc:
             if design_only:
                 self._show_error(self._translator.t("error.save", message=str(exc)))
@@ -6263,10 +6265,20 @@ class MainWindow(QMainWindow):
             self._results.set_band_analysis(None)
             self._results.set_result(None)
             self._last_result = None
-        elif self._session is not None:
-            session = self._repository.open_session(path)
+        elif (
+            write_result is not None
+            and write_result.session is not None
+            and self._session is not None
+        ):
+            session = write_result.session
             self._project = session.project
             self._session = session
+        elif write_result is not None and write_result.reopen_error is not None:
+            self._session = None
+            self._dirty = True
+            self._show_error(
+                self._translator.t("error.save", message=str(write_result.reopen_error))
+            )
         self._retained_only_on_save = False
         if self._project is not None:
             self._recent_projects.add(path, self._project.name)

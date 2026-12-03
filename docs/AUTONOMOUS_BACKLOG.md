@@ -158,7 +158,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
 | PIO4 | Read path for design switch and undo/redo | M | PIO3 | **Done 2026-12-03; P1.** Undo/redo restores request only the selected design; other designs stay lazy. Design switches use a dedicated `TaskRunner`: one read at a time, newest request coalesced, older generations discarded, empty-results/error handled. See §PIO4. |
-| PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Planned 2026-12-02; P1.** Prepare, confirm size, write, and reopen the session in one coordinator; migrate Save, Save As, Save Design Only, and compaction. No GUI prepare/write. See §PIO5. |
+| PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Partially delivered 2026-12-03; P1.** `ProjectWriteWorker`/`ProjectIO.write_project` write and reopen in one worker; Save, Save As, Save Design Only, and compaction are migrated, with distinct written/reopen-failed behavior. The single-owner prepare→confirm→write→reopen coordinator and spool ownership remain. See §PIO5. |
 | PIO6 | Background autosave and recovery write | S–M | PIO5 | **Planned 2026-12-02; P2.** Recovery uses the write pipeline off the GUI thread, coalesces snapshots, and never opens a modal dialog. See §PIO6. |
 | PIO7 | Shared progress for bundles and explicit imports | M | PIO3; PIO5 | **Planned 2026-12-02; P2, optional.** Reuse the task/progress presenter and one error contract for bundle export/import and slow VNA/NEC/MMANA imports; keep format use cases separate. See §PIO7. |
 | PIO8 | UI responsiveness benchmark, QA, and closure | S | PIO1–PIO6; PIO7 optional | **Planned 2026-12-02; P1.** Add a deterministic slow-store regression and a development benchmark; record before/after; update ADR/docs; close the track. See §PIO8. |
@@ -1005,6 +1005,9 @@ skipped**; solver-marked integration: **205 passed**.
   values and status text are unchanged.
 
 **PIO5 — `ProjectWriteTask` and `ProjectIO.write_project` (P1, M)**
+
+**Status:** partially delivered 2026-12-03. Write/reopen worker and save migration
+are in; the single-owner prepare→confirm→write→reopen coordinator remains.
 
 - Add one write coordinator/worker that owns this state machine:
   1. validate and prepare the payload in a worker;

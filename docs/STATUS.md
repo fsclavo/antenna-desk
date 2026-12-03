@@ -4,9 +4,17 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO4 done, PIO5 next)
+DP3P complete; DP4 complete; PIO5 partial (worker write/reopen); coordinator next)
 
 ## Where we are
+
+- PIO5 is **partially delivered 2026-12-03**. `ProjectWriteWorker` and
+  `ProjectIO.write_project()` write the prepared container and reopen the
+  session in one worker; Save, Save As, Save Design Only, and compaction use
+  it. A successful write with a failed reopen returns
+  `written_reopen_failed` instead of a plain save error. The single-owner
+  prepare→confirm→write→reopen coordinator and spool ownership remain. Gate:
+  **5,153 passed, 1 skipped**; solver-marked integration: **205 passed**.
 
 - PIO4 is **done 2026-12-03**. Undo/redo restores request only the
   selected design. Design switches use a dedicated `TaskRunner`: one read at a

@@ -11,7 +11,6 @@ from uuid import UUID
 
 from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import (
-    QApplication,
     QFileDialog,
     QProgressDialog,
     QWidget,
@@ -29,10 +28,12 @@ from ..application.use_cases.read_project import (
     ReadProjectDesign,
 )
 from ..application.use_cases.save_project import SaveProject
+from ..application.use_cases.write_project import ProjectWriteResult
 from ..domain.projects.project import Project
 from ..domain.simulation.run import SimulationRun
 from .i18n import Translator
 from .workers.project_read_worker import ProjectDesignReadWorker, ProjectReadWorker
+from .workers.project_write_worker import ProjectWriteWorker
 from .workers.save_project_worker import SaveProjectWorker
 from .workers.task_runner import run_worker_blocking
 
@@ -160,12 +161,26 @@ class ProjectIO:
             raise RuntimeError("save worker produced no payload")
         return value
 
-    def write(self, path: Path, payload: PreparedProject) -> None:
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+    def write_project(self, path: Path, prepared: PreparedProject) -> ProjectWriteResult:
+        """Write a prepared project and reopen it in one worker."""
+
+        progress = self._progress_dialog("status.writing", "dialog.save_title")
+        worker = ProjectWriteWorker(
+            SaveProject(self.repository),
+            path,
+            prepared,
+            self.repository,
+        )
+        worker.progress.connect(
+            lambda phase, completed, total: progress.setLabelText(self.translator.t(phase))
+        )
         try:
-            SaveProject(self.repository).write(path, payload)
+            value = self._run_worker(worker, "finished")
         finally:
-            QApplication.restoreOverrideCursor()
+            progress.close()
+        if not isinstance(value, ProjectWriteResult):
+            raise RuntimeError("write worker produced no result")
+        return value
 
     def run_bundle_worker(self, worker: QObject, text_key: str) -> object:
         progress = self._progress_dialog(text_key, "app.title")
