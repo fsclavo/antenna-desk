@@ -157,7 +157,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
 | PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
-| PIO4 | Read path for design switch and undo/redo | M | PIO3 | **Partially delivered 2026-12-03; P1.** Undo/redo restores no longer request every design; only the selected design loads, and other designs stay lazy. The asynchronous design-switch read with generation-guarded stale results remains. See §PIO4. |
+| PIO4 | Read path for design switch and undo/redo | M | PIO3 | **Done 2026-12-03; P1.** Undo/redo restores request only the selected design; other designs stay lazy. Design switches use a dedicated `TaskRunner`: one read at a time, newest request coalesced, older generations discarded, empty-results/error handled. See §PIO4. |
 | PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Planned 2026-12-02; P1.** Prepare, confirm size, write, and reopen the session in one coordinator; migrate Save, Save As, Save Design Only, and compaction. No GUI prepare/write. See §PIO5. |
 | PIO6 | Background autosave and recovery write | S–M | PIO5 | **Planned 2026-12-02; P2.** Recovery uses the write pipeline off the GUI thread, coalesces snapshots, and never opens a modal dialog. See §PIO6. |
 | PIO7 | Shared progress for bundles and explicit imports | M | PIO3; PIO5 | **Planned 2026-12-02; P2, optional.** Reuse the task/progress presenter and one error contract for bundle export/import and slow VNA/NEC/MMANA imports; keep format use cases separate. See §PIO7. |
@@ -970,6 +970,8 @@ open, oversized, corrupt, and design-only tests pass. Gate: **5,153 passed, 1
 skipped**; solver-marked integration: **205 passed**.
 
 **PIO4 — Read path for design switch and undo/redo (P1, M)**
+
+**Status:** done 2026-12-03. PIO5 is next.
 
 - Add `ProjectIO.read_design(session, design_id)` using the same read worker and
   PIO2 accessor, but without reopening the container. It returns the cached

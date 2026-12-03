@@ -7978,6 +7978,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Imperial — Feet (fixed)",
         Language.SPANISH: "Imperial — Pies (fijo)",
     },
+    "status.loading_design": {
+        Language.ENGLISH: "Loading design results…",
+        Language.SPANISH: "Cargando resultados del diseño…",
+    },
     "status.ready": {Language.ENGLISH: "Ready", Language.SPANISH: "Listo"},
     "status.camera_linked": {
         Language.ENGLISH: "3D views linked; geometry camera adopted.",

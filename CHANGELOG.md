@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Design switches read results asynchronously.** A dedicated task runner
+  loads only the selected design's winner, coalesces rapid switches, and
+  discards stale completions. Undo/redo no longer requests unrelated designs.
 - **Undo/redo no longer loads every design.** Snapshot restore loads the
   selected design's result only; other designs stay lazy until selected.
 - **Project open hydrates the initial result off the GUI thread.** One read

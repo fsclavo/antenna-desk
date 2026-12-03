@@ -4,9 +4,16 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO4 partial (selected-only undo/redo); async switch next)
+DP3P complete; DP4 complete; PIO4 done, PIO5 next)
 
 ## Where we are
+
+- PIO4 is **done 2026-12-03**. Undo/redo restores request only the
+  selected design. Design switches use a dedicated `TaskRunner`: one read at a
+  time, the newest request is coalesced, older generations are discarded, and
+  failures leave the previous project usable. The initial open keeps its
+  synchronous DTO fast path. Gate: **5,153 passed, 1 skipped**; solver-marked
+  integration: **205 passed**. PIO5 is next.
 
 - PIO4 is **partially delivered 2026-12-03**. Undo/redo snapshot restore now
   collects band plans for every design but loads results only for the

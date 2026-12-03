@@ -105,7 +105,13 @@ from ..application.use_cases.project_bundle import (
     ExportProjectBundle,
     ImportProjectBundle,
 )
-from ..application.use_cases.read_project import ProjectReadError, ProjectReadResult
+from ..application.use_cases.read_project import (
+    ProjectDesignReadRequest,
+    ProjectDesignReadResult,
+    ProjectReadError,
+    ProjectReadResult,
+    ReadProjectDesign,
+)
 from ..application.use_cases.record_simulation_run import (
     RecordSimulationRun,
     RecordSimulationRunCommand,
@@ -401,6 +407,7 @@ from .workers.project_bundle_worker import (
     ProjectBundleExportWorker,
     ProjectBundleImportWorker,
 )
+from .workers.project_read_worker import ProjectDesignReadWorker
 from .workers.simulation_worker import SimulationWorker
 from .workers.task_runner import TaskRunner
 from .workflow import NextStepKind, WorkflowContext, WorkflowMode, next_step
@@ -518,6 +525,14 @@ class MainWindow(QMainWindow):
         self._runner.succeeded.connect(self._on_worker_succeeded)
         self._runner.failed.connect(self._on_worker_failed)
         self._runner.finished.connect(self._on_worker_thread_finished)
+        self._design_read_runner = TaskRunner(self)
+        self._design_read_runner.succeeded.connect(self._on_design_read_succeeded)
+        self._design_read_runner.failed.connect(self._on_design_read_failed)
+        self._design_read_runner.finished.connect(self._on_design_read_finished)
+        self._design_read_generation = 0
+        self._design_read_active_generation = 0
+        self._design_read_design_id: UUID | None = None
+        self._design_read_pending: UUID | None = None
         self._cancel_token: EventCancelToken | None = None
         self._comparison_dialog: ComparisonDialog | None = None
         self._comparison_basis: ComparisonBasis | None = None
@@ -2867,6 +2882,21 @@ class MainWindow(QMainWindow):
         skip_lazy_result = self._skip_lazy_result_load == design_id
         self._skip_lazy_result_load = None
         analysis = self._band_analysis_results.get(design_id)
+        cached_result = self._simulation_results.get(design_id)
+        if (
+            analysis is None
+            and cached_result is None
+            and self._session is not None
+            and self._project is not None
+            and not skip_lazy_result
+        ):
+            self._results.set_band_analysis(None)
+            self._results.set_result(None)
+            self._last_result = None
+            self._last_status_key = "status.loading_design"
+            self._update_status_text()
+            self._start_design_read(design_id)
+            return
         if analysis is None and self._project is not None and not skip_lazy_result:
             try:
                 analysis = self._latest_band_analysis_for(self._project, design_id)
@@ -5805,6 +5835,56 @@ class MainWindow(QMainWindow):
             session=result.session,
             read_result=result,
         )
+
+    def _start_design_read(self, design_id: UUID) -> None:
+        if self._session is None or self._project is None:
+            return
+        self._design_read_generation += 1
+        self._design_read_design_id = design_id
+        if self._design_read_runner.is_running:
+            self._design_read_pending = design_id
+            self._design_read_runner.cancel()
+            return
+        worker = ProjectDesignReadWorker(
+            ReadProjectDesign(),
+            ProjectDesignReadRequest(
+                session=self._session,
+                design_id=design_id,
+                in_memory_runs=self._project.simulation_runs,
+            ),
+        )
+        self._design_read_active_generation = self._design_read_generation
+        self._design_read_runner.start(worker)
+
+    def _on_design_read_succeeded(self, result: object) -> None:
+        if self._design_read_active_generation != self._design_read_generation:
+            return
+        if not isinstance(result, ProjectDesignReadResult):
+            return
+        design_id = result.design_id
+        if result.band_analysis is not None and result.band_analysis.bands:
+            self._band_analysis_results[design_id] = result.band_analysis
+            self._remember_band_plan(result.band_analysis)
+        elif result.run is not None:
+            self._simulation_results[design_id] = result.run.result
+        if self._design_id != design_id:
+            return
+        self._skip_lazy_result_load = design_id
+        self._select_design(design_id)
+        self._last_status_key = "status.ready"
+        self._update_status_text()
+
+    def _on_design_read_failed(self, error: object) -> None:
+        if self._design_read_active_generation != self._design_read_generation:
+            return
+        self._show_error(self._translator.t("error.open", message=str(error)))
+
+    def _on_design_read_finished(self) -> None:
+        if self._design_read_pending is None:
+            return
+        pending = self._design_read_pending
+        self._design_read_pending = None
+        self._start_design_read(pending)
 
     def _offer_design_only_open(self, path: Path, message: str) -> bool:
         answer = QMessageBox.question(
