@@ -202,7 +202,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | DP3P5 | Evaluate circuit-only results at non-pattern frequencies | M | DP3P1; DP3P2; DP3P4 | **Done 2026-12-02; P3 optional.** Frequencies without a pattern skip the NEC reconstruction and build impedance/SWR/source powers/losses from the extracted Y and feed-network solution; wire currents and gain are absent and the Currents tab explains the circuit-only mode. 5°/100 fell from 2.0 s/156 MB/5.6 MB to 1.0 s/116 MB/4.0 MB; 2°/100 from 3.1 s/493 MB/24.8 MB to 1.9 s/452 MB/23.1 MB. Pattern-bearing results are unchanged. See §DP3P. |
 | DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Done 2026-12-02; P3.** The family descriptor searches base-Yagi lengths/gaps/height, H/V spacing, and custom amplitude/phase; `MAX_CP_GAIN`/`MIN_AXIAL_RATIO` objectives, CP metrics, registry/UI Apply Best, determinism, and a real `nec2c` case. The Pattern tab adds an axial-ratio-versus-angle view and a CP-gain overlay from the stored far field. Feed mode and hybrid network stay fixed; no boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
-| MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Planned 2026-12-01; P1.** ADR: `nec2c` default, MoMWire experimental, application-level preference, capability gating per model/spec, recorded solver/basis/version, no per-antenna preference, no silent fallback, evidence and naming policy, kill criteria. No production code. See §MW1. |
+| MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Done 2026-12-07; P1.** ADR-0063 fixes `nec2c` as default, MoMWire as opt-in experimental, application-level preference, solver/basis/version identity, per-model/spec capability gating, no mixing or silent fallback, evidence B and naming rules, and kill criteria. No production code or dependency change. See §MW1. |
 | MW2 | Cross-engine regression benchmark | M | MW1 | **Planned; P1.** Dev-only harness over dipole, folded, Yagi, Moxon, loop, log-periodic, trap, stacked Yagi, ground, `LD`/`TL`/`EK`; Z, upper-hemisphere gain/angle, AGT, runtime; published references and explicit tolerances. Evidence B. See §MW2. |
 | MW3 | Measured validation gate | M | MW1; traceable measurement | **Planned; P1/blocked.** One measured ground case and one measured gamma/close-spaced case; if unavailable, no "high accuracy" claim and the solver stays experimental. Do not invent a reference. See §MW3. |
 | MW4 | Process lifecycle and concurrency spike | M | MW1 | **Planned; P1.** Compare subprocess-per-run, resident process per worker, in-process drop-in with lock, and solver API; prove cancellation, timeout, mixed-basis safety, parallel optimizer behavior, Windows behavior, and crash recovery. ADR update. See §MW4. |
@@ -4827,7 +4827,8 @@ an unsupported feature disables the option or returns an explicit diagnostic.
 
 ### MW1 — Solver strategy ADR and evidence contract
 
-**Priority:** P1. **Depends on:** owner approval (given). **Size:** S.
+**Status:** done 2026-12-07. **Priority:** P1. **Depends on:** owner approval
+(given). **Size:** S. See [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md).
 
 Write an ADR that fixes the policy before any adapter code:
 

@@ -3,10 +3,18 @@
 **Updated:** 2026-12-07
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
-**Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO8 implemented, manual QA pending)
+**Current product track:** optional high-fidelity solver track (MW1 done;
+MW2 cross-engine benchmark next)
 
 ## Where we are
+
+- MW1 is **done 2026-12-07**. ADR-0063 fixes `nec2c` as the default,
+  MoMWire as an opt-in experimental solver, application-level preference,
+  solver/basis/version identity, per-model/spec capability gating, no solver
+  mixing or silent fallback, evidence B until MW3, naming rules, and kill
+  criteria. No production code or dependency change. MW2 (cross-engine
+  benchmark) is next. See
+  [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md).
 
 - PIO8 is **implemented 2026-12-07; manual desktop QA pending**.
   The offscreen benchmark records 1.77 s open, 1.77 s heavy-design switch,

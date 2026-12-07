@@ -167,6 +167,7 @@ Completed plans and release/QA records are in [`archive/`](archive/).
 - [ADR-0060 — Dual-polarization Yagi as a composed family](ADR/0060-dual-polarization-yagi.md)
 - [ADR-0061 — Quadrature hybrid feed for the dual-polarization Yagi](ADR/0061-quadrature-hybrid-feed.md)
 - [ADR-0062 — Project file operation contract](ADR/0062-project-file-operation-contract.md)
+- [ADR-0063 — Optional high-fidelity solver strategy and evidence contract](ADR/0063-solver-strategy-and-evidence.md)
 
 ## Archive
 

@@ -1,0 +1,158 @@
+# ADR-0063 — Optional high-fidelity solver strategy and evidence contract
+
+- **Status:** Accepted
+- **Date:** 2026-12-07
+- **Deciders:** Fernando Sclavo, development
+- **Phase:** MW1 (optional high-fidelity solver track)
+- **Related:** [ADR-0001](0001-solver-selection.md),
+  [`spikes/momwire-solver-evaluation.md`](../spikes/momwire-solver-evaluation.md)
+
+## Context
+
+`nec2c` is the production solver and the reference for every existing numerical
+test. The 2026-12-01 evaluation found that MoMWire 0.100.0 can consume the same
+NEC-2 decks, reuses the existing parser/normalizer, and is numerically
+consistent with published references and with `nec2c` on free-space and
+finite-ground cases. That evidence is **B**: it is a published-model and
+cross-engine comparison, not a measurement.
+
+The evaluation also found two properties that shape the policy:
+
+- the basis changes the answer (`bs2`/`sg` differ from the NEC-2-compatible
+  `sinusoidal` basis), so the basis is part of the solver identity;
+- the current drop-in configures a process-global engine, and mixed-basis
+  parallel tasks produced wrong-basis results, so basis isolation is a hard
+  engineering constraint.
+
+The owner approved a gated evaluation, not a wholesale migration. This ADR fixes
+the policy before any adapter code is written.
+
+## Decision
+
+### 1. Default and opt-in solver
+
+- `nec2c` remains the default and the only solver used without an explicit
+  user choice.
+- MoMWire is an **opt-in experimental** solver.
+- The preference is **application-level**, never per antenna, family, design,
+  or run.
+- Selecting MoMWire is explicit. A failed MoMWire run never retries silently
+  with `nec2c`; the user sees the failure and may switch deliberately.
+
+### 2. Solver identity in results and reports
+
+Every result records, and reports expose:
+
+- solver name and version;
+- engine/accelerator and platform when the adapter knows it;
+- numerical basis (`bs2`, `sg`, or `sinusoidal`) for MoMWire;
+- the fact that the solver was experimental at run time.
+
+A run made with one solver is never presented as if it were made with another.
+Persisted runs keep their solver identity. CSV, HTML/PDF, and comparison views
+include the solver label when more than one solver exists in the project.
+
+### 3. Capability gating per model and spec
+
+- Capability checks are per canonical model and `SimulationSpec`, not per
+  family name.
+- The adapter reuses the existing capabilities and the NEC deck path. If a
+  model or spec uses an unsupported feature, the solver is unavailable or the
+  run fails with an explicit diagnostic.
+- There is no silent fallback, no partial deck, and no "try the other solver"
+  behavior inside a run.
+
+### 4. No solver mixing inside one operation
+
+- One simulation, band batch, optimization, comparison, or report uses one
+  solver and one basis.
+- Switching the application-level solver invalidates cross-solver comparisons;
+  the UI must state this and require a new comparison.
+- Results from different solvers may be shown side by side only as an explicit
+  comparison, each labeled with its solver and basis.
+- A project may contain runs from different solvers over time; it must not
+  merge them into one unlabeled aggregate.
+
+### 5. Basis and process isolation
+
+- MoMWire pins one basis per process/worker. The candidate is `bs2`.
+- If a future adapter supports multiple bases, it serializes them or isolates
+  them in separate processes; it must never share a process-global mixed-basis
+  configuration.
+- Parallel optimizer/batch workers must not share a mutable solver engine.
+
+### 6. Evidence and naming
+
+- Evidence stays **B** until MW3 measures at least one ground case and one
+  gamma/close-spaced case. Until then the UI and reports say
+  **"MoMWire (experimental)"**.
+- "High accuracy", "validated", or equivalent claims are prohibited before
+  MW3 and MW7.
+- Numerical differences are reported as model-relative; no absolute accuracy or
+  measurement claim is implied by cross-engine agreement.
+
+### 7. Packaging, licensing, and availability
+
+- MoMWire is an optional dependency/extra, never a mandatory install.
+- MW5 must complete the license audit, wheel/accelerator coverage, and
+  Linux/Windows/macOS packaging spike before MW6.
+- If the optional dependency is unavailable on a platform, the option is
+  disabled with an explicit reason. No automatic download at runtime.
+
+### 8. Kill criteria
+
+The track closes as a development-only cross-engine evaluation, and MoMWire
+stays out of production, if any of these fail:
+
+- MW2 cross-engine tolerances or feature coverage;
+- MW4 lifecycle, cancellation, timeout, concurrency, or Windows behavior;
+- MW5 packaging, licensing, or CI feasibility;
+- MW3 measured evidence, which prevents any high-accuracy promotion even if the
+  engineering spikes pass. In that case MoMWire remains experimental and
+  unlabelled for accuracy.
+
+### 9. Promotion gate
+
+MW7 decides promotion only after MW3, MW6, and a report/UX review. Promotion
+requires measured evidence, stable parallel optimizer behavior, a performance
+budget, and an explicit release note. It is a separate decision from this ADR.
+
+## Consequences
+
+### Positive
+
+- The default path stays unchanged and trustworthy.
+- Solver identity and basis are never hidden.
+- Unsupported features fail visibly instead of silently changing engines.
+- The gated track can stop cheaply if packaging or measured evidence fails.
+
+### Negative
+
+- An optional dependency, packaging matrix, and license audit remain.
+- The UI needs explicit solver labels and cross-solver comparison warnings.
+- MoMWire remains experimental for longer than a pure cross-engine comparison
+  would require.
+
+### Neutral
+
+- The canonical model, NEC deck writer, parser, normalizer, and project schema
+  stay unchanged by MW1.
+- Gamma equivalent-network work is separate from this track.
+
+## Alternatives considered
+
+| Alternative | Reason for rejection |
+|---|---|
+| Switch the default solver to MoMWire | No measured evidence and unproven packaging/concurrency |
+| Per-antenna solver preference | Multiplies the result identity matrix and invites silent mixing |
+| Silent fallback to `nec2c` | Hides solver failure and corrupts comparisons |
+| Present cross-engine agreement as accuracy | Evidence B is consistency, not measurement |
+| Add MoMWire as a mandatory dependency now | License, wheel, accelerator, and platform audit not done |
+
+## Follow-up
+
+- MW2: dev-only cross-engine harness with explicit tolerances.
+- MW3: measured validation gate; blocks any accuracy claim.
+- MW4: process lifecycle and concurrency spike.
+- MW5: packaging, licensing, and CI spike.
+- MW6–MW8: optional experimental MVP, promotion gate, maintenance.

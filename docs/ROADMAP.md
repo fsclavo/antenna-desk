@@ -157,7 +157,9 @@ Deferred:
   pass. Other engines remain deferred.
 - Physical antenna validation until measurements are available.
 
-### Post-1.2 optional high-fidelity solver (planned, gated)
+### Post-1.2 optional high-fidelity solver (MW1 accepted, gated)
+
+Policy: [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md).
 
 The 2026-12-01 evaluation found MoMWire technically viable as an optional
 experimental solver: the Galerkin bases are consistent with the published
