@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Autosave runs off the GUI thread.** Recovery writes use a dedicated task
+  runner, coalesce rapid edits to the newest snapshot, stay silent, and skip
+  while an explicit save is active. Closing the window bounds the in-flight
+  write instead of blocking indefinitely.
 - **Project saves use one prepare→confirm→write→reopen coordinator.** The
   prepared payload has a single owner and is closed exactly once; write and
   reopen run off the GUI thread, and a successful write with a failed reopen

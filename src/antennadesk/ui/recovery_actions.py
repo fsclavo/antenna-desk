@@ -14,6 +14,16 @@ from PySide6.QtWidgets import QMessageBox, QWidget
 from ..domain.projects.project import Project
 from .i18n import Translator
 from .recovery import AutosaveRecovery, RecoverySnapshot, RecoveryTooLargeError
+from .workers.recovery_write_worker import RecoveryWriteWorker
+from .workers.task_runner import TaskRunner
+
+
+@dataclass(frozen=True, slots=True)
+class _PendingRecovery:
+    project: Project
+    original_path: Path | None
+    dirty: bool
+    on_finished: Callable[[bool], None] | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +53,13 @@ class RecoveryController:
         self._debounce.setSingleShot(True)
         self._debounce.setInterval(2_000)
         self._debounce.timeout.connect(on_autosave)
+        self._write_runner = TaskRunner(parent)
+        self._write_runner.succeeded.connect(self._on_write_succeeded)
+        self._write_runner.failed.connect(self._on_write_failed)
+        self._write_runner.finished.connect(self._on_write_finished)
+        self._active_write: _PendingRecovery | None = None
+        self._pending_write: _PendingRecovery | None = None
+        self._last_write_success = False
 
     def _recovery(self) -> AutosaveRecovery | None:
         return self._recovery_provider()
@@ -95,6 +112,63 @@ class RecoveryController:
                 self._translator.t("dialog.recovery_corrupt"),
             )
             return None
+
+    def save_async(
+        self,
+        project: Project,
+        path: Path | None,
+        *,
+        dirty: bool = True,
+        on_finished: Callable[[bool], None] | None = None,
+    ) -> bool:
+        """Queue a recovery write, coalescing to the newest pending snapshot."""
+
+        recovery = self._recovery()
+        if recovery is None:
+            return False
+        request = _PendingRecovery(project, path, dirty, on_finished)
+        if self._write_runner.is_running:
+            self._pending_write = request
+            return True
+        self._start_write(recovery, request)
+        return True
+
+    def _start_write(self, recovery: AutosaveRecovery, request: _PendingRecovery) -> None:
+        self._active_write = request
+        self._last_write_success = False
+        worker = RecoveryWriteWorker(
+            recovery,
+            request.project,
+            request.original_path,
+            request.dirty,
+        )
+        self._write_runner.start(worker)
+
+    def _on_write_succeeded(self, value: object) -> None:
+        self._last_write_success = bool(value)
+
+    def _on_write_failed(self, error: object) -> None:
+        del error
+        self._last_write_success = False
+
+    def _on_write_finished(self) -> None:
+        active = self._active_write
+        self._active_write = None
+        if active is not None and active.on_finished is not None:
+            active.on_finished(self._last_write_success)
+        pending = self._pending_write
+        self._pending_write = None
+        recovery = self._recovery()
+        if pending is not None and recovery is not None:
+            self._start_write(recovery, pending)
+
+    def close(self, timeout_ms: int = 5_000) -> None:
+        """Stop timers and bound the in-flight recovery write."""
+
+        self.stop()
+        self._pending_write = None
+        self._write_runner.cancel()
+        self._write_runner.close(timeout_ms)
 
     def save(self, project: Project, path: Path | None) -> bool:
         recovery = self._recovery()

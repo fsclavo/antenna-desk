@@ -4,9 +4,17 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO5 done, PIO6 next)
+DP3P complete; DP4 complete; PIO6 done, PIO8 next)
 
 ## Where we are
+
+- PIO6 is **done 2026-12-07**. Autosave/recovery writes run in a
+  dedicated `TaskRunner`, coalesce to the newest pending snapshot, stay silent,
+  and skip while an explicit save is active. Close stops the timers, cancels
+  the pending write, and bounds the in-flight worker. Recovery cadence, 2 MiB
+  guard, metadata, and round-trip behavior are unchanged. Gate: **5,155 passed,
+  1 skipped**; solver-marked integration: **205 passed**. PIO8 is next; PIO7 is
+  optional.
 
 - PIO5 is **done 2026-12-07**. `ProjectIO.write_project()` owns the whole
   prepare → confirmation → write → reopen coordinator and closes the prepared
@@ -456,10 +464,10 @@ DP3P complete; DP4 complete; PIO5 done, PIO6 next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Continue the **PIO** project-file track: PIO1–PIO5 are done. Implement PIO6
-   (background autosave/recovery) and PIO8 (benchmark and QA closure); PIO7 is
-   optional. DP4 and the DP3P track are complete. Keep DP5 blocked on the boom
-   ADR and a traceable reference.
+2. Close the **PIO** track: PIO1–PIO6 are done; implement PIO8 (offscreen
+   responsiveness benchmark, deterministic regressions, and QA closure). PIO7
+   is optional. DP4 and the DP3P track are complete. Keep DP5 blocked on the
+   boom ADR and a traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

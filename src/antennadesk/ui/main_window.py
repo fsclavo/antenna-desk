@@ -488,6 +488,7 @@ class MainWindow(QMainWindow):
         self._dirty = False
         self._design_dirty = False
         self._autosave_pending = False
+        self._saving = False
         self._form_dirty = False
         self._project_name_updating = False
         self._updating_variants = False
@@ -5944,6 +5945,7 @@ class MainWindow(QMainWindow):
             or not self._design_dirty
             or not self._autosave_pending
             or self._simulating
+            or self._saving
         ):
             return False
         if self._form_dirty:
@@ -5951,10 +5953,19 @@ class MainWindow(QMainWindow):
                 self._apply_fields()
             except Exception:
                 return False
-        if not self._recovery_controller.save(self._project, self._current_path):
+        if not self._recovery_controller.save_async(
+            self._project,
+            self._current_path,
+            dirty=True,
+            on_finished=self._on_autosave_finished,
+        ):
             return False
         self._autosave_pending = False
         return True
+
+    def _on_autosave_finished(self, success: bool) -> None:
+        if not success and self._design_dirty:
+            self._autosave_pending = True
 
     def _startup_recovery(self) -> None:
         if self._project is not None:
@@ -6176,6 +6187,23 @@ class MainWindow(QMainWindow):
         )
 
     def _save_to(
+        self,
+        path: Path,
+        *,
+        design_only: bool = False,
+        retained_only: bool | None = None,
+    ) -> bool:
+        self._saving = True
+        try:
+            return self._save_to_unchecked(
+                path,
+                design_only=design_only,
+                retained_only=retained_only,
+            )
+        finally:
+            self._saving = False
+
+    def _save_to_unchecked(
         self,
         path: Path,
         *,
@@ -8206,7 +8234,7 @@ class MainWindow(QMainWindow):
             return
         self._runner.close(5_000)
         if self._maybe_save_changes():
-            self._recovery_controller.stop()
+            self._recovery_controller.close()
             self._recovery_controller.clear()
             self._undo_stack.clear()
             event.accept()

@@ -50,7 +50,10 @@ def test_autosave_writes_a_recovery_and_restores_the_project(
     window._autosave_pending = True
 
     assert window._autosave_now() is True
-    assert recovery.project_path.is_file()
+    wait_for_condition(
+        lambda: recovery.project_path.is_file(),
+        timeout_ms=5_000,
+    )
 
     restored = _window(qtbot, recovery)
     monkeypatch.setattr(
@@ -105,7 +108,10 @@ def test_design_edit_still_triggers_a_compact_autosave(
     assert window._design_dirty is True
     assert window._autosave_pending is True
     assert window._autosave_now() is True
-    assert recovery.project_path.is_file()
+    wait_for_condition(
+        lambda: recovery.project_path.is_file(),
+        timeout_ms=5_000,
+    )
     assert recovery.project_path.stat().st_size < 2 * 1024 * 1024
     window._dirty = False
     window._design_dirty = False
@@ -124,6 +130,10 @@ def test_autosave_is_cleared_by_a_normal_save(
     window._design_dirty = True
     window._autosave_pending = True
     assert window._autosave_now() is True
+    wait_for_condition(
+        lambda: recovery.project_path.is_file(),
+        timeout_ms=5_000,
+    )
     target = tmp_path / "saved.antennadesk"
     monkeypatch.setattr(
         QFileDialog,
@@ -232,8 +242,64 @@ def test_normal_close_clears_the_recovery(
     window._design_dirty = True
     window._autosave_pending = True
     assert window._autosave_now() is True
+    wait_for_condition(
+        lambda: recovery.project_path.is_file(),
+        timeout_ms=5_000,
+    )
 
     window._dirty = False
     window.close()
 
     assert recovery.load() is None
+
+
+def test_autosave_coalesces_to_the_newest_pending_snapshot(
+    window: MainWindow,
+    qtbot: QtBot,
+) -> None:
+    import time
+    from dataclasses import replace
+
+    from PySide6.QtWidgets import QWidget
+
+    from antennadesk.ui.recovery_actions import RecoveryController
+
+    class SlowRecovery:
+        def __init__(self) -> None:
+            self.saved: list[str] = []
+
+        def save(self, project: Project, *, original_path: Path | None, dirty: bool) -> None:
+            del original_path, dirty
+            time.sleep(0.2)
+            self.saved.append(project.name)
+
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    recovery = SlowRecovery()
+    controller = RecoveryController(
+        parent,
+        Translator(Language.ENGLISH),
+        lambda: recovery,  # type: ignore[arg-type]
+        lambda: None,
+    )
+    assert window._project is not None
+
+    assert controller.save_async(replace(window._project, name="first"), None) is True
+    assert controller.save_async(replace(window._project, name="middle"), None) is True
+    assert controller.save_async(replace(window._project, name="newest"), None) is True
+
+    wait_for_condition(lambda: len(recovery.saved) == 2, timeout_ms=5_000)
+    assert recovery.saved == ["first", "newest"]
+    controller.close()
+
+
+def test_autosave_skips_while_an_explicit_save_runs(window: MainWindow) -> None:
+    window._autosave_pending = True
+    window._design_dirty = True
+    window._saving = True
+    try:
+        assert window._autosave_now() is False
+    finally:
+        window._saving = False
+        window._autosave_pending = False
+        window._design_dirty = False

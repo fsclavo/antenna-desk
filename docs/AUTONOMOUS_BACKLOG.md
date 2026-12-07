@@ -159,7 +159,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
 | PIO4 | Read path for design switch and undo/redo | M | PIO3 | **Done 2026-12-03; P1.** Undo/redo restores request only the selected design; other designs stay lazy. Design switches use a dedicated `TaskRunner`: one read at a time, newest request coalesced, older generations discarded, empty-results/error handled. See §PIO4. |
 | PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Done 2026-12-07; P1.** `ProjectIO.write_project()` owns prepare → confirmation → write → reopen and closes `PreparedProject` exactly once. Save, Save As, Design Only, and compaction are migrated; write and reopen run off the GUI thread; written-but-reopen-failed is distinct. See §PIO5. |
-| PIO6 | Background autosave and recovery write | S–M | PIO5 | **Planned 2026-12-02; P2.** Recovery uses the write pipeline off the GUI thread, coalesces snapshots, and never opens a modal dialog. See §PIO6. |
+| PIO6 | Background autosave and recovery write | S–M | PIO5 | **Done 2026-12-07; P2.** Recovery writes run in a dedicated `TaskRunner`, coalesce to the newest pending snapshot, stay silent, and skip while an explicit save is active. Close is bounded. See §PIO6. |
 | PIO7 | Shared progress for bundles and explicit imports | M | PIO3; PIO5 | **Planned 2026-12-02; P2, optional.** Reuse the task/progress presenter and one error contract for bundle export/import and slow VNA/NEC/MMANA imports; keep format use cases separate. See §PIO7. |
 | PIO8 | UI responsiveness benchmark, QA, and closure | S | PIO1–PIO6; PIO7 optional | **Planned 2026-12-02; P1.** Add a deterministic slow-store regression and a development benchmark; record before/after; update ADR/docs; close the track. See §PIO8. |
 | B4 | Fan-dipole coupling calibration | M | measurement | A coupled-fan measurement is reproduced; no scalar correction is invented |
@@ -1054,6 +1054,8 @@ skipped**; solver-marked integration: **205 passed**.
   reopen; the existing save/load invariant and atomic-write tests pass.
 
 **PIO6 — Background autosave and recovery write (P2, S–M)**
+
+**Status:** done 2026-12-07. PIO8 is next; PIO7 is optional.
 
 - Route `RecoveryController.save()` through the same prepare/write worker steps
   as PIO5, not through the modal `ProjectIO.write_project` facade. Recovery
