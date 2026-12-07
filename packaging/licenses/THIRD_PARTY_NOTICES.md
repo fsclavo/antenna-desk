@@ -63,6 +63,18 @@ notice is available from the same release page:
 - License: MIT
 - The installed license text is copied under `licenses/ezdxf-*`.
 
+## Optional MoMWire solver
+
+- Component: MoMWire 0.100.0
+- License: MIT, Copyright (c) 2026 Steven Burns
+- Source: <https://github.com/stevenmburns/momwire>
+- Installed only through the optional `solvers` extra. Its installed license
+  text is copied under `licenses/momwire-*` when the extra is bundled.
+- SciPy (BSD-3-Clause; its license file also carries the OpenBLAS, LAPACK, and
+  GCC runtime notices) and threadpoolctl (BSD-3-Clause) are installed with the
+  extra; their license texts are copied under `licenses/scipy-*` and
+  `licenses/threadpoolctl-*`.
+
 ## Other Python packages
 
 The frozen bundle also contains transitive Python packages. Their installed

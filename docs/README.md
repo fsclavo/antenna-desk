@@ -94,6 +94,8 @@ of truth before adding another planning document.
 
 - [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md) — dev-only
   `nec2c`/MoMWire cross-engine benchmark for MW2.
+- [`MW5_PACKAGING.md`](MW5_PACKAGING.md) — MoMWire optional-extra packaging,
+  licensing, size, and CI spike.
 - [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) — offscreen project-open,
   design-switch, save, and autosave event-loop benchmark.
 - [`PIO_IMPORT_PERFORMANCE.md`](PIO_IMPORT_PERFORMANCE.md) — VNA/NEC import

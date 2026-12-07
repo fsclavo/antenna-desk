@@ -37,6 +37,11 @@ dependencies = [
 [project.gui-scripts]
 antennadesk = "antennadesk.ui.app:main"
 
+[project.optional-dependencies]
+solvers = [
+    "momwire==0.100.0",
+]
+
 [dependency-groups]
 packaging = [
   # PyInstaller is GPL-2.0-or-later with the bootloader exception; it is used

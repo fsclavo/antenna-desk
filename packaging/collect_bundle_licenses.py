@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = (
     "annotated-types",
     "ezdxf",
+    "momwire",
     "numpy",
     "packaging",
     "platformdirs",
@@ -20,6 +21,8 @@ PACKAGES = (
     "pydantic-core",
     "pyparsing",
     "pyqtgraph",
+    "scipy",
+    "threadpoolctl",
     "typing-extensions",
     "typing-inspection",
 )

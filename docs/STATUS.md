@@ -8,6 +8,14 @@ MW2 cross-engine benchmark next)
 
 ## Where we are
 
+- MW5 is **done 2026-12-07**. The `solvers` optional extra pins
+  `momwire==0.100.0`; the MIT license is audited and the wheel matrix covers
+  Linux x86_64, Windows amd64, and macOS arm64. The extra adds about 53 MB of
+  download / 160 MB installed; a frozen probe with `collect_all("momwire")`
+  grew from 339 MB to 387 MB. The base 0.15.0 bundle is unchanged, and the CI
+  job proposal is non-blocking until MW6. See
+  [`MW5_PACKAGING.md`](MW5_PACKAGING.md).
+
 - MW2 is **partially delivered 2026-12-07**. The dev-only cross-engine
   harness covers ten cases (dipole, folded, NBS Yagi, Moxon, loop,
   log-periodic, trap, finite ground, stacked ideal/network) with explicit
