@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Project progress dialogs no longer show raw phase keys or a clipped
+  title.** Added EN/ES labels for loading results and recovery preparation, and
+  gave the dialog a font-scaled minimum width so the window title fits.
 - **Autosave runs off the GUI thread.** Recovery writes use a dedicated task
   runner, coalesce rapid edits to the newest snapshot, stay silent, and skip
   while an explicit save is active. Closing the window bounds the in-flight

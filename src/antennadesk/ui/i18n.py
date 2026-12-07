@@ -8150,6 +8150,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Preparing project...",
         Language.SPANISH: "Preparando proyecto...",
     },
+    "status.loading_results": {
+        Language.ENGLISH: "Loading project results...",
+        Language.SPANISH: "Cargando resultados del proyecto...",
+    },
+    "status.preparing_recovery": {
+        Language.ENGLISH: "Preparing recovery...",
+        Language.SPANISH: "Preparando recuperación...",
+    },
     "status.opening": {
         Language.ENGLISH: "Opening project...",
         Language.SPANISH: "Abriendo proyecto...",

@@ -31,6 +31,7 @@ from ..application.use_cases.save_project import SaveProject
 from ..application.use_cases.write_project import ProjectWriteRequest, ProjectWriteResult
 from ..domain.projects.project import Project
 from ..domain.simulation.run import SimulationRun
+from .fonts import scaled_dialog_size
 from .i18n import Translator
 from .workers.project_read_worker import ProjectDesignReadWorker, ProjectReadWorker
 from .workers.project_write_worker import ProjectWriteWorker
@@ -226,6 +227,7 @@ class ProjectIO:
         dialog.setWindowModality(Qt.WindowModality.WindowModal)
         dialog.setCancelButton(None)
         dialog.setMinimumDuration(250)
+        dialog.setMinimumWidth(scaled_dialog_size(460, 240)[0])
         dialog.setAutoClose(False)
         dialog.setAutoReset(False)
         dialog.setValue(0)

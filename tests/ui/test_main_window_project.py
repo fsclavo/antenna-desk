@@ -1150,3 +1150,12 @@ def test_save_reports_written_but_reopen_failed(
     assert window._session is None
     assert window._dirty is True
     window._dirty = False
+
+
+def test_project_progress_dialog_is_wide_enough_for_its_title(window: MainWindow) -> None:
+    dialog = window._project_io._progress_dialog("status.opening", "dialog.open_title")
+    try:
+        assert dialog.minimumWidth() >= 320
+        assert dialog.minimumDuration() == 250
+    finally:
+        dialog.close()
