@@ -20,8 +20,10 @@ MW2 cross-engine benchmark next)
   The offscreen benchmark records 1.77 s open, 1.77 s heavy-design switch,
   1.00 s save, and 0.01 s autosave, with the largest event-loop gap around
   0.66 s (rendering the selected synthetic run). The original 10.6 s freeze is
-  gone; read/write/autosave regressions are green. PIO7 is explicitly optional.
-  See [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) and §PIO8 in
+  gone; read/write/autosave regressions are green. PIO7 is **closed as not
+  needed**: typical imports are 3–42 ms and bundles already share the project
+  presenter. See [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md),
+  [`PIO_IMPORT_PERFORMANCE.md`](PIO_IMPORT_PERFORMANCE.md), and §PIO8 in
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 
 - PIO6 is **done 2026-12-07**. Autosave/recovery writes run in a

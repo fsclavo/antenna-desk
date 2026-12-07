@@ -94,6 +94,8 @@ of truth before adding another planning document.
 
 - [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) — offscreen project-open,
   design-switch, save, and autosave event-loop benchmark.
+- [`PIO_IMPORT_PERFORMANCE.md`](PIO_IMPORT_PERFORMANCE.md) — VNA/NEC import
+  parse timing and the PIO7 closure decision.
 - [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md) — crossed-Yagi
   branch-line hybrid snapshot, memory, run-size, and container-size benchmark.
 - [`MULTIBAND_PERFORMANCE.md`](MULTIBAND_PERFORMANCE.md) — per-band benchmark,
