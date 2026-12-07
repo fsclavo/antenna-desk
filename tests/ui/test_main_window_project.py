@@ -1126,3 +1126,27 @@ def test_open_hydrates_the_result_off_the_gui_thread(
     assert seen_threads[0] != threading.get_ident()
     loaded._dirty = False
     loaded.close()
+
+
+def test_save_reports_written_but_reopen_failed(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "reopen-failed.antennadesk"
+    errors: list[str] = []
+
+    def fail_reopen(target: Path) -> object:
+        del target
+        raise OSError("reopen failed")
+
+    monkeypatch.setattr(window._repository, "open_session", fail_reopen)
+    monkeypatch.setattr(window, "_show_error", lambda message: errors.append(message))
+
+    assert window._save_to(path) is True
+
+    assert path.is_file()
+    assert errors
+    assert window._session is None
+    assert window._dirty is True
+    window._dirty = False

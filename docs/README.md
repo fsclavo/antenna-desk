@@ -92,6 +92,8 @@ of truth before adding another planning document.
 
 ## Measurements
 
+- [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) — offscreen project-open,
+  design-switch, save, and autosave event-loop benchmark.
 - [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md) — crossed-Yagi
   branch-line hybrid snapshot, memory, run-size, and container-size benchmark.
 - [`MULTIBAND_PERFORMANCE.md`](MULTIBAND_PERFORMANCE.md) — per-band benchmark,

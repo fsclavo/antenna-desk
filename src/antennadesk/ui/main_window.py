@@ -6214,6 +6214,7 @@ class MainWindow(QMainWindow):
             retained_only = self._retained_only_on_save
         before = self._history_snapshot()
         write_result: ProjectWriteResult | None = None
+        reopen_failed = False
         try:
             if design_only:
                 project = self._apply_fields()
@@ -6274,7 +6275,7 @@ class MainWindow(QMainWindow):
             self._session = session
         elif write_result is not None and write_result.reopen_error is not None:
             self._session = None
-            self._dirty = True
+            reopen_failed = True
             self._show_error(
                 self._translator.t("error.save", message=str(write_result.reopen_error))
             )
@@ -6283,9 +6284,9 @@ class MainWindow(QMainWindow):
             self._recent_projects.add(path, self._project.name)
             self._refresh_start_page_recents()
         self._recovery_controller.clear()
-        self._dirty = False
-        self._design_dirty = False
-        self._autosave_pending = False
+        self._dirty = reopen_failed
+        self._design_dirty = reopen_failed
+        self._autosave_pending = reopen_failed
         self._form_dirty = False
         self._recovery_controller.stop_debounce()
         self._clean_signature = self._current_project_signature()

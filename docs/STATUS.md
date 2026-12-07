@@ -4,9 +4,17 @@
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO6 done, PIO8 next)
+DP3P complete; DP4 complete; PIO8 implemented, manual QA pending)
 
 ## Where we are
+
+- PIO8 is **implemented 2026-12-07; manual desktop QA pending**.
+  The offscreen benchmark records 1.77 s open, 1.77 s heavy-design switch,
+  1.00 s save, and 0.01 s autosave, with the largest event-loop gap around
+  0.66 s (rendering the selected synthetic run). The original 10.6 s freeze is
+  gone; read/write/autosave regressions are green. PIO7 is explicitly optional.
+  See [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) and §PIO8 in
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 
 - PIO6 is **done 2026-12-07**. Autosave/recovery writes run in a
   dedicated `TaskRunner`, coalesce to the newest pending snapshot, stay silent,
@@ -464,10 +472,10 @@ DP3P complete; DP4 complete; PIO6 done, PIO8 next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Close the **PIO** track: PIO1–PIO6 are done; implement PIO8 (offscreen
-   responsiveness benchmark, deterministic regressions, and QA closure). PIO7
-   is optional. DP4 and the DP3P track are complete. Keep DP5 blocked on the
-   boom ADR and a traceable reference.
+2. Close **PIO8** with the manual desktop checklist (open large, switch,
+   undo/redo, save variants, autosave, close during write, light/dark, EN/ES,
+   font scaling). PIO1–PIO6 and the benchmark are done; PIO7 is optional. Keep
+   DP5 blocked on the boom ADR and a traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
