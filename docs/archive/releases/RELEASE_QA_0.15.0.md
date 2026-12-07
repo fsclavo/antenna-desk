@@ -3,7 +3,7 @@
 - **Version:** `0.15.0`
 - **Date prepared:** 2026-12-07
 - **Tag:** `v0.15.0` (not created)
-- **Status:** prepared; packaging and publication pending
+- **Status:** prepared; Linux packages built; Windows and publication pending
 - **Schema:** 76
 - **Previous release:** `0.14.0` (2026-12-01)
 
@@ -49,8 +49,16 @@ open and are rewritten as 76 on save.
   - `antennadesk-0.15.0.tar.gz`
     (`a57c6fb16561cf978a369bce93f487c4ae27bd0ec42775007b7b29ab5e8aee81`).
 - [x] Wheel `METADATA` reports `Version: 0.15.0`.
-- [ ] AppImage build, `--version`, `--check-solver`, and checksum.
-- [ ] Debian package build, launcher `--version`, `--check-solver`, checksum.
+- [x] AppImage built:
+  - `AntennaDesk-0.15.0-x86_64.AppImage`
+    (`cb42065c527f0d1c53762a0261295c17fa934099675bcc31e732b16e069b9a26`);
+  - `--version` reports `0.15.0`; `--check-solver` resolves the bundled
+    `nec2c`; checksum verifies; offscreen launch exits by `timeout` (124).
+- [x] Debian package built:
+  - `antennadesk_0.15.0_amd64.deb`
+    (`70b19d87ed379af9da38a41c1c2c75a42b5925c22ef626473fab8b23fb90dd96`);
+  - extracted launcher reports `0.15.0`; `--check-solver` resolves the bundled
+    `nec2c`; checksum verifies.
 - [ ] Windows installer and portable zip via the tag workflow.
 
 ## Publication (pending)
