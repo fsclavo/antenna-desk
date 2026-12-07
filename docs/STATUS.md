@@ -8,6 +8,14 @@ MW2 cross-engine benchmark next)
 
 ## Where we are
 
+- MW2 is **partially delivered 2026-12-07**. The dev-only cross-engine
+  harness covers ten cases (dipole, folded, NBS Yagi, Moxon, loop,
+  log-periodic, trap, finite ground, stacked ideal/network) with explicit
+  impedance/gain/takeoff/AGT tolerances. Nine pass; the high-Q trap impedance
+  is a recorded difference. The Cebik gamma reference remains. Evidence B;
+  MW3 is still the measured gate. See
+  [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md).
+
 - 0.15.0 is **published 2026-12-07**. It packages the DP3 branch-line hybrid
   (schema 76), DP4 CP optimizer and polarization view, the DP3P performance
   work, the PIO project I/O track, and the MW1 solver ADR. Gate: **5,157

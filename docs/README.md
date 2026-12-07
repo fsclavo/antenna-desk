@@ -92,6 +92,8 @@ of truth before adding another planning document.
 
 ## Measurements
 
+- [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md) — dev-only
+  `nec2c`/MoMWire cross-engine benchmark for MW2.
 - [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) — offscreen project-open,
   design-switch, save, and autosave event-loop benchmark.
 - [`PIO_IMPORT_PERFORMANCE.md`](PIO_IMPORT_PERFORMANCE.md) — VNA/NEC import
