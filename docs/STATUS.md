@@ -3,8 +3,8 @@
 **Updated:** 2026-12-07
 **Latest published release:** `0.15.0` (2026-12-07)
 **Development schema:** `76`
-**Current product track:** optional high-fidelity solver track (MW1 done;
-MW2 cross-engine benchmark next)
+**Current product track:** optional high-fidelity solver track (MW1, MW2, and
+MW5 done; MW4 lifecycle next; MW3 measurement blocked)
 
 ## Where we are
 
@@ -16,13 +16,13 @@ MW2 cross-engine benchmark next)
   job proposal is non-blocking until MW6. See
   [`MW5_PACKAGING.md`](MW5_PACKAGING.md).
 
-- MW2 is **partially delivered 2026-12-07**. The dev-only cross-engine
-  harness covers ten cases (dipole, folded, NBS Yagi, Moxon, loop,
-  log-periodic, trap, finite ground, stacked ideal/network) with explicit
-  impedance/gain/takeoff/AGT tolerances. Nine pass; the high-Q trap impedance
-  is a recorded difference. The Cebik gamma reference remains. Evidence B;
-  MW3 is still the measured gate. See
-  [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md).
+- MW2 is **complete 2026-12-07**. The dev-only cross-engine harness covers
+  twelve cases: dipole, thick-wire `EK`, folded, NBS Yagi, Moxon, loop,
+  log-periodic, trap, finite ground, stacked ideal/network, `LD`/`TL`, and the
+  Cebik gamma stress case. It checks the published NBS/Moxon gains and supports
+  `--check-determinism`. Ten cases pass; the gamma NEC/MININEC split and the
+  high-Q trap impedance are recorded differences. Evidence B; MW3 is still the
+  measured gate. See [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md).
 
 - 0.15.0 is **published 2026-12-07**. It packages the DP3 branch-line hybrid
   (schema 76), DP4 CP optimizer and polarization view, the DP3P performance
@@ -36,8 +36,8 @@ MW2 cross-engine benchmark next)
   MoMWire as an opt-in experimental solver, application-level preference,
   solver/basis/version identity, per-model/spec capability gating, no solver
   mixing or silent fallback, evidence B until MW3, naming rules, and kill
-  criteria. No production code or dependency change. MW2 (cross-engine
-  benchmark) is next. See
+  criteria. No production code or dependency change. MW2 is complete; MW3 is
+  the measured gate and MW4 is next. See
   [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md).
 
 - PIO8 is **done 2026-12-07** after the manual desktop checklist passed with

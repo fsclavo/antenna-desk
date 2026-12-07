@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Cross-engine solver benchmark completed (MW2).** The dev-only
+  `nec2c`/MoMWire harness now covers the Cebik gamma stress case and the `EK`
+  card, checks the published NBS/Moxon gain references, and supports
+  `--check-determinism`. Ten cases pass the cross-engine tolerances; the gamma
+  NEC/MININEC split and the high-Q trap impedance remain recorded differences.
+  No production dependency, schema, or solver default changes.
+
 ## [0.15.0] - 2026-12-07
 
 ### Fixed

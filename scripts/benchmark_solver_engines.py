@@ -30,10 +30,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from antennadesk.application.simulation_specs import build_typed_family_simulation_spec
+from antennadesk.domain.antennas.antenna import AntennaModel
 from antennadesk.domain.antennas.dipole import DipoleParameters
+from antennadesk.domain.antennas.feed import FeedPoint
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+from antennadesk.domain.antennas.geometry import Point3D
+from antennadesk.domain.antennas.load import SeriesLoad
 from antennadesk.domain.antennas.log_periodic import cebik_10m_log_periodic_parameters
 from antennadesk.domain.antennas.loop import LoopParameters
+from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.moxon import moxon_20m_wire
 from antennadesk.domain.antennas.stacked_yagi import (
     StackedYagiFeed,
@@ -41,6 +46,7 @@ from antennadesk.domain.antennas.stacked_yagi import (
     stacked_yagi_parameters,
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
+from antennadesk.domain.antennas.wire import Wire
 from antennadesk.domain.antennas.yagi import nbs_five_element
 from antennadesk.domain.environment.ground import FREE_SPACE, GroundModel
 from antennadesk.domain.simulation.far_field import FarFieldRequest
@@ -61,10 +67,28 @@ NEC2C = os.environ.get("NEC2C")
 
 
 @dataclass(frozen=True, slots=True)
+class Reference:
+    """A traceable published value for one or more engines."""
+
+    label: str
+    engines: tuple[str, ...] = ("nec2c", "MoMWire")
+    impedance_ohm: complex | None = None
+    max_gain_dbi: float | None = None
+    agt: float | None = None
+    impedance_tolerance_ohm: float = 1.0
+    gain_tolerance_db: float = 0.8
+    agt_tolerance: float = 0.05
+
+
+@dataclass(frozen=True, slots=True)
 class Case:
     name: str
-    parameters: object
-    published_gain_dbi: float | None = None
+    parameters: object | None = None
+    model: AntennaModel | None = None
+    spec: SimulationSpec | None = None
+    references: tuple[Reference, ...] = ()
+    known_difference: str = ""
+    extended_kernel: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,9 +120,10 @@ def _cases() -> tuple[Case, ...]:
         ),
     )
     return (
+        _gamma_case(),
         Case(
             "dipole-20m",
-            DipoleParameters(
+            parameters=DipoleParameters(
                 frequency_hz=14_100_000.0,
                 total_length_m=10.1,
                 height_m=10.0,
@@ -106,8 +131,19 @@ def _cases() -> tuple[Case, ...]:
             ),
         ),
         Case(
+            "dipole-50mhz-ek",
+            parameters=DipoleParameters(
+                frequency_hz=50_100_000.0,
+                total_length_m=2.9,
+                height_m=0.0,
+                wire_radius_m=0.03,
+                ground=FREE_SPACE,
+            ),
+            extended_kernel=True,
+        ),
+        Case(
             "folded-dipole-20m",
-            FoldedDipoleParameters(
+            parameters=FoldedDipoleParameters(
                 frequency_hz=14_100_000.0,
                 total_length_m=10.1,
                 height_m=10.0,
@@ -115,8 +151,16 @@ def _cases() -> tuple[Case, ...]:
                 ground=FREE_SPACE,
             ),
         ),
-        Case("yagi-nbs-50mhz", nbs_five_element(frequency_hz=50_100_000.0, height_m=10.0), 11.35),
-        Case("moxon-20m", moxon_20m_wire(), 5.8),
+        Case(
+            "yagi-nbs-50mhz",
+            parameters=nbs_five_element(frequency_hz=50_100_000.0, height_m=10.0),
+            references=(Reference("NBS published gain", max_gain_dbi=11.35),),
+        ),
+        Case(
+            "moxon-20m",
+            parameters=moxon_20m_wire(),
+            references=(Reference("Cebik published gain", max_gain_dbi=5.8),),
+        ),
         Case(
             "loop-full-wave",
             LoopParameters(
@@ -130,7 +174,7 @@ def _cases() -> tuple[Case, ...]:
         Case("log-periodic-10m", cebik_10m_log_periodic_parameters()),
         Case(
             "trap-dipole",
-            TrapDipoleParameters(
+            parameters=TrapDipoleParameters(
                 frequency_hz=7_100_000.0,
                 high_band_frequency_hz=14_100_000.0,
                 inner_length_m=10.0,
@@ -138,6 +182,10 @@ def _cases() -> tuple[Case, ...]:
                 trap_frequency_hz=14_100_000.0,
                 trap_inductance_h=10e-6,
                 ground=FREE_SPACE,
+            ),
+            known_difference=(
+                "high-Q trap: the MoMWire impedance differs beyond the 6 Ω "
+                "cross-engine tolerance while gain, takeoff, and AGT agree"
             ),
         ),
         Case(
@@ -149,8 +197,139 @@ def _cases() -> tuple[Case, ...]:
                 ground=finite,
             ),
         ),
-        Case("stacked-yagi-ideal", stacked),
-        Case("stacked-yagi-network", network),
+        Case("stacked-yagi-ideal", parameters=stacked),
+        Case("stacked-yagi-network", parameters=network),
+    )
+
+
+def _gamma_case() -> Case:
+    # Cebik, "Modeling Odd Structures: the Gamma Match, Part 1" (AMOD118).
+    # 28 MHz, 0.5 in elements, driver 190.7 in, reflector 211.9 in, spacing
+    # 50.58 in; 0.375 in gamma rod, 4 in spacing, 18.47 in long. The NEC-4
+    # variant uses 3-segment connecting wires and 37.15 pF; the published
+    # MININEC variant uses 2-segment wires and 38.32 pF.
+    inch = 0.0254
+    driver = 190.7 * inch
+    reflector = 211.9 * inch
+    spacing = 50.58 * inch
+    element_radius = 0.25 * inch
+    rod_length = 18.47 * inch
+    rod_spacing = 4.0 * inch
+    rod_radius = 0.5 * 0.375 * inch
+    # The reflector is at -X and the gamma rod at +X, so the gamma assembly
+    # extends forward of the driven element as in Cebik's model.
+    model = AntennaModel(
+        name="Cebik gamma",
+        design_frequency_hz=28_000_000.0,
+        wires=(
+            Wire(
+                "driver-left",
+                Point3D(0.0, -driver / 2.0, 0.0),
+                Point3D(0.0, 0.0, 0.0),
+                element_radius,
+                COPPER,
+            ),
+            Wire(
+                "driver-gamma-inner",
+                Point3D(0.0, 0.0, 0.0),
+                Point3D(0.0, rod_length, 0.0),
+                element_radius,
+                COPPER,
+            ),
+            Wire(
+                "driver-gamma-outer",
+                Point3D(0.0, rod_length, 0.0),
+                Point3D(0.0, driver / 2.0, 0.0),
+                element_radius,
+                COPPER,
+            ),
+            Wire(
+                "reflector",
+                Point3D(-spacing, -reflector / 2.0, 0.0),
+                Point3D(-spacing, reflector / 2.0, 0.0),
+                element_radius,
+                COPPER,
+            ),
+            Wire(
+                "gamma-rod",
+                Point3D(rod_spacing, 0.0, 0.0),
+                Point3D(rod_spacing, rod_length, 0.0),
+                rod_radius,
+                COPPER,
+            ),
+            Wire(
+                "connector-center",
+                Point3D(0.0, 0.0, 0.0),
+                Point3D(rod_spacing, 0.0, 0.0),
+                element_radius,
+                COPPER,
+            ),
+            Wire(
+                "connector-far",
+                Point3D(0.0, rod_length, 0.0),
+                Point3D(rod_spacing, rod_length, 0.0),
+                element_radius,
+                COPPER,
+            ),
+        ),
+        feed=FeedPoint("connector-center", rod_spacing / 2.0),
+        loads=(
+            SeriesLoad(
+                "gamma-cap",
+                "connector-center",
+                rod_spacing / 2.0,
+                capacitance_f=37.15e-12,
+            ),
+        ),
+    )
+    spec = SimulationSpec(
+        frequency_plan=FrequencyPlan.single(28_000_000.0),
+        segmentation=SegmentationPolicy(
+            wire_segments=(
+                ("driver-left", 50),
+                ("driver-gamma-inner", 10),
+                ("driver-gamma-outer", 40),
+                ("reflector", 100),
+                ("gamma-rod", 10),
+                ("connector-center", 3),
+                ("connector-far", 3),
+            ),
+        ),
+        far_field=FarFieldRequest(
+            enabled=True,
+            theta_stop_deg=180.0,
+            theta_count=181,
+            phi_stop_deg=360.0,
+            phi_count=73,
+        ),
+    )
+    return Case(
+        "cebik-gamma-28mhz",
+        model=model,
+        spec=spec,
+        references=(
+            Reference(
+                "Cebik NEC-4",
+                engines=("nec2c",),
+                impedance_ohm=complex(55.30, -0.06),
+                max_gain_dbi=5.80,
+                agt=0.902,
+                impedance_tolerance_ohm=5.0,
+            ),
+            Reference(
+                "Cebik MININEC/Antenna Model",
+                engines=("MoMWire",),
+                impedance_ohm=complex(50.04, 0.07),
+                max_gain_dbi=6.25,
+                agt=1.0005,
+                impedance_tolerance_ohm=5.0,
+            ),
+        ),
+        known_difference=(
+            "gamma stress case: nec2c reproduces the published NEC-4 result "
+            "and MoMWire falls near the published MININEC/Antenna Model "
+            "result; the standard cross-engine tolerance is not widened"
+        ),
     )
 
 
@@ -238,6 +417,10 @@ def _run_nec2c(model: object, spec: object, deck_text: str) -> Metrics | None:
             else ""
         )
     if completed.returncode != 0:
+        print(
+            f"nec2c refused the deck: {completed.stderr.strip()[:400]}",
+            file=sys.stderr,
+        )
         return None
     deck = write_nec2_input(model, spec)  # type: ignore[arg-type]
     result = normalize_nec2_result(
@@ -269,6 +452,11 @@ def _run_momwire(model: object, spec: object, deck_text: str) -> Metrics | None:
     )
     runtime = time.perf_counter() - started
     if completed.returncode != 0:
+        detail = completed.stderr.strip() or completed.stdout.strip()
+        print(
+            f"MoMWire refused the deck: {detail[:400]}",
+            file=sys.stderr,
+        )
         return None
     deck = write_nec2_input(model, spec)  # type: ignore[arg-type]
     result = normalize_nec2_result(
@@ -297,13 +485,103 @@ def _passes(left: Metrics, right: Metrics) -> bool:
     )
 
 
+def _determinism_failures(left: Metrics, right: Metrics) -> list[str]:
+    checks = (
+        ("R", abs(left.impedance.real - right.impedance.real), 1e-6),
+        ("X", abs(left.impedance.imag - right.impedance.imag), 1e-6),
+        ("gain", abs(left.max_gain_dbi - right.max_gain_dbi), 1e-6),
+        ("takeoff", abs(left.takeoff_deg - right.takeoff_deg), 1e-9),
+    )
+    failures = [
+        f"{label} delta {delta:.3g} > {tolerance:.0g}"
+        for label, delta, tolerance in checks
+        if delta > tolerance
+    ]
+    if left.agt is None or right.agt is None:
+        if left.agt is not right.agt:
+            failures.append("AGT presence differs")
+    else:
+        delta = abs(left.agt - right.agt)
+        if delta > 1e-9:
+            failures.append(f"AGT delta {delta:.3g} > 1e-9")
+    return failures
+
+
+def _reference_failures(case: Case, metrics_by_engine: dict[str, Metrics]) -> list[str]:
+    failures: list[str] = []
+    for reference in case.references:
+        for engine in reference.engines:
+            metrics = metrics_by_engine[engine]
+            if reference.impedance_ohm is not None:
+                delta = max(
+                    abs(metrics.impedance.real - reference.impedance_ohm.real),
+                    abs(metrics.impedance.imag - reference.impedance_ohm.imag),
+                )
+                if delta > reference.impedance_tolerance_ohm:
+                    failures.append(
+                        f"{engine} {reference.label}: impedance delta "
+                        f"{delta:.2f} ohm > {reference.impedance_tolerance_ohm:.1f} ohm"
+                    )
+            if reference.max_gain_dbi is not None:
+                delta = abs(metrics.max_gain_dbi - reference.max_gain_dbi)
+                if delta > reference.gain_tolerance_db:
+                    failures.append(
+                        f"{engine} {reference.label}: gain delta "
+                        f"{delta:.2f} dB > {reference.gain_tolerance_db:.1f} dB"
+                    )
+            if reference.agt is not None:
+                if metrics.agt is None:
+                    failures.append(f"{engine} {reference.label}: no AGT value")
+                else:
+                    delta = abs(metrics.agt - reference.agt)
+                    if delta > reference.agt_tolerance:
+                        failures.append(
+                            f"{engine} {reference.label}: AGT delta "
+                            f"{delta:.4f} > {reference.agt_tolerance:.2f}"
+                        )
+    return failures
+
+
+def _reference_summary(references: Sequence[Reference]) -> str:
+    parts: list[str] = []
+    for reference in references:
+        values: list[str] = []
+        if reference.impedance_ohm is not None:
+            values.append(
+                f"Z={reference.impedance_ohm.real:.2f}{reference.impedance_ohm.imag:+.2f}j"
+            )
+        if reference.max_gain_dbi is not None:
+            values.append(f"gain={reference.max_gain_dbi:.2f} dBi")
+        if reference.agt is not None:
+            values.append(f"AGT={reference.agt:.4f}")
+        parts.append(f"{reference.label} ({', '.join(values)})")
+    return "; ".join(parts)
+
+
+def _momwire_available() -> bool:
+    if not MOMWIRE_PYTHON or not Path(MOMWIRE_PYTHON).is_file():
+        return False
+    completed = subprocess.run(  # noqa: S603 - configured interpreter
+        [MOMWIRE_PYTHON, "-c", "import momwire"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return completed.returncode == 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cases", nargs="*", default=[])
-    parser.add_argument("--json-output", type=Path)
+    parser.add_argument("--cases", nargs="*", default=[], help="limit to these case names")
+    parser.add_argument(
+        "--check-determinism",
+        action="store_true",
+        help="run every deck twice and compare the parsed metrics",
+    )
+    parser.add_argument("--json-output", type=Path, help="write the results as JSON")
     args = parser.parse_args(argv)
-    if not MOMWIRE_PYTHON or not Path(MOMWIRE_PYTHON).is_file():
-        print("MoMWire skipped: set MOMWIRE_PYTHON to the isolated environment python.")
+    if not _momwire_available():
+        print("MoMWire skipped: set MOMWIRE_PYTHON to an environment with MoMWire.")
         return 0
     if not NEC2C or not Path(NEC2C).is_file():
         print("nec2c is required: set NEC2C.", file=sys.stderr)
@@ -314,52 +592,126 @@ def main(argv: Sequence[str] | None = None) -> int:
     for case in _cases():
         if args.cases and case.name not in args.cases:
             continue
-        model = case.parameters.to_antenna()  # type: ignore[attr-defined]
-        spec = _spec(case.parameters, model)
+        if case.model is not None and case.spec is not None:
+            model = case.model
+            spec = case.spec
+        else:
+            model = case.parameters.to_antenna()  # type: ignore[attr-defined]
+            spec = _spec(case.parameters, model)
+        if case.extended_kernel:
+            spec = replace(spec, extended_thin_wire_kernel=True)
         deck = write_nec2_input(model, spec)
         nec = _run_nec2c(model, spec, deck.text)
         mom = _run_momwire(model, spec, deck.text)
+        determinism_failures: list[str] = []
+        if args.check_determinism and nec is not None and mom is not None:
+            for engine, first, second in (
+                ("nec2c", nec, _run_nec2c(model, spec, deck.text)),
+                ("MoMWire", mom, _run_momwire(model, spec, deck.text)),
+            ):
+                if second is None:
+                    determinism_failures.append(f"{engine}: repeat run failed")
+                else:
+                    determinism_failures.extend(
+                        f"{engine}: {failure}" for failure in _determinism_failures(first, second)
+                    )
         if nec is None or mom is None:
             print(f"{case.name}, failed: nec2c={nec is not None} MoMWire={mom is not None}")
+            rows.append(
+                {
+                    "case": case.name,
+                    "status": "run-failed",
+                    "passed": False,
+                    "cross_engine_match": False,
+                    "known_difference": case.known_difference,
+                    "references": [],
+                    "reference_summary": "",
+                    "reference_failures": ["solver did not return a result"],
+                    "determinism_failures": [],
+                    "nec2c": None,
+                    "momwire": None,
+                }
+            )
             continue
-        reference_ok = case.published_gain_dbi is None or all(
-            abs(metrics.max_gain_dbi - case.published_gain_dbi) <= 0.8 for metrics in (nec, mom)
-        )
-        passed = _passes(nec, mom) and reference_ok
-        reference = (
-            f"published={case.published_gain_dbi:.1f}"
-            if case.published_gain_dbi is not None
-            else ""
-        )
+        reference_failures = _reference_failures(case, {"nec2c": nec, "MoMWire": mom})
+        cross_engine_match = _passes(nec, mom)
+        if reference_failures:
+            status = "REF-FAIL"
+        elif determinism_failures:
+            status = "NONDET"
+        elif cross_engine_match:
+            status = "pass"
+        elif case.known_difference:
+            status = "known"
+        else:
+            status = "DIFF"
+        passed = status == "pass"
         for engine, metrics in (("nec2c", nec), ("MoMWire", mom)):
             agt = f"{metrics.agt:.4f}" if metrics.agt is not None else "n/a"
             print(
                 f"{case.name}, {engine}, {metrics.impedance.real:.2f}"
                 f"{metrics.impedance.imag:+.2f}j, {metrics.max_gain_dbi:.2f}, "
                 f"{metrics.takeoff_deg:.0f}, {agt}, {metrics.runtime_s:.3f}, "
-                f"{'pass' if passed else 'DIFF'}"
+                f"{status}"
             )
+        for failure in reference_failures:
+            print(f"{case.name}, reference failure: {failure}")
+        for failure in determinism_failures:
+            print(f"{case.name}, determinism failure: {failure}")
         rows.append(
             {
                 "case": case.name,
-                "published_gain_dbi": case.published_gain_dbi,
+                "status": status,
                 "passed": passed,
-                "reference": reference,
+                "cross_engine_match": cross_engine_match,
+                "known_difference": case.known_difference,
+                "references": [
+                    {
+                        "label": reference.label,
+                        "engines": list(reference.engines),
+                        "impedance": (
+                            [reference.impedance_ohm.real, reference.impedance_ohm.imag]
+                            if reference.impedance_ohm is not None
+                            else None
+                        ),
+                        "max_gain_dbi": reference.max_gain_dbi,
+                        "agt": reference.agt,
+                    }
+                    for reference in case.references
+                ],
+                "reference_summary": _reference_summary(case.references),
+                "reference_failures": reference_failures,
+                "determinism_failures": determinism_failures,
                 "nec2c": nec,
                 "momwire": mom,
             }
         )
+    if rows:
+        counts: dict[str, int] = {}
+        for row in rows:
+            status = str(row["status"])
+            counts[status] = counts.get(status, 0) + 1
+        summary = ", ".join(f"{count} {status}" for status, count in sorted(counts.items()))
+        print(f"\nSummary: {summary}")
     if args.json_output is not None:
         output = []
         for row in rows:
             case_row = {
                 "case": row["case"],
-                "published_gain_dbi": row["published_gain_dbi"],
+                "status": row["status"],
                 "passed": row["passed"],
-                "reference": row["reference"],
+                "cross_engine_match": row["cross_engine_match"],
+                "known_difference": row["known_difference"],
+                "references": row["references"],
+                "reference_summary": row["reference_summary"],
+                "reference_failures": row["reference_failures"],
+                "determinism_failures": row["determinism_failures"],
             }
             for engine in ("nec2c", "momwire"):
                 metrics = row[engine]
+                if metrics is None:
+                    case_row[engine] = None
+                    continue
                 case_row[engine] = {
                     "impedance": [metrics.impedance.real, metrics.impedance.imag],
                     "max_gain_dbi": metrics.max_gain_dbi,
