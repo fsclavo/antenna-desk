@@ -1,18 +1,19 @@
 # Project status
 
 **Updated:** 2026-12-07
-**Latest published release:** `0.14.0` (2026-12-01)
+**Latest published release:** `0.15.0` (2026-12-07)
 **Development schema:** `76`
-**Current product track:** PIO track closed; optional high-fidelity solver
-track (MW1 done; MW2 cross-engine benchmark next)
+**Current product track:** optional high-fidelity solver track (MW1 done;
+MW2 cross-engine benchmark next)
 
 ## Where we are
 
-- 0.15.0 is **prepared 2026-12-07**, not published. It packages the DP3
-  branch-line hybrid (schema 76), DP4 CP optimizer and polarization view, the
-  DP3P performance work, the PIO project I/O track, and the MW1 solver ADR.
-  Gate: **5,157 passed, 1 skipped**; solver-marked integration: **205 passed**.
-  Local packaging and publication remain. See
+- 0.15.0 is **published 2026-12-07**. It packages the DP3 branch-line hybrid
+  (schema 76), DP4 CP optimizer and polarization view, the DP3P performance
+  work, the PIO project I/O track, and the MW1 solver ADR. Gate: **5,157
+  passed, 1 skipped**; solver-marked integration: **205 passed**. Tag workflow
+  [`47905354428`](https://github.com/fsclavo/antenna-desk/actions/runs/47905354428)
+  built and published 12 assets; all six checksums verify. See
   [`RELEASE_QA_0.15.0.md`](archive/releases/RELEASE_QA_0.15.0.md).
 
 - MW1 is **done 2026-12-07**. ADR-0063 fixes `nec2c` as the default,
@@ -485,9 +486,8 @@ track (MW1 done; MW2 cross-engine benchmark next)
 
 ## Next
 
-1. Build and publish **0.15.0**: run the local wheel/AppImage/Debian packaging,
-   push the `v0.15.0` tag, verify the 12 published assets and checksums, and
-   complete the Windows smoke test. The checklist is
+1. Verify the published **0.15.0** artifacts on the target desktops, including
+   the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.15.0.md`](archive/releases/RELEASE_QA_0.15.0.md).
 2. The **PIO** track is closed. Continue the optional solver track with MW2
    (cross-engine benchmark) when MoMWire is available, or prepare the 0.15.0

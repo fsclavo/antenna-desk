@@ -2,8 +2,9 @@
 
 - **Version:** `0.15.0`
 - **Date prepared:** 2026-12-07
-- **Tag:** `v0.15.0` (not created)
-- **Status:** prepared; Linux packages built; Windows and publication pending
+- **Tag:** `v0.15.0`
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.15.0>
+- **Status:** published 2026-12-07
 - **Schema:** 76
 - **Previous release:** `0.14.0` (2026-12-01)
 
@@ -59,11 +60,18 @@ open and are rewritten as 76 on save.
     (`70b19d87ed379af9da38a41c1c2c75a42b5925c22ef626473fab8b23fb90dd96`);
   - extracted launcher reports `0.15.0`; `--check-solver` resolves the bundled
     `nec2c`; checksum verifies.
-- [ ] Windows installer and portable zip via the tag workflow.
+- [x] Windows installer and portable zip built by the tag workflow.
 
-## Publication (pending)
+## Publication verification (2026-12-07)
 
-- [ ] Push `v0.15.0` and confirm the tag workflow succeeds.
-- [ ] Verify the 12 published assets and all six checksums.
-- [ ] Smoke-test the Windows installer/portable zip.
-- [ ] Record the workflow URL and publication verification here.
+- [x] Pushed `v0.15.0`; tag workflow
+  [`47905354428`](https://github.com/fsclavo/antenna-desk/actions/runs/47905354428)
+  completed successfully (CI, Package, Phase 0 solver spike, and Release).
+- [x] The GitHub release contains **12 assets** (six packages and six checksum
+  files).
+- [x] All six published checksums verify with `sha256sum -c` after downloading
+  the release assets.
+- [x] The workflow smoke-tested the wheel and Debian package; the Windows
+  bundle, portable zip, and installer jobs completed successfully.
+- [ ] Optional: smoke-test the Windows installer/portable zip on a Windows
+  desktop.
