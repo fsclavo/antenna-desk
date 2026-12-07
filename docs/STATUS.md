@@ -8,6 +8,13 @@ track (MW1 done; MW2 cross-engine benchmark next)
 
 ## Where we are
 
+- 0.15.0 is **prepared 2026-12-07**, not published. It packages the DP3
+  branch-line hybrid (schema 76), DP4 CP optimizer and polarization view, the
+  DP3P performance work, the PIO project I/O track, and the MW1 solver ADR.
+  Gate: **5,157 passed, 1 skipped**; solver-marked integration: **205 passed**.
+  Local packaging and publication remain. See
+  [`RELEASE_QA_0.15.0.md`](archive/releases/RELEASE_QA_0.15.0.md).
+
 - MW1 is **done 2026-12-07**. ADR-0063 fixes `nec2c` as the default,
   MoMWire as an opt-in experimental solver, application-level preference,
   solver/basis/version identity, per-model/spec capability gating, no solver
@@ -478,9 +485,10 @@ track (MW1 done; MW2 cross-engine benchmark next)
 
 ## Next
 
-1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
-   including the Windows installer/portable zip. Publication checks are in
-   [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
+1. Build and publish **0.15.0**: run the local wheel/AppImage/Debian packaging,
+   push the `v0.15.0` tag, verify the 12 published assets and checksums, and
+   complete the Windows smoke test. The checklist is
+   [`RELEASE_QA_0.15.0.md`](archive/releases/RELEASE_QA_0.15.0.md).
 2. The **PIO** track is closed. Continue the optional solver track with MW2
    (cross-engine benchmark) when MoMWire is available, or prepare the 0.15.0
    release. Keep DP5 blocked on the boom ADR and a traceable reference.
