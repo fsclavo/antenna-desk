@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07
 
-**Status:** offscreen benchmark recorded; manual desktop QA pending
+**Status:** closed 2026-12-07; manual desktop QA passed
 **Script:** [`scripts/benchmark_ui_responsiveness.py`](../scripts/benchmark_ui_responsiveness.py)
 
 This note records the PIO8 check for the 2026-12-02 project-open freeze. It is
@@ -43,13 +43,14 @@ save gap is the confirmation/bind boundary.
 
 ## Manual QA checklist
 
-Pending on a desktop session:
+Passed on 2026-12-07 (owner report; see
+[`QA_PASS_2026-12-07_pio8.md`](archive/qa/QA_PASS_2026-12-07_pio8.md)):
 
-- open the large project from Recent Projects and File → Open;
-- switch to a heavy design and back; undo/redo;
-- Save, Save As, Save Design Only, and compaction;
-- wait for autosave; close during a recovery write;
-- light/dark, EN/ES, and 125%/150% font scaling.
+- [x] open the large project from Recent Projects and File → Open;
+- [x] switch to a heavy design and back; undo/redo;
+- [x] Save, Save As, Save Design Only, and compaction;
+- [x] wait for autosave; close during a recovery write;
+- [x] light/dark, EN/ES, and 125%/150% font scaling.
 
 PIO7 is explicitly left optional: no explicit import was measured above the
 250 ms threshold, and bundle/import formats stay unchanged.

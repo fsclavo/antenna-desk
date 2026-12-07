@@ -3,8 +3,8 @@
 **Updated:** 2026-12-07
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
-**Current product track:** optional high-fidelity solver track (MW1 done;
-MW2 cross-engine benchmark next)
+**Current product track:** PIO track closed; optional high-fidelity solver
+track (MW1 done; MW2 cross-engine benchmark next)
 
 ## Where we are
 
@@ -16,23 +16,22 @@ MW2 cross-engine benchmark next)
   benchmark) is next. See
   [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md).
 
-- PIO8 is **implemented 2026-12-07; manual desktop QA pending**.
-  The offscreen benchmark records 1.77 s open, 1.77 s heavy-design switch,
-  1.00 s save, and 0.01 s autosave, with the largest event-loop gap around
-  0.66 s (rendering the selected synthetic run). The original 10.6 s freeze is
-  gone; read/write/autosave regressions are green. PIO7 is **closed as not
-  needed**: typical imports are 3–42 ms and bundles already share the project
-  presenter. See [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md),
-  [`PIO_IMPORT_PERFORMANCE.md`](PIO_IMPORT_PERFORMANCE.md), and §PIO8 in
-  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+- PIO8 is **done 2026-12-07** after the manual desktop checklist passed with
+  no blocking findings. The offscreen benchmark records 1.77 s open, 1.77 s
+  heavy-design switch, 1.00 s save, and 0.01 s autosave, with the largest
+  event-loop gap around 0.66 s (rendering the selected synthetic run). The
+  original 10.6 s freeze is gone; read/write/autosave regressions are green.
+  PIO7 is **closed as not needed**. The PIO track is closed. See
+  [`QA_PASS_2026-12-07_pio8.md`](archive/qa/QA_PASS_2026-12-07_pio8.md),
+  [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md), and
+  [`PIO_IMPORT_PERFORMANCE.md`](PIO_IMPORT_PERFORMANCE.md).
 
 - PIO6 is **done 2026-12-07**. Autosave/recovery writes run in a
   dedicated `TaskRunner`, coalesce to the newest pending snapshot, stay silent,
   and skip while an explicit save is active. Close stops the timers, cancels
   the pending write, and bounds the in-flight worker. Recovery cadence, 2 MiB
   guard, metadata, and round-trip behavior are unchanged. Gate: **5,155 passed,
-  1 skipped**; solver-marked integration: **205 passed**. PIO8 is next; PIO7 is
-  optional.
+  1 skipped**; solver-marked integration: **205 passed**.
 
 - PIO5 is **done 2026-12-07**. `ProjectIO.write_project()` owns the whole
   prepare → confirmation → write → reopen coordinator and closes the prepared
@@ -482,10 +481,9 @@ MW2 cross-engine benchmark next)
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Close **PIO8** with the manual desktop checklist (open large, switch,
-   undo/redo, save variants, autosave, close during write, light/dark, EN/ES,
-   font scaling). PIO1–PIO6 and the benchmark are done; PIO7 is optional. Keep
-   DP5 blocked on the boom ADR and a traceable reference.
+2. The **PIO** track is closed. Continue the optional solver track with MW2
+   (cross-engine benchmark) when MoMWire is available, or prepare the 0.15.0
+   release. Keep DP5 blocked on the boom ADR and a traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

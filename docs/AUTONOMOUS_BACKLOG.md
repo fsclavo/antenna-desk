@@ -161,7 +161,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Done 2026-12-07; P1.** `ProjectIO.write_project()` owns prepare → confirmation → write → reopen and closes `PreparedProject` exactly once. Save, Save As, Design Only, and compaction are migrated; write and reopen run off the GUI thread; written-but-reopen-failed is distinct. See §PIO5. |
 | PIO6 | Background autosave and recovery write | S–M | PIO5 | **Done 2026-12-07; P2.** Recovery writes run in a dedicated `TaskRunner`, coalesce to the newest pending snapshot, stay silent, and skip while an explicit save is active. Close is bounded. See §PIO6. |
 | PIO7 | Shared progress for bundles and explicit imports | M | PIO3; PIO5 | **Closed as not needed 2026-12-07; P2, optional.** Measured imports: typical 1k–10k-point VNA files are 3–42 ms; only synthetic 50k–100k files approach 250 ms. Bundles already share `ProjectIO.run_bundle_worker` and its presenter. See [`PIO_IMPORT_PERFORMANCE.md`](PIO_IMPORT_PERFORMANCE.md) and §PIO7. |
-| PIO8 | UI responsiveness benchmark, QA, and closure | S | PIO1–PIO6; PIO7 optional | **Implemented 2026-12-07; P1; manual QA pending.** Offscreen benchmark records open/switch/save/autosave wall time and event-loop gaps; deterministic read/write/autosave regressions pass; PIO7 is explicitly optional. Manual desktop checklist remains. See §PIO8. |
+| PIO8 | UI responsiveness benchmark, QA, and closure | S | PIO1–PIO6; PIO7 optional | **Done 2026-12-07; P1.** Offscreen benchmark records open/switch/save/autosave wall time and event-loop gaps; deterministic regressions pass; the manual desktop checklist passed with no blocking findings; PIO7 is closed as not needed. See §PIO8 and [`QA_PASS_2026-12-07_pio8.md`](archive/qa/QA_PASS_2026-12-07_pio8.md). |
 | B4 | Fan-dipole coupling calibration | M | measurement | A coupled-fan measurement is reproduced; no scalar correction is invented |
 | C7h | Optional 6 m HexBeam band | S | C7c; published 6 m row | **Done 2026-11-28.** Optional sixth band from the K4KIO G3TXQ row: 58.5 in driver half, 112.5 in reflector total, 6.5 in tip gap, 53.0 MHz, 4 in below 10 m. Schema 74, editor/help, frame fit, optimizer, reports, and 60-wire scene coverage. Evidence B; no performance claim. See ADR-0058. |
 | C7i | HexBeam feed harness and inter-band coupling | L | traceable harness data or measurement | Model the parallel coax feed harness/jumper lengths and inter-band coupling, or keep it explicitly unavailable; no invented values. Blocked until a source or measurement exists. |
@@ -751,7 +751,7 @@ persistence, session, UI, reporting, and benchmark tests.
 
 ## Project file operation consistency and responsiveness (PIO1–PIO8, planned 2026-12-02)
 
-**Status:** planned 2026-12-02. **Priority:** PIO1–PIO5 and PIO8 are P1;
+**Status:** closed 2026-12-07. **Priority:** PIO1–PIO5 and PIO8 were P1;
 PIO6–PIO7 are P2. **Recommended order:** PIO1 → PIO2 → PIO3 → PIO4 → PIO5 →
 PIO6 → PIO8. PIO7 is optional after PIO5 and does not block closure. PIO1–PIO5
 and PIO8 should land before DP4. They may run before or alongside DP3P because
@@ -1114,6 +1114,9 @@ skipped**; solver-marked integration: **205 passed**.
   remain separate; no generic read/write file API is introduced.
 
 **PIO8 — UI responsiveness benchmark, QA, and closure (P1, S)**
+
+**Status:** done 2026-12-07 after the manual desktop pass; the PIO track is
+closed.
 
 - Extend the development benchmark with an offscreen UI step: open from a
   path, open from a recent entry, switch design, undo/redo, save, and autosave
