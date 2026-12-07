@@ -28,7 +28,7 @@ from ..application.use_cases.read_project import (
     ReadProjectDesign,
 )
 from ..application.use_cases.save_project import SaveProject
-from ..application.use_cases.write_project import ProjectWriteResult
+from ..application.use_cases.write_project import ProjectWriteRequest, ProjectWriteResult
 from ..domain.projects.project import Project
 from ..domain.simulation.run import SimulationRun
 from .i18n import Translator
@@ -161,9 +161,34 @@ class ProjectIO:
             raise RuntimeError("save worker produced no payload")
         return value
 
-    def write_project(self, path: Path, prepared: PreparedProject) -> ProjectWriteResult:
-        """Write a prepared project and reopen it in one worker."""
+    def write_project(
+        self,
+        request: ProjectWriteRequest,
+        *,
+        confirm: Callable[[PreparedProject], bool] | None = None,
+    ) -> ProjectWriteResult | None:
+        """Prepare, confirm, write, and reopen one project.
 
+        This coordinator owns the prepared payload and closes it exactly once.
+        ``None`` means the confirmation declined the write; nothing was written.
+        """
+
+        if request.design_only or request.session is None:
+            prepared = self.prepare_payload(request.project)
+        else:
+            prepared = self.prepare_session_payload(
+                request.session,
+                request.project,
+                retained_only=request.retained_only,
+            )
+        try:
+            if confirm is not None and not confirm(prepared):
+                return None
+            return self._write_reopen(request.path, prepared)
+        finally:
+            prepared.close()
+
+    def _write_reopen(self, path: Path, prepared: PreparedProject) -> ProjectWriteResult:
         progress = self._progress_dialog("status.writing", "dialog.save_title")
         worker = ProjectWriteWorker(
             SaveProject(self.repository),

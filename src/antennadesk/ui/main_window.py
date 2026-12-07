@@ -124,7 +124,7 @@ from ..application.use_cases.update_dipole_design import (
     UpdateDipoleDesign,
     UpdateDipoleDesignCommand,
 )
-from ..application.use_cases.write_project import ProjectWriteResult
+from ..application.use_cases.write_project import ProjectWriteRequest, ProjectWriteResult
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.balun import BalunLoss
 from ..domain.antennas.beverage import BeverageParameters
@@ -6185,7 +6185,6 @@ class MainWindow(QMainWindow):
         if retained_only is None:
             retained_only = self._retained_only_on_save
         before = self._history_snapshot()
-        prepared: PreparedProject | None = None
         write_result: ProjectWriteResult | None = None
         try:
             if design_only:
@@ -6201,46 +6200,21 @@ class MainWindow(QMainWindow):
                 project = self._apply_fields()
             after = self._history_snapshot()
             self._record_history("history.save", before, after)
-            if design_only:
-                prepared = self._project_io.prepare_payload(project)
-            elif self._session is not None:
-                prepared = self._project_io.prepare_session_payload(
-                    self._session,
-                    project,
-                    retained_only=retained_only,
-                )
-            else:
-                prepared = self._project_io.prepare_payload(project)
-            size = prepared.compressed_bytes
-            if size > MAX_PROJECT_SIZE_BYTES:
-                if design_only:
-                    self._show_error(
-                        self._translator.t(
-                            "error.save",
-                            message=("the design-only project still exceeds the container limit"),
-                        )
-                    )
-                    return False
-                return self._handle_oversized_project(
-                    size,
-                    MAX_PROJECT_SIZE_BYTES,
+            write_result = self._project_io.write_project(
+                ProjectWriteRequest(
                     path=path,
-                )
-            if size > PROJECT_SIZE_WARNING_BYTES:
-                answer = QMessageBox.warning(
-                    self,
-                    self._translator.t("app.title"),
-                    self._translator.t(
-                        "dialog.large_project",
-                        size=size / (1024 * 1024),
-                        expanded=prepared.expanded_bytes / (1024 * 1024),
-                    ),
-                    QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
-                    QMessageBox.StandardButton.Save,
-                )
-                if answer != QMessageBox.StandardButton.Save:
-                    return False
-            write_result = self._project_io.write_project(path, prepared)
+                    project=project,
+                    session=self._session,
+                    design_only=design_only,
+                    retained_only=retained_only,
+                ),
+                confirm=lambda prepared: self._confirm_save(
+                    prepared,
+                    design_only=design_only,
+                ),
+            )
+            if write_result is None:
+                return False
         except ProjectPayloadTooLargeError as exc:
             if design_only:
                 self._show_error(self._translator.t("error.save", message=str(exc)))
@@ -6253,9 +6227,6 @@ class MainWindow(QMainWindow):
         except Exception as exc:
             self._show_error(self._translator.t("error.save", message=str(exc)))
             return False
-        finally:
-            if prepared is not None:
-                prepared.close()
         self._current_path = path
         if design_only:
             self._project = project
@@ -6296,6 +6267,38 @@ class MainWindow(QMainWindow):
         self._update_actions()
         self._last_status_key = "status.saved_design_only" if design_only else "status.saved"
         self._update_status_text()
+        return True
+
+    def _confirm_save(self, prepared: PreparedProject, *, design_only: bool) -> bool:
+        size = prepared.compressed_bytes
+        if size > MAX_PROJECT_SIZE_BYTES:
+            if not design_only:
+                raise ProjectPayloadTooLargeError(
+                    "the prepared project exceeds the container limit",
+                    size=size,
+                    limit=MAX_PROJECT_SIZE_BYTES,
+                    expanded=False,
+                )
+            self._show_error(
+                self._translator.t(
+                    "error.save",
+                    message="the design-only project still exceeds the container limit",
+                )
+            )
+            return False
+        if size > PROJECT_SIZE_WARNING_BYTES:
+            answer = QMessageBox.warning(
+                self,
+                self._translator.t("app.title"),
+                self._translator.t(
+                    "dialog.large_project",
+                    size=size / (1024 * 1024),
+                    expanded=prepared.expanded_bytes / (1024 * 1024),
+                ),
+                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
+                QMessageBox.StandardButton.Save,
+            )
+            return answer == QMessageBox.StandardButton.Save
         return True
 
     def _ask_oversized_project(self, size: int, limit: int) -> str:

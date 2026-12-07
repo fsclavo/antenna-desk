@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Project saves use one prepare→confirm→write→reopen coordinator.** The
+  prepared payload has a single owner and is closed exactly once; write and
+  reopen run off the GUI thread, and a successful write with a failed reopen
+  is reported distinctly while the in-memory project stays usable.
 - **Project saves write and reopen off the GUI thread.** The prepared
   container is written and its session reopened in one worker; a successful
   write with a failed reopen is reported as such instead of a save failure.

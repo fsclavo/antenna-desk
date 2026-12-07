@@ -7,7 +7,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from ...domain.projects.project import Project
 from ..project_session import ProjectSession
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectWriteRequest:
+    path: Path
+    project: Project
+    session: ProjectSession | None = None
+    design_only: bool = False
+    retained_only: bool = False
 
 
 @dataclass(frozen=True, slots=True)

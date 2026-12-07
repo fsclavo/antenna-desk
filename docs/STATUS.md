@@ -1,33 +1,27 @@
 # Project status
 
-**Updated:** 2026-12-02
+**Updated:** 2026-12-07
 **Latest published release:** `0.14.0` (2026-12-01)
 **Development schema:** `76`
 **Current product track:** post-1.2 dual-polarization Yagi (DP3 complete;
-DP3P complete; DP4 complete; PIO5 partial (worker write/reopen); coordinator next)
+DP3P complete; DP4 complete; PIO5 done, PIO6 next)
 
 ## Where we are
 
-- PIO5 is **partially delivered 2026-12-03**. `ProjectWriteWorker` and
-  `ProjectIO.write_project()` write the prepared container and reopen the
-  session in one worker; Save, Save As, Save Design Only, and compaction use
-  it. A successful write with a failed reopen returns
-  `written_reopen_failed` instead of a plain save error. The single-owner
-  prepare→confirm→write→reopen coordinator and spool ownership remain. Gate:
-  **5,153 passed, 1 skipped**; solver-marked integration: **205 passed**.
+- PIO5 is **done 2026-12-07**. `ProjectIO.write_project()` owns the whole
+  prepare → confirmation → write → reopen coordinator and closes the prepared
+  payload exactly once. Save, Save As, Save Design Only, and compaction no
+  longer prepare or write on the GUI thread. A successful write with a failed
+  reopen is reported as `written_reopen_failed`; the window keeps the in-memory
+  project and marks it dirty. Gate: **5,153 passed, 1 skipped**; solver-marked
+  integration: **205 passed**. PIO6 is next.
 
 - PIO4 is **done 2026-12-03**. Undo/redo restores request only the
   selected design. Design switches use a dedicated `TaskRunner`: one read at a
   time, the newest request is coalesced, older generations are discarded, and
   failures leave the previous project usable. The initial open keeps its
   synchronous DTO fast path. Gate: **5,153 passed, 1 skipped**; solver-marked
-  integration: **205 passed**. PIO5 is next.
-
-- PIO4 is **partially delivered 2026-12-03**. Undo/redo snapshot restore now
-  collects band plans for every design but loads results only for the
-  selected design; the previous all-design loop is gone. The asynchronous
-  design-switch read with generation-guarded stale results remains. Tests:
-  `tests/ui/test_main_window_undo.py` and the project suite pass (55 passed).
+  integration: **205 passed**.
 
 - PIO3 is **done 2026-12-02**. `ReadProject` and `ProjectReadWorker` open the
   session, select the design, and hydrate only the initial result in one
@@ -36,7 +30,7 @@ DP3P complete; DP4 complete; PIO5 partial (worker write/reopen); coordinator nex
   share it. `_set_project()` consumes the DTO's cached winner without a second
   accessor call. A Qt test proves result hydration runs off the GUI thread.
   Gate: **5,153 passed, 1 skipped**; solver-marked integration: **205 passed**.
-  PIO4 is next. No container/schema change.
+  No container/schema change.
 
 - PIO2 is **done 2026-12-02**. `ProjectSession.latest_result()` selects the
   newest single run or band batch from `run_index.created_at`, merges
@@ -462,10 +456,10 @@ DP3P complete; DP4 complete; PIO5 partial (worker write/reopen); coordinator nex
 1. Verify the published 0.14.0 artifacts and checksums on the target desktops,
    including the Windows installer/portable zip. Publication checks are in
    [`RELEASE_QA_0.14.0.md`](archive/releases/RELEASE_QA_0.14.0.md).
-2. Continue the **PIO** project-file track: PIO1–PIO3 are done; implement PIO4
-   (read path for design switch and undo/redo), then PIO5. DP4 and the DP3P
-   track are complete. Keep DP5 blocked on the boom ADR and a traceable
-   reference.
+2. Continue the **PIO** project-file track: PIO1–PIO5 are done. Implement PIO6
+   (background autosave/recovery) and PIO8 (benchmark and QA closure); PIO7 is
+   optional. DP4 and the DP3P track are complete. Keep DP5 blocked on the boom
+   ADR and a traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
