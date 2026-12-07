@@ -166,19 +166,20 @@ experimental solver: the Galerkin bases are consistent with the published
 corrected-MININEC gamma comparator, free-space and finite-ground results agree
 with `nec2c` within about 0.1 dB, the project's NEC decks parse, and the
 existing parser/normalizer accept the output. Evidence is B; no measured
-reference is recorded yet.
+reference is available and MW3 is waived (2026-12-07).
 
 The planned track is MW1–MW8 in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md):
 
 1. **MW1** strategy ADR and evidence contract;
 2. **MW2** cross-engine regression benchmark;
-3. **MW3** measured validation gate;
+3. **MW3** measured validation gate (waived 2026-12-07; reopen if a
+   measurement appears);
 4. **MW4** process lifecycle, cancellation, and concurrency spike;
 5. **MW5** packaging, licensing, and CI spike;
 6. **MW6** optional experimental solver MVP, application-level preference,
    fixed `bs2`, capability gating;
-7. **MW7** promotion/evidence decision;
+7. **MW7** experimental release/evidence decision; promotion only with MW3;
 8. **MW8** dependency maintenance and update automation.
 
 The preference is application-level, not per antenna. Capability gating is per

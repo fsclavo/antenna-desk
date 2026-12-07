@@ -3,10 +3,25 @@
 **Updated:** 2026-12-07
 **Latest published release:** `0.15.0` (2026-12-07)
 **Development schema:** `76`
-**Current product track:** optional high-fidelity solver track (MW1, MW2, and
-MW5 done; MW4 lifecycle next; MW3 measurement blocked)
+**Current product track:** optional high-fidelity solver track (MW1, MW2,
+MW4, and MW5 done; MW3 waived; MW6 next; MW7 experimental review)
 
 ## Where we are
+
+- MW3 is **waived 2026-12-07**: no traceable measurement is available and none
+  is planned. MoMWire stays experimental and no accuracy claim is made. MW6 can
+  implement the optional experimental adapter; MW7 reviews the experimental
+  release. Promotion to a validated/high-fidelity mode remains unavailable until
+  a measurement exists. See the ADR-0063 amendment.
+
+- MW4 is **done 2026-12-07 on Linux**; Windows verification is pending. The
+  selected lifecycle is one resident `momwire-nec2c-bs2` process per worker
+  with one pinned basis, `NX` framing, process termination for timeout/cancel,
+  and restart after a crash. Startup is about 0.37 s, then 4–7 ms per light
+  deck; four workers handled 16 decks in 0.63 s. Subprocess per run remains the
+  single-run fallback (0.42 s). Mixed-basis tasks reproduced wrong-basis
+  results (1/320 and 3/640), so the in-process drop-in remains test-only. See
+  [`MW4_LIFECYCLE.md`](MW4_LIFECYCLE.md).
 
 - MW5 is **done 2026-12-07**. The `solvers` optional extra pins
   `momwire==0.100.0`; the MIT license is audited and the wheel matrix covers
@@ -21,8 +36,9 @@ MW5 done; MW4 lifecycle next; MW3 measurement blocked)
   log-periodic, trap, finite ground, stacked ideal/network, `LD`/`TL`, and the
   Cebik gamma stress case. It checks the published NBS/Moxon gains and supports
   `--check-determinism`. Ten cases pass; the gamma NEC/MININEC split and the
-  high-Q trap impedance are recorded differences. Evidence B; MW3 is still the
-  measured gate. See [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md).
+  high-Q trap impedance are recorded differences. Evidence B; MW3 is waived,
+  so MoMWire remains experimental. See
+  [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md).
 
 - 0.15.0 is **published 2026-12-07**. It packages the DP3 branch-line hybrid
   (schema 76), DP4 CP optimizer and polarization view, the DP3P performance
@@ -35,9 +51,10 @@ MW5 done; MW4 lifecycle next; MW3 measurement blocked)
 - MW1 is **done 2026-12-07**. ADR-0063 fixes `nec2c` as the default,
   MoMWire as an opt-in experimental solver, application-level preference,
   solver/basis/version identity, per-model/spec capability gating, no solver
-  mixing or silent fallback, evidence B until MW3, naming rules, and kill
-  criteria. No production code or dependency change. MW2 is complete; MW3 is
-  the measured gate and MW4 is next. See
+  mixing or silent fallback, evidence B while MW3 is waived, naming rules,
+  and kill criteria. No production code or dependency change. MW2 and MW4 are
+  complete; MW3 is waived (no measurement) and MW6 is next, followed by the
+  MW7 experimental review. See
   [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md).
 
 - PIO8 is **done 2026-12-07** after the manual desktop checklist passed with

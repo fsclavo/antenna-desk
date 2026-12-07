@@ -93,6 +93,7 @@ and feature, checks the published NBS/Moxon references, adds the Cebik gamma
 stress case, and records the two known cross-engine differences above. Ten
 cases pass the cross-engine tolerances and two are classified as known. The
 harness does not
-justify a production solver integration on its own: evidence remains **B**, and
-MW3 (a traceable measurement) is still the validation gate. No production code
-path imports the harness, and MoMWire remains an optional experimental extra.
+justify a production solver integration on its own: evidence remains **B**,
+MW3 is waived (2026-12-07), and MoMWire remains experimental. A future
+traceable measurement would reopen the validation gate. No production code path
+imports the harness, and MoMWire remains an optional experimental extra.

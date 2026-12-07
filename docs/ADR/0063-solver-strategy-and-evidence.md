@@ -83,9 +83,9 @@ include the solver label when more than one solver exists in the project.
 
 ### 6. Evidence and naming
 
-- Evidence stays **B** until MW3 measures at least one ground case and one
-  gamma/close-spaced case. Until then the UI and reports say
-  **"MoMWire (experimental)"**.
+- Evidence stays **B** while MW3 is waived (2026-12-07; see amendment 11),
+  or until it measures at least one ground case and one gamma/close-spaced
+  case. The UI and reports say **"MoMWire (experimental)"**.
 - "High accuracy", "validated", or equivalent claims are prohibited before
   MW3 and MW7.
 - Numerical differences are reported as model-relative; no absolute accuracy or
@@ -115,7 +115,45 @@ stays out of production, if any of these fail:
 
 MW7 decides promotion only after MW3, MW6, and a report/UX review. Promotion
 requires measured evidence, stable parallel optimizer behavior, a performance
-budget, and an explicit release note. It is a separate decision from this ADR.
+budget, and an explicit release note. The experimental release review depends
+on MW6 alone; promotion remains unavailable while MW3 is waived (amendment 11).
+It is a separate decision from this ADR.
+
+### 10. Amendment 2026-12-07 — MW4 lifecycle
+
+MW4 measured four lifecycle designs on Linux x86_64 with MoMWire 0.100.0. The
+**resident `momwire-nec2c-bs2` process per worker** is selected for batch and
+optimizer paths: one pinned basis per process, `NX` framing, process
+termination for timeout/cancel, restart after a crash, and a pool of workers
+for parallel optimization. Startup is paid once (about 0.37 s), then a light
+deck solves in 4–7 ms; four workers handled 16 decks in 0.63 s.
+
+Subprocess per run remains the single-run fallback (0.42 s per deck). The
+in-process drop-in with a global lock is test-only: it serializes solves, a
+crash takes down the application, and mixed-basis tasks reproduced wrong-basis
+results (1/320 and 3/640 in dedicated runs). The direct solver API is not used
+in MW6: it is private and returns impedance only.
+
+Windows console hiding and crash behavior remain to be verified on a Windows
+runner before MW6 enables the extra. Evidence stays B; this amendment does not
+change the default solver or any numerical result. See
+[`MW4_LIFECYCLE.md`](../MW4_LIFECYCLE.md).
+
+### 11. Amendment 2026-12-07 — MW3 waived; experimental-only continuation
+
+No traceable measurement is available and none is planned. MW3 is waived; the
+project will not claim "high accuracy" or promote MoMWire to a validated mode.
+MoMWire remains opt-in, evidence B, and labeled **"MoMWire (experimental)"**
+indefinitely.
+
+MW6 may implement the optional experimental adapter. MW7 reviews it as an
+experimental release and may keep it experimental, keep it as a validation tool,
+or close the track. The promotion branch of MW7 remains unavailable until a
+reopened MW3 produces a traceable measurement; it is not a blocker for the
+experimental path. All other constraints remain: no default change, no solver
+mixing, no silent fallback, per-model/spec capability gating, and explicit
+limitations. If a measurement appears later, reopen MW3 and the promotion
+branch.
 
 ## Consequences
 
@@ -152,7 +190,9 @@ budget, and an explicit release note. It is a separate decision from this ADR.
 ## Follow-up
 
 - MW2: dev-only cross-engine harness with explicit tolerances.
-- MW3: measured validation gate; blocks any accuracy claim.
+- MW3: waived 2026-12-07; blocks any accuracy claim and promotion until
+  reopened by a traceable measurement.
 - MW4: process lifecycle and concurrency spike.
 - MW5: packaging, licensing, and CI spike.
-- MW6–MW8: optional experimental MVP, promotion gate, maintenance.
+- MW6–MW8: optional experimental MVP, experimental release review, and
+  maintenance; promotion only after a reopened MW3.

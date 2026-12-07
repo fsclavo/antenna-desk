@@ -15,6 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `--check-determinism`. Ten cases pass the cross-engine tolerances; the gamma
   NEC/MININEC split and the high-Q trap impedance remain recorded differences.
   No production dependency, schema, or solver default changes.
+- **MoMWire lifecycle spike completed (MW4).** Selected one resident
+  `momwire-nec2c-bs2` process per worker with one pinned basis, process
+  termination for timeout/cancel, and restart after a crash. Startup is about
+  0.37 s, then 4–7 ms per light deck; four workers handled 16 decks in 0.63 s.
+  Mixed-basis tasks reproduced wrong-basis results (1/320 and 3/640), so the
+  in-process drop-in remains test-only. Windows verification is pending.
+- **MoMWire stays experimental; the MW3 measurement is waived.** No traceable
+  measurement is available, so the optional solver will not be promoted or
+  claim high accuracy. MW6 can implement the experimental adapter; MW7 reviews
+  the experimental release. Promotion remains blocked on a future measurement.
 
 ## [0.15.0] - 2026-12-07
 
