@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+import antennadesk.simulation.momwire.solver as solver_module
 from antennadesk.domain.antennas.antenna import AntennaModel
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.feed import FeedPoint
@@ -82,20 +83,36 @@ _OUTPUT = "\n".join(
 ) + "\n"
 
 if "-version" in sys.argv:
+    if os.environ.get("FAKE_MOMWIRE_VERSION_FAIL"):
+        raise SystemExit(1)
     print("NEC2 momwire-nec2c-bs2 [sb] 0.100.0")
     raise SystemExit(0)
 
 first = sys.stdin.readline()
-if not first:
+if not first or os.environ.get("FAKE_MOMWIRE_NO_RESIDENT"):
     raise SystemExit(0)
 print("")
 print(_VERSION)
 sys.stdout.flush()
+if os.environ.get("FAKE_MOMWIRE_STDERR"):
+    sys.stderr.write("fake stderr\n")
+    sys.stderr.flush()
+    time.sleep(0.05)
+frames = 0
 body = [first.rstrip("\n")]
 for line in sys.stdin:
     if line.strip().upper() == "NX":
         if any(item.strip() for item in body):
-            time.sleep(float(os.environ.get("FAKE_MOMWIRE_DELAY", "0")))
+            frames += 1
+            if frames > 1 and os.environ.get("FAKE_MOMWIRE_DIE_ON_DECK"):
+                raise SystemExit(0)
+            if frames > 1 and os.environ.get("FAKE_MOMWIRE_BAD_OUTPUT"):
+                print(_VERSION)
+                sys.stdout.flush()
+                body = []
+                continue
+            if frames > 1:
+                time.sleep(float(os.environ.get("FAKE_MOMWIRE_DELAY", "0")))
             sys.stdout.write(_OUTPUT)
             print(_VERSION)
             sys.stdout.flush()
@@ -312,4 +329,168 @@ def test_a_model_below_ground_fails_visibly_before_the_worker(
     result = solver.run(model, _spec())
     assert result.status is SimulationStatus.ERROR
     assert "geometry.below_ground" in [diagnostic.code for diagnostic in result.diagnostics]
+    solver.close()
+
+
+class _LateToken:
+    def __init__(self, after: int = 1) -> None:
+        self._calls = 0
+        self._after = after
+
+    def is_cancelled(self) -> bool:
+        self._calls += 1
+        return self._calls > self._after
+
+
+def test_constructor_rejects_invalid_limits(tmp_path: Path) -> None:
+    executable = _fake_executable(tmp_path)
+
+    with pytest.raises(ValueError):
+        MoMWireSolver(executable, max_output_bytes=0)
+    with pytest.raises(ValueError):
+        MoMWireSolver(executable, version_timeout_s=0)
+    with pytest.raises(ValueError):
+        MoMWireSolver(executable, startup_timeout_s=0)
+
+
+def test_version_reports_a_launch_failure(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    def fail(*args: object, **kwargs: object) -> object:
+        raise OSError("boom")
+
+    monkeypatch.setattr(solver_module.subprocess, "run", fail)
+
+    with pytest.raises(SolverNotAvailable, match="could not run MoMWire"):
+        solver.version()
+
+
+def test_version_rejects_a_failed_command(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MOMWIRE_VERSION_FAIL", "1")
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    with pytest.raises(SolverNotAvailable, match="failed with exit code"):
+        solver.version()
+
+
+def test_cancel_before_start_does_not_launch_a_worker(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+    token = _Token()
+    token.cancel()
+
+    result = solver.run(_model(), _spec(), cancel_token=token)
+
+    assert result.status is SimulationStatus.CANCELLED
+    assert solver._worker is None
+    solver.close()
+
+
+def test_lock_timeout_is_visible(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+    solver.version()
+    assert solver._lock.acquire(blocking=False)
+    try:
+        result = solver.run(_model(), _spec(timeout_s=0.01))
+    finally:
+        solver._lock.release()
+
+    assert result.status is SimulationStatus.ERROR
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.timeout"]
+    solver.close()
+
+
+def test_cancel_while_waiting_for_the_worker_is_visible(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+    solver.version()
+    assert solver._lock.acquire(blocking=False)
+    try:
+        result = solver.run(
+            _model(),
+            _spec(timeout_s=10.0),
+            cancel_token=_LateToken(),
+        )
+    finally:
+        solver._lock.release()
+
+    assert result.status is SimulationStatus.CANCELLED
+    solver.close()
+
+
+def test_worker_startup_failure_is_visible(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MOMWIRE_NO_RESIDENT", "1")
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    result = solver.run(_model(), _spec())
+
+    assert result.status is SimulationStatus.ERROR
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.not_available"]
+    solver.close()
+
+
+def test_worker_death_during_a_deck_is_visible(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MOMWIRE_DIE_ON_DECK", "1")
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    result = solver.run(_model(), _spec())
+
+    assert result.status is SimulationStatus.ERROR
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.execution_error"]
+    solver.close()
+
+
+def test_malformed_frame_is_a_visible_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MOMWIRE_BAD_OUTPUT", "1")
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    result = solver.run(_model(), _spec())
+
+    assert result.status is SimulationStatus.ERROR
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.execution_error"]
+    solver.close()
+
+
+def test_worker_stderr_is_captured(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MOMWIRE_STDERR", "1")
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    result = solver.run(_model(), _spec())
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert "fake stderr" in result.stderr
+    solver.close()
+
+
+def test_writer_failure_is_a_visible_input_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    def fail(*args: object, **kwargs: object) -> object:
+        raise ValueError("bad deck")
+
+    monkeypatch.setattr(solver_module, "write_nec2_input", fail)
+
+    result = solver.run(_model(), _spec())
+
+    assert result.status is SimulationStatus.ERROR
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.input_error"]
     solver.close()

@@ -104,3 +104,23 @@ published checksums below are authoritative.
 
 The locally built artifacts in `dist/` were used for the pre-tag smoke checks;
 their hashes differ from the workflow rebuild and are not release checksums.
+
+
+## Tag CI follow-up (2026-12-08)
+
+The tag CI run [`48059109821`](https://github.com/fsclavo/antenna-desk/actions/runs/48059109821)
+had two red jobs: the Python 3.13 `test_main_window_*.py` batch hit its 300 s
+timeout, and the simulation coverage gate reported 89% (the new MoMWire
+adapter's error paths were not yet covered). The release workflow and the
+published artifacts were unaffected.
+
+A follow-up on `main` adds MoMWire adapter coverage for version/warmup/worker
+failure, malformed output, stderr, lock timeout/cancel, and writer errors
+(simulation coverage is above 90%), and raises the main-window UI batch
+timeout to 600 s. The next tag/release should be green; the v0.16.0 artifacts
+and checksums remain valid.
+
+## Known limitations
+
+- The Windows console-hidden visual check still needs a Windows desktop.
+- MW3 is waived; MoMWire remains experimental and no accuracy claim is made.
