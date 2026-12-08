@@ -1,25 +1,29 @@
 # Project status
 
 **Updated:** 2026-12-08
-**Latest published release:** `0.16.1` (2026-12-08)
+**Latest published release:** `0.16.2` (2026-12-08)
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
-0.16.0); **0.16.1 published 2026-12-08; 0.16.2 prepared**; Windows console
+0.16.0); **0.16.2 published 2026-12-08**; Windows desktop timing and console
 visual check pending
 
 ## Where we are
 
-- 0.16.2 is **prepared 2026-12-08**. It fixes the frozen Windows MoMWire worker
-  silently running the pure-Python fallback: the vendored OpenMP/MSVC DLLs were
-  only in `_internal/momwire.libs`, so the extension's loader did not find them.
-  The bundle now also places them beside the `.pyd` files, and the build and
-  installer smoke tests gate on the worker's `--check-accelerator`. No schema,
-  project-format, default-solver, or Linux bundle change. See
+- 0.16.2 is **published 2026-12-08**. It fixes the frozen Windows MoMWire
+  worker silently running the pure-Python fallback: the vendored OpenMP/MSVC
+  DLLs were only in `_internal/momwire.libs`, so the extension's loader did not
+  find them. The bundle now also places them beside the `.pyd` files, and the
+  build and installer smoke tests gate on the worker's `--check-accelerator`.
+  The Windows tag job and the published Linux workers report
+  `MoMWire 0.102.0 accelerator: avx2`; all six checksums verify, and the user
+  confirmed the published Windows build works correctly on 2026-12-08. No
+  schema, project-format, default-solver, or Linux bundle change. See
+  [`RELEASE_QA_0.16.2.md`](archive/releases/RELEASE_QA_0.16.2.md) and
   [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
 
-- 0.16.1 is **published 2026-12-08**. It is a patch for the
-  `ProjectReadError` unknown-design path plus the test/CI coverage and
+- 0.16.1 is the **previous release, published 2026-12-08**. It is a patch for
+  the `ProjectReadError` unknown-design path plus the test/CI coverage and
   timeout follow-up. No solver, schema, or UI behavior changes; the 0.16.0
   features and bundled MoMWire worker are unchanged. The tag workflow
   [`48076569103`](https://github.com/fsclavo/antenna-desk/actions/runs/48076569103)
@@ -586,11 +590,13 @@ visual check pending
 
 ## Next
 
-1. On a Windows desktop, verify the published **0.16.1** installer/portable zip
-   and the console-hidden worker behavior. The tag workflow already ran the
-   frozen `--version`, `--check-solver`, `--check-momwire`, install, and uninstall
+1. Record Windows timing numbers for a representative solve/optimization with
+   the published **0.16.2** build and, if not already observed, verify the
+   console-hidden worker behavior. The functional Windows check passed, and the
+   tag workflow ran the frozen `--version`, `--check-solver`,
+   `--check-momwire`, installed `--check-accelerator`, and install/uninstall
    smoke tests. Checks are in
-   [`RELEASE_QA_0.16.1.md`](archive/releases/RELEASE_QA_0.16.1.md).
+   [`RELEASE_QA_0.16.2.md`](archive/releases/RELEASE_QA_0.16.2.md).
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path; a Windows console
    visual check remains pending. Keep DP5 blocked on the boom ADR and a
