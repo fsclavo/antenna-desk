@@ -6,8 +6,8 @@
 - **ADR:** [ADR-0064](../../ADR/0064-parallel-solver-runs.md)
 - **Backlog:** [`AUTONOMOUS_BACKLOG.md`](../../AUTONOMOUS_BACKLOG.md)
   §Parallel solver workers
-- **Status:** PW1–PW5 implemented; Windows CI pool verification and optional
-  desktop timing remain.
+- **Status:** PW1–PW5 implemented and CI-verified; optional desktop timing
+  remains.
 
 ## What was implemented
 
@@ -50,6 +50,7 @@
 - Feed-network reconstruction is serialized inside each wrapper.
 - Per-worker memory is not yet auto-limited; the user-facing count remains the
   control.
-- The Windows real-worker pool test runs in the advisory MoMWire Windows job;
-  the local gate cannot execute it.
+- The real-worker pool test runs in both advisory MoMWire CI jobs. Run
+  [`48133027036`](https://github.com/fsclavo/antenna-desk/actions/runs/48133027036)
+  passed the Linux and Windows `Parallel worker pool` steps.
 - MW3 remains waived; MoMWire stays experimental and no accuracy claim is made.

@@ -6,7 +6,7 @@
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 0.16.0); **0.16.2 published 2026-12-08**; **parallel solver workers PW1–PW5
-implemented 2026-12-08**; Windows CI pool check and timing optional
+implemented and CI-verified 2026-12-08**; desktop timing optional
 
 ## Where we are
 
@@ -17,8 +17,8 @@ implemented 2026-12-08**; Windows CI pool check and timing optional
   optimizer paths use the same generation-synchronous batch evaluation, so a
   fixed seed and budget produce identical evaluations and best design. The
   worker controls are engine-aware, and a report-only benchmark plus a
-  real-worker integration test cover 1/2/4 workers. Windows CI pool verification
-  and optional desktop timing remain. See
+  real-worker integration test cover 1/2/4 workers. The Linux and Windows CI
+  pool steps pass; desktop timing remains optional. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Parallel solver workers.
 
 - 0.16.2 is **published 2026-12-08**. It fixes the frozen Windows MoMWire
@@ -601,9 +601,8 @@ implemented 2026-12-08**; Windows CI pool check and timing optional
 
 ## Next
 
-1. Verify the parallel solver worker track in Windows CI (the real-worker pool
-   integration test) and optionally record desktop timing. PW1–PW5 are
-   implemented 2026-12-08; see
+1. Optionally record desktop timing for the parallel worker track. PW1–PW5 are
+   implemented and CI-verified 2026-12-08; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Parallel solver workers.
 2. Optionally record Windows timing numbers for a representative
    solve/optimization with the published **0.16.2** build. The functional
