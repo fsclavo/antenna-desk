@@ -1,27 +1,31 @@
 # Project status
 
 **Updated:** 2026-12-07
-**Latest published release:** `0.15.0` (2026-12-07)
+**Latest published release:** `0.16.0` (2026-12-08)
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
-done; MW3 waived) plus the B1 bundled-worker packaging slice (Linux done;
-Windows pending); **0.16.0 prepared, not yet published**
+done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
+0.16.0); Windows console visual check pending
 
 ## Where we are
 
-- 0.16.0 is **prepared 2026-12-07**, not yet tagged or published. It contains
-  schema 77, the optional experimental MoMWire adapter through the bundled
-  worker, the MW8 dependency policy, and the progress-label fix. Linux wheel,
-  sdist, AppImage, and Debian artifacts are built and checksummed; the tag
-  workflow will build Windows. See
+- 0.16.0 is **published 2026-12-08**. It contains schema 77, the optional
+  experimental MoMWire adapter through the bundled worker, the MW8 dependency
+  policy, and the progress-label fix. The tag workflow
+  [`48059110041`](https://github.com/fsclavo/antenna-desk/actions/runs/48059110041)
+  published **12 assets** (six packages and six checksums); all six checksums
+  verify. Windows bundle, portable zip, and installer smoke tests passed,
+  including `--check-momwire`; the visual console-hidden check remains
+  pending. See
   [`RELEASE_QA_0.16.0.md`](archive/releases/RELEASE_QA_0.16.0.md).
 
-- B1 (bundled MoMWire worker) is **done on Linux 2026-12-07**; the Windows
-  build is updated and pending verification. The onedir bundle now includes a
-  second `momwire-nec2c-bs2` executable sharing `_internal`; the worker reports
-  0.102.0, the frozen app finds it with `--check-momwire`, and the adapter
-  smoke and license audit pass. The Linux bundle grows from 339 MB to 388 MB
-  (+49 MB). Release gate: **5,185 passed, 1 skipped**. See
+- B1 (bundled MoMWire worker) is **done 2026-12-07**. The onedir bundle now
+  includes a second `momwire-nec2c-bs2` executable sharing `_internal`; the
+  worker reports 0.102.0, the frozen app finds it with `--check-momwire`, and
+  the adapter smoke and license audit pass. The Linux bundle grows from 339 MB
+  to 388 MB (+49 MB). The 0.16.0 tag workflow built and smoke-tested the
+  Windows bundle and installer; the visual console check is still pending.
+  Release gate: **5,185 passed, 1 skipped**. See
   [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
 
 - MW8 is **done 2026-12-07**. The `solvers` extra is
@@ -562,14 +566,14 @@ Windows pending); **0.16.0 prepared, not yet published**
 
 ## Next
 
-1. Tag and publish **0.16.0** after the Windows tag workflow passes. Verify the
-   Windows installer/portable zip and all six checksums; the local Linux
-   artifacts and checks are in
+1. Verify the published **0.16.0** artifacts on the target desktops, including
+   the Windows installer/portable zip and the console-hidden worker behavior.
+   Publication checks are in
    [`RELEASE_QA_0.16.0.md`](archive/releases/RELEASE_QA_0.16.0.md).
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path; a Windows console
-   check remains pending. Keep DP5 blocked on the boom ADR and a traceable
-   reference.
+   visual check remains pending. Keep DP5 blocked on the boom ADR and a
+   traceable reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

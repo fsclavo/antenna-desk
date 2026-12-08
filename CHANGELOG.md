@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.16.0] - 2026-12-07
+## [0.16.0] - 2026-12-08
 
 This release adds the optional experimental MoMWire adapter, schema 77 solver
 metadata, the frozen worker in the desktop bundle, and the maintenance policy.

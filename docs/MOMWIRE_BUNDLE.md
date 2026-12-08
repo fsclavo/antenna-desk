@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-07
 
-**Status:** Linux verified; Windows build updated and pending verification
+**Status:** Linux verified; Windows bundle built and smoke-tested by the
+0.16.0 tag workflow; console visual check pending
 **Related:** [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md),
 [`MW5_PACKAGING.md`](MW5_PACKAGING.md),
 [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md)
@@ -61,9 +62,11 @@ from the new `--check-momwire` diagnostic and the sibling locator.
 - leaves the worker in the bundle root so `find_momwire()` finds it; the NSIS
   installer already includes the whole bundle recursively.
 
-The Windows build and the visual console-hidden check still need a Windows
-runner or machine. The advisory `MoMWire experimental (Windows)` CI job tests
-the source/console-script path, not the frozen bundle.
+The 0.16.0 tag workflow built the Windows bundle and ran the frozen
+`--version`, `--check-solver`, `--check-momwire`, install, and uninstall smoke
+tests successfully. The visual console-hidden check still needs a Windows
+desktop. The advisory `MoMWire experimental (Windows)` CI job tests the
+source/console-script path, not the frozen bundle.
 
 ## Decision
 

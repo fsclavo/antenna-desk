@@ -88,8 +88,9 @@ status bar, and NEC deck comments use the display/export identity, for example
 The frozen onedir bundle includes a second `momwire-nec2c-bs2` executable next
 to `AntennaDesk`, built from the same spec and sharing `_internal`. The
 application finds it with `find_momwire()`; `antennadesk --check-momwire`
-prints the resolved path for QA. The Linux bundle is verified; the Windows
-build script is updated but still needs a Windows run. See
+prints the resolved path for QA. The Linux bundle is verified, and the 0.16.0
+tag workflow smoke-tested the Windows bundle and installer; the visual
+console-hidden check remains pending. See
 [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
 
 ## Windows
