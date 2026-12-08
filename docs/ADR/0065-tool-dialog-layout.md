@@ -82,3 +82,13 @@ frame API did not change. Optional result columns hide when no candidate reports
 them, and the element optimizer shows its integrated Pareto column only for
 multi-objective runs. Layout tests populate results and cover 1100×965,
 1366×768, and 1920×965 in English and Spanish.
+
+## Amendment 2026-12-08 — UX67 registry
+
+The remaining tool dialogs were measured through
+`tests/ui/test_tool_dialog_layout.py`. The registry covers 43 dialogs, including
+the five generator dialogs that keep their manual form scroll. Eleven high-risk
+surfaces now use `ToolDialogFrame`; every other dialog passes the action-row,
+minimum-height, and no-nested-scroll guard at 1366×768 and 1920×965 in English
+and Spanish. The measured inventory is in
+[`TOOL_DIALOG_LAYOUT.md`](../TOOL_DIALOG_LAYOUT.md).

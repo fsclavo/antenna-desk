@@ -8,6 +8,7 @@ import threading
 from uuid import UUID
 
 import pytest
+from helpers import assert_tool_dialog_layout
 from PySide6.QtWidgets import QDialog
 from pytestqt.qtbot import QtBot
 
@@ -148,6 +149,7 @@ def test_dialog_runs_a_1d_sweep_and_applies_a_selected_point(qtbot: QtBot) -> No
     assert result.completed_count == 11
     assert dialog._table.rowCount() == 11
     assert dialog._apply_best.isEnabled() is True
+    assert_tool_dialog_layout(dialog, qtbot)
     dialog._table.setCurrentCell(5, 0)
     assert dialog._apply_selected.isEnabled() is True
     selected = dialog.selected_parameters()
@@ -164,6 +166,7 @@ def test_dialog_uses_roe_labels_in_spanish(qtbot: QtBot) -> None:
 
     assert dialog._plot.getAxis("left").labelText == "ROE"
     assert dialog._table.horizontalHeaderItem(1).text() == "ROE"
+    assert_tool_dialog_layout(dialog, qtbot)
 
 
 def test_dialog_runs_a_2d_sweep_and_selects_a_cell(qtbot: QtBot) -> None:

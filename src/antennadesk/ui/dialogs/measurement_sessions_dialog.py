@@ -20,22 +20,21 @@ from PySide6.QtWidgets import (
     QTableWidgetItem,
     QTreeWidget,
     QTreeWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
 from ...domain.common.time import utc_now
 from ...domain.measurement import Measurement, MeasurementSession
 from ...domain.projects.project import Project
-from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
+from ..widgets.tool_dialog import ToolDialogFrame
 from .measurement_comparison_dialog import MeasurementComparisonDialog
 from .measurement_details_dialog import MeasurementDetailsDialog
 from .measurement_session_dialog import MeasurementSessionDialog
 
 
-class MeasurementSessionsDialog(QDialog):
+class MeasurementSessionsDialog(ToolDialogFrame):
     """Show sessions on a timeline and manage their measurements."""
 
     def __init__(
@@ -44,14 +43,15 @@ class MeasurementSessionsDialog(QDialog):
         project: Project,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("measurement.sessions_title"),
+            initial_size=(980, 680),
+            parent=parent,
+        )
         self._translator = translator
         self._project = project
         self._measurements: tuple[Measurement, ...] = ()
         self._unassigned_item: QTreeWidgetItem | None = None
-        self.setWindowTitle(translator.t("measurement.sessions_title"))
-        self.resize(*scaled_dialog_size(980, 680))
-
         self._timeline_label = QLabel(translator.t("measurement.sessions_timeline"), self)
         self._timeline_label.setWordWrap(True)
         self._tree = QTreeWidget(self)
@@ -131,14 +131,14 @@ class MeasurementSessionsDialog(QDialog):
         session_buttons.addWidget(self._edit_measurement)
         session_buttons.addWidget(self._compare)
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._timeline_label)
-        layout.addWidget(self._tree, 2)
-        layout.addWidget(self._details)
-        layout.addWidget(self._measurements_label)
-        layout.addWidget(self._measurements_table, 2)
-        layout.addLayout(session_buttons)
-        layout.addWidget(buttons)
+        content = self.content_layout
+        content.addWidget(self._timeline_label)
+        content.addWidget(self._tree, 2)
+        content.addWidget(self._details)
+        content.addWidget(self._measurements_label)
+        content.addWidget(self._measurements_table, 2)
+        self.footer_layout.addLayout(session_buttons)
+        self.footer_layout.addWidget(buttons)
 
         self.retranslate()
         self._reload()
@@ -264,6 +264,7 @@ class MeasurementSessionsDialog(QDialog):
                     QTableWidgetItem(value),
                 )
         self._update_buttons()
+        self.content_changed()
 
     def _update_buttons(self) -> None:
         session = self._selected_session()

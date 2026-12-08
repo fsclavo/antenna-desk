@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
-from helpers import make_completed_result
+from helpers import assert_tool_dialog_layout, make_completed_result
 from pytestqt.qtbot import QtBot
 
 from antennadesk.application.use_cases.add_design_variant import (
@@ -40,6 +40,7 @@ def test_comparison_dialog_shows_two_variants(
     assert dialog._table.rowCount() > 5
     assert dialog._table.columnCount() == 3
     assert dialog._note.isVisible() is False
+    assert_tool_dialog_layout(dialog, qtbot)
 
 
 def test_comparison_dialog_reports_missing_results(

@@ -7,7 +7,6 @@ from __future__ import annotations
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
@@ -15,7 +14,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QMessageBox,
     QPushButton,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -34,12 +32,12 @@ from ...domain.design.matching_design import (
     MATCHING_DESIGN_ORIGIN_SIMULATION,
     MatchingNetworkDesign,
 )
-from ..fonts import scaled_dialog_size
 from ..help import apply_form_help, apply_help
 from ..i18n import Translator
+from ..widgets.tool_dialog import ToolDialogFrame
 
 
-class MatchingNetworkDialog(QDialog):
+class MatchingNetworkDialog(ToolDialogFrame):
     def __init__(
         self,
         translator: Translator,
@@ -53,7 +51,13 @@ class MatchingNetworkDialog(QDialog):
         position: MatchingNetworkPosition = MatchingNetworkPosition.FEEDPOINT,
         preview_mode: bool = False,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t(
+                "matching_network.preview_title" if preview_mode else "matching_network.title"
+            ),
+            initial_size=(540, 680),
+            parent=parent,
+        )
         self._translator = translator
         self._network = network
         self._position = MatchingNetworkPosition(position)
@@ -63,13 +67,6 @@ class MatchingNetworkDialog(QDialog):
         self._origin = design.origin if design is not None else None
         self._updating_target = False
         self._preview_mode = preview_mode
-        self.setWindowTitle(
-            translator.t(
-                "matching_network.preview_title" if preview_mode else "matching_network.title"
-            )
-        )
-        self.resize(*scaled_dialog_size(540, 680))
-
         self._enabled = QCheckBox(translator.t("matching_network.enabled"), self)
         self._enabled.setChecked(network is not None or preview_mode)
         self._enabled.toggled.connect(self._update_controls)
@@ -276,15 +273,15 @@ class MatchingNetworkDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._enabled)
-        layout.addWidget(target_group)
-        layout.addWidget(self._components_group)
-        layout.addWidget(self._preview_note)
-        layout.addWidget(self._override_warning)
-        layout.addWidget(hint)
-        layout.addStretch(1)
-        layout.addWidget(buttons)
+        content = self.content_layout
+        content.addWidget(self._enabled)
+        content.addWidget(target_group)
+        content.addWidget(self._components_group)
+        content.addWidget(self._preview_note)
+        content.addWidget(self._override_warning)
+        content.addWidget(hint)
+        content.addStretch(1)
+        self.footer_layout.addWidget(buttons)
         for widget in (self._frequency, self._load_r, self._load_x, self._source_impedance):
             widget.valueChanged.connect(self._target_edited)
         if preview_mode:

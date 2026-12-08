@@ -7,7 +7,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from PySide6.QtCore import QCoreApplication, QRect
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QScrollArea, QWidget
 from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.simulation.far_field import FarFieldRequest
@@ -40,6 +40,28 @@ def wait_for_condition(predicate: Callable[[], bool], *, timeout_ms: int = 5_000
         time.sleep(0.01)
 
 
+def assert_dialog_action_row(
+    dialog: QDialog,
+    *,
+    action: QWidget | None = None,
+    sizes: tuple[tuple[int, int], ...] = ((1_366, 768), (1_920, 965)),
+) -> None:
+    """Assert a dialog action row stays visible without nesting in a scroll area."""
+
+    dialog.show()
+    for width, height in sizes:
+        dialog.resize(width, height)
+        QApplication.processEvents()
+        assert dialog.height() <= height, dialog.windowTitle()
+        widget = action or dialog.findChild(QDialogButtonBox)
+        assert widget is not None, dialog.windowTitle()
+        assert widget.isVisible(), dialog.windowTitle()
+        assert widget.geometry().top() >= 0, dialog.windowTitle()
+        assert widget.geometry().bottom() <= dialog.rect().bottom(), dialog.windowTitle()
+        for scroll in dialog.findChildren(QScrollArea):
+            assert not scroll.isAncestorOf(widget), dialog.windowTitle()
+
+
 def assert_tool_dialog_layout(
     dialog: ToolDialogFrame,
     qtbot: QtBot,
@@ -53,6 +75,7 @@ def assert_tool_dialog_layout(
     """Assert the pinned footer stays inside the dialog at reference sizes."""
 
     assert isinstance(dialog, ToolDialogFrame)
+    dialog.show()
     for width, height in sizes:
         dialog.set_available_geometry_override(QRect(0, 0, width, height))
         dialog.resize(width, height)

@@ -14,7 +14,6 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
@@ -47,7 +46,7 @@ from ...domain.simulation.band_summary import summarize_band
 from ...domain.simulation.bands import AmateurBand
 from ...domain.simulation.frequency import FrequencyPlan
 from ...domain.simulation.result import FrequencyResult, SimulationResult
-from ..fonts import apply_plot_fonts, scaled_dialog_size
+from ..fonts import apply_plot_fonts
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 from ..template_identity import catalog_key_for
@@ -64,12 +63,13 @@ from ..units import (
 )
 from ..widgets.form_units import LengthField, LengthFieldSpec
 from ..widgets.ground_presets import SOIL_PRESETS
+from ..widgets.tool_dialog import ToolDialogFrame
 
 MAX_COMPARISON_DESIGNS = 4
 DEFAULT_POINTS = 31
 
 
-class ComparisonDialog(QDialog):
+class ComparisonDialog(ToolDialogFrame):
     """Compare two to four designs and request a common-basis recompute."""
 
     recompute_requested = Signal(object, object)
@@ -88,7 +88,11 @@ class ComparisonDialog(QDialog):
         height_mapping: Mapping[UUID, tuple[bool, tuple[str, ...]]] | None = None,
         display_units: DisplayUnits | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("compare.title"),
+            initial_size=(1_080, 840),
+            parent=parent,
+        )
         self._translator = translator
         self._project = project
         self._results = dict(results)
@@ -102,9 +106,6 @@ class ComparisonDialog(QDialog):
         self._basis = initial_basis or self._default_basis(project)
         self._recomputing = False
         self._colors = theme_colors(self.palette())
-        self.setWindowTitle(translator.t("compare.title"))
-        self.resize(*scaled_dialog_size(1_080, 840))
-
         self._build_ui()
         self._populate_designs(initial_design_ids)
         self._load_basis(self._basis)
@@ -232,16 +233,16 @@ class ComparisonDialog(QDialog):
         top.addWidget(self._design_group, 1)
         top.addWidget(self._basis_group, 1)
 
-        layout = QVBoxLayout(self)
-        layout.addLayout(top)
-        layout.addWidget(self._basis_label)
-        layout.addWidget(self._table, 1)
-        layout.addWidget(self._band_label)
-        layout.addWidget(self._band_table)
-        layout.addWidget(self._swr_plot, 1)
-        layout.addWidget(self._pattern_plot, 1)
-        layout.addWidget(self._note)
-        layout.addWidget(buttons)
+        content = self.content_layout
+        content.addLayout(top)
+        content.addWidget(self._basis_label)
+        content.addWidget(self._table, 1)
+        content.addWidget(self._band_label)
+        content.addWidget(self._band_table)
+        content.addWidget(self._swr_plot, 1)
+        content.addWidget(self._pattern_plot, 1)
+        content.addWidget(self._note)
+        self.footer_layout.addWidget(buttons)
         self._update_recompute_enabled()
 
     @staticmethod
@@ -487,6 +488,7 @@ class ComparisonDialog(QDialog):
             self._band_table.setVisible(False)
             self._swr_plot.clear()
             self._pattern_plot.clear()
+            self.content_changed()
             return
 
         rows = self._rows(designs[0], self._results.get(designs[0].id))
@@ -520,6 +522,7 @@ class ComparisonDialog(QDialog):
                     )
                 )
         self._set_note("\n".join(notes), visible=bool(notes))
+        self.content_changed()
 
     def _frequency_for(
         self,

@@ -7,6 +7,7 @@ from __future__ import annotations
 from uuid import UUID
 
 import pytest
+from helpers import assert_tool_dialog_layout
 from main_window_support import FakeSolver
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog
@@ -102,6 +103,7 @@ def test_chooser_lists_three_experiments_for_a_dipole(qtbot: QtBot) -> None:
     assert "Horizontal axis" in dialog._details.text()
     assert "What to look for" in dialog._details.text()
     assert "Limits" in dialog._details.text()
+    assert_tool_dialog_layout(dialog, qtbot)
 
 
 def test_chooser_describes_the_two_dimensional_experiment(qtbot: QtBot) -> None:

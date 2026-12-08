@@ -230,7 +230,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX64 | Family optimizer Configuration tab and progressive disclosure | M | UX63 | **Implemented 2026-12-08; P1.** Configuration / Results / Diagnostics tabs, collapsed Advanced section (seed/seed runs/workers/geometric limits), hidden inactive objective/mode rows, scope hint under the mode, and EN/ES tab/help strings. A 29-family matrix plus Hexbeam per-band descriptors builds the same structure. See §UX64. |
 | UX65 | Family optimizer Results/Diagnostics tabs and Pareto policy | M–L | UX64 | **Implemented 2026-12-08; P1.** One result table with dynamic columns, a selection detail panel, and an optional Pareto filter/marker; the separate Pareto table is gone. Single-objective runs hide Pareto; multi-objective runs use only positive weighted metrics and explain empty/all/missing-metric cases. Export moved to Results; Run/Cancel/Apply/Close stay pinned. See §UX65. |
 | UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Implemented 2026-12-08; P2.** The element, length, and synthesis dialogs now use `ToolDialogFrame` with a scrollable body and pinned progress/action footer. Optional gain/F-B/efficiency/bandwidth/message columns hide when unavailable, and the element Pareto column appears only for multi-objective runs. Layout coverage populates results at 1100×965, 1366×768, and 1920×965. See §UX66 and the ADR-0065 amendment. |
-| UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Planned 2026-12-08; P2.** Measure every remaining tool dialog with empty and populated content; migrate comparison, parameter sweep, robustness, tuning assistant, guided experiments, journal/measurement, preflight, advisor, construction/BOM/reference, feed/network, and similar dialogs when the footer can leave the screen. Add a registry guard; every remaining exception is measured and has a follow-up. See §UX67. |
+| UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Implemented 2026-12-08; P2.** A 43-dialog registry now measures every tool and generator dialog at 1366×768 and 1920×965 in EN/ES. Eleven high-risk dialogs moved to `ToolDialogFrame`; the rest pass the action-row guard, including large-font coverage for the migrated set. See §UX67 and `TOOL_DIALOG_LAYOUT.md`. |
 | UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Planned 2026-12-08; P2.** Run the full family × result × size × language × font matrix, add the dense layout files to the CI batch, record the Windows/Linux manual light-dark and 125%/150% check, and close ADR-0065, STATUS, CHANGELOG, and QA records. No skips or xfails. See §UX68. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
@@ -4055,7 +4055,7 @@ test-only width increase: both hide the user-facing issue.
 
 ## Optimizer and tool-dialog layout (UX63–UX68, planned 2026-12-08)
 
-**Status:** UX63–UX66 implemented 2026-12-08; UX67–UX68 planned. **Priority:**
+**Status:** UX63–UX67 implemented 2026-12-08; UX68 planned. **Priority:**
 UX63–UX65 P1; UX66–UX68 P2. **Recommended order:** UX63 → UX64 → UX65 →
 UX66 → UX67 → UX68. **Decision:** ADR-0065 accepted for UX63 and ADR-0066 for
 UX65.
@@ -4439,8 +4439,13 @@ and the tool-dialog frame tests.
 
 ### UX67 — Remaining tool-dialog audit and migration (P2, M–L)
 
-**Status:** planned 2026-12-08. **Depends on:** UX63; UX66 for the proven
+**Status:** implemented 2026-12-08. **Depends on:** UX63; UX66 for the proven
 pattern. **Effort:** M–L (3–5 days, bounded by measured risk).
+
+**Measured result:** 43 dialogs are in the registry. Eleven high-risk surfaces
+now use `ToolDialogFrame`; the remaining compact and generator dialogs pass the
+action-row/minimum-height guard. No exception or follow-up is needed. See
+[`TOOL_DIALOG_LAYOUT.md`](TOOL_DIALOG_LAYOUT.md).
 
 **Scope:**
 

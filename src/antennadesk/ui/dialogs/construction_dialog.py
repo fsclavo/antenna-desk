@@ -11,13 +11,11 @@ from pathlib import Path
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QImage, QTextDocument
 from PySide6.QtWidgets import (
-    QDialog,
     QFileDialog,
     QHBoxLayout,
     QMessageBox,
     QPushButton,
     QTextBrowser,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -31,8 +29,8 @@ from ...reporting.construction_sheet import (
 )
 from ..construction_package import write_construction_package
 from ..construction_pdf import write_construction_pdf
-from ..fonts import scaled_dialog_size
 from ..i18n import Translator
+from ..widgets.tool_dialog import ToolDialogFrame
 
 
 def _png_data_uri(image: QImage) -> str | None:
@@ -49,7 +47,7 @@ def _png_data_uri(image: QImage) -> str | None:
         path.unlink(missing_ok=True)
 
 
-class ConstructionDialog(QDialog):
+class ConstructionDialog(ToolDialogFrame):
     def __init__(
         self,
         translator: Translator,
@@ -68,7 +66,11 @@ class ConstructionDialog(QDialog):
         preflight: PreflightReport | None = None,
         display_units: DisplayUnits | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("construction.title"),
+            initial_size=(820, 720),
+            parent=parent,
+        )
         self._translator = translator
         self._display_units = display_units
         self._project = project
@@ -85,9 +87,6 @@ class ConstructionDialog(QDialog):
         self._figure_data_uri = _png_data_uri(figure_image) if figure_image else None
         self._auxiliary_data_uri = _png_data_uri(auxiliary_image) if auxiliary_image else None
         self._isometric_data_uri = _png_data_uri(isometric_image) if isometric_image else None
-        self.setWindowTitle(translator.t("construction.title"))
-        self.resize(*scaled_dialog_size(820, 720))
-
         self._browser = QTextBrowser(self)
         self._browser.setOpenExternalLinks(False)
         preview_uri = "construction-figure" if figure_image is not None else None
@@ -143,9 +142,8 @@ class ConstructionDialog(QDialog):
         buttons.addWidget(self._save_package)
         buttons.addWidget(self._close)
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._browser, 1)
-        layout.addLayout(buttons)
+        self.content_layout.addWidget(self._browser, 1)
+        self.footer_layout.addLayout(buttons)
 
     def _save_html(self) -> None:
         suggested = f"{self._project.name}-{self._design.name}-construction.html".replace(

@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDateTimeEdit,
-    QDialog,
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
@@ -26,7 +25,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QPlainTextEdit,
     QPushButton,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -37,12 +35,12 @@ from ...domain.projects.journal import (
 )
 from ...domain.projects.project import Project
 from ...reporting.journal_snapshot import journal_design_snapshot
-from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
+from ..widgets.tool_dialog import ToolDialogFrame
 
 
-class JournalEntryDialog(QDialog):
+class JournalEntryDialog(ToolDialogFrame):
     """Edit the metadata, notes, images, and design link of one entry."""
 
     def __init__(
@@ -55,15 +53,16 @@ class JournalEntryDialog(QDialog):
         default_design_id: UUID | None = None,
         now: Callable[[], datetime] | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("journal.entry_title"),
+            initial_size=(680, 720),
+            parent=parent,
+        )
         self._translator = translator
         self._project = project
         self._existing_entry = entry
         self._now = now or (lambda: datetime.now(UTC))
         self._result: JournalEntry | None = None
-        self.setWindowTitle(translator.t("journal.entry_title"))
-        self.resize(*scaled_dialog_size(680, 720))
-
         self._title = QLineEdit(self)
         if entry is not None:
             self._title.setText(entry.title)
@@ -175,18 +174,18 @@ class JournalEntryDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
 
-        layout = QVBoxLayout(self)
-        layout.addLayout(form)
-        layout.addWidget(self._body_label)
-        layout.addWidget(self._body, 1)
-        layout.addWidget(self._capture)
-        layout.addWidget(self._snapshot_info)
-        layout.addWidget(self._images_label)
-        layout.addWidget(self._images, 1)
-        layout.addLayout(image_buttons)
-        layout.addWidget(self._preview)
-        layout.addWidget(self._validation)
-        layout.addWidget(buttons)
+        content = self.content_layout
+        content.addLayout(form)
+        content.addWidget(self._body_label)
+        content.addWidget(self._body, 1)
+        content.addWidget(self._capture)
+        content.addWidget(self._snapshot_info)
+        content.addWidget(self._images_label)
+        content.addWidget(self._images, 1)
+        content.addLayout(image_buttons)
+        content.addWidget(self._preview)
+        content.addWidget(self._validation)
+        self.footer_layout.addWidget(buttons)
 
         self._update_snapshot_controls()
         self._update_preview()
@@ -239,6 +238,7 @@ class JournalEntryDialog(QDialog):
 
     def _show_validation(self, message: str) -> None:
         self._validation.setText(message)
+        self.content_changed()
         self._validation.show()
 
     def _update_snapshot_controls(self, *_args: object) -> None:

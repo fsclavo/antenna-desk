@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
+from helpers import assert_tool_dialog_layout
 from PySide6.QtWidgets import QDialog
 from pytestqt.qtbot import QtBot
 
@@ -206,6 +207,7 @@ def test_dialog_renders_a_verified_proposal(qtbot: QtBot) -> None:
     parameters = dialog.result_parameters()
     assert isinstance(parameters, DipoleParameters)
     assert parameters.total_length_m == pytest.approx(19.95)
+    assert_tool_dialog_layout(dialog, qtbot)
 
 
 def test_dialog_disables_apply_without_a_proposal(qtbot: QtBot) -> None:

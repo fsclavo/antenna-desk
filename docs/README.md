@@ -35,6 +35,8 @@ of truth before adding another planning document.
   and remaining experimental templates.
 - [`CONVERGENCE_STUDY.md`](CONVERGENCE_STUDY.md) — segmentation-density ladder,
   self-consistency verdict thresholds, and CSV fields.
+- [`TOOL_DIALOG_LAYOUT.md`](TOOL_DIALOG_LAYOUT.md) — measured registry for every
+  tool dialog, its initial size, action row, and screen-fit guard.
 - [`RESULT_METRICS.md`](RESULT_METRICS.md) — SWR bandwidth, pattern, and
   circular-polarization definitions used by the results card and reports.
 - [`VALIDATION_PLAN.md`](VALIDATION_PLAN.md) — validation workflow and the

@@ -9,7 +9,6 @@ import math
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
-    QDialog,
     QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
@@ -17,7 +16,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -38,7 +36,6 @@ from ...domain.design.tuning import (
 from ...domain.measurement import Measurement
 from ...domain.projects.project import DesignVariant
 from ...domain.simulation.spec import SimulationSpec
-from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
 from ..units import (
@@ -48,11 +45,12 @@ from ..units import (
     length_unit_key,
 )
 from ..widgets.task_progress import TaskProgressBar
+from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.task_runner import TaskRunner
 from ..workers.tuning_worker import TuningWorker
 
 
-class TuningAssistantDialog(QDialog):
+class TuningAssistantDialog(ToolDialogFrame):
     """Propose a bounded primary-dimension change from measurement + solver."""
 
     def __init__(
@@ -65,7 +63,11 @@ class TuningAssistantDialog(QDialog):
         base_spec: SimulationSpec,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("tuning.title"),
+            initial_size=(920, 760),
+            parent=parent,
+        )
         self._translator = translator
         self._unit_system = unit_system
         self._solver = solver
@@ -79,9 +81,6 @@ class TuningAssistantDialog(QDialog):
         self._runner.succeeded.connect(self._on_finished)
         self._runner.failed.connect(self._on_failed)
         self._cancel_token: EventCancelToken | None = None
-        self.setWindowTitle(translator.t("tuning.title"))
-        self.resize(*scaled_dialog_size(920, 760))
-
         self._measurement_label = QLabel(self)
         self._measurement_value = QLabel(self)
         self._measurement_value.setTextFormat(Qt.TextFormat.PlainText)
@@ -177,18 +176,18 @@ class TuningAssistantDialog(QDialog):
         actions.addWidget(self._apply)
         actions.addWidget(self._close)
 
-        layout = QVBoxLayout(self)
-        layout.addLayout(form)
-        layout.addWidget(self._measured_reference)
-        layout.addWidget(self._message)
-        layout.addWidget(self._sensitivity)
-        layout.addWidget(self._proposal)
-        layout.addWidget(self._prediction)
-        layout.addWidget(self._bounds)
-        layout.addWidget(self._assumptions)
-        layout.addWidget(self._progress)
-        layout.addWidget(self._table, 1)
-        layout.addLayout(actions)
+        content = self.content_layout
+        content.addLayout(form)
+        content.addWidget(self._measured_reference)
+        content.addWidget(self._message)
+        content.addWidget(self._sensitivity)
+        content.addWidget(self._proposal)
+        content.addWidget(self._prediction)
+        content.addWidget(self._bounds)
+        content.addWidget(self._assumptions)
+        content.addWidget(self._table, 1)
+        self.footer_layout.addWidget(self._progress)
+        self.footer_layout.addLayout(actions)
         self.retranslate()
         self._update_measurement_reference()
         self._show_message("tuning.message.ready", warning=False)
@@ -297,6 +296,7 @@ class TuningAssistantDialog(QDialog):
             self._progress.complete("tuning.progress_done")
         self._restore_controls()
         self._cancel_token = None
+        self.content_changed()
 
     def _on_failed(self, message: str) -> None:
         self._show_message("tuning.message.error", warning=True)
@@ -304,6 +304,7 @@ class TuningAssistantDialog(QDialog):
         self._progress.fail("tuning.failed")
         self._restore_controls()
         self._cancel_token = None
+        self.content_changed()
 
     def _restore_controls(self) -> None:
         self._analyze.setEnabled(True)

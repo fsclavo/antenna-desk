@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -30,7 +29,6 @@ from ...domain.design.sweep import SweepAxis
 from ...domain.optimization.descriptor import AntennaOptimizerDescriptor
 from ...domain.projects.project import DesignVariant
 from ...domain.simulation.spec import SimulationSpec
-from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
 from ..units import (
@@ -40,6 +38,7 @@ from ..units import (
     radius_from_m,
     radius_unit_key,
 )
+from ..widgets.tool_dialog import ToolDialogFrame
 from .parameter_sweep_dialog import ParameterSweepDialog, SweepGuide
 
 
@@ -89,7 +88,7 @@ _TEXTS: dict[GuidedExperimentKey, _ExperimentText] = {
 }
 
 
-class GuidedExperimentsDialog(QDialog):
+class GuidedExperimentsDialog(ToolDialogFrame):
     """Choose one curated experiment and launch it in the sweep dialog."""
 
     def __init__(
@@ -102,7 +101,11 @@ class GuidedExperimentsDialog(QDialog):
         base_spec: SimulationSpec,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("guided.title"),
+            initial_size=(860, 640),
+            parent=parent,
+        )
         self._translator = translator
         self._unit_system = unit_system
         self._solver = solver
@@ -114,9 +117,6 @@ class GuidedExperimentsDialog(QDialog):
             descriptor,
             design.parameters.frequency_hz,
         )
-        self.setWindowTitle(translator.t("guided.title"))
-        self.resize(*scaled_dialog_size(860, 640))
-
         self._intro = QLabel(translator.t("guided.intro"), self)
         self._intro.setWordWrap(True)
         apply_help(self._intro, translator, "guided.list")
@@ -155,11 +155,10 @@ class GuidedExperimentsDialog(QDialog):
         actions.addStretch(1)
         actions.addWidget(buttons)
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._intro)
-        layout.addWidget(self._list, 1)
-        layout.addWidget(self._details, 2)
-        layout.addLayout(actions)
+        self.content_layout.addWidget(self._intro)
+        self.content_layout.addWidget(self._list, 1)
+        self.content_layout.addWidget(self._details, 2)
+        self.footer_layout.addLayout(actions)
 
         self._select_initial()
         self._selection_changed()
@@ -191,6 +190,7 @@ class GuidedExperimentsDialog(QDialog):
             return
         self._details.setText(self._details_text(availability))
         self._start.setEnabled(availability.available)
+        self.content_changed()
 
     def _details_text(self, availability: GuidedExperimentAvailability) -> str:
         t = self._translator.t

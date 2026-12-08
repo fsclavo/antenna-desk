@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Tool-dialog layout audit and migration.** Eleven high-risk tool dialogs
+  (comparison, parameter sweep, robustness, tuning assistant, guided
+  experiments, journal, journal entry, measurement comparison/sessions,
+  matching network, construction) now use `ToolDialogFrame` with a scrollable
+  body and pinned actions. A 43-dialog registry guards the action row at
+  1366×768 and 1920×965 in English and Spanish, including large-font coverage
+  for the migrated set. See UX67 and `docs/TOOL_DIALOG_LAYOUT.md`.
 - **Optimizer tool dialogs share the screen-fit frame.** The element, length,
   and synthesis optimizers now use `ToolDialogFrame` with a scrollable body and
   a pinned progress/action footer. Optional result columns hide when no

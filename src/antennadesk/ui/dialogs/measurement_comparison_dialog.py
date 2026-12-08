@@ -11,7 +11,6 @@ import pyqtgraph as pg
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
@@ -19,7 +18,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -28,9 +26,9 @@ from ...domain.measurement_comparison import (
     MeasurementPairComparison,
     compare_measurement_pair,
 )
-from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
+from ..widgets.tool_dialog import ToolDialogFrame
 
 
 def _swr_text(value: float | None) -> str:
@@ -39,7 +37,7 @@ def _swr_text(value: float | None) -> str:
     return "∞" if math.isinf(value) else f"{value:.3f}"
 
 
-class MeasurementComparisonDialog(QDialog):
+class MeasurementComparisonDialog(ToolDialogFrame):
     """Compare two measurements on their overlapping frequency range."""
 
     def __init__(
@@ -52,14 +50,15 @@ class MeasurementComparisonDialog(QDialog):
         initial_before_id: UUID | None = None,
         initial_after_id: UUID | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("measurement.before_after_title"),
+            initial_size=(980, 720),
+            parent=parent,
+        )
         self._translator = translator
         self._measurements = measurements
         self._session_names = session_names or {}
         self._comparison: MeasurementPairComparison | None = None
-        self.setWindowTitle(translator.t("measurement.before_after_title"))
-        self.resize(*scaled_dialog_size(980, 720))
-
         self._before = QComboBox(self)
         self._after = QComboBox(self)
         for measurement in measurements:
@@ -135,14 +134,14 @@ class MeasurementComparisonDialog(QDialog):
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.reject)
 
-        layout = QVBoxLayout(self)
-        layout.addLayout(form)
-        layout.addWidget(self._summary)
-        layout.addWidget(self._resonance)
-        layout.addWidget(self._conditions)
-        layout.addWidget(self._table, 2)
-        layout.addWidget(self._plot, 3)
-        layout.addWidget(buttons)
+        content = self.content_layout
+        content.addLayout(form)
+        content.addWidget(self._summary)
+        content.addWidget(self._resonance)
+        content.addWidget(self._conditions)
+        content.addWidget(self._table, 2)
+        content.addWidget(self._plot, 3)
+        self.footer_layout.addWidget(buttons)
 
         self.retranslate()
 

@@ -12,7 +12,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QCloseEvent, QColor
 from PySide6.QtWidgets import (
     QComboBox,
-    QDialog,
     QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
@@ -24,7 +23,6 @@ from PySide6.QtWidgets import (
     QSplitter,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -45,7 +43,6 @@ from ...domain.optimization.descriptor import AntennaOptimizerDescriptor
 from ...domain.optimization.variables import OptimizationVariable, VariableKind
 from ...domain.projects.project import DesignVariant
 from ...domain.simulation.spec import SimulationSpec
-from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
 from ..theme import theme_colors
@@ -59,6 +56,7 @@ from ..units import (
     radius_unit_key,
 )
 from ..widgets.task_progress import TaskProgressBar
+from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.parameter_sweep_worker import ParameterSweepWorker
 from ..workers.task_runner import TaskRunner
 
@@ -73,7 +71,7 @@ class SweepGuide:
     limits_key: str
 
 
-class ParameterSweepDialog(QDialog):
+class ParameterSweepDialog(ToolDialogFrame):
     """Run a bounded what-if sweep over one or two family variables."""
 
     def __init__(
@@ -89,7 +87,11 @@ class ParameterSweepDialog(QDialog):
         preset_plan: SweepPlan | None = None,
         guide: SweepGuide | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("sweep.title"),
+            initial_size=(1_020, 820),
+            parent=parent,
+        )
         self._translator = translator
         self._unit_system = unit_system
         self._solver = solver
@@ -111,9 +113,6 @@ class ParameterSweepDialog(QDialog):
             for variable in descriptor.variables
             if variable.kind is not VariableKind.CHOICE
         )
-        self.setWindowTitle(translator.t("sweep.title"))
-        self.resize(*scaled_dialog_size(1_020, 820))
-
         self._x_variable = QComboBox(self)
         self._x_min = QDoubleSpinBox(self)
         self._x_max = QDoubleSpinBox(self)
@@ -232,15 +231,15 @@ class ParameterSweepDialog(QDialog):
         actions.addWidget(self._apply_best)
         actions.addWidget(self._close)
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._guide_label)
-        layout.addWidget(axis_group)
-        layout.addWidget(self._validation)
-        layout.addWidget(self._summary)
-        layout.addWidget(self._selection)
-        layout.addWidget(self._axis_hint)
-        layout.addWidget(self._splitter, 1)
-        layout.addLayout(actions)
+        content = self.content_layout
+        content.addWidget(self._guide_label)
+        content.addWidget(axis_group)
+        content.addWidget(self._validation)
+        content.addWidget(self._summary)
+        content.addWidget(self._selection)
+        content.addWidget(self._axis_hint)
+        content.addWidget(self._splitter, 1)
+        self.footer_layout.addLayout(actions)
 
         self._x_variable.currentIndexChanged.connect(self._x_variable_changed)
         self._y_variable.currentIndexChanged.connect(self._y_variable_changed)
@@ -648,12 +647,14 @@ class ParameterSweepDialog(QDialog):
             self._progress.complete("sweep.progress_done")
         self._set_running(False)
         self._cancel_token = None
+        self.content_changed()
 
     def _on_failed(self, message: str) -> None:
         self._summary.setText(f"{self._translator.t('sweep.failed')} {message}")
         self._progress.fail("sweep.failed")
         self._set_running(False)
         self._cancel_token = None
+        self.content_changed()
 
     def _cancel_run(self) -> None:
         if self._cancel_token is None:

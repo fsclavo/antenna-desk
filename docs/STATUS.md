@@ -6,12 +6,12 @@
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 0.16.0); **0.17.0 published 2026-12-08 with parallel solver workers PW1–PW5**;
-UX63–UX66 tool-dialog screen-fit, optimizer tabs, Results/Pareto, and
-optimizer migrations implemented 2026-12-08
+UX63–UX67 tool-dialog screen-fit, optimizer migrations, and the measured
+tool-dialog layout registry implemented 2026-12-08
 
 ## Where we are
 
-- UX63–UX66 are **implemented 2026-12-08** (ADR-0065, ADR-0066).
+- UX63–UX67 are **implemented 2026-12-08** (ADR-0065, ADR-0066).
   `ToolDialogFrame` gives the family optimizer a scrollable body and a pinned
   footer, clamps itself to the available screen, and rechecks the layout after
   results/failure/teardown.
@@ -20,10 +20,12 @@ optimizer migrations implemented 2026-12-08
   dynamic columns/detail and an optional Pareto filter, and a 29-family plus
   Hexbeam-band matrix exercises the structure. The element, length, and
   synthesis optimizers now use the same frame, hide unavailable metric columns,
-  and keep the element Pareto column for multi-objective runs only. Footer
-  visibility is covered at 1100×820, 1100×965, 1366×768, and 1920×965.
-  UX67–UX68 remain. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md)
-  §Optimizer and tool-dialog layout.
+  and keep the element Pareto column for multi-objective runs only. The
+  measured tool-dialog registry covers 43 dialogs at 1366×768 and 1920×965 in
+  English and Spanish, including large-font coverage for the migrated set.
+  Footer visibility is covered at 1100×820, 1100×965, 1366×768, and 1920×965.
+  UX68 remains. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Optimizer
+  and tool-dialog layout and [`TOOL_DIALOG_LAYOUT.md`](TOOL_DIALOG_LAYOUT.md).
 
 - 0.17.0 is **published 2026-12-08**. It publishes the parallel solver worker
   track PW1–PW5: a bounded MoMWire resident pool, deterministic 1..N optimizer
@@ -618,8 +620,8 @@ optimizer migrations implemented 2026-12-08
 
 ## Next
 
-1. Continue the optimizer/tool-dialog layout track: **UX67** (remaining
-   tool-dialog audit and migration), then UX68. UX63–UX66 are implemented; see
+1. Close the optimizer/tool-dialog layout track with **UX68** (QA, CI, and
+   documentation). UX63–UX67 are implemented; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Optimizer and tool-dialog
    layout.
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays

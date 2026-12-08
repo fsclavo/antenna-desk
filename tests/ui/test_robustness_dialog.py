@@ -8,6 +8,7 @@ from uuid import UUID
 
 import pyqtgraph as pg
 import pytest
+from helpers import assert_tool_dialog_layout
 from PySide6.QtCore import Qt
 from pytestqt.qtbot import QtBot
 
@@ -144,6 +145,7 @@ def test_dialog_runs_corners_and_monte_carlo(qtbot: QtBot) -> None:
     assert "Worst corner" in dialog._corner_summary.text()
     assert "Monte Carlo" in dialog._mc_summary.text()
     assert any(isinstance(item, pg.BarGraphItem) for item in dialog._plot.plotItem.items)
+    assert_tool_dialog_layout(dialog, qtbot)
 
 
 def test_dialog_can_run_nominal_only_and_retranslates(qtbot: QtBot) -> None:
@@ -161,6 +163,7 @@ def test_dialog_can_run_nominal_only_and_retranslates(qtbot: QtBot) -> None:
     assert len(result.scenarios) == 1
     assert dialog._table.rowCount() == 1
     assert "no solicitado" in dialog._mc_summary.text()
+    assert_tool_dialog_layout(dialog, qtbot)
 
 
 def test_dialog_uses_roe_labels_in_spanish(qtbot: QtBot) -> None:

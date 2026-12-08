@@ -20,21 +20,20 @@ from PySide6.QtWidgets import (
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
 from ...domain.projects.journal import JournalEntry
 from ...domain.projects.project import Project
 from ...reporting.journal_snapshot import journal_design_snapshot
-from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
+from ..widgets.tool_dialog import ToolDialogFrame
 from .journal_comparison_dialog import JournalComparisonDialog, JournalSnapshotChoice
 from .journal_entry_dialog import JournalEntryDialog
 
 
-class JournalDialog(QDialog):
+class JournalDialog(ToolDialogFrame):
     """Show the journal newest-first and edit its entries."""
 
     def __init__(
@@ -46,15 +45,16 @@ class JournalDialog(QDialog):
         now: Callable[[], datetime] | None = None,
         default_design_id: UUID | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("journal.title"),
+            initial_size=(1_020, 720),
+            parent=parent,
+        )
         self._translator = translator
         self._project = project
         self._now = now or (lambda: datetime.now(UTC))
         self._default_design_id = default_design_id
         self._entries: tuple[JournalEntry, ...] = ()
-        self.setWindowTitle(translator.t("journal.title"))
-        self.resize(*scaled_dialog_size(1_020, 720))
-
         self._summary = QLabel(
             translator.t("journal.timeline", count=0, snapshots=0),
             self,
@@ -122,12 +122,12 @@ class JournalDialog(QDialog):
         details_row.addWidget(self._details, 2)
         details_row.addWidget(self._preview, 1)
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._summary)
-        layout.addWidget(self._table, 2)
-        layout.addLayout(details_row, 2)
-        layout.addLayout(actions)
-        layout.addWidget(buttons)
+        content = self.content_layout
+        content.addWidget(self._summary)
+        content.addWidget(self._table, 2)
+        content.addLayout(details_row, 2)
+        self.footer_layout.addLayout(actions)
+        self.footer_layout.addWidget(buttons)
 
         self._reload()
 
@@ -212,6 +212,7 @@ class JournalDialog(QDialog):
             self._preview.clear()
             self._preview.setText(self._translator.t("journal.preview_hint"))
         self._update_actions()
+        self.content_changed()
 
     def _selected_entry(self) -> JournalEntry | None:
         row = self._table.currentRow()
@@ -268,6 +269,7 @@ class JournalDialog(QDialog):
         self._details.setText("\n".join(lines))
         self._show_preview(entry)
         self._update_actions()
+        self.content_changed()
 
     def _show_preview(self, entry: JournalEntry) -> None:
         if not entry.image_references:

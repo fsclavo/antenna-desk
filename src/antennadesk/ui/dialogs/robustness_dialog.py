@@ -11,7 +11,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QCheckBox,
-    QDialog,
     QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
@@ -42,7 +41,6 @@ from ...domain.optimization.descriptor import AntennaOptimizerDescriptor
 from ...domain.optimization.variables import OptimizationVariable, VariableKind
 from ...domain.projects.project import DesignVariant
 from ...domain.simulation.spec import SimulationSpec
-from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
 from ..theme import theme_colors
@@ -56,11 +54,12 @@ from ..units import (
     radius_unit_key,
 )
 from ..widgets.task_progress import TaskProgressBar
+from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.robustness_worker import RobustnessWorker
 from ..workers.task_runner import TaskRunner
 
 
-class RobustnessDialog(QDialog):
+class RobustnessDialog(ToolDialogFrame):
     """Corner-case and Monte Carlo tolerance analysis for critical dimensions."""
 
     def __init__(
@@ -75,7 +74,11 @@ class RobustnessDialog(QDialog):
         *,
         display_units: DisplayUnits | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("robustness.title"),
+            initial_size=(1_020, 820),
+            parent=parent,
+        )
         self._translator = translator
         self._unit_system = unit_system
         self._display_units = display_units or DisplayUnits(
@@ -98,9 +101,6 @@ class RobustnessDialog(QDialog):
             if variable.kind is VariableKind.CONTINUOUS
             and variable.unit in ROBUSTNESS_DIMENSION_UNITS
         )
-        self.setWindowTitle(translator.t("robustness.title"))
-        self.resize(*scaled_dialog_size(1_020, 820))
-
         self._variables_list = QListWidget(self)
         for variable in self._variables:
             item = QListWidgetItem(
@@ -222,18 +222,18 @@ class RobustnessDialog(QDialog):
         actions.addStretch(1)
         actions.addWidget(self._close)
 
-        layout = QVBoxLayout(self)
+        content = self.content_layout
         top = QHBoxLayout()
         top.addWidget(variables_group, 1)
         top.addWidget(settings_group, 1)
-        layout.addLayout(top)
-        layout.addWidget(self._validation)
-        layout.addWidget(self._summary)
-        layout.addWidget(self._corner_summary)
-        layout.addWidget(self._mc_summary)
-        layout.addWidget(self._plot, 2)
-        layout.addWidget(self._table, 2)
-        layout.addLayout(actions)
+        content.addLayout(top)
+        content.addWidget(self._validation)
+        content.addWidget(self._summary)
+        content.addWidget(self._corner_summary)
+        content.addWidget(self._mc_summary)
+        content.addWidget(self._plot, 2)
+        content.addWidget(self._table, 2)
+        self.footer_layout.addLayout(actions)
 
         self.retranslate()
         self._update_budget()
@@ -375,12 +375,14 @@ class RobustnessDialog(QDialog):
             self._progress.complete("robustness.progress_done")
         self._set_running(False)
         self._cancel_token = None
+        self.content_changed()
 
     def _on_failed(self, message: str) -> None:
         self._summary.setText(f"{self._translator.t('robustness.failed')} {message}")
         self._progress.fail("robustness.failed")
         self._set_running(False)
         self._cancel_token = None
+        self.content_changed()
 
     def _cancel_run(self) -> None:
         if self._cancel_token is None:
