@@ -18,6 +18,7 @@ from ...domain.simulation.bands import AmateurBand
 from ...domain.simulation.result import SimulationResult, SimulationStatus
 from ...domain.simulation.solver import SolverMetadata
 from ...domain.simulation.spec import SimulationSpec
+from ..parallelism import reset_parallel_workers, resolve_parallel_workers
 from ..ports.antenna_solver import AntennaSolver
 from ..ports.cancellation import CancelToken
 from .run_simulation import RunSimulation, RunSimulationCommand
@@ -66,9 +67,10 @@ class AnalyzeBands:
     solver: AntennaSolver
 
     def execute(self, command: AnalyzeBandsCommand) -> BandAnalysisResult:
-        if command.parallel_workers == 1:
+        parallel_workers = resolve_parallel_workers(self.solver, command.parallel_workers)
+        if parallel_workers == 1:
             return self._execute_sequential(command)
-        return self._execute_parallel(command)
+        return self._execute_parallel(command, parallel_workers)
 
     def _execute_sequential(self, command: AnalyzeBandsCommand) -> BandAnalysisResult:
         results: list[BandResult] = []
@@ -100,10 +102,13 @@ class AnalyzeBands:
 
         return self._analysis(command, results)
 
-    def _execute_parallel(self, command: AnalyzeBandsCommand) -> BandAnalysisResult:
+    def _execute_parallel(
+        self,
+        command: AnalyzeBandsCommand,
+        worker_count: int,
+    ) -> BandAnalysisResult:
         results: list[BandResult] = []
         total = len(command.requests)
-        worker_count = command.parallel_workers
         executor = ThreadPoolExecutor(max_workers=worker_count)
         try:
             start = 0
@@ -149,6 +154,7 @@ class AnalyzeBands:
                 start += len(chunk)
         finally:
             executor.shutdown(wait=True, cancel_futures=True)
+            reset_parallel_workers(self.solver)
 
         return self._analysis(command, results)
 

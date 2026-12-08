@@ -22,7 +22,7 @@ from antennadesk.domain.simulation.result import (
     SimulationResult,
     SimulationStatus,
 )
-from antennadesk.domain.simulation.solver import SolverMetadata
+from antennadesk.domain.simulation.solver import SolverCapabilities, SolverMetadata
 from antennadesk.domain.simulation.spec import SimulationSpec
 
 
@@ -31,6 +31,18 @@ class FakeBandSolver:
         self.fail_hz = fail_hz
         self.specs: list[SimulationSpec] = []
         self.models: list[object] = []
+
+    def capabilities(self) -> SolverCapabilities:
+        return SolverCapabilities(
+            name="fake",
+            supports_frequency_sweep=True,
+            supports_currents=True,
+            supports_far_field=True,
+            supports_perfect_ground=True,
+            supports_finite_ground=True,
+            supports_extended_thin_wire_kernel=True,
+            max_parallel_runs=8,
+        )
 
     def version(self) -> SolverMetadata:
         return SolverMetadata(name="fake", version="1")
@@ -401,3 +413,54 @@ def test_analyze_bands_rejects_an_empty_band_name() -> None:
 def test_analyze_bands_requires_a_band() -> None:
     with pytest.raises(ValueError, match="at least one band"):
         AnalyzeBandsCommand(design_id=uuid4(), model=_model(), requests=())
+
+
+def test_analyze_bands_configures_the_adapter_worker_budget() -> None:
+    class ConfiguringBandSolver(FakeBandSolver):
+        def __init__(self) -> None:
+            super().__init__()
+            self.configured: list[int] = []
+
+        def set_parallel_workers(self, count: int) -> int:
+            self.configured.append(count)
+            return count
+
+    solver = ConfiguringBandSolver()
+    analysis = AnalyzeBands(solver).execute(
+        AnalyzeBandsCommand(
+            design_id=uuid4(),
+            model=_model(),
+            requests=(_request("40m"), _request("20m")),
+            parallel_workers=2,
+        )
+    )
+
+    assert analysis.status is SimulationStatus.COMPLETED
+    assert solver.configured == [2, 1]
+
+
+def test_analyze_bands_clamps_to_a_serial_adapter() -> None:
+    class SerialBandSolver(FakeBandSolver):
+        def __init__(self) -> None:
+            super().__init__()
+            self.configured: list[int] = []
+
+        def capabilities(self):
+            return replace(super().capabilities(), max_parallel_runs=1)
+
+        def set_parallel_workers(self, count: int) -> int:
+            self.configured.append(count)
+            return min(count, 1)
+
+    solver = SerialBandSolver()
+    analysis = AnalyzeBands(solver).execute(
+        AnalyzeBandsCommand(
+            design_id=uuid4(),
+            model=_model(),
+            requests=(_request("40m"), _request("20m")),
+            parallel_workers=4,
+        )
+    )
+
+    assert analysis.status is SimulationStatus.COMPLETED
+    assert solver.configured == [1]

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication
 
 from .. import __version__
 from ..application.hybrid_feed import HybridFeedSolver
+from ..application.parallelism import MAX_PARALLEL_RUNS
 from ..application.ports.antenna_solver import AntennaSolver
 from ..application.wilkinson_feed import WilkinsonFeedSolver
 from ..domain.projects.project import DesignVariant, Project
@@ -59,7 +60,11 @@ def _build_solver(preference: SolverPreference) -> AntennaSolver | None:
         executable = find_momwire()
         if executable is None:
             return None
-        base: AntennaSolver = MoMWireSolver(executable)
+        base: AntennaSolver = MoMWireSolver(
+            executable,
+            max_parallel_workers=MAX_PARALLEL_RUNS,
+            initial_parallel_workers=1,
+        )
     else:
         executable = find_nec2c()
         if executable is None:

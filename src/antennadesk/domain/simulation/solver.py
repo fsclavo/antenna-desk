@@ -63,3 +63,11 @@ class SolverCapabilities:
     supports_extended_thin_wire_kernel: bool
     supports_loads: bool = False
     supports_networks: bool = False
+    # Maximum number of independent runs the adapter can execute at once.
+    # This is a run budget, not a CPU or OpenMP-thread count. Adapters with
+    # shared mutable state report 1 until they are made concurrent-safe.
+    max_parallel_runs: int = 1
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.max_parallel_runs <= 8:
+            raise ValueError("max_parallel_runs must be between 1 and 8")

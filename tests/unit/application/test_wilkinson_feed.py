@@ -53,6 +53,7 @@ class FakeSweepSolver:
             supports_perfect_ground=True,
             supports_finite_ground=True,
             supports_extended_thin_wire_kernel=True,
+            max_parallel_runs=8,
         )
 
     def validate(
@@ -320,3 +321,20 @@ def test_wilkinson_feed_validate_reports_a_port_count_mismatch() -> None:
     diagnostics = wrapper.validate(_two_port_model(), spec)
 
     assert [diagnostic.code for diagnostic in diagnostics] == ["wilkinson.port_count_mismatch"]
+
+
+def test_wilkinson_feed_parallel_workers_delegate_to_the_base() -> None:
+    class ConfigurableBase(FakeSweepSolver):
+        def __init__(self) -> None:
+            super().__init__(_diagonal_admittance(50.0))
+            self.configured: list[int] = []
+
+        def set_parallel_workers(self, count: int) -> int:
+            self.configured.append(count)
+            return count
+
+    base = ConfigurableBase()
+    wrapper = WilkinsonFeedSolver(base)
+
+    assert wrapper.set_parallel_workers(3) == 3
+    assert base.configured == [3]

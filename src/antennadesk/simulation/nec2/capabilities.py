@@ -16,4 +16,5 @@ NEC2C_CAPABILITIES = SolverCapabilities(
     supports_extended_thin_wire_kernel=True,
     supports_loads=False,
     supports_networks=False,
+    max_parallel_runs=8,
 )

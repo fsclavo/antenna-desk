@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from ...domain.antennas.antenna import AntennaModel
 from ...domain.common.validation import Diagnostic
@@ -48,3 +48,16 @@ class AntennaSolver(Protocol):
 
     def version(self) -> SolverMetadata:
         """Return the solver name, version, and executable."""
+
+
+@runtime_checkable
+class ConfigurableParallelism(Protocol):
+    """Optional adapter control for the number of concurrent solver runs.
+
+    The scheduler calls this before a parallel optimization or band batch.
+    ``AntennaSolver.run`` stays unchanged; adapters that own a resident worker
+    pool use this seam to size it. The return value is the effective count.
+    """
+
+    def set_parallel_workers(self, count: int) -> int:
+        """Set the run budget and return the effective count."""

@@ -51,6 +51,7 @@ from ...domain.simulation.result import SimulationResult, SimulationStatus
 from ...domain.simulation.segmentation import SegmentationPolicy, aligned_policy_for_model
 from ...domain.simulation.spec import SimulationSpec
 from ..discretization import resolve_model_quality
+from ..parallelism import reset_parallel_workers, resolve_parallel_workers
 from ..ports.antenna_solver import AntennaSolver
 from ..ports.cancellation import CancelToken
 from .run_simulation import RunSimulation, RunSimulationCommand
@@ -210,6 +211,7 @@ class OptimizeAntenna:
 
     def execute(self, command: OptimizeAntennaCommand) -> OptimizeAntennaResult:
         descriptor = command.descriptor
+        parallel_workers = resolve_parallel_workers(self.solver, command.parallel_workers)
         active_variables = tuple(
             variable
             for variable in descriptor.variables
@@ -340,18 +342,24 @@ class OptimizeAntenna:
             )
 
         executor: ThreadPoolExecutor | None = None
-        batch_evaluator: OptimizerBatchEvaluator | None = None
-        if command.parallel_workers > 1:
-            worker_executor = ThreadPoolExecutor(max_workers=command.parallel_workers)
+        worker_executor: ThreadPoolExecutor | None = None
+        if parallel_workers > 1:
+            worker_executor = ThreadPoolExecutor(max_workers=parallel_workers)
             executor = worker_executor
 
-            def batch_evaluator_fn(
-                values: Sequence[Mapping[str, float]],
-            ) -> list[CandidateEvaluation]:
-                futures = [worker_executor.submit(evaluate, dict(item)) for item in values]
-                return [future.result() for future in futures]
+        def batch_evaluator_fn(
+            values: Sequence[Mapping[str, float]],
+        ) -> list[CandidateEvaluation]:
+            # The optimizer evaluates one generation against a fixed
+            # population snapshot. Use the same batched path for one worker
+            # and many workers so the seed and budget produce the same search
+            # trajectory; only the execution of that batch changes.
+            if worker_executor is None:
+                return [evaluate(dict(item)) for item in values]
+            futures = [worker_executor.submit(evaluate, dict(item)) for item in values]
+            return [future.result() for future in futures]
 
-            batch_evaluator = batch_evaluator_fn
+        batch_evaluator: OptimizerBatchEvaluator = batch_evaluator_fn
 
         seeds = tuple(command.seed + offset for offset in range(command.seed_runs))
         runs: list[OptimizerRunResult] = []
@@ -395,6 +403,7 @@ class OptimizeAntenna:
         finally:
             if executor is not None:
                 executor.shutdown(wait=True, cancel_futures=True)
+            reset_parallel_workers(self.solver)
         engine_result = _merge_seed_runs(
             command,
             runs,

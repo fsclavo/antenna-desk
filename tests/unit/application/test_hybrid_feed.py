@@ -55,6 +55,7 @@ class FakeTwoPortSolver:
             supports_perfect_ground=True,
             supports_finite_ground=True,
             supports_extended_thin_wire_kernel=True,
+            max_parallel_runs=8,
         )
 
     def validate(
@@ -586,3 +587,20 @@ def test_hybrid_feed_capabilities_and_version_delegate() -> None:
 
     assert wrapper.capabilities() == base.capabilities()
     assert wrapper.version() == base.version()
+
+
+def test_hybrid_feed_parallel_workers_delegate_to_the_base() -> None:
+    class ConfigurableBase(FakeTwoPortSolver):
+        def __init__(self) -> None:
+            super().__init__(_diagonal_admittance(50.0))
+            self.configured: list[int] = []
+
+        def set_parallel_workers(self, count: int) -> int:
+            self.configured.append(count)
+            return count
+
+    base = ConfigurableBase()
+    wrapper = HybridFeedSolver(base)
+
+    assert wrapper.set_parallel_workers(3) == 3
+    assert base.configured == [3]

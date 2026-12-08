@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-02
+**Date:** 2026-12-08
 **Status:** active execution queue.
 
 This is the only active execution queue. It contains shippable items,
@@ -102,12 +102,45 @@ track, and changed no solver, domain model, project schema, pattern storage,
 report format, or numerical reference. It scopes the "44 dB scale discussion"
 deferred by UX56–UX57. See §UX62.
 
+UX63–UX68 are a presentation-only optimizer and tool-dialog track opened
+2026-12-08 after a user report on a 1920×965 Windows desktop: after a family
+optimization run, the action bar fell behind the taskbar and could not be
+clicked. The reported run had 244 evaluations. The measured offscreen minimum
+height grew from 809 px (empty dialog) to 931 px after a populated run, while
+`scaled_dialog_size()` had only requested 820 px; Qt clamps a top-level window
+to its layout minimum, and the window grows downward from its current position.
+The same non-scrollable layout pattern exists in the element, length, synthesis,
+parameter-sweep, robustness, comparison, and other tool dialogs. The track
+first guarantees a reachable action bar, then reorganizes the family optimizer
+into Configuration / Results / Diagnostics tabs, consolidates the ranking and
+Pareto tables into one result table with an optional Pareto filter, and finally
+migrates and guards the remaining tool dialogs. UX63–UX65 are P1; UX66–UX68
+are P2. Recommended order: UX63 → UX64 → UX65 → UX66 → UX67 → UX68. It changes
+no solver, domain model, project schema, container, report format, or numerical
+reference, and adds no dependency. See §Optimizer and tool-dialog layout.
+
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
 2026-12-01. `nec2c` remains the default. MW6–MW8 are implemented; the optional
 adapter is experimental and eligible for the next release. MW3 is **waived**
 (2026-12-07): no traceable measurement is available, so the optional solver
 stays explicitly experimental and no "high accuracy" claim is made. See
 §Optional high-fidelity solver track.
+
+PW1–PW5 are a **post-1.2 parallel solver execution track** opened
+2026-12-08 after the 0.16.2 Windows check. The accelerator fix removed the
+pure-Python fallback, but a family optimization still runs one MoMWire worker
+on one core. The application already exposes `parallel_workers` and batches
+optimizer evaluations through `ThreadPoolExecutor`, and `AnalyzeBands` has the
+same pattern. The adapter is the remaining bottleneck: `MoMWireSolver` owns one
+resident worker behind one `threading.Lock`, so concurrent calls queue. MW4's
+lifecycle spike already measured four workers handling 16 light decks in
+0.63 s, but MW6 shipped one worker. The track makes the worker budget real,
+bounded, deterministic, and visible; it changes no solver result, default
+solver, schema, project format, report, or numerical reference. PW1–PW3 are
+P1; PW4–PW5 are P2. Recommended order: PW1 → PW2 → PW3 → PW4 → PW5. PW1 can
+run alongside UX63; PW2–PW3 should land before the next optimization-performance
+release, after UX63–UX65 so the optimizer dialog layout is stable. See
+§Parallel solver workers.
 
 DP1–DP5 are a dual-polarization Yagi track opened 2026-12-01. It is
 post-1.2 product work: it starts only after the active site/exploration wave and
@@ -193,6 +226,12 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX60 | Layout-based dialog sizing and Yagi table width | S–M | UX59 | **Done 2026-11-27; Windows CI verified by UX61.** Initial width grows to the form minimum only when needed and stays under the `scaled_dialog_size()` screen cap; the Yagi table no longer uses `AdjustToContents`; the Basic Antenna template value has a compact policy. All 26 dialogs remain free of horizontal scrolling at 920 px and Large font locally; no 1000 px exception or column collapse was needed. See §UX60. |
 | UX61 | Large-font layout guard, Windows closure, and docs | S–M | UX58–UX60 | **Done 2026-11-27.** 26 dialogs × EN/ES × Medium/Large × (920×640 + initial size); no horizontal scrollbar, actions visible/outside the scroll. Windows 3.12/3.13 layout batch: 330 passed. README `tests` badge passing. Manual Linux/Windows light-dark and 125%/150% checklist passed. See §UX61. |
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
+| UX63 | Tool-dialog screen-fit contract and family optimizer hotfix | S–M | none | **Planned 2026-12-08; P1.** Add the tool-dialog frame contract (scrollable body, pinned footer, screen clamp) and migrate the family optimizer as its first consumer. After a populated run, the footer stays visible at 1100×820, 1100×965, and 1366×768; no horizontal scrollbar; the result-dependent minimum-height regression is covered. No solver, domain, schema, or numerical change. See §UX63. |
+| UX64 | Family optimizer Configuration tab and progressive disclosure | M | UX63 | **Planned 2026-12-08; P1.** Introduce Configuration / Results / Diagnostics tabs; move seed, workers, and geometric limits into a collapsed Advanced section; show tolerance only in robust mode; hide inactive objective/mode rows; merge the scope row into the mode hint. Applies to all 29 supported optimizer parameter types, including Hexbeam per-band descriptors, with no family-specific branches. EN/ES help and manifest coverage. See §UX64. |
+| UX65 | Family optimizer Results/Diagnostics tabs and Pareto policy | M–L | UX64 | **Planned 2026-12-08; P1.** One result table with dynamic columns, a selection detail panel, and an optional Pareto filter; no simultaneous ranking and Pareto tables. Single-objective runs hide Pareto by default; multi-objective runs use only active weighted metrics and explain the front. Auto-switch to Results after a run; export moves to Results; Apply remains reachable in the pinned footer. See §UX65. |
+| UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Planned 2026-12-08; P2.** Migrate the element, length, and synthesis dialogs to the tool-dialog frame and the consolidated result pattern. Populate results before layout assertions; footer visible at 1366×768 and 1920×965 in EN/ES; existing Pareto-column behavior in the element optimizer is preserved. See §UX66. |
+| UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Planned 2026-12-08; P2.** Measure every remaining tool dialog with empty and populated content; migrate comparison, parameter sweep, robustness, tuning assistant, guided experiments, journal/measurement, preflight, advisor, construction/BOM/reference, feed/network, and similar dialogs when the footer can leave the screen. Add a registry guard; every remaining exception is measured and has a follow-up. See §UX67. |
+| UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Planned 2026-12-08; P2.** Run the full family × result × size × language × font matrix, add the dense layout files to the CI batch, record the Windows/Linux manual light-dark and 125%/150% check, and close ADR-0065, STATUS, CHANGELOG, and QA records. No skips or xfails. See §UX68. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **Done 2026-12-02; P2; schema 76.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, hybrid input SWR, input-to-isolated-termination isolation, per-port powers/impedances, two feed lines, per-port matching/transformers, and deterministic branch-length/impedance tolerance corners. H/V ideal modes unchanged. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
@@ -206,12 +245,17 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Done 2026-12-07; P1.** ADR-0063 fixes `nec2c` as default, MoMWire as opt-in experimental, application-level preference, solver/basis/version identity, per-model/spec capability gating, no mixing or silent fallback, evidence B and naming rules, and kill criteria. No production code or dependency change. See §MW1. |
 | MW2 | Cross-engine regression benchmark | M | MW1 | **Done 2026-12-07; P1.** Dev-only harness covers dipole, thick-wire `EK`, folded, NBS Yagi, Moxon, loop, log-periodic, trap, finite ground, stacked ideal/network, `LD`/`TL`, and the Cebik gamma stress case; checks the published NBS/Moxon gains; Z/gain/takeoff/AGT/runtime with explicit tolerances and `--check-determinism`. Ten cases pass; the gamma NEC/MININEC split and the high-Q trap impedance are recorded differences. Evidence B. See [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md). |
 | MW3 | Measured validation gate | M | MW1; traceable measurement | **Waived 2026-12-07; P1.** No traceable measurement is available and none is planned. MoMWire remains experimental; no "high accuracy" or "validated" claim. The requirement stays documented in §MW3 and can be reopened if a measurement appears. Do not invent a reference. |
-| MW4 | Process lifecycle and concurrency spike | M | MW1 | **Done 2026-12-07 on Linux; P1.** Selected one resident `momwire-nec2c-bs2` process per worker with one pinned basis, `NX` framing, process termination for timeout/cancel, restart after a crash, and a worker pool for parallel optimization. Startup about 0.37 s, then 4–7 ms per light deck; four workers handled 16 decks in 0.63 s. Mixed-basis tasks reproduced wrong-basis results (1/320 and 3/640), so the in-process drop-in remains test-only. Windows verification is pending. See [`MW4_LIFECYCLE.md`](MW4_LIFECYCLE.md). |
+| MW4 | Process lifecycle and concurrency spike | M | MW1 | **Done 2026-12-07; Windows verified 2026-12-08; P1.** Selected one resident `momwire-nec2c-bs2` process per worker with one pinned basis, `NX` framing, process termination for timeout/cancel, restart after a crash, and a worker pool for parallel optimization. Startup about 0.37 s, then 4–7 ms per light deck; four workers handled 16 decks in 0.63 s. Mixed-basis tasks reproduced wrong-basis results (1/320 and 3/640), so the in-process drop-in remains test-only. Windows verified 2026-12-08 on 0.16.2 (avx2). See [`MW4_LIFECYCLE.md`](MW4_LIFECYCLE.md). |
 | MW5 | Packaging, licensing, and CI spike | M | MW1 | **Done 2026-12-07; P1.** Added the `solvers` optional extra; MIT license audit, wheel matrix (Linux x86_64, Windows amd64, macOS arm64), ~53 MB download / ~160 MB installed delta, +48 MB frozen probe, license-notice collection, and a non-blocking CI/Dependabot proposal. See [`MW5_PACKAGING.md`](MW5_PACKAGING.md). |
-| MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Done 2026-12-07 on Linux; P2.** Adapter pins `bs2`, reuses the NEC deck writer/parser/normalizer, adds the application-level Solver preference, one resident worker with timeout/cancellation/restart, solver/basis/engine/experimental metadata (schema 77), capability gating, UI/help, reports/exports, and tests. No default change or silent fallback. Windows verification pending. See [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md). |
-| MW7 | Experimental release gate and evidence closure | M | MW6; MW3 only for promotion | **Done 2026-12-07; P2.** Reviewed the MW2 matrix, MW4 lifecycle, MW5 packaging, and MW6 adapter. Decision: keep MoMWire experimental and make the optional adapter eligible for the next release. No promotion, default change, or accuracy claim; Windows console verification pending. See [`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md). |
+| MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Done 2026-12-07; Windows verified 2026-12-08; P2.** Adapter pins `bs2`, reuses the NEC deck writer/parser/normalizer, adds the application-level Solver preference, one resident worker with timeout/cancellation/restart, solver/basis/engine/experimental metadata (schema 77), capability gating, UI/help, reports/exports, and tests. No default change or silent fallback. Windows verified on 0.16.2 (avx2). See [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md). |
+| MW7 | Experimental release gate and evidence closure | M | MW6; MW3 only for promotion | **Done 2026-12-07; P2.** Reviewed the MW2 matrix, MW4 lifecycle, MW5 packaging, and MW6 adapter. Decision: keep MoMWire experimental and make the optional adapter eligible for the next release. No promotion, default change, or accuracy claim; the user confirmed the Windows console does not appear on 2026-12-08. See [`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md). |
 | MW8 | Dependency maintenance and update automation | S | MW6 | **Done 2026-12-07; P3.** `solvers` is `momwire>=0.100.0,<0.200` on Python 3.12+ with 0.102.0 locked; 3.11 is excluded by an upstream import failure. Separate Dependabot `momwire` group, no auto-merge; advisory Linux/Windows `momwire-experimental` CI jobs run the MW2 matrix and adapter smoke. The 0.102.0 update kept 10 pass / 2 known. See [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md). |
-| B1 | Bundle the MoMWire worker in the desktop app | M | MW6, MW8 | **Done on Linux 2026-12-07; P2.** The onedir includes a second `momwire-nec2c-bs2` executable sharing `_internal`; the frozen app locates it, the worker reports 0.102.0, and the adapter smoke/license audit pass. Linux bundle 339→388 MB (+49 MB). Windows bundle built and smoke-tested by the 0.16.0 tag workflow; console visual check pending. See [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md). |
+| B1 | Bundle the MoMWire worker in the desktop app | M | MW6, MW8 | **Done on Linux 2026-12-07; Windows verified 2026-12-08; P2.** The onedir includes a second `momwire-nec2c-bs2` executable sharing `_internal`; the frozen app locates it, the worker reports 0.102.0, and the adapter smoke/license audit pass. Linux bundle 339→388 MB (+49 MB). The 0.16.2 Windows worker loads avx2 with the vendored OpenMP DLLs beside the `.pyd`, and the user confirmed no console window. See [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md). |
+| PW1 | Parallel solver execution contract and ADR | S–M | none | **Implemented 2026-12-08; P1.** `SolverCapabilities.max_parallel_runs`, the optional `ConfigurableParallelism` control, wrapper delegation, thread-budget policy, and ADR-0064 are in place. The adapter ceiling is queryable without a solve. See §PW1. |
+| PW2 | MoMWire resident worker pool | L | PW1 | **Implemented 2026-12-08; P1.** Bounded pool of resident `momwire-nec2c-bs2` processes with lazy start, warm reuse, crash replacement, per-worker stderr, close-all, and one-thread-per-worker env when N > 1. Default current size 1 keeps single runs unchanged; supported ceiling 8. See §PW2. |
+| PW3 | Bounded deterministic evaluation scheduler | M | PW1; PW2 soft | **Implemented 2026-12-08; P1.** Optimizer and band analysis resolve/clamp the adapter budget, configure the pool, reset to one worker after the operation, and use one generation-synchronous batch path for 1 vs N. Submission order, progress, cancellation, and error isolation are preserved. See §PW3. |
+| PW4 | Engine-aware worker controls and diagnostics | S–M | PW2, PW3; UX64 | **Planned 2026-12-08; P2.** Show the effective parallelism for the active engine, clamp/disable the control when the adapter is serial, and add EN/ES help and accessible descriptions. Keep the workers row in UX64's Advanced section. See §PW4. |
+| PW5 | Parallel worker benchmark, cross-platform QA, and closure | S | PW2–PW4 | **Planned 2026-12-08; P2.** Add a report-only benchmark for 1/2/4 workers on Linux and Windows, a deterministic CI concurrency smoke, installed-bundle cleanup checks, and the ADR/docs/QA closure. Record measured speedup and limits; make no wall-time gate. See §PW5. |
 | QA1 | Property-based coverage expansion | S–M | none | **Planned 2026-12-02; P2.** Extend Hypothesis to persistence/container round trips, schema migrations, geometry/units/segmentation, optimizer determinism and bounds, and two-port invariants; keep the solver out of the property loop and add `@example` regressions. See §QA1. |
 | QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Planned 2026-12-02; P2.** Add a test-only fault matrix for atomic save/load, `nec2c` lifecycle, importers, and UI workers; assert rollback, cleanup, structured diagnostics, and no partial state. No production hooks or new dependency. See §QA2. |
 | QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Planned 2026-12-02; P3.** Classify survivors, add tests for real gaps, expand `mutmut` to high-value pure modules, and enforce a documented behavioral score only after three stable weekly runs. No UI mutation and no PR gate. See §QA3. |
@@ -4009,6 +4053,573 @@ test-only width increase: both hide the user-facing issue.
 `docs/ADR/0056-antenna-dialog-layout.md`, `docs/STATUS.md`, and
 `CHANGELOG.md`.
 
+## Optimizer and tool-dialog layout (UX63–UX68, planned 2026-12-08)
+
+**Status:** planned 2026-12-08; not active. **Priority:** UX63–UX65 P1;
+UX66–UX68 P2. **Recommended order:** UX63 → UX64 → UX65 → UX66 → UX67 → UX68.
+**Decision:** ADR-0065, to be accepted as the first step of UX63 before code.
+
+### Trigger and measured baseline
+
+A 2026-12-08 user report on a 1920×965 Windows desktop showed the family
+optimizer's action bar behind the taskbar after a completed run. The buttons
+could not be clicked. The run had 244 evaluations and the dialog was opened
+from the Slim Jim/J-pole family.
+
+The family dialog uses one `QVBoxLayout` for the form, three tables, several
+word-wrapped result labels, the progress row, and the buttons
+(`src/antennadesk/ui/dialogs/family_optimization_dialog.py:460-478`). There is
+no scroll area. The empty dialog's measured `minimumSizeHint()` is 809 px;
+after a populated run with four seeds and Spanish text it is 931 px, while
+`scaled_dialog_size()` requested 820 px. Qt clamps a top-level window to its
+layout minimum, so the window grows downward from its existing position and the
+footer leaves the available screen. `scaled_dialog_size()`
+(`src/antennadesk/ui/fonts.py:73-100`) caps the requested size but cannot
+override the layout minimum.
+
+The same non-scrollable layout pattern is present in the element, length,
+synthesis, parameter-sweep, robustness, comparison, tuning-assistant, guided
+experiment, journal, measurement-comparison, and preflight dialogs. The
+ADR-0056 scroll/action split covers the antenna generator/family dialogs (plus
+a few legacy family dialogs with a local scroll area); the optimizer/analysis
+tool dialogs and the generator guard do not cover them.
+
+### Goal
+
+1. Guarantee that the primary action bar of every optimizer/tool dialog stays
+   inside the available screen before and after results are populated, at
+   100 % and 125 %/150 % scaling and with Medium/Large fonts.
+2. Make the family optimizer readable: separate configuration, results, and
+   diagnostics; keep advanced settings out of the first view; show one result
+   table with an optional Pareto filter instead of two overlapping tables.
+3. Apply the same frame and result conventions to all supported optimizer
+   families and then to the remaining tool dialogs without adding
+   family-specific branches.
+4. Keep the solver, domain model, project schema, container, report format,
+   and numerical values unchanged. This is a presentation-only track.
+
+### Layout contract (ADR-0065)
+
+`ToolDialogFrame` is a family-agnostic dialog frame that owns:
+
+- the translated window title and the `scaled_dialog_size()` request;
+- a body content widget, optionally inside a `QScrollArea`;
+- an action footer that is always outside the scroll area and always visible;
+- a `content_changed()`/`ensure_on_screen()` path invoked after result
+  population, language/font changes, and show;
+- a screen clamp against the available geometry of the screen containing the
+  dialog, with a small desktop margin. The body scroll absorbs height; the
+  footer never does.
+
+`FormDialogFrame` remains the generator-dialog scaffold with its OK/Cancel
+contract. `ToolDialogFrame` is separate because optimizer/tool dialogs have
+custom action rows (Run, Cancel, Export, Apply, Close), split tabs, and result
+tables. It must not duplicate family knowledge.
+
+The family optimizer uses three tabs:
+
+1. **Configuration**
+   - compact header: family/template and optional target band;
+   - objective, evaluation mode, budget, active constraints;
+   - variable table with internal scroll and a usable minimum height;
+   - core band-edge/tolerance rows only when the selected mode uses them;
+   - collapsed **Advanced** section: seed, seed runs, worker count, geometric
+     limits, and manual overrides;
+   - one compact solver-estimate line linked to the budget, not a paragraph.
+
+2. **Results**
+   - status/summary strip for the current run, including the better-SWR hint
+     when the selected best-score candidate is not the best-SWR candidate;
+   - one result table with global rank, score, impedance, SWR, and only the
+     metrics that are actually available;
+   - Pareto as an optional filter/marker, never a second simultaneous table;
+   - selected-row detail with variable values, full metrics, and message;
+   - Export CSV and the Apply action available from this page.
+
+3. **Diagnostics**
+   - last-run summary, seed verification, sensitivity, and recommendations;
+   - word-wrapped text inside its own scroll area.
+
+The footer is pinned: Run/Cancel on the left; Apply and Close on the right.
+The progress row stays in the footer or directly above it so a tab switch
+never hides progress. Results and Diagnostics show an explicit empty state
+before the first run; the dialog auto-switches to Results when a run finishes
+and selects the best row.
+
+Pareto policy:
+
+- A single-objective run hides Pareto by default; the user already has the
+  best scalar score. Do not render a second table.
+- A multi-objective run exposes a Pareto filter and a `Pareto` marker column.
+  The front uses only the weighted, active metrics (gain, F/B, SWR, efficiency)
+  and requires at least two of them. If the front is empty or covers every
+  candidate, the filter is disabled with a short explanation.
+- The table keeps the global rank. Never renumber a front-local “Ranking” that
+  can disagree with the main ranking.
+- Full metrics remain available in the selection detail and CSV export even
+  when a column is hidden for the current objective.
+
+The visual policy is data-driven by `AntennaOptimizerDescriptor` and
+`OptimizeAntennaResult`; no `if family == ...` or wire-count inference is added
+to widgets. Moxon quality notes, Hexbeam target-band context, boom/turning
+constraints, locked variables, and family objective subsets keep their current
+semantics.
+
+### UX63 — Tool-dialog screen-fit contract and family optimizer hotfix (P1, S–M)
+
+**Status:** planned 2026-12-08. **Depends on:** none. **Effort:** S–M
+(2–3 days, including the ADR).
+
+**Scope:**
+
+1. Add `src/antennadesk/ui/widgets/tool_dialog.py` with `ToolDialogFrame`:
+   - body content and optional `QScrollArea`;
+   - footer widget outside the scroll;
+   - `ensure_on_screen()` and `content_changed()` hooks;
+   - a test seam for available geometry so the 1920×965 case is deterministic
+     offscreen.
+2. Write and accept ADR-0065. It records the action-bar guarantee, the
+   minimum-height budget, why `ToolDialogFrame` is separate from
+   `FormDialogFrame`, the tab information architecture, the Pareto policy, and
+   the migration order. It cross-links ADR-0056.
+3. Migrate `FamilyOptimizationDialog` as the first consumer:
+   - put the existing body widgets into a scrollable content widget;
+   - keep the current buttons in the pinned footer;
+   - bound table heights (minimum around 120–140 px, no content-driven
+     growth) and keep internal table scrolling;
+   - call `content_changed()` after `_on_finished`, `_on_failed`, and
+     `_on_thread_finished`.
+4. Do not reorganize controls into tabs in this item; keep the change small
+   so the regression can ship independently.
+5. Add a CHANGELOG entry only when the implementation lands.
+
+**Tests:**
+
+- New `tests/ui/test_tool_dialog_frame.py`: body scrolls, footer is visible and
+  outside the scroll, screen clamp respects available geometry, footer stays
+  inside the dialog when content grows.
+- Extend `tests/ui/test_family_optimization_dialog.py`: populate a result with
+  long Spanish recommendations, then resize to 1100×820, 1100×965, and
+  1366×768. Assert the footer is visible and its bottom is inside the dialog
+  rectangle; assert no horizontal scrollbar; assert the result-dependent
+  minimum height no longer pulls the window below the screen.
+- A negative test or assertion must fail if the footer is moved back inside
+  the body scroll or the body minimum is allowed to drive the dialog height.
+- Keep existing optimizer behavior, worker lifecycle, cancel/close, and Apply
+  tests green.
+
+**Acceptance:**
+
+- Before and after a run, the footer is reachable at 1100×820, 1100×965, and
+  1366×768 in English and Spanish.
+- The body scrolls vertically when needed; no new horizontal scrollbar.
+- The dialog opens at the ADR-0056-style budget and never grows beyond the
+  available screen because of results.
+- No solver, domain, schema, container, report, or numerical change.
+
+**Likely files:** the new tool-dialog widget, `family_optimization_dialog.py`,
+`tests/ui/test_tool_dialog_frame.py`,
+`tests/ui/test_family_optimization_dialog.py`,
+`docs/ADR/0065-tool-dialog-layout.md`.
+
+### UX64 — Family optimizer Configuration tab and progressive disclosure (P1, M)
+
+**Status:** planned 2026-12-08. **Depends on:** UX63. **Effort:** M
+(2–3 days).
+
+**Scope:**
+
+1. Create the `QTabWidget` body inside `ToolDialogFrame`: Configuration,
+   Results, Diagnostics. Configuration is the initial page. Preserve the
+   existing public/private widget attributes used by tests and callers
+   (`_objective`, `_mode`, `_band_edges`, `_robust_tolerance`, `_table`,
+   `_evaluations`, `_result`, `selected_parameters`, and action handlers).
+2. Build the Configuration page:
+   - compact family label and target-band label above the tabs or at the top
+     of the page;
+   - core rows: objective, mode, budget, active constraint, and variable
+     table;
+   - band-edge frequencies only when the mode is band-aware/robust;
+   - dimensional tolerance only in robust mode;
+   - target R/X only for the target-impedance objective;
+   - multi-objective weights only for the multi-objective objective;
+   - max SWR constraint visible when enabled; keep its enable checkbox;
+   - collapsed **Advanced** section: random seed, seed runs, workers, max boom
+     length, max turning radius, and any manual override that is not part of
+     the core decision.
+3. Add the small reusable `CollapsibleSection` widget in
+   `src/antennadesk/ui/widgets/collapsible_section.py` only if a simple
+   checkable group cannot provide the required accessible toggle. The header
+   is a translated label with help; the section remembers its expanded state
+   for the dialog lifetime.
+4. Replace the standalone scope row with a compact hint attached to the mode
+   row. Keep `_scope` as the hint widget if that minimizes churn. Move the
+   solver-estimate text to one short line near the budget or footer; keep the
+   detailed explanation in help.
+5. Convert disabled-but-visible rows to hidden rows. `_objective_changed()`
+   and `_mode_changed()` must update visibility and leave no empty form rows
+   or stale tab order.
+6. Add EN/ES strings and help for the tab labels, Advanced section, and any new
+   visible label. Update `HELP_MANIFEST` in `tests/unit/ui/test_i18n.py` and use
+   `apply_help`/`apply_row_help`.
+7. Keep the implementation descriptor-driven. A family with fewer variables
+   simply has a shorter Configuration page; a family with more variables uses
+   the table scroll. Do not add per-family conditionals.
+
+**Tests:**
+
+- A parameterized dialog-construction matrix over all 29 supported optimizer
+  parameter types plus each published Hexbeam band descriptor. Reuse or extract
+  the parameter builders from
+  `tests/unit/optimization/test_frequency_family_matrix.py` into a shared test
+  helper; the matrix must assert coverage of `SUPPORTED_OPTIMIZER_TYPES` and the
+  Hexbeam per-band variants.
+- Default Advanced state is collapsed; toggling reveals/hides seed, seed runs,
+  workers, and geometric limits; hidden fields do not consume height.
+- Objective/mode matrix: target vs multi vs single vs band-aware vs robust
+  shows exactly the expected rows; no visible disabled tolerance/band-edge rows
+  in the wrong mode.
+- `minimumSizeHint()` of the Configuration page is independent of a long
+  previous run; the page scrolls at 920/1100 width with Medium/Large Spanish.
+- Existing `test_family_optimization_dialog.py`, help tests, and optimizer
+  mode tests remain green.
+
+**Acceptance:**
+
+- The first view shows only the decision-relevant controls; advanced settings
+  are one click away.
+- All supported families open the same tab structure without exceptions or
+  family-name branches.
+- No horizontal scrollbar at 1100 px and no action outside the footer.
+- Help coverage is complete and bilingual.
+
+**Likely files:** `family_optimization_dialog.py`, the new
+`collapsible_section.py`, `src/antennadesk/ui/i18n.py`,
+`tests/ui/test_family_optimization_dialog.py`, a new
+`tests/ui/test_family_optimization_layout.py`,
+`tests/unit/optimization/test_frequency_family_matrix.py` (extraction only),
+`tests/unit/ui/test_i18n.py`.
+
+### UX65 — Family optimizer Results/Diagnostics tabs and Pareto policy (P1, M–L)
+
+**Status:** planned 2026-12-08. **Depends on:** UX64. **Effort:** M–L
+(3–5 days).
+
+**Scope:**
+
+1. Build the Results page:
+   - summary strip with status, best score, and SWR; state that lower score is
+     better; show the better-SWR hint when the best-score candidate is not the
+     best-SWR candidate;
+   - one `QTableWidget` for all evaluations, preserving global rank and the
+     iteration index;
+   - optional Pareto filter and a `Pareto` marker column; no separate Pareto
+     table in the layout or in the visible widget tree;
+   - dynamic columns: hide gain, F/B, and efficiency when every value is
+     unavailable; hide the message column when every message is empty; always
+     keep rank, score, R, X, and SWR;
+   - a selection detail panel with the candidate's variable values, full
+     metrics, and error; keep full values available even for hidden columns;
+   - select the best row after a run and scroll the table to the top.
+2. Implement the Pareto policy in the domain/application boundary:
+   - extend `pareto_front()` with an explicit active-metric set or add a small
+     helper that derives it from the command objective and weights;
+   - multi-objective uses only positive weights and at least two metrics;
+   - single-objective runs do not expose the Pareto filter; the computed front
+     may remain in `OptimizeAntennaResult` for CSV/export compatibility;
+   - deterministic ordering by `(score, index)`; no ties are hidden;
+   - do not change the score, solver result, or candidate evaluation.
+3. Build the Diagnostics page: move `_last_summary_label`, `_verification`,
+   `_sensitivity`, and `_recommendations` into a scrollable page. Keep the
+   warnings/notes text but stop repeating the same status and count in both the
+   summary and the progress row. Keep `_swr_hint` on Results, next to the Apply
+   action.
+4. Move Export CSV to the Results toolbar. Keep Run/Cancel in the footer;
+   keep Apply and Close pinned. Unify “Apply best” and “Apply best SWR” into a
+   single primary action with a menu (preferred) or keep two clearly labeled
+   buttons if the menu adds accessibility risk. The action label and its help
+   must explain the difference.
+5. Auto-switch to Results when `_on_finished` succeeds; keep the Configuration
+   page state so a rerun is immediate. On failure, switch to Diagnostics and
+   keep the error visible without a modal-only dead end.
+6. Add EN/ES strings for tab labels, filter, empty states, detail panel, menu
+   actions, Pareto explanation, and “lower is better”. Add help for the
+   Results table, Pareto filter, detail panel, and Apply menu.
+
+**Tests:**
+
+- Synthetic `OptimizeAntennaResult` with 244 evaluations, two non-dominated
+  candidates, and long Spanish recommendations. After `_on_finished`:
+  - exactly one visible result table;
+  - no Pareto table is visible or in the layout;
+  - footer is reachable and no horizontal scrollbar exists at 1100×965 and
+    1366×768;
+  - Results is the active tab and the best row is selected.
+- Single-objective result: Pareto filter hidden; multi-objective result:
+  filter visible and only active weighted metrics drive membership.
+- Front empty, front equals all candidates, and fewer than two active metrics
+  cases are explained and do not show a misleading filter.
+- Dynamic columns: no-pattern result hides gain/FB/efficiency; a pattern result
+  shows them; the detail panel and CSV still contain all available metrics.
+- Selection detail updates; Apply best, Apply selected (if implemented), and
+  Apply best SWR still produce the expected parameters.
+- Status/count duplication is removed; Diagnostics content is present and
+  scrollable; auto-switch does not lose the Configuration state.
+- Unit tests for the active-metric helper, deterministic front ordering, and
+  no change to existing scores.
+
+**Acceptance:**
+
+- A user can run, understand the best result, inspect alternatives, and apply
+  a candidate without leaving the Results page.
+- Ranking and Pareto are never two simultaneous tables; the global rank is
+  never renumbered by the filter.
+- The footer remains visible for a 244-evaluation result at 1920×965.
+- No solver, schema, container, report, or numerical value changes.
+
+**Likely files:** `family_optimization_dialog.py`,
+`src/antennadesk/domain/optimization/pareto.py`,
+`src/antennadesk/application/use_cases/optimize_antenna.py`,
+`src/antennadesk/ui/i18n.py`, `tests/unit/optimization/test_summary.py`,
+a new or extended `tests/ui/test_family_optimization_results.py`,
+`tests/ui/test_family_optimization_dialog.py`, `tests/unit/ui/test_i18n.py`.
+
+### UX66 — Element, length, and synthesis optimizer migration (P2, M–L)
+
+**Status:** planned 2026-12-08. **Depends on:** UX63; UX65 for the result
+pattern. **Effort:** M–L (3–5 days).
+
+**Scope:**
+
+1. Measure `minimumSizeHint()` and footer position with empty and populated
+   results for:
+   - `ElementOptimizationDialog`;
+   - `OptimizationDialog` (length/primary-dimension search);
+   - `SynthesisDialog`.
+2. Migrate each to `ToolDialogFrame` with a scrollable body and pinned footer.
+   Use tabs only where the content justifies them; the minimum requirement is
+   that results never push the action row outside the screen.
+3. Apply the Results conventions where applicable:
+   - one primary result table;
+   - dynamic metric columns;
+   - selection detail if the table is selectable;
+   - the element optimizer keeps its integrated Pareto column for
+     multi-objective runs, rather than adding a second table.
+4. Preserve all existing public methods and tests (`selected_dimension_m`,
+   `selected_parameters`, cancel/close behavior, Apply paths).
+5. Add EN/ES help only for newly introduced labels/tabs.
+
+**Tests:**
+
+- Populate results through the existing fake analytical solvers, then assert
+  footer visibility and no horizontal scrollbar at 1100×965, 1366×768, and
+  1920×965.
+- Verify the element optimizer still renders the Pareto column only for
+  multi-objective runs.
+- Existing behavior tests for all three dialogs remain green.
+- A layout guard test must fail if the footer is placed inside the scroll.
+
+**Acceptance:**
+
+- The three dialogs never hide their action row behind the taskbar after a
+  run.
+- No family/solver behavior changes; only presentation and layout.
+- The migration uses the same frame; it does not create three local copies of
+  the scroll/footer logic.
+
+**Likely files:** `element_optimization_dialog.py`,
+`optimization_dialog.py`, `synthesis_dialog.py`, their existing UI tests,
+and the tool-dialog frame tests.
+
+### UX67 — Remaining tool-dialog audit and migration (P2, M–L)
+
+**Status:** planned 2026-12-08. **Depends on:** UX63; UX66 for the proven
+pattern. **Effort:** M–L (3–5 days, bounded by measured risk).
+
+**Scope:**
+
+1. Build a measured inventory of every remaining tool dialog. For each record:
+   initial size, empty `minimumSizeHint`, populated `minimumSizeHint` where
+   applicable, whether the footer is inside the dialog at 1366×768 and
+   1920×965, and whether a horizontal scrollbar appears in EN/ES.
+2. Prioritize by measured risk, not by guess:
+   - comparison, parameter sweep, robustness;
+   - tuning assistant, guided experiments;
+   - journal and journal entry, measurement comparison/sessions;
+   - preflight, advisor, construction, BOM, reference library, materials;
+   - feed chain, transmission lines, matching network, loads, and similar.
+3. Migrate the dialogs whose footer can leave the screen to `ToolDialogFrame`
+   with a scrollable body. Add tabs only when the dialog has distinct
+   configuration/results/diagnostics content; do not force tabs on compact
+   dialogs that already fit.
+4. Add `tests/ui/test_tool_dialog_layout.py` with a registry. The registry
+   must cover every tool dialog the project exposes. Exceptions are allowed
+   only with a measured minimum height and a linked follow-up; no silent
+   `skip`/`xfail`.
+5. Record the inventory in this backlog section or a short
+   `docs/TOOL_DIALOG_LAYOUT.md` so the next migration has a stable baseline.
+
+**Tests:**
+
+- Parameterized registry test: construct each dialog with the smallest valid
+  fixture, show it, resize to 1366×768 and 1920×965, and assert the action
+  row/footer is visible and inside the dialog; no horizontal scrollbar at the
+  documented width.
+- Populated-content variants for comparison, parameter sweep, robustness,
+  tuning assistant, and journal/measurement dialogs.
+- A negative test proves the guard fails for a deliberately tall fake body
+  without a scroll area.
+- EN/ES and Medium/Large font for every migrated dialog.
+
+**Acceptance:**
+
+- No confirmed tool dialog leaves its primary action row behind the taskbar at
+  the reference sizes.
+- The registry reports zero unmeasured dialogs; any exception is a named,
+  measured follow-up, not a generic skip.
+- The migration reuses the frame and does not change solver, schema, or data
+  behavior.
+
+**Likely files:** the remaining dialog modules, the new
+`tests/ui/test_tool_dialog_layout.py`,
+`docs/TOOL_DIALOG_LAYOUT.md` (new, if the inventory is not kept in this
+backlog), and `ToolDialogFrame`.
+
+### UX68 — Tool-dialog layout QA, CI, and documentation closure (P2, S–M)
+
+**Status:** planned 2026-12-08. **Depends on:** UX67. **Effort:** S–M
+(1–2 days plus manual QA).
+
+**Scope:**
+
+1. Run the full matrix:
+   - all supported optimizer families (29 parameter types plus Hexbeam
+     per-band descriptors), at least one representative result each, including
+     no-pattern, pattern, multi-band target, many-variable, and
+     constrained-geometry families;
+   - all migrated tool dialogs with empty and populated content;
+   - 1366×768 and 1920×965 (or the simulated available area), EN/ES,
+     Medium/Large, light/dark where the test harness supports it.
+2. Add the dense layout files to the existing 180 s CI batch in
+   `.github/workflows/ci.yml`. No `skip`, `xfail`, or platform exclusion. The
+   Windows 3.12/3.13 and Linux jobs must run the same assertions.
+3. Record the manual Windows/Linux light-dark and 125 %/150 % desktop check in
+   `docs/archive/qa/`. Offscreen tests are not a substitute for the manual
+   check.
+4. Update:
+   - ADR-0065 (accepted decision and final guard),
+   - ADR-0056 (cross-link; generator scope remains unchanged),
+   - `docs/STATUS.md` with the user-visible fix,
+   - `CHANGELOG.md` with the optimizer/tool-dialog presentation change,
+   - `docs/USER_GUIDE.md` with the new Configuration/Results/Diagnostics
+     workflow, one-table results, Pareto filter, and Apply menu.
+5. Run the full gate: `ruff check`, `ruff format --check`, both `mypy` passes,
+   and the complete test suite with the real solver environment.
+
+**Tests:**
+
+- The full matrix from UX63–UX67; no new flaky test, sleep, or solver
+  dependency in the layout assertions.
+- The guard fails if a future change moves the footer inside the body scroll or
+  reintroduces a result-driven minimum height outside the scroll.
+- Documentation checks (help manifest, i18n parity) pass.
+
+**Acceptance:**
+
+- The original 1920×965/244-evaluation case is covered by an automated test
+  and the footer is clickable.
+- Windows and Linux CI are green; the manual QA record covers light/dark,
+  EN/ES, and 125 %/150 % scaling.
+- ADR-0065, ADR-0056, STATUS, CHANGELOG, USER_GUIDE, and the QA record agree.
+- No solver, domain, schema, container, report, or numerical-reference change.
+
+### Cross-cutting test matrix
+
+Add one shared helper for dialog layout assertions, for example
+`assert_footer_visible(dialog, footer, size)`:
+
+- resize and show;
+- process events;
+- assert the footer is visible and its mapped bottom is inside
+  `dialog.rect()`;
+- assert the footer is not a descendant of any `QScrollArea`;
+- assert no `QScrollArea` has a horizontal scrollbar at the documented width;
+- assert the body can scroll vertically instead of increasing the dialog
+  minimum beyond the available height.
+
+Reference sizes: **1100×820** (current family-optimizer request),
+**1100×965** (reported screen), **1366×768** (smaller laptop reference), and
+**1920×1080** (existing desktop reference). For the 1920×965 case, inject an
+available geometry through the `ToolDialogFrame` test seam; do not rely on the
+offscreen platform's default screen.
+
+Family matrix requirement: all entries from `SUPPORTED_OPTIMIZER_TYPES` plus
+each published Hexbeam band descriptor. Reuse the parameter builders in
+`tests/unit/optimization/test_frequency_family_matrix.py` by extracting them to
+a test helper; do not duplicate the constructors in a UI test. Use synthetic
+`CandidateEvaluation`/`OptimizeAntennaResult` objects for the layout matrix so
+the dense batch does not call the solver; keep real/fake solver runs for
+behavior tests. The matrix must also assert that the dialog does not branch on
+family names.
+
+### Risks and mitigation
+
+- **Nested scroll areas** (body plus table): bound table heights, keep tables
+  internally scrollable, and use tabs so only one large table is visible at a
+  time. Test wheel/keyboard focus behavior manually.
+- **Tabs hide progress or Apply**: keep progress and the action footer outside
+  the tabs; auto-switch on completion but never remove the footer.
+- **A layout minimum still exceeds the screen**: the frame's body must be the
+  only place that absorbs overflow; `ensure_on_screen()` only repositions, it
+  does not replace the scroll contract.
+- **Hidden columns hide useful data**: keep all values in the selection detail
+  and CSV; never hide rank, score, R, X, or SWR.
+- **Pareto semantics drift**: compute the front from explicit active metrics;
+  unit-test empty, all-equal, single-metric, and multi-metric cases. Do not
+  change scores or solver outputs.
+- **Family-specific regressions**: use the supported-family matrix; Moxon notes,
+  Hexbeam target band, boom/turning constraints, and locked variables must
+  remain covered.
+- **Translation/font growth**: use `WrapLongRows`, test EN/ES and Medium/Large,
+  and keep the scroll fallback. Do not reduce font sizes to fit.
+- **Accessibility**: new tabs, Advanced toggle, filter, detail panel, and Apply
+  menu need EN/ES help, accessible names, and a reading-order tab chain.
+- **Test-only false confidence**: populate results before asserting geometry;
+  the empty dialog already fits. Include a negative test for a footer inside a
+  scroll.
+
+### Effort and order summary
+
+- UX63: S–M (2–3 days), P1, immediate hotfix and frame.
+- UX64: M (2–3 days), P1, Configuration tab and Advanced section.
+- UX65: M–L (3–5 days), P1, Results/Diagnostics and Pareto policy.
+- UX66: M–L (3–5 days), P2, element/length/synthesis.
+- UX67: M–L (3–5 days), P2, remaining dialog audit and migration.
+- UX68: S–M (1–2 days plus manual QA), P2, CI/docs closure.
+
+Total: roughly **2–3 weeks** including the Windows iteration and manual QA.
+Do not start with UX66/UX67 before UX63–UX65: without the frame and the
+one-table policy, the later migrations repeat the same layout and duplication
+defect.
+
+**Likely files overall:** a new
+`src/antennadesk/ui/widgets/tool_dialog.py`, a new
+`src/antennadesk/ui/widgets/collapsible_section.py` only if needed,
+`src/antennadesk/ui/dialogs/family_optimization_dialog.py`,
+`element_optimization_dialog.py`, `optimization_dialog.py`,
+`synthesis_dialog.py`, the remaining dialog modules in UX67,
+`src/antennadesk/domain/optimization/pareto.py`,
+`src/antennadesk/application/use_cases/optimize_antenna.py`,
+`src/antennadesk/ui/i18n.py`, `tests/ui/test_tool_dialog_frame.py`,
+`tests/ui/test_family_optimization_layout.py`,
+`tests/ui/test_family_optimization_results.py`,
+`tests/ui/test_family_optimization_dialog.py`,
+`tests/ui/test_tool_dialog_layout.py`, existing optimizer/dialog tests,
+`tests/unit/ui/test_i18n.py`, `tests/unit/optimization/test_summary.py`,
+`.github/workflows/ci.yml`, `docs/ADR/0065-tool-dialog-layout.md`,
+`docs/ADR/0056-antenna-dialog-layout.md`, `docs/STATUS.md`, `CHANGELOG.md`,
+`docs/USER_GUIDE.md`, and a QA record under `docs/archive/qa/`.
+
 ## Adaptive length display units (implemented 2026-11-18; QA closed 2026-11-24)
 
 **Status:** U0–U6 are complete. The manual desktop light/dark and font-scaling
@@ -5048,6 +5659,339 @@ optional extra, Dependabot's pip ecosystem can update it when the manifest is
 supported; `uv.lock` support must be verified, with Renovate as the fallback.
 Updates must run the cross-engine matrix and packaging checks and must not
 auto-merge. Dependabot does not cover C++ wheel/platform or PyInstaller risk.
+
+## Parallel solver workers (PW1–PW5, planned 2026-12-08)
+
+**Status:** PW1–PW3 implemented 2026-12-08; PW4–PW5 planned.
+**Priority:** PW1–PW3 P1; PW4–PW5 P2. **Recommended order:**
+PW1 → PW2 → PW3 → PW4 → PW5. PW1 can run
+alongside UX63; PW2–PW3 should land before the next optimization-performance
+release, after UX63–UX65 so the optimizer dialog layout is stable.
+
+**Trigger:** the 0.16.2 Windows check confirmed the accelerator fix, but a
+family optimization still runs one MoMWire worker on one core. The family
+optimizer already exposes `parallel_workers` and `OptimizeAntenna` batches
+candidate evaluations through `ThreadPoolExecutor`; `AnalyzeBands` has the
+same pattern. The adapter is the remaining bottleneck: `MoMWireSolver` owns one
+resident worker behind one `threading.Lock`, so concurrent calls serialize.
+MW4's lifecycle spike already measured four workers handling 16 light decks in
+0.63 s, but MW6 shipped one worker. The UI control therefore exists but cannot
+produce parallel MoMWire solves today.
+
+**Goal:** make the worker budget real, bounded, deterministic, and visible for
+every solver that can run independent evaluations. Do not change a solver
+result, the default solver, schema, project format, report, or numerical
+reference.
+
+**Non-goals:** no network/distributed execution; no GPU; no parallelizing one
+MoMWire solve across processes (that would change the solver algorithm); no
+per-antenna worker preference; no silent auto-tuning; no new runtime dependency;
+no accuracy claim.
+
+| Order | ID | Priority | Depends on | Deliverable |
+|---|---|---|---|---|
+| 1 | PW1 | P1 | none | Worker-budget contract, engine capabilities, and ADR-0064 |
+| 2 | PW2 | P1 | PW1 | Bounded MoMWire resident-worker pool |
+| 3 | PW3 | P1 | PW1; PW2 soft | Shared deterministic evaluation scheduler |
+| 4 | PW4 | P2 | PW2, PW3; UX64 | Engine-aware UI and diagnostics |
+| 5 | PW5 | P2 | PW2–PW4 | Benchmark, cross-platform QA, and closure |
+
+### PW1 — Parallel solver execution contract and ADR (P1, S–M)
+
+**Status:** implemented 2026-12-08; ADR-0064 accepted. **Depends on:** none.
+**Effort:** S–M (2–3 days, including the ADR).
+
+**Scope:**
+
+1. Inventory the current parallel paths and write it into the ADR:
+   - `OptimizeAntennaCommand.parallel_workers` and `AnalyzeBandsCommand`
+     (1–8, `ThreadPoolExecutor`);
+   - `ui/parallelism.py` (default `min(4, CPU−1)`, UI range 1–4);
+   - `Nec2cSolver` (one process per run, no shared mutable state);
+   - `MoMWireSolver` (one resident worker behind `_lock`, serialized);
+   - `TaskRunner` (one Qt worker thread per top-level task).
+2. Define the contract:
+   - **What the number means:** simultaneous independent solver runs, not
+     threads, cores, or OpenMP threads.
+   - **Engine capability:** a narrow `SolverParallelism` value (for example
+     `max_parallel_runs`, `kind`, `threads_per_worker_hint`) exposed by an
+     adapter; keep `AntennaSolver.run` unchanged. The adapter must report
+     whether the requested count is effective.
+   - **Bounds:** keep the internal 1–8 cap and the UI 1–4 cap; default remains
+     `min(4, CPU−1)`. No unbounded process creation.
+   - **MoMWire:** N independent resident workers; **nec2c:** N independent
+     processes; no `ProcessPoolExecutor` over domain models and no pickling.
+   - **Thread budget:** for N > 1, set `MOMWIRE_THREADS=1` for each worker in
+     the first slice (and keep `OMP_NUM_THREADS`/`OPENBLAS_NUM_THREADS`
+     consistent); document that Windows OpenBLAS cannot shrink after start.
+     Benchmark 1/2/4 before considering a larger per-worker count.
+   - **Determinism:** results, progress, candidate indices, and the optimizer
+     seed are independent of N; batches are collected in submission order.
+   - **Cancellation:** shared `CancelToken`; stop scheduling, cancel queued
+     futures, terminate in-flight workers/processes, and never promote a
+     partial result to best.
+   - **Lifecycle:** `close()` closes every worker, is idempotent, wakes
+     waiters, and uses bounded waits; no orphan process; Windows
+     `creation_flags()` on every spawn.
+   - **Failure isolation:** one crashed worker/candidate does not poison the
+     pool or the other candidates; the failure is visible as a structured
+     diagnostic.
+   - **Memory:** document the per-worker RSS and add a visible limit/warning
+     rather than letting N scale without bound.
+3. Write and accept ADR-0064. UX63 reserves ADR-0065; allocate the
+   final number at implementation if that changes. Record the rejected
+   alternatives: one process relying only on OpenMP threads, a generic
+   `ProcessPoolExecutor`, unbounded lazy workers, and silently clamping the
+   user's request.
+4. This item changes no solver call path beyond capability metadata and
+   validation; implementation starts in PW2/PW3.
+
+**Tests:**
+
+- Unit tests for the capability contract: valid counts 1–8, UI clamp 1–4,
+  default `min(4, CPU−1)`, and a serial adapter reporting `max_parallel_runs=1`.
+- Contract tests that `parallel_workers=1` is sequential and >1 is bounded;
+  extend the existing optimizer/band tests rather than duplicating them.
+- An architecture guard/test that the only eval executor is the shared
+  scheduler and that `QThread`/`moveToThread` stay behind `TaskRunner`.
+- Documentation-truth/help checks for the ADR and the worker-count text.
+
+**Acceptance:** the ADR is accepted, the inventory is complete, and every
+engine's effective parallelism can be queried without running a solve. No
+schema, project, report, or numerical change.
+
+**Likely files:** `docs/ADR/0064-*.md`,
+`src/antennadesk/application/ports/antenna_solver.py`,
+`src/antennadesk/domain/simulation/solver.py`,
+`src/antennadesk/ui/parallelism.py`, and the existing optimizer/band tests.
+
+**Risk:** low; the main risk is inventing a second abstraction over the solver
+port. Keep the seam optional and small.
+
+### PW2 — MoMWire resident worker pool (P1, L)
+
+**Status:** implemented 2026-12-08. **Depends on:** PW1. **Effort:** L
+(4–6 days).
+
+**Scope:**
+
+1. Replace `MoMWireSolver._worker` + `_lock` with a bounded
+   `_WorkerPool`/queue of `_ResidentWorker` instances:
+   - lazy start up to the configured maximum; warm reuse after the first deck;
+   - one deck per worker at a time; fair checkout/checkin with a timeout and
+     cancellation;
+   - per-worker stderr ring; version/basis consistency across workers;
+   - discard and replace a dead/crashed worker; the next run gets a fresh one;
+   - `close()` closes every worker, wakes queued callers, and is idempotent.
+2. Keep the default pool size **1**, so the current adapter semantics and all
+   existing tests remain valid. Add the configuration seam chosen in PW1.
+3. Pass a per-worker thread budget before `Popen` (`MOMWIRE_THREADS`,
+   `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` as decided in PW1) and keep
+   `creation_flags()` so Windows never flashes a console.
+4. Failure behavior:
+   - a deck that times out/cancels kills only its worker; the pool remains
+     usable;
+   - a worker that exits between decks is replaced on the next checkout;
+   - a startup/version failure is a structured `SolverNotAvailable` or
+     execution diagnostic, not a silent retry loop.
+5. Do not change `_resident_body`, `NX` framing, parser, normalization,
+   timeout semantics, or the pinned `bs2` basis.
+
+**Tests:**
+
+Extend `tests/unit/simulation/test_momwire_solver.py` with a fake
+`_ResidentWorker` that records start/active/close and blocks on
+`threading.Event`:
+
+- two concurrent runs with max 2 overlap; `max_active == 2`;
+- max 1 preserves strict serialization;
+- eight submitted runs never start more than the configured workers;
+- cancelling a queued run does not start a worker;
+- closing with queued/in-flight runs wakes waiters, closes all workers, and
+  leaves no live fake process;
+- a crashed worker is replaced and the next run succeeds;
+- every `Popen` receives the thread-budget env and `creation_flags()`;
+- version/basis mismatch fails visibly;
+- a real-worker integration test (Linux and the Windows MoMWire CI job) runs
+  two independent decks, asserts both complete, and asserts no child process
+  remains after `close()`.
+
+**Acceptance:** with max 2, two independent decks execute concurrently and
+return the same normalized values as serial runs; the process count never
+exceeds the configured max; cancel/close leave no orphan; default 1 is
+byte-for-byte compatible with the current adapter behavior.
+
+**Likely files:** `src/antennadesk/simulation/momwire/solver.py`,
+`tests/unit/simulation/test_momwire_solver.py`,
+`tests/integration/test_parallel_solver_workers.py` (new),
+`docs/MOMWIRE_ADAPTER.md`.
+
+**Risk:** memory (each worker imports NumPy/SciPy), worker startup latency,
+Windows OpenBLAS/OpenMP behavior, and crashes during checkout. The pool must
+fail closed, not spawn unbounded replacements.
+
+### PW3 — Bounded deterministic evaluation scheduler (P1, M)
+
+**Status:** implemented 2026-12-08. **Depends on:** PW1; PW2 soft (NEC2C
+exposes the same scheduler). **Effort:** M (3–5 days).
+
+**Scope:**
+
+1. Extract the duplicated optimizer/band batch logic into one small
+   application helper, for example
+   `application/use_cases/parallel_evaluation.py`:
+   - bounded `ThreadPoolExecutor`/worker queue;
+   - submission-order result collection;
+   - progress callbacks in request order;
+   - cancellation of queued futures plus cooperative in-flight cancellation;
+   - exception-to-diagnostic/candidate-error mapping;
+   - `shutdown(wait=True, cancel_futures=True)` and no thread leak.
+2. Propagate the requested count to the adapter (PW1 seam), clamp to
+   `max_parallel_runs`, and emit one visible diagnostic when the effective
+   count is lower. A serial adapter must not silently accept `workers=4`.
+3. Use the helper from `OptimizeAntenna` and `AnalyzeBands`; keep the
+   `parallel_workers=1` path executor-free and behaviorally identical.
+4. Forbid nested pools: one top-level scheduler per run; if a parallel flow
+   invokes another, serialize the inner one or share the budget. Document the
+   rule.
+5. Preserve the optimizer cache key, candidate indices, seed merging, Pareto
+   ordering, and progress semantics.
+
+**Tests:**
+
+Extend `tests/unit/application/test_optimize_antenna.py`,
+`tests/unit/application/test_analyze_bands.py`, and add
+`tests/unit/application/test_parallel_evaluation.py`:
+
+- same seed/budget with 1, 2, and 4 workers yields identical evaluation
+  values, scores, best candidate, and summary;
+- a fake solver with a barrier shows `max_active == requested` and no more;
+- queued cancellation stops new submissions; in-flight cancellation returns a
+  cancelled result; thread count before/after is unchanged;
+- one candidate raising an exception becomes an error evaluation; the other
+  candidates still complete and rank deterministically;
+- an adapter with `max_parallel_runs=1` receives `workers=4`, runs serially,
+  and emits the clamp diagnostic;
+- `parallel_workers=1` creates no executor;
+- parallel band analysis matches sequential order/progress and keeps partial
+  results after an error (existing tests extended);
+- a no-nested-pool guard test.
+
+**Acceptance:** one scheduler owns all evaluation concurrency; the user's
+worker count is honored or visibly clamped; 1 vs N is numerically identical;
+cancellation and failure paths leave no thread/process behind. No solver,
+schema, report, or UI behavior change in this item.
+
+**Likely files:**
+`src/antennadesk/application/use_cases/optimize_antenna.py`,
+`src/antennadesk/application/use_cases/analyze_bands.py`, the new helper, and
+the three test modules above.
+
+**Risk:** cancellation races and deadlocks between the optimizer engine and
+in-flight solver calls. The helper must own shutdown, not the callers.
+
+### PW4 — Engine-aware worker controls and diagnostics (P2, S–M)
+
+**Status:** planned 2026-12-08. **Depends on:** PW2, PW3; coordinate with
+UX64. **Effort:** S–M (2–3 days).
+
+**Scope:**
+
+1. Query the active adapter's parallelism capability before a run:
+   - show the effective count (for example "2 resident MoMWire workers" or
+     "2 nec2c processes");
+   - clamp the spin box to the adapter maximum and disable it when the
+     maximum is 1;
+   - explain why a request was reduced and what memory/CPU tradeoff applies.
+2. Keep the workers row in UX64's collapsed Advanced section; do not create a
+   second control or move it back to the main form.
+3. Add English/Spanish strings, tooltips, What's This/accessible descriptions,
+   and the help coverage manifest entries. No user-visible claim of speedup
+   without a measurement.
+4. Apply the same capability contract to the family optimizer and band
+   analysis dialogs; the element/length/synthesis dialogs keep their current
+   single-run behavior unless they explicitly adopt the scheduler.
+5. Optional, only if low-risk: persist the last worker choice; otherwise keep
+   the per-run default. Do not add a schema/project field.
+
+**Tests:**
+
+Extend `tests/ui/test_family_optimization_dialog.py`,
+`tests/ui/test_band_analysis_dialog.py`, and the i18n/help tests:
+
+- a capability of 1 disables the control and shows the serial explanation;
+- capabilities 2 and 4 set the range/default and the effective-count text;
+- a request above the cap is clamped before the command is built;
+- EN/ES strings exist, the help manifest is complete, and accessible
+  descriptions name the engine and the tradeoff;
+- the main window passes the selected count to the command (fake worker);
+- existing UX63/UX64 layout and footer-visibility tests remain green.
+
+**Acceptance:** the UI never presents a worker control that the active engine
+ignores; the effective value is visible before the run; EN/ES help is complete;
+no layout regression. No solver/schema/report change.
+
+**Likely files:** `src/antennadesk/ui/dialogs/family_optimization_dialog.py`,
+`src/antennadesk/ui/dialogs/band_analysis_dialog.py`,
+`src/antennadesk/ui/parallelism.py`, `src/antennadesk/ui/i18n.py`,
+`src/antennadesk/ui/help.py`, and the two dialog test modules.
+
+**Risk:** UX64 is changing the same dialog; land PW4 after the workers row is
+in its final Advanced location, or keep the patch text-only until then.
+
+### PW5 — Parallel worker benchmark, cross-platform QA, and closure (P2, S)
+
+**Status:** planned 2026-12-08. **Depends on:** PW2–PW4. **Effort:** S
+(1–2 days plus the benchmark run).
+
+**Scope:**
+
+1. Add `scripts/benchmark_parallel_optimization.py`:
+   - one representative family optimization and a fixed budget/seed;
+   - runs 1, 2, and 4 workers in separate processes for isolation;
+   - records wall time, evaluations, CPU utilization, peak RSS, and observed
+     child-process count;
+   - supports `--engine nec2c|momwire` and `--workers`;
+   - report-only: no pass/fail performance gate on shared CI.
+2. Add a deterministic CI smoke (fake solver/worker) for concurrency,
+   determinism, cancellation, and process cleanup; keep real-engine
+   multi-worker runs in the advisory MoMWire/solver jobs or a manual run.
+3. Verify no numerical change: same seed/budget, compare 1 vs N evaluation
+   values/scores and normalized results; no schema/report change.
+4. Windows installed-bundle QA: two workers, no console, no orphan process, no
+   firewall prompt, and the expected worker count; Linux AppImage/deb smoke.
+5. Close the track: ADR-0064, ARCHITECTURE, `MOMWIRE_ADAPTER.md`,
+   `MOMWIRE_BUNDLE.md`, USER_GUIDE/help, CHANGELOG, STATUS, and a QA record
+   with measured speedup and limitations (worker startup, memory, diminishing
+   returns, Windows OpenBLAS).
+
+**Tests:**
+
+- `benchmarks/test_benchmarks.py` smoke for the new script's argument
+  validation and a one-worker small-budget run;
+- the deterministic concurrency tests from PW2/PW3 run in normal CI;
+- a solver-integration test that starts two real workers, completes two decks,
+  and asserts no child remains (skip cleanly when the optional worker is
+  absent);
+- release-workflow Windows smoke runs two installed workers and checks the
+  process list is clean afterward;
+- documentation-truth and help-manifest tests.
+
+**Acceptance:** the benchmark records a measured speedup (or the measured
+reason there is none) for 1/2/4 workers; two workers show real overlap and
+leave no orphan; results are numerically identical to serial; the installed
+Windows/Linux bundles pass; the track is closed with docs and CI green.
+
+**Likely files:** `scripts/benchmark_parallel_optimization.py` (new),
+`benchmarks/test_benchmarks.py`,
+`tests/integration/test_parallel_solver_workers.py`,
+`.github/workflows/ci.yml`, `.github/workflows/release.yml`,
+`docs/MOMWIRE_BUNDLE.md`, `docs/MOMWIRE_ADAPTER.md`, `docs/ARCHITECTURE.md`,
+`docs/STATUS.md`, `CHANGELOG.md`.
+
+**Risk:** noisy shared-runner timings and high per-worker memory. Keep
+wall-time assertions out of CI; gate only correctness, concurrency bounds,
+and cleanup.
 
 ## Test-strength track (QA1–QA3, planned 2026-12-02)
 

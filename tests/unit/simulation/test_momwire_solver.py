@@ -112,7 +112,14 @@ for line in sys.stdin:
                 body = []
                 continue
             if frames > 1:
+                trace_path = os.environ.get("FAKE_MOMWIRE_TRACE")
+                if trace_path:
+                    with open(trace_path, "a", encoding="utf-8") as trace:
+                        trace.write(f"start {os.getpid()} {time.time()}\n")
                 time.sleep(float(os.environ.get("FAKE_MOMWIRE_DELAY", "0")))
+                if trace_path:
+                    with open(trace_path, "a", encoding="utf-8") as trace:
+                        trace.write(f"end {os.getpid()} {time.time()}\n")
             sys.stdout.write(_OUTPUT)
             print(_VERSION)
             sys.stdout.flush()
@@ -387,28 +394,28 @@ def test_cancel_before_start_does_not_launch_a_worker(tmp_path: Path) -> None:
     result = solver.run(_model(), _spec(), cancel_token=token)
 
     assert result.status is SimulationStatus.CANCELLED
-    assert solver._worker is None
+    assert solver.worker_count == 0
     solver.close()
 
 
-def test_lock_timeout_is_visible(tmp_path: Path) -> None:
-    solver = MoMWireSolver(_fake_executable(tmp_path))
-    solver.version()
-    assert solver._lock.acquire(blocking=False)
+def test_pool_checkout_timeout_is_visible(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path), max_parallel_workers=1)
+    worker = solver._checkout(time.monotonic() + 1.0, None)
+    assert worker is not None
     try:
         result = solver.run(_model(), _spec(timeout_s=0.01))
     finally:
-        solver._lock.release()
+        solver._release(worker)
 
     assert result.status is SimulationStatus.ERROR
     assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.timeout"]
     solver.close()
 
 
-def test_cancel_while_waiting_for_the_worker_is_visible(tmp_path: Path) -> None:
-    solver = MoMWireSolver(_fake_executable(tmp_path))
-    solver.version()
-    assert solver._lock.acquire(blocking=False)
+def test_cancel_while_waiting_for_a_worker_is_visible(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path), max_parallel_workers=1)
+    worker = solver._checkout(time.monotonic() + 1.0, None)
+    assert worker is not None
     try:
         result = solver.run(
             _model(),
@@ -416,7 +423,7 @@ def test_cancel_while_waiting_for_the_worker_is_visible(tmp_path: Path) -> None:
             cancel_token=_LateToken(),
         )
     finally:
-        solver._lock.release()
+        solver._release(worker)
 
     assert result.status is SimulationStatus.CANCELLED
     solver.close()
@@ -493,4 +500,239 @@ def test_writer_failure_is_a_visible_input_error(
 
     assert result.status is SimulationStatus.ERROR
     assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.input_error"]
+    solver.close()
+
+
+class _FakeResidentWorker:
+    """In-process worker used to exercise the pool without subprocesses."""
+
+    started = 0
+    active = 0
+    max_active = 0
+    closed = 0
+
+    @classmethod
+    def reset(cls) -> None:
+        cls.started = 0
+        cls.active = 0
+        cls.max_active = 0
+        cls.closed = 0
+
+    def __init__(
+        self,
+        executable: Path,
+        *,
+        startup_timeout_s: float,
+        max_output_bytes: int,
+        env: object = None,
+    ) -> None:
+        del executable, startup_timeout_s, max_output_bytes, env
+        type(self).started += 1
+        self._alive = True
+
+    def run(
+        self,
+        body: str,
+        *,
+        timeout_s: float,
+        cancel_token: object = None,
+    ) -> object:
+        del body, timeout_s, cancel_token
+        type(self).active += 1
+        type(self).max_active = max(type(self).max_active, type(self).active)
+        type(self).active -= 1
+        return solver_module._WorkerResult("completed", frame="")
+
+    def stderr_text(self) -> str:
+        return ""
+
+    def alive(self) -> bool:
+        return self._alive
+
+    def close(self) -> None:
+        if self._alive:
+            type(self).closed += 1
+            self._alive = False
+
+
+def test_pool_starts_bounded_workers_and_reuses_them(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _FakeResidentWorker.reset()
+    monkeypatch.setattr(solver_module, "_ResidentWorker", _FakeResidentWorker)
+    solver = MoMWireSolver(tmp_path / "fake", max_parallel_workers=2)
+
+    first = solver._checkout(time.monotonic() + 1.0, None)
+    second = solver._checkout(time.monotonic() + 1.0, None)
+    assert first is not None
+    assert second is not None
+    assert first is not second
+    assert solver.worker_count == 2
+    assert _FakeResidentWorker.max_active == 0
+    assert solver._checkout(time.monotonic() + 0.01, None) is None
+
+    solver._release(first)
+    reused = solver._checkout(time.monotonic() + 1.0, None)
+    assert reused is first
+    solver._release(reused)
+    solver._release(second)
+    solver.close()
+
+    assert solver.worker_count == 0
+    assert _FakeResidentWorker.closed == 2
+
+
+def test_pool_replaces_a_dead_worker(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _FakeResidentWorker.reset()
+    monkeypatch.setattr(solver_module, "_ResidentWorker", _FakeResidentWorker)
+    solver = MoMWireSolver(tmp_path / "fake", max_parallel_workers=1)
+
+    first = solver._checkout(time.monotonic() + 1.0, None)
+    assert first is not None
+    first._alive = False
+    solver._release(first)
+    replacement = solver._checkout(time.monotonic() + 1.0, None)
+
+    assert replacement is not None
+    assert replacement is not first
+    assert _FakeResidentWorker.started == 2
+    solver._release(replacement)
+    solver.close()
+
+
+def test_pool_close_closes_idle_workers(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _FakeResidentWorker.reset()
+    monkeypatch.setattr(solver_module, "_ResidentWorker", _FakeResidentWorker)
+    solver = MoMWireSolver(tmp_path / "fake", max_parallel_workers=2)
+    first = solver._checkout(time.monotonic() + 1.0, None)
+    second = solver._checkout(time.monotonic() + 1.0, None)
+    assert first is not None
+    assert second is not None
+    solver._release(first)
+    solver._release(second)
+
+    solver.close()
+
+    assert solver.worker_count == 0
+    assert _FakeResidentWorker.closed == 2
+    solver.close()
+    assert _FakeResidentWorker.closed == 2
+
+
+def test_set_parallel_workers_resizes_the_pool(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _FakeResidentWorker.reset()
+    monkeypatch.setattr(solver_module, "_ResidentWorker", _FakeResidentWorker)
+    solver = MoMWireSolver(tmp_path / "fake", max_parallel_workers=8)
+    assert solver.capabilities().max_parallel_runs == 8
+    assert solver.parallel_workers == 8
+
+    first = solver._checkout(time.monotonic() + 1.0, None)
+    second = solver._checkout(time.monotonic() + 1.0, None)
+    assert first is not None
+    assert second is not None
+    solver._release(first)
+    solver._release(second)
+
+    assert solver.set_parallel_workers(1) == 1
+    assert solver.worker_count == 1
+    assert solver.parallel_workers == 1
+    assert solver.set_parallel_workers(3) == 3
+    assert solver.parallel_workers == 3
+    solver.close()
+
+
+def test_set_parallel_workers_rejects_invalid_counts_and_closed_solver(
+    tmp_path: Path,
+) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    with pytest.raises(ValueError):
+        solver.set_parallel_workers(0)
+    with pytest.raises(ValueError):
+        solver.set_parallel_workers(9)
+
+    solver.close()
+    with pytest.raises(RuntimeError, match="closed"):
+        solver.set_parallel_workers(2)
+
+
+def test_two_real_workers_overlap(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    trace = tmp_path / "trace.txt"
+    monkeypatch.setenv("FAKE_MOMWIRE_TRACE", str(trace))
+    monkeypatch.setenv("FAKE_MOMWIRE_DELAY", "0.2")
+    solver = MoMWireSolver(_fake_executable(tmp_path), max_parallel_workers=2)
+    results: list[object] = []
+    lock = threading.Lock()
+
+    def run() -> None:
+        result = solver.run(_model(), _spec())
+        with lock:
+            results.append(result)
+
+    threads = [threading.Thread(target=run) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=20.0)
+
+    assert all(not thread.is_alive() for thread in threads)
+    assert len(results) == 2
+    assert all(
+        isinstance(result, SimulationResult) and result.status is SimulationStatus.COMPLETED
+        for result in results
+    )
+
+    events: list[tuple[float, int]] = []
+    for line in trace.read_text(encoding="utf-8").splitlines():
+        kind, _pid, timestamp = line.split()
+        events.append((float(timestamp), 1 if kind == "start" else -1))
+    active = 0
+    max_active = 0
+    for _, delta in sorted(events):
+        active += delta
+        max_active = max(max_active, active)
+    assert max_active >= 2
+    solver.close()
+
+
+def test_pool_applies_a_one_thread_budget_when_parallel(
+    tmp_path: Path,
+) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path), max_parallel_workers=2)
+
+    assert solver._worker_env() == {
+        "MOMWIRE_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+    }
+    solver.set_parallel_workers(1)
+    assert solver._worker_env() is None
+    solver.close()
+
+
+def test_supported_pool_can_start_single_run_by_default(tmp_path: Path) -> None:
+    solver = MoMWireSolver(
+        _fake_executable(tmp_path),
+        max_parallel_workers=8,
+        initial_parallel_workers=1,
+    )
+
+    assert solver.capabilities().max_parallel_runs == 8
+    assert solver.parallel_workers == 1
+    assert solver._worker_env() is None
+    assert solver.set_parallel_workers(3) == 3
+    assert solver.parallel_workers == 3
     solver.close()

@@ -13,6 +13,7 @@ line loss are applied to the reconstructed realized gain.
 from __future__ import annotations
 
 import math
+import threading
 import time
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -51,9 +52,18 @@ class WilkinsonFeedSolver:
         self._raw_inputs: list[str] = []
         self._raw_outputs: list[str] = []
         self._reconstruction_diagnostics: list[Diagnostic] = []
+        # Feed-network runs share the reconstruction buffers; delegated runs
+        # do not touch them. Serialize only the feed-network branch.
+        self._feed_lock = threading.Lock()
 
     def capabilities(self) -> SolverCapabilities:
         return self._base.capabilities()
+
+    def set_parallel_workers(self, count: int) -> int:
+        configure = getattr(self._base, "set_parallel_workers", None)
+        if callable(configure):
+            return int(configure(count))
+        return min(count, self.capabilities().max_parallel_runs)
 
     def version(self) -> SolverMetadata:
         return self._base.version()
@@ -99,6 +109,22 @@ class WilkinsonFeedSolver:
                 progress_callback=progress_callback,
                 cancel_token=cancel_token,
             )
+        with self._feed_lock:
+            return self._run_feed_network(
+                model,
+                spec,
+                progress_callback=progress_callback,
+                cancel_token=cancel_token,
+            )
+
+    def _run_feed_network(
+        self,
+        model: AntennaModel,
+        spec: SimulationSpec,
+        *,
+        progress_callback: ProgressCallback | None,
+        cancel_token: CancelToken | None,
+    ) -> SimulationResult:
         started_at = datetime.now(UTC)
         started = time.perf_counter()
         self._raw_inputs.clear()

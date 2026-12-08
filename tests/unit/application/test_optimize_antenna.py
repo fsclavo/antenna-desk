@@ -48,6 +48,7 @@ class LengthSolver:
             supports_perfect_ground=True,
             supports_finite_ground=True,
             supports_extended_thin_wire_kernel=True,
+            max_parallel_runs=4,
         )
 
     def validate(
@@ -174,7 +175,7 @@ def test_optimize_antenna_parallel_workers_are_deterministic() -> None:
     assert availability.descriptor is not None
     descriptor = availability.descriptor
 
-    def run() -> OptimizeAntennaResult:
+    def run(workers: int) -> OptimizeAntennaResult:
         return OptimizeAntenna(LengthSolver()).execute(
             OptimizeAntennaCommand(
                 descriptor=descriptor,
@@ -182,19 +183,53 @@ def test_optimize_antenna_parallel_workers_are_deterministic() -> None:
                 objective=FamilyOptimizationObjective.TARGET_IMPEDANCE,
                 budget=budget_for(BudgetProfile.FAST, len(descriptor.variables)),
                 seed=5,
-                parallel_workers=3,
+                parallel_workers=workers,
             )
         )
 
-    first = run()
-    second = run()
+    serial = run(1)
+    parallel = run(3)
 
-    assert first.best_values == second.best_values
-    assert first.best_score == second.best_score
-    assert [item.values for item in first.evaluations] == [
-        item.values for item in second.evaluations
+    assert serial.best_values == parallel.best_values
+    assert serial.best_score == parallel.best_score
+    assert [item.values for item in serial.evaluations] == [
+        item.values for item in parallel.evaluations
     ]
-    assert [item.index for item in first.evaluations] == list(range(1, len(first.evaluations) + 1))
+    assert [item.index for item in serial.evaluations] == list(
+        range(1, len(serial.evaluations) + 1)
+    )
+
+
+def test_optimize_antenna_configures_the_adapter_worker_budget() -> None:
+    class ConfiguringSolver(LengthSolver):
+        def __init__(self) -> None:
+            self.configured: list[int] = []
+
+        def set_parallel_workers(self, count: int) -> int:
+            self.configured.append(count)
+            return count
+
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=18.0,
+        height_m=8.0,
+    )
+    availability = optimizer_availability(parameters)
+    assert availability.descriptor is not None
+    solver = ConfiguringSolver()
+
+    OptimizeAntenna(solver).execute(
+        OptimizeAntennaCommand(
+            descriptor=availability.descriptor,
+            base_spec=_spec(parameters),
+            objective=FamilyOptimizationObjective.TARGET_IMPEDANCE,
+            budget=budget_for(BudgetProfile.FAST, len(availability.descriptor.variables)),
+            seed=5,
+            parallel_workers=3,
+        )
+    )
+
+    assert solver.configured == [3, 1]
 
 
 def test_optimize_antenna_parallel_cancellation_stops_the_pool() -> None:

@@ -16,4 +16,7 @@ MOMWIRE_CAPABILITIES = SolverCapabilities(
     supports_extended_thin_wire_kernel=True,
     supports_loads=True,
     supports_networks=True,
+    # The adapter can own up to eight resident workers; an individual solver
+    # narrows this to its configured pool size.
+    max_parallel_runs=8,
 )

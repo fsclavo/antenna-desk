@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07
 
-**Status:** delivered on Linux x86_64; Windows verification pending
+**Status:** delivered on Linux x86_64 and Windows (0.16.2); parallel pool implemented 2026-12-08
 **ADR:** [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md), MW4 and MW3
 amendments
 
@@ -38,12 +38,15 @@ directory, and `PATH`.
 - It reuses `write_nec2_input`, `parse_nec2_output`, and
   `normalize_nec2_result`; the numerical path is the same as MW2.
 - The basis is fixed to **`bs2`**. There is no basis selector in this slice.
-- One resident `momwire-nec2c-bs2` process per solver instance is started
-  lazily and kept warm. Decks are framed with `NX`; the adapter never imports
-  the optional `momwire` package.
-- Calls are serialized with a lock. This is correct for a parallel optimizer
-  but does not yet provide parallel throughput from one solver instance; MW4's
-  worker-pool architecture is the basis for a later optimizer-specific pool.
+- A bounded pool of resident `momwire-nec2c-bs2` processes is started lazily
+  and kept warm. The current size defaults to one and supports up to eight;
+  the application scheduler sizes it per optimization or band batch. Decks
+  are framed with `NX`; the adapter never imports the optional `momwire`
+  package.
+- When the pool has more than one worker, each worker starts with
+  `MOMWIRE_THREADS=1`, `OMP_NUM_THREADS=1`, and `OPENBLAS_NUM_THREADS=1` so
+  independent runs do not oversubscribe the CPU. A single worker keeps the
+  deck-sized thread rule.
 - A timeout or cancellation kills the worker and discards the partial frame;
   the next run starts a fresh worker. A worker crash is contained and visible.
 - Capability gating reuses `validate_segmentation` and
@@ -96,13 +99,15 @@ console-hidden check remains pending. See
 ## Windows
 
 The worker launch uses the shared `creation_flags()` helper, which returns
-`CREATE_NO_WINDOW` on Windows. The Windows console-hidden test and a windowed
-PyInstaller run still need a Windows runner; until then the lifecycle evidence
-is Linux-only and the adapter stays experimental.
+`CREATE_NO_WINDOW` on Windows. The 0.16.2 Windows bundle loads the accelerator
+and the user confirmed that no console window appears; the adapter stays
+experimental.
 
 ## Limitations
 
-- One resident worker is serialized; a pool for the optimizer is future work.
+- The pool supports independent optimizer candidates/bands. A feed-network
+  wrapper still serializes its own reconstruction branch; delegated runs can
+  overlap.
 - No basis selector; `bs2` is the only supported basis.
 - The direct solver API was rejected for MW6 (private and impedance-only).
 - MW3 is waived, so no measured accuracy claim is possible. Promotion to a

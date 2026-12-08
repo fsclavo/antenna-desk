@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **MoMWire parallel optimization.** The resident adapter now owns a bounded
+  pool of `momwire-nec2c-bs2` workers (default one; supported ceiling eight).
+  The family optimizer and band analysis configure the pool from their worker
+  count, use one thread per worker when running in parallel, and reset to the
+  single-run default afterward. The single-worker and multi-worker paths now
+  share the same generation-synchronous batch evaluation, so a fixed seed and
+  budget produce the same evaluations and best design for any worker count.
+
+### Fixed
+
+- Feed-network wrappers serialize only their reconstruction branch; delegated
+  runs can overlap, and `set_parallel_workers()` is forwarded to the base
+  solver.
+
+
 ## [0.16.2] - 2026-12-08
 
 ### Fixed

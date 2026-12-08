@@ -2,23 +2,26 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """MoMWire resident-process adapter.
 
-The first experimental slice pins the Galerkin ``bs2`` basis and keeps one
-resident ``momwire-nec2c-bs2`` worker per solver instance. Decks are framed
-with ``NX`` and the NEC-style printout is parsed and normalized by the same
-code path as ``nec2c``. A timeout or cancellation kills the worker; the next
-run starts a fresh one. This module never imports the optional ``momwire``
-package: the project environment only launches the console script.
+The first experimental slice pins the Galerkin ``bs2`` basis and keeps a
+bounded pool of resident ``momwire-nec2c-bs2`` workers per solver instance.
+Decks are framed with ``NX`` and the NEC-style printout is parsed and
+normalized by the same code path as ``nec2c``. A timeout or cancellation kills
+that worker; the next run starts a fresh one. This module never imports the
+optional ``momwire`` package: the project environment only launches the console
+script.
 """
 
 from __future__ import annotations
 
 import contextlib
+import os
 import queue
 import subprocess
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -72,8 +75,12 @@ class _ResidentWorker:
         *,
         startup_timeout_s: float,
         max_output_bytes: int,
+        env: Mapping[str, str] | None = None,
     ) -> None:
         self._max_output_bytes = max_output_bytes
+        process_env = dict(os.environ)
+        if env:
+            process_env.update(env)
         self._process = subprocess.Popen(  # noqa: S603 - configured executable
             [str(executable)],
             stdin=subprocess.PIPE,
@@ -81,6 +88,7 @@ class _ResidentWorker:
             stderr=subprocess.PIPE,
             text=True,
             bufsize=1,
+            env=process_env,
             creationflags=creation_flags(),
         )
         self._stderr: deque[str] = deque(maxlen=200)
@@ -224,6 +232,8 @@ class MoMWireSolver:
         max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
         version_timeout_s: float = DEFAULT_VERSION_TIMEOUT_S,
         startup_timeout_s: float = DEFAULT_STARTUP_TIMEOUT_S,
+        max_parallel_workers: int = 1,
+        initial_parallel_workers: int | None = None,
     ) -> None:
         if basis != BASIS:
             raise ValueError(f"the MoMWire MVP supports only the {BASIS} basis")
@@ -231,18 +241,75 @@ class MoMWireSolver:
             raise ValueError("max_output_bytes must be positive")
         if version_timeout_s <= 0 or startup_timeout_s <= 0:
             raise ValueError("solver timeouts must be positive")
+        if not 1 <= max_parallel_workers <= 8:
+            raise ValueError("max_parallel_workers must be between 1 and 8")
+        initial_workers = (
+            max_parallel_workers if initial_parallel_workers is None else initial_parallel_workers
+        )
+        if not 1 <= initial_workers <= max_parallel_workers:
+            raise ValueError("initial_parallel_workers must be within the supported range")
         self._executable = Path(executable).expanduser().resolve()
         self._basis = basis
         self._max_output_bytes = max_output_bytes
         self._version_timeout_s = version_timeout_s
         self._startup_timeout_s = startup_timeout_s
+        self._supported_workers = max_parallel_workers
+        self._max_workers = initial_workers
         self._metadata: SolverMetadata | None = None
-        self._worker: _ResidentWorker | None = None
-        self._lock = threading.Lock()
+        self._condition = threading.Condition()
+        self._idle: list[_ResidentWorker] = []
+        self._all: set[_ResidentWorker] = set()
+        self._starting = 0
+        self._active = 0
         self._closed = False
 
     def capabilities(self) -> SolverCapabilities:
-        return MOMWIRE_CAPABILITIES
+        # Report the adapter ceiling, not the current pool size; the scheduler
+        # sizes the pool through set_parallel_workers().
+        return replace(MOMWIRE_CAPABILITIES, max_parallel_runs=self._supported_workers)
+
+    def set_parallel_workers(self, count: int) -> int:
+        """Resize the resident pool for the next runs.
+
+        Existing workers stay warm; excess idle workers are closed. A count
+        larger than the pool starts new workers lazily on demand.
+        """
+
+        if not 1 <= count <= 8:
+            raise ValueError("max_parallel_workers must be between 1 and 8")
+        excess: list[_ResidentWorker] = []
+        with self._condition:
+            if self._closed:
+                raise RuntimeError("the MoMWire solver has been closed")
+            count = min(count, self._supported_workers)
+            self._max_workers = count
+            while len(self._all) > self._max_workers and self._idle:
+                worker = self._idle.pop()
+                self._all.discard(worker)
+                excess.append(worker)
+            self._condition.notify_all()
+        for worker in excess:
+            worker.close()
+        return self._max_workers
+
+    @property
+    def worker_count(self) -> int:
+        """Number of started or starting resident workers."""
+
+        with self._condition:
+            return len(self._all) + self._starting
+
+    @property
+    def parallel_workers(self) -> int:
+        """Current configured resident-pool size."""
+
+        with self._condition:
+            return self._max_workers
+
+    def _is_closed(self) -> bool:
+        """Read the close flag without letting mypy narrow a concurrent field."""
+
+        return self._closed
 
     def version(self) -> SolverMetadata:
         if self._metadata is not None:
@@ -289,11 +356,26 @@ class MoMWireSolver:
         )
 
     def close(self) -> None:
-        self._closed = True
-        with self._lock:
-            if self._worker is not None:
-                self._worker.close()
-                self._worker = None
+        with self._condition:
+            if self._closed:
+                return
+            self._closed = True
+            workers = list(self._all)
+            self._all.clear()
+            self._idle.clear()
+            self._condition.notify_all()
+        for worker in workers:
+            worker.close()
+        # Let in-flight runs observe the killed workers and release their
+        # pool slots. The wait is bounded; a stuck caller must not hold the
+        # application shutdown forever.
+        deadline = time.monotonic() + 5.0
+        with self._condition:
+            while self._active:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0.0:
+                    break
+                self._condition.wait(remaining)
 
     def run(
         self,
@@ -373,19 +455,26 @@ class MoMWireSolver:
             )
 
         deadline = time.monotonic() + spec.timeout_s
-        while True:
-            if cancel_token is not None and cancel_token.is_cancelled():
-                return self._cancelled_result(model, spec, started_at)
-            remaining_s = deadline - time.monotonic()
-            if remaining_s <= 0.0:
-                return self._timeout_result(model, spec, metadata, started_at, spec.timeout_s)
-            if self._lock.acquire(timeout=min(PROCESS_POLL_INTERVAL_S, remaining_s)):
-                break
-
         try:
-            try:
-                worker = self._ensure_worker()
-            except (OSError, SolverExecutionError, SolverNotAvailable) as exc:
+            worker = self._checkout(deadline, cancel_token)
+        except (OSError, SolverExecutionError, SolverNotAvailable) as exc:
+            return self._empty_result(
+                model=model,
+                spec=spec,
+                solver=metadata,
+                status=SimulationStatus.ERROR,
+                diagnostics=[
+                    Diagnostic(
+                        code="solver.not_available",
+                        severity=Severity.ERROR,
+                        message=str(exc),
+                        field="solver",
+                    )
+                ],
+                started_at=started_at,
+            )
+        if worker is None:
+            if self._is_closed():
                 return self._empty_result(
                     model=model,
                     spec=spec,
@@ -393,14 +482,19 @@ class MoMWireSolver:
                     status=SimulationStatus.ERROR,
                     diagnostics=[
                         Diagnostic(
-                            code="solver.not_available",
+                            code="solver.closed",
                             severity=Severity.ERROR,
-                            message=str(exc),
+                            message="the MoMWire solver has been closed",
                             field="solver",
                         )
                     ],
                     started_at=started_at,
                 )
+            if cancel_token is not None and cancel_token.is_cancelled():
+                return self._cancelled_result(model, spec, started_at)
+            return self._timeout_result(model, spec, metadata, started_at, spec.timeout_s)
+
+        try:
             remaining_s = max(0.0, deadline - time.monotonic())
             result = worker.run(
                 deck.text,
@@ -464,22 +558,88 @@ class MoMWireSolver:
                 ],
                 started_at=started_at,
                 raw_input=deck.text,
-                stderr=self._worker.stderr_text() if self._worker is not None else "",
+                stderr=worker.stderr_text(),
             )
         finally:
-            self._lock.release()
+            self._release(worker)
 
-    def _ensure_worker(self) -> _ResidentWorker:
-        if self._worker is not None and self._worker.alive():
-            return self._worker
-        if self._worker is not None:
-            self._worker.close()
-        self._worker = _ResidentWorker(
-            self._executable,
-            startup_timeout_s=self._startup_timeout_s,
-            max_output_bytes=self._max_output_bytes,
-        )
-        return self._worker
+    def _worker_env(self) -> Mapping[str, str] | None:
+        """Keep N resident workers from each starting a full thread pool."""
+
+        if self._max_workers <= 1:
+            return None
+        return {
+            "MOMWIRE_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+        }
+
+    def _checkout(
+        self,
+        deadline: float,
+        cancel_token: CancelToken | None,
+    ) -> _ResidentWorker | None:
+        """Wait for a free worker, creating one up to the pool maximum."""
+
+        while True:
+            create = False
+            with self._condition:
+                if self._closed:
+                    return None
+                while self._idle:
+                    worker = self._idle.pop()
+                    if worker.alive():
+                        self._active += 1
+                        return worker
+                    self._all.discard(worker)
+                    worker.close()
+                if len(self._all) + self._starting < self._max_workers:
+                    self._starting += 1
+                    create = True
+                else:
+                    if cancel_token is not None and cancel_token.is_cancelled():
+                        return None
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0.0:
+                        return None
+                    self._condition.wait(min(PROCESS_POLL_INTERVAL_S, remaining))
+            if not create:
+                continue
+            try:
+                worker = _ResidentWorker(
+                    self._executable,
+                    startup_timeout_s=self._startup_timeout_s,
+                    max_output_bytes=self._max_output_bytes,
+                    env=self._worker_env(),
+                )
+            except Exception:
+                with self._condition:
+                    self._starting -= 1
+                    self._condition.notify_all()
+                raise
+            with self._condition:
+                self._starting -= 1
+                if self._is_closed():
+                    worker.close()
+                    self._condition.notify_all()
+                    return None
+                self._all.add(worker)
+                self._active += 1
+                self._condition.notify_all()
+                return worker
+
+    def _release(self, worker: _ResidentWorker) -> None:
+        close = False
+        with self._condition:
+            self._active = max(0, self._active - 1)
+            if self._closed or not worker.alive():
+                self._all.discard(worker)
+                close = True
+            else:
+                self._idle.append(worker)
+            self._condition.notify_all()
+        if close:
+            worker.close()
 
     def _unavailable_metadata(self) -> SolverMetadata:
         return SolverMetadata(
