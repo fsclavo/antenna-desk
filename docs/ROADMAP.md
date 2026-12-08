@@ -184,6 +184,10 @@ The planned track is MW1–MW8 in
 8. **MW8** dependency maintenance and update automation (done 2026-12-07:
    range, Python 3.12+ gate, Dependabot group, CI, 0.102.0 update).
 
+A follow-up packaging slice **B1** bundles the worker in the desktop onedir
+(Linux verified; Windows pending). See
+[`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
+
 The preference is application-level, not per antenna. Capability gating is per
 model/spec; unsupported designs do not silently fall back. The existing gamma
 equivalent-network path is independent and is not blocked by this track.

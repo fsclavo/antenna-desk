@@ -152,3 +152,25 @@ def test_missing_momwire_returns_none(
     monkeypatch.setattr(solver_locator.shutil, "which", lambda name: None)
 
     assert solver_locator.find_momwire() is None
+
+
+def test_momwire_is_found_next_to_a_symlinked_venv_python(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    if sys.platform == "win32":
+        pytest.skip("symlink creation needs extra privileges on Windows")
+    real_python = tmp_path / "real" / "python"
+    real_python.parent.mkdir()
+    real_python.write_text("", encoding="utf-8")
+    venv_bin = tmp_path / "venv" / "bin"
+    venv_bin.mkdir(parents=True)
+    venv_python = venv_bin / "python"
+    venv_python.symlink_to(real_python)
+    worker = venv_bin / solver_locator._momwire_name()
+    worker.write_text("", encoding="utf-8")
+    monkeypatch.delenv("ANTENNADESK_MOMWIRE", raising=False)
+    monkeypatch.setattr(sys, "executable", str(venv_python))
+    monkeypatch.setattr(solver_locator.shutil, "which", lambda name: None)
+
+    assert solver_locator.find_momwire() == worker.resolve()

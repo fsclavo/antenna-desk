@@ -111,6 +111,7 @@ jobs:
         run: |
           APPIMAGE_EXTRACT_AND_RUN=1 ./dist/*.AppImage --version
           APPIMAGE_EXTRACT_AND_RUN=1 ./dist/*.AppImage --check-solver
+          APPIMAGE_EXTRACT_AND_RUN=1 ./dist/*.AppImage --check-momwire
           (cd dist && sha256sum -c *.AppImage.sha256)
           set +e
           QT_QPA_PLATFORM=offscreen APPIMAGE_EXTRACT_AND_RUN=1 \
@@ -126,6 +127,7 @@ jobs:
           dpkg-deb --extract ./dist/*.deb /tmp/antennadesk-deb
           /tmp/antennadesk-deb/opt/antennadesk/AntennaDesk --version
           /tmp/antennadesk-deb/opt/antennadesk/AntennaDesk --check-solver
+          /tmp/antennadesk-deb/opt/antennadesk/AntennaDesk --check-momwire
           set +e
           QT_QPA_PLATFORM=offscreen timeout 10s \
             /tmp/antennadesk-deb/opt/antennadesk/AntennaDesk
@@ -198,7 +200,7 @@ jobs:
         shell: pwsh
         run: |
           $exe = Resolve-Path "build/pyinstaller-dist/AntennaDesk/AntennaDesk.exe"
-          foreach ($argument in @("--version", "--check-solver")) {
+          foreach ($argument in @("--version", "--check-solver", "--check-momwire")) {
             $process = Start-Process -FilePath $exe -ArgumentList $argument -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "AntennaDesk.exe $argument failed" }
           }
@@ -217,7 +219,7 @@ jobs:
           $desktopLink = Join-Path ([Environment]::GetFolderPath("Desktop")) "AntennaDesk.lnk"
           if (-not (Test-Path $desktopLink)) { throw "desktop shortcut missing: $desktopLink" }
           $env:QT_QPA_PLATFORM = "offscreen"
-          foreach ($argument in @("--version", "--check-solver")) {
+          foreach ($argument in @("--version", "--check-solver", "--check-momwire")) {
             $process = Start-Process -FilePath $exe -ArgumentList $argument -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "installed AntennaDesk.exe $argument failed" }
           }

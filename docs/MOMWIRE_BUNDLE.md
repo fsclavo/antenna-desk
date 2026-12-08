@@ -1,0 +1,89 @@
+# Bundled MoMWire worker (spike B)
+
+**Date:** 2026-12-07
+
+**Status:** Linux verified; Windows build updated and pending verification
+**Related:** [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md),
+[`MW5_PACKAGING.md`](MW5_PACKAGING.md),
+[`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md)
+
+This spike makes the optional MoMWire solver selectable in the frozen desktop
+application, not only in a `uv` source install. `nec2c` remains the default and
+MoMWire remains **experimental**; MW3 is waived and no accuracy claim is made.
+
+## Design
+
+The onedir bundle now contains a second executable:
+
+- `AntennaDesk` / `AntennaDesk.exe`: the existing windowed application;
+- `momwire-nec2c-bs2` / `momwire-nec2c-bs2.exe`: a console worker built from
+  [`packaging/momwire_worker_entry.py`](../packaging/momwire_worker_entry.py),
+  calling MoMWire's stock NEC-2 `main()`.
+
+Both executables live in the same `COLLECT` and share `_internal`, so Python,
+Qt, NumPy, and SciPy are not duplicated. The worker stays a console process so
+its stdin/stdout `NX` protocol works; the application launches it with the
+shared Windows `CREATE_NO_WINDOW` flag. `find_momwire()` finds the sibling
+executable; `antennadesk --check-momwire` reports the resolved path.
+
+`packaging/antennadesk.spec` imports `collect_all("momwire")` for the worker
+analysis. The build scripts require Python 3.12+ and the `solvers` extra; on
+3.11 MoMWire cannot be imported and the build fails with an explicit message.
+
+## Linux verification
+
+Built with `NEC2C=spikes/phase0/build/nec2c packaging/build_frozen_bundle.sh`:
+
+| Check | Result |
+|---|---|
+| Bundle size | **388 MB** (was 339 MB; **+49 MB**) |
+| Worker size | 15 MB |
+| Worker `-version` | `NEC2 momwire-nec2c-bs2 [sb] 0.102.0` |
+| Frozen `--check-momwire` | resolved the sibling worker |
+| Adapter smoke through the frozen worker | passed, `Z = 68.544 − 30.450j` |
+| License audit | passed; `licenses/momwire-LICENSE` and `scipy-LICENSE*` present |
+| Default `AntennaDesk --version` | `0.15.0` |
+| Full project gate | 5,182 passed, 2 skipped (optional PyNEC module; Windows-only skip) |
+
+The bundle now includes `_internal/momwire`, `_internal/scipy`, the MoMWire
+dist-info, and the license files. The app's main executable is unchanged apart
+from the new `--check-momwire` diagnostic and the sibling locator.
+
+## Windows
+
+`packaging/build_windows.ps1` now:
+
+- installs the `solvers` extra for the packaging build;
+- builds both executables with the same spec;
+- checks `momwire-nec2c-bs2.exe` and runs `-version`;
+- runs the adapter smoke through the frozen worker;
+- signs the app, worker, and `nec2c.exe` when signing is configured;
+- leaves the worker in the bundle root so `find_momwire()` finds it; the NSIS
+  installer already includes the whole bundle recursively.
+
+The Windows build and the visual console-hidden check still need a Windows
+runner or machine. The advisory `MoMWire experimental (Windows)` CI job tests
+the source/console-script path, not the frozen bundle.
+
+## Decision
+
+B is feasible and is the recommended delivery for the next release:
+
+- include the worker in the desktop bundle on Linux, verified here;
+- include it on Windows once the build and console-hidden check pass;
+- keep `nec2c` as the default, the experimental label, and the no-fallback
+  rule.
+
+If the Windows bundle fails or the size is unacceptable, fall back to A (the
+`uv`-only delivery) without changing the solver policy.
+
+## Reproduce
+
+```bash
+NEC2C=spikes/phase0/build/nec2c packaging/build_frozen_bundle.sh
+build/pyinstaller-dist/AntennaDesk/AntennaDesk --check-momwire
+build/pyinstaller-dist/AntennaDesk/momwire-nec2c-bs2 -version
+```
+
+The build requires Python 3.12+ and the `solvers` extra. It is not a runtime
+dependency of the main application; it is only a packaging input.

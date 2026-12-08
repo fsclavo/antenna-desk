@@ -12,6 +12,7 @@ REQUIRED_FILES = (
     ("licenses/THIRD_PARTY_NOTICES.md", "nec2c"),
     ("licenses/THIRD_PARTY_NOTICES.md", "PySide6"),
     ("licenses/THIRD_PARTY_NOTICES.md", "Qt"),
+    ("licenses/THIRD_PARTY_NOTICES.md", "MoMWire"),
     ("licenses/LGPL-3.0.txt", "GNU LESSER GENERAL PUBLIC LICENSE"),
 )
 
@@ -33,6 +34,15 @@ def check(bundle: Path) -> list[str]:
         not any(nec2c_source.glob("nec2c-*.tar.gz")) and not (nec2c_source / "SOURCE.txt").is_file()
     ):
         missing.append("missing licenses/nec2c/ source tarball or SOURCE.txt")
+
+    has_worker = (bundle / "momwire-nec2c-bs2").is_file() or (
+        bundle / "momwire-nec2c-bs2.exe"
+    ).is_file()
+    if has_worker:
+        if not (bundle / "licenses" / "momwire-LICENSE").is_file():
+            missing.append("missing licenses/momwire-LICENSE")
+        if not any((bundle / "licenses").glob("scipy-LICENSE*")):
+            missing.append("missing licenses/scipy-*")
     return missing
 
 

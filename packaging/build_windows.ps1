@@ -69,7 +69,12 @@ Remove-Item -Recurse -Force $DistRoot -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $DistRoot | Out-Null
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 
-uv run --group packaging pyinstaller `
+uv run --extra solvers python -c "import momwire"
+if ($LASTEXITCODE -ne 0) {
+  throw "MoMWire is required to build the bundled worker. Use Python 3.12+ and the solvers extra."
+}
+
+uv run --group packaging --extra solvers pyinstaller `
   packaging\antennadesk.spec `
   --noconfirm `
   --clean `
@@ -80,11 +85,19 @@ $Executable = Join-Path $Bundle "AntennaDesk.exe"
 if (-not (Test-Path $Executable)) {
   throw "PyInstaller did not produce $Executable"
 }
+$Worker = Join-Path $Bundle "momwire-nec2c-bs2.exe"
+if (-not (Test-Path $Worker)) {
+  throw "PyInstaller did not produce $Worker"
+}
+& $Worker -version
+if ($LASTEXITCODE -ne 0) { throw "the bundled MoMWire worker failed its version check" }
+uv run --extra solvers python scripts\momwire_adapter_smoke.py --executable $Worker
+if ($LASTEXITCODE -ne 0) { throw "the bundled MoMWire worker failed the adapter smoke test" }
 Copy-Item $Nec2c (Join-Path $Bundle "nec2c.exe")
 
-uv run python packaging\collect_bundle_licenses.py $Bundle
+uv run --extra solvers python packaging\collect_bundle_licenses.py $Bundle
 if ($LASTEXITCODE -ne 0) { throw "license collection failed" }
-uv run python packaging\check_bundle_licenses.py $Bundle
+uv run --extra solvers python packaging\check_bundle_licenses.py $Bundle
 if ($LASTEXITCODE -ne 0) { throw "license audit failed" }
 
 $SignTool = $null
@@ -101,7 +114,7 @@ if ($env:WINDOWS_SIGN_CERT) {
   if (-not $SignTool) {
     throw "WINDOWS_SIGN_CERT is set but signtool.exe could not be found."
   }
-  foreach ($Binary in @($Executable, (Join-Path $Bundle "nec2c.exe"))) {
+  foreach ($Binary in @($Executable, $Worker, (Join-Path $Bundle "nec2c.exe"))) {
     Sign-Binary -Path $Binary -SignTool $SignTool -TimestampUrl $TimestampUrl
   }
 }

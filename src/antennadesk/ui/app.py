@@ -81,6 +81,14 @@ def main() -> int:
         print(executable)
         return 0
 
+    if "--check-momwire" in sys.argv[1:]:
+        executable = find_momwire()
+        if executable is None:
+            print("MoMWire not found", file=sys.stderr)
+            return 1
+        print(executable)
+        return 0
+
     app = QApplication(sys.argv)
     app.setApplicationName("AntennaDesk")
     app.setApplicationDisplayName("AntennaDesk")

@@ -36,6 +36,8 @@ def test_windows_build_script_builds_zip_and_installer() -> None:
     assert "/DICONFILE=" in text
     assert "collect_bundle_licenses.py" in text
     assert "check_bundle_licenses.py" in text
+    assert "momwire-nec2c-bs2" in text
+    assert "momwire_adapter_smoke.py" in text
     assert "Get-FileHash" in text
     assert "Sign-Binary" in text
 
@@ -69,3 +71,13 @@ def test_documentation_lists_the_windows_installer() -> None:
     assert "Add/Remove Programs" in release
     assert "windows-x86_64-setup.exe" in readme
     assert "Start Menu" in readme
+
+
+def test_pyinstaller_spec_builds_the_momwire_worker_in_the_same_bundle() -> None:
+    text = (ROOT / "packaging" / "antennadesk.spec").read_text(encoding="utf-8")
+
+    assert 'collect_all("momwire")' in text
+    assert "momwire_worker_entry.py" in text
+    assert 'name="momwire-nec2c-bs2"' in text
+    assert "worker_exe" in text
+    assert "worker_analysis.binaries" in text

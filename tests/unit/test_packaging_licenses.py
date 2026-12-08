@@ -29,6 +29,7 @@ def test_license_notices_exist_and_name_the_bundled_components() -> None:
     assert "nec2c" in notices
     assert "PySide6" in notices
     assert "Qt" in notices
+    assert "MoMWire" in notices
     assert "GPL-3.0" in notices
     assert "LGPL-3.0" in notices
     assert "GNU LESSER GENERAL PUBLIC LICENSE" in LGPL.read_text(encoding="utf-8")

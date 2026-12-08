@@ -24,6 +24,12 @@ unchanged, and no production module imports MoMWire.
 > and 0.102.0 fail to import there. The 0.102.0 Linux wheel is 18.4 MB, so the
 > size estimates below are essentially unchanged. See
 > [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md).
+>
+> **B1 update (2026-12-07):** the desktop onedir now includes a frozen
+> `momwire-nec2c-bs2` worker sharing `_internal`. The Linux bundle grew from
+> 339 MB to **388 MB (+49 MB)**; the worker reports 0.102.0, the frozen app
+> finds it with `--check-momwire`, and the adapter smoke and license audit
+> pass. See [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
 
 ## Platform and wheel coverage
 

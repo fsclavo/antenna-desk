@@ -83,6 +83,15 @@ status bar, and NEC deck comments use the display/export identity, for example
 - `tests/ui/test_solver_locator.py`: optional executable locator.
 - The full project gate covers the rest of the UI, reports, and persistence.
 
+## Desktop bundle
+
+The frozen onedir bundle includes a second `momwire-nec2c-bs2` executable next
+to `AntennaDesk`, built from the same spec and sharing `_internal`. The
+application finds it with `find_momwire()`; `antennadesk --check-momwire`
+prints the resolved path for QA. The Linux bundle is verified; the Windows
+build script is updated but still needs a Windows run. See
+[`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
+
 ## Windows
 
 The worker launch uses the shared `creation_flags()` helper, which returns

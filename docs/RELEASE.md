@@ -6,6 +6,10 @@ bundled in the native packages and remains an external runtime dependency for
 the wheel. The initial release is unsigned; signing is optional and deferred
 until project keys are configured.
 
+The frozen native bundles include the optional MoMWire worker. Build them
+with Python 3.12+; the build scripts install the `solvers` extra
+automatically. MoMWire stays experimental and is not the default.
+
 ## Versioning
 
 The package version is single-sourced from `src/antennadesk/__init__.py`
@@ -122,6 +126,7 @@ AppImage:
 ```bash
 APPIMAGE_EXTRACT_AND_RUN=1 dist/AntennaDesk-*.AppImage --version
 APPIMAGE_EXTRACT_AND_RUN=1 dist/AntennaDesk-*.AppImage --check-solver
+APPIMAGE_EXTRACT_AND_RUN=1 dist/AntennaDesk-*.AppImage --check-momwire
 (cd dist && sha256sum -c *.AppImage.sha256)
 ```
 
@@ -142,6 +147,7 @@ rm -rf /tmp/antennadesk-deb
 dpkg-deb --extract dist/antennadesk_*.deb /tmp/antennadesk-deb
 /tmp/antennadesk-deb/opt/antennadesk/AntennaDesk --version
 /tmp/antennadesk-deb/opt/antennadesk/AntennaDesk --check-solver
+/tmp/antennadesk-deb/opt/antennadesk/AntennaDesk --check-momwire
 (cd dist && sha256sum -c *.deb.sha256)
 ```
 
@@ -150,6 +156,7 @@ Windows:
 ```powershell
 build\pyinstaller-dist\AntennaDesk\AntennaDesk.exe --version
 build\pyinstaller-dist\AntennaDesk\AntennaDesk.exe --check-solver
+build\pyinstaller-dist\AntennaDesk\AntennaDesk.exe --check-momwire
 Get-FileHash dist\AntennaDesk-*-windows-x86_64.zip -Algorithm SHA256
 Get-FileHash dist\AntennaDesk-*-windows-x86_64-setup.exe -Algorithm SHA256
 
@@ -158,6 +165,7 @@ Start-Process -FilePath $installer -ArgumentList "/S" -Wait
 $installed = Join-Path $env:ProgramFiles "AntennaDesk\AntennaDesk.exe"
 & $installed --version
 & $installed --check-solver
+& $installed --check-momwire
 Start-Process -FilePath (Join-Path $env:ProgramFiles "AntennaDesk\Uninstall.exe") `
   -ArgumentList "/S" -Wait
 ```

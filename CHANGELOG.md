@@ -42,6 +42,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   auto-merge; advisory Linux/Windows CI jobs run the MW2 matrix and adapter
   smoke. The 0.102.0 matrix stayed at 10 pass / 2 known. No default change or
   accuracy claim.
+- **MoMWire worker bundled in the desktop application (spike B).** The Linux
+  onedir now includes a second `momwire-nec2c-bs2` executable sharing
+  `_internal`; the worker reports 0.102.0, the frozen app locates it with
+  `--check-momwire`, and the adapter smoke and license audit pass. The bundle
+  grows from 339 MB to 388 MB. The Windows build scripts are updated and
+  pending verification.
 
 ### Fixed
 

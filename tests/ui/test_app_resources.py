@@ -64,6 +64,7 @@ def test_check_solver_fails_when_nec2c_is_missing(
 
 def test_packaging_inputs_are_present() -> None:
     assert Path("packaging/antennadesk.spec").is_file()
+    assert Path("packaging/momwire_worker_entry.py").is_file()
     assert Path("packaging/antennadesk.png").is_file()
     assert Path("packaging/antennadesk.ico").is_file()
     assert Path("packaging/build_appimage.sh").is_file()
@@ -73,3 +74,28 @@ def test_packaging_inputs_are_present() -> None:
     assert Path("packaging/clean_artifacts.sh").is_file()
     assert Path("packaging/sign_artifacts.sh").is_file()
     assert Path("packaging/debian/copyright").is_file()
+
+
+def test_check_momwire_reports_the_located_worker(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    executable = tmp_path / "momwire-nec2c-bs2"
+    executable.write_text("", encoding="utf-8")
+    monkeypatch.setattr("antennadesk.ui.app.find_momwire", lambda: executable)
+    monkeypatch.setattr(sys, "argv", ["antennadesk", "--check-momwire"])
+
+    assert main() == 0
+    assert capsys.readouterr().out.strip() == str(executable)
+
+
+def test_check_momwire_fails_when_the_worker_is_missing(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("antennadesk.ui.app.find_momwire", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["antennadesk", "--check-momwire"])
+
+    assert main() == 1
+    assert "MoMWire not found" in capsys.readouterr().err

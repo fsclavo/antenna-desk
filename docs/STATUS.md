@@ -3,11 +3,19 @@
 **Updated:** 2026-12-07
 **Latest published release:** `0.15.0` (2026-12-07)
 **Development schema:** `77`
-**Current product track:** optional high-fidelity solver track (MW1, MW2,
-MW4, MW5, MW6, MW7, and MW8 done; MW3 waived; Windows console pending;
-release next)
+**Current product track:** optional high-fidelity solver track (MW1–MW8
+done; MW3 waived) plus the B1 bundled-worker packaging slice (Linux done;
+Windows pending); release next
 
 ## Where we are
+
+- B1 (bundled MoMWire worker) is **done on Linux 2026-12-07**; the Windows
+  build is updated and pending verification. The onedir bundle now includes a
+  second `momwire-nec2c-bs2` executable sharing `_internal`; the worker reports
+  0.102.0, the frozen app finds it with `--check-momwire`, and the adapter
+  smoke and license audit pass. The Linux bundle grows from 339 MB to 388 MB
+  (+49 MB). Gate: **5,182 passed, 2 skipped**. See
+  [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
 
 - MW8 is **done 2026-12-07**. The `solvers` extra is
   `momwire>=0.100.0,<0.200` on Python 3.12+ and locks 0.102.0. Python 3.11 is

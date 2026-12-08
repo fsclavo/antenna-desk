@@ -58,14 +58,20 @@ def find_momwire() -> Path | None:
             return candidate.resolve()
 
     name = _momwire_name()
-    executable_directory = Path(sys.executable).resolve().parent
-    for candidate in (
-        executable_directory / name,
-        executable_directory / "solvers" / name,
-        executable_directory.parent / "Scripts" / name,
+    # A venv python is often a symlink to the base interpreter. Check the
+    # executable's own directory before resolving it, so a worker installed
+    # next to the venv python is found even when that directory is not on PATH.
+    for executable_directory in (
+        Path(sys.executable).parent,
+        Path(sys.executable).resolve().parent,
     ):
-        if candidate.is_file():
-            return candidate.resolve()
+        for candidate in (
+            executable_directory / name,
+            executable_directory / "solvers" / name,
+            executable_directory.parent / "Scripts" / name,
+        ):
+            if candidate.is_file():
+                return candidate.resolve()
 
     on_path = shutil.which("momwire-nec2c-bs2") or shutil.which("momwire-nec2c-bs2.exe")
     if on_path:

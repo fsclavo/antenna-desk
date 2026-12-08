@@ -103,6 +103,8 @@ of truth before adding another planning document.
 - [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md) — MoMWire version
   range, Python 3.12+ gate, Dependabot group, CI jobs, and update/rollback
   policy.
+- [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md) — frozen MoMWire worker bundled in
+  the desktop onedir, Linux verification, and Windows pending state.
 - [`MW5_PACKAGING.md`](MW5_PACKAGING.md) — MoMWire optional-extra packaging,
   licensing, size, and CI spike.
 - [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) — offscreen project-open,
