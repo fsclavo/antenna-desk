@@ -124,6 +124,11 @@ class HybridFeedSolver:
     def version(self) -> SolverMetadata:
         return self._base.version()
 
+    def close(self) -> None:
+        close = getattr(self._base, "close", None)
+        if callable(close):
+            close()
+
     @staticmethod
     def _port_count_diagnostic(model: AntennaModel) -> Diagnostic | None:
         if len(model.effective_sources) == 2:

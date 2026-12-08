@@ -109,3 +109,46 @@ def test_working_directory_solver_is_used_as_a_last_resort(
     monkeypatch.chdir(workdir)
 
     assert solver_locator.find_nec2c() == expected
+
+
+def test_configured_momwire_wins(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    name = solver_locator._momwire_name()
+    configured = tmp_path / "configured-momwire"
+    bundled = tmp_path / "bundle" / name
+    bundled.parent.mkdir()
+    configured.write_text("", encoding="utf-8")
+    bundled.write_text("", encoding="utf-8")
+    monkeypatch.setenv("ANTENNADESK_MOMWIRE", str(configured))
+    monkeypatch.setattr(sys, "executable", str(bundled.parent / "python"))
+    monkeypatch.setattr(solver_locator.shutil, "which", lambda name: None)
+
+    assert solver_locator.find_momwire() == configured.resolve()
+
+
+def test_bundled_momwire_is_found_next_to_python(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    name = solver_locator._momwire_name()
+    bundled = tmp_path / "bundle" / name
+    bundled.parent.mkdir()
+    bundled.write_text("", encoding="utf-8")
+    monkeypatch.delenv("ANTENNADESK_MOMWIRE", raising=False)
+    monkeypatch.setattr(sys, "executable", str(bundled.parent / "python"))
+    monkeypatch.setattr(solver_locator.shutil, "which", lambda name: None)
+
+    assert solver_locator.find_momwire() == bundled
+
+
+def test_missing_momwire_returns_none(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.delenv("ANTENNADESK_MOMWIRE", raising=False)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "bundle" / "python"))
+    monkeypatch.setattr(solver_locator.shutil, "which", lambda name: None)
+
+    assert solver_locator.find_momwire() is None

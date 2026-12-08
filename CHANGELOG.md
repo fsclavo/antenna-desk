@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   measurement is available, so the optional solver will not be promoted or
   claim high accuracy. MW6 can implement the experimental adapter; MW7 reviews
   the experimental release. Promotion remains blocked on a future measurement.
+- **Optional MoMWire solver adapter (MW6).** The application-level Solver
+  preference can select "MoMWire (experimental)" from the optional `solvers`
+  extra. The adapter pins `bs2`, reuses the NEC deck writer/parser/normalizer,
+  keeps one resident worker with timeout/cancellation and restart, records
+  solver/basis/engine/version metadata in schema 77, and never falls back to
+  `nec2c`. Windows verification remains pending. Evidence B; MW3 waived.
 
 ## [0.15.0] - 2026-12-07
 

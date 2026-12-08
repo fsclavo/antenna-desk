@@ -48,6 +48,8 @@ of truth before adding another planning document.
 - [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md) — canonical antenna, simulation, and
   project values.
 - [`SOLVER_ADAPTER.md`](SOLVER_ADAPTER.md) — NEC process adapter contract.
+- [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md) — optional experimental MoMWire
+  adapter, application preference, fixed `bs2`, and schema 77 metadata.
 - [`GEOMETRY_PRESENTATION.md`](GEOMETRY_PRESENTATION.md) — sketch and dimension
   contract.
 - [`DISPLAY_UNITS_SPEC.md`](DISPLAY_UNITS_SPEC.md) — adaptive length display

@@ -580,6 +580,7 @@ class ProjectContainerRepository:
             73,
             74,
             75,
+            76,
             SCHEMA_VERSION,
         ):
             raise UnsupportedSchemaVersion(
@@ -956,6 +957,7 @@ class ProjectContainerRepository:
             73,
             74,
             75,
+            76,
         ):
             return payload
         migrated_from = data["schema_version"]

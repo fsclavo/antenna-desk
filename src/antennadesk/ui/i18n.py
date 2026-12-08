@@ -948,6 +948,22 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Units",
         Language.SPANISH: "Unidades",
     },
+    "preferences.solver": {
+        Language.ENGLISH: "Solver",
+        Language.SPANISH: "Solver",
+    },
+    "preferences.solver_nec2c": {
+        Language.ENGLISH: "nec2c (default)",
+        Language.SPANISH: "nec2c (predeterminado)",
+    },
+    "preferences.solver_momwire": {
+        Language.ENGLISH: "MoMWire (experimental)",
+        Language.SPANISH: "MoMWire (experimental)",
+    },
+    "preferences.solver_momwire_unavailable": {
+        Language.ENGLISH: "Install the optional solvers extra to enable MoMWire.",
+        Language.SPANISH: "Instalá el extra opcional de solvers para habilitar MoMWire.",
+    },
     "preferences.font_size": {
         Language.ENGLISH: "Font Size",
         Language.SPANISH: "Tamaño de fuente",
@@ -994,14 +1010,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "preferences.hint": {
         Language.ENGLISH: (
-            "Language, units, font size, theme, workflow mode, report 3D figures, "
-            "and startup restore apply after you accept. Automatic length units "
-            "follow each value; fixed units use one length unit everywhere. System "
-            "follows the operating system language and palette at startup. Project "
-            "files always store metric SI units."
+            "Language, units, solver, font size, theme, workflow mode, report 3D "
+            "figures, and startup restore apply after you accept. Automatic length "
+            "units follow each value; fixed units use one length unit everywhere. "
+            "System follows the operating system language and palette at startup. "
+            "Project files always store metric SI units."
         ),
         Language.SPANISH: (
-            "El idioma, las unidades, el tamaño de fuente, el tema, el modo de "
+            "El idioma, las unidades, el solver, el tamaño de fuente, el tema, el modo de "
             "trabajo, las figuras 3D del informe y la restauración al iniciar se "
             "aplican al aceptar. Las unidades automáticas siguen cada valor; las "
             "fijas usan una sola unidad de longitud en todas partes. Sistema sigue el "
@@ -6589,6 +6605,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "en imperial. Metros o pies fijos aplican una sola unidad a cada largo."
         ),
     },
+    "help.preferences.solver": {
+        Language.ENGLISH: (
+            "nec2c is the default solver. MoMWire is optional, experimental, and "
+            "pinned to the bs2 basis; it is never used silently."
+        ),
+        Language.SPANISH: (
+            "nec2c es el solver predeterminado. MoMWire es opcional, experimental y "
+            "fija la base bs2; nunca se usa en silencio."
+        ),
+    },
     "help.preferences.workflow_mode": {
         Language.ENGLISH: "Guided, Standard, or Advanced control how much of the editor is visible.",
         Language.SPANISH: "Guiado, Estándar o Avanzado controlan cuánto del editor se muestra.",
@@ -8026,8 +8052,8 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "status.error": {Language.ENGLISH: "Simulation failed", Language.SPANISH: "Simulación fallida"},
     "status.solver": {
-        Language.ENGLISH: "NEC engine: {name} {version}",
-        Language.SPANISH: "Motor NEC: {name} {version}",
+        Language.ENGLISH: "NEC engine: {solver}",
+        Language.SPANISH: "Motor NEC: {solver}",
     },
     "status.no_solver": {
         Language.ENGLISH: "NEC engine not configured",
@@ -19644,6 +19670,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "A segment is shorter than twice the wire radius.",
         Language.SPANISH: "Un segmento es más corto que dos veces el radio del hilo.",
     },
+    "diagnostic.solver.closed": {
+        Language.ENGLISH: "The optional solver has been closed.",
+        Language.SPANISH: "El solver opcional se cerró.",
+    },
     "diagnostic.solver.cancelled": {
         Language.ENGLISH: "Simulation cancelled.",
         Language.SPANISH: "Simulación cancelada.",
@@ -19778,8 +19808,8 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         ),
     },
     "results.summary": {
-        Language.ENGLISH: "{status} · {solver} {version} · {frequencies} frequencies · {duration:.3f} s · {fingerprint}",
-        Language.SPANISH: "{status} · {solver} {version} · {frequencies} frecuencias · {duration:.3f} s · {fingerprint}",
+        Language.ENGLISH: "{status} · {solver} · {frequencies} frequencies · {duration:.3f} s · {fingerprint}",
+        Language.SPANISH: "{status} · {solver} · {frequencies} frecuencias · {duration:.3f} s · {fingerprint}",
     },
     "raw.input": {Language.ENGLISH: "Input deck", Language.SPANISH: "Deck de entrada"},
     "raw.output": {Language.ENGLISH: "Output", Language.SPANISH: "Salida"},

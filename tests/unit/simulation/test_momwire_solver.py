@@ -1,0 +1,315 @@
+# SPDX-FileCopyrightText: 2026 Fernando Sclavo
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""MoMWire resident-process adapter, without the optional package."""
+
+from __future__ import annotations
+
+import os
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+from antennadesk.domain.antennas.antenna import AntennaModel
+from antennadesk.domain.antennas.dipole import DipoleParameters
+from antennadesk.domain.antennas.feed import FeedPoint
+from antennadesk.domain.antennas.geometry import Point3D
+from antennadesk.domain.antennas.materials import COPPER
+from antennadesk.domain.antennas.wire import Wire
+from antennadesk.domain.common.validation import Severity
+from antennadesk.domain.environment.environment import Environment
+from antennadesk.domain.environment.ground import FREE_SPACE, GroundModel
+from antennadesk.domain.simulation.far_field import FarFieldRequest
+from antennadesk.domain.simulation.frequency import FrequencyPlan
+from antennadesk.domain.simulation.result import SimulationResult, SimulationStatus
+from antennadesk.domain.simulation.segmentation import SegmentationPolicy
+from antennadesk.domain.simulation.spec import SimulationSpec
+from antennadesk.simulation.momwire.solver import MoMWireSolver
+from antennadesk.simulation.nec2.errors import SolverNotAvailable
+
+pytestmark = pytest.mark.skipif(
+    os.name == "nt",
+    reason="the fake worker uses a POSIX shell wrapper",
+)
+
+_FAKE_SOURCE = r"""\
+import os
+import sys
+import time
+
+_VERSION = "VERSION:nec2c.ae6ty.momwire.9.1"
+_OUTPUT = "\n".join(
+    [
+        "                               --------- FREQUENCY --------",
+        "                                FREQUENCY : 1.4100E+01 MHz",
+        "                                WAVELENGTH: 2.1262E+01 Mtr",
+        "",
+        "                        --------- ANTENNA INPUT PARAMETERS ---------",
+        "  TAG   SEG       VOLTAGE (VOLTS)         CURRENT (AMPS)         IMPEDANCE (OHMS)",
+        "  No:   No:     REAL      IMAGINARY     REAL      IMAGINARY     REAL      IMAGINARY",
+        "    1     5  1.0000E+00  0.0000E+00  1.2185E-02  5.4129E-03  "
+        "6.8544E+01 -3.0450E+01  1.2185E-02  5.4129E-03  6.0923E-03",
+        "",
+        "                           -------- CURRENTS AND LOCATION --------",
+        "                                  DISTANCES IN WAVELENGTHS",
+        "",
+        "   SEG  TAG    COORDINATES OF SEGM CENTER     SEGM    CURRENT (AMPS)",
+        "   No:  No:       X         Y         Z      LENGTH    REAL     IMAGINARY   PHASE",
+        "     1    1   -0.2143    0.0000    0.0000   0.07143  2.3592E-03 -1.6881E-03  "
+        "2.9010E-03  -35.584",
+        "     2    1   -0.1429    0.0000    0.0000   0.07143  5.9998E-03 -4.0463E-03  "
+        "7.2367E-03  -33.996",
+        "",
+        "                               ---------- POWER BUDGET ---------",
+        "                               INPUT POWER   =  6.0923E-03 Watts",
+        "                               RADIATED POWER=  6.0923E-03 Watts",
+        "                               STRUCTURE LOSS=  0.0000E+00 Watts",
+        "                               NETWORK LOSS  =  0.0000E+00 Watts",
+        "                               EFFICIENCY    =  100.00 Percent",
+        "",
+        "                             ---------- RADIATION PATTERNS -----------",
+        "",
+        " ---- ANGLES -----     ----- POWER GAINS -----       ---- POLARIZATION ----",
+        "  THETA      PHI       VERTC    HORIZ    TOTAL       AXIAL      TILT  SENSE",
+        " DEGREES   DEGREES        DB       DB       DB       RATIO   DEGREES",
+        "    0.00      0.00      2.14  -999.99     2.14      0.0000     -0.00 LINEAR  "
+        "6.7245E-01   -122.28  0.0000E+00      0.00",
+        "   90.00      0.00   -999.99  -999.99  -999.99      0.0000      0.00  "
+        "2.6497E-12     58.27  0.0000E+00      0.00",
+    ]
+) + "\n"
+
+if "-version" in sys.argv:
+    print("NEC2 momwire-nec2c-bs2 [sb] 0.100.0")
+    raise SystemExit(0)
+
+first = sys.stdin.readline()
+if not first:
+    raise SystemExit(0)
+print("")
+print(_VERSION)
+sys.stdout.flush()
+body = [first.rstrip("\n")]
+for line in sys.stdin:
+    if line.strip().upper() == "NX":
+        if any(item.strip() for item in body):
+            time.sleep(float(os.environ.get("FAKE_MOMWIRE_DELAY", "0")))
+            sys.stdout.write(_OUTPUT)
+            print(_VERSION)
+            sys.stdout.flush()
+        body = []
+        continue
+    body.append(line.rstrip("\n"))
+"""
+
+_OUTPUT = ""
+
+
+def _fake_executable(tmp_path: Path) -> Path:
+    script = tmp_path / "fake_momwire.py"
+    script.write_text(_FAKE_SOURCE, encoding="utf-8")
+    wrapper = tmp_path / "momwire-nec2c-bs2"
+    wrapper.write_text(
+        f'#!/bin/sh\nexec "{sys.executable}" "{script}" "$@"\n',
+        encoding="utf-8",
+    )
+    wrapper.chmod(0o755)
+    return wrapper
+
+
+def _model() -> AntennaModel:
+    return DipoleParameters(
+        frequency_hz=14_100_000.0,
+        total_length_m=10.1,
+        height_m=10.0,
+        ground=FREE_SPACE,
+    ).to_antenna(name="Dipole")
+
+
+def _spec(*, timeout_s: float = 10.0) -> SimulationSpec:
+    return SimulationSpec(
+        frequency_plan=FrequencyPlan.single(14_100_000.0),
+        segmentation=SegmentationPolicy(segments_per_wire=9),
+        far_field=FarFieldRequest(enabled=False),
+        include_conductor_losses=True,
+        timeout_s=timeout_s,
+    )
+
+
+class _Token:
+    def __init__(self) -> None:
+        self._cancelled = False
+
+    def is_cancelled(self) -> bool:
+        return self._cancelled
+
+    def cancel(self) -> None:
+        self._cancelled = True
+
+
+def test_version_exposes_the_experimental_bs2_identity(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    metadata = solver.version()
+
+    assert metadata.name == "MoMWire"
+    assert metadata.version == "0.100.0"
+    assert metadata.basis == "bs2"
+    assert metadata.engine == "momwire-nec2c-bs2 [sb]"
+    assert metadata.experimental is True
+    assert metadata.display_name.startswith("MoMWire (experimental)")
+    solver.close()
+
+
+def test_run_normalizes_the_resident_frame(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    result = solver.run(_model(), _spec())
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert result.frequencies
+    assert result.frequencies[0].impedance_ohm == pytest.approx(complex(68.544, -30.45))
+    assert result.solver.experimental is True
+    assert result.solver.basis == "bs2"
+    assert "FREQUENCY" in result.raw_output
+    solver.close()
+
+
+def test_timeout_kills_the_worker_and_the_next_run_restarts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MOMWIRE_DELAY", "5")
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    timed_out = solver.run(_model(), _spec(timeout_s=0.2))
+
+    assert timed_out.status is SimulationStatus.ERROR
+    assert [diagnostic.code for diagnostic in timed_out.diagnostics] == ["solver.timeout"]
+
+    monkeypatch.delenv("FAKE_MOMWIRE_DELAY")
+    recovered = solver.run(_model(), _spec(timeout_s=10.0))
+
+    assert recovered.status is SimulationStatus.COMPLETED
+    solver.close()
+
+
+def test_cancel_kills_the_worker_and_the_next_run_restarts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MOMWIRE_DELAY", "5")
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+    token = _Token()
+    outcome: dict[str, object] = {}
+
+    def run() -> None:
+        outcome["result"] = solver.run(_model(), _spec(timeout_s=10.0), cancel_token=token)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    time.sleep(0.1)
+    token.cancel()
+    thread.join(timeout=10.0)
+
+    assert not thread.is_alive()
+    result = outcome["result"]
+    assert isinstance(result, SimulationResult)
+    assert result.status is SimulationStatus.CANCELLED
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.cancelled"]
+
+    monkeypatch.delenv("FAKE_MOMWIRE_DELAY")
+    recovered = solver.run(_model(), _spec(timeout_s=10.0))
+
+    assert recovered.status is SimulationStatus.COMPLETED
+    solver.close()
+
+
+def test_missing_executable_is_visible(tmp_path: Path) -> None:
+    solver = MoMWireSolver(tmp_path / "missing-momwire")
+
+    with pytest.raises(SolverNotAvailable):
+        solver.version()
+
+    result = solver.run(_model(), _spec())
+
+    assert result.status is SimulationStatus.ERROR
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.not_available"]
+    solver.close()
+
+
+def test_only_the_pinned_bs2_basis_is_accepted(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="bs2"):
+        MoMWireSolver(_fake_executable(tmp_path), basis="sg")
+
+
+def test_closed_solver_reports_a_visible_error(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+    solver.close()
+
+    result = solver.run(_model(), _spec())
+
+    assert result.status is SimulationStatus.ERROR
+    assert [diagnostic.code for diagnostic in result.diagnostics] == ["solver.closed"]
+
+
+def test_concurrent_runs_are_serialized_and_correct(tmp_path: Path) -> None:
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+    results: list[object] = []
+    results_lock = threading.Lock()
+
+    def run() -> None:
+        result = solver.run(_model(), _spec())
+        with results_lock:
+            results.append(result)
+
+    threads = [threading.Thread(target=run) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=20.0)
+
+    assert all(not thread.is_alive() for thread in threads)
+    assert len(results) == 4
+    assert all(
+        isinstance(result, SimulationResult)
+        and result.status is SimulationStatus.COMPLETED
+        and result.frequencies
+        and result.frequencies[0].impedance_ohm == pytest.approx(complex(68.544, -30.45))
+        for result in results
+    )
+    solver.close()
+
+
+def test_a_model_below_ground_fails_visibly_before_the_worker(
+    tmp_path: Path,
+) -> None:
+    model = AntennaModel(
+        name="below-ground",
+        design_frequency_hz=14_100_000.0,
+        wires=(
+            Wire(
+                "radiator",
+                Point3D(-5.0, 0.0, -1.0),
+                Point3D(5.0, 0.0, -1.0),
+                0.001,
+                COPPER,
+            ),
+        ),
+        feed=FeedPoint("radiator", 5.0),
+        environment=Environment(ground=GroundModel.perfect()),
+    )
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    diagnostics = solver.validate(model, _spec())
+
+    assert any(
+        diagnostic.code == "geometry.below_ground" and diagnostic.severity is Severity.ERROR
+        for diagnostic in diagnostics
+    )
+    result = solver.run(model, _spec())
+    assert result.status is SimulationStatus.ERROR
+    assert "geometry.below_ground" in [diagnostic.code for diagnostic in result.diagnostics]
+    solver.close()

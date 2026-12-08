@@ -14,6 +14,10 @@ def _executable_name() -> str:
     return "nec2c.exe" if os.name == "nt" else "nec2c"
 
 
+def _momwire_name() -> str:
+    return "momwire-nec2c-bs2.exe" if os.name == "nt" else "momwire-nec2c-bs2"
+
+
 def find_nec2c() -> Path | None:
     configured = os.environ.get("NEC2C")
     if configured:
@@ -40,5 +44,33 @@ def find_nec2c() -> Path | None:
     for candidate in candidates:
         if candidate.is_file():
             return candidate
+
+    return None
+
+
+def find_momwire() -> Path | None:
+    """Locate the optional MoMWire ``bs2`` console script."""
+
+    configured = os.environ.get("ANTENNADESK_MOMWIRE")
+    if configured:
+        candidate = Path(configured).expanduser()
+        if candidate.is_file():
+            return candidate.resolve()
+
+    name = _momwire_name()
+    executable_directory = Path(sys.executable).resolve().parent
+    for candidate in (
+        executable_directory / name,
+        executable_directory / "solvers" / name,
+        executable_directory.parent / "Scripts" / name,
+    ):
+        if candidate.is_file():
+            return candidate.resolve()
+
+    on_path = shutil.which("momwire-nec2c-bs2") or shutil.which("momwire-nec2c-bs2.exe")
+    if on_path:
+        candidate = Path(on_path)
+        if candidate.is_file():
+            return candidate.resolve()
 
     return None

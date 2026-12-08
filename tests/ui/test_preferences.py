@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -30,6 +31,7 @@ from antennadesk.ui.preferences import (
     InMemoryPreferencesStore,
     LanguagePreference,
     QSettingsPreferencesStore,
+    SolverPreference,
     UiPreferences,
     resolve_language,
 )
@@ -114,6 +116,7 @@ def test_qsettings_store_round_trips_all_preferences(tmp_path: Path) -> None:
         report_include_band_3d=True,
         restore_last_project=True,
         autosave_enabled=False,
+        solver=SolverPreference.MOMWIRE,
     )
 
     store.save(preferences)
@@ -516,3 +519,43 @@ def test_preferences_keys_exist_in_both_languages() -> None:
     for key in keys:
         assert Translator(Language.ENGLISH).t(key) != key
         assert Translator(Language.SPANISH).t(key) != key
+
+
+def test_preferences_dialog_disables_momwire_when_unavailable(qtbot: QtBot) -> None:
+    dialog = PreferencesDialog(
+        Translator(Language.ENGLISH),
+        UiPreferences(solver=SolverPreference.MOMWIRE),
+        momwire_available=False,
+    )
+    qtbot.addWidget(dialog)
+
+    index = dialog._solver.findData(SolverPreference.MOMWIRE.value)
+    assert index >= 0
+    item = dialog._solver.model().item(index)
+    assert item.isEnabled() is False
+    assert "Install" in item.toolTip()
+    assert dialog.preferences().solver is SolverPreference.MOMWIRE
+
+
+def test_preferences_action_switches_the_solver(window: MainWindow) -> None:
+    calls: list[SolverPreference] = []
+
+    class NewSolver(FakeSolver):
+        pass
+
+    def provider(preference: SolverPreference) -> FakeSolver:
+        calls.append(preference)
+        return NewSolver()
+
+    window._solver_provider = provider
+    accepted = replace(
+        window._current_preferences(),
+        solver=SolverPreference.MOMWIRE,
+    )
+
+    window._apply_preferences(accepted)
+
+    assert calls == [SolverPreference.MOMWIRE]
+    assert window._solver_preference is SolverPreference.MOMWIRE
+    assert isinstance(window._solver, NewSolver)
+    assert window._preferences.load().solver is SolverPreference.MOMWIRE

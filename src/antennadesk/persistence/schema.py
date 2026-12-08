@@ -1104,6 +1104,9 @@ class SolverMetadataPayload(StrictModel):
     name: str = Field(min_length=1)
     version: str = Field(min_length=1)
     executable: str | None = None
+    basis: str | None = None
+    engine: str | None = None
+    experimental: bool = False
 
 
 class DiagnosticPayload(StrictModel):
@@ -2678,6 +2681,9 @@ def _solver_from_domain(value: SolverMetadata) -> SolverMetadataPayload:
         name=value.name,
         version=value.version,
         executable=value.executable,
+        basis=value.basis,
+        engine=value.engine,
+        experimental=value.experimental,
     )
 
 
@@ -4143,6 +4149,9 @@ def _solver_to_domain(value: SolverMetadataPayload) -> SolverMetadata:
         name=value.name,
         version=value.version,
         executable=value.executable,
+        basis=value.basis,
+        engine=value.engine,
+        experimental=value.experimental,
     )
 
 

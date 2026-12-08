@@ -1014,7 +1014,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `76`; the application writes version 76 and
+trusted. The current schema is `77`; the application writes version 77 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1029,7 +1029,9 @@ loads unchanged because isolation-resistor inductance defaults to zero; schemas
 70–74 load unchanged because their added fields are optional; 74 is the
 predecessor of the dual-polarization Yagi family; a 75 container loads with the
 ideal dual-polarization feed default and no hybrid fields, and saving rewrites
-it as schema 76. The project has not shipped to users, so no legacy reader is
+it as schema 76; a 76 container loads unchanged because the solver metadata
+basis, engine, and experimental fields are optional, and saving rewrites it as
+schema 77. The project has not shipped to users, so no legacy reader is
 retained. The complete
 example
 lives in [`examples/dipole_40m.antennadesk`](../examples/dipole_40m.antennadesk)
@@ -1049,8 +1051,8 @@ migration.
 
 ## Schema policy
 
-- Current version: `76`.
-- Container version 1 and schema versions 59 through 75 are accepted. A 59
+- Current version: `77`.
+- Container version 1 and schema versions 59 through 76 are accepted. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the
@@ -1061,7 +1063,9 @@ migration.
   adds zero-default branch and isolation-resistor tolerance percentages, 69
   adds zero-default matched branch loss, 70 adds zero-default
   isolation-resistor parasitic inductance, and 71 adds zero-default
-  isolation-resistor parallel capacitance. The list below is a historical
+  isolation-resistor parallel capacitance. A 76 container is the
+  metadata-only predecessor of the optional solver basis/engine/experimental
+  fields; saving rewrites it as 77. The list below is a historical
   record of earlier development schemas; those readers and migrations were
   removed on 2026-11-20.
 
@@ -1297,7 +1301,9 @@ Solver-independent simulation types:
 - `BalunLoss`: a project-level matched balun/unun insertion loss fitted as
   `Lref x (f/fref)^n`; it reduces realized gain but does not change geometry,
   impedance, or SWR.
-- `SolverMetadata`: engine name, version, and executable.
+- `SolverMetadata`: engine name, version, executable, optional basis and
+  engine variant, and an experimental flag. Schema 77 adds the optional
+  fields; older payloads default them.
 - `SolverCapabilities`: what the adapter can represent.
 - `TransmissionLine`: a lossless NEC TL two-port between two wire offsets,
   with characteristic impedance, physical length, and velocity factor.

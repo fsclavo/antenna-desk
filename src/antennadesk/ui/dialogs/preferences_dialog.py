@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -18,7 +19,7 @@ from PySide6.QtWidgets import (
 from ..fonts import scaled_dialog_size
 from ..help import apply_row_help
 from ..i18n import Translator
-from ..preferences import FontSize, LanguagePreference, UiPreferences
+from ..preferences import FontSize, LanguagePreference, SolverPreference, UiPreferences
 from ..theme import ThemePreference
 from ..units import LengthPolicy, UnitSystem
 from ..workflow import WorkflowMode
@@ -30,10 +31,13 @@ class PreferencesDialog(QDialog):
         translator: Translator,
         preferences: UiPreferences,
         parent: QWidget | None = None,
+        *,
+        momwire_available: bool = True,
     ) -> None:
         super().__init__(parent)
         self._translator = translator
         self._initial = preferences
+        self._momwire_available = momwire_available
 
         self.setWindowTitle(translator.t("preferences.title"))
         self.resize(*scaled_dialog_size(460, 500))
@@ -69,6 +73,25 @@ class PreferencesDialog(QDialog):
             self._units,
             f"{preferences.unit_system.value}_{preferences.length_policy.value}",
         )
+
+        self._solver = QComboBox(self)
+        self._solver.addItem(
+            translator.t("preferences.solver_nec2c"),
+            SolverPreference.NEC2C.value,
+        )
+        self._solver.addItem(
+            translator.t("preferences.solver_momwire"),
+            SolverPreference.MOMWIRE.value,
+        )
+        momwire_index = self._solver.findData(SolverPreference.MOMWIRE.value)
+        if momwire_index >= 0 and not self._momwire_available:
+            model = self._solver.model()
+            if isinstance(model, QStandardItemModel):
+                item = model.item(momwire_index)
+                if item is not None:
+                    item.setEnabled(False)
+                    item.setToolTip(translator.t("preferences.solver_momwire_unavailable"))
+        self._select(self._solver, preferences.solver.value)
 
         self._font_size = QComboBox(self)
         self._font_size.addItem(translator.t("font_size.small"), FontSize.SMALL.value)
@@ -109,6 +132,7 @@ class PreferencesDialog(QDialog):
         form = QFormLayout()
         form.addRow(QLabel(translator.t("preferences.language"), self), self._language)
         form.addRow(QLabel(translator.t("preferences.units"), self), self._units)
+        form.addRow(QLabel(translator.t("preferences.solver"), self), self._solver)
         form.addRow(QLabel(translator.t("preferences.font_size"), self), self._font_size)
         form.addRow(QLabel(translator.t("preferences.theme"), self), self._theme)
         form.addRow(
@@ -135,6 +159,7 @@ class PreferencesDialog(QDialog):
             (
                 "preferences.language",
                 "preferences.units",
+                "preferences.solver",
                 "preferences.font_size",
                 "preferences.theme",
                 "preferences.workflow_mode",
@@ -187,6 +212,7 @@ class PreferencesDialog(QDialog):
             self._units,
             f"{UnitSystem.METRIC.value}_{LengthPolicy.AUTO.value}",
         )
+        self._select(self._solver, SolverPreference.NEC2C.value)
         self._select(self._font_size, FontSize.MEDIUM.value)
         self._select(self._theme, ThemePreference.SYSTEM.value)
         self._select(self._workflow_mode, WorkflowMode.STANDARD.value)
@@ -198,6 +224,7 @@ class PreferencesDialog(QDialog):
     def preferences(self) -> UiPreferences:
         language = self._language.currentData()
         units = self._units.currentData()
+        solver = self._solver.currentData()
         font_size = self._font_size.currentData()
         theme = self._theme.currentData()
         workflow_mode = self._workflow_mode.currentData()
@@ -233,4 +260,5 @@ class PreferencesDialog(QDialog):
             ),
             restore_last_project=self._restore_last_project.isChecked(),
             autosave_enabled=self._autosave.isChecked(),
+            solver=(SolverPreference(solver) if isinstance(solver, str) else self._initial.solver),
         )

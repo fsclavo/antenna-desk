@@ -356,6 +356,7 @@ from .preferences import (
     InMemoryPreferencesStore,
     LanguagePreference,
     PreferencesStore,
+    SolverPreference,
     UiPreferences,
     resolve_language,
 )
@@ -442,6 +443,8 @@ class MainWindow(QMainWindow):
         language_preference: LanguagePreference | None = None,
         theme_controller: ThemeController | None = None,
         solver_factory: Callable[[Path], AntennaSolver] | None = None,
+        solver_provider: Callable[[SolverPreference], AntennaSolver | None] | None = None,
+        momwire_available: bool = False,
         preflight_runner: PreflightRunner | None = None,
         nec_deck_exporter: NecDeckExporter | None = None,
     ) -> None:
@@ -450,6 +453,8 @@ class MainWindow(QMainWindow):
         self._repository = repository
         self._solver = solver
         self._solver_factory = solver_factory
+        self._solver_provider = solver_provider
+        self._momwire_available = momwire_available
         self._preflight_runner = preflight_runner
         self._nec_deck_exporter = nec_deck_exporter
         self._translator = translator
@@ -467,6 +472,7 @@ class MainWindow(QMainWindow):
             theme_controller if theme_controller is not None else ThemeController()
         )
         loaded_preferences = self._preferences.load()
+        self._solver_preference = loaded_preferences.solver
         self._autosave_enabled = loaded_preferences.autosave_enabled
         self._theme_controller.apply(loaded_preferences.theme)
         self._length_policy = loaded_preferences.length_policy
@@ -2176,6 +2182,26 @@ class MainWindow(QMainWindow):
             SimulationStatus.ERROR: "status.error",
         }[status]
 
+    def _set_solver_preference(self, preference: SolverPreference) -> None:
+        previous = self._solver
+        new_solver: AntennaSolver | None = None
+        if self._solver_provider is not None:
+            try:
+                new_solver = self._solver_provider(preference)
+                if new_solver is not None:
+                    new_solver.version()
+            except Exception as exc:
+                self._show_error(self._translator.t("error.solver_start", message=str(exc)))
+                new_solver = None
+        if previous is not None and previous is not new_solver:
+            close = getattr(previous, "close", None)
+            if callable(close):
+                close()
+        self._solver = new_solver
+        self._solver_preference = preference
+        self._update_solver_status()
+        self._update_actions()
+
     def _update_solver_status(self) -> None:
         if self._solver is None:
             self._solver_label.setText(self._translator.t("status.no_solver"))
@@ -2188,11 +2214,7 @@ class MainWindow(QMainWindow):
             self._solver_label.setToolTip(self._translator.t("status.solver_missing"))
             return
         self._solver_label.setText(
-            self._translator.t(
-                "status.solver",
-                name=metadata.name,
-                version=metadata.version,
-            )
+            self._translator.t("status.solver", solver=metadata.display_name)
         )
         self._solver_label.setToolTip(metadata.executable or "")
 
@@ -7844,7 +7866,14 @@ class MainWindow(QMainWindow):
         except Exception as exc:
             self._show_error(self._translator.t("error.solver_start", message=str(exc)))
             return
+        previous = self._solver
+        if previous is not None and previous is not solver:
+            close = getattr(previous, "close", None)
+            if callable(close):
+                close()
         self._solver = solver
+        self._solver_preference = SolverPreference.NEC2C
+        self._save_preferences()
         self._update_solver_status()
         self._update_actions()
 
@@ -7860,6 +7889,7 @@ class MainWindow(QMainWindow):
             report_include_band_3d=self._report_include_band_3d,
             restore_last_project=self._restore_last_project_preference,
             autosave_enabled=self._autosave_enabled,
+            solver=self._solver_preference,
         )
 
     def _save_preferences(self) -> None:
@@ -7895,6 +7925,7 @@ class MainWindow(QMainWindow):
             self._translator,
             self._current_preferences(),
             self,
+            momwire_available=self._momwire_available,
         )
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self._apply_preferences(dialog.preferences())
@@ -7911,6 +7942,8 @@ class MainWindow(QMainWindow):
         self._report_include_band_3d = preferences.report_include_band_3d
         self._restore_last_project_preference = preferences.restore_last_project
         self._autosave_enabled = preferences.autosave_enabled
+        if preferences.solver is not self._solver_preference:
+            self._set_solver_preference(preferences.solver)
         if self._autosave_enabled:
             if self._design_dirty:
                 self._autosave_pending = True
@@ -8235,6 +8268,9 @@ class MainWindow(QMainWindow):
             return
         self._runner.close(5_000)
         if self._maybe_save_changes():
+            close = getattr(self._solver, "close", None)
+            if callable(close):
+                close()
             self._recovery_controller.close()
             self._recovery_controller.clear()
             self._undo_stack.clear()

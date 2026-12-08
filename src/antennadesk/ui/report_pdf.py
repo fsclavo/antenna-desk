@@ -299,7 +299,7 @@ def write_report_pdf(
 
     section(translator.t("report.reproducibility"))
     row(translator.t("results.fingerprint"), result.model_fingerprint)
-    row(translator.t("results.solver"), f"{result.solver.name} {result.solver.version}")
+    row(translator.t("results.solver"), result.solver.display_name)
     row(translator.t("results.status"), translator.t(f"status_value.{result.status.value}"))
 
     section(translator.t("panel.geometry"))

@@ -103,8 +103,8 @@ report format, or numerical reference. It scopes the "44 dB scale discussion"
 deferred by UX56–UX57. See §UX62.
 
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
-2026-12-01. They are planned, not active: `nec2c` remains the default and no
-production integration starts until the MW2/MW4/MW5 gate. MW3 is **waived**
+2026-12-01. `nec2c` remains the default. MW6 is implemented as an optional
+experimental path; MW7 reviews the experimental release. MW3 is **waived**
 (2026-12-07): no traceable measurement is available, so the optional solver
 stays explicitly experimental and no "high accuracy" claim is made. See
 §Optional high-fidelity solver track.
@@ -208,7 +208,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | MW3 | Measured validation gate | M | MW1; traceable measurement | **Waived 2026-12-07; P1.** No traceable measurement is available and none is planned. MoMWire remains experimental; no "high accuracy" or "validated" claim. The requirement stays documented in §MW3 and can be reopened if a measurement appears. Do not invent a reference. |
 | MW4 | Process lifecycle and concurrency spike | M | MW1 | **Done 2026-12-07 on Linux; P1.** Selected one resident `momwire-nec2c-bs2` process per worker with one pinned basis, `NX` framing, process termination for timeout/cancel, restart after a crash, and a worker pool for parallel optimization. Startup about 0.37 s, then 4–7 ms per light deck; four workers handled 16 decks in 0.63 s. Mixed-basis tasks reproduced wrong-basis results (1/320 and 3/640), so the in-process drop-in remains test-only. Windows verification is pending. See [`MW4_LIFECYCLE.md`](MW4_LIFECYCLE.md). |
 | MW5 | Packaging, licensing, and CI spike | M | MW1 | **Done 2026-12-07; P1.** Added the `solvers` optional extra; MIT license audit, wheel matrix (Linux x86_64, Windows amd64, macOS arm64), ~53 MB download / ~160 MB installed delta, +48 MB frozen probe, license-notice collection, and a non-blocking CI/Dependabot proposal. See [`MW5_PACKAGING.md`](MW5_PACKAGING.md). |
-| MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Planned; P2.** Adapter reusing `write_nec2_input`, `parse_nec2_output`, and `normalize_nec2_result`; fixed `bs2`; application-level solver preference; capability gating; diagnostics; result/report metadata; cancellation/timeout; tests/docs. No default change. See §MW6. |
+| MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Done 2026-12-07 on Linux; P2.** Adapter pins `bs2`, reuses the NEC deck writer/parser/normalizer, adds the application-level Solver preference, one resident worker with timeout/cancellation/restart, solver/basis/engine/experimental metadata (schema 77), capability gating, UI/help, reports/exports, and tests. No default change or silent fallback. Windows verification pending. See [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md). |
 | MW7 | Experimental release gate and evidence closure | M | MW6; MW3 only for promotion | **Planned; P2.** Review the optional experimental adapter, parallel optimizer, performance budget, reports/UX, and maintenance cost. Decide keep experimental, cross-engine tool only, or close. Promotion to high-fidelity is unavailable without MW3. See §MW7. |
 | MW8 | Dependency maintenance and update automation | S | MW6 | **Planned; P3.** Version policy, optional-extra packaging, Dependabot/Renovate, cross-engine CI, upstream watch, and packaging rebuild procedure. No auto-merge. See §MW8. |
 | QA1 | Property-based coverage expansion | S–M | none | **Planned 2026-12-02; P2.** Extend Hypothesis to persistence/container round trips, schema migrations, geometry/units/segmentation, optimizer determinism and bounds, and two-port invariants; keep the solver out of the property loop and add `@example` regressions. See §QA1. |
@@ -4944,6 +4944,10 @@ If the packaging cost is unacceptable, the track stops before MW6.
 
 **Priority:** P2. **Depends on:** MW2, MW4, MW5. **Size:** L.
 
+**Status 2026-12-07:** delivered on Linux; Windows verification pending. The
+adapter and application preference are documented in
+[`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md).
+
 Implement the optional solver behind an explicit application-level setting:
 
 - adapter implementing the existing solver port; reuse `write_nec2_input`,
@@ -5303,7 +5307,7 @@ decision:
 
 ## Current baseline
 
-- Schema: **76**; container version 1.
+- Schema: **77**; container version 1.
 - Full gate: **5,099 passed, 1 skipped** on 2026-12-02 after DP3 phase 4
   (deterministic branch-length/impedance tolerance corners), DP3 phase 3
   (dual-polarization hybrid feed, schema 76, editor/help/reports, isolation and

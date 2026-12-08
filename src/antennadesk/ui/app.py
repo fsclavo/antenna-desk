@@ -13,11 +13,13 @@ from PySide6.QtWidgets import QApplication
 
 from .. import __version__
 from ..application.hybrid_feed import HybridFeedSolver
+from ..application.ports.antenna_solver import AntennaSolver
 from ..application.wilkinson_feed import WilkinsonFeedSolver
 from ..domain.projects.project import DesignVariant, Project
 from ..domain.simulation.solver import SolverMetadata
 from ..domain.simulation.spec import SimulationSpec
 from ..persistence.container import ProjectContainerRepository
+from ..simulation.momwire.solver import MoMWireSolver
 from ..simulation.nec2.export import NecDeckExportMetadata, render_nec_deck
 from ..simulation.nec2.solver import Nec2cSolver
 from ..simulation.preflight import run_preflight
@@ -26,11 +28,12 @@ from .main_window import MainWindow
 from .preferences import (
     FontSizeController,
     QSettingsPreferencesStore,
+    SolverPreference,
     resolve_language,
 )
 from .recent_projects import QSettingsRecentProjectsStore
 from .recovery import AutosaveRecovery
-from .solver_locator import find_nec2c
+from .solver_locator import find_momwire, find_nec2c
 from .theme import ThemeController
 
 
@@ -45,10 +48,24 @@ def _export_nec_deck(
         design_name=design.name,
         antenna_type=design.antenna_type,
         app_version=__version__,
-        solver_name=solver.name if solver is not None else None,
+        solver_name=solver.export_name if solver is not None else None,
         solver_version=solver.version if solver is not None else None,
     )
     return render_nec_deck(design.antenna, spec, metadata)
+
+
+def _build_solver(preference: SolverPreference) -> AntennaSolver | None:
+    if preference is SolverPreference.MOMWIRE:
+        executable = find_momwire()
+        if executable is None:
+            return None
+        base: AntennaSolver = MoMWireSolver(executable)
+    else:
+        executable = find_nec2c()
+        if executable is None:
+            return None
+        base = Nec2cSolver(executable)
+    return HybridFeedSolver(WilkinsonFeedSolver(base))
 
 
 def main() -> int:
@@ -85,12 +102,7 @@ def main() -> int:
     theme_controller.apply(preferences.theme)
 
     translator = Translator(resolve_language(preferences.language))
-    executable = find_nec2c()
-    solver = (
-        HybridFeedSolver(WilkinsonFeedSolver(Nec2cSolver(executable)))
-        if executable is not None
-        else None
-    )
+    solver = _build_solver(preferences.solver)
     repository = ProjectContainerRepository()
     app_data = QStandardPaths.writableLocation(
         QStandardPaths.StandardLocation.AppDataLocation
@@ -108,6 +120,8 @@ def main() -> int:
         language_preference=preferences.language,
         theme_controller=theme_controller,
         solver_factory=lambda path: HybridFeedSolver(WilkinsonFeedSolver(Nec2cSolver(path))),
+        solver_provider=_build_solver,
+        momwire_available=find_momwire() is not None,
         preflight_runner=run_preflight,
         nec_deck_exporter=_export_nec_deck,
     )

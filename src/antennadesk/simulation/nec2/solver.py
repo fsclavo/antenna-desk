@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 from datetime import datetime
@@ -27,6 +26,7 @@ from ...domain.simulation.result import SimulationResult, SimulationStatus
 from ...domain.simulation.solver import SolverCapabilities, SolverMetadata
 from ...domain.simulation.spec import SimulationSpec
 from ..assumptions import validate_nec2_assumptions
+from ..process_flags import creation_flags as _creation_flags
 from .capabilities import NEC2C_CAPABILITIES
 from .errors import SolverExecutionError, SolverNotAvailable, SolverOutputTooLarge
 from .input_writer import write_nec2_input
@@ -38,20 +38,6 @@ DEFAULT_VERSION_TIMEOUT_S = 10.0
 # Maximum time between cancellation checks while nec2c is running.  The wait
 # itself returns as soon as the child exits; this is not a per-run delay.
 PROCESS_POLL_INTERVAL_S = 0.05
-
-
-def _creation_flags(platform: str | None = None) -> int:
-    """Return Windows process flags that suppress a new console window.
-
-    ``nec2c`` is a console executable. A GUI launch has no console, so each
-    subprocess would otherwise create and destroy its own console window. This
-    is especially visible during optimization, where many solver processes are
-    launched. Returning zero keeps POSIX behavior unchanged.
-    """
-
-    if (platform or sys.platform) != "win32":
-        return 0
-    return int(getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000))
 
 
 class Nec2cSolver:
@@ -116,6 +102,9 @@ class Nec2cSolver:
             *validate_segmentation(model, spec),
             *validate_nec2_assumptions(model, spec),
         )
+
+    def close(self) -> None:
+        """No persistent resource to release."""
 
     def run(
         self,

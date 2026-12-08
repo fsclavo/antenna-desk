@@ -140,6 +140,7 @@ ALLOWED_UI_ADAPTER_IMPORTS = {
     ("app.py", "antennadesk.persistence.container"),
     ("app.py", "antennadesk.simulation.nec2.export"),
     ("app.py", "antennadesk.simulation.nec2.solver"),
+    ("app.py", "antennadesk.simulation.momwire.solver"),
     ("app.py", "antennadesk.simulation.preflight"),
 }
 

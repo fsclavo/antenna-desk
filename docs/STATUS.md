@@ -2,11 +2,20 @@
 
 **Updated:** 2026-12-07
 **Latest published release:** `0.15.0` (2026-12-07)
-**Development schema:** `76`
+**Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1, MW2,
-MW4, and MW5 done; MW3 waived; MW6 next; MW7 experimental review)
+MW4, MW5, and MW6 done; MW3 waived; MW7 experimental review next)
 
 ## Where we are
+
+- MW6 is **done 2026-12-07 on Linux**; Windows verification is pending. The
+  application-level Solver preference can select **MoMWire (experimental)**
+  from the optional `solvers` extra. The adapter pins `bs2`, reuses the NEC
+  deck writer/parser/normalizer, keeps one resident `momwire-nec2c-bs2` worker
+  with timeout/cancellation and restart, records solver/basis/engine/version
+  metadata in schema 77, and never falls back to `nec2c`. Gate: **5,178
+  passed, 1 skipped**. Evidence B; MW3 is waived. See
+  [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md).
 
 - MW3 is **waived 2026-12-07**: no traceable measurement is available and none
   is planned. MoMWire stays experimental and no accuracy claim is made. MW6 can
@@ -451,7 +460,7 @@ MW4, and MW5 done; MW3 waived; MW6 next; MW7 experimental review)
   work, not another standalone refactor.
 - PF1 is **closed 2026-11-24** after manual validation of the incident-scale
   project. `.antennadesk` is a deterministic ZIP container (container 1,
-  current schema 76) with separate project, design, run, raw-text, and
+  current schema 77) with separate project, design, run, raw-text, and
   optimization entries;
   per-entry limits, CRC32/SHA-256 checks, atomic writes, and no
   gzip/plain-JSON reader or migration from schema 58 and older. Opening is

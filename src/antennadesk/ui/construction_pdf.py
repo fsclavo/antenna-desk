@@ -538,7 +538,7 @@ def write_construction_pdf(
     if result is None:
         row(translator.t("construction.simulation"), translator.t("construction.no_result"))
     else:
-        row(translator.t("construction.solver"), f"{result.solver.name} {result.solver.version}")
+        row(translator.t("construction.solver"), result.solver.display_name)
         row(translator.t("construction.fingerprint"), result.model_fingerprint)
         target = design.parameters.frequency_hz
         frequency = min(

@@ -28,6 +28,7 @@ REPORT_3D_KEY = "ui/report_3d"
 REPORT_BAND_3D_KEY = "ui/report_band_3d"
 RESTORE_LAST_PROJECT_KEY = "ui/restore_last_project"
 AUTOSAVE_KEY = "ui/autosave"
+SOLVER_KEY = "ui/solver"
 _MIN_POINT_SIZE = 6.0
 _MIN_PIXEL_SIZE = 8
 
@@ -44,6 +45,11 @@ class LanguagePreference(StrEnum):
     SPANISH = "es"
 
 
+class SolverPreference(StrEnum):
+    NEC2C = "nec2c"
+    MOMWIRE = "momwire"
+
+
 _FONT_SCALE: dict[FontSize, float] = {
     FontSize.SMALL: 0.9,
     FontSize.MEDIUM: 1.0,
@@ -57,6 +63,7 @@ _PreferenceEnum = TypeVar(
     UnitSystem,
     WorkflowMode,
     ThemePreference,
+    SolverPreference,
 )
 
 
@@ -81,6 +88,7 @@ class UiPreferences:
     report_include_band_3d: bool = False
     restore_last_project: bool = False
     autosave_enabled: bool = True
+    solver: SolverPreference = SolverPreference.NEC2C
 
 
 class PreferencesStore(Protocol):
@@ -144,6 +152,7 @@ class QSettingsPreferencesStore:
             report_include_band_3d=report_include_band_3d,
             restore_last_project=self._load_bool(RESTORE_LAST_PROJECT_KEY, False),
             autosave_enabled=self._load_bool(AUTOSAVE_KEY, True),
+            solver=self._load_enum(SOLVER_KEY, SolverPreference, SolverPreference.NEC2C),
         )
 
     def save(self, preferences: UiPreferences) -> None:
@@ -160,6 +169,7 @@ class QSettingsPreferencesStore:
             preferences.restore_last_project,
         )
         self._settings.setValue(AUTOSAVE_KEY, preferences.autosave_enabled)
+        self._settings.setValue(SOLVER_KEY, preferences.solver.value)
         self._settings.sync()
 
     def _load_bool(self, key: str, default: bool) -> bool:

@@ -3203,8 +3203,7 @@ class ResultsView(QWidget):
             self._translator.t(
                 "results.summary",
                 status=status,
-                solver=self._result.solver.name,
-                version=self._result.solver.version,
+                solver=self._result.solver.display_name,
                 frequencies=len(self._result.frequencies),
                 duration=self._result.duration_s,
                 fingerprint=self._result.model_fingerprint[:12],

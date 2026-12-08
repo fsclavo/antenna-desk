@@ -666,7 +666,7 @@ class ComparisonDialog(QDialog):
             (t("compare.build_effort"), build_effort),
             (
                 t("results.solver"),
-                (f"{result.solver.name} {result.solver.version}" if result else "—"),
+                (result.solver.display_name if result else "—"),
             ),
             (t("results.status"), self._status_text(result)),
         ]

@@ -12,12 +12,38 @@ class SolverMetadata:
     name: str
     version: str
     executable: str | None = None
+    basis: str | None = None
+    engine: str | None = None
+    experimental: bool = False
 
     def __post_init__(self) -> None:
         if not self.name.strip():
             raise ValueError("solver name must not be empty")
         if not self.version.strip():
             raise ValueError("solver version must not be empty")
+
+    @property
+    def display_name(self) -> str:
+        """Human-readable solver identity for status bars and reports."""
+
+        label = (
+            f"{self.name} (experimental) {self.version}"
+            if self.experimental
+            else f"{self.name} {self.version}"
+        )
+        details = [value for value in (self.basis, self.engine) if value]
+        if details:
+            label = f"{label} · {' · '.join(details)}"
+        return label
+
+    @property
+    def export_name(self) -> str:
+        """ASCII-oriented solver identity for NEC deck comments."""
+
+        label = f"{self.name} (experimental)" if self.experimental else self.name
+        if self.basis:
+            label = f"{label} [{self.basis}]"
+        return label
 
 
 @dataclass(frozen=True, slots=True)

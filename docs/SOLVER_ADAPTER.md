@@ -34,6 +34,10 @@ oversized output, or parser failure does not raise into the application.
 `progress_callback` exists for future engines that expose real progress. The
 nec2c adapter does not call it because nec2c does not report progress.
 
+The optional MoMWire adapter implements the same port and reuses the same NEC-2
+writer, parser, and normalizer. It pins the `bs2` basis and keeps one resident
+`momwire-nec2c-bs2` worker; see [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md).
+
 ## NEC-2 input generation
 
 The input writer generates:
