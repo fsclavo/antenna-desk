@@ -209,7 +209,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | MW4 | Process lifecycle and concurrency spike | M | MW1 | **Done 2026-12-07 on Linux; P1.** Selected one resident `momwire-nec2c-bs2` process per worker with one pinned basis, `NX` framing, process termination for timeout/cancel, restart after a crash, and a worker pool for parallel optimization. Startup about 0.37 s, then 4–7 ms per light deck; four workers handled 16 decks in 0.63 s. Mixed-basis tasks reproduced wrong-basis results (1/320 and 3/640), so the in-process drop-in remains test-only. Windows verification is pending. See [`MW4_LIFECYCLE.md`](MW4_LIFECYCLE.md). |
 | MW5 | Packaging, licensing, and CI spike | M | MW1 | **Done 2026-12-07; P1.** Added the `solvers` optional extra; MIT license audit, wheel matrix (Linux x86_64, Windows amd64, macOS arm64), ~53 MB download / ~160 MB installed delta, +48 MB frozen probe, license-notice collection, and a non-blocking CI/Dependabot proposal. See [`MW5_PACKAGING.md`](MW5_PACKAGING.md). |
 | MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Done 2026-12-07 on Linux; P2.** Adapter pins `bs2`, reuses the NEC deck writer/parser/normalizer, adds the application-level Solver preference, one resident worker with timeout/cancellation/restart, solver/basis/engine/experimental metadata (schema 77), capability gating, UI/help, reports/exports, and tests. No default change or silent fallback. Windows verification pending. See [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md). |
-| MW7 | Experimental release gate and evidence closure | M | MW6; MW3 only for promotion | **Planned; P2.** Review the optional experimental adapter, parallel optimizer, performance budget, reports/UX, and maintenance cost. Decide keep experimental, cross-engine tool only, or close. Promotion to high-fidelity is unavailable without MW3. See §MW7. |
+| MW7 | Experimental release gate and evidence closure | M | MW6; MW3 only for promotion | **Done 2026-12-07; P2.** Reviewed the MW2 matrix, MW4 lifecycle, MW5 packaging, and MW6 adapter. Decision: keep MoMWire experimental and make the optional adapter eligible for the next release. No promotion, default change, or accuracy claim; Windows console verification pending. See [`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md). |
 | MW8 | Dependency maintenance and update automation | S | MW6 | **Planned; P3.** Version policy, optional-extra packaging, Dependabot/Renovate, cross-engine CI, upstream watch, and packaging rebuild procedure. No auto-merge. See §MW8. |
 | QA1 | Property-based coverage expansion | S–M | none | **Planned 2026-12-02; P2.** Extend Hypothesis to persistence/container round trips, schema migrations, geometry/units/segmentation, optimizer determinism and bounds, and two-port invariants; keep the solver out of the property loop and add `@example` regressions. See §QA1. |
 | QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Planned 2026-12-02; P2.** Add a test-only fault matrix for atomic save/load, `nec2c` lifecycle, importers, and UI workers; assert rollback, cleanup, structured diagnostics, and no partial state. No production hooks or new dependency. See §QA2. |
@@ -4970,6 +4970,10 @@ B; no "high accuracy" claim.
 
 **Priority:** P2. **Depends on:** MW6. MW3 is required only for the promotion
 branch, which is unavailable while the measurement is waived. **Size:** M.
+
+**Status 2026-12-07:** complete. The decision is to keep the solver
+experimental and make the optional adapter eligible for the next release; see
+[`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md).
 
 Review the optional experimental adapter, the cross-engine matrix, optimizer
 performance, reports/UX, and maintenance cost. Decide one of:

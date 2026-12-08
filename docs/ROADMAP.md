@@ -179,7 +179,8 @@ The planned track is MW1–MW8 in
 5. **MW5** packaging, licensing, and CI spike;
 6. **MW6** optional experimental solver MVP, application-level preference,
    fixed `bs2`, capability gating;
-7. **MW7** experimental release/evidence decision; promotion only with MW3;
+7. **MW7** experimental release/evidence decision (done 2026-12-07: keep
+   experimental; promotion only with MW3);
 8. **MW8** dependency maintenance and update automation.
 
 The preference is application-level, not per antenna. Capability gating is per

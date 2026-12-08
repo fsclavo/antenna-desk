@@ -98,6 +98,8 @@ of truth before adding another planning document.
   `nec2c`/MoMWire cross-engine benchmark for MW2.
 - [`MW4_LIFECYCLE.md`](MW4_LIFECYCLE.md) — MoMWire resident-worker lifecycle,
   cancellation, timeout, crash recovery, and mixed-basis race.
+- [`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md) — MoMWire
+  experimental release decision, evidence audit, and QA notes.
 - [`MW5_PACKAGING.md`](MW5_PACKAGING.md) — MoMWire optional-extra packaging,
   licensing, size, and CI spike.
 - [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) — offscreen project-open,

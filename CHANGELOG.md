@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   keeps one resident worker with timeout/cancellation and restart, records
   solver/basis/engine/version metadata in schema 77, and never falls back to
   `nec2c`. Windows verification remains pending. Evidence B; MW3 waived.
+- **MoMWire experimental release review (MW7).** Kept MoMWire experimental and
+  made the optional adapter eligible for the next release. No default change,
+  no promotion, and no accuracy claim; MW3 remains waived. Windows console
+  verification is pending.
 
 ## [0.15.0] - 2026-12-07
 

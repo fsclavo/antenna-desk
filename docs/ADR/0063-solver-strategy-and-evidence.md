@@ -155,6 +155,21 @@ mixing, no silent fallback, per-model/spec capability gating, and explicit
 limitations. If a measurement appears later, reopen MW3 and the promotion
 branch.
 
+### 12. Amendment 2026-12-07 — MW7 experimental release decision
+
+MW7 reviewed the MW2 cross-engine matrix, the MW4 lifecycle, the MW5 packaging
+audit, and the MW6 adapter. The default `nec2c` path is unchanged; the complete
+MW2 matrix works through the optional adapter; cancellation, timeout, restart,
+schema 77 metadata, reports/UX, and the optional packaging are acceptable on
+Linux. Windows console verification remains pending.
+
+The decision is to **keep MoMWire experimental and make the optional adapter
+eligible for the next release**, clearly labeled and opt-in. There is no default
+change, no per-antenna preference, no solver mixing, no silent fallback, no
+promotion, and no accuracy claim. The promotion branch remains unavailable
+until a traceable measurement reopens MW3. MW8 is the next maintenance step.
+See [`MW7_EXPERIMENTAL_REVIEW.md`](../MW7_EXPERIMENTAL_REVIEW.md).
+
 ## Consequences
 
 ### Positive

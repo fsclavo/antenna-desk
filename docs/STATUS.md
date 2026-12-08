@@ -4,9 +4,16 @@
 **Latest published release:** `0.15.0` (2026-12-07)
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1, MW2,
-MW4, MW5, and MW6 done; MW3 waived; MW7 experimental review next)
+MW4, MW5, MW6, and MW7 done; MW3 waived; MW8 maintenance next)
 
 ## Where we are
+
+- MW7 is **done 2026-12-07**. The experimental release review kept MoMWire
+  experimental and made the optional adapter eligible for the next release.
+  The default `nec2c` path, MW2 matrix, lifecycle, schema 77 metadata,
+  reports/UX, and packaging were reviewed. No promotion or accuracy claim;
+  MW3 remains waived and Windows console verification is pending. See
+  [`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md).
 
 - MW6 is **done 2026-12-07 on Linux**; Windows verification is pending. The
   application-level Solver preference can select **MoMWire (experimental)**
