@@ -5658,6 +5658,22 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Series capacitance on the output side.",
         Language.SPANISH: "Capacitancia serie del lado de salida.",
     },
+    "help.optimize.tab.configuration": {
+        Language.ENGLISH: "Choose the objective, mode, budget, and variables.",
+        Language.SPANISH: "Elegí el objetivo, el modo, el presupuesto y las variables.",
+    },
+    "help.optimize.tab.results": {
+        Language.ENGLISH: "Review the ranked candidates and apply a design.",
+        Language.SPANISH: "Revisá los candidatos ordenados y aplicá un diseño.",
+    },
+    "help.optimize.tab.diagnostics": {
+        Language.ENGLISH: "Review the last-run summary, seeds, and recommendations.",
+        Language.SPANISH: "Revisá el resumen, las semillas y las recomendaciones.",
+    },
+    "help.optimize.advanced": {
+        Language.ENGLISH: "Show seed, worker, and geometric-limit settings.",
+        Language.SPANISH: "Mostrá semilla, workers y límites geométricos.",
+    },
     "help.section.design": {
         Language.ENGLISH: (
             "Antenna type, template, geometry, feed, ground, and the apply, estimate, "
@@ -17804,6 +17820,34 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "Exhaustivo usa 3 por defecto; se usa la ejecución con mejor puntuación "
             "y se informan los diseños divergentes."
         ),
+    },
+    "optimize.tab.configuration": {
+        Language.ENGLISH: "Configuration",
+        Language.SPANISH: "Configuración",
+    },
+    "optimize.tab.results": {
+        Language.ENGLISH: "Results",
+        Language.SPANISH: "Resultados",
+    },
+    "optimize.tab.diagnostics": {
+        Language.ENGLISH: "Diagnostics",
+        Language.SPANISH: "Diagnóstico",
+    },
+    "optimize.advanced": {
+        Language.ENGLISH: "Advanced",
+        Language.SPANISH: "Avanzado",
+    },
+    "optimize.advanced_hint": {
+        Language.ENGLISH: "Seed, worker, and geometric-limit settings.",
+        Language.SPANISH: "Semilla, workers y límites geométricos.",
+    },
+    "optimize.results_empty": {
+        Language.ENGLISH: "Run an optimization to see results.",
+        Language.SPANISH: "Ejecutá una optimización para ver resultados.",
+    },
+    "optimize.diagnostics_empty": {
+        Language.ENGLISH: "Run an optimization to see diagnostics.",
+        Language.SPANISH: "Ejecutá una optimización para ver el diagnóstico.",
     },
     "optimize.workers": {
         Language.ENGLISH: "Parallel workers",

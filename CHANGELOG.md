@@ -15,6 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   rechecked after results, failure, and teardown. Footer visibility is covered
   at 1100×820, 1100×965, and 1366×768 in English and Spanish. See ADR-0065.
 
+### Changed
+
+- **Family optimizer progressive disclosure.** The dialog now separates
+  Configuration, Results, and Diagnostics; seed/seed-run/worker/geometric
+  limits live in a collapsed Advanced section, inactive objective/mode rows are
+  hidden, and the scope hint sits under the mode. A 29-family construction
+  matrix and each published Hexbeam band use the same structure. See UX64.
+
 ## [0.17.0] - 2026-12-08
 
 ### Added

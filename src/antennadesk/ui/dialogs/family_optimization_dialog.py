@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -26,6 +27,8 @@ from PySide6.QtWidgets import (
     QSpinBox,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -411,8 +414,12 @@ class FamilyOptimizationDialog(ToolDialogFrame):
             self._target_band_value = QLabel(target_band_label, self)
             form.addRow(QLabel(translator.t("optimize.target_band"), self), self._target_band_value)
         form.addRow(self._objective_label, self._objective)
-        form.addRow(self._mode_label, self._mode)
-        form.addRow(self._scope_label, self._scope)
+        mode_box = QWidget(self)
+        mode_layout = QVBoxLayout(mode_box)
+        mode_layout.setContentsMargins(0, 0, 0, 0)
+        mode_layout.addWidget(self._mode)
+        mode_layout.addWidget(self._scope)
+        form.addRow(self._mode_label, mode_box)
         form.addRow(self._band_edges_label, self._band_edges)
         form.addRow(self._operating_frequencies_label)
         form.addRow(self._robust_tolerance_label, self._robust_tolerance)
@@ -423,15 +430,26 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         form.addRow(self._weight_swr_label, self._weight_swr)
         form.addRow(self._weight_efficiency_label, self._weight_efficiency)
         form.addRow(self._budget_label, self._budget)
-        form.addRow(self._seed_label, self._seed)
-        form.addRow(self._seed_runs_label, self._seed_runs)
-        form.addRow(self._workers_label, self._workers)
-        form.addRow(self._max_boom_label, self._max_boom)
-        form.addRow(self._max_turning_label, self._max_turning)
         form.addRow(self._budget_hint)
         form.addRow(self._max_swr_row)
         if descriptor.context_note_key:
             form.addRow(self._context_note)
+
+        self._advanced = QGroupBox(translator.t("optimize.advanced"), self)
+        self._advanced.setCheckable(True)
+        self._advanced.setChecked(False)
+        apply_help(self._advanced, translator, "optimize.advanced")
+        self._advanced_content = QWidget(self._advanced)
+        advanced_form = QFormLayout(self._advanced_content)
+        advanced_form.addRow(self._seed_label, self._seed)
+        advanced_form.addRow(self._seed_runs_label, self._seed_runs)
+        advanced_form.addRow(self._workers_label, self._workers)
+        advanced_form.addRow(self._max_boom_label, self._max_boom)
+        advanced_form.addRow(self._max_turning_label, self._max_turning)
+        advanced_layout = QVBoxLayout(self._advanced)
+        advanced_layout.addWidget(self._advanced_content)
+        self._advanced_content.setVisible(False)
+        self._advanced.toggled.connect(self._advanced_changed)
 
         self._table.setHorizontalHeaderLabels(
             [
@@ -479,24 +497,58 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         buttons.addWidget(self._apply_best_swr)
         buttons.addWidget(self._close)
 
+        self._results_empty = QLabel(translator.t("optimize.results_empty"), self)
+        self._results_empty.setWordWrap(True)
+        self._diagnostics_empty = QLabel(translator.t("optimize.diagnostics_empty"), self)
+        self._diagnostics_empty.setWordWrap(True)
+        self._diagnostics_empty.setVisible(last_summary is None)
+
+        self._configuration_page = QWidget(self)
+        configuration = QVBoxLayout(self._configuration_page)
+        configuration.addLayout(form)
+        configuration.addWidget(self._matching_override_warning)
+        configuration.addWidget(self._locked_hint)
+        configuration.addWidget(self._table)
+        configuration.addWidget(self._initial_hint)
+        configuration.addWidget(self._quality_note)
+        configuration.addWidget(self._advanced)
+        configuration.addStretch(1)
+
+        self._results_page = QWidget(self)
+        results = QVBoxLayout(self._results_page)
+        results.addWidget(self._results_empty)
+        results.addWidget(self._summary)
+        results.addWidget(self._swr_hint)
+        results.addWidget(self._evaluations_label)
+        results.addWidget(self._evaluations)
+        results.addWidget(self._pareto_label)
+        results.addWidget(self._pareto)
+        results.addStretch(1)
+
+        self._diagnostics_page = QWidget(self)
+        diagnostics = QVBoxLayout(self._diagnostics_page)
+        diagnostics.addWidget(self._diagnostics_empty)
+        diagnostics.addWidget(self._last_summary_label)
+        diagnostics.addWidget(self._verification)
+        diagnostics.addWidget(self._sensitivity)
+        diagnostics.addWidget(self._recommendations)
+        diagnostics.addStretch(1)
+
+        self._tabs = QTabWidget(self)
+        self._tabs.addTab(
+            self._configuration_page,
+            translator.t("optimize.tab.configuration"),
+        )
+        self._tabs.addTab(self._results_page, translator.t("optimize.tab.results"))
+        self._tabs.addTab(
+            self._diagnostics_page,
+            translator.t("optimize.tab.diagnostics"),
+        )
+        self._tabs.setTabToolTip(0, translator.t("help.optimize.tab.configuration"))
+        self._tabs.setTabToolTip(1, translator.t("help.optimize.tab.results"))
+        self._tabs.setTabToolTip(2, translator.t("help.optimize.tab.diagnostics"))
         content = self.content_layout
-        content.addLayout(form)
-        content.addWidget(self._matching_override_warning)
-        content.addWidget(self._last_summary_label)
-        content.addWidget(self._locked_hint)
-        content.addWidget(self._table)
-        content.addWidget(self._initial_hint)
-        content.addWidget(self._quality_note)
-        content.addWidget(self._evaluations_label)
-        content.addWidget(self._evaluations)
-        content.addWidget(self._pareto_label)
-        content.addWidget(self._pareto)
-        content.addWidget(self._summary)
-        content.addWidget(self._swr_hint)
-        content.addWidget(self._verification)
-        content.addWidget(self._sensitivity)
-        content.addWidget(self._recommendations)
-        content.addStretch(1)
+        content.addWidget(self._tabs)
 
         self.footer_layout.addWidget(self._task_progress)
         self.footer_layout.addLayout(buttons)
@@ -591,6 +643,10 @@ class FamilyOptimizationDialog(ToolDialogFrame):
     def _update_scope(self) -> None:
         self._scope.setText(self._scope_text())
 
+    def _advanced_changed(self, expanded: bool) -> None:
+        self._advanced_content.setVisible(bool(expanded))
+        self.content_changed()
+
     def _mode_changed(self, *_args: object) -> None:
         if not self._ready:
             return
@@ -598,8 +654,10 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         band_aware = mode is not OptimizationMode.SINGLE
         robust = mode is OptimizationMode.ROBUST
         for band_widget in (self._band_edges, self._band_edges_label):
+            band_widget.setVisible(band_aware)
             band_widget.setEnabled(band_aware)
         for tolerance_widget in (self._robust_tolerance, self._robust_tolerance_label):
+            tolerance_widget.setVisible(robust)
             tolerance_widget.setEnabled(robust)
         self._update_operating_frequencies_hint()
         self._budget_changed()
@@ -1134,6 +1192,9 @@ class FamilyOptimizationDialog(ToolDialogFrame):
             self._recommendations.setText(
                 self._recommendations_text(result.summary.recommendations)
             )
+        self._results_empty.setVisible(False)
+        self._diagnostics_empty.setVisible(False)
+        self._tabs.setCurrentWidget(self._results_page)
         self.content_changed()
 
     def _on_failed(self, message: str) -> None:
@@ -1141,6 +1202,8 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         self._swr_hint.clear()
         self._swr_hint.setVisible(False)
         self._summary.setText(self._translator.t("error.optimize", message=message))
+        self._results_empty.setVisible(False)
+        self._tabs.setCurrentWidget(self._results_page)
         self.content_changed()
         QMessageBox.critical(
             self,
