@@ -1,35 +1,29 @@
 # Project status
 
 **Updated:** 2026-12-08
-**Latest published release:** `0.16.2` (2026-12-08); **0.17.0 prepared**
+**Latest published release:** `0.17.0` (2026-12-08)
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
-0.16.0); **0.16.2 published 2026-12-08**; **0.17.0 prepared with parallel
-solver workers PW1–PW5 (CI-verified 2026-12-08)**; desktop timing optional
+0.16.0); **0.17.0 published 2026-12-08 with parallel solver workers PW1–PW5**;
+desktop timing optional
 
 ## Where we are
 
-- 0.17.0 is **prepared 2026-12-08**. It publishes the parallel solver worker
+- 0.17.0 is **published 2026-12-08**. It publishes the parallel solver worker
   track PW1–PW5: a bounded MoMWire resident pool, deterministic 1..N optimizer
   evaluations, engine-aware worker controls, and a report-only benchmark. No
-  schema, project-format, default-solver, or numerical-reference change. Main
-  CI is green, including the Linux and Windows real-worker pool tests; the tag
-  workflow will rebuild the packages. See
+  schema, project-format, default-solver, or numerical-reference change. The
+  tag workflow
+  [`48140914418`](https://github.com/fsclavo/antenna-desk/actions/runs/48140914418)
+  published **12 assets**; all six checksums verify, and the Linux and Windows
+  real-worker pool tests passed in the tag CI
+  [`48140914416`](https://github.com/fsclavo/antenna-desk/actions/runs/48140914416).
+  The parallel implementation is recorded in ADR-0064 and
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Parallel solver workers. See
   [`RELEASE_QA_0.17.0.md`](archive/releases/RELEASE_QA_0.17.0.md).
 
-- Parallel solver workers **PW1–PW5 are implemented 2026-12-08** (ADR-0064):
-  the solver capability reports a run ceiling, MoMWire owns a bounded resident
-  worker pool, and the optimizer/band scheduler configures it, clamps it to the
-  adapter, and resets to one worker afterward. The single- and multi-worker
-  optimizer paths use the same generation-synchronous batch evaluation, so a
-  fixed seed and budget produce identical evaluations and best design. The
-  worker controls are engine-aware, and a report-only benchmark plus a
-  real-worker integration test cover 1/2/4 workers. The Linux and Windows CI
-  pool steps pass; desktop timing remains optional. See
-  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Parallel solver workers.
-
-- 0.16.2 is **published 2026-12-08**. It fixes the frozen Windows MoMWire
+- 0.16.2 is the **previous release, published 2026-12-08**. It fixes the frozen Windows MoMWire
   worker silently running the pure-Python fallback: the vendored OpenMP/MSVC
   DLLs were only in `_internal/momwire.libs`, so the extension's loader did not
   find them. The bundle now also places them beside the `.pyd` files, and the
@@ -609,27 +603,22 @@ solver workers PW1–PW5 (CI-verified 2026-12-08)**; desktop timing optional
 
 ## Next
 
-1. Tag and publish **0.17.0** after the prepared release commit is green, then
-   verify the published checksums. Optionally record desktop timing for the
-   parallel worker track. See
+1. Optionally record Windows desktop timing for the published **0.17.0**
+   parallel worker track. The functional and no-console checks passed; the tag
+   workflow ran the frozen/installed smoke tests and the real pool test on both
+   platforms. See
    [`RELEASE_QA_0.17.0.md`](archive/releases/RELEASE_QA_0.17.0.md).
-2. Optionally record Windows timing numbers for a representative
-   solve/optimization with the published **0.16.2** build. The functional
-   Windows check and the no-console check passed; the tag workflow ran the
-   frozen `--version`, `--check-solver`, `--check-momwire`, installed
-   `--check-accelerator`, and install/uninstall smoke tests. Checks are in
-   [`RELEASE_QA_0.16.2.md`](archive/releases/RELEASE_QA_0.16.2.md).
-3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
+2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.
-4. Keep the measured broadband splitter/isolation model blocked until measured
+3. Keep the measured broadband splitter/isolation model blocked until measured
    S3P/S4P data and an embedded-data ADR exist; see the
    [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
-5. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
+4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.
-6. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
+5. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
    their own spikes and ADRs exist.
-7. Keep DL8 blocked until a validated terrain model or second engine exists.
+6. Keep DL8 blocked until a validated terrain model or second engine exists.
 
 Active execution details, acceptance criteria, and blockers live in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). Product direction lives in

@@ -2,8 +2,10 @@
 
 - **Version:** `0.17.0`
 - **Date prepared:** 2026-12-08
-- **Tag:** `v0.17.0` (planned)
-- **Status:** prepared; not yet tagged or published
+- **Tag:** `v0.17.0`
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.17.0>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/48140914418>
+- **Status:** published 2026-12-08
 - **Schema:** 77
 - **Previous release:** `0.16.2` (2026-12-08)
 
@@ -77,8 +79,41 @@
 The locally built artifacts are pre-tag checks; the tag workflow rebuilds the
 native packages and its checksums are authoritative.
 
-## Publication checklist (pending)
+## Publication verification (2026-12-08)
 
-- [ ] Tag `v0.17.0` and run the release workflow.
-- [ ] Verify the six published checksums and the release asset count.
-- [ ] Run the published Windows installer/portable zip smoke tests.
+The tag workflow completed successfully and published **12 assets** (six
+packages and six checksums). The workflow rebuilt the native artifacts; the
+published checksums below are authoritative.
+
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.17.0-py3-none-any.whl` | `53d6446ec772c8432b41fcc88c1bc5be5f8e8625fb1550f38291b1e926e0c888` |
+| `antennadesk-0.17.0.tar.gz` | `4465e382d8527b1ad94dac24e909a121e81e71d671cca650196c34f48fdda543` |
+| `AntennaDesk-0.17.0-x86_64.AppImage` | `3a1019e17d693b7c4e44ea8d4407da3f73180dc822a1fbd8f6e0837104266540` |
+| `antennadesk_0.17.0_amd64.deb` | `a7846fec02ba08955b9d4dd70d68f6610aaeb1d6487b63a7e27428e314e8348e` |
+| `AntennaDesk-0.17.0-windows-x86_64.zip` | `6182ec26d5e719e64d95c89621567a03ba142790a215b9a9c6d6374fe8fd8603` |
+| `AntennaDesk-0.17.0-windows-x86_64-setup.exe` | `e8cbff8edeaa7dc428b0424f91ad939f4e0ec15c5ca94416b9d0e1cdfe4b7e37` |
+
+- [x] Tag `v0.17.0` and run the release workflow.
+- [x] Verify all six checksums and the GitHub release asset count.
+- [x] Install the published wheel in a clean venv; it imports and reports
+  `0.17.0`.
+- [x] Published AppImage and extracted Debian launcher report `0.17.0`; both
+  bundled workers report `MoMWire 0.102.0 accelerator: avx2`.
+- [x] The published Windows zip contains `_internal/momwire/libomp140…dll` and
+  `msvcp140…dll` beside the `.pyd` files, plus the worker and licenses.
+- [x] The Windows tag job ran the frozen and installed smoke tests, including
+  `--check-accelerator`, and the real two-worker pool test ran on Linux and
+  Windows in the tag CI.
+- [ ] Optional: record desktop timing.
+
+The locally built artifacts are pre-tag checks; the tag workflow rebuild is
+authoritative.
+
+## Tag CI (2026-12-08)
+
+The tag CI run
+[`48140914416`](https://github.com/fsclavo/antenna-desk/actions/runs/48140914416)
+is green: Quality, Coverage, Python 3.11/3.12/3.13, MoMWire Linux/Windows
+(including the real two-worker pool), solver integration, cross-engine, and
+benchmarks.

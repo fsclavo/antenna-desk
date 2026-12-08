@@ -5662,8 +5662,9 @@ auto-merge. Dependabot does not cover C++ wheel/platform or PyInstaller risk.
 
 ## Parallel solver workers (PW1–PW5, planned 2026-12-08)
 
-**Status:** PW1–PW5 implemented and CI-verified 2026-12-08; optional desktop
-timing remains. **Priority:** PW1–PW3 P1; PW4–PW5 P2. PW1 can run
+**Status:** PW1–PW5 implemented, CI-verified, and published in 0.17.0
+(2026-12-08); optional desktop timing remains. **Priority:** PW1–PW3 P1;
+PW4–PW5 P2. PW1 can run
 alongside UX63; PW2–PW3 should land before the next optimization-performance
 release, after UX63–UX65 so the optimizer dialog layout is stable.
 
