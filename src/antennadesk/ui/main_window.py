@@ -2164,15 +2164,24 @@ class MainWindow(QMainWindow):
         self._progress_started_at = None
         self._task_progress.reset()
 
+    def _active_solver_short_name(self) -> str:
+        if self._solver is None:
+            return self._translator.t("progress.solver_unknown")
+        try:
+            return self._solver.version().short_name
+        except Exception:
+            return self._translator.t("progress.solver_unknown")
+
     def _on_simulation_phase(self, phase: str) -> None:
         if self._task_progress.state is not TaskProgressState.RUNNING:
             return
-        key = {
-            "running": "progress.running_solver",
-            "processing": "progress.processing",
-        }.get(phase)
-        if key is not None:
-            self._task_progress.set_text_key(key)
+        if phase == "running":
+            self._task_progress.set_text_key(
+                "progress.running_solver",
+                solver=self._active_solver_short_name(),
+            )
+        elif phase == "processing":
+            self._task_progress.set_text_key("progress.processing")
 
     def _result_status_key(self, status: SimulationStatus) -> str:
         return {

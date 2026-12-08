@@ -8145,8 +8145,12 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: "Preparando modelo...",
     },
     "progress.running_solver": {
-        Language.ENGLISH: "Running NEC-2...",
-        Language.SPANISH: "Ejecutando NEC-2...",
+        Language.ENGLISH: "Running {solver}...",
+        Language.SPANISH: "Ejecutando {solver}...",
+    },
+    "progress.solver_unknown": {
+        Language.ENGLISH: "solver",
+        Language.SPANISH: "solver",
     },
     "progress.processing": {
         Language.ENGLISH: "Processing results...",

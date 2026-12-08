@@ -85,9 +85,9 @@ def test_retranslate_updates_an_active_task(qtbot: QtBot) -> None:
     translator = Translator(Language.ENGLISH)
     progress = TaskProgressBar(translator)
     qtbot.addWidget(progress)
-    progress.begin_indeterminate("progress.running_solver")
+    progress.begin_indeterminate("progress.running_solver", solver="nec2c")
 
     translator.set_language(Language.SPANISH)
     progress.retranslate()
 
-    assert progress.text.startswith("Ejecutando NEC-2...")
+    assert progress.text.startswith("Ejecutando nec2c...")

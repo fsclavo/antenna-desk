@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 from pytestqt.qtbot import QtBot
 
 from antennadesk.application.discretization import validate_segmentation
+from antennadesk.domain.simulation.solver import SolverMetadata
 from antennadesk.domain.simulation.spec import SimulationSpec
 from antennadesk.persistence.container import ProjectContainerRepository
 from antennadesk.ui import catalog as catalog_module
@@ -237,7 +238,7 @@ def test_simulate_shows_indeterminate_progress_then_resets(window: MainWindow) -
         assert window._task_progress.isHidden() is False
         assert window._task_progress.is_indeterminate is True
         wait_for_condition(
-            lambda: "Running NEC-2" in window._task_progress.text,
+            lambda: "Running fake" in window._task_progress.text,
             timeout_ms=2_000,
         )
         window._progress_started_at = time.monotonic() - 5
@@ -1068,4 +1069,33 @@ def test_fan_dipole_simulate_covers_all_element_bands(
     analysis = window._band_analysis_results[window._design_id]
     assert [band.band.name for band in analysis.bands] == ["40m", "10m"]
     assert window._results._bands_tab_index >= 0
+    window._dirty = False
+
+
+class _ExperimentalBlockingSolver(_BlockingSolver):
+    def version(self) -> SolverMetadata:
+        return SolverMetadata(
+            name="MoMWire",
+            version="0.102.0",
+            basis="bs2",
+            experimental=True,
+        )
+
+
+def test_simulation_progress_names_the_experimental_solver(window: MainWindow) -> None:
+    solver = _ExperimentalBlockingSolver()
+    window._solver = solver
+    try:
+        window.simulate()
+        assert solver.entered.wait(2.0)
+        wait_for_condition(
+            lambda: "Running MoMWire (experimental)" in window._task_progress.text,
+            timeout_ms=2_000,
+        )
+    finally:
+        solver.release.set()
+    wait_for_condition(
+        lambda: not window._simulating and not window._runner.is_running,
+        timeout_ms=5_000,
+    )
     window._dirty = False

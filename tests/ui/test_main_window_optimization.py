@@ -984,3 +984,39 @@ def test_optimize_dual_polarization_applies_cp_parameters(
         abs=1e-3,
     )
     window._dirty = False
+
+
+def test_rejecting_the_optimizer_does_not_start_a_simulation(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.domain.antennas.inverted_v import InvertedVParameters
+
+    use_parameters(
+        window,
+        InvertedVParameters(
+            frequency_hz=7_100_000.0,
+            leg_length_m=10.0,
+            apex_height_m=12.0,
+        ),
+    )
+    calls: list[bool] = []
+
+    class RejectedFamilyOptimizationDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Rejected
+
+    monkeypatch.setattr(
+        optimization_actions_module,
+        "FamilyOptimizationDialog",
+        RejectedFamilyOptimizationDialog,
+    )
+    monkeypatch.setattr(window, "simulate", lambda: calls.append(True))
+
+    window.optimize_current_design()
+
+    assert calls == []
+    window._dirty = False

@@ -23,6 +23,12 @@ class SolverMetadata:
             raise ValueError("solver version must not be empty")
 
     @property
+    def short_name(self) -> str:
+        """Compact solver identity for progress labels."""
+
+        return f"{self.name} (experimental)" if self.experimental else self.name
+
+    @property
     def display_name(self) -> str:
         """Human-readable solver identity for status bars and reports."""
 

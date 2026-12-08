@@ -43,6 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   smoke. The 0.102.0 matrix stayed at 10 pass / 2 known. No default change or
   accuracy claim.
 
+### Fixed
+
+- **Simulation progress names the active solver.** The status progress text no
+  longer says "Running NEC-2..." when MoMWire is selected; it uses the active
+  solver's short name. Applying an optimizer result still re-simulates by
+  design; rejecting the optimizer does not.
+
 ## [0.15.0] - 2026-12-07
 
 ### Fixed
