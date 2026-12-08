@@ -5,16 +5,23 @@
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (Linux done;
-Windows pending); release next
+Windows pending); **0.16.0 prepared, not yet published**
 
 ## Where we are
+
+- 0.16.0 is **prepared 2026-12-07**, not yet tagged or published. It contains
+  schema 77, the optional experimental MoMWire adapter through the bundled
+  worker, the MW8 dependency policy, and the progress-label fix. Linux wheel,
+  sdist, AppImage, and Debian artifacts are built and checksummed; the tag
+  workflow will build Windows. See
+  [`RELEASE_QA_0.16.0.md`](archive/releases/RELEASE_QA_0.16.0.md).
 
 - B1 (bundled MoMWire worker) is **done on Linux 2026-12-07**; the Windows
   build is updated and pending verification. The onedir bundle now includes a
   second `momwire-nec2c-bs2` executable sharing `_internal`; the worker reports
   0.102.0, the frozen app finds it with `--check-momwire`, and the adapter
   smoke and license audit pass. The Linux bundle grows from 339 MB to 388 MB
-  (+49 MB). Gate: **5,182 passed, 2 skipped**. See
+  (+49 MB). Release gate: **5,185 passed, 1 skipped**. See
   [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
 
 - MW8 is **done 2026-12-07**. The `solvers` extra is
@@ -555,12 +562,14 @@ Windows pending); release next
 
 ## Next
 
-1. Verify the published **0.15.0** artifacts on the target desktops, including
-   the Windows installer/portable zip. Publication checks are in
-   [`RELEASE_QA_0.15.0.md`](archive/releases/RELEASE_QA_0.15.0.md).
-2. The **PIO** track is closed. Continue the optional solver track with MW2
-   (cross-engine benchmark) when MoMWire is available, or prepare the 0.15.0
-   release. Keep DP5 blocked on the boom ADR and a traceable reference.
+1. Tag and publish **0.16.0** after the Windows tag workflow passes. Verify the
+   Windows installer/portable zip and all six checksums; the local Linux
+   artifacts and checks are in
+   [`RELEASE_QA_0.16.0.md`](archive/releases/RELEASE_QA_0.16.0.md).
+2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
+   experimental. The B1 bundled worker is the release path; a Windows console
+   check remains pending. Keep DP5 blocked on the boom ADR and a traceable
+   reference.
 3. Keep the measured broadband splitter/isolation model blocked until measured S3P/S4P data and an embedded-data ADR exist; see the [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
 4. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
    exist; PF2 is done and closed.

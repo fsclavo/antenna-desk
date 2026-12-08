@@ -5318,8 +5318,8 @@ decision:
 ## Current baseline
 
 - Schema: **77**; container version 1.
-- Full gate: **5,182 passed, 2 skipped** on 2026-12-07 after B1 (the
-  optional PyNEC module and the Windows-only console check are skipped).
+- Full gate: **5,185 passed, 1 skipped** on 2026-12-07 after B1 (the
+  Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)
 

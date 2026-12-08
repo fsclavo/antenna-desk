@@ -42,8 +42,8 @@ Built with `NEC2C=spikes/phase0/build/nec2c packaging/build_frozen_bundle.sh`:
 | Frozen `--check-momwire` | resolved the sibling worker |
 | Adapter smoke through the frozen worker | passed, `Z = 68.544 − 30.450j` |
 | License audit | passed; `licenses/momwire-LICENSE` and `scipy-LICENSE*` present |
-| Default `AntennaDesk --version` | `0.15.0` |
-| Full project gate | 5,182 passed, 2 skipped (optional PyNEC module; Windows-only skip) |
+| Default `AntennaDesk --version` | `0.16.0` (release build) |
+| Release gate | 5,185 passed, 1 skipped (Windows-only skip) |
 
 The bundle now includes `_internal/momwire`, `_internal/scipy`, the MoMWire
 dist-info, and the license files. The app's main executable is unchanged apart

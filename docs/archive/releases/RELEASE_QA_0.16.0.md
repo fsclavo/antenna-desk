@@ -1,0 +1,88 @@
+# AntennaDesk 0.16.0 release QA
+
+- **Version:** `0.16.0`
+- **Date prepared:** 2026-12-07
+- **Tag:** `v0.16.0` (planned)
+- **Status:** prepared; not yet tagged or published
+- **Schema:** 77
+- **Previous release:** `0.15.0` (2026-12-07)
+
+## Scope
+
+- **Optional MoMWire experimental solver:** application-level Solver
+  preference, fixed `bs2`, resident worker, cancellation/timeout/restart,
+  solver/basis/engine/version/experimental metadata in schema 77, reports and
+  exports, and no fallback or default change.
+- **MW2–MW8:** cross-engine benchmark, lifecycle decision, packaging/license
+  audit, adapter, experimental release review, and dependency policy.
+- **Bundled worker (B1):** the Linux onedir bundle now contains a frozen
+  `momwire-nec2c-bs2` worker sharing `_internal`; the frozen app finds it with
+  `--check-momwire`.
+- **MW3 waived:** no traceable measurement; MoMWire remains experimental and
+  no accuracy claim is made.
+- **MoMWire 0.102.0:** `solvers` extra on Python 3.12+ only; Python 3.11 is
+  excluded by an upstream import failure. A 3.11 app can use an external 3.12
+  worker via `ANTENNADESK_MOMWIRE`.
+- **Progress fix:** the simulation progress label uses the active solver
+  instead of the hard-coded "Running NEC-2...".
+
+## Validation
+
+- **Full gate with `NEC2C` and the optional PyNEC group:** **5,185 passed,
+  1 skipped** (Windows-only console-hiding check skipped on Linux).
+- `uv run ruff check .` — pass.
+- `uv run ruff format --check .` — pass.
+- `uv run mypy` — pass.
+- `uv run mypy --config-file mypy_ui.ini` — pass.
+- `uv lock --check` — pass.
+- MW2 matrix with MoMWire 0.102.0 on Python 3.12: **10 pass, 2 known**,
+  identical values to the 0.100.0 table; the adapter completed all 12 cases.
+- Adapter smoke through the source worker and through the frozen Linux worker
+  passed.
+- Source app on Python 3.12 with the `solvers` extra: MoMWire selectable and
+  a dipole run passed.
+- Solver progress and optimizer-close regression tests pass.
+
+## Local packaging
+
+- [x] Wheel and sdist built with `uv build --out-dir dist`:
+  - `antennadesk-0.16.0-py3-none-any.whl`
+    (`6af76d8ffab4723dea3c2bf589a7f5d775ab37e177368984f0ae2d31f990284b`);
+  - `antennadesk-0.16.0.tar.gz`
+    (`80f342cf554a8fc0060cb81c7a08456eaea42ce09169aaa1c742856fed11ab28`).
+- [x] Wheel install in a clean venv reports `0.16.0`;
+  `python -m antennadesk.ui.app --version` reports `0.16.0`.
+- [x] AppImage built:
+  - `AntennaDesk-0.16.0-x86_64.AppImage`
+    (`4c8e4d291fd39e8cb1b8203a123538c2deba9bdab913ca1d9283b660d1ef3481`);
+  - `--version` reports `0.16.0`;
+  - `--check-solver` resolves the bundled `nec2c`;
+  - `--check-momwire` resolves the bundled `momwire-nec2c-bs2`;
+  - checksum verifies; offscreen launch exits by `timeout` (124).
+- [x] Debian package built:
+  - `antennadesk_0.16.0_amd64.deb`
+    (`96196c6fdc43ac163ebbd250de5381b1a72f54b9d4ea09323c764dff6a5c641f`);
+  - extracted launcher reports `0.16.0`;
+  - `--check-solver` and `--check-momwire` resolve the bundled executables;
+  - checksum verifies.
+- [ ] Windows installer and portable zip: the tag workflow builds them and
+  runs the frozen `--version`, `--check-solver`, `--check-momwire`, install,
+  and uninstall smoke tests. The visual console-hidden check remains pending.
+
+## Notes
+
+- The desktop bundle grows from 339 MB to 388 MB (+49 MB) on Linux because it
+  includes the worker and its SciPy/NumPy dependencies; the default `nec2c`
+  path is unchanged.
+- MW3 is waived; no "high accuracy" or "validated" claim is permitted.
+- Python 3.11 users cannot install the extra directly; the app can still use an
+  external 3.12 worker.
+
+## Publication checklist (pending)
+
+- [ ] Tag `v0.16.0` and run the release workflow.
+- [ ] Verify the wheel, sdist, AppImage, Debian package, Windows zip, and
+  Windows installer, including `--check-momwire`.
+- [ ] Verify all six checksums and the GitHub release asset count.
+- [ ] Smoke-test the Windows installer/portable zip on a Windows desktop,
+  including the console-hidden worker behavior.
