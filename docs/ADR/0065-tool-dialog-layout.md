@@ -73,3 +73,12 @@ because of result text.
 - The frame is reusable by the remaining optimizer and analysis dialogs.
 - Result text and tables no longer drive the window below the screen.
 - No solver, domain, schema, container, report, or numerical-reference change.
+
+## Amendment 2026-12-08 — UX66 optimizer migrations
+
+`ElementOptimizationDialog`, `OptimizationDialog`, and `SynthesisDialog` now
+subclass `ToolDialogFrame` with the same scrollable body and pinned footer. The
+frame API did not change. Optional result columns hide when no candidate reports
+them, and the element optimizer shows its integrated Pareto column only for
+multi-objective runs. Layout tests populate results and cover 1100×965,
+1366×768, and 1920×965 in English and Spanish.

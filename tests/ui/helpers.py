@@ -6,7 +6,9 @@ import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtCore import QCoreApplication, QRect
+from PySide6.QtWidgets import QWidget
+from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.simulation.far_field import FarFieldRequest
 from antennadesk.domain.simulation.frequency import FrequencyPlan
@@ -18,6 +20,7 @@ from antennadesk.domain.simulation.result import (
 )
 from antennadesk.domain.simulation.solver import SolverMetadata
 from antennadesk.domain.simulation.spec import SimulationSpec
+from antennadesk.ui.widgets.tool_dialog import ToolDialogFrame
 
 
 def wait_for_condition(predicate: Callable[[], bool], *, timeout_ms: int = 5_000) -> None:
@@ -35,6 +38,32 @@ def wait_for_condition(predicate: Callable[[], bool], *, timeout_ms: int = 5_000
             raise TimeoutError(f"condition not met in {timeout_ms} ms")
         QCoreApplication.processEvents()
         time.sleep(0.01)
+
+
+def assert_tool_dialog_layout(
+    dialog: ToolDialogFrame,
+    qtbot: QtBot,
+    *,
+    sizes: tuple[tuple[int, int], ...] = (
+        (1_100, 965),
+        (1_366, 768),
+        (1_920, 965),
+    ),
+) -> None:
+    """Assert the pinned footer stays inside the dialog at reference sizes."""
+
+    assert isinstance(dialog, ToolDialogFrame)
+    for width, height in sizes:
+        dialog.set_available_geometry_override(QRect(0, 0, width, height))
+        dialog.resize(width, height)
+        dialog.content_changed()
+        qtbot.wait(5)
+        assert dialog.footer.isVisible()
+        assert dialog.footer.geometry().bottom() <= dialog.height()
+        assert dialog.height() <= height
+        assert not dialog.scroll_area.horizontalScrollBar().isVisible()
+        assert dialog.footer.parent() is dialog
+        assert dialog.footer not in dialog.scroll_area.widget().findChildren(QWidget)
 
 
 def make_completed_result() -> SimulationResult:

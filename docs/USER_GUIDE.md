@@ -2495,7 +2495,8 @@ completed evaluations and the estimated total. The estimate is an upper bound:
 the optimizer may converge early and the bar completes when the run stops. The
 family dialog also shows the best score seen so far; updates are throttled so
 large budgets stay responsive. The element and synthesis dialogs use the same
-progress pattern with their own maximum-evaluation budget.
+progress pattern with their own maximum-evaluation budget, and their action row
+stays pinned while the result body scrolls.
 
 ### Variables and topology
 

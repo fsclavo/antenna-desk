@@ -13,18 +13,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QComboBox,
-    QDialog,
     QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QMessageBox,
     QPushButton,
     QSpinBox,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -47,10 +44,10 @@ from ...domain.optimization.pareto import ParetoObjectives, pareto_ranks
 from ...domain.optimization.synthesis import SynthesisTarget
 from ...domain.simulation.bands import amateur_band_for
 from ...domain.simulation.spec import SimulationSpec
-from ..fonts import scaled_dialog_size
 from ..i18n import Translator
 from ..units import UnitSystem, length_from_m, length_unit_key
 from ..widgets.task_progress import TaskProgressBar, TaskProgressState
+from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.element_optimization_worker import ElementOptimizationWorker
 from ..workers.task_runner import TaskRunner
 
@@ -91,8 +88,14 @@ class ElementOptimizationVariable:
 
 BuildParameters = Callable[[dict[str, float]], AntennaDesignParameters]
 
+_EVAL_GAIN = 5
+_EVAL_FRONT_TO_BACK = 6
+_EVAL_EFFICIENCY = 7
+_EVAL_PARETO = 8
+_EVAL_MESSAGE = 10
 
-class ElementOptimizationDialog(QDialog):
+
+class ElementOptimizationDialog(ToolDialogFrame):
     def __init__(
         self,
         translator: Translator,
@@ -111,7 +114,11 @@ class ElementOptimizationDialog(QDialog):
         default_band_id: str | None = None,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t(title_key),
+            initial_size=(1_050, 760),
+            parent=parent,
+        )
         self._translator = translator
         self._unit_system = unit_system
         self._solver = solver
@@ -135,9 +142,6 @@ class ElementOptimizationDialog(QDialog):
         self._ready = False
         self._run_estimated_evaluations = 0
         self._last_progress_emit = 0.0
-
-        self.setWindowTitle(translator.t(title_key))
-        self.resize(*scaled_dialog_size(1_050, 760))
 
         self._objective = QComboBox(self)
         for objective in objectives:
@@ -289,16 +293,16 @@ class ElementOptimizationDialog(QDialog):
         buttons.addWidget(self._apply)
         buttons.addWidget(self._close)
 
-        layout = QVBoxLayout(self)
-        layout.addLayout(form)
-        layout.addWidget(self._band_warning)
-        layout.addWidget(self._table, 1)
-        layout.addWidget(self._evaluations_label)
-        layout.addWidget(self._evaluations, 1)
-        layout.addWidget(self._summary)
-        layout.addWidget(self._task_progress)
-        layout.addWidget(self._hint)
-        layout.addLayout(buttons)
+        content = self.content_layout
+        content.addLayout(form)
+        content.addWidget(self._band_warning)
+        content.addWidget(self._table, 1)
+        content.addWidget(self._evaluations_label)
+        content.addWidget(self._evaluations, 1)
+        content.addWidget(self._summary)
+        content.addWidget(self._hint)
+        self.footer_layout.addWidget(self._task_progress)
+        self.footer_layout.addLayout(buttons)
 
         self._retranslate()
         self._populate_table()
@@ -348,6 +352,10 @@ class ElementOptimizationDialog(QDialog):
                 t("yagi_optimize.objective_value"),
                 t("optimize.message"),
             ]
+        )
+        self._evaluations.setColumnHidden(
+            _EVAL_PARETO,
+            self._objective_value() is not ElementOptimizationObjective.MULTI_OBJECTIVE,
         )
 
     def _populate_table(self) -> None:
@@ -498,6 +506,10 @@ class ElementOptimizationDialog(QDialog):
             self._translator.t("table.swr_target") if target else self._translator.t("table.swr")
         )
         self._evaluations.setHorizontalHeaderItem(4, QTableWidgetItem(swr_header))
+        self._evaluations.setColumnHidden(
+            _EVAL_PARETO,
+            not multi,
+        )
 
     def _target(self) -> SynthesisTarget:
         target_impedance = self._objective_value() is ElementOptimizationObjective.TARGET_IMPEDANCE
@@ -644,10 +656,12 @@ class ElementOptimizationDialog(QDialog):
         if result.best_values is not None:
             self._selected_parameters = self._build_with_frequency(dict(result.best_values))
         self._apply.setEnabled(self._selected_parameters is not None)
+        self.content_changed()
 
     def _on_failed(self, message: str) -> None:
         self._task_progress.fail("progress.failed")
         self._summary.setText(self._translator.t("element_optimize.error", message=message))
+        self.content_changed()
         QMessageBox.critical(
             self,
             self.windowTitle(),
@@ -657,6 +671,7 @@ class ElementOptimizationDialog(QDialog):
     def _on_thread_finished(self) -> None:
         self._cancel_token = None
         self._update_controls()
+        self.content_changed()
 
     def _update_controls(self) -> None:
         running = self._runner.is_running
@@ -708,6 +723,27 @@ class ElementOptimizationDialog(QDialog):
     def _populate_evaluations(self, result: BoundedResult) -> None:
         ordered = rank_bounded(result.evaluations)
         self._ordered_evaluations = ordered
+        self._evaluations.setColumnHidden(
+            _EVAL_PARETO,
+            self._run_objective is not ElementOptimizationObjective.MULTI_OBJECTIVE,
+        )
+        for column, metric_values in (
+            (_EVAL_GAIN, (evaluation.metrics.get("max_gain_db") for evaluation in ordered)),
+            (
+                _EVAL_FRONT_TO_BACK,
+                (evaluation.metrics.get("front_to_back_db") for evaluation in ordered),
+            ),
+            (
+                _EVAL_EFFICIENCY,
+                (evaluation.metrics.get("efficiency_percent") for evaluation in ordered),
+            ),
+        ):
+            available = any(value is not None and math.isfinite(value) for value in metric_values)
+            self._evaluations.setColumnHidden(column, not available)
+        self._evaluations.setColumnHidden(
+            _EVAL_MESSAGE,
+            not any(evaluation.error for evaluation in ordered),
+        )
         ranks: dict[int, int] = {}
         if self._run_objective is ElementOptimizationObjective.MULTI_OBJECTIVE:
             ranks = pareto_ranks(
@@ -751,7 +787,7 @@ class ElementOptimizationDialog(QDialog):
                     )
                 self._evaluations.setItem(row, column, item)
         self._evaluations.resizeColumnsToContents()
-        self._evaluations.horizontalHeader().setSectionResizeMode(8, QHeaderView.ResizeMode.Stretch)
+        self._evaluations.horizontalHeader().setStretchLastSection(True)
 
     def _on_evaluation_selected(self) -> None:
         rows = sorted({index.row() for index in self._evaluations.selectedIndexes()})

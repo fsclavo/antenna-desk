@@ -229,7 +229,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX63 | Tool-dialog screen-fit contract and family optimizer hotfix | S–M | none | **Implemented 2026-12-08; P1.** `ToolDialogFrame` owns a scrollable body, pinned footer, screen clamp, and deterministic geometry override; the family optimizer is its first consumer with bounded tables and `content_changed()` after results/failure/teardown. Footer visibility is tested at 1100×820, 1100×965, and 1366×768. No solver, domain, schema, or numerical change. See §UX63 and ADR-0065. |
 | UX64 | Family optimizer Configuration tab and progressive disclosure | M | UX63 | **Implemented 2026-12-08; P1.** Configuration / Results / Diagnostics tabs, collapsed Advanced section (seed/seed runs/workers/geometric limits), hidden inactive objective/mode rows, scope hint under the mode, and EN/ES tab/help strings. A 29-family matrix plus Hexbeam per-band descriptors builds the same structure. See §UX64. |
 | UX65 | Family optimizer Results/Diagnostics tabs and Pareto policy | M–L | UX64 | **Implemented 2026-12-08; P1.** One result table with dynamic columns, a selection detail panel, and an optional Pareto filter/marker; the separate Pareto table is gone. Single-objective runs hide Pareto; multi-objective runs use only positive weighted metrics and explain empty/all/missing-metric cases. Export moved to Results; Run/Cancel/Apply/Close stay pinned. See §UX65. |
-| UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Planned 2026-12-08; P2.** Migrate the element, length, and synthesis dialogs to the tool-dialog frame and the consolidated result pattern. Populate results before layout assertions; footer visible at 1366×768 and 1920×965 in EN/ES; existing Pareto-column behavior in the element optimizer is preserved. See §UX66. |
+| UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Implemented 2026-12-08; P2.** The element, length, and synthesis dialogs now use `ToolDialogFrame` with a scrollable body and pinned progress/action footer. Optional gain/F-B/efficiency/bandwidth/message columns hide when unavailable, and the element Pareto column appears only for multi-objective runs. Layout coverage populates results at 1100×965, 1366×768, and 1920×965. See §UX66 and the ADR-0065 amendment. |
 | UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Planned 2026-12-08; P2.** Measure every remaining tool dialog with empty and populated content; migrate comparison, parameter sweep, robustness, tuning assistant, guided experiments, journal/measurement, preflight, advisor, construction/BOM/reference, feed/network, and similar dialogs when the footer can leave the screen. Add a registry guard; every remaining exception is measured and has a follow-up. See §UX67. |
 | UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Planned 2026-12-08; P2.** Run the full family × result × size × language × font matrix, add the dense layout files to the CI batch, record the Windows/Linux manual light-dark and 125%/150% check, and close ADR-0065, STATUS, CHANGELOG, and QA records. No skips or xfails. See §UX68. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
@@ -4055,7 +4055,7 @@ test-only width increase: both hide the user-facing issue.
 
 ## Optimizer and tool-dialog layout (UX63–UX68, planned 2026-12-08)
 
-**Status:** UX63–UX65 implemented 2026-12-08; UX66–UX68 planned. **Priority:**
+**Status:** UX63–UX66 implemented 2026-12-08; UX67–UX68 planned. **Priority:**
 UX63–UX65 P1; UX66–UX68 P2. **Recommended order:** UX63 → UX64 → UX65 →
 UX66 → UX67 → UX68. **Decision:** ADR-0065 accepted for UX63 and ADR-0066 for
 UX65.
@@ -4387,8 +4387,13 @@ a new or extended `tests/ui/test_family_optimization_results.py`,
 
 ### UX66 — Element, length, and synthesis optimizer migration (P2, M–L)
 
-**Status:** planned 2026-12-08. **Depends on:** UX63; UX65 for the result
+**Status:** implemented 2026-12-08. **Depends on:** UX63; UX65 for the result
 pattern. **Effort:** M–L (3–5 days).
+
+**Measured baseline:** the three dialogs opened at 1050×760, 960×820, and
+1000×760 with their action row in the body layout. Populated result tables
+increased the content minimum without a bounded scroll, so the frame now owns
+the body/footer split for all three.
 
 **Scope:**
 

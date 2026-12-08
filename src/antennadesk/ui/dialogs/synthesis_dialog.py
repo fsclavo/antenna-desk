@@ -11,18 +11,15 @@ from dataclasses import replace
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
-    QDialog,
     QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QMessageBox,
     QPushButton,
     QSpinBox,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -41,7 +38,6 @@ from ...domain.optimization.synthesis import (
     rank_evaluations,
 )
 from ...domain.simulation.spec import SimulationSpec
-from ..fonts import scaled_dialog_size
 from ..help import apply_row_help
 from ..i18n import Translator
 from ..units import (
@@ -51,11 +47,14 @@ from ..units import (
 )
 from ..widgets.form_units import LengthField, LengthFieldSpec
 from ..widgets.task_progress import TaskProgressBar, TaskProgressState
+from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.synthesis_worker import SynthesisWorker
 from ..workers.task_runner import TaskRunner
 
+_EVAL_MESSAGE = 8
 
-class SynthesisDialog(QDialog):
+
+class SynthesisDialog(ToolDialogFrame):
     """Two-variable numerical starting point for OCFD and J-pole designs."""
 
     def __init__(
@@ -69,7 +68,11 @@ class SynthesisDialog(QDialog):
         *,
         display_units: DisplayUnits | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("synthesis.title"),
+            initial_size=(1_000, 760),
+            parent=parent,
+        )
         if not isinstance(base_parameters, (OCFDParameters, JPoleParameters)):
             raise TypeError("synthesis supports OCFD, J Pole and Slim Jim designs")
         self._translator = translator
@@ -94,9 +97,6 @@ class SynthesisDialog(QDialog):
 
         self._is_ocfd = isinstance(base_parameters, OCFDParameters)
         self._folded = isinstance(base_parameters, JPoleParameters) and base_parameters.folded
-        self.setWindowTitle(translator.t("synthesis.title"))
-        self.resize(*scaled_dialog_size(1_000, 760))
-
         scale = 1.0
 
         self._frequency = QDoubleSpinBox(self)
@@ -276,14 +276,14 @@ class SynthesisDialog(QDialog):
         buttons.addWidget(self._apply)
         buttons.addWidget(self._close)
 
-        layout = QVBoxLayout(self)
-        layout.addLayout(form)
-        layout.addWidget(self._evaluations_label)
-        layout.addWidget(self._evaluations, 1)
-        layout.addWidget(self._summary)
-        layout.addWidget(self._task_progress)
-        layout.addWidget(self._hint)
-        layout.addLayout(buttons)
+        content = self.content_layout
+        content.addLayout(form)
+        content.addWidget(self._evaluations_label)
+        content.addWidget(self._evaluations, 1)
+        content.addWidget(self._summary)
+        content.addWidget(self._hint)
+        self.footer_layout.addWidget(self._task_progress)
+        self.footer_layout.addLayout(buttons)
 
         self._retranslate_table()
         self._update_controls()
@@ -490,10 +490,12 @@ class SynthesisDialog(QDialog):
         if result.best_values is not None:
             self._selected_parameters = self._build_parameters(dict(result.best_values))
         self._apply.setEnabled(self._selected_parameters is not None)
+        self.content_changed()
 
     def _on_failed(self, message: str) -> None:
         self._task_progress.fail("progress.failed")
         self._summary.setText(self._translator.t("synthesis.error", message=message))
+        self.content_changed()
         QMessageBox.critical(
             self,
             self._translator.t("synthesis.title"),
@@ -503,6 +505,7 @@ class SynthesisDialog(QDialog):
     def _on_thread_finished(self) -> None:
         self._cancel_token = None
         self._update_controls()
+        self.content_changed()
 
     def _update_controls(self) -> None:
         running = self._runner.is_running
@@ -544,6 +547,10 @@ class SynthesisDialog(QDialog):
             if self._run_target is not None
             else evaluations
         )
+        self._evaluations.setColumnHidden(
+            _EVAL_MESSAGE,
+            not any(evaluation.error for evaluation in ordered),
+        )
         self._evaluations.setRowCount(len(ordered))
         for row, evaluation in enumerate(ordered):
             a = evaluation.values.get("length_m")
@@ -583,7 +590,7 @@ class SynthesisDialog(QDialog):
                     )
                 self._evaluations.setItem(row, column, item)
         self._evaluations.resizeColumnsToContents()
-        self._evaluations.horizontalHeader().setSectionResizeMode(8, QHeaderView.ResizeMode.Stretch)
+        self._evaluations.horizontalHeader().setStretchLastSection(True)
 
     def _summary_text(self, result: SynthesisResult) -> str:
         status = self._translator.t(f"optimize_status.{result.status.value}")

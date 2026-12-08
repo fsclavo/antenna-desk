@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 
 import pytest
-from helpers import wait_for_condition
+from helpers import assert_tool_dialog_layout, wait_for_condition
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog
 from pytestqt.qtbot import QtBot
@@ -134,7 +134,11 @@ def test_element_dialog_locks_close_and_cancels_without_destroying_the_worker(
             dialog._runner.close(2_000)
 
 
-def test_generic_element_dialog_applies_optimized_parameters(qtbot: QtBot) -> None:
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.SPANISH])
+def test_generic_element_dialog_applies_optimized_parameters(
+    language: Language,
+    qtbot: QtBot,
+) -> None:
     base = DipoleParameters(frequency_hz=7_100_000.0, total_length_m=20.0, height_m=8.0)
 
     def build(values: dict[str, float]) -> DipoleParameters:
@@ -145,7 +149,7 @@ def test_generic_element_dialog_applies_optimized_parameters(qtbot: QtBot) -> No
         )
 
     dialog = ElementOptimizationDialog(
-        Translator(Language.ENGLISH),
+        Translator(language),
         UnitSystem.METRIC,
         AnalyticalSolver(),
         SimulationSpec(frequency_plan=FrequencyPlan.single(7_100_000.0)),
@@ -170,16 +174,57 @@ def test_generic_element_dialog_applies_optimized_parameters(qtbot: QtBot) -> No
     assert dialog._task_progress.state is TaskProgressState.COMPLETED
     assert dialog._result is not None
     assert dialog._result.status is BoundedStatus.CONVERGED
+    assert_tool_dialog_layout(dialog, qtbot)
+    assert dialog._evaluations.isColumnHidden(5)
+    assert dialog._evaluations.isColumnHidden(6)
+    assert dialog._evaluations.isColumnHidden(7)
+    assert dialog._evaluations.isColumnHidden(8)
+    assert dialog._evaluations.isColumnHidden(10)
     selected = dialog.selected_parameters()
     assert isinstance(selected, DipoleParameters)
     assert selected.total_length_m == pytest.approx(20.0, abs=0.05)
 
     dialog._evaluations.selectRow(1)
     assert dialog.selected_parameters() is not None
-    assert "Selected candidate" in dialog._summary.text()
+    selected_label = "Selected candidate" if language is Language.ENGLISH else "Candidato"
+    assert selected_label in dialog._summary.text()
 
     dialog._apply.click()
     assert dialog.result() == QDialog.DialogCode.Accepted
+
+
+def test_element_dialog_shows_the_pareto_column_only_for_multi_objective(
+    qtbot: QtBot,
+) -> None:
+    dialog = ElementOptimizationDialog(
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+        AnalyticalSolver(),
+        SimulationSpec(frequency_plan=FrequencyPlan.single(7_100_000.0)),
+        title_key="element_optimize.yagi_title",
+        variables=(ElementOptimizationVariable("length_m", "Length", 20.0),),
+        build_parameters=lambda values: DipoleParameters(
+            frequency_hz=values["__frequency_hz"],
+            total_length_m=values["length_m"],
+            height_m=8.0,
+        ),
+        objectives=(
+            ElementOptimizationObjective.TARGET_IMPEDANCE,
+            ElementOptimizationObjective.MULTI_OBJECTIVE,
+        ),
+        default_frequency_hz=7_100_000.0,
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog._evaluations.isColumnHidden(8)
+
+    dialog._objective.setCurrentIndex(1)
+
+    assert not dialog._evaluations.isColumnHidden(8)
+
+    dialog._objective.setCurrentIndex(0)
+
+    assert dialog._evaluations.isColumnHidden(8)
 
 
 def test_generic_element_dialog_supports_integer_variables(qtbot: QtBot) -> None:

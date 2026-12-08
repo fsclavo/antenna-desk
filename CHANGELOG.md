@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Optimizer tool dialogs share the screen-fit frame.** The element, length,
+  and synthesis optimizers now use `ToolDialogFrame` with a scrollable body and
+  a pinned progress/action footer. Optional result columns hide when no
+  candidate reports them, and the element optimizer shows its integrated Pareto
+  column only for multi-objective runs. Layout coverage populates results at
+  1100×965, 1366×768, and 1920×965. No solver, schema, or numerical change.
 - **Family optimizer Results consolidation.** One result table now carries the
   global rank, an optional Pareto marker, dynamic gain/F-B/efficiency/message
   columns, and a selection detail panel. The separate Pareto table is removed;

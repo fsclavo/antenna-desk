@@ -11,18 +11,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QComboBox,
-    QDialog,
     QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QMessageBox,
     QPushButton,
     QSpinBox,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -44,7 +41,6 @@ from ...domain.optimization.length import (
     rank_evaluations,
 )
 from ...domain.simulation.spec import SimulationSpec
-from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 from ..units import (
@@ -54,11 +50,17 @@ from ..units import (
 )
 from ..widgets.form_units import LengthField, LengthFieldSpec
 from ..widgets.task_progress import TaskProgressBar, TaskProgressState
+from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.optimization_worker import OptimizationWorker
 from ..workers.task_runner import TaskRunner
 
+_EVAL_BANDWIDTH = 7
+_EVAL_GAIN = 8
+_EVAL_EFFICIENCY = 9
+_EVAL_MESSAGE = 10
 
-class OptimizationDialog(QDialog):
+
+class OptimizationDialog(ToolDialogFrame):
     def __init__(
         self,
         translator: Translator,
@@ -70,7 +72,11 @@ class OptimizationDialog(QDialog):
         *,
         display_units: DisplayUnits | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("optimize.title"),
+            initial_size=(960, 820),
+            parent=parent,
+        )
         self._translator = translator
         self._unit_system = unit_system
         self._display_units = display_units or DisplayUnits(
@@ -98,9 +104,6 @@ class OptimizationDialog(QDialog):
         self._run_spec: LengthOptimizationSpec | None = None
         self._run_estimated_evaluations = 0
         self._last_progress_emit = 0.0
-
-        self.setWindowTitle(translator.t("optimize.title"))
-        self.resize(*scaled_dialog_size(960, 820))
 
         base_dimension_m = primary_dimension_m(base_parameters)
         default_min = max(base_dimension_m * 0.9, 0.5)
@@ -210,9 +213,6 @@ class OptimizationDialog(QDialog):
         self._evaluations_label = QLabel(translator.t("optimize.evaluations"), self)
         self._evaluations = QTableWidget(0, 11, self)
         self._configure_table(self._evaluations)
-        self._evaluations.horizontalHeader().setSectionResizeMode(
-            10, QHeaderView.ResizeMode.Stretch
-        )
 
         self._sensitivity_label = QLabel(translator.t("optimize.sensitivity"), self)
         self._sensitivity = QTableWidget(0, 8, self)
@@ -243,17 +243,17 @@ class OptimizationDialog(QDialog):
         buttons.addWidget(self._apply)
         buttons.addWidget(self._close)
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(self._matching_override_warning)
-        layout.addLayout(self._form_layout)
-        layout.addWidget(self._evaluations_label)
-        layout.addWidget(self._evaluations, 1)
-        layout.addWidget(self._sensitivity_label)
-        layout.addWidget(self._sensitivity, 1)
-        layout.addWidget(self._summary)
-        layout.addWidget(self._task_progress)
-        layout.addWidget(self._hint)
-        layout.addLayout(buttons)
+        content = self.content_layout
+        content.addWidget(self._matching_override_warning)
+        content.addLayout(self._form_layout)
+        content.addWidget(self._evaluations_label)
+        content.addWidget(self._evaluations, 1)
+        content.addWidget(self._sensitivity_label)
+        content.addWidget(self._sensitivity, 1)
+        content.addWidget(self._summary)
+        content.addWidget(self._hint)
+        self.footer_layout.addWidget(self._task_progress)
+        self.footer_layout.addLayout(buttons)
 
         self._retranslate_tables()
         self._objective_changed()
@@ -512,10 +512,12 @@ class OptimizationDialog(QDialog):
         self._populate_sensitivity(result)
         self._summary.setText(self._summary_text(result))
         self._apply.setEnabled(result.best_length_m is not None)
+        self.content_changed()
 
     def _on_failed(self, message: str) -> None:
         self._task_progress.fail("progress.failed")
         self._summary.setText(self._translator.t("error.optimize", message=message))
+        self.content_changed()
         QMessageBox.critical(
             self,
             self._translator.t("optimize.title"),
@@ -525,6 +527,7 @@ class OptimizationDialog(QDialog):
     def _on_thread_finished(self) -> None:
         self._cancel_token = None
         self._update_controls()
+        self.content_changed()
 
     def _update_controls(self) -> None:
         running = self._runner.is_running
@@ -552,6 +555,17 @@ class OptimizationDialog(QDialog):
             rank_evaluations(evaluations, self._run_spec)
             if self._run_spec is not None
             else evaluations
+        )
+        for column, metric_values in (
+            (_EVAL_BANDWIDTH, (evaluation.bandwidth_hz for evaluation in ordered)),
+            (_EVAL_GAIN, (evaluation.max_gain_db for evaluation in ordered)),
+            (_EVAL_EFFICIENCY, (evaluation.efficiency_percent for evaluation in ordered)),
+        ):
+            available = any(value is not None and math.isfinite(value) for value in metric_values)
+            self._evaluations.setColumnHidden(column, not available)
+        self._evaluations.setColumnHidden(
+            _EVAL_MESSAGE,
+            not any(evaluation.error for evaluation in ordered),
         )
         self._evaluations.setRowCount(len(ordered))
         for row, evaluation in enumerate(ordered):
@@ -600,9 +614,7 @@ class OptimizationDialog(QDialog):
                     )
                 self._evaluations.setItem(row, column, item)
         self._evaluations.resizeColumnsToContents()
-        self._evaluations.horizontalHeader().setSectionResizeMode(
-            10, QHeaderView.ResizeMode.Stretch
-        )
+        self._evaluations.horizontalHeader().setStretchLastSection(True)
 
     def _populate_sensitivity(self, result: LengthOptimizationResult) -> None:
         self._sensitivity.setRowCount(len(result.sensitivity))

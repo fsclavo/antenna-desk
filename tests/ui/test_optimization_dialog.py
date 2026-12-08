@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-from helpers import wait_for_condition
+from helpers import assert_tool_dialog_layout, wait_for_condition
 from PySide6.QtWidgets import QDialog
 from pytestqt.qtbot import QtBot
 
@@ -102,7 +102,11 @@ class AnalyticalSolver:
         )
 
 
-def test_optimization_dialog_runs_and_selects_length(qtbot: QtBot) -> None:
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.SPANISH])
+def test_optimization_dialog_runs_and_selects_length(
+    language: Language,
+    qtbot: QtBot,
+) -> None:
     parameters = DipoleParameters(
         frequency_hz=7_100_000.0,
         total_length_m=20.0,
@@ -113,7 +117,7 @@ def test_optimization_dialog_runs_and_selects_length(qtbot: QtBot) -> None:
         far_field=FarFieldRequest(enabled=True),
     )
     dialog = OptimizationDialog(
-        Translator(Language.ENGLISH),
+        Translator(language),
         UnitSystem.METRIC,
         AnalyticalSolver(),
         parameters,
@@ -136,11 +140,15 @@ def test_optimization_dialog_runs_and_selects_length(qtbot: QtBot) -> None:
     wait_for_condition(lambda: not dialog._runner.is_running, timeout_ms=5_000)
 
     assert dialog._task_progress.state is TaskProgressState.COMPLETED
-    assert "Completed" in dialog._task_progress.text
+    completed_label = "Completed" if language is Language.ENGLISH else "Completado"
+    assert completed_label in dialog._task_progress.text
     assert dialog._result is not None
     assert dialog._result.status is LengthOptimizationStatus.CONVERGED
+    assert_tool_dialog_layout(dialog, qtbot)
     assert dialog.selected_length_m() == pytest.approx(20.3, abs=0.01)
     assert dialog._evaluations.rowCount() >= 3
+    assert dialog._evaluations.isColumnHidden(7)
+    assert dialog._evaluations.isColumnHidden(10)
     assert dialog._sensitivity.rowCount() == 4
     assert dialog._apply.isEnabled() is True
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from helpers import wait_for_condition
+from helpers import assert_tool_dialog_layout, wait_for_condition
 from PySide6.QtWidgets import QDialog
 from pytestqt.qtbot import QtBot
 
@@ -100,7 +100,11 @@ def test_synthesis_dialog_exposes_j_pole_variables(folded: bool, qtbot: QtBot) -
     assert built.folded is folded
 
 
-def test_synthesis_dialog_finds_ocfd_dimensions(qtbot: QtBot) -> None:
+@pytest.mark.parametrize("language", [Language.ENGLISH, Language.SPANISH])
+def test_synthesis_dialog_finds_ocfd_dimensions(
+    language: Language,
+    qtbot: QtBot,
+) -> None:
     parameters = OCFDParameters(
         frequency_hz=7_100_000.0,
         total_length_m=20.0,
@@ -109,7 +113,7 @@ def test_synthesis_dialog_finds_ocfd_dimensions(qtbot: QtBot) -> None:
         transformer_ratio=4.0,
     )
     dialog = SynthesisDialog(
-        Translator(Language.ENGLISH),
+        Translator(language),
         UnitSystem.METRIC,
         AnalyticalOCFDSolver(),
         parameters,
@@ -133,6 +137,8 @@ def test_synthesis_dialog_finds_ocfd_dimensions(qtbot: QtBot) -> None:
     assert dialog._task_progress.state is TaskProgressState.COMPLETED
     assert dialog._result is not None
     assert dialog._result.status is SynthesisStatus.CONVERGED
+    assert_tool_dialog_layout(dialog, qtbot)
+    assert dialog._evaluations.isColumnHidden(8)
     assert dialog.selected_parameters() is not None
     selected = dialog.selected_parameters()
     assert isinstance(selected, OCFDParameters)
