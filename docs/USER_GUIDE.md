@@ -2616,8 +2616,8 @@ Choose a search budget:
   local candidate evaluations before the frequency/scenario multiplier.
 
 The budget hint is counted in **solver runs**, not candidate designs: each
-candidate can use several frequencies and tolerance scenarios. The result table
-and summary report the winning seed's candidate evaluations; the
+candidate can use several frequencies and tolerance scenarios. The progress row
+reports the winning seed's candidate evaluation count; the
 `seed_evaluations_total` metric records the total across all seeds. If the best
 score is still improving near the end of the budget, the run extends
 automatically up to twice the initial candidate budget. The random seed is
@@ -2669,17 +2669,29 @@ limit. These are hard mechanical constraints: an out-of-limit candidate is
 reported and never offered as Apply Best, and the limit is stored with the
 optimization summary.
 
-The result table is ranked from best to worst and reports the score, R, X, SWR,
-gain, front-to-back, efficiency, and any error. The summary reports the status,
-evaluation count, and best score. The sensitivity line ranks the variables that
-most affect the score, so fragile dimensions are visible before construction.
+The **Results** tab has one table ranked from best to worst. It reports the
+global rank, iteration index, score, R, X, SWR, gain, front-to-back, efficiency,
+and any error. Gain, front-to-back, efficiency, and the message column are
+hidden when every candidate lacks that value; the detail panel below the table
+still shows every available variable and metric for the selected candidate.
+The summary reports the status, best score, and SWR and states that a lower
+score is better; the progress row carries the evaluation count. When another
+feasible candidate has a lower SWR than the winner, the dialog shows the
+better-SWR hint.
 
-When at least two metrics are available, the dialog also shows the non-dominated
-Pareto front: candidates that trade one metric for another, such as lower SWR
-against higher gain or a smaller target-impedance error. These candidates are
-informational; **Apply Best...** still uses the ranked best score.
+For a multi-objective run, the **Show Pareto front only** filter keeps the
+candidates that are not dominated on the metrics with a positive weight. A
+Pareto marker identifies those candidates, and filtering never renumbers the
+global rank. At least two active metrics are required. Single-objective runs
+hide the filter and marker; an empty front, a front that covers every
+candidate, or too few active metrics is explained instead of showing a
+misleading filter. Pareto membership is informational; **Apply Best...** still
+uses the ranked best score, while **Apply Best SWR...** applies the feasible
+candidate with the lowest modeled SWR.
 
-Deterministic **Recommendations** point out a failed search, an exhausted
+The **Diagnostics** tab keeps the last persisted summary, the seed verification,
+the sensitivity line that ranks the variables most affecting the score, and
+deterministic **Recommendations** that point out a failed search, an exhausted
 budget, locked variables, high SWR, strong band-edge variation, tolerance
 sensitivity, or the single dimension that most affects the score. They describe
 the modeled search, not a guaranteed physical outcome.

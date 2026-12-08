@@ -91,6 +91,28 @@ _OBJECTIVE_KEYS = {
 }
 THOROUGH_DEFAULT_SEED_RUNS = 3
 
+_RESULT_RANK = 0
+_RESULT_PARETO = 1
+_RESULT_ITERATION = 2
+_RESULT_SCORE = 3
+_RESULT_RESISTANCE = 4
+_RESULT_REACTANCE = 5
+_RESULT_SWR = 6
+_RESULT_GAIN = 7
+_RESULT_FRONT_TO_BACK = 8
+_RESULT_EFFICIENCY = 9
+_RESULT_MESSAGE = 10
+_RESULT_COLUMNS = 11
+
+_DETAIL_METRIC_LABELS = {
+    "resistance_ohm": "table.resistance",
+    "reactance_ohm": "table.reactance",
+    "swr": "table.swr",
+    "max_gain_db": "optimize.gain",
+    "front_to_back_db": "yagi_optimize.front_to_back",
+    "efficiency_percent": "optimize.efficiency",
+}
+
 
 class BandPlanSource(StrEnum):
     """Where the band-aware scoring frequencies came from."""
@@ -324,9 +346,11 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         self._quality_note.setVisible(False)
         self._populate_quality_note()
 
-        self._evaluations = QTableWidget(0, 10, self)
+        self._evaluations = QTableWidget(0, _RESULT_COLUMNS, self)
         self._evaluations.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._evaluations.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self._evaluations.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
+        self._evaluations.itemSelectionChanged.connect(self._update_detail)
         self._evaluations.setAlternatingRowColors(True)
         self._evaluations.verticalHeader().setVisible(False)
         self._evaluations.horizontalHeader().setStretchLastSection(True)
@@ -352,24 +376,32 @@ class FamilyOptimizationDialog(ToolDialogFrame):
             self._last_summary_label.setText(self._summary_line(last_summary))
         self._recommendations = QLabel(self)
         self._recommendations.setWordWrap(True)
-        self._pareto_label = QLabel(translator.t("optimize.pareto"), self)
-        self._pareto = QTableWidget(0, 8, self)
-        self._pareto.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self._pareto.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        self._pareto.setAlternatingRowColors(True)
-        self._pareto.verticalHeader().setVisible(False)
-        self._pareto.horizontalHeader().setStretchLastSection(True)
-        self._pareto_label.setVisible(False)
-        self._pareto.setVisible(False)
-        self._pareto.setMinimumHeight(120)
-        self._pareto.setMaximumHeight(180)
-        self._pareto.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self._lower_is_better = QLabel(translator.t("optimize.lower_is_better"), self)
+        self._lower_is_better.setWordWrap(True)
+        self._pareto_filter = QCheckBox(translator.t("optimize.pareto_filter"), self)
+        self._pareto_filter.setVisible(False)
+        self._pareto_filter.toggled.connect(self._refresh_results_table)
+        self._pareto_hint = QLabel(self)
+        self._pareto_hint.setWordWrap(True)
+        self._pareto_hint.setVisible(False)
+        self._detail = QLabel(translator.t("optimize.detail_empty"), self)
+        self._detail.setWordWrap(True)
+        self._detail.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self._detail.setMinimumHeight(60)
+        apply_help(self._evaluations, translator, "optimize.results_table")
+        apply_help(self._pareto_filter, translator, "optimize.pareto_filter")
+        apply_help(self._detail, translator, "optimize.detail_panel")
+        self._ranked_evaluations: list[CandidateEvaluation] = []
+        self._displayed_evaluations: list[CandidateEvaluation] = []
+        self._pareto_indices: set[int] = set()
+        self._pareto_available = False
 
         self._run = QPushButton(translator.t("optimize.run_family"), self)
         self._cancel = QPushButton(translator.t("optimize.cancel_run"), self)
         self._export = QPushButton(translator.t("optimize.export_csv"), self)
         self._apply = QPushButton(translator.t("optimize.apply_best"), self)
         self._apply_best_swr = QPushButton(translator.t("optimize.apply_best_swr"), self)
+        apply_help(self._apply, translator, "action.optimize_apply_best")
         self._close = QPushButton(translator.t("action.close"), self)
         self._cancel.setEnabled(False)
         self._export.setEnabled(False)
@@ -464,6 +496,7 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         self._evaluations.setHorizontalHeaderLabels(
             [
                 translator.t("optimize.rank"),
+                translator.t("optimize.pareto_marker"),
                 translator.t("optimize.iteration"),
                 translator.t("optimize.score"),
                 translator.t("table.resistance"),
@@ -475,23 +508,10 @@ class FamilyOptimizationDialog(ToolDialogFrame):
                 translator.t("optimize.message"),
             ]
         )
-        self._pareto.setHorizontalHeaderLabels(
-            [
-                translator.t("optimize.rank"),
-                translator.t("optimize.score"),
-                translator.t("table.resistance"),
-                translator.t("table.reactance"),
-                translator.t("table.swr"),
-                translator.t("optimize.gain"),
-                translator.t("yagi_optimize.front_to_back"),
-                translator.t("optimize.efficiency"),
-            ]
-        )
 
         buttons = QHBoxLayout()
         buttons.addWidget(self._run)
         buttons.addWidget(self._cancel)
-        buttons.addWidget(self._export)
         buttons.addStretch(1)
         buttons.addWidget(self._apply)
         buttons.addWidget(self._apply_best_swr)
@@ -518,11 +538,18 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         results = QVBoxLayout(self._results_page)
         results.addWidget(self._results_empty)
         results.addWidget(self._summary)
+        results.addWidget(self._lower_is_better)
         results.addWidget(self._swr_hint)
+        result_toolbar = QHBoxLayout()
+        result_toolbar.addWidget(self._export)
+        result_toolbar.addWidget(self._pareto_filter)
+        result_toolbar.addStretch(1)
+        results.addLayout(result_toolbar)
+        results.addWidget(self._pareto_hint)
         results.addWidget(self._evaluations_label)
         results.addWidget(self._evaluations)
-        results.addWidget(self._pareto_label)
-        results.addWidget(self._pareto)
+        results.addWidget(QLabel(self._translator.t("optimize.detail_title"), self))
+        results.addWidget(self._detail)
         results.addStretch(1)
 
         self._diagnostics_page = QWidget(self)
@@ -747,25 +774,34 @@ class FamilyOptimizationDialog(ToolDialogFrame):
             lines.append(f"{severity}: " + self._translator.t(recommendation.key, variables=labels))
         return self._translator.t("optimize.recommendations") + ": " + "\n".join(lines)
 
-    def _populate_pareto(self, result: OptimizeAntennaResult) -> None:
-        self._pareto.setRowCount(len(result.pareto))
-        for row, candidate in enumerate(result.pareto):
-            metrics = candidate.metrics
-            values = [
-                str(row + 1),
-                self._number(candidate.score),
-                self._number(metrics.get("resistance_ohm")),
-                self._number(metrics.get("reactance_ohm")),
-                self._number(metrics.get("swr")),
-                self._number(metrics.get("max_gain_db")),
-                self._number(metrics.get("front_to_back_db")),
-                self._number(metrics.get("efficiency_percent")),
-            ]
-            for column, value in enumerate(values):
-                self._pareto.setItem(row, column, QTableWidgetItem(value))
-        visible = bool(result.pareto)
-        self._pareto_label.setVisible(visible)
-        self._pareto.setVisible(visible)
+    def _configure_pareto(self, result: OptimizeAntennaResult) -> None:
+        self._pareto_indices = {candidate.index for candidate in result.pareto}
+        self._pareto_available = False
+        self._pareto_filter.blockSignals(True)
+        self._pareto_filter.setChecked(False)
+        self._pareto_filter.blockSignals(False)
+        active = result.pareto_metrics
+        self._pareto_filter.setVisible(False)
+        self._pareto_hint.setVisible(False)
+        if not active:
+            return
+        feasible = [
+            evaluation
+            for evaluation in result.evaluations
+            if evaluation.feasible and evaluation.score is not None
+        ]
+        if len(active) < 2:
+            hint = self._translator.t("optimize.pareto_needs_metrics")
+        elif not result.pareto:
+            hint = self._translator.t("optimize.pareto_empty")
+        elif len(result.pareto) >= len(feasible):
+            hint = self._translator.t("optimize.pareto_all")
+        else:
+            self._pareto_filter.setVisible(True)
+            self._pareto_available = True
+            hint = self._translator.t("optimize.pareto_hint")
+        self._pareto_hint.setText(hint)
+        self._pareto_hint.setVisible(bool(hint))
 
     def _populate_variables(self) -> None:
         self._updating = True
@@ -1136,10 +1172,18 @@ class FamilyOptimizationDialog(ToolDialogFrame):
             return
         self._result = None
         self._selected_parameters = None
+        self._ranked_evaluations = []
+        self._displayed_evaluations = []
+        self._pareto_indices = set()
         self._evaluations.setRowCount(0)
-        self._pareto.setRowCount(0)
-        self._pareto_label.setVisible(False)
-        self._pareto.setVisible(False)
+        self._pareto_available = False
+        self._pareto_filter.setVisible(False)
+        self._pareto_filter.blockSignals(True)
+        self._pareto_filter.setChecked(False)
+        self._pareto_filter.blockSignals(False)
+        self._pareto_hint.clear()
+        self._pareto_hint.setVisible(False)
+        self._detail.setText(self._translator.t("optimize.detail_empty"))
         self._summary.setText(self._translator.t("optimize.running"))
         self._swr_hint.clear()
         self._swr_hint.setVisible(False)
@@ -1180,21 +1224,28 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         self._result = result
         self._selected_parameters = result.best_parameters
         self._populate_evaluations(result)
-        self._populate_pareto(result)
         self._summary.setText(self._summary_text(result))
         hint = self._swr_hint_text(result)
         self._swr_hint.setText(hint)
         self._swr_hint.setVisible(bool(hint))
         self._verification.setText(self._verification_text(result))
         self._sensitivity.setText(self._sensitivity_text(result))
-        if result.summary is not None:
+        if result.status is OptimizationStatus.ERROR:
+            self._last_summary_label.setText(self._summary.text())
+            self._recommendations.clear()
+        elif result.summary is not None:
             self._last_summary_label.setText(self._summary_line(result.summary))
             self._recommendations.setText(
                 self._recommendations_text(result.summary.recommendations)
             )
         self._results_empty.setVisible(False)
         self._diagnostics_empty.setVisible(False)
-        self._tabs.setCurrentWidget(self._results_page)
+        target = (
+            self._diagnostics_page
+            if result.status is OptimizationStatus.ERROR
+            else self._results_page
+        )
+        self._tabs.setCurrentWidget(target)
         self.content_changed()
 
     def _on_failed(self, message: str) -> None:
@@ -1202,8 +1253,10 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         self._swr_hint.clear()
         self._swr_hint.setVisible(False)
         self._summary.setText(self._translator.t("error.optimize", message=message))
+        self._last_summary_label.setText(self._summary.text())
         self._results_empty.setVisible(False)
-        self._tabs.setCurrentWidget(self._results_page)
+        self._diagnostics_empty.setVisible(False)
+        self._tabs.setCurrentWidget(self._diagnostics_page)
         self.content_changed()
         QMessageBox.critical(
             self,
@@ -1219,12 +1272,48 @@ class FamilyOptimizationDialog(ToolDialogFrame):
     def _populate_evaluations(self, result: OptimizeAntennaResult) -> None:
         from ...domain.optimization.engine import rank_evaluations
 
-        ranked = rank_evaluations(result.evaluations)
-        self._evaluations.setRowCount(len(ranked))
-        for row, evaluation in enumerate(ranked):
+        self._ranked_evaluations = list(rank_evaluations(result.evaluations))
+        self._configure_pareto(result)
+        self._refresh_results_table()
+
+    def _refresh_results_table(self, *_args: object) -> None:
+        if not self._ranked_evaluations:
+            self._displayed_evaluations = []
+            self._evaluations.setRowCount(0)
+            self._detail.setText(self._translator.t("optimize.detail_empty"))
+            return
+        ranked = self._ranked_evaluations
+        rank_by_index = {evaluation.index: rank for rank, evaluation in enumerate(ranked, start=1)}
+        source = ranked
+        if self._pareto_filter.isChecked():
+            source = [
+                evaluation for evaluation in ranked if evaluation.index in self._pareto_indices
+            ]
+        self._displayed_evaluations = list(source)
+        self._evaluations.setRowCount(len(source))
+        metric_fields = (
+            (_RESULT_GAIN, "max_gain_db"),
+            (_RESULT_FRONT_TO_BACK, "front_to_back_db"),
+            (_RESULT_EFFICIENCY, "efficiency_percent"),
+        )
+        for column, metric in metric_fields:
+            available = any(
+                (value := evaluation.metrics.get(metric)) is not None and math.isfinite(value)
+                for evaluation in ranked
+            )
+            self._evaluations.setColumnHidden(column, not available)
+        messages = any(evaluation.error for evaluation in ranked)
+        self._evaluations.setColumnHidden(_RESULT_MESSAGE, not messages)
+        self._evaluations.setColumnHidden(_RESULT_PARETO, not self._pareto_available)
+        for row, evaluation in enumerate(source):
             metrics = evaluation.metrics
             values = [
-                str(row + 1),
+                str(rank_by_index[evaluation.index]),
+                (
+                    self._translator.t("optimize.pareto_marker")
+                    if evaluation.index in self._pareto_indices
+                    else ""
+                ),
                 str(evaluation.index),
                 self._number(evaluation.score),
                 self._number(metrics.get("resistance_ohm")),
@@ -1235,8 +1324,38 @@ class FamilyOptimizationDialog(ToolDialogFrame):
                 self._number(metrics.get("efficiency_percent")),
                 self._localized_error(evaluation.error),
             ]
-            for column, value in enumerate(values):
-                self._evaluations.setItem(row, column, QTableWidgetItem(value))
+            for column, text in enumerate(values):
+                item = QTableWidgetItem(text)
+                if column == _RESULT_RANK:
+                    item.setData(Qt.ItemDataRole.UserRole, evaluation.index)
+                self._evaluations.setItem(row, column, item)
+        if source:
+            self._evaluations.selectRow(0)
+            self._evaluations.scrollToTop()
+            self._update_detail()
+        else:
+            self._detail.setText(self._translator.t("optimize.detail_empty"))
+
+    def _update_detail(self) -> None:
+        row = self._evaluations.currentRow()
+        if row < 0 or row >= len(self._displayed_evaluations):
+            self._detail.setText(self._translator.t("optimize.detail_empty"))
+            return
+        evaluation = self._displayed_evaluations[row]
+        lines = [f"#{evaluation.index}"]
+        for variable in self._variables:
+            value = evaluation.values.get(variable.name)
+            if value is not None:
+                lines.append(f"{self._translator.t(variable.label_key)}: {value:.6g}")
+        for name in sorted(evaluation.metrics):
+            value = evaluation.metrics[name]
+            if isinstance(value, (int, float)) and math.isfinite(value):
+                label_key = _DETAIL_METRIC_LABELS.get(name)
+                label = self._translator.t(label_key) if label_key else name
+                lines.append(f"{label}: {value:.6g}")
+        if evaluation.error:
+            lines.append(self._localized_error(evaluation.error))
+        self._detail.setText("\n".join(lines))
 
     def _localized_error(self, error: str | None) -> str:
         if not error:
@@ -1259,18 +1378,12 @@ class FamilyOptimizationDialog(ToolDialogFrame):
         status = self._translator.t(f"optimize_status.{result.status.value}")
         if result.status is OptimizationStatus.ERROR and result.message:
             return self._translator.t("error.optimize", message=result.message)
-        if result.best_score is None:
-            return self._translator.t(
-                "optimize.family_summary",
-                status=status,
-                count=len(result.evaluations),
-                score="—",
-            )
+        score = "—" if result.best_score is None else f"{result.best_score:.6g}"
         return self._translator.t(
             "optimize.family_summary",
             status=status,
-            count=len(result.evaluations),
-            score=f"{result.best_score:.6g}",
+            score=score,
+            swr=self._number(result.best_metrics.get("swr")),
         )
 
     def _verification_text(self, result: OptimizeAntennaResult) -> str:

@@ -237,3 +237,52 @@ def test_summary_records_the_constraint_and_recommendation() -> None:
         recommendation.key == "optimize.recommend.high_swr_constraint"
         for recommendation in result.summary.recommendations
     )
+
+
+def test_multi_objective_result_exposes_only_positive_weighted_pareto_metrics() -> None:
+    from antennadesk.domain.optimization.descriptor import OptimizationWeights
+
+    command = replace(
+        _command(
+            OptimizationMode.SINGLE,
+            objective=FamilyOptimizationObjective.MULTI_OBJECTIVE,
+        ),
+        weights=OptimizationWeights(gain=1.0, front_to_back=0.0, swr=1.0),
+    )
+
+    result = OptimizeAntenna(FrequencySolver()).execute(command)
+
+    assert result.pareto_metrics == ("max_gain_db", "swr")
+    assert result.pareto == ()
+
+
+def test_multi_objective_pareto_metrics_follow_positive_weights() -> None:
+    from antennadesk.application.use_cases.optimize_antenna import _pareto_metric_names
+    from antennadesk.domain.optimization.descriptor import OptimizationWeights
+
+    command = replace(
+        _command(
+            OptimizationMode.SINGLE,
+            objective=FamilyOptimizationObjective.MULTI_OBJECTIVE,
+        ),
+        weights=OptimizationWeights(gain=1.0, front_to_back=0.0, swr=1.0),
+    )
+
+    assert _pareto_metric_names(command) == ("max_gain_db", "swr")
+
+    one_weight = replace(
+        command,
+        weights=OptimizationWeights(
+            gain=1.0,
+            front_to_back=0.0,
+            swr=0.0,
+            efficiency=0.0,
+        ),
+    )
+    assert _pareto_metric_names(one_weight) == ("max_gain_db",)
+
+    target = _command(
+        OptimizationMode.SINGLE,
+        objective=FamilyOptimizationObjective.TARGET_IMPEDANCE,
+    )
+    assert _pareto_metric_names(target) == ()

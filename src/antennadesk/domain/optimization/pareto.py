@@ -122,14 +122,19 @@ def _candidate_vector(
 
 def pareto_front(
     evaluations: Sequence[CandidateEvaluation],
+    metrics: Sequence[str] | None = None,
 ) -> tuple[ParetoCandidate, ...]:
     """Return the feasible non-dominated evaluations across shared metrics.
 
-    A meaningful front needs at least two common metrics. Runs without gain,
-    front-to-back, efficiency, or bandwidth data return an empty front instead
-    of a degenerate single-objective list.
+    A meaningful front needs at least two metrics. With no explicit ``metrics``
+    the function uses the metrics common to every feasible evaluation. An
+    explicit sequence (for example the positive multi-objective weights) is
+    used as-is; candidates missing one of those metrics are excluded. Runs with
+    fewer than two active metrics return an empty front instead of a degenerate
+    single-objective list.
     """
 
+    directions = dict(_CANDIDATE_METRICS)
     feasible = [
         evaluation
         for evaluation in evaluations
@@ -137,15 +142,31 @@ def pareto_front(
     ]
     if not feasible:
         return ()
-    active = tuple(
-        (name, direction)
-        for name, direction in _CANDIDATE_METRICS
-        if all(
-            (value := evaluation.metrics.get(name)) is not None and math.isfinite(value)
-            for evaluation in feasible
+    if metrics is None:
+        active = tuple(
+            (name, direction)
+            for name, direction in _CANDIDATE_METRICS
+            if all(
+                (value := evaluation.metrics.get(name)) is not None and math.isfinite(value)
+                for evaluation in feasible
+            )
         )
-    )
-    if len(active) < 2:
+    else:
+        unknown = [name for name in metrics if name not in directions]
+        if unknown:
+            raise ValueError(f"unknown Pareto metric: {unknown[0]}")
+        active = tuple((name, directions[name]) for name in metrics)
+        if len(active) < 2:
+            return ()
+        feasible = [
+            evaluation
+            for evaluation in feasible
+            if all(
+                (value := evaluation.metrics.get(name)) is not None and math.isfinite(value)
+                for name, _direction in active
+            )
+        ]
+    if len(active) < 2 or not feasible:
         return ()
     vectors = {evaluation.index: _candidate_vector(evaluation, active) for evaluation in feasible}
     front = [

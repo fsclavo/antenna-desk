@@ -187,6 +187,7 @@ Completed plans and release/QA records are in [`archive/`](archive/).
 - [ADR-0063 — Optional high-fidelity solver strategy and evidence contract](ADR/0063-solver-strategy-and-evidence.md)
 - [ADR-0064 — Parallel solver runs and resident worker pools](ADR/0064-parallel-solver-runs.md)
 - [ADR-0065 — Tool-dialog screen-fit contract](ADR/0065-tool-dialog-layout.md)
+- [ADR-0066 — Family optimizer Results and Pareto policy](ADR/0066-family-optimizer-results-pareto.md)
 
 ## Archive
 

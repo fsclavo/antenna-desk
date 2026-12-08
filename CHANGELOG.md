@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Family optimizer Results consolidation.** One result table now carries the
+  global rank, an optional Pareto marker, dynamic gain/F-B/efficiency/message
+  columns, and a selection detail panel. The separate Pareto table is removed;
+  single-objective runs hide the filter, multi-objective runs use only positive
+  weighted metrics, and empty/all/missing-metric cases are explained. Export
+  moves to Results; Run/Cancel/Apply/Close stay pinned. See UX65.
 - **Family optimizer progressive disclosure.** The dialog now separates
   Configuration, Results, and Diagnostics; seed/seed-run/worker/geometric
   limits live in a collapsed Advanced section, inactive objective/mode rows are

@@ -159,6 +159,7 @@ class OptimizeAntennaResult:
     seed: int
     summary: OptimizationSummary | None = None
     pareto: tuple[ParetoCandidate, ...] = ()
+    pareto_metrics: tuple[str, ...] = ()
     message: str = ""
 
 
@@ -185,6 +186,28 @@ def _optimization_model(
     if builder is not None:
         return builder(parameters)
     return parameters.to_antenna(name="Optimization")
+
+
+_PARETO_WEIGHT_METRICS: tuple[tuple[str, str], ...] = (
+    ("gain", "max_gain_db"),
+    ("front_to_back", "front_to_back_db"),
+    ("swr", "swr"),
+    ("efficiency", "efficiency_percent"),
+)
+
+
+def _pareto_metric_names(command: OptimizeAntennaCommand) -> tuple[str, ...]:
+    """Return the positive weighted metrics for a multi-objective Pareto front."""
+
+    if command.objective is not FamilyOptimizationObjective.MULTI_OBJECTIVE:
+        return ()
+    weights = {
+        "gain": command.weights.gain,
+        "front_to_back": command.weights.front_to_back,
+        "swr": command.weights.swr,
+        "efficiency": command.weights.efficiency,
+    }
+    return tuple(metric for key, metric in _PARETO_WEIGHT_METRICS if weights[key] > 0.0)
 
 
 def _optimization_frequency_hz(
@@ -419,6 +442,15 @@ class OptimizeAntenna:
             except Exception:
                 best_parameters = None
         summary = _summary_for(command, engine_result, band_edges)
+        pareto_metrics = _pareto_metric_names(command)
+        if command.objective is FamilyOptimizationObjective.MULTI_OBJECTIVE:
+            pareto = (
+                pareto_front(engine_result.evaluations, metrics=pareto_metrics)
+                if len(pareto_metrics) >= 2
+                else ()
+            )
+        else:
+            pareto = pareto_front(engine_result.evaluations)
         return OptimizeAntennaResult(
             status=engine_result.status,
             best_parameters=best_parameters,
@@ -430,7 +462,8 @@ class OptimizeAntenna:
             budget=command.budget,
             seed=engine_result.seed,
             summary=summary,
-            pareto=pareto_front(engine_result.evaluations),
+            pareto=pareto,
+            pareto_metrics=pareto_metrics,
             message=engine_result.message,
         )
 

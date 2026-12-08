@@ -123,6 +123,11 @@ def test_every_shared_field_has_english_and_spanish_help() -> None:
 HELP_MANIFEST = frozenset(
     {
         "help.section.design",
+        "help.optimize.results_table",
+        "help.optimize.pareto_filter",
+        "help.optimize.detail_panel",
+        "help.action.optimize_apply_best",
+        "help.action.optimize_apply_best_swr",
         "help.optimize.tab.configuration",
         "help.optimize.tab.results",
         "help.optimize.tab.diagnostics",

@@ -228,7 +228,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
 | UX63 | Tool-dialog screen-fit contract and family optimizer hotfix | S–M | none | **Implemented 2026-12-08; P1.** `ToolDialogFrame` owns a scrollable body, pinned footer, screen clamp, and deterministic geometry override; the family optimizer is its first consumer with bounded tables and `content_changed()` after results/failure/teardown. Footer visibility is tested at 1100×820, 1100×965, and 1366×768. No solver, domain, schema, or numerical change. See §UX63 and ADR-0065. |
 | UX64 | Family optimizer Configuration tab and progressive disclosure | M | UX63 | **Implemented 2026-12-08; P1.** Configuration / Results / Diagnostics tabs, collapsed Advanced section (seed/seed runs/workers/geometric limits), hidden inactive objective/mode rows, scope hint under the mode, and EN/ES tab/help strings. A 29-family matrix plus Hexbeam per-band descriptors builds the same structure. See §UX64. |
-| UX65 | Family optimizer Results/Diagnostics tabs and Pareto policy | M–L | UX64 | **Planned 2026-12-08; P1.** One result table with dynamic columns, a selection detail panel, and an optional Pareto filter; no simultaneous ranking and Pareto tables. Single-objective runs hide Pareto by default; multi-objective runs use only active weighted metrics and explain the front. Auto-switch to Results after a run; export moves to Results; Apply remains reachable in the pinned footer. See §UX65. |
+| UX65 | Family optimizer Results/Diagnostics tabs and Pareto policy | M–L | UX64 | **Implemented 2026-12-08; P1.** One result table with dynamic columns, a selection detail panel, and an optional Pareto filter/marker; the separate Pareto table is gone. Single-objective runs hide Pareto; multi-objective runs use only positive weighted metrics and explain empty/all/missing-metric cases. Export moved to Results; Run/Cancel/Apply/Close stay pinned. See §UX65. |
 | UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Planned 2026-12-08; P2.** Migrate the element, length, and synthesis dialogs to the tool-dialog frame and the consolidated result pattern. Populate results before layout assertions; footer visible at 1366×768 and 1920×965 in EN/ES; existing Pareto-column behavior in the element optimizer is preserved. See §UX66. |
 | UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Planned 2026-12-08; P2.** Measure every remaining tool dialog with empty and populated content; migrate comparison, parameter sweep, robustness, tuning assistant, guided experiments, journal/measurement, preflight, advisor, construction/BOM/reference, feed/network, and similar dialogs when the footer can leave the screen. Add a registry guard; every remaining exception is measured and has a follow-up. See §UX67. |
 | UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Planned 2026-12-08; P2.** Run the full family × result × size × language × font matrix, add the dense layout files to the CI batch, record the Windows/Linux manual light-dark and 125%/150% check, and close ADR-0065, STATUS, CHANGELOG, and QA records. No skips or xfails. See §UX68. |
@@ -4055,9 +4055,10 @@ test-only width increase: both hide the user-facing issue.
 
 ## Optimizer and tool-dialog layout (UX63–UX68, planned 2026-12-08)
 
-**Status:** UX63–UX64 implemented 2026-12-08; UX65–UX68 planned. **Priority:**
+**Status:** UX63–UX65 implemented 2026-12-08; UX66–UX68 planned. **Priority:**
 UX63–UX65 P1; UX66–UX68 P2. **Recommended order:** UX63 → UX64 → UX65 →
-UX66 → UX67 → UX68. **Decision:** ADR-0065 accepted for UX63.
+UX66 → UX67 → UX68. **Decision:** ADR-0065 accepted for UX63 and ADR-0066 for
+UX65.
 
 ### Trigger and measured baseline
 
@@ -4302,8 +4303,8 @@ semantics.
 
 ### UX65 — Family optimizer Results/Diagnostics tabs and Pareto policy (P1, M–L)
 
-**Status:** planned 2026-12-08. **Depends on:** UX64. **Effort:** M–L
-(3–5 days).
+**Status:** implemented 2026-12-08. **Depends on:** UX64. **Effort:** M–L
+(3–5 days). **Decision:** [ADR-0066](ADR/0066-family-optimizer-results-pareto.md).
 
 **Scope:**
 

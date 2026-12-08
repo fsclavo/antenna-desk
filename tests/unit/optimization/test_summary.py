@@ -217,3 +217,42 @@ def test_pareto_front_needs_two_common_metrics() -> None:
 def test_recommendation_requires_a_key() -> None:
     with pytest.raises(ValueError, match="key"):
         OptimizationRecommendation("")
+
+
+def test_pareto_front_uses_explicit_active_metrics() -> None:
+    evaluations = (
+        _evaluation(1, 1.5, 5.0),
+        _evaluation(2, 1.2, 4.0),
+        _evaluation(3, 2.0, 6.0),
+    )
+
+    front = pareto_front(evaluations, metrics=("swr", "max_gain_db"))
+
+    assert {candidate.index for candidate in front} == {1, 2, 3}
+    assert [candidate.index for candidate in front] == [3, 1, 2]
+    assert [candidate.score for candidate in front] == pytest.approx([-4.0, -3.5, -2.8])
+
+
+def test_pareto_front_rejects_an_unknown_explicit_metric() -> None:
+    with pytest.raises(ValueError, match="unknown Pareto metric"):
+        pareto_front((_evaluation(1, 1.5, 5.0),), metrics=("swr", "not_a_metric"))
+
+
+def test_pareto_front_explicit_metrics_need_two_and_skip_missing_values() -> None:
+    evaluations = (
+        _evaluation(1, 1.5, 5.0),
+        _evaluation(2, 1.2, 4.0),
+    )
+
+    assert pareto_front(evaluations, metrics=("swr",)) == ()
+
+    missing = CandidateEvaluation(
+        index=3,
+        values={},
+        score=1.0,
+        feasible=True,
+        metrics={"swr": 1.1},
+    )
+    front = pareto_front((*evaluations, missing), metrics=("swr", "max_gain_db"))
+
+    assert {candidate.index for candidate in front} == {1, 2}

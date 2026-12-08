@@ -5658,6 +5658,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Series capacitance on the output side.",
         Language.SPANISH: "Capacitancia serie del lado de salida.",
     },
+    "help.optimize.results_table": {
+        Language.ENGLISH: "Ranked candidates; the rank stays global when the Pareto filter is active.",
+        Language.SPANISH: "Candidatos ordenados; el ranking sigue siendo global cuando el filtro Pareto está activo.",
+    },
+    "help.optimize.pareto_filter": {
+        Language.ENGLISH: "Show only candidates not dominated on the active weighted metrics.",
+        Language.SPANISH: "Mostrá solo los candidatos no dominados en las métricas ponderadas activas.",
+    },
+    "help.optimize.detail_panel": {
+        Language.ENGLISH: "Values and full metrics for the selected candidate.",
+        Language.SPANISH: "Valores y métricas completas del candidato seleccionado.",
+    },
     "help.optimize.tab.configuration": {
         Language.ENGLISH: "Choose the objective, mode, budget, and variables.",
         Language.SPANISH: "Elegí el objetivo, el modo, el presupuesto y las variables.",
@@ -6788,9 +6800,25 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "simulador y no lo trates como un diseño optimizado."
         ),
     },
+    "help.action.optimize_apply_best": {
+        Language.ENGLISH: (
+            "Apply the candidate with the best optimization score; another candidate "
+            "may have a lower SWR."
+        ),
+        Language.SPANISH: (
+            "Aplicá el candidato con la mejor puntuación de optimización; otro candidato "
+            "puede tener una ROE más baja."
+        ),
+    },
     "help.action.optimize_apply_best_swr": {
-        Language.ENGLISH: "Apply the feasible candidate with the lowest modeled SWR.",
-        Language.SPANISH: "Aplicá el candidato factible con la ROE modelada más baja.",
+        Language.ENGLISH: (
+            "Apply the feasible candidate with the lowest modeled SWR, regardless of "
+            "its optimization score."
+        ),
+        Language.SPANISH: (
+            "Aplicá el candidato factible con la ROE modelada más baja, sin importar "
+            "su puntuación de optimización."
+        ),
     },
     "help.tab.design": {
         Language.ENGLISH: (
@@ -17841,6 +17869,42 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Seed, worker, and geometric-limit settings.",
         Language.SPANISH: "Semilla, workers y límites geométricos.",
     },
+    "optimize.lower_is_better": {
+        Language.ENGLISH: "Lower score is better.",
+        Language.SPANISH: "Una puntuación menor es mejor.",
+    },
+    "optimize.pareto_filter": {
+        Language.ENGLISH: "Show Pareto front only",
+        Language.SPANISH: "Mostrar solo el frente de Pareto",
+    },
+    "optimize.pareto_marker": {
+        Language.ENGLISH: "Pareto",
+        Language.SPANISH: "Pareto",
+    },
+    "optimize.pareto_hint": {
+        Language.ENGLISH: "Filters the table to candidates not dominated on the active weighted metrics.",
+        Language.SPANISH: "Filtra la tabla a los candidatos no dominados en las métricas ponderadas activas.",
+    },
+    "optimize.pareto_needs_metrics": {
+        Language.ENGLISH: "Pareto needs at least two active weighted metrics.",
+        Language.SPANISH: "Pareto necesita al menos dos métricas ponderadas activas.",
+    },
+    "optimize.pareto_empty": {
+        Language.ENGLISH: "No non-dominated candidates exist for the active metrics.",
+        Language.SPANISH: "No hay candidatos no dominados para las métricas activas.",
+    },
+    "optimize.pareto_all": {
+        Language.ENGLISH: "All candidates are non-dominated; the filter is not needed.",
+        Language.SPANISH: "Todos los candidatos son no dominados; el filtro no es necesario.",
+    },
+    "optimize.detail_title": {
+        Language.ENGLISH: "Selected candidate",
+        Language.SPANISH: "Candidato seleccionado",
+    },
+    "optimize.detail_empty": {
+        Language.ENGLISH: "Select a candidate to see its values and metrics.",
+        Language.SPANISH: "Seleccioná un candidato para ver sus valores y métricas.",
+    },
     "optimize.results_empty": {
         Language.ENGLISH: "Run an optimization to see results.",
         Language.SPANISH: "Ejecutá una optimización para ver resultados.",
@@ -17926,8 +17990,8 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         ),
     },
     "optimize.family_summary": {
-        Language.ENGLISH: "Status: {status} · Evaluations: {count} · Best score: {score}",
-        Language.SPANISH: "Estado: {status} · Evaluaciones: {count} · Mejor puntuación: {score}",
+        Language.ENGLISH: "Status: {status} · Best score: {score} · SWR: {swr}",
+        Language.SPANISH: "Estado: {status} · Mejor puntuación: {score} · ROE: {swr}",
     },
     "optimize.no_feasible": {
         Language.ENGLISH: "No feasible design was found within the selected bounds and constraints.",
