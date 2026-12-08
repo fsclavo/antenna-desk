@@ -347,6 +347,9 @@ jobs:
           ANTENNADESK_MOMWIRE: ${{ github.workspace }}/.venv/bin/momwire-nec2c-bs2
         run: uv run python scripts/momwire_adapter_smoke.py
 
+      - name: Parallel worker pool
+        run: uv run pytest tests/integration/simulation/test_momwire_worker_pool.py -q
+
   momwire-experimental-windows:
     name: MoMWire experimental (Windows)
     runs-on: windows-latest
@@ -405,6 +408,11 @@ jobs:
         env:
           ANTENNADESK_MOMWIRE: ${{ github.workspace }}\.venv\Scripts\momwire-nec2c-bs2.exe
         run: uv run python scripts/momwire_adapter_smoke.py
+
+      - name: Parallel worker pool
+        env:
+          ANTENNADESK_MOMWIRE: ${{ github.workspace }}\.venv\Scripts\momwire-nec2c-bs2.exe
+        run: uv run pytest tests/integration/simulation/test_momwire_worker_pool.py -q
 
   coverage:
     name: Coverage (Linux, with solver)
