@@ -86,6 +86,15 @@ harness deliberately keeps one process per deck for basis isolation.
   difference, not hidden in an average.
 - **Folded dipole.** The takeoff differs by about 6°, inside the 8° tolerance.
 
+## Update verification (MW8)
+
+On 2026-12-07 the optional extra was updated from `0.100.0` to `0.102.0` on
+Python 3.12+ (the lock pins 0.102.0; Python 3.11 is excluded because both
+versions fail to import there). The 12-case matrix re-ran with **10 pass, 2
+known** and the same impedance, gain, takeoff, and AGT values as the table
+above. The MW6 adapter also completed the same 12 cases. See
+[`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md).
+
 ## Decision
 
 MW2 is complete as a development-only harness. It covers every agreed family

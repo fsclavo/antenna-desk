@@ -181,7 +181,8 @@ The planned track is MW1–MW8 in
    fixed `bs2`, capability gating;
 7. **MW7** experimental release/evidence decision (done 2026-12-07: keep
    experimental; promotion only with MW3);
-8. **MW8** dependency maintenance and update automation.
+8. **MW8** dependency maintenance and update automation (done 2026-12-07:
+   range, Python 3.12+ gate, Dependabot group, CI, 0.102.0 update).
 
 The preference is application-level, not per antenna. Capability gating is per
 model/spec; unsupported designs do not silently fall back. The existing gamma

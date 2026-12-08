@@ -49,7 +49,7 @@ dependencies = [
 
 [package.optional-dependencies]
 solvers = [
-    { name = "momwire" },
+    { name = "momwire", marker = "python_full_version >= '3.12'" },
 ]
 
 [package.dev-dependencies]
@@ -74,7 +74,7 @@ packaging = [
 [package.metadata]
 requires-dist = [
     { name = "ezdxf", specifier = ">=1.4,<2" },
-    { name = "momwire", marker = "extra == 'solvers'", specifier = "==0.100.0" },
+    { name = "momwire", marker = "python_full_version >= '3.12' and extra == 'solvers'", specifier = ">=0.100.0,<0.200" },
     { name = "pydantic", specifier = ">=2.7,<3" },
     { name = "pyqtgraph", specifier = ">=0.13,<1" },
     { name = "pyside6-essentials", specifier = ">=6.9.2,<6.12" },
@@ -772,32 +772,30 @@ wheels = [
 
 [[package]]
 name = "momwire"
-version = "0.100.0"
+version = "0.102.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" } },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" } },
     { name = "threadpoolctl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c8/95/fc1968bb2c766249f3fa12dac188cc00ce7af3ae798dbb5660380dd38a4b/momwire-0.100.0.tar.gz", hash = "sha256:c3534a80a3b248187140783cf613423cbadf1f7a1d73070492ad9c3647d33a2f", size = 6815723, upload-time = "2026-12-01T02:32:11.626Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/85/3fa06ea16d5f133ff52c825d83fe80c0511f27ba248b5ccde537e495720f/momwire-0.102.0.tar.gz", hash = "sha256:33b203e2338e65a9b0fba415d657dedc892af99cdf0f5fd02ed77e561f293e7e", size = 7086261, upload-time = "2026-12-07T17:08:31.367Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/13/33/6422aece8023072a9df513bad8b251d1dc939278b18cf5c728b711722753/momwire-0.100.0-cp311-cp311-macosx_14_0_arm64.whl", hash = "sha256:7054ba24601954dbe592e1e0ad6d1ec8e4df243bc1a2ec7d63b5ee0fe4fe1547", size = 8763751, upload-time = "2026-12-01T02:31:25.772Z" },
-    { url = "https://files.pythonhosted.org/packages/34/83/a8d262a2f5e45bc669441999efa2276795847f828832690b904cdbd4531c/momwire-0.100.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9c6c90a47934b8864fa59688d5dd0746e8cb6d34f2f8c13cbb58150cbb4d37ef", size = 17807400, upload-time = "2026-12-01T02:31:28.769Z" },
-    { url = "https://files.pythonhosted.org/packages/1a/63/5bcf885ec71cd1b5235146a4e25d37b0d9c9d2085d5c67bcdcbcd36cb983/momwire-0.100.0-cp311-cp311-win_amd64.whl", hash = "sha256:f726d2fdde51aec570e45ab2f2e821d08f8715d85b923bae5d50eac2f2f347ef", size = 12851900, upload-time = "2026-12-01T02:31:32.32Z" },
-    { url = "https://files.pythonhosted.org/packages/b0/ea/d778522f33fdeb1990393074845c6c8ceae27487ce409c70b56fc2344214/momwire-0.100.0-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:9b7e24e136cbc31a5aa2d1dc36e8a2196d791a12db130146b1aa86a9055651a3", size = 8772716, upload-time = "2026-12-01T02:31:35.006Z" },
-    { url = "https://files.pythonhosted.org/packages/05/9b/4095776a313a98ab39340acab349ada0dc475b7701cc1f0203ca53453ad6/momwire-0.100.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0594bfbed0e11b6d5a85d5880fd7fbdfcaf8553ec4ffbe62428b691d0362c4f3", size = 17788427, upload-time = "2026-12-01T02:31:38.247Z" },
-    { url = "https://files.pythonhosted.org/packages/75/07/2deb36bfaf47ada4c6040442d2644cb7461375b39bd933e3bf4e8f3cd08a/momwire-0.100.0-cp312-cp312-win_amd64.whl", hash = "sha256:e3c888941ae64f7c8a4fc981fc94c173de1028fa79a25c91eca087e65a3d6078", size = 12864869, upload-time = "2026-12-01T02:31:41.194Z" },
-    { url = "https://files.pythonhosted.org/packages/e5/bf/647e97ac99737d8ea4d7e5bbb346f5834132649553eb08864d0762134646/momwire-0.100.0-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:85bcda359ed955f6d00f2e657f0af935bb0e445bea7225e52053b389a608f40b", size = 8772584, upload-time = "2026-12-01T02:31:44.126Z" },
-    { url = "https://files.pythonhosted.org/packages/8c/48/53fc129d4609f58f1e2d7477dc746d5daca07d6df9df6fe61a2012f83bf5/momwire-0.100.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f168bed78af638e2a2d50a7ffc6746d74898ffcfb8b5995e0dec6ab55d75ed3c", size = 17787034, upload-time = "2026-12-01T02:31:47.466Z" },
-    { url = "https://files.pythonhosted.org/packages/fc/43/f31eceb96771992f5bef1ac989cb2f022e0a759ee2fff8e9a167e6b8180b/momwire-0.100.0-cp313-cp313-win_amd64.whl", hash = "sha256:df7f3679e9b0353a57f89da787accead601d1e1f29c62632486d3697d583f038", size = 12890335, upload-time = "2026-12-01T02:31:50.559Z" },
-    { url = "https://files.pythonhosted.org/packages/9b/72/0b1c2afc7b04ab1efdd750741a16fbb01fcb3eaeb63bfa69394a40096f1d/momwire-0.100.0-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:7d236ba2a2d887d962a6f36b4fb79db54b258616104c735f7ec594c7023a670f", size = 8776369, upload-time = "2026-12-01T02:31:53.569Z" },
-    { url = "https://files.pythonhosted.org/packages/d7/46/7acf5c0e39c007f8b97a0f34727e4333cf70eb65478c29ba0c4da1f1308b/momwire-0.100.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:4bc89131aeb94f09c4045831354476efb9fb282629e5893af5eae1e3554c4a74", size = 17791426, upload-time = "2026-12-01T02:31:56.626Z" },
-    { url = "https://files.pythonhosted.org/packages/2b/9e/9edf97fc2e0a40ac0ea17ea46e75c99124c083e1132651ad20f6885aa3a1/momwire-0.100.0-cp314-cp314-win_amd64.whl", hash = "sha256:312dfdb4c34724cb8d6181ed2e40340e18ac58a439b9bd6d736219b94be9b5da", size = 13089001, upload-time = "2026-12-01T02:31:59.605Z" },
-    { url = "https://files.pythonhosted.org/packages/30/82/e7a87df727d0dd41bb94ee0b3b121f703b8004cee246ab053f78629e7bc3/momwire-0.100.0-cp315-cp315-macosx_14_0_arm64.whl", hash = "sha256:0cdd27d4ac6d6ba17b4fcc539aa89f4c76f2d3fabd24873a27807e2bb787ec6a", size = 8779534, upload-time = "2026-12-01T02:32:02.201Z" },
-    { url = "https://files.pythonhosted.org/packages/75/1f/cbb3a8c9ec744bcdc7faf84198e4ebd66b9b699faac6efda5ffa216c3a14/momwire-0.100.0-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:84eb3b9d8cf678d7beac10d6c054831164bf1a0ab6b8a98bf28a0ef3e443b8dd", size = 17791458, upload-time = "2026-12-01T02:32:05.134Z" },
-    { url = "https://files.pythonhosted.org/packages/59/76/27c43bd9258c8e4ab5e9925fe1bbf9031e77a0c517618f0ba7c53e5a0d9b/momwire-0.100.0-cp315-cp315-win_amd64.whl", hash = "sha256:c9d783a9467152968f31001a3f6bca3c698c7bbfd0c3342dc478ef98cbc35359", size = 13115499, upload-time = "2026-12-01T02:32:08.425Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/85/291d51dc32b2d8566afc01bf5fc350e7b5aed8b48bdacd947afd39cf7d75/momwire-0.102.0-cp311-cp311-macosx_14_0_arm64.whl", hash = "sha256:3122f4a5fe9ef07317acc96d57c8883dd29004dc59b453e51e4abc1d24bc3571", size = 9041162, upload-time = "2026-12-07T17:07:57.877Z" },
+    { url = "https://files.pythonhosted.org/packages/22/03/c3ce8e78e4422153c1b0fc344f72fa2f8a00681b89ef472cce5978630b3c/momwire-0.102.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:020886d24b10fc353efae424bde39392a5032bef0366433aa9407175bfc95dee", size = 18415575, upload-time = "2026-12-07T17:07:59.923Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/a2/828b762485eb7ddb79a407852af755abc0e931619fd9cd9041a4b4c4d64f/momwire-0.102.0-cp311-cp311-win_amd64.whl", hash = "sha256:660ea8350a2278b865159ad1fe4551f65035c730ddb41ced8c79a55901e4aaf9", size = 13206447, upload-time = "2026-12-07T17:08:02.046Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/cb/34d423d867f235d5d28f7d1723bd9fdadeb9704b5712a1ad2b352eb78c3a/momwire-0.102.0-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:0ef5387b074693ae4371d811e152c4988233503fdcbe3afae046c8dbb75d8d4c", size = 9049568, upload-time = "2026-12-07T17:08:04.332Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/a4/4a4200b90c72d492da48592b8664d4d7bb79a3e23ad2fab0209fad4d1bc0/momwire-0.102.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7276512c453d7e41761ef733fa450ea4f39acc7a6a6ecadec43522eeaf4283bf", size = 18390105, upload-time = "2026-12-07T17:08:06.509Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/57/cf4133232e0ab33bd29ba14ff9da05564b6989741299d387a7403c7a0f4f/momwire-0.102.0-cp312-cp312-win_amd64.whl", hash = "sha256:2ab62989048ee731406c66cf802cddf6bc4094ff9a97b4d10869ca33b10acaba", size = 13224882, upload-time = "2026-12-07T17:08:09.571Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/e1/c82bf7a578e7a5bfaf371488d9bc3850892b02a8f8fa7518ffc17cbd01b1/momwire-0.102.0-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:5560f1313f2139c76da5fc0ad8ef45aa67885dc34f5ad55434fbd9516ec53aeb", size = 9049364, upload-time = "2026-12-07T17:08:11.867Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/94/ada728717e8d50395729888fbd0022f466c0b59a308f0b55693dde3675a7/momwire-0.102.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d849a5936ea2abe2ce3caab0963385ad66b6924c358ecd4b3da64f692f4d90e0", size = 18389036, upload-time = "2026-12-07T17:08:13.927Z" },
+    { url = "https://files.pythonhosted.org/packages/14/76/65a046186de5caa1655ff7f0ff5bdd9c4b70ea7fde0f5f073f5e0209b8a2/momwire-0.102.0-cp313-cp313-win_amd64.whl", hash = "sha256:dbaebf184f29539d36aa4619cd7f8645f06f2eee1c2131dac5d400db9b14d87b", size = 13225002, upload-time = "2026-12-07T17:08:16.001Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/26/d02db8dfefe4770727857c010823489a4b33bc0fba4372ab7f3ef5c73052/momwire-0.102.0-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:cd72386e488c9271d795c40f94a38e88d8b8d1348c3297c932a8e8667403d231", size = 9053798, upload-time = "2026-12-07T17:08:18.194Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/cc/3e00c7d257aaed8a30af2333419bee90110fef90245dfcfcb9b2cdf0921c/momwire-0.102.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3aedf5956b4eb24082211c2a93e4350bd0fbf2540936386249afc6f7ed1f6316", size = 18394864, upload-time = "2026-12-07T17:08:20.26Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/c5/83eb48a4b3da78bbd6810e113b03b04024bcfc3583b6d9bfa39aada3e337/momwire-0.102.0-cp314-cp314-win_amd64.whl", hash = "sha256:34aab74e2790bd42fab316071983ae5ae410739eb0480a69c3bf8fbda3763da7", size = 13451092, upload-time = "2026-12-07T17:08:22.688Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/08/a7aefa01f7bb160387f3b3254fd85f6960e41259f4408a717f4fc6876ad8/momwire-0.102.0-cp315-cp315-macosx_14_0_arm64.whl", hash = "sha256:0c68af0311d13e0f8e8555c7b8427b579a7fe650ff6a3652b8f204675f7d2f0f", size = 9056469, upload-time = "2026-12-07T17:08:24.909Z" },
+    { url = "https://files.pythonhosted.org/packages/34/70/4855f52ee1e4aa1810d8b62d2e274f007c2164183c24560c243284c27833/momwire-0.102.0-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bf9b84b0b1576c6febf1ab7624e390daeca96beefbf0e7092fb42fddbe26ba21", size = 18394892, upload-time = "2026-12-07T17:08:26.846Z" },
+    { url = "https://files.pythonhosted.org/packages/03/6d/d8f91e43fe9f431aa996ae9fafb6ff8a6838251e0ecceddb84d2d079bf1f/momwire-0.102.0-cp315-cp315-win_amd64.whl", hash = "sha256:b1638e6b106680c4938e0758128854d5515bdd0d7b4b996d65d53603a7e9ecfd", size = 13451128, upload-time = "2026-12-07T17:08:29.457Z" },
 ]
 
 [[package]]

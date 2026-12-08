@@ -4,9 +4,19 @@
 **Latest published release:** `0.15.0` (2026-12-07)
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1, MW2,
-MW4, MW5, MW6, and MW7 done; MW3 waived; MW8 maintenance next)
+MW4, MW5, MW6, MW7, and MW8 done; MW3 waived; Windows console pending;
+release next)
 
 ## Where we are
+
+- MW8 is **done 2026-12-07**. The `solvers` extra is
+  `momwire>=0.100.0,<0.200` on Python 3.12+ and locks 0.102.0. Python 3.11 is
+  excluded because both 0.100.0 and 0.102.0 fail to import there; a 3.11 app
+  can use an external 3.12 worker. Dependabot keeps MoMWire in a separate
+  review group with no auto-merge; the Linux/Windows `momwire-experimental`
+  CI jobs are advisory but mandatory for a MoMWire update. The 0.102.0 matrix
+  re-ran with the same 10 pass / 2 known results. Gate: **5,179 passed, 1
+  skipped**. See [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md).
 
 - MW7 is **done 2026-12-07**. The experimental release review kept MoMWire
   experimental and made the optional adapter eligible for the next release.
@@ -20,15 +30,14 @@ MW4, MW5, MW6, and MW7 done; MW3 waived; MW8 maintenance next)
   from the optional `solvers` extra. The adapter pins `bs2`, reuses the NEC
   deck writer/parser/normalizer, keeps one resident `momwire-nec2c-bs2` worker
   with timeout/cancellation and restart, records solver/basis/engine/version
-  metadata in schema 77, and never falls back to `nec2c`. Gate: **5,178
+  metadata in schema 77, and never falls back to `nec2c`. Gate: **5,179
   passed, 1 skipped**. Evidence B; MW3 is waived. See
   [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md).
 
 - MW3 is **waived 2026-12-07**: no traceable measurement is available and none
-  is planned. MoMWire stays experimental and no accuracy claim is made. MW6 can
-  implement the optional experimental adapter; MW7 reviews the experimental
-  release. Promotion to a validated/high-fidelity mode remains unavailable until
-  a measurement exists. See the ADR-0063 amendment.
+  is planned. MoMWire stays experimental and no accuracy claim is made. MW6–MW8
+  are complete; promotion to a validated/high-fidelity mode remains unavailable
+  until a measurement exists. See the ADR-0063 amendment.
 
 - MW4 is **done 2026-12-07 on Linux**; Windows verification is pending. The
   selected lifecycle is one resident `momwire-nec2c-bs2` process per worker
@@ -39,13 +48,16 @@ MW4, MW5, MW6, and MW7 done; MW3 waived; MW8 maintenance next)
   results (1/320 and 3/640), so the in-process drop-in remains test-only. See
   [`MW4_LIFECYCLE.md`](MW4_LIFECYCLE.md).
 
-- MW5 is **done 2026-12-07**. The `solvers` optional extra pins
-  `momwire==0.100.0`; the MIT license is audited and the wheel matrix covers
+- MW5 is **done 2026-12-07**; MW8 later moved the extra to
+  `momwire>=0.100.0,<0.200` on Python 3.12+ with 0.102.0 locked. The MIT
+  license is audited and the wheel matrix covers
   Linux x86_64, Windows amd64, and macOS arm64. The extra adds about 53 MB of
   download / 160 MB installed; a frozen probe with `collect_all("momwire")`
-  grew from 339 MB to 387 MB. The base 0.15.0 bundle is unchanged, and the CI
-  job proposal is non-blocking until MW6. See
-  [`MW5_PACKAGING.md`](MW5_PACKAGING.md).
+  grew from 339 MB to 387 MB. The base 0.15.0 bundle is unchanged. MW8 later
+  updated the size estimate to about 54 MB download / 170 MB installed with
+  0.102.0 and added the advisory Linux/Windows CI jobs. See
+  [`MW5_PACKAGING.md`](MW5_PACKAGING.md) and
+  [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md).
 
 - MW2 is **complete 2026-12-07**. The dev-only cross-engine harness covers
   twelve cases: dipole, thick-wire `EK`, folded, NBS Yagi, Moxon, loop,
@@ -68,9 +80,9 @@ MW4, MW5, MW6, and MW7 done; MW3 waived; MW8 maintenance next)
   MoMWire as an opt-in experimental solver, application-level preference,
   solver/basis/version identity, per-model/spec capability gating, no solver
   mixing or silent fallback, evidence B while MW3 is waived, naming rules,
-  and kill criteria. No production code or dependency change. MW2 and MW4 are
-  complete; MW3 is waived (no measurement) and MW6 is next, followed by the
-  MW7 experimental review. See
+  and kill criteria. No production code or dependency change at MW1. MW2,
+  MW4, MW6, MW7, and MW8 are complete; MW3 is waived (no measurement) and
+  Windows console verification remains pending. See
   [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md).
 
 - PIO8 is **done 2026-12-07** after the manual desktop checklist passed with

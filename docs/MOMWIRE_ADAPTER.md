@@ -14,8 +14,13 @@ there is no "high accuracy" or "validated" claim.
 ## Enabling the adapter
 
 ```bash
-uv sync --extra solvers
+uv sync --extra solvers   # Python 3.12+
 ```
+
+The optional extra is installed on **Python 3.12+**; MoMWire 0.100.0 and
+0.102.0 currently fail to import on Python 3.11. A 3.11 application can still
+use an external 3.12 worker by setting `ANTENNADESK_MOMWIRE` to that
+environment's `momwire-nec2c-bs2`.
 
 Then open **Edit → Preferences → Solver** and choose **MoMWire
 (experimental)**. The option is disabled when the optional console script is
@@ -62,7 +67,7 @@ Schema **77** adds the optional `basis`, `engine`, and `experimental` fields to
 the persisted solver payload. A schema 76 container loads unchanged because
 the fields default; saving rewrites it as 77. Reports, comparison views, the
 status bar, and NEC deck comments use the display/export identity, for example
-`MoMWire (experimental) 0.100.0 · bs2 · momwire-nec2c-bs2 [sb]`.
+`MoMWire (experimental) 0.102.0 · bs2 · momwire-nec2c-bs2 [sb]`.
 
 ## Tests
 

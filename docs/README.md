@@ -100,6 +100,9 @@ of truth before adding another planning document.
   cancellation, timeout, crash recovery, and mixed-basis race.
 - [`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md) — MoMWire
   experimental release decision, evidence audit, and QA notes.
+- [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md) — MoMWire version
+  range, Python 3.12+ gate, Dependabot group, CI jobs, and update/rollback
+  policy.
 - [`MW5_PACKAGING.md`](MW5_PACKAGING.md) — MoMWire optional-extra packaging,
   licensing, size, and CI spike.
 - [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) — offscreen project-open,

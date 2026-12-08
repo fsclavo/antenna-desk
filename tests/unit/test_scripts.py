@@ -66,3 +66,13 @@ def test_cross_engine_reference_check_flags_a_gain_miss() -> None:
 
     assert failures
     assert "gain delta" in failures[0]
+
+
+def test_cross_engine_failure_filter_allows_known_differences() -> None:
+    module = _load_benchmark_module()
+
+    assert not module._has_failures(  # type: ignore[attr-defined]
+        [{"status": "pass"}, {"status": "known"}]
+    )
+    assert module._has_failures([{"status": "REF-FAIL"}])  # type: ignore[attr-defined]
+    assert module._has_failures([{"status": "DIFF"}])  # type: ignore[attr-defined]

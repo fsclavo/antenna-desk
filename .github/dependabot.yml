@@ -16,10 +16,18 @@ updates:
     groups:
       python:
         patterns: ["*"]
-        exclude-patterns: ["pyside6-essentials"]
+        exclude-patterns: ["pyside6-essentials", "momwire"]
       pyside6:
         patterns: ["pyside6-essentials"]
+      # MoMWire is the optional experimental solver. Keep its updates in a
+      # separate review group; never auto-merge them. Every update must pass
+      # the momwire-experimental CI jobs and the packaging/license checks.
+      momwire:
+        patterns: ["momwire"]
+        update-types: ["minor", "patch"]
     ignore:
+      - dependency-name: "momwire"
+        update-types: ["version-update:semver-major"]
       # PySide6 is deliberately pinned below 6.12: 6.12 triggered a shutdown
       # refcount crash with pyqtgraph. Qt minor upgrades need a separate,
       # deliberate evaluation, so they are not mixed with routine updates.

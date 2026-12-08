@@ -64,6 +64,7 @@ from antennadesk.simulation.nec2.parser import parse_nec2_output
 
 MOMWIRE_PYTHON = os.environ.get("MOMWIRE_PYTHON")
 NEC2C = os.environ.get("NEC2C")
+FAILURE_STATUSES = frozenset({"REF-FAIL", "DIFF", "NONDET", "run-failed"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -570,9 +571,18 @@ def _momwire_available() -> bool:
     return completed.returncode == 0
 
 
+def _has_failures(rows: Sequence[dict[str, object]]) -> bool:
+    return any(str(row.get("status")) in FAILURE_STATUSES for row in rows)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", nargs="*", default=[], help="limit to these case names")
+    parser.add_argument(
+        "--fail-on-failures",
+        action="store_true",
+        help="return 1 on reference, determinism, run, or unexpected cross-engine failures",
+    )
     parser.add_argument(
         "--check-determinism",
         action="store_true",
@@ -721,6 +731,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 }
             output.append(case_row)
         args.json_output.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n")
+    if args.fail_on_failures and _has_failures(rows):
+        return 1
     return 0
 
 

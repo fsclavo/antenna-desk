@@ -304,6 +304,108 @@ jobs:
           NEC2C: ${{ github.workspace }}/spikes/phase0/build/nec2c.exe
         run: uv run pytest tests/integration/simulation -q
 
+  momwire-experimental-linux:
+    name: MoMWire experimental (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Advisory until the experimental solver is promoted. A MoMWire update
+    # must still be reviewed with this job green; see docs/MW8_DEPENDENCY_POLICY.md.
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          prune-cache: true
+
+      - name: Build nec2c
+        run: bash spikes/phase0/scripts/build_nec2c.sh
+
+      - name: Sync with the optional solvers extra
+        run: uv sync --locked --extra solvers --python 3.12
+
+      - name: Verify the MoMWire worker
+        run: test -x .venv/bin/momwire-nec2c-bs2
+
+      - name: Cross-engine matrix
+        env:
+          MOMWIRE_PYTHON: ${{ github.workspace }}/.venv/bin/python
+          NEC2C: ${{ github.workspace }}/spikes/phase0/build/nec2c
+        run: |
+          uv run python scripts/benchmark_solver_engines.py             --check-determinism --fail-on-failures             --json-output /tmp/momwire-mw2.json
+
+      - name: Adapter smoke
+        env:
+          ANTENNADESK_MOMWIRE: ${{ github.workspace }}/.venv/bin/momwire-nec2c-bs2
+        run: uv run python scripts/momwire_adapter_smoke.py
+
+  momwire-experimental-windows:
+    name: MoMWire experimental (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 35
+    # Advisory until the experimental solver is promoted. The Windows
+    # console-hidden visual check remains a release gate.
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          prune-cache: true
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc make patch
+
+      - name: Build nec2c for Windows
+        shell: msys2 {0}
+        env:
+          CC: gcc
+        run: bash spikes/phase0/scripts/build_nec2c_windows.sh
+
+      - name: Sync with the optional solvers extra
+        run: uv sync --locked --extra solvers --python 3.12
+
+      - name: Verify the MoMWire worker
+        shell: pwsh
+        run: |
+          if (-not (Test-Path ".venv\Scripts\momwire-nec2c-bs2.exe")) {
+            throw "momwire-nec2c-bs2.exe was not installed"
+          }
+
+      - name: Cross-engine matrix
+        env:
+          MOMWIRE_PYTHON: ${{ github.workspace }}\.venv\Scripts\python.exe
+          NEC2C: ${{ github.workspace }}\spikes\phase0\build\nec2c.exe
+        run: |
+          uv run python scripts/benchmark_solver_engines.py `
+            --check-determinism --fail-on-failures `
+            --json-output "$env:TEMP\momwire-mw2.json"
+
+      - name: Adapter smoke
+        env:
+          ANTENNADESK_MOMWIRE: ${{ github.workspace }}\.venv\Scripts\momwire-nec2c-bs2.exe
+        run: uv run python scripts/momwire_adapter_smoke.py
+
   coverage:
     name: Coverage (Linux, with solver)
     runs-on: ubuntu-latest

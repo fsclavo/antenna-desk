@@ -39,7 +39,10 @@ antennadesk = "antennadesk.ui.app:main"
 
 [project.optional-dependencies]
 solvers = [
-    "momwire==0.100.0",
+    # MoMWire 0.100.0 and 0.102.0 fail to import on Python 3.11 (an upstream
+    # dataclass default), so the extra is installed on 3.12+ only. A 3.11 app
+    # can still use an external 3.12 worker via ANTENNADESK_MOMWIRE.
+    "momwire>=0.100.0,<0.200; python_version >= '3.12'",
 ]
 
 [dependency-groups]

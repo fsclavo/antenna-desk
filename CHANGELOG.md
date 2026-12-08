@@ -35,6 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   made the optional adapter eligible for the next release. No default change,
   no promotion, and no accuracy claim; MW3 remains waived. Windows console
   verification is pending.
+- **MoMWire dependency policy and 0.102.0 update (MW8).** The `solvers` extra
+  now allows `momwire>=0.100.0,<0.200` on Python 3.12+ and locks 0.102.0;
+  Python 3.11 is excluded because both 0.100.0 and 0.102.0 fail to import
+  there. Dependabot keeps MoMWire in a separate review group with no
+  auto-merge; advisory Linux/Windows CI jobs run the MW2 matrix and adapter
+  smoke. The 0.102.0 matrix stayed at 10 pass / 2 known. No default change or
+  accuracy claim.
 
 ## [0.15.0] - 2026-12-07
 

@@ -170,6 +170,18 @@ promotion, and no accuracy claim. The promotion branch remains unavailable
 until a traceable measurement reopens MW3. MW8 is the next maintenance step.
 See [`MW7_EXPERIMENTAL_REVIEW.md`](../MW7_EXPERIMENTAL_REVIEW.md).
 
+### 13. Amendment 2026-12-07 — MW8 dependency policy
+
+The optional `solvers` extra is `momwire>=0.100.0,<0.200` on **Python 3.12+**;
+the lock pins 0.102.0. Python 3.11 is excluded because both 0.100.0 and 0.102.0
+fail to import there; a 3.11 application can still use an external 3.12 worker
+through `ANTENNADESK_MOMWIRE`. Dependabot keeps `momwire` in a separate review
+group and never auto-merges. Every update must pass the MW2 matrix with
+`--fail-on-failures`, the adapter smoke, the Linux/Windows advisory CI jobs, and
+the packaging/license checks. A failed update is pinned back; the default
+`nec2c` path and the no-fallback rule are unchanged. The full procedure is in
+[`MW8_DEPENDENCY_POLICY.md`](../MW8_DEPENDENCY_POLICY.md).
+
 ## Consequences
 
 ### Positive

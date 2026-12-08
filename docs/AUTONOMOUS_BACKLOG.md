@@ -103,8 +103,8 @@ report format, or numerical reference. It scopes the "44 dB scale discussion"
 deferred by UX56–UX57. See §UX62.
 
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
-2026-12-01. `nec2c` remains the default. MW6 is implemented as an optional
-experimental path; MW7 reviews the experimental release. MW3 is **waived**
+2026-12-01. `nec2c` remains the default. MW6–MW8 are implemented; the optional
+adapter is experimental and eligible for the next release. MW3 is **waived**
 (2026-12-07): no traceable measurement is available, so the optional solver
 stays explicitly experimental and no "high accuracy" claim is made. See
 §Optional high-fidelity solver track.
@@ -210,7 +210,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | MW5 | Packaging, licensing, and CI spike | M | MW1 | **Done 2026-12-07; P1.** Added the `solvers` optional extra; MIT license audit, wheel matrix (Linux x86_64, Windows amd64, macOS arm64), ~53 MB download / ~160 MB installed delta, +48 MB frozen probe, license-notice collection, and a non-blocking CI/Dependabot proposal. See [`MW5_PACKAGING.md`](MW5_PACKAGING.md). |
 | MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Done 2026-12-07 on Linux; P2.** Adapter pins `bs2`, reuses the NEC deck writer/parser/normalizer, adds the application-level Solver preference, one resident worker with timeout/cancellation/restart, solver/basis/engine/experimental metadata (schema 77), capability gating, UI/help, reports/exports, and tests. No default change or silent fallback. Windows verification pending. See [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md). |
 | MW7 | Experimental release gate and evidence closure | M | MW6; MW3 only for promotion | **Done 2026-12-07; P2.** Reviewed the MW2 matrix, MW4 lifecycle, MW5 packaging, and MW6 adapter. Decision: keep MoMWire experimental and make the optional adapter eligible for the next release. No promotion, default change, or accuracy claim; Windows console verification pending. See [`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md). |
-| MW8 | Dependency maintenance and update automation | S | MW6 | **Planned; P3.** Version policy, optional-extra packaging, Dependabot/Renovate, cross-engine CI, upstream watch, and packaging rebuild procedure. No auto-merge. See §MW8. |
+| MW8 | Dependency maintenance and update automation | S | MW6 | **Done 2026-12-07; P3.** `solvers` is `momwire>=0.100.0,<0.200` on Python 3.12+ with 0.102.0 locked; 3.11 is excluded by an upstream import failure. Separate Dependabot `momwire` group, no auto-merge; advisory Linux/Windows `momwire-experimental` CI jobs run the MW2 matrix and adapter smoke. The 0.102.0 update kept 10 pass / 2 known. See [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md). |
 | QA1 | Property-based coverage expansion | S–M | none | **Planned 2026-12-02; P2.** Extend Hypothesis to persistence/container round trips, schema migrations, geometry/units/segmentation, optimizer determinism and bounds, and two-port invariants; keep the solver out of the property loop and add `@example` regressions. See §QA1. |
 | QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Planned 2026-12-02; P2.** Add a test-only fault matrix for atomic save/load, `nec2c` lifecycle, importers, and UI workers; assert rollback, cleanup, structured diagnostics, and no partial state. No production hooks or new dependency. See §QA2. |
 | QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Planned 2026-12-02; P3.** Classify survivors, add tests for real gaps, expand `mutmut` to high-value pure modules, and enforce a documented behavioral score only after three stable weekly runs. No UI mutation and no PR gate. See §QA3. |
@@ -4792,10 +4792,11 @@ XL effort and should not be promised as part of the initial family.
 
 ## Optional high-fidelity solver track (MW1–MW8, planned 2026-12-01)
 
-**Status:** planned post-1.2 and gated; no production code, dependency, schema,
-or UI change is authorized by this section. **Priorities:** P1 for the ADR and
-spikes, P2 for the experimental MVP, P3 for maintenance. **Owner approval:**
-given 2026-12-01 for a gated evaluation, not for a wholesale migration.
+**Status:** implemented 2026-12-07; MoMWire is experimental, optional, and
+eligible for the next release. MW3 is waived, so there is no accuracy claim.
+**Priorities:** P1 for the ADR and spikes, P2 for the experimental MVP, P3 for
+maintenance. **Owner approval:** given 2026-12-01 for a gated evaluation, not
+for a wholesale migration.
 
 **Motivation:** the 2026-12-01 evaluation found that MoMWire 0.100.0 with the
 Galerkin `bs2`/`sg` bases is numerically consistent with a published
@@ -4994,6 +4995,10 @@ no promotion without MW3.
 ### MW8 — Dependency maintenance and update automation
 
 **Priority:** P3. **Depends on:** MW6. **Size:** S.
+
+**Status 2026-12-07:** complete. The version range, Python 3.12+ gate,
+Dependabot group, advisory CI jobs, 0.102.0 verification, and rollback policy
+are recorded in [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md).
 
 Define the version policy and update workflow:
 
@@ -5306,12 +5311,17 @@ decision:
 | Physical antenna validation | Blocked on measurements; tracked as B4 in the active queue table | [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Segmented frequency plan in one NEC deck | Closed by ADR-0042; per-band batching retained | [`MULTIBAND_PERFORMANCE.md`](MULTIBAND_PERFORMANCE.md), [ADR-0042](ADR/0042-per-band-frequency-plan.md) |
 | True per-frequency simulation progress | Needs an ADR and benchmark to choose between chunked execution and incremental parsing; not justified until simulations are long enough | [`archive/backlog/workflow-and-sequencing.md`](archive/backlog/workflow-and-sequencing.md), [ADR-0042](ADR/0042-per-band-frequency-plan.md) |
-| Additional full-wave engines (MoMWire) | Owner approved a gated evaluation; optional experimental integration after MW6/MW7, with no "high accuracy" claim while MW3 is waived (2026-12-07) | MW1–MW8 in the active queue table, [`ROADMAP.md`](ROADMAP.md), [`spikes/momwire-solver-evaluation.md`](spikes/momwire-solver-evaluation.md) |
+| Additional full-wave engines (MoMWire) | Optional experimental adapter delivered and eligible for release (MW6/MW7); maintenance policy MW8; no "high accuracy" claim while MW3 is waived (2026-12-07) | MW1–MW8 in the active queue table, [`ROADMAP.md`](ROADMAP.md), [`spikes/momwire-solver-evaluation.md`](spikes/momwire-solver-evaluation.md) |
 | Live VNA control and release signing | Need hardware or release credentials | D1 and D3 in the active queue table, [`ROADMAP.md`](ROADMAP.md) |
 
 ## Current baseline
 
 - Schema: **77**; container version 1.
+- Full gate: **5,179 passed, 1 skipped** on 2026-12-07 after MW6–MW8.
+
+## Historical baseline (2026-12-02)
+
+- Schema at that time: **76**; container version 1.
 - Full gate: **5,099 passed, 1 skipped** on 2026-12-02 after DP3 phase 4
   (deterministic branch-length/impedance tolerance corners), DP3 phase 3
   (dual-polarization hybrid feed, schema 76, editor/help/reports, isolation and

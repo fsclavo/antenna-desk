@@ -19,6 +19,12 @@ solvers = ["momwire==0.100.0"]
 `uv sync --extra solvers` installs MoMWire 0.100.0. The base install is
 unchanged, and no production module imports MoMWire.
 
+> **MW8 update (2026-12-07):** the extra now allows `>=0.100.0,<0.200` on
+> Python 3.12+ and locks 0.102.0. Python 3.11 is excluded because both 0.100.0
+> and 0.102.0 fail to import there. The 0.102.0 Linux wheel is 18.4 MB, so the
+> size estimates below are essentially unchanged. See
+> [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md).
+
 ## Platform and wheel coverage
 
 MoMWire 0.100.0 publishes compiled wheels for Python 3.10–3.15:
