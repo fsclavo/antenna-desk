@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Tool-dialog layout track closed.** The dense layout files run in the
+  bounded CI batch. A 29-family plus Hexbeam matrix covers 1366×768 and
+  1920×965 in English and Spanish, Medium and Large fonts, and light/dark
+  palettes; the 43-dialog registry and 125%/150% offscreen scaling runs are
+  green. See UX68 and `docs/archive/qa/QA_PASS_2026-12-08_ux68.md`.
 - **Tool-dialog layout audit and migration.** Eleven high-risk tool dialogs
   (comparison, parameter sweep, robustness, tuning assistant, guided
   experiments, journal, journal entry, measurement comparison/sessions,

@@ -231,7 +231,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX65 | Family optimizer Results/Diagnostics tabs and Pareto policy | M–L | UX64 | **Implemented 2026-12-08; P1.** One result table with dynamic columns, a selection detail panel, and an optional Pareto filter/marker; the separate Pareto table is gone. Single-objective runs hide Pareto; multi-objective runs use only positive weighted metrics and explain empty/all/missing-metric cases. Export moved to Results; Run/Cancel/Apply/Close stay pinned. See §UX65. |
 | UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Implemented 2026-12-08; P2.** The element, length, and synthesis dialogs now use `ToolDialogFrame` with a scrollable body and pinned progress/action footer. Optional gain/F-B/efficiency/bandwidth/message columns hide when unavailable, and the element Pareto column appears only for multi-objective runs. Layout coverage populates results at 1100×965, 1366×768, and 1920×965. See §UX66 and the ADR-0065 amendment. |
 | UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Implemented 2026-12-08; P2.** A 43-dialog registry now measures every tool and generator dialog at 1366×768 and 1920×965 in EN/ES. Eleven high-risk dialogs moved to `ToolDialogFrame`; the rest pass the action-row guard, including large-font coverage for the migrated set. See §UX67 and `TOOL_DIALOG_LAYOUT.md`. |
-| UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Planned 2026-12-08; P2.** Run the full family × result × size × language × font matrix, add the dense layout files to the CI batch, record the Windows/Linux manual light-dark and 125%/150% check, and close ADR-0065, STATUS, CHANGELOG, and QA records. No skips or xfails. See §UX68. |
+| UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Implemented 2026-12-08; P2.** The dense layout files are in the 180 s CI batch. A 29-family + Hexbeam × size × language × font × theme matrix, a dark/large-font tool-dialog pass, and 125%/150% offscreen scaling runs are green. ADR-0065, STATUS, CHANGELOG, the inventory, and `QA_PASS_2026-12-08_ux68.md` are closed. No skips or xfails. See §UX68. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **Done 2026-12-02; P2; schema 76.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, hybrid input SWR, input-to-isolated-termination isolation, per-port powers/impedances, two feed lines, per-port matching/transformers, and deterministic branch-length/impedance tolerance corners. H/V ideal modes unchanged. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
@@ -4055,7 +4055,7 @@ test-only width increase: both hide the user-facing issue.
 
 ## Optimizer and tool-dialog layout (UX63–UX68, planned 2026-12-08)
 
-**Status:** UX63–UX67 implemented 2026-12-08; UX68 planned. **Priority:**
+**Status:** UX63–UX68 implemented and QA-closed 2026-12-08. **Priority:**
 UX63–UX65 P1; UX66–UX68 P2. **Recommended order:** UX63 → UX64 → UX65 →
 UX66 → UX67 → UX68. **Decision:** ADR-0065 accepted for UX63 and ADR-0066 for
 UX65.
@@ -4498,8 +4498,13 @@ backlog), and `ToolDialogFrame`.
 
 ### UX68 — Tool-dialog layout QA, CI, and documentation closure (P2, S–M)
 
-**Status:** planned 2026-12-08. **Depends on:** UX67. **Effort:** S–M
-(1–2 days plus manual QA).
+**Status:** implemented and QA-closed 2026-12-08. **Depends on:** UX67.
+**Effort:** S–M (1–2 days plus manual QA).
+
+**Measured result:** the 29-family + Hexbeam matrix, the 43-dialog registry,
+the dark/large-font pass, and the 125%/150% offscreen scaling runs are green.
+The dense files are in the bounded CI batch. See
+[`QA_PASS_2026-12-08_ux68.md`](archive/qa/QA_PASS_2026-12-08_ux68.md).
 
 **Scope:**
 

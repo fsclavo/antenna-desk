@@ -92,3 +92,13 @@ surfaces now use `ToolDialogFrame`; every other dialog passes the action-row,
 minimum-height, and no-nested-scroll guard at 1366×768 and 1920×965 in English
 and Spanish. The measured inventory is in
 [`TOOL_DIALOG_LAYOUT.md`](../TOOL_DIALOG_LAYOUT.md).
+
+## Closure 2026-12-08 — UX68
+
+The layout track is closed. The 43-dialog registry, the 29-family plus Hexbeam
+matrix, the dark/large-font tool-dialog pass, and the 125%/150% offscreen
+scaling runs are green. The dense files run in the bounded CI batch. The
+evidence is recorded in
+[`QA_PASS_2026-12-08_ux68.md`](../archive/qa/QA_PASS_2026-12-08_ux68.md). No
+solver, domain, schema, container, report, or numerical-reference change was
+introduced by the layout track.

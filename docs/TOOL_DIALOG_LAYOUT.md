@@ -84,3 +84,12 @@ None. Every dialog in the registry is measured. The five generator dialogs
 existing manual body scroll rather than `ToolDialogFrame`; they are not
 optimizer/tool result surfaces. No solver, schema, report, or numerical change
 is involved.
+
+## UX68 closure
+
+The dense registry and the UX68 matrix run in a bounded CI batch. The matrix
+covers all 29 optimizer families plus each published Hexbeam band at 1366×768
+and 1920×965, English and Spanish, Medium and Large fonts, and light/dark
+palettes. Offscreen scaling at 125% and 150% passes the registry and matrix.
+The QA record is
+[`QA_PASS_2026-12-08_ux68.md`](archive/qa/QA_PASS_2026-12-08_ux68.md).
