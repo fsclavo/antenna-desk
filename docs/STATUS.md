@@ -5,18 +5,20 @@
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
-0.16.0); **0.16.2 published 2026-12-08**; **parallel solver workers PW1–PW3
-implemented 2026-12-08 (PW4–PW5 pending)**; Windows timing optional
+0.16.0); **0.16.2 published 2026-12-08**; **parallel solver workers PW1–PW5
+implemented 2026-12-08**; Windows CI pool check and timing optional
 
 ## Where we are
 
-- Parallel solver workers **PW1–PW3 are implemented 2026-12-08** (ADR-0064):
+- Parallel solver workers **PW1–PW5 are implemented 2026-12-08** (ADR-0064):
   the solver capability reports a run ceiling, MoMWire owns a bounded resident
   worker pool, and the optimizer/band scheduler configures it, clamps it to the
   adapter, and resets to one worker afterward. The single- and multi-worker
   optimizer paths use the same generation-synchronous batch evaluation, so a
-  fixed seed and budget produce identical evaluations and best design. PW4
-  (engine-aware UI diagnostics) and PW5 (benchmark/QA closure) remain. See
+  fixed seed and budget produce identical evaluations and best design. The
+  worker controls are engine-aware, and a report-only benchmark plus a
+  real-worker integration test cover 1/2/4 workers. Windows CI pool verification
+  and optional desktop timing remain. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Parallel solver workers.
 
 - 0.16.2 is **published 2026-12-08**. It fixes the frozen Windows MoMWire
@@ -599,9 +601,9 @@ implemented 2026-12-08 (PW4–PW5 pending)**; Windows timing optional
 
 ## Next
 
-1. Finish the parallel solver worker track: **PW4** (engine-aware worker
-   diagnostics/help) and **PW5** (benchmark, cross-platform QA, closure).
-   PW1–PW3 are implemented 2026-12-08; see
+1. Verify the parallel solver worker track in Windows CI (the real-worker pool
+   integration test) and optionally record desktop timing. PW1–PW5 are
+   implemented 2026-12-08; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Parallel solver workers.
 2. Optionally record Windows timing numbers for a representative
    solve/optimization with the published **0.16.2** build. The functional

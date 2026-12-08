@@ -236,6 +236,25 @@ normal result/report path remains the single source of truth. The UI adapter
 registry is exhaustive: a supported optimizer cannot silently write into the
 basic dipole form.
 
+### Parallel solver runs
+
+`parallel_workers` is a budget of simultaneous independent solver runs, not a
+CPU/thread count. `SolverCapabilities.max_parallel_runs` reports the adapter
+ceiling; an adapter that owns a resident pool implements the optional
+`ConfigurableParallelism.set_parallel_workers()` seam. `OptimizeAntenna` and
+`AnalyzeBands` clamp the request, configure the adapter, evaluate one
+generation/band batch in submission order, and reset the adapter to one worker
+afterward. The single- and multi-worker optimizer paths share the same
+generation-synchronous batch evaluation, so a fixed seed and budget produce the
+same result at any worker count.
+
+`MoMWireSolver` keeps a bounded pool of resident `momwire-nec2c-bs2`
+processes. For more than one worker it sets one OpenMP/BLAS thread per process
+to avoid oversubscription; a single worker keeps the deck-sized rule. Feed
+wrappers delegate the budget to their base solver and serialize only their
+reconstruction branch. See ADR-0064 and
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Parallel solver workers.
+
 ## Geometry families and persistence (completed; physical validation deferred)
 
 The geometry work started with a vertical center-fed dipole in the existing

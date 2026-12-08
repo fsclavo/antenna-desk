@@ -232,9 +232,22 @@ class FamilyOptimizationDialog(QDialog):
         self._seed_runs.valueChanged.connect(self._seed_runs_changed)
 
         self._workers = QSpinBox(self)
-        self._workers.setRange(1, MAX_UI_PARALLEL_WORKERS)
-        self._workers.setValue(default_parallel_workers())
-        self._workers.setToolTip(translator.t("optimize.workers_hint"))
+        solver_max_workers = max(1, solver.capabilities().max_parallel_runs)
+        max_workers = min(MAX_UI_PARALLEL_WORKERS, solver_max_workers)
+        self._max_workers_allowed = max_workers
+        self._workers.setRange(1, max_workers)
+        self._workers.setValue(min(default_parallel_workers(), max_workers))
+        self._workers.setEnabled(max_workers > 1)
+        workers_hint = translator.t("optimize.workers_hint")
+        if max_workers <= 1:
+            workers_hint = translator.t("parallel.workers_serial_hint")
+        else:
+            workers_hint = (
+                f"{workers_hint} {translator.t('parallel.workers_limit', count=max_workers)}"
+            )
+        self._workers.setToolTip(workers_hint)
+        self._workers.setWhatsThis(workers_hint)
+        self._workers.setAccessibleDescription(workers_hint)
 
         self._max_boom = QDoubleSpinBox(self)
         self._max_boom.setSpecialValueText(translator.t("optimize.no_limit"))
@@ -927,7 +940,6 @@ class FamilyOptimizationDialog(QDialog):
             self._budget,
             self._seed,
             self._seed_runs,
-            self._workers,
             self._max_boom,
             self._max_turning,
             self._table,
@@ -936,6 +948,7 @@ class FamilyOptimizationDialog(QDialog):
             self._scope_label,
         ):
             widget.setEnabled(not running)
+        self._workers.setEnabled(not running and self._max_workers_allowed > 1)
         mode = self._mode_value()
         self._band_edges.setEnabled(not running and mode is not OptimizationMode.SINGLE)
         self._robust_tolerance.setEnabled(not running and mode is OptimizationMode.ROBUST)

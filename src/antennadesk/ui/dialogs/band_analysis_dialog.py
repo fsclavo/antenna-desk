@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ...application.ports.antenna_solver import AntennaSolver
 from ...domain.design.band_plan import (
     DEFAULT_BAND_POINTS,
     BandDefault,
@@ -51,6 +52,7 @@ class BandAnalysisDialog(QDialog):
         *,
         current_frequency_hz: float,
         selected_plan: BandPlan | None = None,
+        solver: AntennaSolver | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -75,9 +77,25 @@ class BandAnalysisDialog(QDialog):
         self._preset.currentIndexChanged.connect(self._apply_preset)
 
         self._workers = QSpinBox(self)
-        self._workers.setRange(1, MAX_UI_PARALLEL_WORKERS)
-        self._workers.setValue(default_parallel_workers())
-        self._workers.setToolTip(translator.t("band.workers_hint"))
+        max_workers = MAX_UI_PARALLEL_WORKERS
+        if solver is not None:
+            max_workers = min(
+                MAX_UI_PARALLEL_WORKERS,
+                max(1, solver.capabilities().max_parallel_runs),
+            )
+        self._workers.setRange(1, max_workers)
+        self._workers.setValue(min(default_parallel_workers(), max_workers))
+        self._workers.setEnabled(max_workers > 1)
+        workers_hint = translator.t("band.workers_hint")
+        if max_workers <= 1:
+            workers_hint = translator.t("parallel.workers_serial_hint")
+        else:
+            workers_hint = (
+                f"{workers_hint} {translator.t('parallel.workers_limit', count=max_workers)}"
+            )
+        self._workers.setToolTip(workers_hint)
+        self._workers.setWhatsThis(workers_hint)
+        self._workers.setAccessibleDescription(workers_hint)
 
         self._table = QTableWidget(0, 3, self)
         self._table.setHorizontalHeaderLabels(

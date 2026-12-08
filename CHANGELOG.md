@@ -23,6 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   runs can overlap, and `set_parallel_workers()` is forwarded to the base
   solver.
 
+### Changed
+
+- The family optimizer and band-analysis dialogs take their worker limit from
+  the active solver, disable the control when the adapter is serial, and
+  explain the limit in English and Spanish. The new report-only benchmark and
+  a real-worker integration test cover 1/2/4-worker runs without a wall-time
+  CI gate.
+
 
 ## [0.16.2] - 2026-12-08
 

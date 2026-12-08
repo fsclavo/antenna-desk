@@ -31,6 +31,7 @@ class FakeSolver:
             supports_perfect_ground=True,
             supports_finite_ground=True,
             supports_extended_thin_wire_kernel=True,
+            max_parallel_runs=8,
         )
 
     def validate(

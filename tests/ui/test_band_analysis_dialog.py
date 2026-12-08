@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+from dataclasses import replace
+
+from main_window_support import FakeSolver
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QSpinBox
 from pytestqt.qtbot import QtBot
@@ -10,6 +13,43 @@ from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.design.band_plan import default_band_plan
 from antennadesk.ui.dialogs.band_analysis_dialog import PRESET_CURRENT, BandAnalysisDialog
 from antennadesk.ui.i18n import Language, Translator
+
+
+def test_band_dialog_disables_workers_for_a_serial_solver(qtbot: QtBot) -> None:
+    class SerialSolver(FakeSolver):
+        def capabilities(self):
+            return replace(super().capabilities(), max_parallel_runs=1)
+
+    default = default_band_plan(OCFDParameters(frequency_hz=7_100_000.0, total_length_m=20.4))
+    dialog = BandAnalysisDialog(
+        Translator(Language.ENGLISH),
+        default,
+        current_frequency_hz=7_100_000.0,
+        solver=SerialSolver(),
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog.workers() == 1
+    assert not dialog._workers.isEnabled()
+    assert "one simulation" in dialog._workers.toolTip().lower()
+
+
+def test_band_dialog_limits_workers_to_the_solver_ceiling(qtbot: QtBot) -> None:
+    class TwoWorkerSolver(FakeSolver):
+        def capabilities(self):
+            return replace(super().capabilities(), max_parallel_runs=2)
+
+    default = default_band_plan(OCFDParameters(frequency_hz=7_100_000.0, total_length_m=20.4))
+    dialog = BandAnalysisDialog(
+        Translator(Language.ENGLISH),
+        default,
+        current_frequency_hz=7_100_000.0,
+        solver=TwoWorkerSolver(),
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog.workers() <= 2
+    assert "up to 2" in dialog._workers.toolTip().lower()
 
 
 def test_band_dialog_preselects_the_family_default(qtbot: QtBot) -> None:

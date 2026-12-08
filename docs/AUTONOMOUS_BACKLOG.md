@@ -254,8 +254,8 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PW1 | Parallel solver execution contract and ADR | S–M | none | **Implemented 2026-12-08; P1.** `SolverCapabilities.max_parallel_runs`, the optional `ConfigurableParallelism` control, wrapper delegation, thread-budget policy, and ADR-0064 are in place. The adapter ceiling is queryable without a solve. See §PW1. |
 | PW2 | MoMWire resident worker pool | L | PW1 | **Implemented 2026-12-08; P1.** Bounded pool of resident `momwire-nec2c-bs2` processes with lazy start, warm reuse, crash replacement, per-worker stderr, close-all, and one-thread-per-worker env when N > 1. Default current size 1 keeps single runs unchanged; supported ceiling 8. See §PW2. |
 | PW3 | Bounded deterministic evaluation scheduler | M | PW1; PW2 soft | **Implemented 2026-12-08; P1.** Optimizer and band analysis resolve/clamp the adapter budget, configure the pool, reset to one worker after the operation, and use one generation-synchronous batch path for 1 vs N. Submission order, progress, cancellation, and error isolation are preserved. See §PW3. |
-| PW4 | Engine-aware worker controls and diagnostics | S–M | PW2, PW3; UX64 | **Planned 2026-12-08; P2.** Show the effective parallelism for the active engine, clamp/disable the control when the adapter is serial, and add EN/ES help and accessible descriptions. Keep the workers row in UX64's Advanced section. See §PW4. |
-| PW5 | Parallel worker benchmark, cross-platform QA, and closure | S | PW2–PW4 | **Planned 2026-12-08; P2.** Add a report-only benchmark for 1/2/4 workers on Linux and Windows, a deterministic CI concurrency smoke, installed-bundle cleanup checks, and the ADR/docs/QA closure. Record measured speedup and limits; make no wall-time gate. See §PW5. |
+| PW4 | Engine-aware worker controls and diagnostics | S–M | PW2, PW3; UX64 | **Implemented 2026-12-08; P2.** The family and band dialogs take the maximum from `SolverCapabilities`, disable the control for a serial adapter, clamp the default, and describe the limit in EN/ES tooltips/What's This. See §PW4. |
+| PW5 | Parallel worker benchmark, cross-platform QA, and closure | S | PW2–PW4 | **Implemented 2026-12-08; P2.** `scripts/benchmark_parallel_optimization.py` records 1/2/4-worker runs; a real-worker integration test covers Linux and Windows; the UI/ADR/docs/QA are updated. The light-deck startup tradeoff is recorded; no wall-time CI gate. See §PW5 and [`QA_PASS_2026-12-08_parallel_workers.md`](archive/qa/QA_PASS_2026-12-08_parallel_workers.md). |
 | QA1 | Property-based coverage expansion | S–M | none | **Planned 2026-12-02; P2.** Extend Hypothesis to persistence/container round trips, schema migrations, geometry/units/segmentation, optimizer determinism and bounds, and two-port invariants; keep the solver out of the property loop and add `@example` regressions. See §QA1. |
 | QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Planned 2026-12-02; P2.** Add a test-only fault matrix for atomic save/load, `nec2c` lifecycle, importers, and UI workers; assert rollback, cleanup, structured diagnostics, and no partial state. No production hooks or new dependency. See §QA2. |
 | QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Planned 2026-12-02; P3.** Classify survivors, add tests for real gaps, expand `mutmut` to high-value pure modules, and enforce a documented behavioral score only after three stable weekly runs. No UI mutation and no PR gate. See §QA3. |
@@ -5662,9 +5662,8 @@ auto-merge. Dependabot does not cover C++ wheel/platform or PyInstaller risk.
 
 ## Parallel solver workers (PW1–PW5, planned 2026-12-08)
 
-**Status:** PW1–PW3 implemented 2026-12-08; PW4–PW5 planned.
-**Priority:** PW1–PW3 P1; PW4–PW5 P2. **Recommended order:**
-PW1 → PW2 → PW3 → PW4 → PW5. PW1 can run
+**Status:** PW1–PW5 implemented 2026-12-08; Windows CI pool verification and
+optional desktop timing remain. **Priority:** PW1–PW3 P1; PW4–PW5 P2. PW1 can run
 alongside UX63; PW2–PW3 should land before the next optimization-performance
 release, after UX63–UX65 so the optimizer dialog layout is stable.
 
@@ -5892,7 +5891,7 @@ in-flight solver calls. The helper must own shutdown, not the callers.
 
 ### PW4 — Engine-aware worker controls and diagnostics (P2, S–M)
 
-**Status:** planned 2026-12-08. **Depends on:** PW2, PW3; coordinate with
+**Status:** implemented 2026-12-08. **Depends on:** PW2, PW3; coordinate with
 UX64. **Effort:** S–M (2–3 days).
 
 **Scope:**
@@ -5941,7 +5940,7 @@ in its final Advanced location, or keep the patch text-only until then.
 
 ### PW5 — Parallel worker benchmark, cross-platform QA, and closure (P2, S)
 
-**Status:** planned 2026-12-08. **Depends on:** PW2–PW4. **Effort:** S
+**Status:** implemented 2026-12-08. **Depends on:** PW2–PW4. **Effort:** S
 (1–2 days plus the benchmark run).
 
 **Scope:**

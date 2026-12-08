@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
 
 import pytest
 from main_window_support import FakeSolver
@@ -328,6 +329,33 @@ def test_family_dialog_exposes_bounded_parallel_workers(qtbot: QtBot) -> None:
 
     assert 1 <= dialog._workers.value() <= 4
     assert "worker" in dialog._workers.toolTip().lower()
+
+
+def test_family_dialog_disables_workers_for_a_serial_solver(qtbot: QtBot) -> None:
+    class SerialSolver(FakeSolver):
+        def capabilities(self):
+            return replace(super().capabilities(), max_parallel_runs=1)
+
+    dialog = _dialog(solver=SerialSolver())
+    qtbot.addWidget(dialog)
+
+    assert dialog._workers.maximum() == 1
+    assert dialog._workers.value() == 1
+    assert not dialog._workers.isEnabled()
+    assert "one simulation" in dialog._workers.toolTip().lower()
+
+
+def test_family_dialog_limits_workers_to_the_solver_ceiling(qtbot: QtBot) -> None:
+    class TwoWorkerSolver(FakeSolver):
+        def capabilities(self):
+            return replace(super().capabilities(), max_parallel_runs=2)
+
+    dialog = _dialog(solver=TwoWorkerSolver())
+    qtbot.addWidget(dialog)
+
+    assert dialog._workers.maximum() == 2
+    assert 1 <= dialog._workers.value() <= 2
+    assert "up to 2" in dialog._workers.toolTip().lower()
 
 
 def test_family_dialog_runs_and_applies_best(qtbot: QtBot) -> None:

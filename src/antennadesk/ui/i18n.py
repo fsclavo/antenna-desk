@@ -8303,6 +8303,20 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "más CPU y memoria. Usá 1 para modelos grandes o memoria limitada."
         ),
     },
+    "parallel.workers_serial_hint": {
+        Language.ENGLISH: (
+            "The active solver runs one simulation at a time; parallel workers "
+            "are unavailable for this engine."
+        ),
+        Language.SPANISH: (
+            "El solver activo ejecuta una simulación por vez; los workers "
+            "paralelos no están disponibles para este motor."
+        ),
+    },
+    "parallel.workers_limit": {
+        Language.ENGLISH: "This run can use up to {count} parallel runs.",
+        Language.SPANISH: "Esta ejecución puede usar hasta {count} ejecuciones en paralelo.",
+    },
     "band.preset.default": {
         Language.ENGLISH: "Family default",
         Language.SPANISH: "Predeterminado de la familia",

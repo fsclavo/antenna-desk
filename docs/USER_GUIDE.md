@@ -2733,6 +2733,15 @@ lengths and included angles are optimized together, with a constraint that keeps
 the wires distinct. For a Moxon, width, depth, both tip lengths, height, and
 radius are searched jointly.
 
+The family optimizer also sets **Parallel workers** (1–4, default
+`min(4, max(1, CPU count - 1))`). Each worker is one independent solver run;
+`nec2c` launches a process per run, and MoMWire keeps a warm resident worker
+pool. The same seed and budget produce the same evaluations and best design for
+any worker count. More workers reduce wall time on heavy candidate sets but use
+more CPU and memory; very small decks can be dominated by worker startup, so
+reduce the count when the run is short. Feed-network reconstruction is
+serialized inside its wrapper; normal family candidates can overlap.
+
 ### Families without an optimizer
 
 The Optimize action is disabled, with a tooltip explaining the reason, for:

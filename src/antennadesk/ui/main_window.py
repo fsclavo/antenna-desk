@@ -4490,6 +4490,7 @@ class MainWindow(QMainWindow):
             default,
             current_frequency_hz=design.parameters.frequency_hz,
             selected_plan=saved_plan,
+            solver=self._solver,
             parent=self,
         )
         if dialog.exec() != QDialog.DialogCode.Accepted:
