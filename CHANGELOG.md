@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Family optimizer action bar stays on screen.** Tool dialogs now use a
+  scrollable body with a pinned footer and a screen clamp; the family
+  optimizer's variable/evaluation/Pareto tables are bounded and the layout is
+  rechecked after results, failure, and teardown. Footer visibility is covered
+  at 1100×820, 1100×965, and 1366×768 in English and Spanish. See ADR-0065.
+
 ## [0.17.0] - 2026-12-08
 
 ### Added

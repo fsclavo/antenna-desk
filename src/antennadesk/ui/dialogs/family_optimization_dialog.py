@@ -14,7 +14,6 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDialog,
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
@@ -23,10 +22,10 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QTableWidget,
     QTableWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -65,13 +64,13 @@ from ...domain.optimization.summary import (
 from ...domain.optimization.variables import OptimizationVariable, VariableKind
 from ...domain.simulation.spec import SimulationSpec
 from ...reporting.optimizer_csv import write_optimization_csv
-from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
 from ..parallelism import MAX_UI_PARALLEL_WORKERS, default_parallel_workers
 from ..units import DisplayUnits, LengthPolicy, UnitSystem
 from ..widgets.form_units import LengthField, LengthFieldSpec
 from ..widgets.task_progress import TaskProgressBar, TaskProgressState
+from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.family_optimization_worker import FamilyOptimizationWorker
 from ..workers.task_runner import TaskRunner
 
@@ -98,7 +97,7 @@ class BandPlanSource(StrEnum):
     FALLBACK = "fallback"
 
 
-class FamilyOptimizationDialog(QDialog):
+class FamilyOptimizationDialog(ToolDialogFrame):
     """One dialog for every registered family optimizer."""
 
     def __init__(
@@ -120,7 +119,11 @@ class FamilyOptimizationDialog(QDialog):
         display_units: DisplayUnits | None = None,
         candidate_spec_builder: Callable[[AntennaDesignParameters], SimulationSpec] | None = None,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(
+            title=translator.t("optimize.family_title"),
+            initial_size=(1_100, 820),
+            parent=parent,
+        )
         self._translator = translator
         self._unit_system = unit_system
         self._display_units = display_units or DisplayUnits(
@@ -153,9 +156,6 @@ class FamilyOptimizationDialog(QDialog):
         self._seed_runs_user_set = False
         self._run_estimated_evaluations = 0
         self._last_progress_emit = 0.0
-
-        self.setWindowTitle(translator.t("optimize.family_title"))
-        self.resize(*scaled_dialog_size(1_100, 820))
 
         self._objective = QComboBox(self)
         for objective in sorted(descriptor.objectives, key=lambda item: item.value):
@@ -310,6 +310,9 @@ class FamilyOptimizationDialog(QDialog):
         self._table.verticalHeader().setVisible(False)
         self._table.horizontalHeader().setStretchLastSection(True)
         self._table.itemChanged.connect(self._use_changed)
+        self._table.setMinimumHeight(120)
+        self._table.setMaximumHeight(180)
+        self._table.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._populate_variables()
         self._initial_hint = QLabel(translator.t("optimize.initial_no_clamp"), self)
         self._initial_hint.setWordWrap(True)
@@ -324,6 +327,9 @@ class FamilyOptimizationDialog(QDialog):
         self._evaluations.setAlternatingRowColors(True)
         self._evaluations.verticalHeader().setVisible(False)
         self._evaluations.horizontalHeader().setStretchLastSection(True)
+        self._evaluations.setMinimumHeight(120)
+        self._evaluations.setMaximumHeight(180)
+        self._evaluations.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._evaluations_label = QLabel(translator.t("optimize.evaluations"), self)
 
         self._summary = QLabel(self)
@@ -352,6 +358,9 @@ class FamilyOptimizationDialog(QDialog):
         self._pareto.horizontalHeader().setStretchLastSection(True)
         self._pareto_label.setVisible(False)
         self._pareto.setVisible(False)
+        self._pareto.setMinimumHeight(120)
+        self._pareto.setMaximumHeight(180)
+        self._pareto.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
         self._run = QPushButton(translator.t("optimize.run_family"), self)
         self._cancel = QPushButton(translator.t("optimize.cancel_run"), self)
@@ -470,25 +479,27 @@ class FamilyOptimizationDialog(QDialog):
         buttons.addWidget(self._apply_best_swr)
         buttons.addWidget(self._close)
 
-        layout = QVBoxLayout(self)
-        layout.addLayout(form)
-        layout.addWidget(self._matching_override_warning)
-        layout.addWidget(self._last_summary_label)
-        layout.addWidget(self._locked_hint)
-        layout.addWidget(self._table, 1)
-        layout.addWidget(self._initial_hint)
-        layout.addWidget(self._quality_note)
-        layout.addWidget(self._evaluations_label)
-        layout.addWidget(self._evaluations, 1)
-        layout.addWidget(self._pareto_label)
-        layout.addWidget(self._pareto, 1)
-        layout.addWidget(self._summary)
-        layout.addWidget(self._swr_hint)
-        layout.addWidget(self._verification)
-        layout.addWidget(self._sensitivity)
-        layout.addWidget(self._recommendations)
-        layout.addWidget(self._task_progress)
-        layout.addLayout(buttons)
+        content = self.content_layout
+        content.addLayout(form)
+        content.addWidget(self._matching_override_warning)
+        content.addWidget(self._last_summary_label)
+        content.addWidget(self._locked_hint)
+        content.addWidget(self._table)
+        content.addWidget(self._initial_hint)
+        content.addWidget(self._quality_note)
+        content.addWidget(self._evaluations_label)
+        content.addWidget(self._evaluations)
+        content.addWidget(self._pareto_label)
+        content.addWidget(self._pareto)
+        content.addWidget(self._summary)
+        content.addWidget(self._swr_hint)
+        content.addWidget(self._verification)
+        content.addWidget(self._sensitivity)
+        content.addWidget(self._recommendations)
+        content.addStretch(1)
+
+        self.footer_layout.addWidget(self._task_progress)
+        self.footer_layout.addLayout(buttons)
 
         self._ready = True
         self._objective_changed()
@@ -1123,12 +1134,14 @@ class FamilyOptimizationDialog(QDialog):
             self._recommendations.setText(
                 self._recommendations_text(result.summary.recommendations)
             )
+        self.content_changed()
 
     def _on_failed(self, message: str) -> None:
         self._task_progress.fail("progress.failed")
         self._swr_hint.clear()
         self._swr_hint.setVisible(False)
         self._summary.setText(self._translator.t("error.optimize", message=message))
+        self.content_changed()
         QMessageBox.critical(
             self,
             self.windowTitle(),
@@ -1138,6 +1151,7 @@ class FamilyOptimizationDialog(QDialog):
     def _on_thread_finished(self) -> None:
         self._cancel_token = None
         self._update_controls()
+        self.content_changed()
 
     def _populate_evaluations(self, result: OptimizeAntennaResult) -> None:
         from ...domain.optimization.engine import rank_evaluations

@@ -7,8 +7,8 @@ from dataclasses import replace
 
 import pytest
 from main_window_support import FakeSolver
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog
+from PySide6.QtCore import QRect, Qt
+from PySide6.QtWidgets import QDialog, QWidget
 from pytestqt.qtbot import QtBot
 
 from antennadesk.application.cancellation import EventCancelToken
@@ -989,3 +989,27 @@ def test_family_dialog_ignores_a_second_start(
 
     assert calls == []
     qtbot.waitUntil(lambda: not dialog._runner.is_running, timeout=20_000)
+
+
+def test_family_dialog_keeps_the_footer_inside_small_screens(qtbot: QtBot) -> None:
+    dialog = _dialog(language=Language.SPANISH)
+    qtbot.addWidget(dialog)
+    dialog._summary.setText("Resumen largo de la optimización. " * 20)
+    dialog._recommendations.setText("Recomendación larga en español. " * 40)
+    dialog._verification.setText("Verificación de semillas larga. " * 20)
+    dialog._evaluations.setRowCount(40)
+    dialog.show()
+
+    for width, height in ((1_100, 820), (1_100, 965), (1_366, 768)):
+        dialog.set_available_geometry_override(QRect(0, 0, width, height))
+        dialog.resize(width, height)
+        dialog.content_changed()
+        qtbot.wait(5)
+
+        assert dialog.footer.isVisible()
+        assert dialog.footer.geometry().bottom() <= dialog.height()
+        assert dialog.height() <= height
+        assert not dialog.scroll_area.horizontalScrollBar().isVisible()
+
+    assert dialog.footer.parent() is dialog
+    assert dialog.footer not in dialog.scroll_area.widget().findChildren(QWidget)

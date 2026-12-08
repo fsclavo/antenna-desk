@@ -105,7 +105,7 @@ published checksums below are authoritative.
 - [x] The Windows tag job ran the frozen and installed smoke tests, including
   `--check-accelerator`, and the real two-worker pool test ran on Linux and
   Windows in the tag CI.
-- [ ] Optional: record desktop timing.
+- Timing was not measured by the owner; no timing claim is made.
 
 The locally built artifacts are pre-tag checks; the tag workflow rebuild is
 authoritative.

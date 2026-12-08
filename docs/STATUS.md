@@ -6,9 +6,16 @@
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 0.16.0); **0.17.0 published 2026-12-08 with parallel solver workers PW1–PW5**;
-desktop timing optional
+UX63 tool-dialog screen-fit implemented 2026-12-08
 
 ## Where we are
+
+- UX63 is **implemented 2026-12-08** (ADR-0065). `ToolDialogFrame` gives the
+  family optimizer a scrollable body and a pinned footer, clamps itself to the
+  available screen, and rechecks the layout after results/failure/teardown.
+  Footer visibility is covered at 1100×820, 1100×965, and 1366×768 in English
+  and Spanish. UX64–UX68 (tabs, result consolidation, migrations) remain. See
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX63.
 
 - 0.17.0 is **published 2026-12-08**. It publishes the parallel solver worker
   track PW1–PW5: a bounded MoMWire resident pool, deterministic 1..N optimizer
@@ -603,11 +610,10 @@ desktop timing optional
 
 ## Next
 
-1. Optionally record Windows desktop timing for the published **0.17.0**
-   parallel worker track. The functional and no-console checks passed; the tag
-   workflow ran the frozen/installed smoke tests and the real pool test on both
-   platforms. See
-   [`RELEASE_QA_0.17.0.md`](archive/releases/RELEASE_QA_0.17.0.md).
+1. Continue the optimizer/tool-dialog layout track: **UX64** (Configuration
+   tab and progressive disclosure), then UX65–UX68. UX63 is implemented; see
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Optimizer and tool-dialog
+   layout.
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.

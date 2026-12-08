@@ -226,7 +226,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX60 | Layout-based dialog sizing and Yagi table width | S–M | UX59 | **Done 2026-11-27; Windows CI verified by UX61.** Initial width grows to the form minimum only when needed and stays under the `scaled_dialog_size()` screen cap; the Yagi table no longer uses `AdjustToContents`; the Basic Antenna template value has a compact policy. All 26 dialogs remain free of horizontal scrolling at 920 px and Large font locally; no 1000 px exception or column collapse was needed. See §UX60. |
 | UX61 | Large-font layout guard, Windows closure, and docs | S–M | UX58–UX60 | **Done 2026-11-27.** 26 dialogs × EN/ES × Medium/Large × (920×640 + initial size); no horizontal scrollbar, actions visible/outside the scroll. Windows 3.12/3.13 layout batch: 330 passed. README `tests` badge passing. Manual Linux/Windows light-dark and 125%/150% checklist passed. See §UX61. |
 | UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
-| UX63 | Tool-dialog screen-fit contract and family optimizer hotfix | S–M | none | **Planned 2026-12-08; P1.** Add the tool-dialog frame contract (scrollable body, pinned footer, screen clamp) and migrate the family optimizer as its first consumer. After a populated run, the footer stays visible at 1100×820, 1100×965, and 1366×768; no horizontal scrollbar; the result-dependent minimum-height regression is covered. No solver, domain, schema, or numerical change. See §UX63. |
+| UX63 | Tool-dialog screen-fit contract and family optimizer hotfix | S–M | none | **Implemented 2026-12-08; P1.** `ToolDialogFrame` owns a scrollable body, pinned footer, screen clamp, and deterministic geometry override; the family optimizer is its first consumer with bounded tables and `content_changed()` after results/failure/teardown. Footer visibility is tested at 1100×820, 1100×965, and 1366×768. No solver, domain, schema, or numerical change. See §UX63 and ADR-0065. |
 | UX64 | Family optimizer Configuration tab and progressive disclosure | M | UX63 | **Planned 2026-12-08; P1.** Introduce Configuration / Results / Diagnostics tabs; move seed, workers, and geometric limits into a collapsed Advanced section; show tolerance only in robust mode; hide inactive objective/mode rows; merge the scope row into the mode hint. Applies to all 29 supported optimizer parameter types, including Hexbeam per-band descriptors, with no family-specific branches. EN/ES help and manifest coverage. See §UX64. |
 | UX65 | Family optimizer Results/Diagnostics tabs and Pareto policy | M–L | UX64 | **Planned 2026-12-08; P1.** One result table with dynamic columns, a selection detail panel, and an optional Pareto filter; no simultaneous ranking and Pareto tables. Single-objective runs hide Pareto by default; multi-objective runs use only active weighted metrics and explain the front. Auto-switch to Results after a run; export moves to Results; Apply remains reachable in the pinned footer. See §UX65. |
 | UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Planned 2026-12-08; P2.** Migrate the element, length, and synthesis dialogs to the tool-dialog frame and the consolidated result pattern. Populate results before layout assertions; footer visible at 1366×768 and 1920×965 in EN/ES; existing Pareto-column behavior in the element optimizer is preserved. See §UX66. |
@@ -4055,9 +4055,9 @@ test-only width increase: both hide the user-facing issue.
 
 ## Optimizer and tool-dialog layout (UX63–UX68, planned 2026-12-08)
 
-**Status:** planned 2026-12-08; not active. **Priority:** UX63–UX65 P1;
-UX66–UX68 P2. **Recommended order:** UX63 → UX64 → UX65 → UX66 → UX67 → UX68.
-**Decision:** ADR-0065, to be accepted as the first step of UX63 before code.
+**Status:** UX63 implemented 2026-12-08; UX64–UX68 planned. **Priority:**
+UX63–UX65 P1; UX66–UX68 P2. **Recommended order:** UX63 → UX64 → UX65 →
+UX66 → UX67 → UX68. **Decision:** ADR-0065 accepted for UX63.
 
 ### Trigger and measured baseline
 
@@ -4167,8 +4167,8 @@ semantics.
 
 ### UX63 — Tool-dialog screen-fit contract and family optimizer hotfix (P1, S–M)
 
-**Status:** planned 2026-12-08. **Depends on:** none. **Effort:** S–M
-(2–3 days, including the ADR).
+**Status:** implemented 2026-12-08; ADR-0065 accepted. **Depends on:** none.
+**Effort:** S–M (2–3 days, including the ADR).
 
 **Scope:**
 
@@ -5663,7 +5663,7 @@ auto-merge. Dependabot does not cover C++ wheel/platform or PyInstaller risk.
 ## Parallel solver workers (PW1–PW5, planned 2026-12-08)
 
 **Status:** PW1–PW5 implemented, CI-verified, and published in 0.17.0
-(2026-12-08); optional desktop timing remains. **Priority:** PW1–PW3 P1;
+(2026-12-08); desktop timing is not planned. **Priority:** PW1–PW3 P1;
 PW4–PW5 P2. PW1 can run
 alongside UX63; PW2–PW3 should land before the next optimization-performance
 release, after UX63–UX65 so the optimizer dialog layout is stable.
