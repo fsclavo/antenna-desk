@@ -1,23 +1,26 @@
 # Project status
 
-**Updated:** 2026-12-07
-**Latest published release:** `0.16.0` (2026-12-08)
+**Updated:** 2026-12-08
+**Latest published release:** `0.16.1` (2026-12-08)
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
-0.16.0); **0.16.1 prepared, not yet published**; Windows console visual check
-pending
+0.16.0); **0.16.1 published 2026-12-08**; Windows console visual check pending
 
 ## Where we are
 
-- 0.16.1 is **prepared 2026-12-08**, not yet tagged or published. It is a
-  patch for the `ProjectReadError` unknown-design path plus the test/CI
-  coverage and timeout follow-up. No solver, schema, or UI behavior changes;
-  the 0.16.0 features and bundled MoMWire worker are unchanged. The main CI
-  is green and the Linux artifacts are checksummed. See
+- 0.16.1 is **published 2026-12-08**. It is a patch for the
+  `ProjectReadError` unknown-design path plus the test/CI coverage and
+  timeout follow-up. No solver, schema, or UI behavior changes; the 0.16.0
+  features and bundled MoMWire worker are unchanged. The tag workflow
+  [`48076569103`](https://github.com/fsclavo/antenna-desk/actions/runs/48076569103)
+  published **12 assets** (six packages and six checksums); all six checksums
+  verify. The published wheel, AppImage, and Debian package report `0.16.1`
+  and resolve the bundled MoMWire worker; the Windows zip contains the worker
+  and the MoMWire/SciPy licenses. See
   [`RELEASE_QA_0.16.1.md`](archive/releases/RELEASE_QA_0.16.1.md).
 
-- 0.16.0 is **published 2026-12-08**. It contains schema 77, the optional
+- 0.16.0 is the **previous release, published 2026-12-08**. It contains schema 77, the optional
   experimental MoMWire adapter through the bundled worker, the MW8 dependency
   policy, and the progress-label fix. The tag workflow
   [`48059110041`](https://github.com/fsclavo/antenna-desk/actions/runs/48059110041)
@@ -574,9 +577,10 @@ pending
 
 ## Next
 
-1. Tag and publish **0.16.1** after the Windows tag workflow passes. Verify the
-   published checksums and, on a Windows desktop, the installer/portable zip and
-   the console-hidden worker behavior. Checks are in
+1. On a Windows desktop, verify the published **0.16.1** installer/portable zip
+   and the console-hidden worker behavior. The tag workflow already ran the
+   frozen `--version`, `--check-solver`, `--check-momwire`, install, and uninstall
+   smoke tests. Checks are in
    [`RELEASE_QA_0.16.1.md`](archive/releases/RELEASE_QA_0.16.1.md).
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path; a Windows console
