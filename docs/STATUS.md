@@ -5,9 +5,17 @@
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
-0.16.0); Windows console visual check pending
+0.16.0); **0.16.1 prepared, not yet published**; Windows console visual check
+pending
 
 ## Where we are
+
+- 0.16.1 is **prepared 2026-12-08**, not yet tagged or published. It is a
+  patch for the `ProjectReadError` unknown-design path plus the test/CI
+  coverage and timeout follow-up. No solver, schema, or UI behavior changes;
+  the 0.16.0 features and bundled MoMWire worker are unchanged. The main CI
+  is green and the Linux artifacts are checksummed. See
+  [`RELEASE_QA_0.16.1.md`](archive/releases/RELEASE_QA_0.16.1.md).
 
 - 0.16.0 is **published 2026-12-08**. It contains schema 77, the optional
   experimental MoMWire adapter through the bundled worker, the MW8 dependency
@@ -566,10 +574,10 @@ done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 
 ## Next
 
-1. Verify the published **0.16.0** artifacts on the target desktops, including
-   the Windows installer/portable zip and the console-hidden worker behavior.
-   Publication checks are in
-   [`RELEASE_QA_0.16.0.md`](archive/releases/RELEASE_QA_0.16.0.md).
+1. Tag and publish **0.16.1** after the Windows tag workflow passes. Verify the
+   published checksums and, on a Windows desktop, the installer/portable zip and
+   the console-hidden worker behavior. Checks are in
+   [`RELEASE_QA_0.16.1.md`](archive/releases/RELEASE_QA_0.16.1.md).
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path; a Windows console
    visual check remains pending. Keep DP5 blocked on the boom ADR and a

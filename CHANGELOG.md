@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-08
+
+### Fixed
+
+- **Unknown project designs fail with a structured read error.** `ReadProject`
+  now wraps the `KeyError` raised by `Project.design_by_id()` in
+  `ProjectReadError`, matching the existing `ValueError` path. No solver,
+  schema, or UI behavior changes.
+
+### Changed
+
+- Test and CI follow-up: MoMWire adapter and read-project coverage, feed-wrapper
+  coverage, and a 600 s bound for the main-window UI batches. The published
+  0.16.0 artifacts are unchanged.
+
 ## [0.16.0] - 2026-12-08
 
 This release adds the optional experimental MoMWire adapter, schema 77 solver
