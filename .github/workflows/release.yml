@@ -213,9 +213,15 @@ jobs:
           Start-Process -FilePath $installer -ArgumentList "/S" -Wait
           $installDir = Join-Path $env:ProgramFiles "AntennaDesk"
           $exe = Join-Path $installDir "AntennaDesk.exe"
+          $worker = Join-Path $installDir "momwire-nec2c-bs2.exe"
           $uninstaller = Join-Path $installDir "Uninstall.exe"
           if (-not (Test-Path $exe)) { throw "installed executable missing: $exe" }
+          if (-not (Test-Path $worker)) { throw "installed MoMWire worker missing: $worker" }
           if (-not (Test-Path $uninstaller)) { throw "uninstaller missing: $uninstaller" }
+          $workerCheck = Start-Process -FilePath $worker -ArgumentList "--check-accelerator" -Wait -PassThru
+          if ($workerCheck.ExitCode -ne 0) {
+            throw "installed MoMWire worker did not load its compiled accelerator"
+          }
           $desktopLink = Join-Path ([Environment]::GetFolderPath("Desktop")) "AntennaDesk.lnk"
           if (-not (Test-Path $desktopLink)) { throw "desktop shortcut missing: $desktopLink" }
           $env:QT_QPA_PLATFORM = "offscreen"

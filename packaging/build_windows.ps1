@@ -89,6 +89,10 @@ $Worker = Join-Path $Bundle "momwire-nec2c-bs2.exe"
 if (-not (Test-Path $Worker)) {
   throw "PyInstaller did not produce $Worker"
 }
+& $Worker --check-accelerator
+if ($LASTEXITCODE -ne 0) {
+  throw "the bundled MoMWire worker did not load its compiled accelerator"
+}
 & $Worker -version
 if ($LASTEXITCODE -ne 0) { throw "the bundled MoMWire worker failed its version check" }
 uv run --extra solvers python scripts\momwire_adapter_smoke.py --executable $Worker

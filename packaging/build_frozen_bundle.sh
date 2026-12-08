@@ -54,6 +54,10 @@ if [[ ! -x "$WORKER" ]]; then
   echo "PyInstaller did not produce $WORKER" >&2
   exit 1
 fi
+if ! "$WORKER" --check-accelerator; then
+  echo "the bundled MoMWire worker did not load its compiled accelerator" >&2
+  exit 1
+fi
 "$WORKER" -version
 if ! "$BUNDLE/AntennaDesk" --check-momwire | grep -q "momwire-nec2c-bs2"; then
   echo "the frozen application cannot locate the bundled MoMWire worker" >&2

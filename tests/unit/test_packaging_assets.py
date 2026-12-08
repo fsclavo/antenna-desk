@@ -38,6 +38,7 @@ def test_windows_build_script_builds_zip_and_installer() -> None:
     assert "check_bundle_licenses.py" in text
     assert "momwire-nec2c-bs2" in text
     assert "momwire_adapter_smoke.py" in text
+    assert "--check-accelerator" in text
     assert "Get-FileHash" in text
     assert "Sign-Binary" in text
 
@@ -49,6 +50,7 @@ def test_release_workflow_builds_and_tests_the_installer() -> None:
     assert "Build Windows bundle and installer" in text
     assert "Smoke test Windows installer" in text
     assert "Uninstall.exe" in text
+    assert "--check-accelerator" in text
     assert "dist/*-setup.exe" in text
     assert "dist/*-setup.exe.sha256" in text
     assert "Generate wheel and sdist checksums" in text
@@ -77,7 +79,24 @@ def test_pyinstaller_spec_builds_the_momwire_worker_in_the_same_bundle() -> None
     text = (ROOT / "packaging" / "antennadesk.spec").read_text(encoding="utf-8")
 
     assert 'collect_all("momwire")' in text
+    assert 'collect_delvewheel_libs_directory("momwire")' in text
+    assert '(source, "momwire")' in text
     assert "momwire_worker_entry.py" in text
     assert 'name="momwire-nec2c-bs2"' in text
     assert "worker_exe" in text
     assert "worker_analysis.binaries" in text
+
+
+def test_frozen_bundle_script_gates_the_accelerator() -> None:
+    text = (ROOT / "packaging" / "build_frozen_bundle.sh").read_text(encoding="utf-8")
+
+    assert "--check-accelerator" in text
+    assert "did not load its compiled accelerator" in text
+
+
+def test_worker_entry_exposes_the_accelerator_gate() -> None:
+    text = (ROOT / "packaging" / "momwire_worker_entry.py").read_text(encoding="utf-8")
+
+    assert "--check-accelerator" in text
+    assert "accelerator_variant" in text
+    assert "PURE-PYTHON FALLBACK" in text

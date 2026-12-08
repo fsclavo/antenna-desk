@@ -5,9 +5,18 @@
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
-0.16.0); **0.16.1 published 2026-12-08**; Windows console visual check pending
+0.16.0); **0.16.1 published 2026-12-08; 0.16.2 prepared**; Windows console
+visual check pending
 
 ## Where we are
+
+- 0.16.2 is **prepared 2026-12-08**. It fixes the frozen Windows MoMWire worker
+  silently running the pure-Python fallback: the vendored OpenMP/MSVC DLLs were
+  only in `_internal/momwire.libs`, so the extension's loader did not find them.
+  The bundle now also places them beside the `.pyd` files, and the build and
+  installer smoke tests gate on the worker's `--check-accelerator`. No schema,
+  project-format, default-solver, or Linux bundle change. See
+  [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
 
 - 0.16.1 is **published 2026-12-08**. It is a patch for the
   `ProjectReadError` unknown-design path plus the test/CI coverage and

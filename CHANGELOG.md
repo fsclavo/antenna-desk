@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-08
+
+### Fixed
+
+- **The Windows MoMWire worker now loads its compiled accelerator.** The
+  vendored `libomp140`/`msvcp140` DLLs were collected only into
+  `_internal/momwire.libs`, where the frozen process did not resolve them for
+  the extension modules, so every Windows solve silently ran the pure-Python
+  path. The bundle now also places those DLLs beside the `.pyd` files, matching
+  MoMWire's own frozen-engine recipe. The Windows and Linux build scripts fail
+  if `momwire.accelerator_variant` is `None`, and the installer smoke test runs
+  the installed worker's `--check-accelerator`. The default solver, schema,
+  project format, and Linux bundle content are unchanged.
+
 ## [0.16.1] - 2026-12-08
 
 ### Fixed

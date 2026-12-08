@@ -1,9 +1,9 @@
 # Bundled MoMWire worker (spike B)
 
-**Date:** 2026-12-07
+**Date:** 2026-12-08
 
-**Status:** Linux verified; Windows bundle built and smoke-tested by the
-0.16.0 tag workflow; console visual check pending
+**Status:** Linux verified; Windows bundle built and smoke-tested; the 0.16.1
+accelerator fallback is fixed in 0.16.2; console visual check pending
 **Related:** [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md),
 [`MW5_PACKAGING.md`](MW5_PACKAGING.md),
 [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md)
@@ -67,6 +67,41 @@ The 0.16.0 tag workflow built the Windows bundle and ran the frozen
 tests successfully. The visual console-hidden check still needs a Windows
 desktop. The advisory `MoMWire experimental (Windows)` CI job tests the
 source/console-script path, not the frozen bundle.
+
+## Windows accelerator fallback (0.16.2)
+
+The 0.16.0/0.16.1 Windows worker ran, but every solve took the pure-Python
+path: a single worker process at one core with long runtimes. The worker's
+stderr carried the MoMWire warning:
+
+```text
+momwire: a compiled accelerator is installed but no variant imported
+(tried: avx2, sse2, legacy); falling back to the slower pure-Python path.
+```
+
+PyInstaller collected the wheel's vendored `libomp140` and `msvcp140` DLLs into
+`_internal/momwire.libs`. The delvewheel `__init__` patch adds that directory
+with `os.add_dll_directory`, but the frozen process still did not resolve the
+extension's dependencies from it. MoMWire's own frozen-engine recipe avoids
+the problem by placing the OpenMP runtime beside the collected `.pyd` files,
+where the Windows loader looks first.
+
+The fix:
+
+- `packaging/antennadesk.spec` calls
+  `collect_delvewheel_libs_directory("momwire")` and adds the same DLLs with
+  destination `momwire`, so `_internal/momwire/` contains `libomp140…dll` and
+  `msvcp140…dll` next to `_accelerators_*.pyd`.
+- `packaging/momwire_worker_entry.py` exposes `--check-accelerator`, which
+  prints the loaded variant and fails on the pure-Python fallback (including
+  the per-variant import error when it fails).
+- `packaging/build_windows.ps1` and `packaging/build_frozen_bundle.sh` run that
+  gate before packaging; the release workflow also runs it from the installed
+  Windows bundle. A build can no longer ship a silent pure-Python worker.
+
+The accelerator is still single-threaded per solve. Optimization runs its
+solve calls serially in the one resident worker, so the fix removes the
+pure-Python penalty but does not parallelize a sweep across cores.
 
 ## Decision
 

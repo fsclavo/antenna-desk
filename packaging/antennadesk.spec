@@ -7,7 +7,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_delvewheel_libs_directory
 
 ROOT = Path(SPECPATH).resolve().parent
 SRC = ROOT / "src"
@@ -23,6 +23,16 @@ datas = [
 # bundle. Both executables share _internal; PyInstaller deduplicates the
 # common Python, Qt, NumPy, and SciPy binaries.
 momwire_datas, momwire_binaries, momwire_hiddenimports = collect_all("momwire")
+
+# On Windows the compiled extensions import the OpenMP/MSVC runtime DLLs from
+# the wheel's momwire.libs directory. PyInstaller collects them there, but the
+# frozen process does not resolve an extension's dependencies from that
+# subdirectory, so momwire falls back to pure Python (the 0.16.1 Windows
+# worker was ~20x slower for this reason). Put the same DLLs beside the .pyd
+# files, where the Windows loader looks first. This mirrors MoMWire's own
+# eznec_freeze recipe. On other platforms the helper is a no-op.
+_delvewheel_datas, momwire_libs = collect_delvewheel_libs_directory("momwire")
+momwire_binaries += [(source, "momwire") for source, _dest in momwire_libs]
 
 analysis = Analysis(
     [str(ROOT / "packaging" / "antennadesk_entry.py")],
