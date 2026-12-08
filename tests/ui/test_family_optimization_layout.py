@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from main_window_support import FakeSolver
+from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QWidget
 from pytestqt.qtbot import QtBot
 
@@ -82,6 +83,21 @@ def test_family_dialog_has_three_configuration_tabs(qtbot: QtBot) -> None:
     assert dialog._tabs.tabText(1)
     assert dialog._tabs.tabText(2)
     assert dialog._tabs.currentWidget() is dialog._configuration_page
+
+
+def test_scope_label_is_inside_the_configuration_page(qtbot: QtBot) -> None:
+    dialog = _dipole_dialog()
+    qtbot.addWidget(dialog)
+    dialog.show()
+    qtbot.wait(1)
+
+    assert dialog._scope_label.isVisibleTo(dialog)
+    assert dialog._scope_label.parent() is dialog._configuration_page
+    assert dialog._scope.parent() is dialog._configuration_page
+    tab_bar = dialog._tabs.tabBar()
+    tab_bar_bottom = tab_bar.mapTo(dialog, QPoint(0, tab_bar.height())).y()
+    scope_top = dialog._scope_label.mapTo(dialog, QPoint(0, 0)).y()
+    assert scope_top >= tab_bar_bottom
 
 
 def test_advanced_section_is_collapsed_until_toggled(qtbot: QtBot) -> None:

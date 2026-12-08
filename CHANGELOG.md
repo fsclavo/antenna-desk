@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Family optimizer scope label overlay.** The `Evaluation scope` label was
+  created without a layout row and floated over the tab bar. It is now a normal
+  form row under the evaluation mode, with a regression test that checks it
+  stays inside the Configuration page below the tabs.
 - **Family optimizer action bar stays on screen.** Tool dialogs now use a
   scrollable body with a pinned footer and a screen clamp; the family
   optimizer's variable/evaluation/Pareto tables are bounded and the layout is
