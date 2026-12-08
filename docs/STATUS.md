@@ -1,14 +1,22 @@
 # Project status
 
 **Updated:** 2026-12-08
-**Latest published release:** `0.16.2` (2026-12-08)
+**Latest published release:** `0.16.2` (2026-12-08); **0.17.0 prepared**
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
-0.16.0); **0.16.2 published 2026-12-08**; **parallel solver workers PW1–PW5
-implemented and CI-verified 2026-12-08**; desktop timing optional
+0.16.0); **0.16.2 published 2026-12-08**; **0.17.0 prepared with parallel
+solver workers PW1–PW5 (CI-verified 2026-12-08)**; desktop timing optional
 
 ## Where we are
+
+- 0.17.0 is **prepared 2026-12-08**. It publishes the parallel solver worker
+  track PW1–PW5: a bounded MoMWire resident pool, deterministic 1..N optimizer
+  evaluations, engine-aware worker controls, and a report-only benchmark. No
+  schema, project-format, default-solver, or numerical-reference change. Main
+  CI is green, including the Linux and Windows real-worker pool tests; the tag
+  workflow will rebuild the packages. See
+  [`RELEASE_QA_0.17.0.md`](archive/releases/RELEASE_QA_0.17.0.md).
 
 - Parallel solver workers **PW1–PW5 are implemented 2026-12-08** (ADR-0064):
   the solver capability reports a run ceiling, MoMWire owns a bounded resident
@@ -601,9 +609,10 @@ implemented and CI-verified 2026-12-08**; desktop timing optional
 
 ## Next
 
-1. Optionally record desktop timing for the parallel worker track. PW1–PW5 are
-   implemented and CI-verified 2026-12-08; see
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Parallel solver workers.
+1. Tag and publish **0.17.0** after the prepared release commit is green, then
+   verify the published checksums. Optionally record desktop timing for the
+   parallel worker track. See
+   [`RELEASE_QA_0.17.0.md`](archive/releases/RELEASE_QA_0.17.0.md).
 2. Optionally record Windows timing numbers for a representative
    solve/optimization with the published **0.16.2** build. The functional
    Windows check and the no-console check passed; the tag workflow ran the

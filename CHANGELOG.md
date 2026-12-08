@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-08
+
 ### Added
 
 - **MoMWire parallel optimization.** The resident adapter now owns a bounded
