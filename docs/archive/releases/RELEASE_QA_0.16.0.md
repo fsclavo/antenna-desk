@@ -116,9 +116,11 @@ published artifacts were unaffected.
 
 A follow-up on `main` adds MoMWire adapter coverage for version/warmup/worker
 failure, malformed output, stderr, lock timeout/cancel, and writer errors
-(simulation coverage is above 90%), and raises the main-window UI batch
-timeout to 600 s. The next tag/release should be green; the v0.16.0 artifacts
-and checksums remain valid.
+(simulation coverage is above 90%), adds read-project and feed-wrapper tests
+(application coverage is above 91%), wraps an unknown design read in
+`ProjectReadError`, and raises the main-window UI batch timeout to 600 s. The
+next tag/release should be green; the v0.16.0 artifacts and checksums remain
+valid.
 
 ## Known limitations
 

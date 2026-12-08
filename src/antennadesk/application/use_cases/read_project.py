@@ -132,7 +132,7 @@ class ReadProject:
         design_id = request.design_id or project.designs[0].id
         try:
             project.design_by_id(design_id)
-        except ValueError as exc:
+        except (KeyError, ValueError) as exc:
             raise ProjectReadError(exc, session_loaded=True) from exc
         if progress is not None:
             progress("status.loading_results")

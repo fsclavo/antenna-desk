@@ -558,3 +558,31 @@ def test_reconstruction_failure_is_reported_as_a_solver_error() -> None:
     assert len(result.diagnostics) == 1
     assert result.diagnostics[0].code == "hybrid.solve_failed"
     assert "fake reconstruction failed" in result.diagnostics[0].message
+
+
+class _CloseTrackingBase:
+    def __init__(self) -> None:
+        self.closed = False
+
+    def close(self) -> None:
+        self.closed = True
+
+
+def test_hybrid_feed_close_delegates_to_the_base() -> None:
+    base = _CloseTrackingBase()
+
+    HybridFeedSolver(base).close()  # type: ignore[arg-type]
+
+    assert base.closed is True
+
+
+def test_hybrid_feed_close_tolerates_a_base_without_close() -> None:
+    HybridFeedSolver(object()).close()  # type: ignore[arg-type]
+
+
+def test_hybrid_feed_capabilities_and_version_delegate() -> None:
+    base = FakeTwoPortSolver(_diagonal_admittance(50.0))
+    wrapper = HybridFeedSolver(base)
+
+    assert wrapper.capabilities() == base.capabilities()
+    assert wrapper.version() == base.version()

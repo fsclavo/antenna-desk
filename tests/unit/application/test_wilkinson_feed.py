@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -265,3 +266,57 @@ def test_wilkinson_empty_snapshot_list_keeps_patterns_at_every_frequency() -> No
     assert result.status is SimulationStatus.COMPLETED
     assert len(result.frequencies) == 3
     assert all(point.far_field for point in result.frequencies)
+
+
+class _CloseTrackingBase:
+    def __init__(self) -> None:
+        self.closed = False
+
+    def close(self) -> None:
+        self.closed = True
+
+
+def test_wilkinson_feed_close_delegates_to_the_base() -> None:
+    base = _CloseTrackingBase()
+
+    WilkinsonFeedSolver(base).close()  # type: ignore[arg-type]
+
+    assert base.closed is True
+
+
+def test_wilkinson_feed_close_tolerates_a_base_without_close() -> None:
+    WilkinsonFeedSolver(object()).close()  # type: ignore[arg-type]
+
+
+def test_wilkinson_feed_capabilities_and_version_delegate() -> None:
+    base = FakeSweepSolver(_diagonal_admittance(50.0))
+    wrapper = WilkinsonFeedSolver(base)
+
+    assert wrapper.capabilities() == base.capabilities()
+    assert wrapper.version() == base.version()
+
+
+def test_wilkinson_feed_validate_accepts_matching_ports() -> None:
+    wrapper = WilkinsonFeedSolver(FakeSweepSolver(_diagonal_admittance(50.0)))
+    spec = SimulationSpec(
+        frequency_plan=FrequencyPlan.single(FREQUENCY_HZ),
+        feed_network=_wilkinson_feed_spec(),
+    )
+
+    assert wrapper.validate(_two_port_model(), spec) == ()
+
+
+def test_wilkinson_feed_validate_reports_a_port_count_mismatch() -> None:
+    wrapper = WilkinsonFeedSolver(FakeSweepSolver(_diagonal_admittance(50.0)))
+    spec = SimulationSpec(
+        frequency_plan=FrequencyPlan.single(FREQUENCY_HZ),
+        feed_network=replace(
+            _wilkinson_feed_spec(),
+            port_count=3,
+            feed_line_lengths_m=(1.0, 1.0, 1.0),
+        ),
+    )
+
+    diagnostics = wrapper.validate(_two_port_model(), spec)
+
+    assert [diagnostic.code for diagnostic in diagnostics] == ["wilkinson.port_count_mismatch"]
