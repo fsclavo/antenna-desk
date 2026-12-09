@@ -10,7 +10,8 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
 **0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
-**PF3 lazy pattern loading: PF3d consumers implemented, PF3e benchmark next**
+**PF3 lazy pattern loading implemented and closed 2026-12-09 (PF3e benchmark
+recorded); UX73 desktop integration is next**
 
 ## Where we are
 
@@ -30,8 +31,8 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
   fixes container version 2 / schema 78, per-run pattern entries and a manifest
   index, container version 1 read compatibility, the explicit
   `NO_PATTERN`/`NOT_LOADED`/`AVAILABLE`/`PRUNED` state, save/compact copying, and
-  the consumer migration order. No code or project-format change has landed;
-  PF3b (container v2 pattern entries and validation) is the next slice.
+  the consumer migration order. All PF3 slices are now implemented and the
+  track is closed.
 
 - **PF3b is implemented 2026-12-09.** Container version 2 and schema 78 store
   far-field points in per-run `patterns/<ordinal>.json` entries with an ordered
@@ -48,6 +49,13 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
   keeps its embedded-pattern parity path. Full suite: **5,448 passed, 1
   skipped**. Consumer views still use the fully materialized path until PF3d.
   See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
+
+- **PF3e is implemented and PF3 is closed 2026-12-09.** The I/O benchmark adds
+  `select-summary` and `load-patterns` steps: summary selection is **0.04 s /
+  56.5 MB peak RSS** versus **5.83 s / 593.3 MB** for the full 2° run; the
+  first run's five patterns load in **4.22 s / 401.1 MB**. Lazy save/compact
+  remain **1.35 s / 44.1 MB** and **0.35 s / 43.9 MB**. See
+  [`VALIDATION_PLAN.md`](VALIDATION_PLAN.md#pf3-lazy-pattern-benchmark-2026-12-09).
 
 - **PF3d is implemented 2026-12-09.** Project and design reads hydrate a
   pattern-free single-run summary; the Pattern tab/3D surface requests patterns
@@ -635,7 +643,7 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
   entries and serialize only new runs. Design-only recovery and
   **File → Save Design Only...** are available, and `PreparedProject` reports
   honest compressed/expanded sizes. PF2 streaming write is **done 2026-11-27**
-  (see below). PF3 pattern-level lazy loading is the **next product wave**;
+  (see below). PF3 pattern-level lazy loading is **implemented and closed**;
   [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md) accepts container v2 /
   schema 78 with pattern entries and v1 read compatibility. See
   [`ADR-0050`](ADR/0050-zip-project-container.md).
@@ -700,10 +708,9 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Start **PF3e**, the memory/wall-time benchmark and PF3 closure. PF3d is
-   implemented; see
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading)
-   and [`ROADMAP.md`](ROADMAP.md#next-wave--pf3-pattern-level-lazy-loading-planned-2026-12-09).
+2. Start **UX73a**, the Qt desktop identity fix (`antennadesk` desktop file
+   name) before UX69–UX72 and the next tagged release. PF3 is closed; see
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX73.
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.

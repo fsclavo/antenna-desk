@@ -62,6 +62,8 @@ DEFAULT_RAW_MB: Final = 8
 STEPS: Final = (
     "open",
     "select",
+    "select-summary",
+    "load-patterns",
     "save",
     "save-lazy",
     "compact",
@@ -269,6 +271,34 @@ def _run_step(path: Path, step: str) -> None:
             _line(
                 f"select: loaded_runs={len(session.cached_runs())} "
                 f"band={analysis is not None} single={run is not None}",
+                elapsed,
+            )
+        )
+        return
+    if step == "select-summary":
+        run_id = session.latest_run_id(design_id)
+        run = session.load_run_without_patterns(run_id) if run_id is not None else None
+        state = session.pattern_state(run_id).value if run_id is not None else "none"
+        points = sum(len(item.far_field) for item in run.result.frequencies) if run else 0
+        elapsed = time.perf_counter() - started
+        print(
+            _line(
+                f"select-summary: patterns={state} points={points}",
+                elapsed,
+            )
+        )
+        return
+    if step == "load-patterns":
+        run_id = session.latest_run_id(design_id)
+        run = session.load_run_without_patterns(run_id) if run_id is not None else None
+        patterns = session.load_patterns(run_id) if run_id is not None else ()
+        elapsed = time.perf_counter() - started
+        print(
+            _line(
+                f"load-patterns: patterns={len(patterns)} "
+                f"points={sum(len(item.far_field) for item in patterns)} "
+                f"state={session.pattern_state(run_id).value if run_id else 'none'} "
+                f"summary={run is not None}",
                 elapsed,
             )
         )

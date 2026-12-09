@@ -63,6 +63,27 @@ Phase 1 tests are organized as follows:
   ensure them before use. Container v1 keeps its embedded-pattern parity path.
 - The example project is regenerated in the current container format.
 
+### PF3 lazy-pattern benchmark (2026-12-09)
+
+`uv run python scripts/benchmark_project_io.py --step all` on the default
+synthetic project (4 runs, 5 patterns per run, 2° grid, 8 MB raw text per run;
+118 MB expanded, 1.1 MB container). Each step ran in its own process.
+
+| Step | Time | Peak RSS | `tracemalloc` peak |
+|---|---:|---:|---:|
+| open (lazy runs) | 0.01 s | 40.3 MB | 0.2 MB |
+| select full run | 5.83 s | 593.3 MB | 348.8 MB |
+| select pattern-free summary | 0.04 s | 56.5 MB | 21.6 MB |
+| load first run's patterns after summary | 4.22 s | 401.1 MB | 204.6 MB |
+| save (materialized) | 38.05 s | 1,467.8 MB | 815.7 MB |
+| save-lazy | 1.35 s | 44.1 MB | 3.6 MB |
+| compact (materialized) | 27.51 s | 1,468.0 MB | 815.7 MB |
+| compact-lazy | 0.35 s | 43.9 MB | 3.6 MB |
+
+The summary path is about 146× faster and uses about 537 MB less peak RSS than
+the full selected run. Loading one run's five patterns is measured separately
+and stays at 401.1 MB. No number is a CI gate.
+
 ## Phase 2 — adapter and numerical references
 
 The adapter is tested at three levels:

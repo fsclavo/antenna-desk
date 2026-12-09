@@ -1,6 +1,6 @@
 # ADR-0067 — Pattern entries and lazy pattern loading
 
-- **Status:** accepted 2026-12-09; PF3a–PF3d implemented, PF3e pending
+- **Status:** accepted 2026-12-09; PF3a–PF3e implemented and closed 2026-12-09
 - **Date:** 2026-12-09
 - **Supersedes:** none
 - **Related:** ADR-0050, ADR-0057, `docs/AUTONOMOUS_BACKLOG.md` §PF3/PF3a
@@ -163,6 +163,7 @@ Costs and limitations:
   Pattern/3D surface, worker-backed tab loading, and export-time hydration;
   comparison continues to use freshly simulated runs.
 - **PF3e:** memory/wall-time benchmark, full gate, and QA closure.
+  **Implemented and closed 2026-12-09.**
 
 No solver, numerical, electromagnetic-model, or report-format change is part of
 PF3.

@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **PF3 lazy-pattern benchmark and closure.** The project I/O benchmark now
+  measures summary selection and first-pattern loading. On the default
+  synthetic project, summary selection dropped from 5.83 s / 593.3 MB to
+  0.04 s / 56.5 MB; the first run's five patterns load separately in 4.22 s /
+  401.1 MB. Lazy save/compact remain 1.35 s / 44.1 MB and 0.35 s / 43.9 MB.
+  The PF3 track is closed. No solver, numerical, or report-format change.
 - **Lazy pattern consumers (PF3d).** Project and design reads now hydrate a
   pattern-free run summary; the Pattern tab requests the far-field patterns in
   a worker thread, reports/exports ensure them before use, and container v1

@@ -215,14 +215,14 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 
 | ID | Task | Size | Depends on | Acceptance |
 |---|---|---|---|---|
-| PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. PF2 is done; PF3 is the next wave. See §PF1. |
+| PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. PF2 and PF3 are done. See §PF1. |
 | PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
-| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a–PF3d (implemented) | **Next product wave, in progress 2026-12-09.** Far-field patterns are stored as validated per-run entries; summaries hydrate without patterns and the Pattern/3D surface loads them in a worker. PF3e benchmark/closure remains. See §PF3. |
+| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a–PF3e (implemented) | **Implemented and closed 2026-12-09.** Far-field patterns are stored as validated per-run entries; summaries hydrate without patterns, the Pattern/3D surface loads them in a worker, and reports/exports hydrate them before use. See §PF3. |
 | PF3a | Pattern-entry ADR | S | PF1/PF2 closed | **Accepted 2026-12-09.** Decided the entry layout, manifest metadata, container v2 / schema 78 with v1 read compatibility, explicit pattern state, limits, save/compact copying, and consumer order in [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). No code change in this slice. |
 | PF3b | Container v2 pattern entries and validation | M–L | PF3a | **Implemented 2026-12-09.** Container v2/schema 78, per-run pattern entries and index, manifest hashes, `pattern_count` consistency, v1 read compatibility, split-on-save, copied-entry preservation, corruption tests, and the regenerated example project. See §PF3. |
 | PF3c | Application pattern accessor and state | M | PF3b | **Implemented 2026-12-09.** `PatternAvailability`, `pattern_state()`, `load_run_without_patterns()`, `load_patterns()`, per-run cache/release, and v1 embedded-pattern parity. |
 | PF3d | Pattern consumer migration | M–L | PF3c | **Implemented 2026-12-09.** Project/design reads hydrate pattern-free summaries; the Pattern tab and 3D view load patterns in a worker; reports and pattern-bearing exports ensure patterns before use; v1 keeps its embedded path. Comparison continues to use freshly simulated runs. |
-| PF3e | Pattern memory benchmark and closure | S | PF3d | **Next implementation slice.** Measure open/select without patterns and first pattern load, record the result, and close the PF3 track. |
+| PF3e | Pattern memory benchmark and closure | S | PF3d | **Implemented 2026-12-09.** Added `select-summary` and `load-patterns` benchmark steps; recorded 0.04 s / 56.5 MB summary selection versus 5.83 s / 593.3 MB full selection, and 4.22 s / 401.1 MB for the first run's five patterns. PF3 is closed. |
 | PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
 | PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
@@ -611,8 +611,8 @@ changing when the UI prepares or saves; a binary pattern store or sidecar
 database.
 
 **Dependencies:** PF1 closed. No schema, solver, or domain dependency.
-PF3 would benefit from this path; its pattern-entry ADR is accepted as
-[`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md) and PF3 is the next wave.
+PF3 builds on this path; its pattern-entry ADR is accepted as
+[`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md) and the track is closed.
 
 **Acceptance:**
 
@@ -691,9 +691,9 @@ accepted.
 
 ## PF3 — Pattern-level lazy loading
 
-**Status:** **Next product wave, in progress 2026-12-09.** The pattern-entry ADR
-is accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a–PF3d
-are implemented, and PF3e (benchmark/closure) is next.
+**Status:** **Implemented and closed 2026-12-09.** The pattern-entry ADR is
+accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a–PF3e
+are implemented, including the benchmark and closure.
 **Priority:** P1 memory on open/select and report responsiveness. **Trigger:**
 PF1 lazy loading is per run, not per pattern. The benchmark shows a selected 2°
 run with five patterns at about 682 MB peak RSS (roughly 400 MB of domain
@@ -712,6 +712,15 @@ and runs on demand, but `ContainerRunStore.load_run()` reads the complete
 `runs/<id>.json` and `_read_runs()` materializes every `FrequencyResult.far_field`
 tuple. PF3d changes the initial read to a pattern-free summary; the remaining
 cost is the explicit Pattern-tab load.
+
+**Measured result (2026-12-09):** default synthetic project (4 runs, 5 patterns
+per run, 2°, 8 MB raw text each; 118 MB expanded). Summary selection:
+**0.04 s / 56.5 MB peak RSS** versus the full run at **5.83 s / 593.3 MB**.
+Loading the first run's five patterns after the summary: **4.22 s / 401.1 MB**.
+Lazy save/compact stay at **1.35 s / 44.1 MB** and **0.35 s / 43.9 MB**. The
+full table and command are in
+[`VALIDATION_PLAN.md`](VALIDATION_PLAN.md#pf3-lazy-pattern-benchmark-2026-12-09).
+No number is a CI gate.
 
 **Goal:** store far-field patterns separately from the normalized
 impedance/current run, load them only when a Pattern/3D/report consumer asks,
@@ -5053,9 +5062,8 @@ position is a sequencing choice, not a dependency. It is P2 rather than P1
 because it blocks no simulation or project workflow, and P2 rather than P3
 because it affects every Linux package and the code change is one line.
 **Recommended order:** UX73a → UX73b → UX73c. Queue it immediately after the
-current PF3d slice, ahead of UX69–UX72, and land it before the next tagged
-release; it may be developed alongside PF3d but must be merged as its own
-coherent change set.
+PF3 closure, ahead of UX69–UX72, and land it before the next tagged release;
+land it as its own coherent change set.
 **Effort:** S–M (0.5–1.5 days including package rebuild and manual
 Wayland/X11 QA). **Dependencies:** none in production; a package rebuild is
 required to validate the installed `.deb` and AppImage. At analysis time the
