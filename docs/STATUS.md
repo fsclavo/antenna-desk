@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-09
 **Latest published release:** `0.18.0` (2026-12-09)
-**Development schema:** `77`
+**Development schema:** `78`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 0.16.0); **0.17.0 published 2026-12-08 with parallel solver workers PW1–PW5**;
@@ -10,8 +10,8 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
 **0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
-**PF3 pattern-level lazy loading is the next product wave (ADR-0067 accepted,
-PF3b next)**
+**PF3 pattern-level lazy loading is the next product wave (PF3b container v2
+storage implemented, PF3c accessor next)**
 
 ## Where we are
 
@@ -33,6 +33,14 @@ PF3b next)**
   `NO_PATTERN`/`NOT_LOADED`/`AVAILABLE`/`PRUNED` state, save/compact copying, and
   the consumer migration order. No code or project-format change has landed;
   PF3b (container v2 pattern entries and validation) is the next slice.
+
+- **PF3b is implemented 2026-12-09.** Container version 2 and schema 78 store
+  far-field points in per-run `patterns/<ordinal>.json` entries with an ordered
+  `patterns/index.json`, a `pattern_count` in the run document, and manifest
+  size/CRC32/SHA-256 metadata. Container version 1 still loads and is rewritten
+  as version 2 on save; the example project is regenerated. Full suite:
+  **5,428 passed, 1 skipped**. No lazy accessor or consumer change is included
+  yet. See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
 
 - UX63–UX68 are **implemented and QA-closed 2026-12-08** (ADR-0065, ADR-0066).
   `ToolDialogFrame` gives the family optimizer a scrollable body and a pinned
@@ -605,7 +613,7 @@ PF3b next)**
   work, not another standalone refactor.
 - PF1 is **closed 2026-11-24** after manual validation of the incident-scale
   project. `.antennadesk` is a deterministic ZIP container (container 1,
-  current schema 77) with separate project, design, run, raw-text, and
+  current schema 78, container version 2) with separate project, design, run, pattern, raw-text, and
   optimization entries;
   per-entry limits, CRC32/SHA-256 checks, atomic writes, and no
   gzip/plain-JSON reader or migration from schema 58 and older. Opening is
@@ -678,9 +686,9 @@ PF3b next)**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Start **PF3b**, the container version 2 pattern-entry writer/reader and
-   manifest validation. PF3a is accepted as
-   [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); see
+2. Start **PF3c**, the application-level pattern accessor, explicit
+   `NO_PATTERN`/`NOT_LOADED`/`AVAILABLE`/`PRUNED` state, and per-run cache.
+   PF3b is implemented; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading)
    and [`ROADMAP.md`](ROADMAP.md#next-wave--pf3-pattern-level-lazy-loading-planned-2026-12-09).
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays

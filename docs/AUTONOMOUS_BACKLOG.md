@@ -192,9 +192,10 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 |---|---|---|---|---|
 | PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. PF2 is done; PF3 is the next wave. See §PF1. |
 | PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
-| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a (accepted); schema decision | **Next product wave, planned 2026-12-09.** Split far-field patterns into validated per-run entries and load them only for the Pattern/3D/report consumers; distinguish "not loaded/available/pruned" from "no pattern". PF3a is accepted; PF3b (container/index), accessor, consumer migration, and memory benchmark follow. See §PF3. |
+| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a (accepted); PF3b (implemented) | **Next product wave, in progress 2026-12-09.** Far-field patterns are stored as validated per-run entries; PF3b landed, and the application accessor, consumer migration, and memory benchmark follow. See §PF3. |
 | PF3a | Pattern-entry ADR | S | PF1/PF2 closed | **Accepted 2026-12-09.** Decided the entry layout, manifest metadata, container v2 / schema 78 with v1 read compatibility, explicit pattern state, limits, save/compact copying, and consumer order in [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). No code change in this slice. |
-| PF3b | Container v2 pattern entries and validation | M–L | PF3a | **Next implementation slice.** Writer/reader, manifest pattern index, version 1 read compatibility, save/compact copying, corruption and limit tests. |
+| PF3b | Container v2 pattern entries and validation | M–L | PF3a | **Implemented 2026-12-09.** Container v2/schema 78, per-run pattern entries and index, manifest hashes, `pattern_count` consistency, v1 read compatibility, split-on-save, copied-entry preservation, corruption tests, and the regenerated example project. See §PF3. |
+| PF3c | Application pattern accessor and state | M | PF3b | **Next implementation slice.** `PatternAvailability`, `pattern_state()`, `load_patterns()`, per-run cache/release, and v1 parity behavior. No consumer UI change yet. |
 | PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
 | PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
@@ -658,9 +659,9 @@ accepted.
 
 ## PF3 — Pattern-level lazy loading
 
-**Status:** **Next product wave, planned 2026-12-09.** The pattern-entry ADR is
-accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a is closed
-and PF3b is the next implementation slice.
+**Status:** **Next product wave, in progress 2026-12-09.** The pattern-entry ADR
+is accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a and
+PF3b are implemented, and PF3c (application accessor and state) is next.
 **Priority:** P1 memory on open/select and report responsiveness. **Trigger:**
 PF1 lazy loading is per run, not per pattern. The benchmark shows a selected 2°
 run with five patterns at about 682 MB peak RSS (roughly 400 MB of domain
@@ -670,8 +671,9 @@ needed first.
 **Decision (2026-12-09):** resume PF3 as the next product wave. PF2 removed the
 writer-side duplication (closed 2026-11-27); the remaining open/select cost is
 the selected run itself. PF3a is accepted as
-[`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3b (container v2
-pattern entries and validation) is the next implementation slice.
+[`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3b stores patterns in
+container v2, and PF3c (application accessor and state) is the next
+implementation slice.
 
 **Current cost:** `ProjectSession` loads metadata/designs eagerly and runs on
 demand, but `ContainerRunStore.load_run()` reads the complete `runs/<id>.json`
@@ -829,9 +831,8 @@ persistence, session, UI, reporting, and benchmark tests.
 
 1. PF2 is done and closed in ADR-0057. Do not reopen the writer for PF3.
 2. PF3 resumed with PF3a: the pattern-entry ADR is accepted as ADR-0067. PF3b
-   is next; the ADR fixes the entry layout, manifest index, container version,
-   backward compatibility, and the explicit
-   `NOT_LOADED`/`AVAILABLE`/`PRUNED`/`NO_PATTERN` state.
+   is implemented (container v2/schema 78 with pattern entries and v1 read
+   compatibility); PF3c (application accessor and state) is next.
 3. After the ADR, migrate consumers one at a time (Pattern tab, 3D view,
    comparison, reports, pattern-bearing CSV) and keep the fully materialized
    path as a parity oracle until the last consumer migrates.
@@ -6366,9 +6367,9 @@ decision:
 
 ## Current baseline
 
-- Schema: **77**; container version 1.
-- Full gate: **5,414 passed, 1 skipped** on 2026-12-08 after QA2 (the
-  Windows-only console check is skipped). Fast lane: 2,736 passed in 21.7 s.
+- Schema: **78**; container version 2 (container v1 is read-compatible).
+- Full gate: **5,428 passed, 1 skipped** on 2026-12-09 after PF3b (the
+  Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)
 

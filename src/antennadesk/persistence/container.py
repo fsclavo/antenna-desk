@@ -55,6 +55,7 @@ from .container_writer import ContainerSpool, StagedEntry
 from .errors import ProjectFormatError, ProjectTooLargeError, UnsupportedSchemaVersion
 from .schema import (
     DesignPayload,
+    FarFieldPointPayload,
     OptimizationSummaryPayload,
     ProjectDocument,
     ProjectMetadataDocument,
@@ -71,12 +72,16 @@ MANIFEST_NAME = "manifest.json"
 PROJECT_NAME = "project.json"
 DESIGN_DIR = "designs"
 RUN_DIR = "runs"
+PATTERN_DIR = "patterns"
+PATTERN_INDEX_NAME = "index.json"
 OPTIMIZATION_DIR = "optimizations"
 RAW_INPUT_SUFFIX = ".raw-input.txt"
 RAW_OUTPUT_SUFFIX = ".raw-output.txt"
 
 DESIGN_FORMAT: Literal["antennadesk.design"] = "antennadesk.design"
 RUN_FORMAT: Literal["antennadesk.run"] = "antennadesk.run"
+PATTERN_FORMAT: Literal["antennadesk.pattern"] = "antennadesk.pattern"
+PATTERN_INDEX_FORMAT: Literal["antennadesk.pattern-index"] = "antennadesk.pattern-index"
 OPTIMIZATION_FORMAT: Literal["antennadesk.optimization"] = "antennadesk.optimization"
 
 _ModelT = TypeVar("_ModelT", bound=BaseModel)
@@ -97,6 +102,8 @@ EntryKind = Literal[
     "run",
     "raw-input",
     "raw-output",
+    "pattern",
+    "pattern-index",
     "optimization",
 ]
 
@@ -110,12 +117,24 @@ class ManifestEntry(ContainerModel):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
+class PatternIndexEntry(ContainerModel):
+    ordinal: int = Field(ge=0)
+    path: str = Field(min_length=1)
+    frequency_hz: float = Field(gt=0.0)
+    point_count: int = Field(ge=0)
+    uncompressed_bytes: int = Field(ge=0)
+    compressed_bytes: int = Field(ge=0)
+    crc32: int = Field(ge=0, le=0xFFFFFFFF)
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class RunIndexEntry(ContainerModel):
     id: UUID
     design_id: UUID
     created_at: datetime
     band_id: str | None = None
     batch_id: UUID | None = None
+    patterns: list[PatternIndexEntry] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate(self) -> RunIndexEntry:
@@ -125,6 +144,12 @@ class RunIndexEntry(ContainerModel):
             raise ValueError("a band-analysis run requires a band_id")
         if self.band_id is not None and self.batch_id is None:
             raise ValueError("a band run requires a batch_id")
+        ordinals = [pattern.ordinal for pattern in self.patterns]
+        if ordinals != list(range(len(ordinals))):
+            raise ValueError("run pattern ordinals must be contiguous and ordered")
+        paths = [pattern.path for pattern in self.patterns]
+        if len(paths) != len(set(paths)):
+            raise ValueError("duplicate run pattern path")
         return self
 
 
@@ -195,6 +220,7 @@ class DesignDocument(ContainerModel):
 class RunDocument(ContainerModel):
     format: Literal["antennadesk.run"]
     schema_version: int
+    pattern_count: int = Field(default=0, ge=0)
     run: SimulationRunPayload
 
     @model_validator(mode="after")
@@ -202,6 +228,53 @@ class RunDocument(ContainerModel):
         if self.schema_version != SCHEMA_VERSION:
             raise ValueError("unsupported run schema version")
         return self
+
+
+class PatternIndexItem(ContainerModel):
+    ordinal: int = Field(ge=0)
+    path: str = Field(min_length=1)
+    frequency_hz: float = Field(gt=0.0)
+    point_count: int = Field(ge=0)
+
+
+class PatternIndexDocument(ContainerModel):
+    format: Literal["antennadesk.pattern-index"]
+    schema_version: int
+    entries: list[PatternIndexItem] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _validate(self) -> PatternIndexDocument:
+        if self.schema_version != SCHEMA_VERSION:
+            raise ValueError("unsupported pattern index schema version")
+        ordinals = [entry.ordinal for entry in self.entries]
+        if ordinals != list(range(len(ordinals))):
+            raise ValueError("pattern index ordinals must be contiguous and ordered")
+        paths = [entry.path for entry in self.entries]
+        if len(paths) != len(set(paths)):
+            raise ValueError("duplicate pattern index path")
+        return self
+
+
+class PatternDocument(ContainerModel):
+    format: Literal["antennadesk.pattern"]
+    schema_version: int
+    frequency_hz: float = Field(gt=0.0)
+    points: list[FarFieldPointPayload] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _validate(self) -> PatternDocument:
+        if self.schema_version != SCHEMA_VERSION:
+            raise ValueError("unsupported pattern schema version")
+        return self
+
+
+@dataclass(frozen=True, slots=True)
+class PatternDescriptor:
+    run_id: UUID
+    ordinal: int
+    path: str
+    frequency_hz: float
+    point_count: int
 
 
 class OptimizationDocument(ContainerModel):
@@ -265,11 +338,17 @@ class ProjectContainerRepository:
     def prepare_payload(self, project: Project) -> PreparedProject:
         limits = self._limits()
         spool = ContainerSpool(limits)
+        pattern_descriptors: list[PatternDescriptor] = []
         try:
-            for path, kind, data in self._iter_project_entries(project):
+            for path, kind, data in self._iter_project_entries(project, pattern_descriptors):
                 spool.add_bytes(path, kind, data)
             staged = spool.close_stage()
-            manifest = self._build_manifest(project, staged, limits)
+            manifest = self._build_manifest(
+                project,
+                staged,
+                limits,
+                pattern_descriptors=pattern_descriptors,
+            )
             size = spool.write_container(manifest, MANIFEST_NAME)
             expanded = sum(entry.uncompressed_bytes for entry in staged) + len(manifest)
             return self._prepared_from_spool(
@@ -300,7 +379,11 @@ class ProjectContainerRepository:
         """
 
         store = session.run_store
-        if not isinstance(store, ContainerRunStore) or (retained_only and project.simulation_runs):
+        if (
+            not isinstance(store, ContainerRunStore)
+            or store.manifest.container_version != CONTAINER_VERSION
+            or (retained_only and project.simulation_runs)
+        ):
             full = session.materialize()
             if project.simulation_runs:
                 merged = {run.id: run for run in full.simulation_runs}
@@ -315,21 +398,12 @@ class ProjectContainerRepository:
         retained_ids = set(session.retained_run_ids())
         source_runs = [
             index
-            for index in store.run_index
+            for index in store.manifest.runs
             if index.design_id in design_ids
             and index.id not in existing_ids
             and (not retained_only or index.id in retained_ids)
         ]
-        runs = [
-            RunIndexEntry(
-                id=index.id,
-                design_id=index.design_id,
-                created_at=index.created_at,
-                band_id=index.band_id,
-                batch_id=index.batch_id,
-            )
-            for index in source_runs
-        ] + [
+        runs = list(source_runs) + [
             RunIndexEntry(
                 id=run.id,
                 design_id=run.design_id,
@@ -345,8 +419,9 @@ class ProjectContainerRepository:
 
         limits = self._limits()
         spool = ContainerSpool(limits)
+        pattern_descriptors: list[PatternDescriptor] = []
         try:
-            for path, kind, data in self._iter_project_entries(project):
+            for path, kind, data in self._iter_project_entries(project, pattern_descriptors):
                 spool.add_bytes(path, kind, data)
             with store.copied_entry_streams([index.id for index in source_runs]) as streams:
                 for path, listed, source in streams:
@@ -367,6 +442,7 @@ class ProjectContainerRepository:
                 limits,
                 runs=runs,
                 retained_run_ids=retained,
+                pattern_descriptors=pattern_descriptors,
             )
             size = spool.write_container(manifest, MANIFEST_NAME)
             expanded = sum(entry.uncompressed_bytes for entry in staged_entries) + len(manifest)
@@ -558,7 +634,7 @@ class ProjectContainerRepository:
         if manifest_info is None:
             raise ProjectFormatError("project container is missing manifest.json")
         manifest = self._read_manifest(archive, manifest_info)
-        if manifest.container_version != CONTAINER_VERSION:
+        if manifest.container_version not in (1, CONTAINER_VERSION):
             raise ProjectFormatError(
                 f"unsupported project container version {manifest.container_version}"
             )
@@ -581,6 +657,7 @@ class ProjectContainerRepository:
             74,
             75,
             76,
+            77,
             SCHEMA_VERSION,
         ):
             raise UnsupportedSchemaVersion(
@@ -613,13 +690,59 @@ class ProjectContainerRepository:
         if set(manifest.design_ids) != design_ids:
             raise ProjectFormatError("manifest design index does not match the design entries")
         run_ids = {entry.id for entry in manifest.runs}
-        zip_run_ids = {
+        direct_run_ids = {
             _uuid_from_path(entry.path, RUN_DIR, ".json")
             for entry in manifest.entries
-            if entry.path.startswith(f"{RUN_DIR}/") and entry.path.endswith(".json")
+            if _is_direct_run_entry(entry.path)
         }
-        if run_ids != zip_run_ids:
+        if run_ids != direct_run_ids:
             raise ProjectFormatError("manifest run index does not match the run entries")
+        pattern_paths: dict[UUID, set[str]] = {}
+        entries_by_path = {entry.path: entry for entry in manifest.entries}
+        for entry in manifest.entries:
+            if entry.kind not in ("pattern", "pattern-index"):
+                continue
+            run_id = _pattern_run_id(entry.path)
+            pattern_paths.setdefault(run_id, set()).add(entry.path)
+        for run in manifest.runs:
+            actual = pattern_paths.pop(run.id, set())
+            expected = {pattern.path for pattern in run.patterns}
+            if not run.patterns:
+                if actual:
+                    raise ProjectFormatError(
+                        f"run has pattern entries but no pattern index: {run.id}"
+                    )
+                continue
+            index_path = _pattern_index_path(run.id)
+            if index_path not in actual:
+                raise ProjectFormatError(f"run is missing its pattern index: {run.id}")
+            if actual != expected | {index_path}:
+                raise ProjectFormatError(
+                    f"manifest pattern index does not match the entries for run {run.id}"
+                )
+            for ordinal, pattern in enumerate(run.patterns):
+                if pattern.ordinal != ordinal:
+                    raise ProjectFormatError(f"run pattern ordinals are not contiguous: {run.id}")
+                if pattern.path != _pattern_path(run.id, ordinal):
+                    raise ProjectFormatError(
+                        f"run pattern path does not match its ordinal: {pattern.path}"
+                    )
+                entry = entries_by_path[pattern.path]
+                if entry.kind != "pattern":
+                    raise ProjectFormatError(
+                        f"pattern index does not reference a pattern entry: {pattern.path}"
+                    )
+                if (
+                    pattern.uncompressed_bytes != entry.uncompressed_bytes
+                    or pattern.compressed_bytes != entry.compressed_bytes
+                    or pattern.crc32 != entry.crc32
+                    or pattern.sha256 != entry.sha256
+                ):
+                    raise ProjectFormatError(
+                        f"pattern index metadata does not match the entry: {pattern.path}"
+                    )
+        if pattern_paths:
+            raise ProjectFormatError("pattern entries reference an unknown run")
 
     def _project_from_parts(
         self,
@@ -656,6 +779,7 @@ class ProjectContainerRepository:
     def _iter_project_entries(
         self,
         project: Project,
+        pattern_descriptors: list[PatternDescriptor] | None = None,
     ) -> Iterator[tuple[str, EntryKind, bytes]]:
         payload = project_payload_from_project(project, include_runs=False)
         project_data = payload.model_dump(mode="json")
@@ -694,9 +818,52 @@ class ProjectContainerRepository:
             result = run_data["result"]
             raw_input = result.pop("raw_input", "")
             raw_output = result.pop("raw_output", "")
+            pattern_entries: list[PatternIndexItem] = []
+            for ordinal, frequency in enumerate(run.result.frequencies):
+                run_data["result"]["frequencies"][ordinal].pop("far_field", None)
+                if not frequency.far_field:
+                    continue
+                path = _pattern_path(run.id, ordinal)
+                pattern_document = PatternDocument(
+                    format=PATTERN_FORMAT,
+                    schema_version=SCHEMA_VERSION,
+                    frequency_hz=frequency.frequency_hz,
+                    points=frequency.far_field,
+                )
+                pattern_entries.append(
+                    PatternIndexItem(
+                        ordinal=ordinal,
+                        path=path,
+                        frequency_hz=frequency.frequency_hz,
+                        point_count=len(frequency.far_field),
+                    )
+                )
+                if pattern_descriptors is not None:
+                    pattern_descriptors.append(
+                        PatternDescriptor(
+                            run_id=run.id,
+                            ordinal=ordinal,
+                            path=path,
+                            frequency_hz=frequency.frequency_hz,
+                            point_count=len(frequency.far_field),
+                        )
+                    )
+                yield path, "pattern", _json_bytes(pattern_document)
+            if pattern_entries:
+                index_document = PatternIndexDocument(
+                    format=PATTERN_INDEX_FORMAT,
+                    schema_version=SCHEMA_VERSION,
+                    entries=pattern_entries,
+                )
+                yield (
+                    _pattern_index_path(run.id),
+                    "pattern-index",
+                    _json_bytes(index_document),
+                )
             run_document = RunDocument(
                 format=RUN_FORMAT,
                 schema_version=SCHEMA_VERSION,
+                pattern_count=len(pattern_entries),
                 run=SimulationRunPayload.model_validate(run_data),
             )
             yield f"{RUN_DIR}/{run.id}.json", "run", _json_bytes(run_document)
@@ -721,7 +888,31 @@ class ProjectContainerRepository:
         *,
         runs: list[RunIndexEntry] | None = None,
         retained_run_ids: list[UUID] | None = None,
+        pattern_descriptors: list[PatternDescriptor] | None = None,
     ) -> bytes:
+        staged_entries = list(staged)
+        staged_by_path = {entry.path: entry for entry in staged_entries}
+        patterns_by_run: dict[UUID, list[PatternIndexEntry]] = {}
+        for descriptor in pattern_descriptors or ():
+            entry = staged_by_path.get(descriptor.path)
+            if entry is None:
+                raise ProjectFormatError(
+                    f"pattern entry is missing from the staged container: {descriptor.path}"
+                )
+            patterns_by_run.setdefault(descriptor.run_id, []).append(
+                PatternIndexEntry(
+                    ordinal=descriptor.ordinal,
+                    path=descriptor.path,
+                    frequency_hz=descriptor.frequency_hz,
+                    point_count=descriptor.point_count,
+                    uncompressed_bytes=entry.uncompressed_bytes,
+                    compressed_bytes=entry.compressed_bytes,
+                    crc32=entry.crc32,
+                    sha256=entry.sha256,
+                )
+            )
+        for entries in patterns_by_run.values():
+            entries.sort(key=lambda entry: entry.ordinal)
         manifest_entries = [
             ManifestEntry(
                 path=entry.path,
@@ -731,7 +922,7 @@ class ProjectContainerRepository:
                 crc32=entry.crc32,
                 sha256=entry.sha256,
             )
-            for entry in staged
+            for entry in staged_entries
         ]
         if runs is None:
             runs = [
@@ -744,6 +935,17 @@ class ProjectContainerRepository:
                 )
                 for run in project.simulation_runs
             ]
+        known_run_ids = {run.id for run in runs}
+        if set(patterns_by_run) - known_run_ids:
+            raise ProjectFormatError("pattern entries reference an unknown run")
+        runs = [
+            (
+                run
+                if run.id not in patterns_by_run
+                else run.model_copy(update={"patterns": patterns_by_run[run.id]})
+            )
+            for run in runs
+        ]
         if retained_run_ids is None:
             retained_run_ids = [run.id for run in project.retained_simulation_runs()]
         manifest = ProjectManifest(
@@ -901,16 +1103,108 @@ class ProjectContainerRepository:
             )
         return designs
 
-    def _read_runs(self, data: dict[str, bytes]) -> list[SimulationRunPayload]:
+    def _read_runs(
+        self,
+        data: dict[str, bytes],
+        *,
+        external_patterns: bool = False,
+    ) -> list[SimulationRunPayload]:
         runs: dict[UUID, SimulationRunPayload] = {}
+        pattern_counts: dict[UUID, int] = {}
         for path, payload in data.items():
-            if not path.startswith(f"{RUN_DIR}/") or not path.endswith(".json"):
+            if not _is_direct_run_entry(path):
                 continue
             document = self._parse_document(RunDocument, payload, path)
             run_id = _uuid_from_path(path, RUN_DIR, ".json")
             if document.run.id != run_id:
                 raise ProjectFormatError(f"run id does not match {path}")
+            if external_patterns and any(
+                frequency.far_field for frequency in document.run.result.frequencies
+            ):
+                raise ProjectFormatError(
+                    f"container version 2 run embeds far-field patterns: {path}"
+                )
             runs[run_id] = document.run
+            pattern_counts[run_id] = document.pattern_count
+        if external_patterns:
+            pattern_paths: dict[UUID, set[str]] = {}
+            for path in data:
+                if _is_pattern_entry(path):
+                    pattern_paths.setdefault(_pattern_run_id(path), set()).add(path)
+            for run_id in list(runs):
+                paths = pattern_paths.pop(run_id, set())
+                if not paths:
+                    if pattern_counts.get(run_id, 0):
+                        raise ProjectFormatError(
+                            f"run declares patterns but has no pattern entries: {run_id}"
+                        )
+                    continue
+                index_path = _pattern_index_path(run_id)
+                if index_path not in paths:
+                    raise ProjectFormatError(f"run is missing its pattern index: {run_id}")
+                index_document = self._parse_document(
+                    PatternIndexDocument,
+                    data[index_path],
+                    index_path,
+                )
+                if len(index_document.entries) != pattern_counts.get(run_id, 0):
+                    raise ProjectFormatError(
+                        f"run pattern count does not match its pattern index: {run_id}"
+                    )
+                run_data = runs[run_id].model_dump(mode="json")
+                frequencies = run_data["result"]["frequencies"]
+                expected_paths: set[str] = set()
+                for item in index_document.entries:
+                    if item.path != _pattern_path(run_id, item.ordinal):
+                        raise ProjectFormatError(
+                            f"pattern path does not match its ordinal: {item.path}"
+                        )
+                    if item.path not in paths:
+                        raise ProjectFormatError(f"pattern entry is missing: {item.path}")
+                    if item.path in expected_paths:
+                        raise ProjectFormatError(f"duplicate pattern entry: {item.path}")
+                    expected_paths.add(item.path)
+                    pattern_document = self._parse_document(
+                        PatternDocument,
+                        data[item.path],
+                        item.path,
+                    )
+                    if pattern_document.frequency_hz != item.frequency_hz:
+                        raise ProjectFormatError(
+                            f"pattern frequency does not match its index: {item.path}"
+                        )
+                    if len(pattern_document.points) != item.point_count:
+                        raise ProjectFormatError(
+                            f"pattern point count does not match its index: {item.path}"
+                        )
+                    if not pattern_document.points:
+                        raise ProjectFormatError(f"pattern entry is empty: {item.path}")
+                    frequency = next(
+                        (
+                            value
+                            for value in frequencies
+                            if value["frequency_hz"] == item.frequency_hz
+                        ),
+                        None,
+                    )
+                    if frequency is None:
+                        raise ProjectFormatError(
+                            f"pattern frequency is not in the run: {item.path}"
+                        )
+                    if frequency.get("far_field"):
+                        raise ProjectFormatError(
+                            f"pattern frequency has duplicate far-field points: {item.path}"
+                        )
+                    frequency["far_field"] = [
+                        point.model_dump(mode="json") for point in pattern_document.points
+                    ]
+                if paths != expected_paths | {index_path}:
+                    raise ProjectFormatError(
+                        f"pattern entries do not match the index for run {run_id}"
+                    )
+                runs[run_id] = SimulationRunPayload.model_validate(run_data)
+            if pattern_paths:
+                raise ProjectFormatError("pattern entries reference an unknown run")
         for path, payload in data.items():
             if not path.startswith(f"{RUN_DIR}/") or not path.endswith(
                 (RAW_INPUT_SUFFIX, RAW_OUTPUT_SUFFIX)
@@ -958,6 +1252,7 @@ class ProjectContainerRepository:
             74,
             75,
             76,
+            77,
         ):
             return payload
         migrated_from = data["schema_version"]
@@ -1097,6 +1392,9 @@ class ContainerRunStore:
             f"{RUN_DIR}/{run_id}{RAW_INPUT_SUFFIX}",
             f"{RUN_DIR}/{run_id}{RAW_OUTPUT_SUFFIX}",
         }
+        if index.patterns:
+            paths.add(_pattern_index_path(run_id))
+            paths.update(pattern.path for pattern in index.patterns)
         listed = {entry.path: entry for entry in self.manifest.entries if entry.path in paths}
         if f"{RUN_DIR}/{run_id}.json" not in listed:
             raise ProjectFormatError(f"run entry is missing from the container: {run_id}")
@@ -1104,12 +1402,37 @@ class ContainerRunStore:
             infos = archive.infolist()
             self.repository._validate_archive_entries(infos)
             data = self.repository._read_entries(archive, infos, listed)
-        payloads = self.repository._read_runs(data)
+        payloads = self.repository._read_runs(
+            data,
+            external_patterns=self.manifest.container_version >= 2,
+        )
         if len(payloads) != 1 or payloads[0].id != run_id:
             raise ProjectFormatError(f"run entry does not match its manifest id: {run_id}")
         if payloads[0].design_id != index.design_id:
             raise ProjectFormatError(f"run design id does not match the manifest: {run_id}")
-        return simulation_run_from_payload(payloads[0])
+        run = simulation_run_from_payload(payloads[0])
+        self._verify_pattern_metadata(run, index)
+        return run
+
+    @staticmethod
+    def _verify_pattern_metadata(run: SimulationRun, index: RunIndexEntry) -> None:
+        for pattern in index.patterns:
+            frequency = next(
+                (
+                    value
+                    for value in run.result.frequencies
+                    if value.frequency_hz == pattern.frequency_hz
+                ),
+                None,
+            )
+            if frequency is None:
+                raise ProjectFormatError(
+                    f"pattern frequency is not in run {index.id}: {pattern.path}"
+                )
+            if len(frequency.far_field) != pattern.point_count:
+                raise ProjectFormatError(
+                    f"pattern point count does not match the manifest: {pattern.path}"
+                )
 
     @contextmanager
     def copied_entry_streams(
@@ -1124,6 +1447,7 @@ class ContainerRunStore:
         """
 
         paths: set[str] = set()
+        run_index = {entry.id: entry for entry in self.manifest.runs}
         for run_id in run_ids:
             paths.update(
                 {
@@ -1132,6 +1456,10 @@ class ContainerRunStore:
                     f"{RUN_DIR}/{run_id}{RAW_OUTPUT_SUFFIX}",
                 }
             )
+            index = run_index.get(run_id)
+            if index is not None and index.patterns:
+                paths.add(_pattern_index_path(run_id))
+                paths.update(pattern.path for pattern in index.patterns)
         listed = {entry.path: entry for entry in self.manifest.entries if entry.path in paths}
         if not listed:
             yield iter(())
@@ -1168,7 +1496,13 @@ class ContainerRunStore:
             infos = archive.infolist()
             self.repository._validate_archive_entries(infos)
             data = self.repository._read_entries(archive, infos, listed)
-        payloads = {payload.id: payload for payload in self.repository._read_runs(data)}
+        payloads = {
+            payload.id: payload
+            for payload in self.repository._read_runs(
+                data,
+                external_patterns=self.manifest.container_version >= 2,
+            )
+        }
         runs: list[SimulationRun] = []
         for index in self.manifest.runs:
             payload = payloads.get(index.id)
@@ -1176,7 +1510,9 @@ class ContainerRunStore:
                 raise ProjectFormatError(f"indexed run is missing from the container: {index.id}")
             if payload.design_id != index.design_id:
                 raise ProjectFormatError(f"run design id does not match the manifest: {index.id}")
-            runs.append(simulation_run_from_payload(payload))
+            run = simulation_run_from_payload(payload)
+            self._verify_pattern_metadata(run, index)
+            runs.append(run)
         return tuple(runs)
 
 
@@ -1195,13 +1531,56 @@ def _is_run_entry(path: str) -> bool:
     )
 
 
+def _is_direct_run_entry(path: str) -> bool:
+    return path.startswith(f"{RUN_DIR}/") and path.count("/") == 1 and path.endswith(".json")
+
+
+def _is_pattern_entry(path: str) -> bool:
+    parts = PurePosixPath(path).parts
+    return (
+        len(parts) == 4
+        and parts[0] == RUN_DIR
+        and parts[2] == PATTERN_DIR
+        and (parts[3] == PATTERN_INDEX_NAME or _pattern_ordinal(parts[3]) is not None)
+    )
+
+
+def _pattern_ordinal(name: str) -> int | None:
+    if not name.endswith(".json"):
+        return None
+    stem = name[: -len(".json")]
+    if not stem.isdigit() or len(stem) < 4:
+        return None
+    return int(stem)
+
+
+def _pattern_path(run_id: UUID, ordinal: int) -> str:
+    return f"{RUN_DIR}/{run_id}/{PATTERN_DIR}/{ordinal:04d}.json"
+
+
+def _pattern_index_path(run_id: UUID) -> str:
+    return f"{RUN_DIR}/{run_id}/{PATTERN_DIR}/{PATTERN_INDEX_NAME}"
+
+
+def _pattern_run_id(path: str) -> UUID:
+    parts = PurePosixPath(path).parts
+    if len(parts) != 4 or parts[0] != RUN_DIR or parts[2] != PATTERN_DIR:
+        raise ProjectFormatError(f"unexpected pattern entry path: {path}")
+    try:
+        return UUID(parts[1])
+    except ValueError as exc:
+        raise ProjectFormatError(f"pattern run id is not a UUID: {path}") from exc
+
+
 def _kind_for_path(path: str) -> EntryKind | None:
     if path == PROJECT_NAME:
         return "metadata"
     if path.startswith(f"{DESIGN_DIR}/") and path.endswith(".json"):
         return "design"
-    if path.startswith(f"{RUN_DIR}/") and path.endswith(".json"):
+    if _is_direct_run_entry(path):
         return "run"
+    if _is_pattern_entry(path):
+        return "pattern-index" if path.endswith(PATTERN_INDEX_NAME) else "pattern"
     if path.startswith(f"{RUN_DIR}/") and path.endswith(RAW_INPUT_SUFFIX):
         return "raw-input"
     if path.startswith(f"{RUN_DIR}/") and path.endswith(RAW_OUTPUT_SUFFIX):

@@ -40,6 +40,22 @@ Phase 1 tests are organized as follows:
   the length without mutating the previous snapshot, and open the example
   project.
 
+### Pattern storage (PF3b)
+
+- Container version 2 stores far-field points in per-run pattern entries and a
+  pattern index; the run document records the expected pattern count and no
+  point arrays.
+- A run without far-field points has no pattern entries; a run that declares
+  patterns must have the index and every referenced entry.
+- The manifest pattern index and the per-pattern size, CRC32, and SHA-256 are
+  verified before use.
+- Missing, orphan, duplicate, wrong-frequency, wrong-point-count, and embedded
+  pattern data are rejected with `ProjectFormatError`.
+- Container version 1 with embedded patterns still loads and is rewritten as
+  version 2 on save; save/compaction copies unchanged v2 pattern entries
+  without reserializing them.
+- The example project is regenerated in the current container format.
+
 ## Phase 2 — adapter and numerical references
 
 The adapter is tested at three levels:

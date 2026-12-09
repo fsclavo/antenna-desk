@@ -23,6 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Pattern-level project storage (PF3b).** Projects now use container version
+  2 and schema 78. Far-field patterns are stored as immutable
+  `runs/<run-id>/patterns/<ordinal>.json` entries with a per-run
+  `patterns/index.json` and manifest hashes instead of being embedded in
+  `runs/<run-id>.json`. Container version 1 remains readable with its fully
+  materialized layout and is rewritten as version 2 on save; no lazy accessor
+  or consumer change is included yet. No solver, numerical, or report-format
+  change.
 - **QA3 mutation scope and survivor classification.** `mutmut` now also covers
   `domain/design/frequency_scale.py`. The working copy copies antenna modules
   individually so the mutated `dipole.py` is not overwritten, and

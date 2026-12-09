@@ -34,6 +34,7 @@ from antennadesk.domain.projects.project import Project
 from antennadesk.domain.simulation.result import SimulationResult
 from antennadesk.persistence import container as container_module
 from antennadesk.persistence.constants import (
+    CONTAINER_VERSION,
     MAX_PROJECT_SIZE_BYTES,
     PROJECT_FORMAT,
     PROJECT_SIZE_WARNING_BYTES,
@@ -251,7 +252,7 @@ def test_saved_container_envelope(
     design = _load_design(path)
 
     assert manifest["format"] == "antennadesk.project"
-    assert manifest["container_version"] == 1
+    assert manifest["container_version"] == CONTAINER_VERSION
     assert manifest["schema_version"] == SCHEMA_VERSION
     assert manifest["project_name"] == "40 m dipole"
     assert document["format"] == PROJECT_FORMAT
@@ -1664,7 +1665,7 @@ def test_container_version_is_rejected(
     path = tmp_path / "dipole.antennadesk"
     repository.save(sample_project, path)
     manifest = _manifest(path)
-    manifest["container_version"] = 2
+    manifest["container_version"] = CONTAINER_VERSION + 1
     _write_manifest(path, manifest)
 
     with pytest.raises(ProjectFormatError, match="container version"):
@@ -1951,9 +1952,13 @@ def test_session_loads_only_the_requested_run(
     original = repository._read_runs
     calls: list[set[str]] = []
 
-    def counted(data: dict[str, bytes]) -> object:
+    def counted(
+        data: dict[str, bytes],
+        *,
+        external_patterns: bool = False,
+    ) -> object:
         calls.append(set(data))
-        return original(data)
+        return original(data, external_patterns=external_patterns)
 
     monkeypatch.setattr(repository, "_read_runs", counted)
     session = repository.open_session(path)
@@ -2811,6 +2816,252 @@ def test_schema_73_container_migrates_to_current(
     target = tmp_path / "schema-current-73.antennadesk"
     repository.save(loaded, target)
     assert _manifest(target)["schema_version"] == SCHEMA_VERSION
+
+
+def _write_v1_container(path: Path, entries: dict[str, bytes]) -> None:
+    """Rewrite a saved v2 container as a v1 container with embedded patterns."""
+
+    manifest = json.loads(entries["manifest.json"])
+    assert manifest["container_version"] == CONTAINER_VERSION
+    pattern_paths: set[str] = set()
+    for run in manifest["runs"]:
+        run_id = run["id"]
+        run_path = f"runs/{run_id}.json"
+        run_document = json.loads(entries[run_path])
+        for pattern in run.get("patterns", []):
+            pattern_document = json.loads(entries[pattern["path"]])
+            frequency = next(
+                value
+                for value in run_document["run"]["result"]["frequencies"]
+                if value["frequency_hz"] == pattern_document["frequency_hz"]
+            )
+            frequency["far_field"] = pattern_document["points"]
+            pattern_paths.add(pattern["path"])
+        if run.get("patterns"):
+            pattern_paths.add(f"runs/{run_id}/patterns/index.json")
+        run["patterns"] = []
+        run_document["schema_version"] = 77
+        run_document["pattern_count"] = 0
+        entries[run_path] = json.dumps(
+            run_document,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    manifest["container_version"] = 1
+    manifest["schema_version"] = 77
+    manifest["entries"] = [
+        entry for entry in manifest["entries"] if entry["path"] not in pattern_paths
+    ]
+    for pattern_path in pattern_paths:
+        entries.pop(pattern_path)
+    entries["manifest.json"] = json.dumps(manifest, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+
+
+def test_saved_container_stores_far_field_patterns_separately(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "patterns.antennadesk"
+
+    repository.save(project, path)
+
+    entries = _read_entries(path)
+    manifest = json.loads(entries["manifest.json"])
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    run_document = json.loads(entries[f"runs/{run.id}.json"])
+    assert run_document["pattern_count"] == 1
+    assert all(
+        not frequency.get("far_field") for frequency in run_document["run"]["result"]["frequencies"]
+    )
+    assert len(run_index["patterns"]) == 1
+    pattern = run_index["patterns"][0]
+    assert pattern["path"] == f"runs/{run.id}/patterns/0000.json"
+    assert pattern["frequency_hz"] == pytest.approx(6_900_000.0)
+    index = json.loads(entries[f"runs/{run.id}/patterns/index.json"])
+    assert index["entries"][0]["path"] == pattern["path"]
+    assert index["entries"][0]["point_count"] == 1
+
+    assert repository.load(path) == project
+
+
+def test_saved_container_omits_pattern_entries_when_the_run_has_none(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    from antennadesk.application.use_cases.record_simulation_run import (
+        RecordSimulationRun,
+        RecordSimulationRunCommand,
+    )
+
+    base = _rich_result()
+    result = replace(
+        base,
+        frequencies=tuple(replace(value, far_field=()) for value in base.frequencies),
+    )
+    project = RecordSimulationRun().execute(
+        RecordSimulationRunCommand(
+            project=sample_project,
+            design_id=sample_project.designs[0].id,
+            result=result,
+            created_at=sample_project.updated_at,
+        )
+    )
+    run = project.simulation_runs[0]
+    path = tmp_path / "no-pattern.antennadesk"
+
+    repository.save(project, path)
+
+    entries = _read_entries(path)
+    assert not any(name.startswith(f"runs/{run.id}/patterns/") for name in entries)
+    manifest = json.loads(entries["manifest.json"])
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    assert run_index["patterns"] == []
+    assert repository.load(path) == project
+
+
+def test_v1_container_with_embedded_patterns_still_loads_and_resaves_as_v2(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    source = tmp_path / "v2-source.antennadesk"
+    repository.save(project, source)
+    v1_path = tmp_path / "v1.antennadesk"
+    _write_v1_container(v1_path, _read_entries(source))
+
+    v1_manifest = _manifest(v1_path)
+    assert v1_manifest["container_version"] == 1
+    assert v1_manifest["schema_version"] == 77
+    assert repository.load(v1_path) == project
+
+    session = repository.open_session(v1_path)
+    prepared = repository.prepare_session_payload(session, session.project)
+    resaved = tmp_path / "v1-resaved.antennadesk"
+    try:
+        repository.write_payload(resaved, prepared)
+    finally:
+        prepared.close()
+
+    manifest = _manifest(resaved)
+    assert manifest["container_version"] == CONTAINER_VERSION
+    assert manifest["schema_version"] == SCHEMA_VERSION
+    run = project.simulation_runs[0]
+    run_document = json.loads(_read_entries(resaved)[f"runs/{run.id}.json"])
+    assert run_document["pattern_count"] == 1
+    assert all(
+        not frequency.get("far_field") for frequency in run_document["run"]["result"]["frequencies"]
+    )
+    assert repository.load(resaved) == project
+
+
+def test_v2_pattern_hash_mismatch_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "corrupt-pattern.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    pattern_path = f"runs/{run.id}/patterns/0000.json"
+    manifest = json.loads(entries["manifest.json"])
+    pattern_entry = next(entry for entry in manifest["entries"] if entry["path"] == pattern_path)
+    pattern_entry["sha256"] = "0" * 64
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    run_index["patterns"][0]["sha256"] = "0" * 64
+    entries["manifest.json"] = json.dumps(manifest, separators=(",", ":")).encode("utf-8")
+    _write_entries(path, entries)
+
+    with pytest.raises(ProjectFormatError, match="SHA-256 mismatch"):
+        repository.load(path)
+
+
+def test_v2_pattern_index_frequency_mismatch_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "bad-index.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    index_path = f"runs/{run.id}/patterns/index.json"
+    index = json.loads(entries[index_path])
+    index["entries"][0]["frequency_hz"] = 7_000_000.0
+    entries[index_path] = json.dumps(index, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+
+    with pytest.raises(ProjectFormatError, match="frequency does not match"):
+        repository.load(path)
+
+
+def test_v2_run_with_embedded_far_field_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "embedded-pattern.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    run_path = f"runs/{run.id}.json"
+    run_document = json.loads(entries[run_path])
+    run_document["run"]["result"]["frequencies"][0]["far_field"] = [
+        {
+            "theta_deg": 0.0,
+            "phi_deg": 0.0,
+            "gain_vertical_db": 2.0,
+            "gain_horizontal_db": None,
+            "gain_total_db": 2.0,
+            "axial_ratio": 0.0,
+            "tilt_deg": 0.0,
+            "polarization": "LINEAR",
+            "e_theta_magnitude_v_per_m": 0.5,
+            "e_theta_phase_deg": 0.0,
+            "e_phi_magnitude_v_per_m": 0.0,
+            "e_phi_phase_deg": 0.0,
+        }
+    ]
+    entries[run_path] = json.dumps(run_document, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+
+    with pytest.raises(ProjectFormatError, match="embeds far-field patterns"):
+        repository.load(path)
+
+
+def test_v2_run_that_declares_patterns_without_entries_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "missing-patterns.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    pattern_prefix = f"runs/{run.id}/patterns/"
+    for name in [value for value in entries if value.startswith(pattern_prefix)]:
+        entries.pop(name)
+    manifest = json.loads(entries["manifest.json"])
+    manifest["entries"] = [
+        entry for entry in manifest["entries"] if not entry["path"].startswith(pattern_prefix)
+    ]
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    run_index["patterns"] = []
+    entries["manifest.json"] = json.dumps(manifest, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+
+    with pytest.raises(ProjectFormatError, match="declares patterns"):
+        repository.load(path)
 
 
 def test_round_trip_preserves_run_site_ground(

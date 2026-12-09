@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-from antennadesk.persistence.constants import SCHEMA_VERSION
+from antennadesk.persistence.constants import CONTAINER_VERSION, SCHEMA_VERSION
 
 ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "README.md"
@@ -184,7 +184,7 @@ def test_example_project_is_a_current_container() -> None:
         manifest = json.loads(archive.read("manifest.json"))
         names = archive.namelist()
 
-    assert manifest["container_version"] == 1
+    assert manifest["container_version"] == CONTAINER_VERSION
     assert manifest["schema_version"] == SCHEMA_VERSION
     assert "project.json" in names
     domain_model = _read(DOCS / "DOMAIN_MODEL.md")
