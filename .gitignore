@@ -25,3 +25,4 @@ reference_data/
 
 # mutmut working copy
 mutants/
+.mutmut-cache

@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from hypothesis import given, settings
+from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from antennadesk.domain.optimization.engine import (
@@ -13,7 +13,10 @@ from antennadesk.domain.optimization.engine import (
     OptimizationStatus,
     optimize_design,
 )
-from antennadesk.domain.optimization.variables import OptimizationVariable
+from antennadesk.domain.optimization.variables import (
+    OptimizationVariable,
+    variable_bound_issue,
+)
 
 LOW = st.floats(min_value=-10.0, max_value=10.0, allow_nan=False, allow_infinity=False)
 SPAN = st.floats(min_value=0.01, max_value=10.0, allow_nan=False, allow_infinity=False)
@@ -53,6 +56,9 @@ def test_same_seed_produces_the_same_bounded_result(
 ) -> None:
     variable = _variable(low, span)
     initial = low + initial_fraction * span
+    # The engine rejects spans below the ADR-0046 non-degeneracy floor. Keep
+    # this determinism property limited to inputs the public contract accepts.
+    assume(variable_bound_issue(variable, initial) is None)
 
     first = optimize_design(
         (variable,),

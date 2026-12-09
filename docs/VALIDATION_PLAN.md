@@ -585,6 +585,52 @@ Tolerances are ±0.15 dB for gain, ±2 Ω for the single-dipole resistance,
 ±0.5 for the folded/single resistance ratio, and ±15 Ω for the loop resistance. These tests are integration tests
 and require `NEC2C`.
 
+## Mutation testing
+
+The weekly `mutmut` job is a report-only signal until three consecutive stable
+runs exist. It mutates four high-value pure modules:
+
+| Module | Mutants | Killed | Survived |
+|---|---:|---:|---:|
+| `domain/design/formulas.py` | 33 | 29 | 4 |
+| `domain/design/intent.py` | 150 | 99 | 51 |
+| `domain/design/frequency_scale.py` | 122 | 102 | 20 |
+| `domain/antennas/dipole.py` | 218 | 199 | 19 |
+| **Total** | **523** | **429** | **94** |
+
+Measured 2026-12-08 on Linux with `uv run mutmut run --max-children 4`: about
+27 s. The raw score is 82.0 %; that number is not a gate because it includes
+mutants that cannot change observable behavior.
+
+Survivor classification:
+
+- **89 message/name/typing-only.** The mutant changes an exception message, a
+  diagnostic `name`/label, or a runtime no-op `typing.cast` target. Tests
+  intentionally do not assert exact messages.
+- **2 equivalent.** A redundant `height_m < 0.0` guard in
+  `DipoleParameters.__post_init__` is already covered by
+  `ensure_non_negative(height_m)`, and an extra sag sample beyond the last wire
+  endpoint is never consumed by the sag wire loop.
+- **3 defensive guards.** Zero or sub-hertz targets are still rejected by the
+  primary-band membership check with a different `ValueError` subclass, and
+  the non-positive source-frequency guard is unreachable because every
+  supported family validates a positive design frequency.
+- **0 behavioral survivors.** No surviving mutant changes a tested public
+  contract, numerical result, or control-flow outcome.
+
+The `also_copy` list copies antenna modules individually rather than the whole
+`antennas` directory; a directory copy would overwrite the mutated
+`dipole.py`. For the same reason, `frequency_scale.py` is a mutation target and
+is not in `also_copy`.
+
+Reproduce with:
+
+```bash
+rm -rf mutants .mutmut-cache
+uv run mutmut run --max-children 4
+uv run mutmut results
+```
+
 ## Known limitations
 
 - Relative permeability is not emitted to NEC. Conductor conductivity is

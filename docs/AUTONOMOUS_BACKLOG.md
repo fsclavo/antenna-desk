@@ -258,7 +258,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PW5 | Parallel worker benchmark, cross-platform QA, and closure | S | PW2–PW4 | **Implemented 2026-12-08; P2.** `scripts/benchmark_parallel_optimization.py` records 1/2/4-worker runs; a real-worker integration test covers Linux and Windows; the UI/ADR/docs/QA are updated. The light-deck startup tradeoff is recorded; no wall-time CI gate. See §PW5 and [`QA_PASS_2026-12-08_parallel_workers.md`](archive/qa/QA_PASS_2026-12-08_parallel_workers.md). |
 | QA1 | Property-based coverage expansion | S–M | none | **Implemented 2026-12-08; P2.** Added persistence/container, migration, segmentation, optimizer, and two-port/link property modules plus a CI Hypothesis profile. The solver stays out of the property loop; no production module changed. See §QA1. |
 | QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Implemented 2026-12-08; P2.** Added `tests/support/faults.py` and a deterministic save/load/solver-spawn/importer matrix. Existing timeout/cancel/output and UI worker tests complete the coverage. No production hooks or new dependency. See §QA2. |
-| QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Planned 2026-12-02; P3.** Classify survivors, add tests for real gaps, expand `mutmut` to high-value pure modules, and enforce a documented behavioral score only after three stable weekly runs. No UI mutation and no PR gate. See §QA3. |
+| QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Implemented 2026-12-08 as report-only; threshold pending three stable weekly runs.** Classified every survivor, added tests for real gaps, and expanded `mutmut` to `frequency_scale.py`. Baseline: 523 mutants, 429 killed, 94 survived; all survivors are message/name/typing-only, equivalent, or defensive with no observable contract change. No UI mutation and no PR gate. See §QA3. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
@@ -6009,11 +6009,12 @@ Windows/Linux bundles pass; the track is closed with docs and CI green.
 wall-time assertions out of CI; gate only correctness, concurrency bounds,
 and cleanup.
 
-## Test-strength track (QA1–QA3, QA1 implemented 2026-12-08)
+## Test-strength track (QA1–QA3, QA1–QA2 and the QA3 baseline implemented 2026-12-08)
 
-**Status:** QA1–QA2 implemented 2026-12-08; QA3 planned. **Priority:** QA1–QA2
-P2; QA3 P3. **Recommended order:** QA1 → QA2 → QA3. The track is test-only and
-does not block product work.
+**Status:** QA1–QA2 implemented 2026-12-08; QA3 report-only baseline
+implemented 2026-12-08, threshold pending three stable weekly runs.
+**Priority:** QA1–QA2 P2; QA3 P3. **Recommended order:** QA1 → QA2 → QA3. The
+track is test-only and does not block product work.
 
 **Trigger:** a 2026-12-02 review found three different maturity levels in the
 current test strategy. Property-based testing is already part of the normal
@@ -6037,12 +6038,14 @@ a repeatable boundary matrix.
   defects found by these tests, including an `IndexError` on
   `parse_nec2_deck(",")` and a `normalize_azimuth_degrees` boundary case.
 - **Mutation:** `mutmut>=3.8,<4` is configured in `[tool.mutmut]` for
-  `domain/design/formulas.py`, `domain/design/intent.py`, and
-  `domain/antennas/dipole.py`. `.github/workflows/mutation.yml` runs weekly on
-  Linux with `continue-on-error: true`. The historical baseline was 304
-  mutants, 240 killed, and 64 message-only survivors; the behavioral score was
-  100 % on that focused subset. It is not a pull-request gate and has no
-  enforced threshold.
+  `domain/design/formulas.py`, `domain/design/intent.py`,
+  `domain/design/frequency_scale.py`, and `domain/antennas/dipole.py`.
+  `.github/workflows/mutation.yml` runs weekly on Linux with
+  `continue-on-error: true`. The 2026-12-08 baseline is **523 mutants, 429
+  killed, 94 survived** in about 27 s; every survivor is classified in
+  [`VALIDATION_PLAN.md`](VALIDATION_PLAN.md#mutation-testing). No behavioral
+  survivor remains. It is not a pull-request gate and has no enforced threshold
+  until three consecutive stable weekly runs.
 - **Fault injection:** there is no reusable fault-injection helper or matrix.
   Targeted tests already simulate an atomic-save `os.replace` failure
   (`tests/integration/persistence/test_project_container.py`), a `nec2c`
@@ -6073,7 +6076,10 @@ container determinism and malformed entries, schemas 59–76, segmentation bound
 and feed alignment, optimizer determinism/bounds/rejection, and two-port/link
 invariants. The CI Hypothesis profile sets `max_examples=50`, `deadline=None`,
 and no database. Fast lane: 2,736 passed, 1 skipped in 21.7 s (2,672
-deselected); full suite: 5,408 passed, 1 skipped. No production module changed.
+deselected); full suite: 5,408 passed, 1 skipped. The optimizer determinism
+property now filters generated bounds below the ADR-0046 non-degeneracy floor
+so it checks only inputs the public contract accepts. No production module
+changed.
 
 **Scope:**
 
@@ -6185,9 +6191,24 @@ boundary where practical.
 
 ### QA3 — Mutation scope and behavioral threshold (P3, S–M)
 
+**Status:** baseline and survivor classification implemented 2026-12-08;
+report-only. A behavioral threshold is **not yet enforced**; it waits for three
+consecutive stable weekly runs.
+
 **Goal:** turn the weekly mutation run from a narrow report into a stable,
 documented signal that protects high-value pure logic without slowing pull
 requests.
+
+**Measured result (2026-12-08):** 523 mutants, **429 killed**, **94 survived**,
+about 27 s with `--max-children 4` on Linux. `source_paths` now covers
+`design/formulas.py`, `design/intent.py`, `design/frequency_scale.py`, and
+`antennas/dipole.py`. The working copy copies antenna modules individually so
+the mutated `dipole.py` is not overwritten. Survivors: 89
+message/name/typing-only, 2 equivalent, and 3 defensive guards whose rejection
+behavior is unchanged at the documented contract level. New deterministic tests
+cover shallow/low sag paths, sag material/ground/azimuth preservation, the
+HexBeam band edges, sub-hertz targets, and nonzero HexBeam element separation.
+No behavioral survivor remains and no production module changed.
 
 **Scope:**
 
@@ -6244,7 +6265,7 @@ module at a time, documenting equivalents, and keeping the job weekly.
 |---|---|---|---|---|
 | QA1 | P2 | S–M | none | Deterministic property coverage for persistence/migrations, geometry/units, optimization, and link math |
 | QA2 | P2 | M | QA1 (soft) | Repeatable fault matrix for save/load, `nec2c`, imports, and UI workers |
-| QA3 | P3 | S–M | QA1; QA2 (soft) | Wider mutation scope and a documented behavioral threshold |
+| QA3 | P3 | S–M | QA1; QA2 (soft) | Wider mutation scope and a classified report-only baseline; threshold after three stable runs |
 
 The recommended order is **QA1 → QA2 → QA3**. QA1 is test-only and can run
 alongside product work. QA2 is independent of product code and follows QA1.

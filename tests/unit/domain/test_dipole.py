@@ -189,3 +189,59 @@ def test_vertical_dipole_generates_a_base_height_wire() -> None:
     assert wire.end.z_m == pytest.approx(7.0)
     assert wire.length_m == pytest.approx(5.0)
     assert antenna.feed.offset_m == pytest.approx(2.5)
+
+
+def test_sagged_dipole_uses_the_sag_path_for_a_shallow_sag() -> None:
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+        sag_m=0.5,
+    )
+
+    antenna = parameters.to_antenna()
+
+    assert len(antenna.wires) == 9
+    lowest = min(point.z_m for wire in antenna.wires for point in (wire.start, wire.end))
+    assert 7.5 < lowest < 8.0
+
+
+def test_sagged_dipole_accepts_a_low_height_with_a_shallow_sag() -> None:
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=0.5,
+        sag_m=0.1,
+    )
+
+    antenna = parameters.to_antenna()
+
+    assert len(antenna.wires) == 9
+    lowest = min(point.z_m for wire in antenna.wires for point in (wire.start, wire.end))
+    assert 0.4 < lowest < 0.5
+
+
+def test_sagged_dipole_preserves_environment_material_and_azimuth() -> None:
+    ground = GroundModel.finite(
+        relative_permittivity=13.0,
+        conductivity_s_per_m=0.005,
+    )
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+        azimuth_deg=90.0,
+        wire_radius_m=0.001,
+        material=ALUMINUM,
+        ground=ground,
+        sag_m=0.5,
+    )
+
+    antenna = parameters.to_antenna()
+
+    assert antenna.environment.ground == ground
+    assert all(wire.material is ALUMINUM for wire in antenna.wires)
+    assert all(wire.start.x_m == pytest.approx(0.0, abs=1e-9) for wire in antenna.wires)
+    assert all(wire.end.x_m == pytest.approx(0.0, abs=1e-9) for wire in antenna.wires)
+    assert antenna.wires[0].start.y_m == pytest.approx(-10.0)
+    assert antenna.wires[-1].end.y_m == pytest.approx(10.0)

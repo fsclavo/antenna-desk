@@ -32,9 +32,8 @@ jobs:
       - name: Sync locked environment
         run: uv sync --locked --python 3.12
 
-      # Report-only for now. The raw score is dominated by message-only
-      # equivalent mutants in DesignIntent.__post_init__; raise a threshold
-      # once the mutation operators are narrowed or the messages are asserted.
+      # Report-only for now. The baseline is classified, but a behavioral
+      # threshold is enforced only after three consecutive stable weekly runs.
       - name: Run mutation testing
         continue-on-error: true
         run: uv run mutmut run --max-children 4

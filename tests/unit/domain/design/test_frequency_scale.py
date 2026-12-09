@@ -31,6 +31,7 @@ from antennadesk.domain.design.frequency_scale import (
     scaled_to_frequency,
     supports_frequency_scaling,
 )
+from antennadesk.domain.simulation.bands import amateur_band_by_id
 
 
 def test_hexbeam_band_set_scales_uniformly_within_the_primary_band() -> None:
@@ -53,12 +54,62 @@ def test_hexbeam_band_set_scales_uniformly_within_the_primary_band() -> None:
             original.reflector_half_length_m * length_ratio
         )
         assert changed.tip_gap_m == pytest.approx(original.tip_gap_m * length_ratio)
+        assert changed.feed_gap_m == pytest.approx(original.feed_gap_m * length_ratio)
         assert changed.vertical_offset_m == pytest.approx(original.vertical_offset_m * length_ratio)
+    assert scaled.element_separation_m == pytest.approx(
+        parameters.element_separation_m * length_ratio
+    )
 
     with pytest.raises(UnsupportedFrequencyScaleError):
         scale_hexbeam_band_set(parameters, 10_000_000.0)
     with pytest.raises(UnsupportedFrequencyScaleError):
         scale_hexbeam_band_set(published_hexbeam_parameters(), 14_100_000.0)
+
+
+def test_hexbeam_scaling_applies_the_ratio_to_nonzero_mechanical_fields() -> None:
+    base = published_hexbeam_multiband_parameters(labels=("20m", "15m", "10m"))
+    parameters = replace(base, element_separation_m=0.5)
+    target_hz = 14_100_000.0
+    length_ratio = parameters.bands[0].frequency_hz / target_hz
+
+    scaled = scale_hexbeam_band_set(parameters, target_hz)
+
+    assert scaled.element_separation_m == pytest.approx(0.5 * length_ratio)
+
+
+def test_hexbeam_scaling_accepts_the_primary_band_edges() -> None:
+    parameters = published_hexbeam_multiband_parameters(labels=("20m", "15m", "10m"))
+    band = amateur_band_by_id("20m")
+    assert band is not None
+
+    for target_hz in (
+        band.start_hz - 1e-6,
+        band.start_hz,
+        band.stop_hz,
+        band.stop_hz + 1e-6,
+    ):
+        scaled = scale_hexbeam_band_set(parameters, target_hz)
+        assert scaled.frequency_hz == pytest.approx(target_hz)
+
+    for target_hz in (band.start_hz - 0.001, band.stop_hz + 0.001):
+        with pytest.raises(UnsupportedFrequencyScaleError):
+            scale_hexbeam_band_set(parameters, target_hz)
+
+
+def test_scaling_accepts_a_one_hertz_target_and_a_sub_hertz_source() -> None:
+    parameters = DipoleParameters(
+        frequency_hz=14_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+    )
+
+    scaled = scaled_to_frequency(parameters, 1.0)
+
+    assert scaled.frequency_hz == pytest.approx(1.0)
+
+    sub_hertz = replace(parameters, frequency_hz=0.5)
+    scaled_from_sub_hertz = scaled_to_frequency(sub_hertz, 1.0)
+    assert scaled_from_sub_hertz.frequency_hz == pytest.approx(1.0)
 
 
 def test_dipole_scales_length_and_preserves_installation() -> None:

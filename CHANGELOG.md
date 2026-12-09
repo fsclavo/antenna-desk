@@ -21,6 +21,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **QA3 mutation scope and survivor classification.** `mutmut` now also covers
+  `domain/design/frequency_scale.py`. The working copy copies antenna modules
+  individually so the mutated `dipole.py` is not overwritten, and
+  `frequency_scale.py` is no longer copied while it is a mutation target.
+  Deterministic sag and frequency-scale tests were added for the real gaps.
+  Final baseline: 523 mutants, 429 killed, 94 survivors; every survivor is
+  classified as message/name/typing-only (89), equivalent (2), or a defensive
+  guard with no observable contract change (3). The weekly job stays
+  report-only until three consecutive stable runs. No production module
+  changed.
 - **QA2 boundary fault matrix.** Added reusable test-only save/fsync/spawn
   fault helpers and deterministic coverage for ENOSPC/fsync save failures,
   truncated containers, nec2c spawn failure, and corrupt VNA/Touchstone input.
@@ -30,7 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   container save determinism, malformed entries, schemas 59–76, segmentation
   bounds/feed alignment, optimizer determinism/bounds/rejection, and
   two-port/link invariants. The CI profile sets bounded examples, no deadline,
-  and no database; no production module changed.
+  and no database; no production module changed. The optimizer determinism
+  property filters generated bounds below the ADR-0046 non-degeneracy floor so
+  it exercises only inputs the public contract accepts.
 - **Tool-dialog layout track closed.** The dense layout files run in the
   bounded CI batch. A 29-family plus Hexbeam matrix covers 1366×768 and
   1920×965 in English and Spanish, Medium and Large fonts, and light/dark

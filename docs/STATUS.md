@@ -7,8 +7,8 @@
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 0.16.0); **0.17.0 published 2026-12-08 with parallel solver workers PW1–PW5**;
 UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
-layout registry implemented and QA-closed 2026-12-08; QA1 property expansion
-and QA2 boundary fault matrix implemented 2026-12-08
+layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
+QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08
 
 ## Where we are
 
@@ -45,6 +45,18 @@ and QA2 boundary fault matrix implemented 2026-12-08
   worker stale/failure behavior. Full suite: **5,414 passed, 1 skipped**. No
   production hook or dependency was added. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA2.
+
+- **QA3** is **implemented 2026-12-08 as a report-only baseline**. `mutmut` now
+  covers `domain/design/formulas.py`, `intent.py`, `frequency_scale.py`, and
+  `domain/antennas/dipole.py`; the working-copy config copies antenna modules
+  individually so the mutated `dipole.py` is not overwritten. Final baseline:
+  **523 mutants, 429 killed, 94 survived** in about 27 s with four children.
+  Survivors: 89 message/name/typing-only, 2 equivalent, and 3 defensive guards
+  with no observable contract change; no behavioral survivor remains. The
+  weekly job stays report-only until three consecutive stable runs. No
+  production module changed. See
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA3 and
+  [`VALIDATION_PLAN.md`](VALIDATION_PLAN.md#mutation-testing).
 
 - 0.17.0 is **published 2026-12-08**. It publishes the parallel solver worker
   track PW1–PW5: a bounded MoMWire resident pool, deterministic 1..N optimizer
@@ -639,8 +651,9 @@ and QA2 boundary fault matrix implemented 2026-12-08
 
 ## Next
 
-1. Continue the test-strength track with **QA3** (mutation scope and behavioral
-   threshold). QA1–QA2 are implemented; see
+1. Monitor **QA3** through three consecutive stable weekly mutation runs before
+   enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
+   baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
