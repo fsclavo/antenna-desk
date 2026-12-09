@@ -58,6 +58,9 @@ Phase 1 tests are organized as follows:
   available, and pruned; `load_run_without_patterns()` omits v2 pattern points,
   `load_patterns()` caches immutable snapshots, and `release_cached_patterns()`
   drops them without losing the run index.
+- `ReadProject`/`ReadProjectDesign` hydrate a pattern-free single-run summary;
+  the Pattern/3D surface loads patterns in a worker, and reports/pattern exports
+  ensure them before use. Container v1 keeps its embedded-pattern parity path.
 - The example project is regenerated in the current container format.
 
 ## Phase 2 — adapter and numerical references

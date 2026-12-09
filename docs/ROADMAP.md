@@ -328,7 +328,7 @@ decide-build-measure workflow; the new track is below.
 |---|---|---|---|
 | P0 | 1.0 trust, 1.1 station, and 1.2 site track (TS1–TS7, DL1–DL9; DL8 post-1.2) | B/C | 1.0 and 1.1 done as narrowed; 1.2 done except the blocked measured broadband splitter; DL8 remains post-1.2; see [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#product-trust-and-station-wave) |
 | P2 | Dual-polarization Yagi track (DP1–DP5) | C | DP1–DP4 done (schema 75–76, CP optimizer, axial-ratio view); DP5 conductive boom remains blocked on DL5 and a traceable reference; see [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#dual-polarization-yagi-family-implemented-dp1dp2-2026-12-01) |
-| P1 | **PF3 pattern-level lazy loading** | n/a | **Next product wave, in progress 2026-12-09.** ADR-0067 accepted; PF3b storage and PF3c accessor/state implemented; PF3d consumer migration and PF3e memory benchmark next. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading) |
+| P1 | **PF3 pattern-level lazy loading** | n/a | **Next product wave, in progress 2026-12-09.** ADR-0067 accepted; storage, accessor/state, and consumer migration implemented; PF3e memory benchmark and closure next. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading) |
 | P1 | Parallel solver workers (PW1–PW5) | B | done 2026-12-08; published in 0.17.0 |
 | P1 | Optimizer and tool-dialog layout (UX63–UX68) | n/a | done and QA-closed 2026-12-08; published in 0.18.0 |
 | P2 | Test-strength track (QA1–QA3) | n/a | QA1–QA2 done; QA3 report-only baseline done 2026-12-08; threshold after three stable weekly runs |
@@ -634,11 +634,11 @@ show a pruned pattern as zero gain.
 
 **Sequence:** **PF3a — pattern-entry ADR** is accepted as
 [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). **PF3b — container v2
-pattern entries and validation** and **PF3c — application accessor and state**
-are implemented: version 2/schema 78 stores patterns in per-run entries, and
-`ProjectSession` loads pattern-free summaries and caches patterns on request.
-**PF3d — consumer migration** is next, followed by the memory benchmark. The
-full acceptance criteria and risks are in
+pattern entries and validation**, **PF3c — application accessor and state**, and
+**PF3d — consumer migration** are implemented: version 2/schema 78 stores
+patterns in per-run entries, initial reads are pattern-free, and the Pattern/3D
+surface or an export requests them on demand. **PF3e — memory benchmark and
+closure** is next. The full acceptance criteria and risks are in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading).
 
 **Target:** the next release after 0.18.0, with no solver, numerical, or
@@ -664,9 +664,9 @@ Product track:
    and parallel workers (PW1–PW5) are implemented and experimental; `nec2c`
    remains the default.
 4. **PF3 pattern-level lazy loading is the next planned product wave.**
-   ADR-0067 is accepted; PF3b storage and PF3c accessor/state are implemented.
-   PF3d consumer migration is next, followed by the memory benchmark.
-   Execution and acceptance criteria are in
+   ADR-0067 is accepted; storage, accessor/state, and consumer migration are
+   implemented. PF3e (memory benchmark and closure) is next. Execution and
+   acceptance criteria are in
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading).
 
 Modeling track:
@@ -684,7 +684,7 @@ Release track:
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
 2. `v0.18.0` is the current release. The next release follows the PF3 slices;
-   PF3a–PF3c are done and PF3d is next. There is no committed date.
+   PF3a–PF3d are done and PF3e is next. There is no committed date.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

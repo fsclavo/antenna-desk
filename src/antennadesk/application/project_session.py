@@ -159,6 +159,7 @@ def _latest_result_from_refs(
     design_id: UUID,
     site_ground: SiteGroundProfile | None,
     loader: Callable[[UUID], SimulationRun],
+    band_loader: Callable[[UUID], SimulationRun] | None = None,
 ) -> LatestProjectResult:
     by_id: dict[UUID, _RunRef] = {}
     for ref in refs:
@@ -171,6 +172,11 @@ def _latest_result_from_refs(
         if ref.run is not None:
             return ref.run
         return loader(ref.id)
+
+    def materialize_band(ref: _RunRef) -> SimulationRun:
+        if ref.run is not None:
+            return ref.run
+        return (band_loader or loader)(ref.id)
 
     singles = [ref for ref in design_refs if ref.batch_id is None]
     latest_single = max(
@@ -207,7 +213,7 @@ def _latest_result_from_refs(
             design_id=design_id,
             batch_id=batch_id,
             created_at=batch_created_at,
-            runs=tuple((ref.band_id or "", materialize(ref).result) for ref in ordered),
+            runs=tuple((ref.band_id or "", materialize_band(ref).result) for ref in ordered),
         )
         if any(band.result.spec.site_ground != site_ground for band in analysis.bands):
             return LatestProjectResult(design_id, site_ground_incompatible=True)
@@ -283,11 +289,14 @@ class ProjectSession:
         *,
         in_memory_runs: Sequence[SimulationRun] = (),
         site_ground: SiteGroundProfile | None = None,
+        include_patterns: bool = True,
     ) -> LatestProjectResult:
         """Return the newest result for a design, loading only the winner.
 
         Already-materialized runs from the live project take precedence over
-        the same run id in the store. The stale loser is never loaded.
+        the same run id in the store. The stale loser is never loaded. Set
+        ``include_patterns=False`` to hydrate a pattern-free single-run summary;
+        bands keep their full results because the band view compares patterns.
         """
 
         refs = [
@@ -315,7 +324,8 @@ class ProjectSession:
             refs,
             design_id=design_id,
             site_ground=site_ground,
-            loader=self.load_run,
+            loader=(self.load_run if include_patterns else self.load_run_without_patterns),
+            band_loader=self.load_run if not include_patterns else None,
         )
 
     def pattern_state(self, run_id: UUID) -> PatternAvailability:
@@ -425,6 +435,24 @@ class ProjectSession:
         self._cache[run_id] = run
         return run
 
+    def adopt_loaded_run(self, run: SimulationRun) -> None:
+        """Cache a fully loaded run produced by a background loader."""
+
+        self._summary_cache[run.id] = run
+        self._cache[run.id] = run
+        patterns = tuple(
+            PatternSnapshot(
+                frequency_hz=frequency.frequency_hz,
+                far_field=frequency.far_field,
+            )
+            for frequency in run.result.frequencies
+            if frequency.far_field
+        )
+        self._pattern_cache[run.id] = patterns
+        self._pattern_state[run.id] = (
+            PatternAvailability.AVAILABLE if patterns else PatternAvailability.NO_PATTERN
+        )
+
     def release_cached_patterns(self) -> None:
         """Drop loaded patterns while keeping the run summaries and index."""
 
@@ -459,14 +487,18 @@ class ProjectSession:
         session._pattern_state = dict(self._pattern_state)
         return session
 
-    def latest_run(self, design_id: UUID) -> SimulationRun | None:
+    def latest_run_id(self, design_id: UUID) -> UUID | None:
         latest: RunIndexEntry | None = None
         for entry in self.run_index:
             if entry.design_id != design_id or entry.band_id is not None:
                 continue
             if latest is None or entry.created_at >= latest.created_at:
                 latest = entry
-        return self.load_run(latest.id) if latest is not None else None
+        return latest.id if latest is not None else None
+
+    def latest_run(self, design_id: UUID) -> SimulationRun | None:
+        run_id = self.latest_run_id(design_id)
+        return self.load_run(run_id) if run_id is not None else None
 
     def latest_band_analysis(self, design_id: UUID) -> BandAnalysisResult | None:
         batches: dict[UUID, list[RunIndexEntry]] = {}

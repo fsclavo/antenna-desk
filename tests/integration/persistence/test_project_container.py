@@ -2013,6 +2013,31 @@ def test_session_materializes_every_run_on_demand(
     assert len(materialized.simulation_runs) == 3
 
 
+def test_read_project_hydrates_a_pattern_free_single_run_summary(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    from antennadesk.application.use_cases.read_project import (
+        ProjectReadRequest,
+        ReadProject,
+    )
+
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "read-summary.antennadesk"
+    repository.save(project, path)
+
+    result = ReadProject(repository).execute(ProjectReadRequest(path=path))
+
+    assert result.session is not None
+    assert result.run is not None
+    assert result.run.id == run.id
+    assert all(not frequency.far_field for frequency in result.run.result.frequencies)
+    assert result.session.pattern_state(run.id) is PatternAvailability.NOT_LOADED
+    assert result.session.load_run(run.id) == run
+
+
 def test_session_loads_patterns_lazily_for_a_v2_run(
     repository: ProjectContainerRepository,
     sample_project: Project,

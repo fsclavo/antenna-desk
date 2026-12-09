@@ -74,7 +74,12 @@ from ..application.project_limits import (
     PROJECT_SIZE_WARNING_BYTES,
 )
 from ..application.project_payload import PreparedProject
-from ..application.project_session import LatestProjectResult, ProjectSession, latest_project_result
+from ..application.project_session import (
+    LatestProjectResult,
+    PatternAvailability,
+    ProjectSession,
+    latest_project_result,
+)
 from ..application.simulation_specs import (
     DEFAULT_GENERATED_SWEEP_POINTS,
     CustomSweepOptions,
@@ -405,6 +410,7 @@ from .widgets.yagi_form import YagiForm
 from .widgets.zepp_form import ZeppForm
 from .workers.band_analysis_worker import BandAnalysisWorker
 from .workers.comparison_worker import ComparisonWorker
+from .workers.pattern_load_worker import PatternLoadWorker
 from .workers.project_bundle_worker import (
     ProjectBundleExportWorker,
     ProjectBundleImportWorker,
@@ -541,6 +547,13 @@ class MainWindow(QMainWindow):
         self._design_read_active_generation = 0
         self._design_read_design_id: UUID | None = None
         self._design_read_pending: UUID | None = None
+        self._pattern_runner = TaskRunner(self)
+        self._pattern_runner.succeeded.connect(self._on_patterns_loaded)
+        self._pattern_runner.failed.connect(self._on_patterns_failed)
+        self._pattern_runner.finished.connect(self._on_patterns_finished)
+        self._pattern_design_id: UUID | None = None
+        self._pattern_run_id: UUID | None = None
+        self._pattern_pending_run_id: UUID | None = None
         self._cancel_token: EventCancelToken | None = None
         self._comparison_dialog: ComparisonDialog | None = None
         self._comparison_basis: ComparisonBasis | None = None
@@ -2516,11 +2529,91 @@ class MainWindow(QMainWindow):
     def _on_results_tab_changed(self, view: str) -> None:
         if self._design_id is None:
             return
-        if view == "impedance":
+        if view == "pattern":
+            self._ensure_patterns_for_current_result()
+        elif view == "impedance":
             self._workflow_reviewed_swr.add(self._design_id)
         elif view == "measurements":
             self._workflow_measurement_compared.add(self._design_id)
         self._update_workflow_ui()
+
+    def _pattern_target_for_current_design(self) -> tuple[UUID, UUID] | None:
+        if self._session is None or self._design_id is None:
+            return None
+        if self._design_id in self._band_analysis_results:
+            return None
+        run_id = self._session.latest_run_id(self._design_id)
+        if run_id is None:
+            return None
+        return self._design_id, run_id
+
+    def _ensure_patterns_for_current_result(self) -> None:
+        target = self._pattern_target_for_current_design()
+        if target is None or self._session is None:
+            return
+        design_id, run_id = target
+        state = self._session.pattern_state(run_id)
+        if state is PatternAvailability.NO_PATTERN or state is PatternAvailability.AVAILABLE:
+            return
+        if self._pattern_runner.is_running:
+            self._pattern_pending_run_id = run_id
+            return
+        self._start_pattern_load(design_id, run_id)
+
+    def _start_pattern_load(self, design_id: UUID, run_id: UUID) -> None:
+        if self._session is None:
+            return
+        self._pattern_design_id = design_id
+        self._pattern_run_id = run_id
+        self._last_status_key = "status.loading_patterns"
+        self._update_status_text()
+        worker = PatternLoadWorker(self._session.run_store, run_id)
+        if not self._pattern_runner.start(worker):
+            self._last_status_key = "status.ready"
+            self._update_status_text()
+
+    def _on_patterns_loaded(self, result: object) -> None:
+        if not isinstance(result, SimulationRun) or self._session is None:
+            return
+        if result.id != self._pattern_run_id or self._pattern_design_id is None:
+            return
+        self._session.adopt_loaded_run(result)
+        design_id = self._pattern_design_id
+        self._simulation_results[design_id] = result.result
+        if self._design_id == design_id:
+            self._last_result = result.result
+            self._results.set_result(result.result)
+            self._last_status_key = self._result_status_key(result.result.status)
+            self._update_status_text()
+            self._update_actions()
+
+    def _on_patterns_failed(self, error: object) -> None:
+        self._last_status_key = "status.ready"
+        self._update_status_text()
+        self._show_error(self._translator.t("error.open", message=str(error)))
+
+    def _on_patterns_finished(self) -> None:
+        self._pattern_design_id = None
+        self._pattern_run_id = None
+        pending = self._pattern_pending_run_id
+        self._pattern_pending_run_id = None
+        if pending is not None:
+            target = self._pattern_target_for_current_design()
+            if target is not None and target[1] == pending:
+                self._start_pattern_load(*target)
+
+    def _ensure_patterns_for_export(self) -> None:
+        target = self._pattern_target_for_current_design()
+        if target is None or self._session is None:
+            return
+        design_id, run_id = target
+        if self._session.pattern_state(run_id) is not PatternAvailability.NOT_LOADED:
+            return
+        run = self._session.load_run(run_id)
+        self._session.adopt_loaded_run(run)
+        self._simulation_results[design_id] = run.result
+        if self._design_id == design_id:
+            self._last_result = run.result
 
     def _estimate_unavailable_message(self, parameters: AntennaDesignParameters) -> str:
         if isinstance(parameters, VerticalParameters) and parameters.loading_coil_enabled:
@@ -7630,6 +7723,7 @@ class MainWindow(QMainWindow):
         if self._project is None or self._design_id is None:
             self._show_error(self._translator.t("error.no_project"))
             return None
+        self._ensure_patterns_for_export()
         result = self._simulation_results.get(self._design_id)
         if result is None:
             self._show_error(self._translator.t("error.no_result"))

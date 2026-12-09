@@ -125,16 +125,29 @@ no solver, domain model, project schema, container, report format, or numerical
 reference, and adds no dependency. See §Optimizer and tool-dialog layout.
 
 UX69–UX72 are a presentation-only Smith-chart navigation track opened
-2026-12-09. The Smith tab is the only result chart without zoom or pan:
-impedance and SWR are pyqtgraph plots with built-in view controls, and the
-geometry and 3D pattern views already implement wheel zoom, drag pan, and
-double-click reset. The Smith projection is centralized in
-`SmithChartView._to_screen`, so a gamma-plane viewport can be added without a
-domain, solver, schema, report, or dependency change. The track covers
-cursor-anchored zoom, render correctness at zoom, export/layout parity, and
-bilingual help. Recommended order: UX69 → UX70 → UX71 → UX72. UX69–UX72 are
+2026-12-09. The Smith tab has no zoom or pan. Impedance, SWR, and pattern line
+charts are pyqtgraph plots with built-in view controls; the geometry view
+implements wheel zoom, drag pan, and reset, and the 3D pattern view implements
+wheel zoom, drag rotation, and reset. The Smith chart and the 2D polar cut are
+custom painters; this track covers Smith only. The Smith projection is
+centralized in `SmithChartView._to_screen`, so a gamma-plane viewport can be
+added without a domain, solver, schema, report, or dependency change. The track
+covers cursor-anchored zoom, render correctness at zoom, export/layout parity,
+and bilingual help. Recommended order: UX69 → UX70 → UX71 → UX72. UX69–UX72 are
 P2, independent of the active PF3 wave and the 1.2 site track. See §Smith chart
 zoom and navigation.
+
+UX73 is a P2 Linux desktop-integration polish item opened 2026-12-09 after a
+user report that the running window shows GNOME's generic gear instead of the
+AntennaDesk icon. The installed `.deb` already provides the `.desktop` entry
+and icons; the frozen app announces `app_id "AntennaDesk"` and source runs
+announce `"python3"`, while the desktop ID is `antennadesk.desktop`. The fix
+is to set `QGuiApplication.desktopFileName("antennadesk")` before the first
+window and to guard the desktop/icon names in packaging tests. It changes no
+solver, domain, schema, container, report, or numerical value, and adds no
+dependency.
+Recommended order: UX73a → UX73b → UX73c; queue after PF3d and ahead of
+UX69–UX72, before the next tagged release. See §UX73.
 
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
 2026-12-01. `nec2c` remains the default. MW6–MW8 are implemented; the optional
@@ -204,11 +217,12 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 |---|---|---|---|---|
 | PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. PF2 is done; PF3 is the next wave. See §PF1. |
 | PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
-| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a–PF3c (implemented) | **Next product wave, in progress 2026-12-09.** Far-field patterns are stored as validated per-run entries with an application accessor and cache; PF3d consumer migration and PF3e benchmark remain. See §PF3. |
+| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a–PF3d (implemented) | **Next product wave, in progress 2026-12-09.** Far-field patterns are stored as validated per-run entries; summaries hydrate without patterns and the Pattern/3D surface loads them in a worker. PF3e benchmark/closure remains. See §PF3. |
 | PF3a | Pattern-entry ADR | S | PF1/PF2 closed | **Accepted 2026-12-09.** Decided the entry layout, manifest metadata, container v2 / schema 78 with v1 read compatibility, explicit pattern state, limits, save/compact copying, and consumer order in [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). No code change in this slice. |
 | PF3b | Container v2 pattern entries and validation | M–L | PF3a | **Implemented 2026-12-09.** Container v2/schema 78, per-run pattern entries and index, manifest hashes, `pattern_count` consistency, v1 read compatibility, split-on-save, copied-entry preservation, corruption tests, and the regenerated example project. See §PF3. |
-| PF3c | Application pattern accessor and state | M | PF3b | **Implemented 2026-12-09.** `PatternAvailability`, `pattern_state()`, `load_run_without_patterns()`, `load_patterns()`, per-run cache/release, and v1 embedded-pattern parity. No consumer UI change yet. |
-| PF3d | Pattern consumer migration | M–L | PF3c | **Next implementation slice.** Migrate the Pattern tab, 3D view, comparison, reports, and pattern-bearing CSV to the accessor with explicit loading/unavailable states and parity tests. |
+| PF3c | Application pattern accessor and state | M | PF3b | **Implemented 2026-12-09.** `PatternAvailability`, `pattern_state()`, `load_run_without_patterns()`, `load_patterns()`, per-run cache/release, and v1 embedded-pattern parity. |
+| PF3d | Pattern consumer migration | M–L | PF3c | **Implemented 2026-12-09.** Project/design reads hydrate pattern-free summaries; the Pattern tab and 3D view load patterns in a worker; reports and pattern-bearing exports ensure patterns before use; v1 keeps its embedded path. Comparison continues to use freshly simulated runs. |
+| PF3e | Pattern memory benchmark and closure | S | PF3d | **Next implementation slice.** Measure open/select without patterns and first pattern load, record the result, and close the PF3 track. |
 | PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
 | PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
@@ -255,8 +269,9 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Implemented 2026-12-08; P2.** The dense layout files are in the 180 s CI batch. A 29-family + Hexbeam × size × language × font × theme matrix, a dark/large-font tool-dialog pass, and 125%/150% offscreen scaling runs are green. ADR-0065, STATUS, CHANGELOG, the inventory, and `QA_PASS_2026-12-08_ux68.md` are closed. No skips or xfails. See §UX68. |
 | UX69 | Smith chart viewport, wheel zoom, pan, and reset | M | none | **Planned 2026-12-09; P2.** Cursor-anchored 1–16× zoom, drag pan, double-click/clear reset, clipped rendering, accurate hover, parameterized export rect, and current-view PNG/SVG. No domain, solver, schema, report, or dependency change. See §UX69. |
 | UX70 | Zoom-aware Smith grid, labels, and visible decimation | M | UX69 | **Planned 2026-12-09; P2.** Viewport label culling, minor grid values at zoom thresholds, visible-subset decimation, and a readable 2×/8×/maximum chart. 32× is enabled only if the grid remains legible and the render cost is acceptable. See §UX70. |
-| UX71 | Smith zoom integration, export, and bilingual help | S–M | UX69 | **Planned 2026-12-09; P2.** Reset on a new result, preserve zoom across plane/measurement/preview changes, optional reset action, current-view export contract, EN/ES help, and accessible interaction. See §UX71. |
+| UX71 | Smith zoom integration, export, and bilingual help | S–M | UX69 | **Planned 2026-12-09; P2.** Reset on a new result, preserve zoom across plane/measurement/preview changes, keyboard-accessible reset, current-view export contract, EN/ES help, and accessible interaction. See §UX71. |
 | UX72 | Smith zoom QA, documentation, and track closure | S | UX69–UX71 | **Planned 2026-12-09; P2.** Full gate, light/dark/EN-ES/125%-150%/small-pane manual matrix, docs/changelog/status updates, QA record, and final zoom-ceiling/grid-policy sign-off. See §UX72. |
+| UX73 | Linux desktop identity and taskbar icon | S–M | none; package rebuild | **Planned 2026-12-09; P2.** Set `QGuiApplication.desktopFileName("antennadesk")` so Wayland `app_id` and X11 `_GTK_APPLICATION_ID`/`_KDE_NET_WM_DESKTOP_FILE` match the installed `antennadesk.desktop`; guard the desktop/icon names in tests and run Wayland/X11/AppImage QA. No schema, solver, report, or dependency change. See §UX73. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **Done 2026-12-02; P2; schema 76.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, hybrid input SWR, input-to-isolated-termination isolation, per-port powers/impedances, two feed lines, per-port matching/transformers, and deterministic branch-length/impedance tolerance corners. H/V ideal modes unchanged. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
@@ -677,8 +692,8 @@ accepted.
 ## PF3 — Pattern-level lazy loading
 
 **Status:** **Next product wave, in progress 2026-12-09.** The pattern-entry ADR
-is accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a–PF3c
-are implemented, and PF3d (consumer migration) is next.
+is accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a–PF3d
+are implemented, and PF3e (benchmark/closure) is next.
 **Priority:** P1 memory on open/select and report responsiveness. **Trigger:**
 PF1 lazy loading is per run, not per pattern. The benchmark shows a selected 2°
 run with five patterns at about 682 MB peak RSS (roughly 400 MB of domain
@@ -689,15 +704,14 @@ needed first.
 writer-side duplication (closed 2026-11-27); the remaining open/select cost is
 the selected run itself. PF3a is accepted as
 [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3b stores patterns in
-container v2, PF3c provides the accessor/state/cache, and PF3d migrates the
-consumers.
+container v2, PF3c provides the accessor/state/cache, and PF3d loads them from
+the Pattern/3D surface and before reports/exports.
 
-**Current cost:** `ProjectSession` loads metadata/designs eagerly and runs on
-demand, but `ContainerRunStore.load_run()` reads the complete `runs/<id>.json`
-and `_read_runs()` materializes every `FrequencyResult.far_field` tuple. The
-Pattern tab, 3D view, comparison, and reports all consume the same
-fully materialized `SimulationRun`. There is no explicit state for "patterns
-exist but are not loaded" versus "this run has no pattern".
+**Current cost before PF3d:** `ProjectSession` loads metadata/designs eagerly
+and runs on demand, but `ContainerRunStore.load_run()` reads the complete
+`runs/<id>.json` and `_read_runs()` materializes every `FrequencyResult.far_field`
+tuple. PF3d changes the initial read to a pattern-free summary; the remaining
+cost is the explicit Pattern-tab load.
 
 **Goal:** store far-field patterns separately from the normalized
 impedance/current run, load them only when a Pattern/3D/report consumer asks,
@@ -849,11 +863,10 @@ persistence, session, UI, reporting, and benchmark tests.
 1. PF2 is done and closed in ADR-0057. Do not reopen the writer for PF3.
 2. PF3 resumed with PF3a: the pattern-entry ADR is accepted as ADR-0067. PF3b
    is implemented (container v2/schema 78 with pattern entries and v1 read
-   compatibility) and PF3c provides the accessor, state, and cache; PF3d
-   migrates the consumers.
-3. After the ADR, migrate consumers one at a time (Pattern tab, 3D view,
-   comparison, reports, pattern-bearing CSV) and keep the fully materialized
-   path as a parity oracle until the last consumer migrates.
+   compatibility), PF3c provides the accessor, state, and cache, and PF3d
+   migrates the Pattern/3D surface, reports, and exports.
+3. Keep the fully materialized path as a parity oracle. Comparison continues to
+   use freshly simulated runs; no stored-pattern accessor is needed there.
 4. Benchmark PF3 with `scripts/benchmark_project_io.py`; record peak RSS and
    wall time for open, select one run, and the affected report/pattern paths.
 5. Do not change PF1's container version, entry order, compression level, or
@@ -4711,19 +4724,20 @@ is required for the viewport because it is a local screen transform. If the
 custom painter is replaced by pyqtgraph or `QGraphicsView`, stop and write an
 ADR first.
 
-**Motivation:** The Smith tab is the only result chart without zoom or pan.
-Impedance and SWR are pyqtgraph `PlotWidget`s with built-in view controls, and
-the geometry and 3D pattern views already implement wheel zoom, drag pan, and
-double-click reset (`geometry_view.py:576-647`,
-`radiation_pattern_3d_view.py:638-645`). The Smith chart is a custom `QWidget`
-painted with `QPainter`; its projection is centralized in
-`SmithChartView._to_screen()` (`smith_chart_view.py:453-458`), and hover uses
-the same mapping (`:471-484`). A well-matched locus sits near the center of the
-full chart, so the interesting cluster is small and hard to inspect. The chart
-also exports a fixed 1200×900 canvas, but `_plot_rect()` uses `self.rect()`
-(`:441-447`), so the exported chart is positioned from the widget size rather
-than the export canvas. The zoom work should fix that pre-existing layout defect
-because the export must follow the same view transform.
+**Motivation:** The Smith tab has no zoom or pan. Impedance and SWR are
+pyqtgraph `PlotWidget`s with built-in view controls; the geometry view
+implements wheel zoom, drag pan, and double-click reset
+(`geometry_view.py:576-647`), and the 3D pattern view implements wheel zoom,
+drag rotation, and reset (`radiation_pattern_3d_view.py:638-645`). The Smith
+chart is a custom `QWidget` painted with `QPainter`; its projection is
+centralized in `SmithChartView._to_screen()` (`smith_chart_view.py:453-458`),
+and hover uses the same mapping (`:471-484`). A well-matched locus sits near the
+center of the full chart, so the interesting cluster is small and hard to
+inspect. The chart also exports a fixed 1200×900 canvas, but `_plot_rect()` uses
+`self.rect()` (`:441-447`), so the exported chart is positioned from the widget
+size rather than the export canvas. The zoom work should fix that pre-existing
+layout defect because the export must follow the same view transform. The 2D
+polar cut is a separate custom painter; do not expand this track to it.
 
 **Goal:**
 
@@ -4741,31 +4755,38 @@ because the export must follow the same view transform.
    domain, schema, container, report-format, or numerical-reference change; no
    new dependency.
 
+**Out of scope:** zoom for the 2D polar cut, zoom persistence in the project
+JSON or schema, a migration to pyqtgraph or `QGraphicsView`, zoom-to-fit or
+automatic marker following, pinch gestures beyond the normal wheel path, and
+complex reference impedance. These need separate decisions or are already
+excluded by the existing Smith contract.
+
 **View contract:**
 
 - **State:** `zoom` in `[1.0, 16.0]` initially and `view_center` as a complex
-  gamma-plane point; default `1.0` and `0j`. The viewport half-span is
+  gamma-plane point; default `1.0` and `0j`. Zoom below 1× is not allowed
+  because the full chart is the maximum extent. The viewport half-span is
   `1 / zoom`.
 - **Mapping:** with `scale = radius * zoom`,
-  `screen_x = center.x + (gamma.real - view_center.real) * scale` and
-  `screen_y = center.y - (gamma.imag - view_center.imag) * scale`.
+  `screen_x = plot_center.x + (gamma.real - view_center.real) * scale` and
+  `screen_y = plot_center.y - (gamma.imag - view_center.imag) * scale`.
   At `zoom=1` and `view_center=0j` this must reproduce the current output.
 - **Inverse:** use the same mapping for hover and pointer-anchored zoom. The
   hit-testing radius stays 16 screen pixels.
 - **Clamp:** keep the viewport inside the unit square:
   `half = 1 / zoom`; `view_center.real` and `.imag` stay in
   `[-1 + half, 1 - half]`. At `zoom=1` this forces the center to zero.
-- **Zoom interaction:** wheel up/down changes zoom by `1.25` per notch, keeps
-  the gamma point under the pointer fixed, and ignores events outside the plot
-  rect or when there is no data. `pixelDelta` handling is optional; document
-  if only `angleDelta` is supported.
+- **Zoom interaction:** wheel up multiplies zoom by `1.25` per notch and wheel
+  down divides it, keeping the gamma point under the pointer fixed. Ignore
+  events outside the plot rect or when there is no data. `pixelDelta` handling
+  is optional; document if only `angleDelta` is supported.
 - **Pan:** left drag moves the view; the chart follows the cursor. Do not run
   hover search while dragging. Use the closed-hand cursor during the drag and
   restore the default cursor on release or leave.
 - **Reset:** double-click left and `reset_view()` restore `zoom=1` and
   `view_center=0j`. `clear()` resets the view; `set_data()` preserves it so
   plane, measurement, preview, and marker changes do not jump the view. A new
-  result resets it in `ResultsView.set_result()`.
+  result identity resets it in `ResultsView.set_result()`.
 - **Persistence:** zoom is a view state only. Do not save it in the project
   JSON or schema, and do not make reports depend on it.
 - **Export:** export the current view; reset is available before export if the
@@ -4819,8 +4840,11 @@ because the export must follow the same view transform.
   or measurement preserves them.
 - After zoom and pan, moving the mouse over a known visible point sets
   `_hover` to that point; a point outside the viewport is not hoverable.
-- `save_image()` uses the 1200×900 destination rect and produces non-empty PNG
-  and SVG files; a zoomed export differs from the 1× export.
+- `_plot_rect(QRectF(0, 0, 1200, 900))` is square, centered, and inside the
+  canvas; `save_image()` uses it and produces a 1200×900 PNG and an SVG with a
+  1200×900 viewBox with non-empty content.
+- A zoomed render is clipped: a pixel just outside the plot rect, away from
+  the title/legend/summary, equals the background color.
 - Render smoke test: `grab()` at 2× and 16× is non-null and does not raise
   with an empty, dense, or high-SWR locus.
 
@@ -4828,7 +4852,8 @@ because the export must follow the same view transform.
 
 - Wheel zoom, drag pan, and double-click reset work with data and are no-ops
   without data.
-- At 1× the chart is visually unchanged from the current implementation.
+- At 1× the on-screen chart is visually unchanged from the current
+  implementation; the export layout is corrected as specified.
 - No grid line, locus, label, or marker is painted over the title, legend,
   summary, or outside the plot rect.
 - Hover and selected-marker readouts remain accurate at every zoom and pan.
@@ -4894,19 +4919,22 @@ because the export must follow the same view transform.
 
 **Scope:**
 
-1. Reset the Smith view in `ResultsView.set_result()` when the result changes;
-   preserve it across reference-plane, measurement, marker-frequency, and
-   preview changes.
-2. Add an optional **Reset view** action/button next to the Smith controls or
-   exports. Add `smith.reset_view` and `help.smith.reset_view` in English and
-   Spanish, add the help key to `HELP_MANIFEST`, and apply it with
-   `apply_help()`. Keep the control disabled or hidden when there is no data.
+1. Reset the Smith view in `ResultsView.set_result()` when the
+   `SimulationResult` identity changes; preserve it across reference-plane,
+   measurement, marker-frequency, and preview changes.
+2. Add a **Reset view** action/button next to the Smith controls or exports.
+   If the control row cannot fit a text button at 1100×820, use a compact tool
+   button; reset must not be mouse-only. Add `smith.reset_view` and
+   `help.smith.reset_view` in English and Spanish, add the help key to
+   `HELP_MANIFEST`, and apply it with `apply_help()`. Add it to
+   `_set_smith_controls_enabled()` so it follows the Smith data state and is
+   disabled or hidden when there is no data.
 3. Update `help.chart.smith` to mention wheel zoom, drag pan, and double-click
    reset. If a visible footer hint is added, translate it; keep the help text
    under the 240-character manifest limit and use **ROE** in Spanish.
-4. If keyboard access is included, make the chart focusable and support `+`,
-   `-`, and `0` (or `Escape`) without stealing keys from the combo boxes.
-   Document the shortcuts in help.
+4. Add a keyboard path that does not steal keys from the combo boxes: make
+   the chart focusable and support `+`, `-`, and `0` (or `Escape`), or provide
+   a focusable reset action. Document the shortcuts in help.
 5. Confirm the export contract in `docs/SMITH_CHART.md`: current view, correct
    destination rect, no hover decorations. Do not add a second export mode
    unless the user asks for a full-chart reference export.
@@ -4921,15 +4949,15 @@ because the export must follow the same view transform.
   accessible description.
 - The Smith controls fit at 1100×820 and 1366×768 in English and Spanish with
   no horizontal scrollbar; the export row remains reachable.
-- Keyboard test if shortcuts are implemented; otherwise assert no focus/keys
-  regression in the combo boxes.
+- Keyboard/button test resets the view without stealing keys from the Smith
+  combo boxes; a tab-order check confirms the reset control is reachable.
 - Existing results-view Smith tests and export tests remain green.
 
 **Acceptance:**
 
 - Changing the result resets the view; changing the plane or overlays does not.
-- The interaction is discoverable through help and, if added, a visible reset
-  control that works with the keyboard.
+- The interaction is discoverable through help and has at least one
+  keyboard-accessible reset path.
 - The export behavior is documented and matches the rendered view.
 - No layout regression at the documented minimum sizes.
 - No solver, domain, schema, container, report, or numerical-reference change.
@@ -5016,6 +5044,202 @@ but the track should not close before all are done.
 `docs/SMITH_CHART.md`, `docs/USER_GUIDE.md`, `CHANGELOG.md`,
 `docs/STATUS.md` only if release-relevant, and a QA record under
 `docs/archive/qa/`.
+
+## UX73 — Linux desktop identity and taskbar icon (planned 2026-12-09)
+
+**Status:** planned 2026-12-09; not started. **Priority:** P2 desktop polish;
+independent of PF3, UX69–UX72, and the solver tracks in code; the queue
+position is a sequencing choice, not a dependency. It is P2 rather than P1
+because it blocks no simulation or project workflow, and P2 rather than P3
+because it affects every Linux package and the code change is one line.
+**Recommended order:** UX73a → UX73b → UX73c. Queue it immediately after the
+current PF3d slice, ahead of UX69–UX72, and land it before the next tagged
+release; it may be developed alongside PF3d but must be merged as its own
+coherent change set.
+**Effort:** S–M (0.5–1.5 days including package rebuild and manual
+Wayland/X11 QA). **Dependencies:** none in production; a package rebuild is
+required to validate the installed `.deb` and AppImage. At analysis time the
+installed `.deb` was 0.13.0 while the repository was 0.18.0, so a source-only
+edit does not change the installed binary. **Decision:** no ADR; this is a
+platform identity fix, not an architecture change. Record the contract in
+`docs/RELEASE.md` and the release notes.
+
+**Motivation (measured 2026-12-09 on Ubuntu 24.04, GNOME 46, Wayland, Qt
+6.11.3):** The application icon and desktop entry are already installed:
+`/usr/share/applications/antennadesk.desktop`, the scalable SVG and 256×256 PNG
+under `/usr/share/icons/hicolor`, a valid `Icon=antennadesk`, and a passing
+`desktop-file-validate`. GTK resolves the icon at 16–512 px, so this is not a
+missing icon or a stale cache. The window nevertheless shows GNOME's generic
+`application-x-executable` gear because the compositor cannot associate it with
+the desktop entry:
+
+- The frozen `/usr/bin/antennadesk` announces
+  `xdg_toplevel.set_app_id("AntennaDesk")`.
+- A source run (`python -m antennadesk` or `.venv/bin/antennadesk`) announces
+  `set_app_id("python3")`.
+- The installed desktop ID is `antennadesk.desktop` (lowercase).
+- `Gio.DesktopAppInfo.new("AntennaDesk.desktop")` returns NULL;
+  `antennadesk.desktop` resolves.
+- Wayland ignores `QGuiApplication.setWindowIcon()` and `StartupWMClass` for
+  dock/taskbar identity; the `app_id` is the key.
+
+On X11/XWayland the window has `WM_CLASS "antennadesk", "AntennaDesk"`,
+`StartupWMClass=AntennaDesk` matches, and `_NET_WM_ICON` is present. However,
+Qt publishes `_GTK_APPLICATION_ID` and `_KDE_NET_WM_DESKTOP_FILE` as
+`"AntennaDesk"` for the frozen app and `"python3"` for source runs, so some
+shells can still mis-group it. Setting the desktop file name also fixes those
+two properties.
+
+**Goal:** Make the Qt application identity, the desktop ID, the icon name, and
+the X11 startup class agree, so the icon is correct in the GNOME/KDE dock, the
+X11 taskbar, the app switcher, and the app grid, for both packaged and source
+runs, without changing settings paths, project data, solver behavior, reports,
+or numerical values.
+
+**Identity contract:**
+
+- Canonical desktop ID: `antennadesk` (the stem of `antennadesk.desktop`).
+- Canonical icon name: `antennadesk` (`Icon=antennadesk`).
+- `QGuiApplication.setDesktopFileName("antennadesk")` must be called after
+  `QApplication(sys.argv)` and before the first window is created.
+- Do not pass the `.desktop` suffix; Qt 6.11 strips it and emits a warning.
+- Keep `QApplication.setApplicationName("AntennaDesk")`; it drives QSettings
+  and QStandardPaths, and changing it would migrate user data without fixing
+  the `app_id`.
+- Keep `QApplication.setWindowIcon(...)` for X11/Windows.
+- Keep `StartupWMClass=AntennaDesk` in the desktop entry; it matches the actual
+  X11 `WM_CLASS` class and remains the fallback if a shell ignores the
+  `_GTK_APPLICATION_ID`/`_KDE_NET_WM_DESKTOP_FILE` properties.
+
+**Slices and order:**
+
+1. **UX73a — Qt desktop identity (S).** Add a single `DESKTOP_FILE_NAME =
+   "antennadesk"` constant (or equivalent) and call
+   `app.setDesktopFileName(DESKTOP_FILE_NAME)` in
+   `src/antennadesk/ui/app.py` before `MainWindow(...)`. Extract a small
+   `_configure_application(app)` helper only if needed to make the identity
+   unit-testable; do not otherwise refactor `main()`. Add a test that the
+   configured `QGuiApplication.desktopFileName()` is `antennadesk` and that the
+   constant equals the stem of `packaging/antennadesk.desktop`.
+2. **UX73b — Packaging consistency and icon coverage (S).** Confirm the `.deb`
+   installs `antennadesk.desktop` plus the SVG and 256×256 PNG; confirm the
+   AppImage root contains `antennadesk.desktop`, `antennadesk.svg`, and a
+   matching icon. Add `antennadesk.png` (256×256) and `.DirIcon` to the AppImage
+   AppDir if appimagetool/AppImageLauncher does not already produce them, and
+   install the 256×256 PNG under `usr/share/icons/hicolor/256x256/apps/`.
+   Optionally add 16/24/32/48/64/128 PNGs generated from the SVG for shells
+   that do not render SVG; do not add a runtime dependency or a new icon
+   design. Add `StartupNotify=true` to the desktop entry only if the launch
+   association is verified to improve; it is not a substitute for the
+   `app_id`.
+3. **UX73c — QA, docs, and closure (S).** Run the manual matrix below, record
+   the results under `docs/archive/qa/`, update `CHANGELOG.md`, `docs/STATUS.md`
+   if release-relevant, and `docs/RELEASE.md` with the desktop identity
+   contract. Mark UX73 done in this backlog. No ADR is required; if the work
+   grows into a new packaging identity contract or a macOS/Windows launcher
+   change, stop and write an ADR.
+
+**Tests:**
+
+Automated:
+
+- `tests/ui/test_app_resources.py` (or a focused new test module):
+  - `QGuiApplication.desktopFileName() == "antennadesk"` after the application
+    configuration helper runs.
+  - The constant, desktop file stem, and icon name are all `antennadesk`; the
+    `.desktop` file contains `Exec=antennadesk`, `Icon=antennadesk`, and
+    `StartupWMClass=AntennaDesk`.
+  - `QIcon` loads the SVG, 256×256 PNG, and ICO resources without null icons.
+  - The packaging inputs exist: `packaging/antennadesk.desktop`,
+    `packaging/antennadesk.png`, `packaging/antennadesk.ico`, the SVG resource,
+    and both Linux build scripts.
+- Packaging consistency:
+  - `build_deb.sh` installs the same `.desktop` and both icons under the
+    expected hicolor paths.
+  - `build_appimage.sh` emits a root `antennadesk.desktop` with the same
+    `Icon=antennadesk`, a root icon, and an `AppRun` that launches the bundle.
+  - `desktop-file-validate packaging/antennadesk.desktop` is part of the
+    packaging smoke test or a documented manual check if the tool is not
+    available in CI.
+- No solver, domain, schema, container, report, or numerical-reference test is
+  needed; the full gate still runs.
+- If `_configure_application()` is extracted, keep its test isolated from the
+  event loop and restore `QGuiApplication.desktopFileName()` to its previous
+  value after the test to avoid cross-test contamination.
+
+Manual:
+
+- Ubuntu 24.04 GNOME 46 Wayland: launch the rebuilt `.deb` from a terminal and
+  from the app grid; confirm the dock, app switcher, and app grid show the
+  AntennaDesk icon, not the gear; right-click → Pin to Dash and relaunch.
+- `WAYLAND_DEBUG=client antennadesk 2>&1 | grep set_app_id` reports
+  `set_app_id("antennadesk")`.
+- X11/XWayland: launch with `QT_QPA_PLATFORM=xcb`; `xprop` shows
+  `_GTK_APPLICATION_ID = "antennadesk"`,
+  `_KDE_NET_WM_DESKTOP_FILE = "antennadesk"`, unchanged
+  `WM_CLASS = "antennadesk", "AntennaDesk"`, and `_NET_WM_ICON`.
+- KDE Plasma Wayland if available: task manager icon and grouping.
+- AppImage: integrate with AppImageLauncher (or install the desktop entry),
+  launch, and confirm the icon; document that a non-integrated AppImage has no
+  system desktop entry and can still show the generic icon.
+- Debian package: rebuild, install, confirm `update-desktop-database` and
+  `gtk-update-icon-cache` ran, and that
+  `Gio.DesktopAppInfo.new("antennadesk.desktop")` resolves.
+- Windows: no code change expected; smoke-test the installed `.exe` icon to
+  confirm no regression. macOS is out of scope because there is no package.
+- Run the full gate: `uv run ruff check .`, `uv run ruff format --check .`,
+  `uv run mypy`, `uv run mypy --config-file mypy_ui.ini`, and the full
+  `NEC2C=... uv run pytest`. No skips or xfails.
+
+**Acceptance:**
+
+- On Ubuntu 24.04 Wayland, the rebuilt `.deb` and a source run both announce
+  `app_id = "antennadesk"` and show the icon in the dock/taskbar; Pin to Dash
+  works.
+- On X11/XWayland, the Qt desktop-file properties and `StartupWMClass` agree,
+  and the icon is shown.
+- The desktop ID, Qt desktop file name, icon name, and package paths are
+  consistent and guarded by tests.
+- No change to `setApplicationName("AntennaDesk")`, QSettings/QStandardPaths,
+  schema, solver, reports, or numerical values; no new dependency.
+- The AppImage integration limitation is documented, not hidden.
+- No UI string or help-manifest change is expected; the desktop entry strings
+  are packaging metadata. If a new user-visible string is added, EN/ES help and
+  the help-coverage manifest are required.
+- The full gate is green and the QA record is linked.
+
+**Risks and mitigation:**
+
+- **Renaming the app to lowercase:** would move QSettings/QStandardPaths and
+  still not fix the `app_id`; keep `AntennaDesk` and set only the desktop file
+  name.
+- **Passing `antennadesk.desktop`:** Qt warns and strips the suffix; use the
+  base name.
+- **Case-sensitive desktop IDs:** keep the ID and icon lowercase; test the
+  exact match.
+- **AppImage without integration:** no desktop entry is installed; document the
+  AppImageLauncher requirement and do not claim the fix covers unintegrated
+  AppImages.
+- **X11 regression:** `setDesktopFileName` did not change `WM_CLASS` on Qt
+  6.11.3; re-check after a Qt update and keep `StartupWMClass` as fallback.
+- **Scope creep:** do not redesign the icon, add macOS packaging, add Windows
+  AppUserModelID work, or migrate the app identity to a new framework in this
+  item.
+
+**Effort and order summary:**
+
+- UX73a: S (0.5 day), code and unit test.
+- UX73b: S (0.5 day), packaging consistency and tests.
+- UX73c: S (0.5 day plus manual QA), docs and closure.
+- Total: S–M (0.5–1.5 days). Queue after PF3d and ahead of UX69–UX72; land
+  before the next tagged release. It is independent of the solver tracks.
+
+**Likely files:** `src/antennadesk/ui/app.py`,
+`tests/ui/test_app_resources.py`, `packaging/antennadesk.desktop`,
+`packaging/build_deb.sh`, `packaging/build_appimage.sh`,
+`packaging/antennadesk.png` (and optional derived PNG sizes), `CHANGELOG.md`,
+`docs/RELEASE.md`, `docs/STATUS.md` only if release-relevant, and a QA record
+under `docs/archive/qa/`.
 
 ## Adaptive length display units (implemented 2026-11-18; QA closed 2026-11-24)
 
@@ -6702,7 +6926,7 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,448 passed, 1 skipped** on 2026-12-09 after PF3c (the
+- Full gate: **5,451 passed, 1 skipped** on 2026-12-09 after PF3d (the
   Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)

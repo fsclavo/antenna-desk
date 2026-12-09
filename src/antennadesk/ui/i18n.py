@@ -8052,6 +8052,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Loading design results…",
         Language.SPANISH: "Cargando resultados del diseño…",
     },
+    "status.loading_patterns": {
+        Language.ENGLISH: "Loading far-field patterns…",
+        Language.SPANISH: "Cargando patrones de campo lejano…",
+    },
     "status.ready": {Language.ENGLISH: "Ready", Language.SPANISH: "Listo"},
     "status.camera_linked": {
         Language.ENGLISH: "3D views linked; geometry camera adopted.",

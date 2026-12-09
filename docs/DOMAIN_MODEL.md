@@ -1048,7 +1048,9 @@ references, and records a `pattern_count` so a missing pattern set is detected.
 A run without far-field points has no pattern entries. The application
 `ProjectSession` exposes `PatternAvailability` (`NO_PATTERN`, `NOT_LOADED`,
 `AVAILABLE`, `PRUNED`), loads a pattern-free run summary, and caches pattern
-snapshots only when `load_patterns()` is called. Container version 1 projects
+snapshots only when `load_patterns()` is called. Initial project/design reads
+use the summary; the Pattern tab loads patterns in a worker and reports/exports
+hydrate them before use. Container version 1 projects
 still load through the embedded-run layout; saving them writes version 2
 entries.
 

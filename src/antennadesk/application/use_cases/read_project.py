@@ -66,6 +66,7 @@ class ReadProjectDesign:
             request.design_id,
             in_memory_runs=request.in_memory_runs,
             site_ground=project.site_ground,
+            include_patterns=False,
         )
         warnings = ("project.site_ground_incompatible",) if latest.site_ground_incompatible else ()
         return ProjectDesignReadResult(
@@ -137,7 +138,11 @@ class ReadProject:
         if progress is not None:
             progress("status.loading_results")
         try:
-            latest = session.latest_result(design_id, site_ground=project.site_ground)
+            latest = session.latest_result(
+                design_id,
+                site_ground=project.site_ground,
+                include_patterns=False,
+            )
         except Exception as exc:
             raise ProjectReadError(exc, session_loaded=True) from exc
         warnings = ("project.site_ground_incompatible",) if latest.site_ground_incompatible else ()

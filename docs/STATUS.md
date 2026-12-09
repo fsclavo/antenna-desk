@@ -10,8 +10,7 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
 **0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
-**PF3 pattern-level lazy loading is the next product wave (PF3c accessor
-implemented, PF3d consumer migration next)**
+**PF3 lazy pattern loading: PF3d consumers implemented, PF3e benchmark next**
 
 ## Where we are
 
@@ -48,6 +47,13 @@ implemented, PF3d consumer migration next)**
   pattern-free summaries and cache patterns only when requested; container v1
   keeps its embedded-pattern parity path. Full suite: **5,448 passed, 1
   skipped**. Consumer views still use the fully materialized path until PF3d.
+  See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
+
+- **PF3d is implemented 2026-12-09.** Project and design reads hydrate a
+  pattern-free single-run summary; the Pattern tab/3D surface requests patterns
+  through a worker and reports/exports ensure them before use. The Pattern tab
+  has a stable `pattern` view id and a localized loading status. Comparison
+  keeps using freshly simulated runs. Full suite: **5,451 passed, 1 skipped**.
   See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
 
 - UX63–UX68 are **implemented and QA-closed 2026-12-08** (ADR-0065, ADR-0066).
@@ -694,8 +700,7 @@ implemented, PF3d consumer migration next)**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Start **PF3d**, migrating the Pattern tab, 3D view, comparison, reports, and
-   pattern-bearing CSV to the lazy pattern accessor with parity tests. PF3c is
+2. Start **PF3e**, the memory/wall-time benchmark and PF3 closure. PF3d is
    implemented; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading)
    and [`ROADMAP.md`](ROADMAP.md#next-wave--pf3-pattern-level-lazy-loading-planned-2026-12-09).

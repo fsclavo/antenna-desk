@@ -1,6 +1,6 @@
 # ADR-0067 — Pattern entries and lazy pattern loading
 
-- **Status:** accepted 2026-12-09; PF3a–PF3c implemented, PF3d–PF3e pending
+- **Status:** accepted 2026-12-09; PF3a–PF3d implemented, PF3e pending
 - **Date:** 2026-12-09
 - **Supersedes:** none
 - **Related:** ADR-0050, ADR-0057, `docs/AUTONOMOUS_BACKLOG.md` §PF3/PF3a
@@ -159,7 +159,9 @@ Costs and limitations:
 - **PF3c:** application accessor, explicit state, per-run cache and release,
   version 1 parity behavior. **Implemented 2026-12-09.**
 - **PF3d:** Pattern tab, 3D view, comparison, reports, and pattern-bearing CSV
-  migration with parity tests.
+  migration with parity tests. **Implemented 2026-12-09** for the shared
+  Pattern/3D surface, worker-backed tab loading, and export-time hydration;
+  comparison continues to use freshly simulated runs.
 - **PF3e:** memory/wall-time benchmark, full gate, and QA closure.
 
 No solver, numerical, electromagnetic-model, or report-format change is part of

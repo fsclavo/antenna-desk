@@ -450,7 +450,9 @@ designs, then exposes runs through a `ProjectSession` that selects the newest
 single run or band batch from the run index and loads only that winner. Runs
 loaded through the pattern accessor report an explicit
 `NO_PATTERN`/`NOT_LOADED`/`AVAILABLE`/`PRUNED` state and cache far-field
-snapshots per run until released. The reader verifies every loaded entry's
+snapshots per run until released. Initial project/design reads hydrate a
+pattern-free single-run summary; the Pattern tab/3D surface loads patterns in a
+worker and reports/exports ensure them before use. The reader verifies every loaded entry's
 size, CRC32, and SHA-256 against the manifest through a bounded stream, so a
 zip bomb or a manifest mismatch is rejected before the domain model is built.
 An optional project-level `SiteGroundProfile` is carried by the simulation

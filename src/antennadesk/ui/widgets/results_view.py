@@ -925,6 +925,8 @@ class ResultsView(QWidget):
             return "measurements"
         if current is self._diagnostics_tab:
             return "diagnostics"
+        if current is self._pattern_tab:
+            return "pattern"
         return "other"
 
     def show_impedance(self) -> None:

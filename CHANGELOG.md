@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Lazy pattern consumers (PF3d).** Project and design reads now hydrate a
+  pattern-free run summary; the Pattern tab requests the far-field patterns in
+  a worker thread, reports/exports ensure them before use, and container v1
+  keeps its embedded-pattern path. The Pattern tab now has a stable `pattern`
+  view id and a localized loading status. No solver, numerical, or
+  report-format change.
 - **Lazy pattern accessor (PF3c).** `ProjectSession` now exposes
   `pattern_state()` and `load_patterns()`, loads a run summary without pattern
   entries, caches patterns per run, and can release them again. Container v1
