@@ -1,9 +1,10 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-01
-**Status:** active product roadmap after catalog, measurement, optimization,
-packaging, the 2026-11-11 product-experience review, and the 2026-11-19
-trust/station review.
+**Updated:** 2026-12-09
+**Status:** active product roadmap after the 0.18.0 release. The trust,
+station, site, solver, parallel-worker, dialog-layout, and test-strength tracks
+are closed as narrowed; the next planned product wave is PF3 pattern-level lazy
+loading.
 **Scope:** product direction, milestones, the ordered antenna expansion
 backlog, and the 1.0 trust/1.1 station/1.2 site tracks. The active execution
 queue is
@@ -39,11 +40,15 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.13.0` (2026-11-30). The 1.0 Confidence wave is
-complete; 1.1 Station is done as narrowed (DL1/DL2 done, DL5 narrowed), and
-1.2 has DL3 closed, DL6 first-slice work, and a bounded DL7 implementation. DL4 is canceled.
-See [`STATUS.md`](STATUS.md)
-and the [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+**Latest published release:** `0.18.0` (2026-12-09). The 1.0 Confidence and
+1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
+Site is complete except the blocked measured broadband splitter and the
+post-1.2 full terrain model. The 2026-12-08/09 work added the optional
+experimental MoMWire solver, parallel solver workers, screen-fit tool dialogs,
+and the QA1–QA3 test-strength baseline. The next planned product wave is PF3
+pattern-level lazy loading. See [`STATUS.md`](STATUS.md),
+[`CHANGELOG.md`](../CHANGELOG.md), and the
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 
 Completed:
 
@@ -146,15 +151,21 @@ Completed:
   with feed-line presets, portable project bundles, editable BOM costs (schema
   45), and the Moxon/Yagi catalog starting frequencies. It is published with
   unsigned, checksum-verified artifacts.
+- Releases `v0.7.0` through `v0.18.0` added the remaining catalog families and
+  typed presets, family optimizers, measurement and matching workflows,
+  multiband analysis, construction/reporting surfaces, the optional
+  experimental MoMWire solver and parallel workers, the screen-fit tool-dialog
+  work, and the QA1–QA3 test-strength baseline. The per-release detail lives in
+  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 77.
 
 Deferred:
 
 - Live VNA/hardware control.
 - Additional full-wave engines. The owner approved a gated **MoMWire**
-  evaluation on 2026-12-01. The post-1.2 MW1–MW8 track is planned but not
-  active; `nec2c` remains the default. No production integration or "high
-  accuracy" claim until the measured, process-lifecycle, and packaging gates
-  pass. Other engines remain deferred.
+  evaluation on 2026-12-01. MW1–MW8, B1, and PW1–PW5 are implemented; MoMWire
+  remains optional and experimental and `nec2c` remains the default. No
+  production "high accuracy" claim is made because MW3 is waived. Other engines
+  remain deferred.
 - Physical antenna validation until measurements are available.
 
 ### Post-1.2 optional high-fidelity solver (MW1 accepted, gated)
@@ -168,25 +179,29 @@ with `nec2c` within about 0.1 dB, the project's NEC decks parse, and the
 existing parser/normalizer accept the output. Evidence is B; no measured
 reference is available and MW3 is waived (2026-12-07).
 
-The planned track is MW1–MW8 in
+The implemented track is MW1–MW8 in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md):
 
-1. **MW1** strategy ADR and evidence contract;
-2. **MW2** cross-engine regression benchmark;
+1. **MW1** strategy ADR and evidence contract (done 2026-12-07);
+2. **MW2** cross-engine regression benchmark (done 2026-12-07);
 3. **MW3** measured validation gate (waived 2026-12-07; reopen if a
    measurement appears);
-4. **MW4** process lifecycle, cancellation, and concurrency spike;
-5. **MW5** packaging, licensing, and CI spike;
+4. **MW4** process lifecycle, cancellation, and concurrency spike (done
+   2026-12-07; Windows verified 2026-12-08);
+5. **MW5** packaging, licensing, and CI spike (done 2026-12-07);
 6. **MW6** optional experimental solver MVP, application-level preference,
-   fixed `bs2`, capability gating;
+   fixed `bs2`, capability gating (done 2026-12-07; Windows verified
+   2026-12-08);
 7. **MW7** experimental release/evidence decision (done 2026-12-07: keep
    experimental; promotion only with MW3);
 8. **MW8** dependency maintenance and update automation (done 2026-12-07:
    range, Python 3.12+ gate, Dependabot group, CI, 0.102.0 update).
 
-A follow-up packaging slice **B1** bundles the worker in the desktop onedir
-(Linux verified; Windows pending). See
-[`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
+The follow-up packaging slice **B1** bundles the worker in the desktop onedir;
+Linux and Windows are verified. The parallel-worker follow-up **PW1–PW5** is
+implemented and published in 0.17.0. See
+[`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md) and
+[`ADR-0064`](ADR/0064-parallel-solver-runs.md).
 
 The preference is application-level, not per antenna. Capability gating is per
 model/spec; unsupported designs do not silently fall back. The existing gamma
@@ -253,14 +268,12 @@ equivalent-network path is independent and is not blocked by this track.
   Windows zip, and checksums (completed).
 - Optional GPG detached signatures and Windows Authenticode signing hooks
   (completed, deferred for the initial release).
-- Published `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.3.1`, `v0.4.0`, `v0.4.1`,
-  `v0.4.2`, `v0.5.0`, `v0.6.0`, `v0.7.0`, `v0.7.1`, `v0.8.0`, `v0.8.1`,
-  `v0.8.2`, and `v0.9.0` with unsigned, SHA-256-verified artifacts
-  (completed).
+- Published `v0.1.0` through `v0.18.0` with unsigned, SHA-256-verified
+  artifacts (completed).
 - Keep the wheel/sdist smoke test as the fallback distribution path
   (completed).
 
-### M6 — Multiband analysis (core implemented)
+### M6 — Multiband analysis (implemented)
 
 Goal: let naturally multiband antennas be analyzed over a user-selected band
 set without pretending that every family is broadband. The detailed plan is in
@@ -313,8 +326,12 @@ decide-build-measure workflow; the new track is below.
 
 | Priority | Item | Evidence | Status |
 |---|---|---|---|
-| P0 | 1.0 trust, 1.1 station, and 1.2 site track (TS1–TS7, DL1–DL9; DL8 post-1.2) | B/C | wave 0 done 2026-11-19; 1.1 done as narrowed (DL1/DL2 done, DL5 narrowed); 1.2 partial (DL3 closed; DL6 first slice, DL7 bounded; DL4 canceled); see [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#product-trust-and-station-wave) |
-| P2 | Dual-polarization Yagi track (DP1–DP5) | C | DP1 spike/ADR and DP2 family done 2026-12-01 with schema 75; DP3 ADR-0061 complete 2026-12-02 with schema 76 (branch-line hybrid, two-port Y, UI/reports, tolerance corners); DP4 CP optimizer and DP5 conductive boom later; see [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#dual-polarization-yagi-family-implemented-dp1dp2-2026-12-01) |
+| P0 | 1.0 trust, 1.1 station, and 1.2 site track (TS1–TS7, DL1–DL9; DL8 post-1.2) | B/C | 1.0 and 1.1 done as narrowed; 1.2 done except the blocked measured broadband splitter; DL8 remains post-1.2; see [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#product-trust-and-station-wave) |
+| P2 | Dual-polarization Yagi track (DP1–DP5) | C | DP1–DP4 done (schema 75–76, CP optimizer, axial-ratio view); DP5 conductive boom remains blocked on DL5 and a traceable reference; see [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#dual-polarization-yagi-family-implemented-dp1dp2-2026-12-01) |
+| P1 | **PF3 pattern-level lazy loading** | n/a | **Next product wave, planned 2026-12-09.** Start with the pattern-entry ADR, then split pattern entries, add the session accessor and explicit pattern state, and migrate consumers; target the next release. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading) |
+| P1 | Parallel solver workers (PW1–PW5) | B | done 2026-12-08; published in 0.17.0 |
+| P1 | Optimizer and tool-dialog layout (UX63–UX68) | n/a | done and QA-closed 2026-12-08; published in 0.18.0 |
+| P2 | Test-strength track (QA1–QA3) | n/a | QA1–QA2 done; QA3 report-only baseline done 2026-12-08; threshold after three stable weekly runs |
 | P1 | Independent references for remaining experimental templates | A/B | partial: `delta_loop`, `vertical`, `loaded_vertical` (published preset), `inverted_v`, `j_pole`, `slim_jim`, `endfed`, `trap_dipole`, `sloper`, `doublet`, `zepp`, `biquad`, and `beverage` promoted to B for starting dimensions. Inverted L, Ringo, double biquad, and loaded dipole remain C; see [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | P1 | Fan dipole V-angle calibration and angle optimization | B | investigated; lengths and angles are now searched jointly by the family optimizer, but the calibration warning remains |
 | P1 | Optional ideal transformer/4:1 balun for OCFD | B | done |
@@ -600,6 +617,32 @@ stacking, and bounded cliff ground; DL4 is canceled. **DL8** remains post-1.2 un
 ADR exists. The names and numbers are working labels; the backlog is the
 executable order.
 
+### Next wave — PF3 pattern-level lazy loading (planned 2026-12-09)
+
+**Why now:** opening and selecting a large project still materializes every
+far-field pattern in the selected run. The PF1/PF2 container work made run
+loading lazy, but the benchmark showed a 2° run with five patterns at about
+682 MB peak RSS, roughly 400 MB of domain objects. Most operations need
+impedance, SWR, currents, and status first.
+
+**Scope:** separate far-field patterns into validated per-run entries, load
+them only when the Pattern/3D/comparison/report consumer asks, and make
+`NOT_LOADED`, `AVAILABLE`, `PRUNED`, and `NO_PATTERN` explicit. Save and
+compaction must copy unchanged pattern entries without reserializing them.
+Reports and pattern-bearing CSV must request patterns explicitly and never
+show a pruned pattern as zero gain.
+
+**Sequence:** the only active slice is **PF3a — pattern-entry ADR**, which
+decides the entry layout, manifest metadata, container-version and
+backward-compatibility policy, state model, limits, and consumer order. No
+container or code change starts before that ADR is accepted. After the ADR, the
+container/index work, application accessor, consumer migration, and memory
+benchmark land as separate milestones. The full acceptance criteria and risks
+are in [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading).
+
+**Target:** the next release after 0.18.0, with no solver, numerical, or
+electromagnetic-model change.
+
 ## Next
 
 The active execution queue is
@@ -610,56 +653,37 @@ kept at
 
 Product track:
 
-1. UX1–UX17 are complete. The 0.5 **Decide**, 0.6 **Build**, 0.7 **Measure**,
-   and 0.8 **Explore** releases are closed. UX18–UX38 are implemented; the 0.9
-   **Sustain** slice is complete. The UX queue is closed. The adaptive length
-   display-units track is complete through U6, including manual visual QA;
-   release preparation is next.
-2. The 2026-11-19 **product trust and station** track has completed wave 0:
-   1.0 Confidence (TS1–TS7, DL9) is done. Wave 1 Station (DL1, DL2, DL5) is
-   active: DL1 (Smith chart, reference planes, measured overlay, editable
-   feed-line preview, automatic L/Pi/T preview, and export) is done. DL2's
-   first slice (bounded tuner check, E12/E24, Q loss, limiting part, L/Pi/T
-   best effort, bypass, band-center rows, and port ratings) is done; only
-   per-component branch ratings remain optional. DL5 is narrowed. Wave 2 is in
-   progress: DL3 is closed, DL6 has its first slice implemented (per-level
-   matching remain), and DL7 is implemented as a bounded
-   cliff slice; DL4 is canceled by product decision. DL8 stays
-   post-1.2 until a validated terrain ADR exists. Execution and acceptance criteria are in
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#product-trust-and-station-wave).
+1. UX1–UX38, the adaptive length display units (U1–U6), and the 0.5–0.9
+   releases are closed. The screen-fit tool-dialog work (UX63–UX68) is closed
+   and published in 0.18.0.
+2. The 2026-11-19 trust/station track is closed as narrowed: 1.0 Confidence
+   and 1.1 Station are done; 1.2 Site is done except the blocked measured
+   broadband splitter; DL5 boom/tower and DL8 full terrain remain blocked.
+3. The optional MoMWire solver track (MW1–MW8), the bundled-worker slice (B1),
+   and parallel workers (PW1–PW5) are implemented and experimental; `nec2c`
+   remains the default.
+4. **PF3 pattern-level lazy loading is the next planned product wave.** Start
+   with the pattern-entry ADR (PF3a); no container or code change starts before
+   it is accepted. Execution and acceptance criteria are in
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading).
 
 Modeling track:
 
 1. Completed on 2026-11-05: refined Zepp matching-section geometry with a real
    second conductor and an explicit 1:1 choke requirement. The choke remains a
    construction note because NEC-2 cannot model it.
+2. No new antenna family is active. FP1 variants, DP5, DL8, G27 core-loss
+   models, and the measured broadband splitter remain blocked or deferred on
+   primitives, traceable measurements, or an ADR.
 
 Release track:
 
-1. `v0.3.1` is published with checksum-verified unsigned artifacts.
-2. `v0.4.0` is published with checksum-verified unsigned artifacts. The Windows
-   bundle was built and smoke-tested in CI; Linux assets were built and
-   smoke-tested locally because the release runner's package mirror DNS failed.
-3. `v0.4.1` is published with the NSIS Windows installer and CI-built Linux
-   packages. All release jobs completed successfully.
-4. `v0.4.2` is published with the Windows hidden-console solver fix and
-   automatic wheel/sdist checksums.
-5. `v0.5.0` is published with the feed-transformer defaults, current-balun
-   record (schema 44), side-by-side pattern cuts, and the accumulated project,
-   measurement, construction, and workflow work. All release jobs completed
-   successfully in CI, including the Windows bundle and installer QA.
-6. `v0.6.0` is published with the materials reference, coax catalog and
-   feed-line presets, portable project bundles, BOM costs (schema 45), and
-   catalog starting frequencies. All release jobs completed successfully in CI,
-   including the Windows bundle and installer QA.
-7. Add GPG/Authenticode signing in a later release if required.
-8. `v0.7.0`, `v0.7.1`, `v0.8.0`, `v0.8.1`, `v0.8.2`, `v0.9.0`, `v0.10.0`,
-   `v0.10.1`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, and `v0.13.0` are published; see [`CHANGELOG.md`](../CHANGELOG.md)
-   and the archived release QA records in [`archive/releases/`](archive/releases/).
-9. The 2026-11-19 trust/station track completed 1.0 Confidence. 1.1 Station is
-   done as narrowed (DL1/DL2 done, DL5 narrowed); 1.2 has DL3 closed,
-   DL6 first-slice work, and a bounded DL7 implementation, with DL4 canceled. There are no committed
-   dates, and each release is gated by the acceptance criteria in the backlog.
+1. `v0.1.0` through `v0.18.0` are published with SHA-256-verified artifacts;
+   see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
+   [`archive/releases/`](archive/releases/).
+2. `v0.18.0` is the current release. The next release follows the PF3 slices,
+   starting with PF3a; there is no committed date.
+3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:
 

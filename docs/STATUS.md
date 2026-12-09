@@ -9,7 +9,8 @@ done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
-**0.18.0 published 2026-12-09** with the tool-dialog and test-strength work
+**0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
+**PF3 pattern-level lazy loading is the next product wave (PF3a ADR first)**
 
 ## Where we are
 
@@ -668,19 +669,20 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Refresh the stale roadmap and choose the next product wave; the active
-   execution queue has no unblocked product slice after 0.18.0.
+2. Start the next product wave with **PF3a**, the pattern-entry ADR for PF3
+   pattern-level lazy loading. No container or code change starts before the
+   ADR is accepted; see
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3a--pattern-entry-adr-p1-s)
+   and [`ROADMAP.md`](ROADMAP.md#next-wave--pf3-pattern-level-lazy-loading-planned-2026-12-09).
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.
 4. Keep the measured broadband splitter/isolation model blocked until measured
    S3P/S4P data and an embedded-data ADR exist; see the
    [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
-5. Keep PF3 deferred until its pattern-entry ADR and container/schema decision
-   exist; PF2 is done and closed.
-6. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
+5. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
    their own spikes and ADRs exist.
-7. Keep DL8 blocked until a validated terrain model or second engine exists.
+6. Keep DL8 blocked until a validated terrain model or second engine exists.
 
 Active execution details, acceptance criteria, and blockers live in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). Product direction lives in
