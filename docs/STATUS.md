@@ -10,8 +10,8 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
 **0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
-**PF3 pattern-level lazy loading is the next product wave (PF3b container v2
-storage implemented, PF3c accessor next)**
+**PF3 pattern-level lazy loading is the next product wave (PF3c accessor
+implemented, PF3d consumer migration next)**
 
 ## Where we are
 
@@ -41,6 +41,14 @@ storage implemented, PF3c accessor next)**
   as version 2 on save; the example project is regenerated. Full suite:
   **5,443 passed, 1 skipped**. No lazy accessor or consumer change is included
   yet. See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
+
+- **PF3c is implemented 2026-12-09.** `ProjectSession` exposes
+  `PatternAvailability`, `pattern_state()`, `load_run_without_patterns()`,
+  `load_patterns()`, and `release_cached_patterns()`. Container v2 runs load
+  pattern-free summaries and cache patterns only when requested; container v1
+  keeps its embedded-pattern parity path. Full suite: **5,448 passed, 1
+  skipped**. Consumer views still use the fully materialized path until PF3d.
+  See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
 
 - UX63–UX68 are **implemented and QA-closed 2026-12-08** (ADR-0065, ADR-0066).
   `ToolDialogFrame` gives the family optimizer a scrollable body and a pinned
@@ -686,9 +694,9 @@ storage implemented, PF3c accessor next)**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Start **PF3c**, the application-level pattern accessor, explicit
-   `NO_PATTERN`/`NOT_LOADED`/`AVAILABLE`/`PRUNED` state, and per-run cache.
-   PF3b is implemented; see
+2. Start **PF3d**, migrating the Pattern tab, 3D view, comparison, reports, and
+   pattern-bearing CSV to the lazy pattern accessor with parity tests. PF3c is
+   implemented; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading)
    and [`ROADMAP.md`](ROADMAP.md#next-wave--pf3-pattern-level-lazy-loading-planned-2026-12-09).
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays

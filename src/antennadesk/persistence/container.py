@@ -38,6 +38,8 @@ from ..application.project_limits import (
 )
 from ..application.project_payload import PreparedProject, PreparedSpool, ProjectLimits
 from ..application.project_session import (
+    PatternSnapshot,
+    PatternStorage,
     ProjectSession,
 )
 from ..application.project_session import (
@@ -1108,6 +1110,7 @@ class ProjectContainerRepository:
         data: dict[str, bytes],
         *,
         external_patterns: bool = False,
+        include_patterns: bool = True,
     ) -> list[SimulationRunPayload]:
         runs: dict[UUID, SimulationRunPayload] = {}
         pattern_counts: dict[UUID, int] = {}
@@ -1126,7 +1129,7 @@ class ProjectContainerRepository:
                 )
             runs[run_id] = document.run
             pattern_counts[run_id] = document.pattern_count
-        if external_patterns:
+        if external_patterns and include_patterns:
             pattern_paths: dict[UUID, set[str]] = {}
             for path in data:
                 if _is_pattern_entry(path):
@@ -1383,16 +1386,40 @@ class ContainerRunStore:
             for run in self.manifest.runs
         )
 
-    def load_run(self, run_id: UUID) -> SimulationRun:
+    @property
+    def pattern_storage(self) -> PatternStorage:
+        return (
+            PatternStorage.ENTRIES
+            if self.manifest.container_version >= 2
+            else PatternStorage.EMBEDDED
+        )
+
+    def _run_index_entry(self, run_id: UUID) -> RunIndexEntry:
         index = next((run for run in self.manifest.runs if run.id == run_id), None)
         if index is None:
             raise ProjectFormatError(f"run is not indexed in the manifest: {run_id}")
-        paths = {
-            f"{RUN_DIR}/{run_id}.json",
-            f"{RUN_DIR}/{run_id}{RAW_INPUT_SUFFIX}",
-            f"{RUN_DIR}/{run_id}{RAW_OUTPUT_SUFFIX}",
-        }
-        if index.patterns:
+        return index
+
+    def pattern_count(self, run_id: UUID) -> int:
+        return len(self._run_index_entry(run_id).patterns)
+
+    def _load_run_payload(
+        self,
+        run_id: UUID,
+        *,
+        include_patterns: bool,
+        include_raw: bool,
+    ) -> tuple[RunIndexEntry, SimulationRunPayload]:
+        index = self._run_index_entry(run_id)
+        paths = {f"{RUN_DIR}/{run_id}.json"}
+        if include_raw:
+            paths.update(
+                {
+                    f"{RUN_DIR}/{run_id}{RAW_INPUT_SUFFIX}",
+                    f"{RUN_DIR}/{run_id}{RAW_OUTPUT_SUFFIX}",
+                }
+            )
+        if include_patterns and index.patterns:
             paths.add(_pattern_index_path(run_id))
             paths.update(pattern.path for pattern in index.patterns)
         listed = {entry.path: entry for entry in self.manifest.entries if entry.path in paths}
@@ -1405,12 +1432,49 @@ class ContainerRunStore:
         payloads = self.repository._read_runs(
             data,
             external_patterns=self.manifest.container_version >= 2,
+            include_patterns=include_patterns,
         )
         if len(payloads) != 1 or payloads[0].id != run_id:
             raise ProjectFormatError(f"run entry does not match its manifest id: {run_id}")
         if payloads[0].design_id != index.design_id:
             raise ProjectFormatError(f"run design id does not match the manifest: {run_id}")
-        run = simulation_run_from_payload(payloads[0])
+        return index, payloads[0]
+
+    def load_run_without_patterns(self, run_id: UUID) -> SimulationRun:
+        _, payload = self._load_run_payload(
+            run_id,
+            include_patterns=False,
+            include_raw=True,
+        )
+        return simulation_run_from_payload(payload)
+
+    def load_patterns(self, run_id: UUID) -> tuple[PatternSnapshot, ...]:
+        index = self._run_index_entry(run_id)
+        if not index.patterns:
+            return ()
+        _, payload = self._load_run_payload(
+            run_id,
+            include_patterns=True,
+            include_raw=False,
+        )
+        run = simulation_run_from_payload(payload)
+        self._verify_pattern_metadata(run, index)
+        return tuple(
+            PatternSnapshot(
+                frequency_hz=frequency.frequency_hz,
+                far_field=frequency.far_field,
+            )
+            for frequency in run.result.frequencies
+            if frequency.far_field
+        )
+
+    def load_run(self, run_id: UUID) -> SimulationRun:
+        index, payload = self._load_run_payload(
+            run_id,
+            include_patterns=True,
+            include_raw=True,
+        )
+        run = simulation_run_from_payload(payload)
         self._verify_pattern_metadata(run, index)
         return run
 

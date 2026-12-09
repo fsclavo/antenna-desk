@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 
 from antennadesk.application.project_payload import PreparedProject
+from antennadesk.application.project_session import PatternAvailability
 from antennadesk.application.use_cases.create_dipole_project import (
     CreateDipoleProject,
     CreateDipoleProjectCommand,
@@ -1975,9 +1976,14 @@ def test_session_loads_only_the_requested_run(
         data: dict[str, bytes],
         *,
         external_patterns: bool = False,
+        include_patterns: bool = True,
     ) -> object:
         calls.append(set(data))
-        return original(data, external_patterns=external_patterns)
+        return original(
+            data,
+            external_patterns=external_patterns,
+            include_patterns=include_patterns,
+        )
 
     monkeypatch.setattr(repository, "_read_runs", counted)
     session = repository.open_session(path)
@@ -2005,6 +2011,125 @@ def test_session_materializes_every_run_on_demand(
 
     assert materialized == project
     assert len(materialized.simulation_runs) == 3
+
+
+def test_session_loads_patterns_lazily_for_a_v2_run(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "lazy-patterns.antennadesk"
+    repository.save(project, path)
+
+    session = repository.open_session(path)
+    assert session.pattern_state(run.id) is PatternAvailability.NOT_LOADED
+
+    summary = session.load_run_without_patterns(run.id)
+    assert summary.id == run.id
+    assert all(not frequency.far_field for frequency in summary.result.frequencies)
+    assert session.pattern_state(run.id) is PatternAvailability.NOT_LOADED
+
+    patterns = session.load_patterns(run.id)
+    assert len(patterns) == 1
+    assert patterns[0].frequency_hz == pytest.approx(6_900_000.0)
+    assert patterns[0].far_field
+    assert session.pattern_state(run.id) is PatternAvailability.AVAILABLE
+
+    loaded = session.load_run(run.id)
+    assert loaded == run
+    assert session.load_run(run.id) is loaded
+
+
+def test_session_reports_no_pattern_for_a_v2_run_without_far_field(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    from antennadesk.application.use_cases.record_simulation_run import (
+        RecordSimulationRun,
+        RecordSimulationRunCommand,
+    )
+
+    base = _rich_result()
+    result = replace(
+        base,
+        frequencies=tuple(replace(value, far_field=()) for value in base.frequencies),
+    )
+    project = RecordSimulationRun().execute(
+        RecordSimulationRunCommand(
+            project=sample_project,
+            design_id=sample_project.designs[0].id,
+            result=result,
+            created_at=sample_project.updated_at,
+        )
+    )
+    run = project.simulation_runs[0]
+    path = tmp_path / "session-no-pattern.antennadesk"
+    repository.save(project, path)
+
+    session = repository.open_session(path)
+    assert session.pattern_state(run.id) is PatternAvailability.NO_PATTERN
+    assert session.load_patterns(run.id) == ()
+    assert session.load_run(run.id) == run
+
+
+def test_session_reads_a_v1_run_with_embedded_patterns(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    source = tmp_path / "v2-for-v1-session.antennadesk"
+    repository.save(project, source)
+    v1_path = tmp_path / "v1-session.antennadesk"
+    _write_v1_container(v1_path, _read_entries(source))
+
+    session = repository.open_session(v1_path)
+    assert session.pattern_state(run.id) is PatternAvailability.AVAILABLE
+    summary = session.load_run_without_patterns(run.id)
+    assert summary == run
+    patterns = session.load_patterns(run.id)
+    assert len(patterns) == 1
+    assert patterns[0].far_field
+    assert session.load_run(run.id) == run
+
+
+def test_session_release_cached_patterns_reloads_on_demand(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "release-patterns.antennadesk"
+    repository.save(project, path)
+    session = repository.open_session(path)
+
+    loaded = session.load_run(run.id)
+    assert session.cached_runs()[run.id] is loaded
+    session.release_cached_patterns()
+    assert session.cached_runs() == {}
+    assert session.pattern_state(run.id) is PatternAvailability.NOT_LOADED
+    assert session.load_run(run.id) == loaded
+
+
+def test_session_rejects_an_unknown_run_in_the_pattern_accessor(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    from uuid import uuid4
+
+    project = _project_with_runs(sample_project, count=1)
+    path = tmp_path / "unknown-pattern-run.antennadesk"
+    repository.save(project, path)
+    session = repository.open_session(path)
+
+    with pytest.raises(ValueError, match="not indexed"):
+        session.pattern_state(uuid4())
 
 
 def test_session_latest_band_analysis_uses_the_manifest_index(

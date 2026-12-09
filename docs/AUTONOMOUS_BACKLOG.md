@@ -124,6 +124,18 @@ are P2. Recommended order: UX63 → UX64 → UX65 → UX66 → UX67 → UX68. It
 no solver, domain model, project schema, container, report format, or numerical
 reference, and adds no dependency. See §Optimizer and tool-dialog layout.
 
+UX69–UX72 are a presentation-only Smith-chart navigation track opened
+2026-12-09. The Smith tab is the only result chart without zoom or pan:
+impedance and SWR are pyqtgraph plots with built-in view controls, and the
+geometry and 3D pattern views already implement wheel zoom, drag pan, and
+double-click reset. The Smith projection is centralized in
+`SmithChartView._to_screen`, so a gamma-plane viewport can be added without a
+domain, solver, schema, report, or dependency change. The track covers
+cursor-anchored zoom, render correctness at zoom, export/layout parity, and
+bilingual help. Recommended order: UX69 → UX70 → UX71 → UX72. UX69–UX72 are
+P2, independent of the active PF3 wave and the 1.2 site track. See §Smith chart
+zoom and navigation.
+
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
 2026-12-01. `nec2c` remains the default. MW6–MW8 are implemented; the optional
 adapter is experimental and eligible for the next release. MW3 is **waived**
@@ -192,10 +204,11 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 |---|---|---|---|---|
 | PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. PF2 is done; PF3 is the next wave. See §PF1. |
 | PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
-| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a (accepted); PF3b (implemented) | **Next product wave, in progress 2026-12-09.** Far-field patterns are stored as validated per-run entries; PF3b landed, and the application accessor, consumer migration, and memory benchmark follow. See §PF3. |
+| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a–PF3c (implemented) | **Next product wave, in progress 2026-12-09.** Far-field patterns are stored as validated per-run entries with an application accessor and cache; PF3d consumer migration and PF3e benchmark remain. See §PF3. |
 | PF3a | Pattern-entry ADR | S | PF1/PF2 closed | **Accepted 2026-12-09.** Decided the entry layout, manifest metadata, container v2 / schema 78 with v1 read compatibility, explicit pattern state, limits, save/compact copying, and consumer order in [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). No code change in this slice. |
 | PF3b | Container v2 pattern entries and validation | M–L | PF3a | **Implemented 2026-12-09.** Container v2/schema 78, per-run pattern entries and index, manifest hashes, `pattern_count` consistency, v1 read compatibility, split-on-save, copied-entry preservation, corruption tests, and the regenerated example project. See §PF3. |
-| PF3c | Application pattern accessor and state | M | PF3b | **Next implementation slice.** `PatternAvailability`, `pattern_state()`, `load_patterns()`, per-run cache/release, and v1 parity behavior. No consumer UI change yet. |
+| PF3c | Application pattern accessor and state | M | PF3b | **Implemented 2026-12-09.** `PatternAvailability`, `pattern_state()`, `load_run_without_patterns()`, `load_patterns()`, per-run cache/release, and v1 embedded-pattern parity. No consumer UI change yet. |
+| PF3d | Pattern consumer migration | M–L | PF3c | **Next implementation slice.** Migrate the Pattern tab, 3D view, comparison, reports, and pattern-bearing CSV to the accessor with explicit loading/unavailable states and parity tests. |
 | PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
 | PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
@@ -240,6 +253,10 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Implemented 2026-12-08; P2.** The element, length, and synthesis dialogs now use `ToolDialogFrame` with a scrollable body and pinned progress/action footer. Optional gain/F-B/efficiency/bandwidth/message columns hide when unavailable, and the element Pareto column appears only for multi-objective runs. Layout coverage populates results at 1100×965, 1366×768, and 1920×965. See §UX66 and the ADR-0065 amendment. |
 | UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Implemented 2026-12-08; P2.** A 43-dialog registry now measures every tool and generator dialog at 1366×768 and 1920×965 in EN/ES. Eleven high-risk dialogs moved to `ToolDialogFrame`; the rest pass the action-row guard, including large-font coverage for the migrated set. See §UX67 and `TOOL_DIALOG_LAYOUT.md`. |
 | UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Implemented 2026-12-08; P2.** The dense layout files are in the 180 s CI batch. A 29-family + Hexbeam × size × language × font × theme matrix, a dark/large-font tool-dialog pass, and 125%/150% offscreen scaling runs are green. ADR-0065, STATUS, CHANGELOG, the inventory, and `QA_PASS_2026-12-08_ux68.md` are closed. No skips or xfails. See §UX68. |
+| UX69 | Smith chart viewport, wheel zoom, pan, and reset | M | none | **Planned 2026-12-09; P2.** Cursor-anchored 1–16× zoom, drag pan, double-click/clear reset, clipped rendering, accurate hover, parameterized export rect, and current-view PNG/SVG. No domain, solver, schema, report, or dependency change. See §UX69. |
+| UX70 | Zoom-aware Smith grid, labels, and visible decimation | M | UX69 | **Planned 2026-12-09; P2.** Viewport label culling, minor grid values at zoom thresholds, visible-subset decimation, and a readable 2×/8×/maximum chart. 32× is enabled only if the grid remains legible and the render cost is acceptable. See §UX70. |
+| UX71 | Smith zoom integration, export, and bilingual help | S–M | UX69 | **Planned 2026-12-09; P2.** Reset on a new result, preserve zoom across plane/measurement/preview changes, optional reset action, current-view export contract, EN/ES help, and accessible interaction. See §UX71. |
+| UX72 | Smith zoom QA, documentation, and track closure | S | UX69–UX71 | **Planned 2026-12-09; P2.** Full gate, light/dark/EN-ES/125%-150%/small-pane manual matrix, docs/changelog/status updates, QA record, and final zoom-ceiling/grid-policy sign-off. See §UX72. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **Done 2026-12-02; P2; schema 76.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, hybrid input SWR, input-to-isolated-termination isolation, per-port powers/impedances, two feed lines, per-port matching/transformers, and deterministic branch-length/impedance tolerance corners. H/V ideal modes unchanged. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
@@ -660,8 +677,8 @@ accepted.
 ## PF3 — Pattern-level lazy loading
 
 **Status:** **Next product wave, in progress 2026-12-09.** The pattern-entry ADR
-is accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a and
-PF3b are implemented, and PF3c (application accessor and state) is next.
+is accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a–PF3c
+are implemented, and PF3d (consumer migration) is next.
 **Priority:** P1 memory on open/select and report responsiveness. **Trigger:**
 PF1 lazy loading is per run, not per pattern. The benchmark shows a selected 2°
 run with five patterns at about 682 MB peak RSS (roughly 400 MB of domain
@@ -672,8 +689,8 @@ needed first.
 writer-side duplication (closed 2026-11-27); the remaining open/select cost is
 the selected run itself. PF3a is accepted as
 [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3b stores patterns in
-container v2, and PF3c (application accessor and state) is the next
-implementation slice.
+container v2, PF3c provides the accessor/state/cache, and PF3d migrates the
+consumers.
 
 **Current cost:** `ProjectSession` loads metadata/designs eagerly and runs on
 demand, but `ContainerRunStore.load_run()` reads the complete `runs/<id>.json`
@@ -832,7 +849,8 @@ persistence, session, UI, reporting, and benchmark tests.
 1. PF2 is done and closed in ADR-0057. Do not reopen the writer for PF3.
 2. PF3 resumed with PF3a: the pattern-entry ADR is accepted as ADR-0067. PF3b
    is implemented (container v2/schema 78 with pattern entries and v1 read
-   compatibility); PF3c (application accessor and state) is next.
+   compatibility) and PF3c provides the accessor, state, and cache; PF3d
+   migrates the consumers.
 3. After the ADR, migrate consumers one at a time (Pattern tab, 3D view,
    comparison, reports, pattern-bearing CSV) and keep the fully materialized
    path as a parity oracle until the last consumer migrates.
@@ -4683,6 +4701,322 @@ defect.
 `docs/ADR/0056-antenna-dialog-layout.md`, `docs/STATUS.md`, `CHANGELOG.md`,
 `docs/USER_GUIDE.md`, and a QA record under `docs/archive/qa/`.
 
+## Smith chart zoom and navigation (UX69–UX72, planned 2026-12-09)
+
+**Status:** planned 2026-12-09; not started. **Priority:** P2, presentation-only;
+independent of the active PF3 wave and the 1.2 site track. **Recommended
+order:** UX69 → UX70 → UX71 → UX72. **Dependencies:** none in production;
+UX70 depends on UX69, UX71 on UX69, and UX72 on UX69–UX71. **Decision:** no ADR
+is required for the viewport because it is a local screen transform. If the
+custom painter is replaced by pyqtgraph or `QGraphicsView`, stop and write an
+ADR first.
+
+**Motivation:** The Smith tab is the only result chart without zoom or pan.
+Impedance and SWR are pyqtgraph `PlotWidget`s with built-in view controls, and
+the geometry and 3D pattern views already implement wheel zoom, drag pan, and
+double-click reset (`geometry_view.py:576-647`,
+`radiation_pattern_3d_view.py:638-645`). The Smith chart is a custom `QWidget`
+painted with `QPainter`; its projection is centralized in
+`SmithChartView._to_screen()` (`smith_chart_view.py:453-458`), and hover uses
+the same mapping (`:471-484`). A well-matched locus sits near the center of the
+full chart, so the interesting cluster is small and hard to inspect. The chart
+also exports a fixed 1200×900 canvas, but `_plot_rect()` uses `self.rect()`
+(`:441-447`), so the exported chart is positioned from the widget size rather
+than the export canvas. The zoom work should fix that pre-existing layout defect
+because the export must follow the same view transform.
+
+**Goal:**
+
+1. Add a viewport in the gamma plane to `SmithChartView`: a zoom factor and a
+   view center. The projection remains presentation-only; no electromagnetic
+   calculation moves into the widget.
+2. Make wheel zoom cursor-anchored, add drag pan, and provide a double-click
+   reset. Keep the existing hover, selected marker, preview overlays, and
+   reference-plane behavior.
+3. Keep the grid, labels, locus, and hover readable at zoom. Clip drawing to
+   the plot rect so no line or label spills over the title, legend, or summary.
+4. Export the current view with the same transform and a correct 1200×900
+   layout; suppress transient hover decorations.
+5. Document the interaction and add bilingual help and tests. No solver,
+   domain, schema, container, report-format, or numerical-reference change; no
+   new dependency.
+
+**View contract:**
+
+- **State:** `zoom` in `[1.0, 16.0]` initially and `view_center` as a complex
+  gamma-plane point; default `1.0` and `0j`. The viewport half-span is
+  `1 / zoom`.
+- **Mapping:** with `scale = radius * zoom`,
+  `screen_x = center.x + (gamma.real - view_center.real) * scale` and
+  `screen_y = center.y - (gamma.imag - view_center.imag) * scale`.
+  At `zoom=1` and `view_center=0j` this must reproduce the current output.
+- **Inverse:** use the same mapping for hover and pointer-anchored zoom. The
+  hit-testing radius stays 16 screen pixels.
+- **Clamp:** keep the viewport inside the unit square:
+  `half = 1 / zoom`; `view_center.real` and `.imag` stay in
+  `[-1 + half, 1 - half]`. At `zoom=1` this forces the center to zero.
+- **Zoom interaction:** wheel up/down changes zoom by `1.25` per notch, keeps
+  the gamma point under the pointer fixed, and ignores events outside the plot
+  rect or when there is no data. `pixelDelta` handling is optional; document
+  if only `angleDelta` is supported.
+- **Pan:** left drag moves the view; the chart follows the cursor. Do not run
+  hover search while dragging. Use the closed-hand cursor during the drag and
+  restore the default cursor on release or leave.
+- **Reset:** double-click left and `reset_view()` restore `zoom=1` and
+  `view_center=0j`. `clear()` resets the view; `set_data()` preserves it so
+  plane, measurement, preview, and marker changes do not jump the view. A new
+  result resets it in `ResultsView.set_result()`.
+- **Persistence:** zoom is a view state only. Do not save it in the project
+  JSON or schema, and do not make reports depend on it.
+- **Export:** export the current view; reset is available before export if the
+  user wants the full chart. `save_image()` must use the destination rect for
+  `_plot_rect()` and must not draw the hover tooltip.
+- **Rendering:** clip grid, loci, selected marker, and target marker to the
+  plot rect. Draw title, legend, summary, and hover after restoring the clip.
+  Transform the outer unit circle and the real axis; do not scale fonts or
+  line widths.
+- **Grid and decimation:** the first slice may keep the current fixed grid and
+  a 16× ceiling. UX70 adds viewport label culling, denser minor grid values at
+  higher zoom, and visible-subset decimation. Raise the ceiling to 32× only
+  after the grid remains readable.
+
+### UX69 — Viewport, wheel zoom, pan, and reset (P2, M)
+
+**Status:** planned. **Depends on:** none. **Effort:** M (2–4 days).
+
+**Scope:**
+
+1. Add `_zoom`, `_view_center`, and drag state to `SmithChartView`; add
+   `reset_view()` and a validated `set_zoom()` for tests and future controls.
+   `_to_screen()` reads the viewport; add an inverse helper for pointer and
+   hover mapping.
+2. Implement `wheelEvent()` with cursor-anchored zoom and clamping. Ignore
+   wheel events outside the plot rect or when `_simulated` is empty. Accept the
+   event only when the view changed.
+3. Implement `mousePressEvent()`, `mouseMoveEvent()`, `mouseReleaseEvent()`,
+   and `mouseDoubleClickEvent()` for left-button pan, double-click reset, and
+   cursor changes. Keep `mouseMoveEvent()`'s hover behavior when not dragging.
+4. Clip chart content to the plot rect. Transform the outer unit circle; cull
+   the target and selected markers when their screen point is outside the
+   plot rect. Keep the hover box outside the clip.
+5. Change `_plot_rect()` to accept the destination `QRectF`; use it from
+   `_paint()` and `save_image()`. Add a flag to suppress hover during export.
+6. Make `_nearest()` use the inverse transform and ignore points outside the
+   plot rect. Keep the full series for hit testing even if drawing is
+   decimated.
+7. Reset the view in `clear()`; preserve it in `set_data()`. Do not change
+   `domain/design/smith_chart.py`.
+
+**Tests:**
+
+- At 1× and center 0, the projection of `0`, `+1`, and `-1` matches the
+  current formula; the rendered widget still grabs a non-null pixmap.
+- Wheel zoom keeps the gamma point under the pointer fixed (round-trip through
+  the inverse) and clamps at 1× and 16×.
+- Left drag changes `_view_center` by the expected gamma delta; the clamp
+  keeps the viewport inside the unit square.
+- Double-click and `clear()` reset zoom/center; `set_data()` with a new plane
+  or measurement preserves them.
+- After zoom and pan, moving the mouse over a known visible point sets
+  `_hover` to that point; a point outside the viewport is not hoverable.
+- `save_image()` uses the 1200×900 destination rect and produces non-empty PNG
+  and SVG files; a zoomed export differs from the 1× export.
+- Render smoke test: `grab()` at 2× and 16× is non-null and does not raise
+  with an empty, dense, or high-SWR locus.
+
+**Acceptance:**
+
+- Wheel zoom, drag pan, and double-click reset work with data and are no-ops
+  without data.
+- At 1× the chart is visually unchanged from the current implementation.
+- No grid line, locus, label, or marker is painted over the title, legend,
+  summary, or outside the plot rect.
+- Hover and selected-marker readouts remain accurate at every zoom and pan.
+- PNG/SVG export is centered on the 1200×900 canvas and matches the current
+  view.
+- No solver, domain, schema, container, report, or numerical-reference change.
+
+**Likely files:** `src/antennadesk/ui/widgets/smith_chart_view.py`,
+`tests/ui/test_smith_chart_view.py`.
+
+### UX70 — Zoom-aware grid, labels, and visible decimation (P2, M)
+
+**Status:** planned. **Depends on:** UX69. **Effort:** M (2–3 days).
+
+**Scope:**
+
+1. Cull grid labels whose anchor is outside the plot rect (with a small
+   margin). Keep the standard major values labeled; do not clip label text at
+   the plot edge.
+2. Add minor resistance/reactance grid lines at zoom thresholds without
+   adding labels to every line. The values must remain presentation constants;
+   no domain API or electromagnetic calculation is added.
+3. Increase arc sampling with zoom, capped to a fixed maximum, or draw the
+   constant-resistance and constant-reactance geometry analytically. Avoid
+   visible polygonal arcs at high zoom.
+4. Filter the drawn locus to visible points before `_decimated()` so a dense
+   sweep keeps detail in the zoomed region. Keep the full series for hover and
+   CSV.
+5. Decide the final maximum zoom. Use 16× if the current grid is the limit;
+   enable 32× only when the minor grid and labels remain readable and the
+   render cost is acceptable.
+6. Add a small pure helper for grid values and visible-point selection so the
+   thresholds and limits are unit-testable.
+
+**Tests:**
+
+- Grid helper tests: standard values at 1×, minor values at 2×/4×/8×, no
+  duplicate values, and deterministic ordering.
+- Visible-point tests: points outside the viewport are excluded, the limit is
+  respected, and a dense visible subset keeps the first/last visible points.
+- Label culling test: a label anchor outside the plot rect is omitted; an
+  anchor inside is kept.
+- Render smoke tests at 2×, 8×, and the chosen maximum with a dense sweep and
+  with a high-SWR locus; no exception and non-null pixmap.
+- Hover still resolves against the full series after visible decimation.
+- Existing Smith and results-view tests remain green.
+
+**Acceptance:**
+
+- At 2×, 8×, and the maximum, the grid remains readable and labels do not
+  overlap the title, legend, or summary.
+- A dense sweep zoomed into a small region shows detail instead of the global
+  decimation pattern.
+- The zoom ceiling and grid policy are documented in the task closure.
+- No domain, solver, schema, report, or numerical-reference change.
+
+**Likely files:** `src/antennadesk/ui/widgets/smith_chart_view.py`,
+`tests/ui/test_smith_chart_view.py`.
+
+### UX71 — ResultsView integration, export, and help (P2, S–M)
+
+**Status:** planned. **Depends on:** UX69. **Effort:** S–M (1–2 days).
+
+**Scope:**
+
+1. Reset the Smith view in `ResultsView.set_result()` when the result changes;
+   preserve it across reference-plane, measurement, marker-frequency, and
+   preview changes.
+2. Add an optional **Reset view** action/button next to the Smith controls or
+   exports. Add `smith.reset_view` and `help.smith.reset_view` in English and
+   Spanish, add the help key to `HELP_MANIFEST`, and apply it with
+   `apply_help()`. Keep the control disabled or hidden when there is no data.
+3. Update `help.chart.smith` to mention wheel zoom, drag pan, and double-click
+   reset. If a visible footer hint is added, translate it; keep the help text
+   under the 240-character manifest limit and use **ROE** in Spanish.
+4. If keyboard access is included, make the chart focusable and support `+`,
+   `-`, and `0` (or `Escape`) without stealing keys from the combo boxes.
+   Document the shortcuts in help.
+5. Confirm the export contract in `docs/SMITH_CHART.md`: current view, correct
+   destination rect, no hover decorations. Do not add a second export mode
+   unless the user asks for a full-chart reference export.
+
+**Tests:**
+
+- New result resets zoom; plane/measurement/preview changes preserve it.
+- Reset button/action restores `zoom=1` and `view_center=0j`; it is disabled or
+  hidden without data.
+- `help.chart.smith` and any new help keys are bilingual, non-empty, and
+  within the manifest limit; `apply_help()` sets tooltip, What's This, and
+  accessible description.
+- The Smith controls fit at 1100×820 and 1366×768 in English and Spanish with
+  no horizontal scrollbar; the export row remains reachable.
+- Keyboard test if shortcuts are implemented; otherwise assert no focus/keys
+  regression in the combo boxes.
+- Existing results-view Smith tests and export tests remain green.
+
+**Acceptance:**
+
+- Changing the result resets the view; changing the plane or overlays does not.
+- The interaction is discoverable through help and, if added, a visible reset
+  control that works with the keyboard.
+- The export behavior is documented and matches the rendered view.
+- No layout regression at the documented minimum sizes.
+- No solver, domain, schema, container, report, or numerical-reference change.
+
+**Likely files:** `src/antennadesk/ui/widgets/results_view.py`,
+`src/antennadesk/ui/i18n.py`, `tests/ui/test_results_view.py`,
+`tests/unit/ui/test_i18n.py`, `docs/SMITH_CHART.md`.
+
+### UX72 — QA, documentation, and track closure (P2, S)
+
+**Status:** planned. **Depends on:** UX69–UX71. **Effort:** S (1 day plus
+manual QA).
+
+**Scope:**
+
+1. Run the manual matrix: light/dark, English/Spanish, 125 %/150 % scaling,
+   1100×820, 1366×768, and 1920×1080; empty, matched, high-SWR, and dense
+   sweeps; wheel and touchpad; pan to each clamp edge; double-click and button
+   reset; hover near edges; PNG/SVG export at 1× and at the maximum zoom.
+2. Run the full gate: `uv run ruff check .`, `uv run ruff format --check .`,
+   `uv run mypy`, `uv run mypy --config-file mypy_ui.ini`, and the full
+   `uv run pytest` with the real solver environment. No skips or xfails.
+3. Update `docs/SMITH_CHART.md` (interaction, zoom range, export, limitations),
+   `docs/USER_GUIDE.md` (Smith controls and shortcuts), `CHANGELOG.md`, and
+   `docs/STATUS.md` only if the release notes need the presentation change.
+4. Record the manual QA pass under `docs/archive/qa/` following the existing
+   convention, and mark UX69–UX72 done in this backlog with the final zoom
+   ceiling and grid policy.
+5. If a defect appears, fix it in the owning slice and keep the track open;
+   do not close with a known visual or export regression.
+
+**Tests:**
+
+- Full suite and both mypy passes.
+- Help-manifest and i18n parity tests.
+- QA record covers the manual matrix above.
+- A final regression check confirms the 1× view, hover, selected marker,
+  preview overlays, and CSV export are unchanged.
+
+**Acceptance:**
+
+- The full gate is green and the manual QA record is linked.
+- Documentation and help describe the actual zoom range, reset behavior, and
+  export semantics.
+- No solver, domain, schema, container, report, or numerical-reference change.
+- The backlog rows and status agree.
+
+**Risks and mitigation:**
+
+- **Sparse grid at high zoom:** keep the initial 16× ceiling; add minor grid
+  values in UX70 and evaluate 32× only with evidence.
+- **Label clutter and clipping:** cull by anchor, keep major labels, and add
+  minor lines without labels.
+- **Decimation hides detail:** decimate the visible subset, not the global
+  series; keep hover and CSV on the full series.
+- **Export mismatch:** parameterize `_plot_rect()` and test the 1200×900
+  destination; suppress hover in export.
+- **Pointer anchor drift:** round-trip the gamma coordinate through the inverse
+  transform in tests.
+- **View lost after a new result:** reset in `ResultsView.set_result()`; keep
+  the view across preview/plane/measurement changes.
+- **Touchpad differences:** handle `pixelDelta` or document wheel-only input;
+  manual QA includes a touchpad.
+- **Accessibility:** provide help, a reset action or keyboard path, and do not
+  rely on the mouse alone.
+- **Scope creep:** do not migrate to pyqtgraph or `QGraphicsView` for this
+  feature; if that becomes necessary, write an ADR first.
+
+**Effort and order summary:**
+
+- UX69: M (2–4 days), P2, viewport and interaction core.
+- UX70: M (2–3 days), P2, grid/labels/visible decimation.
+- UX71: S–M (1–2 days), P2, ResultsView, export, help.
+- UX72: S (1 day plus manual QA), P2, QA and closure.
+
+Total: roughly **1–1.5 weeks** including manual QA. UX69 is the only
+user-visible slice that must land first; UX70–UX72 can be reviewed separately
+but the track should not close before all are done.
+
+**Likely files overall:** `src/antennadesk/ui/widgets/smith_chart_view.py`,
+`src/antennadesk/ui/widgets/results_view.py`,
+`src/antennadesk/ui/i18n.py`, `tests/ui/test_smith_chart_view.py`,
+`tests/ui/test_results_view.py`, `tests/unit/ui/test_i18n.py`,
+`docs/SMITH_CHART.md`, `docs/USER_GUIDE.md`, `CHANGELOG.md`,
+`docs/STATUS.md` only if release-relevant, and a QA record under
+`docs/archive/qa/`.
+
 ## Adaptive length display units (implemented 2026-11-18; QA closed 2026-11-24)
 
 **Status:** U0–U6 are complete. The manual desktop light/dark and font-scaling
@@ -6368,7 +6702,7 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,443 passed, 1 skipped** on 2026-12-09 after PF3b (the
+- Full gate: **5,448 passed, 1 skipped** on 2026-12-09 after PF3c (the
   Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)

@@ -1,6 +1,6 @@
 # ADR-0067 — Pattern entries and lazy pattern loading
 
-- **Status:** accepted 2026-12-09; implementation not started
+- **Status:** accepted 2026-12-09; PF3a–PF3c implemented, PF3d–PF3e pending
 - **Date:** 2026-12-09
 - **Supersedes:** none
 - **Related:** ADR-0050, ADR-0057, `docs/AUTONOMOUS_BACKLOG.md` §PF3/PF3a
@@ -155,9 +155,9 @@ Costs and limitations:
 - **PF3a:** this ADR.
 - **PF3b:** container version 2 writer/reader, pattern entries and index,
   manifest validation, version 1 read compatibility, save/compact copying,
-  corruption and limit tests.
+  corruption and limit tests. **Implemented 2026-12-09.**
 - **PF3c:** application accessor, explicit state, per-run cache and release,
-  version 1 parity behavior.
+  version 1 parity behavior. **Implemented 2026-12-09.**
 - **PF3d:** Pattern tab, 3D view, comparison, reports, and pattern-bearing CSV
   migration with parity tests.
 - **PF3e:** memory/wall-time benchmark, full gate, and QA closure.

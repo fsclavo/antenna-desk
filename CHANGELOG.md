@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Lazy pattern accessor (PF3c).** `ProjectSession` now exposes
+  `pattern_state()` and `load_patterns()`, loads a run summary without pattern
+  entries, caches patterns per run, and can release them again. Container v1
+  runs report their embedded patterns as available; v2 runs report
+  `NOT_LOADED` until requested. Consumer views still use the fully materialized
+  parity path until PF3d. No solver, numerical, or report-format change.
 - **Pattern-level project storage (PF3b).** Projects now use container version
   2 and schema 78. Far-field patterns are stored as immutable
   `runs/<run-id>/patterns/<ordinal>.json` entries with a per-run

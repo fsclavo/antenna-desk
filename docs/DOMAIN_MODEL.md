@@ -1045,9 +1045,12 @@ Container version 2 stores each run's far-field patterns as immutable
 in both the manifest entry and the run index. `runs/<run-id>.json` keeps the
 run metadata, frequencies, impedance, currents, power, status, and raw-text
 references, and records a `pattern_count` so a missing pattern set is detected.
-A run without far-field points has no pattern entries. Container version 1
-projects still load through the embedded-run layout; saving them writes
-version 2 entries.
+A run without far-field points has no pattern entries. The application
+`ProjectSession` exposes `PatternAvailability` (`NO_PATTERN`, `NOT_LOADED`,
+`AVAILABLE`, `PRUNED`), loads a pattern-free run summary, and caches pattern
+snapshots only when `load_patterns()` is called. Container version 1 projects
+still load through the embedded-run layout; saving them writes version 2
+entries.
 
 ### Site ground profile
 

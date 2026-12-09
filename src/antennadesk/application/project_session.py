@@ -13,13 +13,14 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
+from enum import StrEnum
 from typing import Protocol
 from uuid import UUID
 
 from ..domain.environment.site_ground import SiteGroundProfile
 from ..domain.projects.project import Project
 from ..domain.simulation.band_result import BandAnalysisResult
-from ..domain.simulation.result import SimulationResult
+from ..domain.simulation.result import FarFieldPoint, SimulationResult
 from ..domain.simulation.run import SimulationRun
 
 
@@ -70,6 +71,30 @@ class RunIndexEntry:
     batch_id: UUID | None = None
 
 
+class PatternAvailability(StrEnum):
+    """Whether a run's far-field patterns are present and loaded."""
+
+    NO_PATTERN = "no-pattern"
+    NOT_LOADED = "not-loaded"
+    AVAILABLE = "available"
+    PRUNED = "pruned"
+
+
+class PatternStorage(StrEnum):
+    """How a run store keeps far-field patterns."""
+
+    EMBEDDED = "embedded"
+    ENTRIES = "entries"
+
+
+@dataclass(frozen=True, slots=True)
+class PatternSnapshot:
+    """One immutable far-field pattern for a single frequency."""
+
+    frequency_hz: float
+    far_field: tuple[FarFieldPoint, ...]
+
+
 class ProjectRunStore(Protocol):
     """Persistence boundary for lazy run materialization."""
 
@@ -77,8 +102,21 @@ class ProjectRunStore(Protocol):
     def run_index(self) -> tuple[RunIndexEntry, ...]:
         """Return the run index without reading run payloads."""
 
+    @property
+    def pattern_storage(self) -> PatternStorage:
+        """Return how this store keeps far-field patterns."""
+
+    def pattern_count(self, run_id: UUID) -> int:
+        """Return the number of stored patterns for one run."""
+
     def load_run(self, run_id: UUID) -> SimulationRun:
-        """Load one run by id."""
+        """Load one run by id, including its patterns."""
+
+    def load_run_without_patterns(self, run_id: UUID) -> SimulationRun:
+        """Load one run without materializing its pattern entries."""
+
+    def load_patterns(self, run_id: UUID) -> tuple[PatternSnapshot, ...]:
+        """Load every pattern snapshot for one run."""
 
     def load_all_runs(self) -> tuple[SimulationRun, ...]:
         """Load every run in persisted order."""
@@ -178,6 +216,30 @@ def _latest_result_from_refs(
     return LatestProjectResult(design_id)
 
 
+def _compose_run(
+    summary: SimulationRun,
+    patterns: tuple[PatternSnapshot, ...],
+) -> SimulationRun:
+    """Return a new run with the requested pattern snapshots applied."""
+
+    far_field_by_frequency = {pattern.frequency_hz: pattern.far_field for pattern in patterns}
+    known_frequencies = {frequency.frequency_hz for frequency in summary.result.frequencies}
+    missing = set(far_field_by_frequency) - known_frequencies
+    if missing:
+        raise ValueError(f"pattern frequencies are not in the run: {sorted(missing)}")
+    frequencies = tuple(
+        replace(
+            frequency,
+            far_field=far_field_by_frequency.get(
+                frequency.frequency_hz,
+                frequency.far_field,
+            ),
+        )
+        for frequency in summary.result.frequencies
+    )
+    return replace(summary, result=replace(summary.result, frequencies=frequencies))
+
+
 class ProjectSession:
     """A project with lazy simulation runs.
 
@@ -191,6 +253,9 @@ class ProjectSession:
         self.project = project
         self._store = store
         self._cache: dict[UUID, SimulationRun] = {}
+        self._summary_cache: dict[UUID, SimulationRun] = {}
+        self._pattern_cache: dict[UUID, tuple[PatternSnapshot, ...]] = {}
+        self._pattern_state: dict[UUID, PatternAvailability] = {}
 
     @property
     def run_store(self) -> ProjectRunStore:
@@ -205,6 +270,12 @@ class ProjectSession:
 
     def run_count(self) -> int:
         return len(self.run_index)
+
+    def _entry(self, run_id: UUID) -> RunIndexEntry:
+        for entry in self.run_index:
+            if entry.id == run_id:
+                return entry
+        raise ValueError(f"run is not indexed in the session: {run_id}")
 
     def latest_result(
         self,
@@ -247,18 +318,131 @@ class ProjectSession:
             loader=self.load_run,
         )
 
+    def pattern_state(self, run_id: UUID) -> PatternAvailability:
+        """Return the explicit pattern state for one stored run."""
+
+        cached = self._pattern_state.get(run_id)
+        if cached is not None:
+            return cached
+        entry = self._entry(run_id)
+        if self._store.pattern_storage is PatternStorage.EMBEDDED:
+            run = self._summary_cache.get(run_id)
+            if run is None:
+                run = self._store.load_run_without_patterns(run_id)
+                self._summary_cache[run_id] = run
+                self._cache[run_id] = run
+            state = (
+                PatternAvailability.AVAILABLE
+                if any(frequency.far_field for frequency in run.result.frequencies)
+                else PatternAvailability.NO_PATTERN
+            )
+        else:
+            state = (
+                PatternAvailability.NOT_LOADED
+                if self._store.pattern_count(entry.id)
+                else PatternAvailability.NO_PATTERN
+            )
+        self._pattern_state[run_id] = state
+        return state
+
+    def load_run_without_patterns(self, run_id: UUID) -> SimulationRun:
+        """Load the run metadata and results without reading pattern entries.
+
+        For an embedded-pattern store this returns the fully materialized run,
+        because the patterns are part of the same payload.
+        """
+
+        cached = self._summary_cache.get(run_id)
+        if cached is not None:
+            return cached
+        run = self._store.load_run_without_patterns(run_id)
+        self._summary_cache[run_id] = run
+        if self._store.pattern_storage is PatternStorage.EMBEDDED:
+            self._cache[run_id] = run
+            self._pattern_state[run_id] = (
+                PatternAvailability.AVAILABLE
+                if any(frequency.far_field for frequency in run.result.frequencies)
+                else PatternAvailability.NO_PATTERN
+            )
+        return run
+
+    def load_patterns(self, run_id: UUID) -> tuple[PatternSnapshot, ...]:
+        """Load and cache the far-field snapshots for one stored run."""
+
+        cached = self._pattern_cache.get(run_id)
+        if cached is not None:
+            return cached
+        self._entry(run_id)
+        if self._store.pattern_storage is PatternStorage.EMBEDDED:
+            run = self.load_run_without_patterns(run_id)
+            patterns = tuple(
+                PatternSnapshot(
+                    frequency_hz=frequency.frequency_hz,
+                    far_field=frequency.far_field,
+                )
+                for frequency in run.result.frequencies
+                if frequency.far_field
+            )
+        else:
+            patterns = self._store.load_patterns(run_id)
+        self._pattern_cache[run_id] = patterns
+        self._pattern_state[run_id] = (
+            PatternAvailability.AVAILABLE if patterns else PatternAvailability.NO_PATTERN
+        )
+        return patterns
+
     def load_run(self, run_id: UUID) -> SimulationRun:
         cached = self._cache.get(run_id)
         if cached is not None:
             return cached
-        run = self._store.load_run(run_id)
-        self._cache[run.id] = run
+        if (
+            self._store.pattern_storage is PatternStorage.ENTRIES
+            and self.pattern_state(run_id) is PatternAvailability.NOT_LOADED
+        ):
+            run = self._store.load_run(run_id)
+            self._summary_cache[run_id] = run
+            self._cache[run_id] = run
+            patterns = tuple(
+                PatternSnapshot(
+                    frequency_hz=frequency.frequency_hz,
+                    far_field=frequency.far_field,
+                )
+                for frequency in run.result.frequencies
+                if frequency.far_field
+            )
+            self._pattern_cache[run_id] = patterns
+            self._pattern_state[run_id] = (
+                PatternAvailability.AVAILABLE if patterns else PatternAvailability.NO_PATTERN
+            )
+            return run
+        summary = self.load_run_without_patterns(run_id)
+        state = self.pattern_state(run_id)
+        if state is PatternAvailability.NO_PATTERN:
+            self._cache[run_id] = summary
+            return summary
+        patterns = self.load_patterns(run_id)
+        run = _compose_run(summary, patterns)
+        self._cache[run_id] = run
         return run
+
+    def release_cached_patterns(self) -> None:
+        """Drop loaded patterns while keeping the run summaries and index."""
+
+        self._cache.clear()
+        self._pattern_cache.clear()
+        for run_id, state in tuple(self._pattern_state.items()):
+            if state is PatternAvailability.AVAILABLE:
+                self._pattern_state.pop(run_id, None)
 
     def load_all_runs(self) -> tuple[SimulationRun, ...]:
         loaded = {run.id: run for run in self._cache.values()}
         for run in self._store.load_all_runs():
             loaded.setdefault(run.id, run)
+            self._pattern_state[run.id] = (
+                PatternAvailability.AVAILABLE
+                if any(frequency.far_field for frequency in run.result.frequencies)
+                else PatternAvailability.NO_PATTERN
+            )
         ordered = [loaded[entry.id] for entry in self.run_index if entry.id in loaded]
         return tuple(ordered)
 
@@ -270,6 +454,9 @@ class ProjectSession:
             raise ValueError("a project session requires a run-free project")
         session = ProjectSession(project, self._store)
         session._cache = dict(self._cache)
+        session._summary_cache = dict(self._summary_cache)
+        session._pattern_cache = dict(self._pattern_cache)
+        session._pattern_state = dict(self._pattern_state)
         return session
 
     def latest_run(self, design_id: UUID) -> SimulationRun | None:

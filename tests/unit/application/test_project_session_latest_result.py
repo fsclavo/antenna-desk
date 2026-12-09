@@ -8,6 +8,8 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from antennadesk.application.project_session import (
+    PatternSnapshot,
+    PatternStorage,
     ProjectSession,
     RunIndexEntry,
     latest_project_result,
@@ -46,6 +48,26 @@ class RecordingStore:
                 batch_id=run.batch_id,
             )
             for run in self.runs.values()
+        )
+
+    @property
+    def pattern_storage(self) -> PatternStorage:
+        return PatternStorage.EMBEDDED
+
+    def pattern_count(self, run_id: UUID) -> int:
+        return 0
+
+    def load_run_without_patterns(self, run_id: UUID) -> SimulationRun:
+        return self.load_run(run_id)
+
+    def load_patterns(self, run_id: UUID) -> tuple[PatternSnapshot, ...]:
+        return tuple(
+            PatternSnapshot(
+                frequency_hz=frequency.frequency_hz,
+                far_field=frequency.far_field,
+            )
+            for frequency in self.load_run(run_id).result.frequencies
+            if frequency.far_field
         )
 
     def load_run(self, run_id: UUID) -> SimulationRun:

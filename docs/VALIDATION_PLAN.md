@@ -54,6 +54,10 @@ Phase 1 tests are organized as follows:
 - Container version 1 with embedded patterns still loads and is rewritten as
   version 2 on save; save/compaction copies unchanged v2 pattern entries
   without reserializing them.
+- `ProjectSession.pattern_state()` distinguishes no pattern, not loaded,
+  available, and pruned; `load_run_without_patterns()` omits v2 pattern points,
+  `load_patterns()` caches immutable snapshots, and `release_cached_patterns()`
+  drops them without losing the run index.
 - The example project is regenerated in the current container format.
 
 ## Phase 2 — adapter and numerical references
