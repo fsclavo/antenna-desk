@@ -26,6 +26,16 @@ the installed entry for both source and frozen runs. Keep
 `StartupWMClass=AntennaDesk` as the X11 fallback and `Icon=antennadesk` in the
 entry. Do not pass the `.desktop` suffix to `setDesktopFileName()`.
 
+Packaging must keep the desktop entry and icons aligned:
+
+- Debian: `usr/share/applications/antennadesk.desktop`,
+  `usr/share/icons/hicolor/scalable/apps/antennadesk.svg`, and
+  `usr/share/icons/hicolor/256x256/apps/antennadesk.png`.
+- AppImage: root `antennadesk.desktop`, `antennadesk.svg`, `antennadesk.png`,
+  `.DirIcon`, plus the same application/icon paths under `usr/share/`.
+- Keep `Exec=antennadesk`, `Icon=antennadesk`, and
+  `StartupWMClass=AntennaDesk` in the desktop entry.
+
 ## Build the Python package
 
 ```bash

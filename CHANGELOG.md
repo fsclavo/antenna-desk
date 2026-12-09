@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **AppImage desktop icon coverage (UX73b).** The AppImage AppDir now includes
+  the 256×256 PNG at the root, as `.DirIcon`, and under
+  `usr/share/icons/hicolor/256x256/apps/` in addition to the SVG and desktop
+  entry. The Debian package's desktop entry and both icon sizes remain covered
+  by packaging tests. No runtime dependency or settings change.
 - **Qt desktop identity (UX73a).** The application now sets
   `QGuiApplication.setDesktopFileName("antennadesk")` before creating the first
   window, so Wayland `app_id` and X11 desktop-file properties match the

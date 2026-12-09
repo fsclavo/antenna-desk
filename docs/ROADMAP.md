@@ -683,9 +683,9 @@ Release track:
 1. `v0.1.0` through `v0.18.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.18.0` is the current release. PF3 is closed; UX73 is the next queued
-   desktop-integration slice before the next tagged release. There is no
-   committed date.
+2. `v0.18.0` is the current release. PF3 is closed; UX73a/UX73b are implemented
+   and UX73c is the next queued manual QA/closure slice before the next tagged
+   release. There is no committed date.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

@@ -100,3 +100,34 @@ def test_worker_entry_exposes_the_accelerator_gate() -> None:
     assert "--check-accelerator" in text
     assert "accelerator_variant" in text
     assert "PURE-PYTHON FALLBACK" in text
+
+
+def test_linux_packages_install_the_desktop_entry_and_icons() -> None:
+    deb = (ROOT / "packaging" / "build_deb.sh").read_text(encoding="utf-8")
+    appimage = (ROOT / "packaging" / "build_appimage.sh").read_text(encoding="utf-8")
+    desktop = (ROOT / "packaging" / "antennadesk.desktop").read_text(encoding="utf-8")
+
+    assert "antennadesk.desktop" in deb
+    assert "hicolor/scalable/apps/antennadesk.svg" in deb
+    assert "hicolor/256x256/apps/antennadesk.png" in deb
+    assert "update-desktop-database" in deb
+    assert "gtk-update-icon-cache" in deb
+
+    assert "$APP_DIR/antennadesk.desktop" in appimage
+    assert "$APP_DIR/antennadesk.svg" in appimage
+    assert "$APP_DIR/antennadesk.png" in appimage
+    assert "$APP_DIR/.DirIcon" in appimage
+    assert "hicolor/256x256/apps/antennadesk.png" in appimage
+    assert "$APP_DIR/AppRun" in appimage
+
+    assert "Icon=antennadesk" in desktop
+    assert "StartupWMClass=AntennaDesk" in desktop
+
+
+def test_application_png_is_256_by_256() -> None:
+    import struct
+
+    payload = (ROOT / "packaging" / "antennadesk.png").read_bytes()
+    assert payload[:8] == b"\x89PNG\r\n\x1a\n"
+    width, height = struct.unpack(">II", payload[16:24])
+    assert (width, height) == (256, 256)

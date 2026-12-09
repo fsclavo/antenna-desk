@@ -10,8 +10,8 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
 **0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
-**PF3 lazy pattern loading implemented and closed 2026-12-09; UX73a desktop
-identity implemented, UX73b packaging/QA next**
+**PF3 lazy pattern loading closed 2026-12-09; UX73a/UX73b desktop identity and
+packaging icon coverage implemented, UX73c manual QA next**
 
 ## Where we are
 
@@ -49,6 +49,13 @@ identity implemented, UX73b packaging/QA next**
   keeps its embedded-pattern parity path. Full suite: **5,448 passed, 1
   skipped**. Consumer views still use the fully materialized path until PF3d.
   See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
+
+- **UX73b is implemented 2026-12-09.** The AppImage AppDir now carries the
+  256×256 PNG at its root, as `.DirIcon`, and under
+  `usr/share/icons/hicolor/256x256/apps/`; the desktop entry and SVG remain at
+  the root and in the system paths. The Debian package's desktop entry, SVG,
+  and 256×256 PNG are covered by packaging tests. The rebuilt AppImage was
+  extracted and verified. See `docs/RELEASE.md`.
 
 - **UX73a is implemented 2026-12-09.** `QGuiApplication.setDesktopFileName`
   now uses the canonical `antennadesk` desktop ID before the first window, so
@@ -714,8 +721,8 @@ identity implemented, UX73b packaging/QA next**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Continue **UX73b**, packaging consistency and icon coverage for the Linux
-   desktop identity; UX73a is implemented. See
+2. Continue **UX73c**, the Wayland/X11/AppImage manual QA and desktop-identity
+   closure. UX73a/UX73b are implemented; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX73.
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked

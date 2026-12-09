@@ -49,11 +49,16 @@ fi
 
 install -d "$APP_DIR/usr/bin" \
   "$APP_DIR/usr/share/applications" \
-  "$APP_DIR/usr/share/icons/hicolor/scalable/apps"
+  "$APP_DIR/usr/share/icons/hicolor/scalable/apps" \
+  "$APP_DIR/usr/share/icons/hicolor/256x256/apps"
 cp -a "$BUNDLE" "$APP_DIR/usr/bin/$APP_NAME"
 install -m 644 "$ROOT/src/antennadesk/ui/resources/antennadesk.svg" "$APP_DIR/antennadesk.svg"
 install -m 644 "$ROOT/src/antennadesk/ui/resources/antennadesk.svg" \
   "$APP_DIR/usr/share/icons/hicolor/scalable/apps/antennadesk.svg"
+install -m 644 "$ROOT/packaging/antennadesk.png" "$APP_DIR/antennadesk.png"
+install -m 644 "$ROOT/packaging/antennadesk.png" "$APP_DIR/.DirIcon"
+install -m 644 "$ROOT/packaging/antennadesk.png" \
+  "$APP_DIR/usr/share/icons/hicolor/256x256/apps/antennadesk.png"
 install -d "$APP_DIR/usr/share/doc/antennadesk"
 install -m 644 "$ROOT/LICENSE" "$APP_DIR/usr/share/doc/antennadesk/COPYING"
 install -m 644 "$ROOT/packaging/licenses/THIRD_PARTY_NOTICES.md" \
