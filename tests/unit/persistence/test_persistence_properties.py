@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -306,3 +307,42 @@ def test_journal_entries_round_trip() -> None:
         path = Path(directory) / "journal.antennadesk"
         repository.save(project, path)
         assert repository.load(path) == project
+
+
+PROJECT_STRATEGY = st.builds(
+    _project,
+    project_name=NAME,
+    description=DESCRIPTION,
+    design_name=NAME,
+    frequency_hz=FREQUENCY_HZ,
+    total_length_m=LENGTH_M,
+    height_m=HEIGHT_M,
+    azimuth_deg=AZIMUTH_DEG,
+    wire_radius_m=RADIUS_M,
+    orientation=ORIENTATION,
+    ground=GROUND,
+)
+
+
+@settings(max_examples=10, deadline=None)
+@given(project=PROJECT_STRATEGY)
+def test_container_save_is_byte_deterministic(project: Project) -> None:
+    repository = ProjectContainerRepository()
+    with tempfile.TemporaryDirectory() as directory:
+        first = Path(directory) / "first.antennadesk"
+        second = Path(directory) / "second.antennadesk"
+        repository.save(project, first)
+        repository.save(project, second)
+
+        assert first.read_bytes() == second.read_bytes()
+
+
+@settings(max_examples=100, deadline=None)
+@given(st.binary(max_size=512))
+def test_invalid_entry_payload_raises_only_project_format_error(payload: bytes) -> None:
+    from antennadesk.persistence.errors import ProjectFormatError
+    from antennadesk.persistence.schema import ProjectDocument
+
+    repository = ProjectContainerRepository()
+    with contextlib.suppress(ProjectFormatError):
+        repository._parse_document(ProjectDocument, payload, "project.json")

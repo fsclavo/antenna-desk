@@ -77,6 +77,7 @@ def test_wavelength_scales_with_velocity_factor(
 def test_azimuth_normalization_stays_in_range(value: float) -> None:
     normalized = units.normalize_azimuth_degrees(value)
     assert 0.0 <= normalized < 360.0
+    assert units.normalize_azimuth_degrees(normalized) == pytest.approx(normalized)
 
 
 @settings(max_examples=100, deadline=None)

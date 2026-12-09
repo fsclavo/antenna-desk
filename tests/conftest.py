@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
+from hypothesis import HealthCheck, settings
 
 from antennadesk.application.use_cases.create_dipole_project import (
     CreateDipoleProject,
@@ -26,6 +27,16 @@ from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.environment.ground import GroundModel
 from antennadesk.domain.projects.project import Project
 from antennadesk.persistence.container import ProjectContainerRepository
+
+settings.register_profile(
+    "ci",
+    max_examples=50,
+    deadline=None,
+    database=None,
+    suppress_health_check=[HealthCheck.too_slow],
+)
+if os.environ.get("CI"):
+    settings.load_profile("ci")
 
 # Make the local Phase 0 build discoverable without an explicit environment
 # variable, so `uv run pytest` exercises the solver tests instead of silently

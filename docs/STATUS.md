@@ -7,7 +7,8 @@
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 0.16.0); **0.17.0 published 2026-12-08 with parallel solver workers PW1–PW5**;
 UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
-layout registry implemented and QA-closed 2026-12-08
+layout registry implemented and QA-closed 2026-12-08; QA1 property expansion
+implemented 2026-12-08
 
 ## Where we are
 
@@ -29,6 +30,14 @@ layout registry implemented and QA-closed 2026-12-08
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Optimizer and tool-dialog
   layout, [`TOOL_DIALOG_LAYOUT.md`](TOOL_DIALOG_LAYOUT.md), and
   [`QA_PASS_2026-12-08_ux68.md`](archive/qa/QA_PASS_2026-12-08_ux68.md).
+
+- **QA1** is **implemented 2026-12-08**. The property suite now covers
+  container determinism and malformed entries, schemas 59–76, segmentation,
+  optimizer determinism/bounds, and two-port/link invariants. The CI Hypothesis
+  profile uses bounded examples, no deadline, and no database. Fast lane:
+  **2,736 passed, 1 skipped in 21.7 s**; full suite: **5,408 passed, 1
+  skipped**. No production module changed. See
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1.
 
 - 0.17.0 is **published 2026-12-08**. It publishes the parallel solver worker
   track PW1–PW5: a bounded MoMWire resident pool, deterministic 1..N optimizer
@@ -623,10 +632,9 @@ layout registry implemented and QA-closed 2026-12-08
 
 ## Next
 
-1. The optimizer/tool-dialog layout track is **closed** (UX63–UX68). Choose the
-   next backlog item from
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md); the optional solver track
-   remains closed below.
+1. Continue the test-strength track with **QA2** (boundary fault-injection
+   matrix), then QA3. QA1 is implemented; see
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.

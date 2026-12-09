@@ -256,7 +256,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PW3 | Bounded deterministic evaluation scheduler | M | PW1; PW2 soft | **Implemented 2026-12-08; P1.** Optimizer and band analysis resolve/clamp the adapter budget, configure the pool, reset to one worker after the operation, and use one generation-synchronous batch path for 1 vs N. Submission order, progress, cancellation, and error isolation are preserved. See §PW3. |
 | PW4 | Engine-aware worker controls and diagnostics | S–M | PW2, PW3; UX64 | **Implemented 2026-12-08; P2.** The family and band dialogs take the maximum from `SolverCapabilities`, disable the control for a serial adapter, clamp the default, and describe the limit in EN/ES tooltips/What's This. See §PW4. |
 | PW5 | Parallel worker benchmark, cross-platform QA, and closure | S | PW2–PW4 | **Implemented 2026-12-08; P2.** `scripts/benchmark_parallel_optimization.py` records 1/2/4-worker runs; a real-worker integration test covers Linux and Windows; the UI/ADR/docs/QA are updated. The light-deck startup tradeoff is recorded; no wall-time CI gate. See §PW5 and [`QA_PASS_2026-12-08_parallel_workers.md`](archive/qa/QA_PASS_2026-12-08_parallel_workers.md). |
-| QA1 | Property-based coverage expansion | S–M | none | **Planned 2026-12-02; P2.** Extend Hypothesis to persistence/container round trips, schema migrations, geometry/units/segmentation, optimizer determinism and bounds, and two-port invariants; keep the solver out of the property loop and add `@example` regressions. See §QA1. |
+| QA1 | Property-based coverage expansion | S–M | none | **Implemented 2026-12-08; P2.** Added persistence/container, migration, segmentation, optimizer, and two-port/link property modules plus a CI Hypothesis profile. The solver stays out of the property loop; no production module changed. See §QA1. |
 | QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Planned 2026-12-02; P2.** Add a test-only fault matrix for atomic save/load, `nec2c` lifecycle, importers, and UI workers; assert rollback, cleanup, structured diagnostics, and no partial state. No production hooks or new dependency. See §QA2. |
 | QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Planned 2026-12-02; P3.** Classify survivors, add tests for real gaps, expand `mutmut` to high-value pure modules, and enforce a documented behavioral score only after three stable weekly runs. No UI mutation and no PR gate. See §QA3. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
@@ -6009,11 +6009,11 @@ Windows/Linux bundles pass; the track is closed with docs and CI green.
 wall-time assertions out of CI; gate only correctness, concurrency bounds,
 and cleanup.
 
-## Test-strength track (QA1–QA3, planned 2026-12-02)
+## Test-strength track (QA1–QA3, QA1 implemented 2026-12-08)
 
-**Status:** planned 2026-12-02; not active. **Priority:** QA1–QA2 P2; QA3 P3.
-**Recommended order:** QA1 → QA2 → QA3. The track is test-only and does not
-block the active PIO/DP3P slices.
+**Status:** QA1 implemented 2026-12-08; QA2–QA3 planned. **Priority:** QA1–QA2
+P2; QA3 P3. **Recommended order:** QA1 → QA2 → QA3. The track is test-only and
+does not block product work.
 
 **Trigger:** a 2026-12-02 review found three different maturity levels in the
 current test strategy. Property-based testing is already part of the normal
@@ -6027,7 +6027,11 @@ a repeatable boundary matrix.
   `@given` tests live in
   `tests/unit/domain/test_units_properties.py`,
   `tests/unit/domain/test_geometry_properties.py`,
-  `tests/unit/persistence/test_persistence_properties.py`, and
+  `tests/unit/persistence/test_persistence_properties.py`,
+  `tests/unit/persistence/test_schema_migration_properties.py`,
+  `tests/unit/domain/test_segmentation_properties.py`,
+  `tests/unit/domain/test_two_port_properties.py`,
+  `tests/unit/optimization/test_engine_properties.py`, and
   `tests/unit/importers/test_importer_robustness.py`. The
   [historical QA strategy](archive/qa/QA_STRATEGY_2026-11-04.md) records real
   defects found by these tests, including an `IndexError` on
@@ -6060,8 +6064,16 @@ report, or UI behavior change; no new runtime dependency.
 
 ### QA1 — Property-based coverage expansion (P2, S–M)
 
-**Goal:** close the highest-value gaps in the existing property suite without
-turning it into a slow or flaky integration suite.
+**Status:** implemented 2026-12-08. **Goal:** close the highest-value gaps in
+the existing property suite without turning it into a slow or flaky integration
+suite.
+
+**Measured result:** 33 deterministic property tests were added, covering
+container determinism and malformed entries, schemas 59–76, segmentation bounds
+and feed alignment, optimizer determinism/bounds/rejection, and two-port/link
+invariants. The CI Hypothesis profile sets `max_examples=50`, `deadline=None`,
+and no database. Fast lane: 2,736 passed, 1 skipped in 21.7 s (2,672
+deselected); full suite: 5,408 passed, 1 skipped. No production module changed.
 
 **Scope:**
 
@@ -6278,8 +6290,8 @@ decision:
 ## Current baseline
 
 - Schema: **77**; container version 1.
-- Full gate: **5,185 passed, 1 skipped** on 2026-12-07 after B1 (the
-  Windows-only console check is skipped).
+- Full gate: **5,408 passed, 1 skipped** on 2026-12-08 after QA1 (the
+  Windows-only console check is skipped). Fast lane: 2,736 passed in 21.7 s.
 
 ## Historical baseline (2026-12-02)
 

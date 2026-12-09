@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **QA1 property-test expansion.** Added deterministic Hypothesis coverage for
+  container save determinism, malformed entries, schemas 59–76, segmentation
+  bounds/feed alignment, optimizer determinism/bounds/rejection, and
+  two-port/link invariants. The CI profile sets bounded examples, no deadline,
+  and no database; no production module changed.
 - **Tool-dialog layout track closed.** The dense layout files run in the
   bounded CI batch. A 29-family plus Hexbeam matrix covers 1366×768 and
   1920×965 in English and Spanish, Medium and Large fonts, and light/dark
