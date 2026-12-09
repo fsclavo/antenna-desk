@@ -1,16 +1,26 @@
 # Project status
 
-**Updated:** 2026-12-08
-**Latest published release:** `0.17.0` (2026-12-08)
+**Updated:** 2026-12-09
+**Latest published release:** `0.17.0` (2026-12-08); **0.18.0 prepared**
 **Development schema:** `77`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 0.16.0); **0.17.0 published 2026-12-08 with parallel solver workers PW1–PW5**;
 UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
-QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08
+QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
+**0.18.0 prepared 2026-12-09** with the tool-dialog and test-strength work
 
 ## Where we are
+
+- 0.18.0 is **prepared 2026-12-09**. It publishes UX63–UX68 (screen-fit tool
+  dialogs, optimizer Configuration/Results/Diagnostics, consolidated results,
+  and the measured dialog registry), the `Evaluation scope` overlay fix, and
+  QA1–QA3 (property expansion, boundary fault matrix, and the report-only
+  mutation baseline). No schema, project-format, solver, report-format, or
+  numerical-reference change. The pre-tag full suite is green; the tag
+  workflow will rebuild the packages. See
+  [`RELEASE_QA_0.18.0.md`](archive/releases/RELEASE_QA_0.18.0.md).
 
 - UX63–UX68 are **implemented and QA-closed 2026-12-08** (ADR-0065, ADR-0066).
   `ToolDialogFrame` gives the family optimizer a scrollable body and a pinned
@@ -651,7 +661,10 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08
 
 ## Next
 
-1. Monitor **QA3** through three consecutive stable weekly mutation runs before
+1. Tag and publish **0.18.0** after the prepared release commit is green, then
+   verify the published checksums. See
+   [`RELEASE_QA_0.18.0.md`](archive/releases/RELEASE_QA_0.18.0.md).
+2. Monitor **QA3** through three consecutive stable weekly mutation runs before
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.

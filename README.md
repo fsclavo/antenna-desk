@@ -9,14 +9,14 @@ Desktop application for designing, simulating, and building antennas for
 amateur radio. Local-first, Linux and Windows, powered by a NEC-2
 electromagnetic engine.
 
-**Status:** pre-1.0. Latest published release: `0.17.0` (2026-12-08) with
-schema 77 and the optional experimental MoMWire solver, including the parallel
-worker pool and deterministic optimizer path. The current development schema
-is `77`; release status is tracked in
+**Status:** pre-1.0. Latest published release: `0.18.0` (2026-12-09) with
+schema 77 and the optional experimental MoMWire solver, including the
+screen-fit tool dialogs and the expanded test-strength baseline. The current
+development schema is `77`; release status is tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
 Native AppImage, Debian, and Windows packages include `nec2c` and the optional
-experimental MoMWire worker. `nec2c` remains the default. Version `0.17.0` is
+experimental MoMWire worker. `nec2c` remains the default. Version `0.18.0` is
 published. Signing is optional and deferred for later releases. Center-fed
 dipoles, folded dipoles, trap dipoles, T2FDs, vertical and horizontal loops,
 magnetic loops, custom wires, Yagis, Moxon, log-periodic arrays, fan dipoles,
