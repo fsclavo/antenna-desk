@@ -190,6 +190,7 @@ Completed plans and release/QA records are in [`archive/`](archive/).
 - [ADR-0064 — Parallel solver runs and resident worker pools](ADR/0064-parallel-solver-runs.md)
 - [ADR-0065 — Tool-dialog screen-fit contract](ADR/0065-tool-dialog-layout.md)
 - [ADR-0066 — Family optimizer Results and Pareto policy](ADR/0066-family-optimizer-results-pareto.md)
+- [ADR-0067 — Pattern entries and lazy pattern loading](ADR/0067-pattern-entry-lazy-loading.md)
 
 ## Archive
 

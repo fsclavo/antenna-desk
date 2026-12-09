@@ -8,7 +8,7 @@
 - **Supersedes:** [ADR-0021](0021-compressed-project-files.md)
 - **Follow-ups:** [`AUTONOMOUS_BACKLOG.md`](../AUTONOMOUS_BACKLOG.md) §PF2
   (streaming container write, done 2026-11-27) and §PF3 (pattern-level lazy
-  loading, deferred pending its ADR and schema decision)
+  loading; [ADR-0067](0067-pattern-entry-lazy-loading.md) accepted 2026-12-09)
 - **Related:** `docs/AUTONOMOUS_BACKLOG.md` §PF1
 
 ## Context

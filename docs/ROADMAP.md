@@ -328,7 +328,7 @@ decide-build-measure workflow; the new track is below.
 |---|---|---|---|
 | P0 | 1.0 trust, 1.1 station, and 1.2 site track (TS1–TS7, DL1–DL9; DL8 post-1.2) | B/C | 1.0 and 1.1 done as narrowed; 1.2 done except the blocked measured broadband splitter; DL8 remains post-1.2; see [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#product-trust-and-station-wave) |
 | P2 | Dual-polarization Yagi track (DP1–DP5) | C | DP1–DP4 done (schema 75–76, CP optimizer, axial-ratio view); DP5 conductive boom remains blocked on DL5 and a traceable reference; see [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#dual-polarization-yagi-family-implemented-dp1dp2-2026-12-01) |
-| P1 | **PF3 pattern-level lazy loading** | n/a | **Next product wave, planned 2026-12-09.** Start with the pattern-entry ADR, then split pattern entries, add the session accessor and explicit pattern state, and migrate consumers; target the next release. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading) |
+| P1 | **PF3 pattern-level lazy loading** | n/a | **Next product wave, planned 2026-12-09.** ADR-0067 accepted; PF3b (container v2 pattern entries and validation) is the next implementation slice, followed by the accessor, consumer migration, and memory benchmark. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading) |
 | P1 | Parallel solver workers (PW1–PW5) | B | done 2026-12-08; published in 0.17.0 |
 | P1 | Optimizer and tool-dialog layout (UX63–UX68) | n/a | done and QA-closed 2026-12-08; published in 0.18.0 |
 | P2 | Test-strength track (QA1–QA3) | n/a | QA1–QA2 done; QA3 report-only baseline done 2026-12-08; threshold after three stable weekly runs |
@@ -632,13 +632,13 @@ compaction must copy unchanged pattern entries without reserializing them.
 Reports and pattern-bearing CSV must request patterns explicitly and never
 show a pruned pattern as zero gain.
 
-**Sequence:** the only active slice is **PF3a — pattern-entry ADR**, which
-decides the entry layout, manifest metadata, container-version and
-backward-compatibility policy, state model, limits, and consumer order. No
-container or code change starts before that ADR is accepted. After the ADR, the
-container/index work, application accessor, consumer migration, and memory
-benchmark land as separate milestones. The full acceptance criteria and risks
-are in [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading).
+**Sequence:** **PF3a — pattern-entry ADR** is accepted as
+[`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). It decides the entry
+layout, manifest metadata, container-version and backward-compatibility policy,
+state model, limits, and consumer order. PF3b (container v2 pattern entries and
+validation) is the next implementation slice; container and code changes start
+only after that plan is in place. The full acceptance criteria and risks are in
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading).
 
 **Target:** the next release after 0.18.0, with no solver, numerical, or
 electromagnetic-model change.
@@ -662,9 +662,10 @@ Product track:
 3. The optional MoMWire solver track (MW1–MW8), the bundled-worker slice (B1),
    and parallel workers (PW1–PW5) are implemented and experimental; `nec2c`
    remains the default.
-4. **PF3 pattern-level lazy loading is the next planned product wave.** Start
-   with the pattern-entry ADR (PF3a); no container or code change starts before
-   it is accepted. Execution and acceptance criteria are in
+4. **PF3 pattern-level lazy loading is the next planned product wave.**
+   ADR-0067 is accepted; PF3b (container v2 pattern entries and validation) is
+   the next implementation slice, followed by the accessor, consumer
+   migration, and memory benchmark. Execution and acceptance criteria are in
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading).
 
 Modeling track:
@@ -681,8 +682,8 @@ Release track:
 1. `v0.1.0` through `v0.18.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.18.0` is the current release. The next release follows the PF3 slices,
-   starting with PF3a; there is no committed date.
+2. `v0.18.0` is the current release. The next release follows the PF3 slices;
+   PF3a is accepted and PF3b is next. There is no committed date.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

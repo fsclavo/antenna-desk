@@ -10,7 +10,8 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
 **0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
-**PF3 pattern-level lazy loading is the next product wave (PF3a ADR first)**
+**PF3 pattern-level lazy loading is the next product wave (ADR-0067 accepted,
+PF3b next)**
 
 ## Where we are
 
@@ -25,6 +26,13 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
   [`48301013053`](https://github.com/fsclavo/antenna-desk/actions/runs/48301013053)
   is green. See
   [`RELEASE_QA_0.18.0.md`](archive/releases/RELEASE_QA_0.18.0.md).
+
+- **PF3a is accepted 2026-12-09.** [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md)
+  fixes container version 2 / schema 78, per-run pattern entries and a manifest
+  index, container version 1 read compatibility, the explicit
+  `NO_PATTERN`/`NOT_LOADED`/`AVAILABLE`/`PRUNED` state, save/compact copying, and
+  the consumer migration order. No code or project-format change has landed;
+  PF3b (container v2 pattern entries and validation) is the next slice.
 
 - UX63–UX68 are **implemented and QA-closed 2026-12-08** (ADR-0065, ADR-0066).
   `ToolDialogFrame` gives the family optimizer a scrollable body and a pinned
@@ -605,8 +613,9 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
   entries and serialize only new runs. Design-only recovery and
   **File → Save Design Only...** are available, and `PreparedProject` reports
   honest compressed/expanded sizes. PF2 streaming write is **done 2026-11-27**
-  (see below). PF3 pattern-level lazy loading is **deferred** because it
-  requires a pattern-entry ADR and a container/schema change. See
+  (see below). PF3 pattern-level lazy loading is the **next product wave**;
+  [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md) accepts container v2 /
+  schema 78 with pattern entries and v1 read compatibility. See
   [`ADR-0050`](ADR/0050-zip-project-container.md).
 - PF2 streaming container write is **done 2026-11-27**. Saving and compaction
   stage entries in a bounded temporary spool, write the manifest-first
@@ -669,10 +678,10 @@ QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Start the next product wave with **PF3a**, the pattern-entry ADR for PF3
-   pattern-level lazy loading. No container or code change starts before the
-   ADR is accepted; see
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3a--pattern-entry-adr-p1-s)
+2. Start **PF3b**, the container version 2 pattern-entry writer/reader and
+   manifest validation. PF3a is accepted as
+   [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); see
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading)
    and [`ROADMAP.md`](ROADMAP.md#next-wave--pf3-pattern-level-lazy-loading-planned-2026-12-09).
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked

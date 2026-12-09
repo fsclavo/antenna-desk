@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-09
 **Status:** active execution queue after the 0.18.0 release. The next product
-wave is PF3 pattern-level lazy loading; PF3a (pattern-entry ADR) is the only
-active slice.
+wave is PF3 pattern-level lazy loading; PF3b (container v2 pattern entries and
+validation) is the next implementation slice after the accepted PF3a ADR.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -42,8 +42,9 @@ any further project-format change. It is closed after manual validation on
 2026-11-24. PF2 streaming write is done 2026-11-27. PF3 pattern-level lazy
 loading is the next product wave, opened 2026-12-09: the selected run still
 materializes every pattern, and the PF1 benchmark measured about 682 MB peak
-RSS for a 2° run with five patterns. PF3a (pattern-entry ADR) is the only
-active slice; no container or code change starts before that ADR is accepted.
+RSS for a 2° run with five patterns. PF3a is accepted as ADR-0067; PF3b
+(container v2 pattern entries and validation) is the next implementation
+slice.
 
 PIO1–PIO8 are a P1 project-file operation and responsiveness track opened
 2026-12-02. A 23.5 MB project (138.7 MB expanded, two runs) blocked the GUI for
@@ -189,10 +190,11 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 
 | ID | Task | Size | Depends on | Acceptance |
 |---|---|---|---|---|
-| PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. No backward compatibility. PF2 is done; PF3 is deferred. See §PF1. |
+| PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. PF2 is done; PF3 is the next wave. See §PF1. |
 | PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
-| PF3 | Pattern-level lazy loading | L | PF1 (closed); pattern-entry ADR; schema decision | **Next product wave, planned 2026-12-09.** Split far-field patterns into validated per-run entries and load them only for the Pattern/3D/report consumers; distinguish "not loaded/available/pruned" from "no pattern". Start with PF3a (ADR), then container/index, accessor, consumer migration, and memory benchmark. See §PF3. |
-| PF3a | Pattern-entry ADR | S | PF1/PF2 closed | **Planned 2026-12-09; active.** Decide the entry layout, manifest metadata, container-version and backward-compatibility policy, explicit pattern state, limits, save/compact copying, and consumer order. No code change before acceptance. See §PF3a. |
+| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a (accepted); schema decision | **Next product wave, planned 2026-12-09.** Split far-field patterns into validated per-run entries and load them only for the Pattern/3D/report consumers; distinguish "not loaded/available/pruned" from "no pattern". PF3a is accepted; PF3b (container/index), accessor, consumer migration, and memory benchmark follow. See §PF3. |
+| PF3a | Pattern-entry ADR | S | PF1/PF2 closed | **Accepted 2026-12-09.** Decided the entry layout, manifest metadata, container v2 / schema 78 with v1 read compatibility, explicit pattern state, limits, save/compact copying, and consumer order in [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). No code change in this slice. |
+| PF3b | Container v2 pattern entries and validation | M–L | PF3a | **Next implementation slice.** Writer/reader, manifest pattern index, version 1 read compatibility, save/compact copying, corruption and limit tests. |
 | PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
 | PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
 | PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
@@ -576,8 +578,8 @@ changing when the UI prepares or saves; a binary pattern store or sidecar
 database.
 
 **Dependencies:** PF1 closed. No schema, solver, or domain dependency.
-PF3 would benefit from this path but is deferred pending its ADR and schema
-decision.
+PF3 would benefit from this path; its pattern-entry ADR is accepted as
+[`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md) and PF3 is the next wave.
 
 **Acceptance:**
 
@@ -646,7 +648,8 @@ unassigned; optional maintenance after PF1.
 The copy-entry save and compact paths no longer scale with the full history.
 The materialized paths are dominated by `ProjectSession.materialize()` and the
 domain run objects, not by the container writer; PF3 (pattern-level lazy
-loading) is deferred pending its ADR and a schema decision.
+loading) is the next wave, with [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md)
+accepted.
 
 **Likely files:** `persistence/container.py`, `application/project_payload.py`
 (prepared-spool contract), `application/ports/project_repository.py`,
@@ -655,8 +658,9 @@ loading) is deferred pending its ADR and a schema decision.
 
 ## PF3 — Pattern-level lazy loading
 
-**Status:** **Next product wave, planned 2026-12-09.** Requires a pattern-entry
-ADR and a container-format/schema change. PF3a is the only active slice.
+**Status:** **Next product wave, planned 2026-12-09.** The pattern-entry ADR is
+accepted as [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3a is closed
+and PF3b is the next implementation slice.
 **Priority:** P1 memory on open/select and report responsiveness. **Trigger:**
 PF1 lazy loading is per run, not per pattern. The benchmark shows a selected 2°
 run with five patterns at about 682 MB peak RSS (roughly 400 MB of domain
@@ -665,9 +669,9 @@ needed first.
 
 **Decision (2026-12-09):** resume PF3 as the next product wave. PF2 removed the
 writer-side duplication (closed 2026-11-27); the remaining open/select cost is
-the selected run itself. Start with PF3a to decide the pattern-entry layout,
-manifest metadata, container version, backward-compatibility policy, and
-explicit pattern state before any container or code change.
+the selected run itself. PF3a is accepted as
+[`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md); PF3b (container v2
+pattern entries and validation) is the next implementation slice.
 
 **Current cost:** `ProjectSession` loads metadata/designs eagerly and runs on
 demand, but `ContainerRunStore.load_run()` reads the complete `runs/<id>.json`
@@ -684,11 +688,11 @@ zero gain.
 
 ### PF3a — Pattern-entry ADR (P1, S)
 
-**Status:** active, planned 2026-12-09. **Deliverable:** `ADR-0067`, a
-pattern-entry format and access contract. No container, schema, or code change
-is part of this slice.
+**Status:** accepted 2026-12-09. **Deliverable:** [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md),
+the pattern-entry format and access contract. No container, schema, or code
+change is part of this slice.
 
-**The ADR must decide:**
+**The accepted ADR decides:**
 
 1. The pattern-entry layout. The proposed layout is
    `runs/<run-id>/patterns/index.json` plus one immutable
@@ -712,7 +716,7 @@ is part of this slice.
 
 **Acceptance:** the ADR is accepted and linked from PF3; it records the
 rejected alternatives and the measured target; no production behavior changes
-in this slice.
+in this slice. **Done 2026-12-09.**
 
 **Likely files:** `docs/ADR/0067-*.md`, this backlog, and
 `docs/VALIDATION_PLAN.md` if the memory benchmark contract changes.
@@ -811,8 +815,9 @@ benchmark. Keep the fully materialized path available as a parity oracle until
 the last consumer migrates.
 
 **Effort:** L (2–4 weeks including format, accessor, consumers, and tests).
-**Release:** target the next release after 0.18.0; PF3a is the first slice.
-Open/select memory is the trigger, and the pattern-entry ADR is the gate.
+**Release:** target the next release after 0.18.0. PF3a is complete; PF3b is the
+next slice. Open/select memory is the trigger, and the pattern-entry ADR is the
+gate.
 
 **Likely files:** `persistence/container.py`, `persistence/schema.py` (run and
 pattern payloads), `application/project_session.py`,
@@ -823,8 +828,8 @@ persistence, session, UI, reporting, and benchmark tests.
 **Sequence decision (PF2/PF3, 2026-11-27; resumed 2026-12-09):**
 
 1. PF2 is done and closed in ADR-0057. Do not reopen the writer for PF3.
-2. PF3 resumes with PF3a: accept the pattern-entry ADR before any code change.
-   The ADR must decide the entry layout, manifest index, container version,
+2. PF3 resumed with PF3a: the pattern-entry ADR is accepted as ADR-0067. PF3b
+   is next; the ADR fixes the entry layout, manifest index, container version,
    backward compatibility, and the explicit
    `NOT_LOADED`/`AVAILABLE`/`PRUNED`/`NO_PATTERN` state.
 3. After the ADR, migrate consumers one at a time (Pattern tab, 3D view,
