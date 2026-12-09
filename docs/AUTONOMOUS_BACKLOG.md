@@ -257,7 +257,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | PW4 | Engine-aware worker controls and diagnostics | S–M | PW2, PW3; UX64 | **Implemented 2026-12-08; P2.** The family and band dialogs take the maximum from `SolverCapabilities`, disable the control for a serial adapter, clamp the default, and describe the limit in EN/ES tooltips/What's This. See §PW4. |
 | PW5 | Parallel worker benchmark, cross-platform QA, and closure | S | PW2–PW4 | **Implemented 2026-12-08; P2.** `scripts/benchmark_parallel_optimization.py` records 1/2/4-worker runs; a real-worker integration test covers Linux and Windows; the UI/ADR/docs/QA are updated. The light-deck startup tradeoff is recorded; no wall-time CI gate. See §PW5 and [`QA_PASS_2026-12-08_parallel_workers.md`](archive/qa/QA_PASS_2026-12-08_parallel_workers.md). |
 | QA1 | Property-based coverage expansion | S–M | none | **Implemented 2026-12-08; P2.** Added persistence/container, migration, segmentation, optimizer, and two-port/link property modules plus a CI Hypothesis profile. The solver stays out of the property loop; no production module changed. See §QA1. |
-| QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Planned 2026-12-02; P2.** Add a test-only fault matrix for atomic save/load, `nec2c` lifecycle, importers, and UI workers; assert rollback, cleanup, structured diagnostics, and no partial state. No production hooks or new dependency. See §QA2. |
+| QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Implemented 2026-12-08; P2.** Added `tests/support/faults.py` and a deterministic save/load/solver-spawn/importer matrix. Existing timeout/cancel/output and UI worker tests complete the coverage. No production hooks or new dependency. See §QA2. |
 | QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Planned 2026-12-02; P3.** Classify survivors, add tests for real gaps, expand `mutmut` to high-value pure modules, and enforce a documented behavioral score only after three stable weekly runs. No UI mutation and no PR gate. See §QA3. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
@@ -6011,7 +6011,7 @@ and cleanup.
 
 ## Test-strength track (QA1–QA3, QA1 implemented 2026-12-08)
 
-**Status:** QA1 implemented 2026-12-08; QA2–QA3 planned. **Priority:** QA1–QA2
+**Status:** QA1–QA2 implemented 2026-12-08; QA3 planned. **Priority:** QA1–QA2
 P2; QA3 P3. **Recommended order:** QA1 → QA2 → QA3. The track is test-only and
 does not block product work.
 
@@ -6130,8 +6130,18 @@ strategies, mitigated by small bounds and explicit CI settings.
 
 ### QA2 — Boundary fault-injection matrix (P2, M)
 
-**Goal:** make failure behavior at the application's real boundaries
-repeatable and explicit, without adding production hooks or a chaos framework.
+**Status:** implemented 2026-12-08. **Goal:** make failure behavior at the
+application's real boundaries repeatable and explicit, without adding
+production hooks or a chaos framework.
+
+**Measured result:** `tests/support/faults.py` provides reusable
+`fail_os_replace`, `fail_fsync`, `fail_process_spawn`, and `truncate_file`
+helpers. `tests/integration/test_fault_matrix.py` covers save ENOSPC/fsync,
+truncated load, nec2c spawn failure, and corrupt VNA/Touchstone input. Existing
+integration/unit/UI tests cover the remaining matrix cells: atomic replace,
+missing/extra/CRC/SHA/oversized entries, timeout/cancel/output-too-large,
+importer robustness, and worker failure/stale completion. Full suite:
+**5,414 passed, 1 skipped**. No production hook or dependency was added.
 
 **Scope:** add a small test-only helper, for example
 `tests/support/faults.py`, with context managers/fakes for the matrix below.
@@ -6290,7 +6300,7 @@ decision:
 ## Current baseline
 
 - Schema: **77**; container version 1.
-- Full gate: **5,408 passed, 1 skipped** on 2026-12-08 after QA1 (the
+- Full gate: **5,414 passed, 1 skipped** on 2026-12-08 after QA2 (the
   Windows-only console check is skipped). Fast lane: 2,736 passed in 21.7 s.
 
 ## Historical baseline (2026-12-02)

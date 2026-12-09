@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **QA2 boundary fault matrix.** Added reusable test-only save/fsync/spawn
+  fault helpers and deterministic coverage for ENOSPC/fsync save failures,
+  truncated containers, nec2c spawn failure, and corrupt VNA/Touchstone input.
+  Existing tests complete the timeout/cancel/output and UI worker matrix. No
+  production hooks or new dependency.
 - **QA1 property-test expansion.** Added deterministic Hypothesis coverage for
   container save determinism, malformed entries, schemas 59–76, segmentation
   bounds/feed alignment, optimizer determinism/bounds/rejection, and

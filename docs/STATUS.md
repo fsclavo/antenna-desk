@@ -8,7 +8,7 @@ done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 0.16.0); **0.17.0 published 2026-12-08 with parallel solver workers PW1–PW5**;
 UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion
-implemented 2026-12-08
+and QA2 boundary fault matrix implemented 2026-12-08
 
 ## Where we are
 
@@ -38,6 +38,13 @@ implemented 2026-12-08
   **2,736 passed, 1 skipped in 21.7 s**; full suite: **5,408 passed, 1
   skipped**. No production module changed. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1.
+
+- **QA2** is **implemented 2026-12-08**. Reusable test-only fault helpers cover
+  ENOSPC/fsync save failures, truncated containers, nec2c spawn failure, and
+  corrupt VNA/Touchstone input; existing tests cover timeout/cancel/output and
+  worker stale/failure behavior. Full suite: **5,414 passed, 1 skipped**. No
+  production hook or dependency was added. See
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA2.
 
 - 0.17.0 is **published 2026-12-08**. It publishes the parallel solver worker
   track PW1–PW5: a bounded MoMWire resident pool, deterministic 1..N optimizer
@@ -632,8 +639,8 @@ implemented 2026-12-08
 
 ## Next
 
-1. Continue the test-strength track with **QA2** (boundary fault-injection
-   matrix), then QA3. QA1 is implemented; see
+1. Continue the test-strength track with **QA3** (mutation scope and behavioral
+   threshold). QA1–QA2 are implemented; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
 2. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
