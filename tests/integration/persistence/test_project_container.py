@@ -239,6 +239,25 @@ def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:
     _write_entries(path, entries)
 
 
+def _sync_pattern_manifest(path: Path) -> None:
+    """Copy the current manifest-entry hashes into the run pattern index."""
+
+    entries = _read_entries(path)
+    manifest = json.loads(entries["manifest.json"])
+    by_path = {entry["path"]: entry for entry in manifest["entries"]}
+    for run in manifest["runs"]:
+        for pattern in run.get("patterns", []):
+            entry = by_path[pattern["path"]]
+            for key in (
+                "uncompressed_bytes",
+                "compressed_bytes",
+                "crc32",
+                "sha256",
+            ):
+                pattern[key] = entry[key]
+    _write_manifest(path, manifest)
+
+
 def test_saved_container_envelope(
     repository: ProjectContainerRepository,
     sample_project: Project,
@@ -3061,6 +3080,350 @@ def test_v2_run_that_declares_patterns_without_entries_is_rejected(
     _write_container(path, entries)
 
     with pytest.raises(ProjectFormatError, match="declares patterns"):
+        repository.load(path)
+
+
+def test_v2_run_with_pattern_entries_but_no_index_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "no-index.antennadesk"
+    repository.save(project, path)
+    manifest = _manifest(path)
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    run_index["patterns"] = []
+    _write_manifest(path, manifest)
+
+    with pytest.raises(ProjectFormatError, match="pattern entries but no pattern index"):
+        repository.load(path)
+
+
+def test_v2_run_without_pattern_index_entry_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "missing-index.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    index_path = f"runs/{run.id}/patterns/index.json"
+    entries.pop(index_path)
+    manifest = json.loads(entries["manifest.json"])
+    manifest["entries"] = [entry for entry in manifest["entries"] if entry["path"] != index_path]
+    entries["manifest.json"] = json.dumps(manifest, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+
+    with pytest.raises(ProjectFormatError, match="missing its pattern index"):
+        repository.load(path)
+
+
+def test_v2_pattern_entry_without_manifest_index_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "extra-pattern.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    pattern_path = f"runs/{run.id}/patterns/0000.json"
+    extra_path = f"runs/{run.id}/patterns/0001.json"
+    entries[extra_path] = entries[pattern_path]
+    manifest = json.loads(entries["manifest.json"])
+    manifest["entries"].append(
+        {
+            "path": extra_path,
+            "kind": "pattern",
+            "uncompressed_bytes": 0,
+            "compressed_bytes": 0,
+            "crc32": 0,
+            "sha256": "0" * 64,
+        }
+    )
+    entries["manifest.json"] = json.dumps(manifest, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+
+    with pytest.raises(ProjectFormatError, match="does not match the entries"):
+        repository.load(path)
+
+
+def test_v2_pattern_manifest_entry_kind_is_validated(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "wrong-kind.antennadesk"
+    repository.save(project, path)
+    manifest = _manifest(path)
+    pattern_path = f"runs/{run.id}/patterns/0000.json"
+    entry = next(value for value in manifest["entries"] if value["path"] == pattern_path)
+    entry["kind"] = "run"
+    _write_manifest(path, manifest)
+
+    with pytest.raises(ProjectFormatError, match="does not reference a pattern entry"):
+        repository.load(path)
+
+
+def test_v2_pattern_entry_for_unknown_run_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    path = tmp_path / "orphan-pattern.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    orphan_path = "runs/00000000-0000-0000-0000-000000000099/patterns/0000.json"
+    entries[orphan_path] = b"{}"
+    manifest = json.loads(entries["manifest.json"])
+    manifest["entries"].append(
+        {
+            "path": orphan_path,
+            "kind": "pattern",
+            "uncompressed_bytes": 0,
+            "compressed_bytes": 0,
+            "crc32": 0,
+            "sha256": "0" * 64,
+        }
+    )
+    entries["manifest.json"] = json.dumps(manifest, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+
+    with pytest.raises(ProjectFormatError, match="unknown run"):
+        repository.load(path)
+
+
+def test_v2_pattern_index_path_must_match_its_ordinal(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "wrong-ordinal.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    index_path = f"runs/{run.id}/patterns/index.json"
+    index = json.loads(entries[index_path])
+    index["entries"][0]["path"] = f"runs/{run.id}/patterns/0001.json"
+    entries[index_path] = json.dumps(index, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+    _sync_pattern_manifest(path)
+
+    with pytest.raises(ProjectFormatError, match="does not match its ordinal"):
+        repository.load(path)
+
+
+def test_v2_pattern_point_count_must_match_its_index(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "wrong-point-count.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    index_path = f"runs/{run.id}/patterns/index.json"
+    index = json.loads(entries[index_path])
+    index["entries"][0]["point_count"] = 2
+    entries[index_path] = json.dumps(index, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+    _sync_pattern_manifest(path)
+
+    with pytest.raises(ProjectFormatError, match="point count does not match"):
+        repository.load(path)
+
+
+def test_v2_pattern_frequency_must_exist_in_the_run(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "missing-frequency.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    index_path = f"runs/{run.id}/patterns/index.json"
+    pattern_path = f"runs/{run.id}/patterns/0000.json"
+    index = json.loads(entries[index_path])
+    index["entries"][0]["frequency_hz"] = 7_000_000.0
+    pattern = json.loads(entries[pattern_path])
+    pattern["frequency_hz"] = 7_000_000.0
+    entries[index_path] = json.dumps(index, separators=(",", ":")).encode("utf-8")
+    entries[pattern_path] = json.dumps(pattern, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+    _sync_pattern_manifest(path)
+
+    with pytest.raises(ProjectFormatError, match="not in the run"):
+        repository.load(path)
+
+
+def test_v2_manifest_pattern_frequency_must_exist_in_the_run(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "manifest-frequency.antennadesk"
+    repository.save(project, path)
+    manifest = _manifest(path)
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    run_index["patterns"][0]["frequency_hz"] = 7_000_000.0
+    _write_manifest(path, manifest)
+
+    with pytest.raises(ProjectFormatError, match="not in run"):
+        repository.load(path)
+
+
+def test_v2_manifest_pattern_count_must_match_the_loaded_points(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "manifest-count.antennadesk"
+    repository.save(project, path)
+    manifest = _manifest(path)
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    run_index["patterns"][0]["point_count"] = 2
+    _write_manifest(path, manifest)
+
+    with pytest.raises(ProjectFormatError, match="does not match the manifest"):
+        repository.load(path)
+
+
+def test_v2_empty_pattern_entry_is_rejected(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "empty-pattern.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    index_path = f"runs/{run.id}/patterns/index.json"
+    pattern_path = f"runs/{run.id}/patterns/0000.json"
+    index = json.loads(entries[index_path])
+    index["entries"][0]["point_count"] = 0
+    pattern = json.loads(entries[pattern_path])
+    pattern["points"] = []
+    entries[index_path] = json.dumps(index, separators=(",", ":")).encode("utf-8")
+    entries[pattern_path] = json.dumps(pattern, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+    _sync_pattern_manifest(path)
+
+    with pytest.raises(ProjectFormatError, match="pattern entry is empty"):
+        repository.load(path)
+
+
+def test_v2_pattern_path_must_match_the_manifest_ordinal(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "manifest-ordinal.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    old_path = f"runs/{run.id}/patterns/0000.json"
+    new_path = f"runs/{run.id}/patterns/0001.json"
+    entries[new_path] = entries.pop(old_path)
+    manifest = json.loads(entries["manifest.json"])
+    for entry in manifest["entries"]:
+        if entry["path"] == old_path:
+            entry["path"] = new_path
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    run_index["patterns"][0]["path"] = new_path
+    entries["manifest.json"] = json.dumps(manifest, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+    _sync_pattern_manifest(path)
+
+    with pytest.raises(ProjectFormatError, match="does not match its ordinal"):
+        repository.load(path)
+
+
+def test_v2_manifest_pattern_hash_must_match_the_entry(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "manifest-hash.antennadesk"
+    repository.save(project, path)
+    manifest = _manifest(path)
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    run_index["patterns"][0]["sha256"] = "0" * 64
+    _write_manifest(path, manifest)
+
+    with pytest.raises(ProjectFormatError, match="metadata does not match the entry"):
+        repository.load(path)
+
+
+def test_v2_pattern_index_count_must_match_the_run_document(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "index-count.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    index_path = f"runs/{run.id}/patterns/index.json"
+    index = json.loads(entries[index_path])
+    index["entries"] = []
+    entries[index_path] = json.dumps(index, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+    _sync_pattern_manifest(path)
+
+    with pytest.raises(ProjectFormatError, match="pattern count does not match"):
+        repository.load(path)
+
+
+def test_v2_pattern_index_entry_must_exist(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_runs(sample_project, count=1)
+    run = project.simulation_runs[0]
+    path = tmp_path / "index-missing-entry.antennadesk"
+    repository.save(project, path)
+    entries = _read_entries(path)
+    index_path = f"runs/{run.id}/patterns/index.json"
+    index = json.loads(entries[index_path])
+    index["entries"].append(
+        {
+            "ordinal": 1,
+            "path": f"runs/{run.id}/patterns/0001.json",
+            "frequency_hz": 6_900_000.0,
+            "point_count": 1,
+        }
+    )
+    entries[index_path] = json.dumps(index, separators=(",", ":")).encode("utf-8")
+    run_path = f"runs/{run.id}.json"
+    run_document = json.loads(entries[run_path])
+    run_document["pattern_count"] = 2
+    entries[run_path] = json.dumps(run_document, separators=(",", ":")).encode("utf-8")
+    _write_container(path, entries)
+    _sync_pattern_manifest(path)
+
+    with pytest.raises(ProjectFormatError, match="pattern entry is missing"):
         repository.load(path)
 
 

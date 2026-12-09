@@ -700,7 +700,7 @@ class ProjectContainerRepository:
         pattern_paths: dict[UUID, set[str]] = {}
         entries_by_path = {entry.path: entry for entry in manifest.entries}
         for entry in manifest.entries:
-            if entry.kind not in ("pattern", "pattern-index"):
+            if not _is_pattern_entry(entry.path):
                 continue
             run_id = _pattern_run_id(entry.path)
             pattern_paths.setdefault(run_id, set()).add(entry.path)

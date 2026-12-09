@@ -6368,7 +6368,7 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,428 passed, 1 skipped** on 2026-12-09 after PF3b (the
+- Full gate: **5,443 passed, 1 skipped** on 2026-12-09 after PF3b (the
   Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)

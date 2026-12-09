@@ -39,7 +39,7 @@ storage implemented, PF3c accessor next)**
   `patterns/index.json`, a `pattern_count` in the run document, and manifest
   size/CRC32/SHA-256 metadata. Container version 1 still loads and is rewritten
   as version 2 on save; the example project is regenerated. Full suite:
-  **5,428 passed, 1 skipped**. No lazy accessor or consumer change is included
+  **5,443 passed, 1 skipped**. No lazy accessor or consumer change is included
   yet. See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
 
 - UX63–UX68 are **implemented and QA-closed 2026-12-08** (ADR-0065, ADR-0066).
