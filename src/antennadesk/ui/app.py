@@ -37,6 +37,19 @@ from .recovery import AutosaveRecovery
 from .solver_locator import find_momwire, find_nec2c
 from .theme import ThemeController
 
+DESKTOP_FILE_NAME = "antennadesk"
+
+
+def _configure_application(app: QApplication) -> None:
+    app.setApplicationName("AntennaDesk")
+    app.setApplicationDisplayName("AntennaDesk")
+    app.setOrganizationName("AntennaDesk")
+    # Wayland identifies a window by this desktop-file stem, not by WM_CLASS.
+    app.setDesktopFileName(DESKTOP_FILE_NAME)
+    icon_path = Path(__file__).with_name("resources") / "antennadesk.svg"
+    if icon_path.is_file():
+        app.setWindowIcon(QIcon(str(icon_path)))
+
 
 def _export_nec_deck(
     project: Project,
@@ -95,12 +108,7 @@ def main() -> int:
         return 0
 
     app = QApplication(sys.argv)
-    app.setApplicationName("AntennaDesk")
-    app.setApplicationDisplayName("AntennaDesk")
-    app.setOrganizationName("AntennaDesk")
-    icon_path = Path(__file__).with_name("resources") / "antennadesk.svg"
-    if icon_path.is_file():
-        app.setWindowIcon(QIcon(str(icon_path)))
+    _configure_application(app)
 
     preferences_store = QSettingsPreferencesStore()
     preferences = preferences_store.load()

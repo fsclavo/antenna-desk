@@ -271,7 +271,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX70 | Zoom-aware Smith grid, labels, and visible decimation | M | UX69 | **Planned 2026-12-09; P2.** Viewport label culling, minor grid values at zoom thresholds, visible-subset decimation, and a readable 2×/8×/maximum chart. 32× is enabled only if the grid remains legible and the render cost is acceptable. See §UX70. |
 | UX71 | Smith zoom integration, export, and bilingual help | S–M | UX69 | **Planned 2026-12-09; P2.** Reset on a new result, preserve zoom across plane/measurement/preview changes, keyboard-accessible reset, current-view export contract, EN/ES help, and accessible interaction. See §UX71. |
 | UX72 | Smith zoom QA, documentation, and track closure | S | UX69–UX71 | **Planned 2026-12-09; P2.** Full gate, light/dark/EN-ES/125%-150%/small-pane manual matrix, docs/changelog/status updates, QA record, and final zoom-ceiling/grid-policy sign-off. See §UX72. |
-| UX73 | Linux desktop identity and taskbar icon | S–M | none; package rebuild | **Planned 2026-12-09; P2.** Set `QGuiApplication.desktopFileName("antennadesk")` so Wayland `app_id` and X11 `_GTK_APPLICATION_ID`/`_KDE_NET_WM_DESKTOP_FILE` match the installed `antennadesk.desktop`; guard the desktop/icon names in tests and run Wayland/X11/AppImage QA. No schema, solver, report, or dependency change. See §UX73. |
+| UX73 | Linux desktop identity and taskbar icon | S–M | none; package rebuild | **UX73a implemented 2026-12-09; UX73b/UX73c pending.** `QGuiApplication.setDesktopFileName("antennadesk")` now matches the installed desktop entry; packaging consistency and Wayland/X11 QA remain. No schema, solver, report, or dependency change. See §UX73. |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
 | DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **Done 2026-12-02; P2; schema 76.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, hybrid input SWR, input-to-isolated-termination isolation, per-port powers/impedances, two feed lines, per-port matching/transformers, and deterministic branch-length/impedance tolerance corners. H/V ideal modes unchanged. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
@@ -5056,7 +5056,8 @@ but the track should not close before all are done.
 
 ## UX73 — Linux desktop identity and taskbar icon (planned 2026-12-09)
 
-**Status:** planned 2026-12-09; not started. **Priority:** P2 desktop polish;
+**Status:** UX73a implemented 2026-12-09; UX73b/UX73c pending.
+**Priority:** P2 desktop polish;
 independent of PF3, UX69–UX72, and the solver tracks in code; the queue
 position is a sequencing choice, not a dependency. It is P2 rather than P1
 because it blocks no simulation or project workflow, and P2 rather than P3
@@ -5129,6 +5130,7 @@ or numerical values.
    unit-testable; do not otherwise refactor `main()`. Add a test that the
    configured `QGuiApplication.desktopFileName()` is `antennadesk` and that the
    constant equals the stem of `packaging/antennadesk.desktop`.
+   **Implemented 2026-12-09.**
 2. **UX73b — Packaging consistency and icon coverage (S).** Confirm the `.deb`
    installs `antennadesk.desktop` plus the SVG and 256×256 PNG; confirm the
    AppImage root contains `antennadesk.desktop`, `antennadesk.svg`, and a
@@ -6934,7 +6936,7 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,451 passed, 1 skipped** on 2026-12-09 after PF3d (the
+- Full gate: **5,452 passed, 1 skipped** on 2026-12-09 after UX73a (the
   Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)

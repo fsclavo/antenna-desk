@@ -10,7 +10,19 @@ from PySide6.QtGui import QIcon
 from pytestqt.qtbot import QtBot
 
 from antennadesk import __version__
-from antennadesk.ui.app import main
+from antennadesk.ui.app import DESKTOP_FILE_NAME, _configure_application, main
+
+
+def test_application_desktop_identity_matches_the_desktop_entry(qapp) -> None:
+    previous = qapp.desktopFileName()
+    try:
+        _configure_application(qapp)
+        desktop = Path("packaging/antennadesk.desktop")
+
+        assert qapp.desktopFileName() == "antennadesk"
+        assert desktop.stem == DESKTOP_FILE_NAME
+    finally:
+        qapp.setDesktopFileName(previous)
 
 
 def test_application_icon_is_a_loadable_resource(qtbot: QtBot) -> None:

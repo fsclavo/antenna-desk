@@ -10,8 +10,8 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
 **0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
-**PF3 lazy pattern loading implemented and closed 2026-12-09 (PF3e benchmark
-recorded); UX73 desktop integration is next**
+**PF3 lazy pattern loading implemented and closed 2026-12-09; UX73a desktop
+identity implemented, UX73b packaging/QA next**
 
 ## Where we are
 
@@ -49,6 +49,12 @@ recorded); UX73 desktop integration is next**
   keeps its embedded-pattern parity path. Full suite: **5,448 passed, 1
   skipped**. Consumer views still use the fully materialized path until PF3d.
   See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
+
+- **UX73a is implemented 2026-12-09.** `QGuiApplication.setDesktopFileName`
+  now uses the canonical `antennadesk` desktop ID before the first window, so
+  Wayland `app_id` and X11 desktop-file properties match the installed entry.
+  Application name/settings paths are unchanged. Packaging consistency and the
+  Wayland/X11/AppImage QA remain in UX73b/UX73c. See `docs/RELEASE.md`.
 
 - **PF3e is implemented and PF3 is closed 2026-12-09.** The I/O benchmark adds
   `select-summary` and `load-patterns` steps: summary selection is **0.04 s /
@@ -708,8 +714,8 @@ recorded); UX73 desktop integration is next**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Start **UX73a**, the Qt desktop identity fix (`antennadesk` desktop file
-   name) before UX69–UX72 and the next tagged release. PF3 is closed; see
+2. Continue **UX73b**, packaging consistency and icon coverage for the Linux
+   desktop identity; UX73a is implemented. See
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX73.
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked

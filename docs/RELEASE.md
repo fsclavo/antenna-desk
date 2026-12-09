@@ -16,6 +16,16 @@ The package version is single-sourced from `src/antennadesk/__init__.py`
 through Hatchling. Update `__version__` before tagging. The release workflow is
 triggered by a `v*` tag and publishes the artifacts to the GitHub release.
 
+## Desktop identity
+
+The canonical desktop ID and icon name are both `antennadesk`, matching
+`packaging/antennadesk.desktop`. `QGuiApplication.setDesktopFileName("antennadesk")`
+runs after `QApplication(sys.argv)` and before the first window, so Wayland's
+`app_id` and X11's `_GTK_APPLICATION_ID`/`_KDE_NET_WM_DESKTOP_FILE` resolve to
+the installed entry for both source and frozen runs. Keep
+`StartupWMClass=AntennaDesk` as the X11 fallback and `Icon=antennadesk` in the
+entry. Do not pass the `.desktop` suffix to `setDesktopFileName()`.
+
 ## Build the Python package
 
 ```bash

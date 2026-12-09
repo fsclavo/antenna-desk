@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Qt desktop identity (UX73a).** The application now sets
+  `QGuiApplication.setDesktopFileName("antennadesk")` before creating the first
+  window, so Wayland `app_id` and X11 desktop-file properties match the
+  installed `antennadesk.desktop`. Application name and settings paths are
+  unchanged. See `docs/RELEASE.md`.
 - **PF3 lazy-pattern benchmark and closure.** The project I/O benchmark now
   measures summary selection and first-pattern loading. On the default
   synthetic project, summary selection dropped from 5.83 s / 593.3 MB to
