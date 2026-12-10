@@ -251,6 +251,20 @@ def test_zoomed_render_clips_outside_the_plot_rect(qtbot: QtBot) -> None:
     assert outside == background
 
 
+def test_wide_plot_rect_uses_the_full_width(qtbot: QtBot) -> None:
+    view = SmithChartView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+    view.resize(1536, 520)
+
+    rect = view._plot_rect()
+
+    assert rect.width() == pytest.approx(1536.0 - 24.0)
+    assert rect.height() == pytest.approx(520.0 - 32.0 - 34.0)
+    assert rect.width() > rect.height()
+    assert rect.left() == pytest.approx(12.0)
+    assert rect.top() == pytest.approx(32.0)
+
+
 def test_grid_and_visible_point_helpers_are_deterministic() -> None:
     base = (0.2, 0.5, 1.0, 2.0, 5.0)
     assert _grid_values(base, 1.0) == base

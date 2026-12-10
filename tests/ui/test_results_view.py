@@ -1393,6 +1393,25 @@ def test_smith_result_identity_resets_the_view_but_the_same_result_preserves_it(
     assert view._smith_view.view_center == 0j
 
 
+def test_smith_inactive_previews_are_compact(qtbot: QtBot) -> None:
+    view = ResultsView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+    view.show()
+    view.set_result(_make_result())
+    view._tabs.setCurrentWidget(view._smith_tab)
+
+    assert all(widget.isHidden() for widget in view._smith_feed_controls)
+    assert all(widget.isHidden() for widget in view._smith_match_controls)
+    assert not view._smith_feed_group.isHidden()
+    assert not view._smith_match_group.isHidden()
+
+    view._smith_feed_group.setChecked(True)
+
+    assert all(not widget.isHidden() for widget in view._smith_feed_controls)
+    assert all(widget.isHidden() for widget in view._smith_match_controls)
+    assert view._smith_feed_length.isVisible()
+
+
 def test_smith_reset_button_and_help_follow_the_data_state(qtbot: QtBot) -> None:
     view = ResultsView(Translator(Language.ENGLISH))
     qtbot.addWidget(view)

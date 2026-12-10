@@ -299,6 +299,14 @@ class ResultsView(QWidget):
         feed_layout.addWidget(self._smith_feed_vf_label)
         feed_layout.addWidget(self._smith_feed_vf)
         feed_layout.addStretch(1)
+        self._smith_feed_controls = (
+            self._smith_feed_length_label,
+            self._smith_feed_length,
+            self._smith_feed_z0_label,
+            self._smith_feed_z0,
+            self._smith_feed_vf_label,
+            self._smith_feed_vf,
+        )
 
         self._smith_match_group = QGroupBox(self._smith_tab)
         self._smith_match_group.setCheckable(True)
@@ -336,6 +344,14 @@ class ResultsView(QWidget):
         match_layout.addWidget(self._smith_match_q)
         match_layout.addWidget(self._smith_match_edit)
         match_layout.addWidget(self._smith_match_status, 1)
+        self._smith_match_controls = (
+            self._smith_match_topology_label,
+            self._smith_match_topology,
+            self._smith_match_q_label,
+            self._smith_match_q,
+            self._smith_match_edit,
+            self._smith_match_status,
+        )
 
         smith_controls = QHBoxLayout()
         smith_controls.addWidget(self._smith_plane_label)
@@ -356,12 +372,15 @@ class ResultsView(QWidget):
         smith_layout = QVBoxLayout(self._smith_tab)
         smith_layout.setContentsMargins(0, 0, 0, 0)
         smith_layout.addLayout(smith_controls)
-        smith_layout.addWidget(self._smith_feed_group)
-        smith_layout.addWidget(self._smith_match_group)
+        smith_previews = QHBoxLayout()
+        smith_previews.addWidget(self._smith_feed_group, 1)
+        smith_previews.addWidget(self._smith_match_group, 1)
+        smith_layout.addLayout(smith_previews)
         smith_layout.addWidget(self._smith_view, 1)
         smith_layout.addLayout(smith_exports)
         self._set_smith_controls_enabled(False)
         self._update_smith_matching_q_enabled()
+        self._set_smith_preview_controls_visible()
 
         self._sources_tab = QWidget(self)
         self._sources_table = QTableWidget(0, 8, self._sources_tab)
@@ -1686,13 +1705,21 @@ class ResultsView(QWidget):
     def _on_smith_feed_toggled(self, checked: bool) -> None:
         if checked and self._smith_match_group.isChecked():
             self._smith_match_group.setChecked(False)
+        self._set_smith_preview_controls_visible()
         self._on_smith_preview_changed()
 
     def _on_smith_matching_toggled(self, checked: bool) -> None:
         if checked and self._smith_feed_group.isChecked():
             self._smith_feed_group.setChecked(False)
         self._update_smith_matching_q_enabled()
+        self._set_smith_preview_controls_visible()
         self._on_smith_preview_changed()
+
+    def _set_smith_preview_controls_visible(self) -> None:
+        for widget in self._smith_feed_controls:
+            widget.setVisible(self._smith_feed_group.isChecked())
+        for control in self._smith_match_controls:
+            control.setVisible(self._smith_match_group.isChecked())
 
     def _on_smith_matching_changed(self, *_args: object) -> None:
         self._update_smith_matching_q_enabled()

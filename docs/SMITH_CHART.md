@@ -86,10 +86,14 @@ plane:
 - Hover and the selected marker use the same inverse transform as the drawing;
   points outside the visible viewport are not hoverable.
 
-At 1× the projection is the full chart. The grid adds minor resistance and
-reactance lines at 2×/4×/8×, keeps major labels, culls labels outside the plot
-rect, and draws only the visible subset of a dense locus. The full locus stays
-in memory for hover and CSV.
+At 1× the projection is the full chart. The interactive viewport fills the
+full width of the Smith section; the unit circle stays circular, inscribed in
+the available height and centred, with the legend and summary in the side
+margins. The grid adds minor resistance and reactance lines at 2×/4×/8×, keeps
+major labels, culls labels outside the plot rect, and draws only the visible
+subset of a dense locus. The full locus stays in memory for hover and CSV.
+Feed-line and matching previews sit side by side; their inactive control rows
+collapse so the chart keeps the available height.
 
 ## Drawing and export
 

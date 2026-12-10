@@ -622,6 +622,13 @@ class SmithChartView(QWidget):
 
     def _plot_rect(self, destination: QRectF | None = None) -> QRectF:
         rect = QRectF(self.rect()) if destination is None else QRectF(destination)
+        wide = rect.width() > rect.height() * 1.5
+        if wide:
+            left = rect.left() + 12.0
+            top = rect.top() + 32.0
+            width = max(rect.width() - 24.0, 0.0)
+            height = max(rect.height() - top - 34.0, 0.0)
+            return QRectF(left, top, width, height)
         top = 52.0
         bottom = 54.0
         available = max(min(rect.width() - 24.0, rect.height() - top - bottom), 0.0)
