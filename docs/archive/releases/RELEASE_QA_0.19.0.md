@@ -2,6 +2,7 @@
 
 - **Version:** `0.19.0`
 - **Date prepared:** 2026-12-09
+- **Date published:** 2026-12-10 (expected)
 - **Tag:** `v0.19.0`
 - **Release:** TBD
 - **Workflow:** TBD

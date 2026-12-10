@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 2026-12-09
+**Updated:** 2026-12-10
 **Latest published release:** `0.18.0` (2026-12-09); **0.19.0 prepared**
 **Development schema:** `78`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
