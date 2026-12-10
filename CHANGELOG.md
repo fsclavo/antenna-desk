@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-10
+
 ### Added
 
 - **Smith chart zoom and navigation (UX69–UX72).** The Smith tab now supports

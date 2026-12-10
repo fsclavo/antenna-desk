@@ -1,7 +1,7 @@
 # Project status
 
 **Updated:** 2026-12-10
-**Latest published release:** `0.19.0` (2026-12-10)
+**Latest published release:** `0.19.0` (2026-12-10); **0.20.0 prepared**
 **Development schema:** `78`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
@@ -11,9 +11,17 @@ layout registry implemented and QA-closed 2026-12-08; QA1–QA3 implemented
 2026-12-08; **0.18.0 published 2026-12-09** with the tool-dialog and
 test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed 2026-12-09; 0.19.0
 published 2026-12-10; UX69–UX72 Smith-chart zoom/navigation implemented and
-QA-closed 2026-12-10**
+QA-closed 2026-12-10; 0.20.0 prepared**
 
 ## Where we are
+
+- 0.20.0 is **prepared 2026-12-10**. It publishes UX69–UX72: cursor-anchored
+  1×–16× wheel zoom, drag pan, double-click/keyboard/button reset, zoom-aware
+  minor grid lines, label culling, visible-run segmentation, a full-width
+  viewport with an inscribed circle, and current-view PNG/SVG export. No
+  solver, numerical-reference, schema, container, or report-format change. The
+  manual QA matrix passed; the tag workflow will rebuild the packages. See
+  [`RELEASE_QA_0.20.0.md`](archive/releases/RELEASE_QA_0.20.0.md).
 
 - 0.19.0 is **published 2026-12-10**. It publishes PF3 lazy pattern loading
   (container version 2 / schema 78, v1 read compatibility, pattern-free
@@ -751,9 +759,9 @@ QA-closed 2026-12-10**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Choose the next product slice or prepare a **0.20.0** release with the Smith
-   chart work and the pending QA3 stability window. See
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+2. Tag and publish **0.20.0** after the prepared release commit is green, then
+   verify the published checksums. See
+   [`RELEASE_QA_0.20.0.md`](archive/releases/RELEASE_QA_0.20.0.md).
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.
