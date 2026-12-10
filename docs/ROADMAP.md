@@ -45,8 +45,9 @@ tolerance.
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
 experimental MoMWire solver, parallel solver workers, screen-fit tool dialogs,
-the QA1–QA3 test-strength baseline, PF3 lazy pattern loading, and the UX73
-desktop identity fix. See [`STATUS.md`](STATUS.md),
+the QA1–QA3 test-strength baseline, PF3 lazy pattern loading, the UX73
+desktop identity fix, and the UX69–UX72 Smith-chart zoom/navigation. See
+[`STATUS.md`](STATUS.md),
 [`CHANGELOG.md`](../CHANGELOG.md), and the
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 
@@ -684,9 +685,9 @@ Release track:
 1. `v0.1.0` through `v0.19.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.19.0` is the current release. PF3 and UX73 are closed; UX69–UX71 are
-   implemented and UX72 manual QA is the next queued closure. There is no
-   committed date.
+2. `v0.19.0` is the current release. PF3, UX73, and UX69–UX72 are closed; the
+   next product choice is a **0.20.0** release with the Smith-chart work or
+   another queued slice. There is no committed date.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

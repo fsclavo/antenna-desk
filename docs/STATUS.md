@@ -10,8 +10,8 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1–QA3 implemented
 2026-12-08; **0.18.0 published 2026-12-09** with the tool-dialog and
 test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed 2026-12-09; 0.19.0
-published 2026-12-10; UX69–UX71 Smith-chart zoom implemented, UX72 manual QA
-pending**
+published 2026-12-10; UX69–UX72 Smith-chart zoom/navigation implemented and
+QA-closed 2026-12-10**
 
 ## Where we are
 
@@ -59,6 +59,13 @@ pending**
   keeps its embedded-pattern parity path. Full suite: **5,448 passed, 1
   skipped**. Consumer views still use the fully materialized path until PF3d.
   See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
+
+- **UX72 is implemented and UX69–UX72 are closed 2026-12-10.** The manual
+  matrix passed: light/dark, EN/ES, 125%/150%, 1100×820/1366×768/1920×1080,
+  wheel/touchpad zoom, pan clamps, reset, hover, previews, export, and the
+  no-false-chord zoom check. The final zoom ceiling is 16× with minor grid
+  values at 2×/4×/8×. See
+  [`QA_PASS_2026-12-10_ux69_72.md`](archive/qa/QA_PASS_2026-12-10_ux69_72.md).
 
 - **UX69–UX71 are implemented 2026-12-10.** The Smith chart supports
   cursor-anchored 1×–16× wheel zoom, drag pan, double-click/keyboard/button
@@ -744,9 +751,9 @@ pending**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Run **UX72**, the Smith-chart manual QA matrix and track closure; UX69–UX71
-   are implemented. See
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX72.
+2. Choose the next product slice or prepare a **0.20.0** release with the Smith
+   chart work and the pending QA3 stability window. See
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.

@@ -20,8 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   stays inscribed and centred, with the legend and summary in the side margins.
   PNG/SVG export uses the current view on a correctly centered 1200×900 canvas
   and suppresses hover decorations. Help, the user guide, and the Smith-chart
-  contract are updated. No solver, domain, schema, container, report-format, or
-  numerical change.
+  contract are updated. The light/dark, EN/ES, 125%/150%, and
+  1100×820/1366×768/1920×1080 manual matrix passed; the 16× ceiling and
+  2×/4×/8× minor-grid policy are recorded in
+  [`QA_PASS_2026-12-10_ux69_72.md`](docs/archive/qa/QA_PASS_2026-12-10_ux69_72.md).
+  No solver, domain, schema, container, report-format, or numerical change.
 
 ## [0.19.0] - 2026-12-10
 

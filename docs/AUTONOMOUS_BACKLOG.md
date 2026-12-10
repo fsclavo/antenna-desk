@@ -268,7 +268,7 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX69 | Smith chart viewport, wheel zoom, pan, and reset | M | none | **Implemented 2026-12-10; P2.** Cursor-anchored 1–16× zoom, drag pan, double-click/clear reset, clipped rendering, accurate hover, parameterized export rect, and current-view PNG/SVG. No domain, solver, schema, report, or dependency change. See §UX69. |
 | UX70 | Zoom-aware Smith grid, labels, and visible decimation | M | UX69 | **Implemented 2026-12-10; P2.** Viewport label culling, minor grid values at 2×/4×/8×, visible-subset decimation, and a 16× ceiling. 32× remains disabled. See §UX70. |
 | UX71 | Smith zoom integration, export, and bilingual help | S–M | UX69 | **Implemented 2026-12-10; P2.** Reset on a new result, preserve zoom across plane/measurement/preview changes, keyboard/button reset, current-view export contract, and EN/ES help. See §UX71. |
-| UX72 | Smith zoom QA, documentation, and track closure | S | UX69–UX71 | **Documentation/tests implemented 2026-12-10; manual QA pending.** Full gate, light/dark/EN-ES/125%-150%/small-pane manual matrix, QA record, and final zoom-ceiling/grid-policy sign-off. See §UX72. |
+| UX72 | Smith zoom QA, documentation, and track closure | S | UX69–UX71 | **Done 2026-12-10; P2.** Full gate and the light/dark, EN/ES, 125%/150%, 1100×820/1366×768/1920×1080 manual matrix passed; the 16× ceiling and 2×/4×/8× minor-grid policy are recorded in [`QA_PASS_2026-12-10_ux69_72.md`](archive/qa/QA_PASS_2026-12-10_ux69_72.md). See §UX72. |
 | UX73 | Linux desktop identity and taskbar icon | S–M | none; package rebuild | **Done 2026-12-09; P2.** Desktop ID matches the installed entry; AppImage carries root PNG + `.DirIcon` + 256×256 hicolor icon; `.deb` coverage is tested; Wayland/X11/AppImage manual QA passed with no blocking findings. See §UX73 and [`QA_PASS_2026-12-09_ux73.md`](archive/qa/QA_PASS_2026-12-09_ux73.md). |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
@@ -4723,8 +4723,8 @@ defect.
 
 ## Smith chart zoom and navigation (UX69–UX72, planned 2026-12-09)
 
-**Status:** UX69–UX71 implemented 2026-12-10; UX72 manual QA/closure pending.
-**Priority:** P2, presentation-only;
+**Status:** **Done 2026-12-10** after the manual matrix. **Priority:** P2,
+presentation-only;
 independent of the active PF3 wave and the 1.2 site track. **Recommended
 order:** UX69 → UX70 → UX71 → UX72. **Dependencies:** none in production;
 UX70 depends on UX69, UX71 on UX69, and UX72 on UX69–UX71. **Decision:** no ADR
@@ -4976,9 +4976,9 @@ excluded by the existing Smith contract.
 
 ### UX72 — QA, documentation, and track closure (P2, S)
 
-**Status:** documentation and automated tests implemented 2026-12-10; manual QA
-and final closure pending. **Depends on:** UX69–UX71. **Effort:** S (1 day plus
-manual QA).
+**Status:** **Done 2026-12-10**; manual matrix passed and recorded in
+[`QA_PASS_2026-12-10_ux69_72.md`](archive/qa/QA_PASS_2026-12-10_ux69_72.md).
+**Depends on:** UX69–UX71. **Effort:** S (1 day plus manual QA).
 
 **Scope:**
 
