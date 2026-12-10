@@ -7,19 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.18.0] - 2026-12-09
-
-### Fixed
-
-- **Family optimizer scope label overlay.** The `Evaluation scope` label was
-  created without a layout row and floated over the tab bar. It is now a normal
-  form row under the evaluation mode, with a regression test that checks it
-  stays inside the Configuration page below the tabs.
-- **Family optimizer action bar stays on screen.** Tool dialogs now use a
-  scrollable body with a pinned footer and a screen clamp; the family
-  optimizer's variable/evaluation/Pareto tables are bounded and the layout is
-  rechecked after results, failure, and teardown. Footer visibility is covered
-  at 1100×820, 1100×965, and 1366×768 in English and Spanish. See ADR-0065.
+## [0.19.0] - 2026-12-09
 
 ### Changed
 
@@ -63,6 +51,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   materialized layout and is rewritten as version 2 on save; no lazy accessor
   or consumer change is included yet. No solver, numerical, or report-format
   change.
+
+## [0.18.0] - 2026-12-09
+
+### Fixed
+
+- **Family optimizer scope label overlay.** The `Evaluation scope` label was
+  created without a layout row and floated over the tab bar. It is now a normal
+  form row under the evaluation mode, with a regression test that checks it
+  stays inside the Configuration page below the tabs.
+- **Family optimizer action bar stays on screen.** Tool dialogs now use a
+  scrollable body with a pinned footer and a screen clamp; the family
+  optimizer's variable/evaluation/Pareto tables are bounded and the layout is
+  rechecked after results, failure, and teardown. Footer visibility is covered
+  at 1100×820, 1100×965, and 1366×768 in English and Spanish. See ADR-0065.
+
+### Changed
+
 - **QA3 mutation scope and survivor classification.** `mutmut` now also covers
   `domain/design/frequency_scale.py`. The working copy copies antenna modules
   individually so the mutated `dipole.py` is not overwritten, and
