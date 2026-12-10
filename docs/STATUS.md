@@ -1,7 +1,7 @@
 # Project status
 
 **Updated:** 2026-12-10
-**Latest published release:** `0.19.0` (2026-12-10); **0.20.0 prepared**
+**Latest published release:** `0.20.0` (2026-12-10)
 **Development schema:** `78`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
@@ -11,16 +11,18 @@ layout registry implemented and QA-closed 2026-12-08; QA1–QA3 implemented
 2026-12-08; **0.18.0 published 2026-12-09** with the tool-dialog and
 test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed 2026-12-09; 0.19.0
 published 2026-12-10; UX69–UX72 Smith-chart zoom/navigation implemented and
-QA-closed 2026-12-10; 0.20.0 prepared**
+QA-closed 2026-12-10; 0.20.0 published 2026-12-10**
 
 ## Where we are
 
-- 0.20.0 is **prepared 2026-12-10**. It publishes UX69–UX72: cursor-anchored
+- 0.20.0 is **published 2026-12-10**. It publishes UX69–UX72: cursor-anchored
   1×–16× wheel zoom, drag pan, double-click/keyboard/button reset, zoom-aware
   minor grid lines, label culling, visible-run segmentation, a full-width
   viewport with an inscribed circle, and current-view PNG/SVG export. No
   solver, numerical-reference, schema, container, or report-format change. The
-  manual QA matrix passed; the tag workflow will rebuild the packages. See
+  tag/main CI are green; the release workflow built the assets and the
+  published checksums verify after a transient GitHub API 500 on release
+  creation required a manual upload. See
   [`RELEASE_QA_0.20.0.md`](archive/releases/RELEASE_QA_0.20.0.md).
 
 - 0.19.0 is **published 2026-12-10**. It publishes PF3 lazy pattern loading
@@ -759,9 +761,9 @@ QA-closed 2026-12-10; 0.20.0 prepared**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Tag and publish **0.20.0** after the prepared release commit is green, then
-   verify the published checksums. See
-   [`RELEASE_QA_0.20.0.md`](archive/releases/RELEASE_QA_0.20.0.md).
+2. Choose the next product slice or start the next release cycle. UX69–UX72
+   are closed and 0.20.0 is published; see
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.

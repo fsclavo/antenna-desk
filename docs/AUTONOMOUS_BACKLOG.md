@@ -1,9 +1,9 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-10
-**Status:** active execution queue after the 0.19.0 release. PF3 and UX73 are
-closed; the next product choice is the UX69–UX72 Smith-chart track or another
-queued slice.
+**Status:** active execution queue after the 0.20.0 release. PF3, UX73, and
+UX69–UX72 are closed; no unblocked product slice is queued. The next choice is
+a new product slice or waiting on the external-data items below.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.

@@ -3,9 +3,9 @@
 - **Version:** `0.20.0`
 - **Date prepared:** 2026-12-10
 - **Tag:** `v0.20.0`
-- **Release:** TBD
-- **Workflow:** TBD
-- **Status:** prepared 2026-12-10
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.20.0>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/48599444803>
+- **Status:** published 2026-12-10
 - **Schema:** 78
 - **Container:** 2
 - **Previous release:** `0.19.0` (2026-12-10)
@@ -77,8 +77,35 @@ native packages and its checksums are authoritative.
 
 ## Publication verification (2026-12-10)
 
-TBD.
+The release workflow built all packages; its final GitHub release-creation step
+hit a transient GitHub API HTTP 500, so the already-built artifacts were
+uploaded to `v0.20.0` manually. The published checksums below are
+authoritative.
+
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.20.0-py3-none-any.whl` | `86502dfd65c089b60aa6a6d4e8a70fc35a03fd995a5636d815cbbe504c399109` |
+| `antennadesk-0.20.0.tar.gz` | `d70453beaa7a03efebf94c4b2d61f14e0f4689187a3a54e66965b48813264eec` |
+| `AntennaDesk-0.20.0-x86_64.AppImage` | `03d72e55c609f0e2a071afdff180c3d0960f0b213657ec0975b8967bf7270de8` |
+| `antennadesk_0.20.0_amd64.deb` | `089b899393ec4a3718f878439a24ec2c21789d3ee479d517a713bb71494727c3` |
+| `AntennaDesk-0.20.0-windows-x86_64.zip` | `2fedb1b27f21d8aab53739adf65106626d660d53c62191f8b5c2a66257578e95` |
+| `AntennaDesk-0.20.0-windows-x86_64-setup.exe` | `e3951d487dec538dc6f6eba06611fd0b49c09181aef3eb8c13b3e7fed686a0fe` |
+
+- [x] Tag `v0.20.0` and run the release workflow.
+- [x] Verify all six checksums and the GitHub release asset count.
+- [x] The published wheel installs in a clean venv and imports as `0.20.0`.
+- [x] Published AppImage and extracted Debian launcher report `0.20.0`; the
+  Debian worker reports `MoMWire 0.102.0 accelerator: avx2`.
+- [x] The tag workflow ran the frozen and installed Windows smoke tests.
 
 ## Tag CI (2026-12-10)
 
-TBD.
+The tag CI run
+[`48599444030`](https://github.com/fsclavo/antenna-desk/actions/runs/48599444030)
+and the main CI run
+[`48596905792`](https://github.com/fsclavo/antenna-desk/actions/runs/48596905792)
+are green. The release workflow
+[`48599444803`](https://github.com/fsclavo/antenna-desk/actions/runs/48599444803)
+built the wheel/sdist, Linux packages, and Windows bundle; after the API 500 on
+release creation, the built assets were uploaded manually and all six checksums
+verified.
