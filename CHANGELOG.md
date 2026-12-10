@@ -12,13 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Smith chart zoom and navigation (UX69–UX72).** The Smith tab now supports
   cursor-anchored wheel zoom from 1× to 16×, left-drag pan, double-click and
   keyboard reset, a **Reset view** button, and zoom-aware minor grid lines,
-  label culling, and visible-subset decimation. Inactive feed-line/matching
-  preview rows collapse and sit side by side; the viewport fills the full
-  section width while the circle stays inscribed and centred, with the legend
-  and summary in the side margins. PNG/SVG export uses the current view on a
-  correctly centered 1200×900 canvas and suppresses hover decorations. Help,
-  the user guide, and the Smith-chart contract are updated. No solver, domain,
-  schema, container, report-format, or numerical change.
+  label culling, and visible-subset decimation. The visible locus is split into
+  contiguous runs at the viewport boundary, so the renderer never draws a
+  false chord between two points that are visible but separated by an
+  off-screen excursion. Inactive feed-line/matching preview rows collapse and
+  sit side by side; the viewport fills the full section width while the circle
+  stays inscribed and centred, with the legend and summary in the side margins.
+  PNG/SVG export uses the current view on a correctly centered 1200×900 canvas
+  and suppresses hover decorations. Help, the user guide, and the Smith-chart
+  contract are updated. No solver, domain, schema, container, report-format, or
+  numerical change.
 
 ## [0.19.0] - 2026-12-10
 

@@ -18,6 +18,7 @@ from antennadesk.ui.widgets.smith_chart_view import (
     _arc_sample_count,
     _grid_values,
     _label_visible,
+    _visible_point_runs,
     _visible_points,
 )
 
@@ -263,6 +264,22 @@ def test_wide_plot_rect_uses_the_full_width(qtbot: QtBot) -> None:
     assert rect.width() > rect.height()
     assert rect.left() == pytest.approx(12.0)
     assert rect.top() == pytest.approx(32.0)
+
+
+def test_visible_runs_do_not_connect_across_the_viewport() -> None:
+    points = (
+        _smith_point(0.0 + 0.0j, 0),
+        _smith_point(0.8 + 0.0j, 1),
+        _smith_point(0.9 + 0.0j, 2),
+        _smith_point(0.1 + 0.0j, 3),
+        _smith_point(0.2 + 0.0j, 4),
+    )
+
+    runs = _visible_point_runs(points, zoom=4.0, center=0j, limit=10)
+
+    assert len(runs) == 2
+    assert runs[0][-1] == points[1]
+    assert runs[1][0] == points[2]
 
 
 def test_grid_and_visible_point_helpers_are_deterministic() -> None:

@@ -6937,8 +6937,8 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,466 passed, 1 skipped** on 2026-12-10 after the Smith viewport
-  layout update (the Windows-only console check is skipped).
+- Full gate: **5,467 passed, 1 skipped** on 2026-12-10 after the Smith curve
+  segmentation fix (the Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)
 

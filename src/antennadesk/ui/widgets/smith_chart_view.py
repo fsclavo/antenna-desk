@@ -410,8 +410,8 @@ class SmithChartView(QWidget):
                 self._translator.t("smith.axis_hint"),
             )
 
-    def _visible_series(self, points: Sequence[SmithPoint]) -> tuple[SmithPoint, ...]:
-        return _visible_points(
+    def _visible_runs(self, points: Sequence[SmithPoint]) -> tuple[tuple[SmithPoint, ...], ...]:
+        return _visible_point_runs(
             points,
             zoom=self._zoom,
             center=self._view_center,
@@ -419,53 +419,59 @@ class SmithChartView(QWidget):
         )
 
     def _draw_simulated(self, painter: QPainter, center: QPointF, radius: float) -> None:
-        points = self._visible_series(self._simulated)
-        if len(points) >= 2:
-            painter.setPen(QPen(self._colors.resistance, 2.0))
-            painter.drawPolyline(
-                QPolygonF([self._to_screen(point.gamma, center, radius) for point in points])
-            )
+        runs = self._visible_runs(self._simulated)
+        painter.setPen(QPen(self._colors.resistance, 2.0))
+        for points in runs:
+            if len(points) >= 2:
+                painter.drawPolyline(
+                    QPolygonF([self._to_screen(point.gamma, center, radius) for point in points])
+                )
         painter.setPen(QPen(self._colors.resistance, 0.8))
         painter.setBrush(self._colors.resistance)
-        for point in points:
-            screen = self._to_screen(point.gamma, center, radius)
-            painter.drawEllipse(screen, 1.8, 1.8)
+        for points in runs:
+            for point in points:
+                screen = self._to_screen(point.gamma, center, radius)
+                painter.drawEllipse(screen, 1.8, 1.8)
 
     def _draw_measured(self, painter: QPainter, center: QPointF, radius: float) -> None:
         if not self._measured:
             return
-        points = self._visible_series(self._measured)
-        if len(points) >= 2:
-            painter.setPen(
-                QPen(
-                    self._colors.reactance,
-                    1.4,
-                    Qt.PenStyle.DashLine,
+        runs = self._visible_runs(self._measured)
+        painter.setPen(
+            QPen(
+                self._colors.reactance,
+                1.4,
+                Qt.PenStyle.DashLine,
+            )
+        )
+        for points in runs:
+            if len(points) >= 2:
+                painter.drawPolyline(
+                    QPolygonF([self._to_screen(point.gamma, center, radius) for point in points])
                 )
-            )
-            painter.drawPolyline(
-                QPolygonF([self._to_screen(point.gamma, center, radius) for point in points])
-            )
         painter.setPen(QPen(self._colors.reactance, 1.0))
         painter.setBrush(self._colors.reactance)
-        for point in points:
-            screen = self._to_screen(point.gamma, center, radius)
-            painter.drawEllipse(screen, 2.0, 2.0)
+        for points in runs:
+            for point in points:
+                screen = self._to_screen(point.gamma, center, radius)
+                painter.drawEllipse(screen, 2.0, 2.0)
 
     def _draw_preview(self, painter: QPainter, center: QPointF, radius: float) -> None:
         if not self._preview:
             return
-        points = self._visible_series(self._preview)
-        if len(points) >= 2:
-            painter.setPen(QPen(self._colors.pattern, 1.8, Qt.PenStyle.DashDotLine))
-            painter.drawPolyline(
-                QPolygonF([self._to_screen(point.gamma, center, radius) for point in points])
-            )
+        runs = self._visible_runs(self._preview)
+        painter.setPen(QPen(self._colors.pattern, 1.8, Qt.PenStyle.DashDotLine))
+        for points in runs:
+            if len(points) >= 2:
+                painter.drawPolyline(
+                    QPolygonF([self._to_screen(point.gamma, center, radius) for point in points])
+                )
         painter.setPen(QPen(self._colors.pattern, 1.0))
         painter.setBrush(self._colors.pattern)
-        for point in points:
-            screen = self._to_screen(point.gamma, center, radius)
-            painter.drawEllipse(screen, 2.2, 2.2)
+        for points in runs:
+            for point in points:
+                screen = self._to_screen(point.gamma, center, radius)
+                painter.drawEllipse(screen, 2.2, 2.2)
 
     def _draw_target(
         self,
@@ -718,6 +724,35 @@ def _arc_sample_count(zoom: float) -> int:
 
 def _label_visible(rect: QRectF, point: QPointF, margin: float = 8.0) -> bool:
     return rect.adjusted(-margin, -margin, margin, margin).contains(point)
+
+
+def _visible_point_runs(
+    points: Sequence[SmithPoint],
+    *,
+    zoom: float,
+    center: complex,
+    limit: int,
+) -> tuple[tuple[SmithPoint, ...], ...]:
+    half = 1.0 / zoom
+    runs: list[tuple[SmithPoint, ...]] = []
+    current: list[SmithPoint] = []
+    for index, point in enumerate(points):
+        inside = (
+            abs(point.gamma.real - center.real) <= half
+            and abs(point.gamma.imag - center.imag) <= half
+        )
+        if inside:
+            if not current and index > 0:
+                current.append(points[index - 1])
+            current.append(point)
+            continue
+        if current:
+            current.append(point)
+            runs.append(tuple(_decimated(current, limit)))
+            current = []
+    if current:
+        runs.append(tuple(_decimated(current, limit)))
+    return tuple(run for run in runs if run)
 
 
 def _visible_points(
