@@ -1,7 +1,7 @@
 # AntennaDesk roadmap and backlog
 
 **Updated:** 2026-12-09
-**Status:** active product roadmap after the 0.18.0 release. The trust,
+**Status:** active product roadmap after the 0.19.0 release. The trust,
 station, site, solver, parallel-worker, dialog-layout, and test-strength tracks
 are closed as narrowed; the next planned product wave is PF3 pattern-level lazy
 loading.
@@ -40,13 +40,13 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.18.0` (2026-12-09). The 1.0 Confidence and
+**Latest published release:** `0.19.0` (2026-12-10). The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
-post-1.2 full terrain model. The 2026-12-08/09 work added the optional
+post-1.2 full terrain model. The 2026-12-08/10 work added the optional
 experimental MoMWire solver, parallel solver workers, screen-fit tool dialogs,
-and the QA1–QA3 test-strength baseline. The next planned product wave is PF3
-pattern-level lazy loading. See [`STATUS.md`](STATUS.md),
+the QA1–QA3 test-strength baseline, PF3 lazy pattern loading, and the UX73
+desktop identity fix. See [`STATUS.md`](STATUS.md),
 [`CHANGELOG.md`](../CHANGELOG.md), and the
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
 
@@ -151,12 +151,13 @@ Completed:
   with feed-line presets, portable project bundles, editable BOM costs (schema
   45), and the Moxon/Yagi catalog starting frequencies. It is published with
   unsigned, checksum-verified artifacts.
-- Releases `v0.7.0` through `v0.18.0` added the remaining catalog families and
+- Releases `v0.7.0` through `v0.19.0` added the remaining catalog families and
   typed presets, family optimizers, measurement and matching workflows,
   multiband analysis, construction/reporting surfaces, the optional
   experimental MoMWire solver and parallel workers, the screen-fit tool-dialog
-  work, and the QA1–QA3 test-strength baseline. The per-release detail lives in
-  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 77.
+  work, the QA1–QA3 test-strength baseline, PF3 lazy pattern loading, and the
+  UX73 desktop identity fix. The per-release detail lives in
+  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 78.
 
 Deferred:
 
@@ -268,7 +269,7 @@ equivalent-network path is independent and is not blocked by this track.
   Windows zip, and checksums (completed).
 - Optional GPG detached signatures and Windows Authenticode signing hooks
   (completed, deferred for the initial release).
-- Published `v0.1.0` through `v0.18.0` with unsigned, SHA-256-verified
+- Published `v0.1.0` through `v0.19.0` with unsigned, SHA-256-verified
   artifacts (completed).
 - Keep the wheel/sdist smoke test as the fallback distribution path
   (completed).
@@ -641,8 +642,8 @@ summary selection versus 5.83 s / 593.3 MB for the full run. The full
 acceptance criteria and risks are in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading).
 
-**Target:** the next release after 0.18.0, with no solver, numerical, or
-electromagnetic-model change.
+**Target:** published in 0.19.0; no solver, numerical, or electromagnetic-model
+change.
 
 ## Next
 
@@ -680,12 +681,12 @@ Modeling track:
 
 Release track:
 
-1. `v0.1.0` through `v0.18.0` are published with SHA-256-verified artifacts;
+1. `v0.1.0` through `v0.19.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.18.0` is the current release. PF3 and UX73 are closed; choose between the
-   UX69–UX72 Smith-chart track and a `0.19.0` release. There is no committed
-   date.
+2. `v0.19.0` is the current release. PF3 and UX73 are closed; the next product
+   choice is the UX69–UX72 Smith-chart track or another queued slice. There is
+   no committed date.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

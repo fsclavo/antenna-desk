@@ -2,11 +2,11 @@
 
 - **Version:** `0.19.0`
 - **Date prepared:** 2026-12-09
-- **Date published:** 2026-12-10 (expected)
+- **Date published:** 2026-12-10
 - **Tag:** `v0.19.0`
-- **Release:** TBD
-- **Workflow:** TBD
-- **Status:** prepared 2026-12-09
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.19.0>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/48461113472>
+- **Status:** published 2026-12-10
 - **Schema:** 78
 - **Container:** 2
 - **Previous release:** `0.18.0` (2026-12-09)
@@ -76,10 +76,33 @@
 The locally built artifacts are pre-tag checks; the tag workflow rebuilds the
 native packages and its checksums are authoritative.
 
-## Publication verification (2026-12-09)
+## Publication verification (2026-12-10)
 
-TBD.
+The tag workflow completed successfully and published **12 assets** (six
+packages and six checksums). The published checksums below are authoritative.
 
-## Tag CI (2026-12-09)
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.19.0-py3-none-any.whl` | `6f8b19ad70a8a4eda8028d54727ec55fd5d9dcce09e8484f174832be1b6deb96` |
+| `antennadesk-0.19.0.tar.gz` | `b01523713dad9c60f2cb2ab41a579fc8e377a4c740b7f55be65553383e2a8e16` |
+| `AntennaDesk-0.19.0-x86_64.AppImage` | `0ef4726ab72337e6b9f1f85b4ccc7b161bea99c09c8a3397d1d56d9ccc4ed1f6` |
+| `antennadesk_0.19.0_amd64.deb` | `d9afcfa4f57a498fc3660ea74de08ada642c9eb3faed6d5bcfd344a8768e0947` |
+| `AntennaDesk-0.19.0-windows-x86_64.zip` | `810498dd63b13a4588a6f7ab8748185935fa534de1bd05e0455f79bb69cf218d` |
+| `AntennaDesk-0.19.0-windows-x86_64-setup.exe` | `f3b7402eda2a248afde947df083ecddf2bbd27cc90e0c89a5188156056736ec8` |
 
-TBD.
+- [x] Tag `v0.19.0` and run the release workflow.
+- [x] Verify all six checksums and the GitHub release asset count.
+- [x] The published wheel installs in a clean venv and imports as `0.19.0`.
+- [x] Published AppImage and extracted Debian launcher report `0.19.0`; the
+  Debian worker reports `MoMWire 0.102.0 accelerator: avx2`.
+- [x] The tag workflow ran the frozen and installed Windows smoke tests.
+
+## Tag CI (2026-12-10)
+
+The tag CI run
+[`48461113349`](https://github.com/fsclavo/antenna-desk/actions/runs/48461113349)
+and the main CI run
+[`48461109479`](https://github.com/fsclavo/antenna-desk/actions/runs/48461109479)
+are green. The release workflow
+[`48461113472`](https://github.com/fsclavo/antenna-desk/actions/runs/48461113472)
+built and published all six packages.

@@ -1,7 +1,7 @@
 # Project status
 
 **Updated:** 2026-12-10
-**Latest published release:** `0.18.0` (2026-12-09); **0.19.0 prepared**
+**Latest published release:** `0.19.0` (2026-12-10)
 **Development schema:** `78`
 **Current product track:** optional high-fidelity solver track (MW1–MW8
 done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
@@ -10,16 +10,19 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1–QA3 implemented
 2026-12-08; **0.18.0 published 2026-12-09** with the tool-dialog and
 test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed
-2026-12-09; 0.19.0 prepared with schema 78 and container version 2**
+2026-12-09; 0.19.0 published 2026-12-10 with schema 78 and container version
+2**
 
 ## Where we are
 
-- 0.19.0 is **prepared 2026-12-09**. It publishes PF3 lazy pattern loading
+- 0.19.0 is **published 2026-12-10**. It publishes PF3 lazy pattern loading
   (container version 2 / schema 78, v1 read compatibility, pattern-free
   summaries, worker-backed Pattern/3D loading, export hydration) and UX73
   (Qt desktop identity, AppImage icon coverage, Wayland/X11 QA). No solver,
-  numerical-reference, or report-format change. The pre-tag full suite is
-  green; the tag workflow will rebuild the packages. See
+  numerical-reference, or report-format change. The tag workflow
+  [`48461113472`](https://github.com/fsclavo/antenna-desk/actions/runs/48461113472)
+  published **12 assets**; all six checksums verify, and the tag/main CI runs
+  are green. See
   [`RELEASE_QA_0.19.0.md`](archive/releases/RELEASE_QA_0.19.0.md).
 
 - 0.18.0 is **published 2026-12-09**. It publishes UX63–UX68 (screen-fit tool
@@ -734,21 +737,18 @@ test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Tag and publish **0.19.0** after the prepared release commit is green, then
-   verify the published checksums. See
-   [`RELEASE_QA_0.19.0.md`](archive/releases/RELEASE_QA_0.19.0.md).
-3. After the release, start **UX69–UX72** (Smith-chart navigation and export)
-   or choose the next product slice; see
+2. Start **UX69–UX72** (Smith-chart navigation and export) or choose the next
+   product slice; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX69.
-4. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
+3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.
-5. Keep the measured broadband splitter/isolation model blocked until measured
+4. Keep the measured broadband splitter/isolation model blocked until measured
    S3P/S4P data and an embedded-data ADR exist; see the
    [measured-splitter spike](spikes/dl6-measured-splitter-spike.md).
-6. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
+5. Keep the FP1 5/8, double 5/8, sleeve, and high-gain variants blocked until
    their own spikes and ADRs exist.
-7. Keep DL8 blocked until a validated terrain model or second engine exists.
+6. Keep DL8 blocked until a validated terrain model or second engine exists.
 
 Active execution details, acceptance criteria, and blockers live in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). Product direction lives in

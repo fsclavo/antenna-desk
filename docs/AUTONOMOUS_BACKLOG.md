@@ -1,9 +1,9 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-09
-**Status:** active execution queue after the 0.18.0 release. The next product
-wave is PF3 pattern-level lazy loading; PF3b (container v2 pattern entries and
-validation) is the next implementation slice after the accepted PF3a ADR.
+**Date:** 2026-12-10
+**Status:** active execution queue after the 0.19.0 release. PF3 and UX73 are
+closed; the next product choice is the UX69–UX72 Smith-chart track or another
+queued slice.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -40,11 +40,9 @@ below.
 PF1 is a P0 reliability insertion outside the antenna wave; it landed before
 any further project-format change. It is closed after manual validation on
 2026-11-24. PF2 streaming write is done 2026-11-27. PF3 pattern-level lazy
-loading is the next product wave, opened 2026-12-09: the selected run still
-materializes every pattern, and the PF1 benchmark measured about 682 MB peak
-RSS for a 2° run with five patterns. PF3a is accepted as ADR-0067; PF3b
-(container v2 pattern entries and validation) is the next implementation
-slice.
+loading is **implemented and closed 2026-12-09** (ADR-0067): container v2/schema
+78 stores patterns in per-run entries, initial reads are pattern-free, and the
+Pattern/3D surface or an export loads them on demand.
 
 PIO1–PIO8 are a P1 project-file operation and responsiveness track opened
 2026-12-02. A 23.5 MB project (138.7 MB expanded, two runs) blocked the GUI for
@@ -5062,9 +5060,8 @@ independent of PF3, UX69–UX72, and the solver tracks in code; the queue
 position is a sequencing choice, not a dependency. It is P2 rather than P1
 because it blocks no simulation or project workflow, and P2 rather than P3
 because it affects every Linux package and the code change is one line.
-**Recommended order:** UX73a → UX73b → UX73c. Queue it immediately after the
-PF3 closure, ahead of UX69–UX72, and land it before the next tagged release;
-land it as its own coherent change set.
+**Recommended order:** UX73a → UX73b → UX73c. Queued after the PF3 closure,
+ahead of UX69–UX72, and landed in 0.19.0 as its own coherent change set.
 **Effort:** S–M (0.5–1.5 days including package rebuild and manual
 Wayland/X11 QA). **Dependencies:** none in production; a package rebuild is
 required to validate the installed `.deb` and AppImage. At analysis time the
