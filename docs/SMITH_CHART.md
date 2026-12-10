@@ -67,12 +67,37 @@ measurement's own reference impedance. If the measurement records a different
 reference impedance, the tab reports both values. This is a display conversion;
 the measurement record is unchanged.
 
+## Viewport and interaction
+
+The chart supports a presentation-only viewport in the reflection-coefficient
+plane:
+
+- The mouse wheel zooms from 1× to 16× around the pointer. The gamma point
+  under the pointer stays fixed until the viewport reaches the unit-square
+  clamp.
+- Left-button drag pans the view; the chart follows the cursor. The viewport
+  is clamped so it never extends outside the unit square.
+- Double-click, **0**, **Esc**, or the **Reset view** button restores 1× and a
+  centered view. **+** and **-** zoom without the mouse when the chart has
+  focus.
+- A new result resets the view. Changing the reference plane, marker,
+  measurement, or preview overlay preserves it. Zoom is not stored in the
+  project.
+- Hover and the selected marker use the same inverse transform as the drawing;
+  points outside the visible viewport are not hoverable.
+
+At 1× the projection is the full chart. The grid adds minor resistance and
+reactance lines at 2×/4×/8×, keeps major labels, culls labels outside the plot
+rect, and draws only the visible subset of a dense locus. The full locus stays
+in memory for hover and CSV.
+
 ## Drawing and export
 
 The widget limits the number of drawn symbols for large sweeps. The full locus
 is retained in memory and the CSV export writes every simulated, measured, and
-preview point. PNG and SVG export use a fixed 1200 × 900 canvas and the current
-theme; the CSV columns are:
+preview point. PNG and SVG export use the current viewport on a fixed
+1200 × 900 canvas and the current theme; transient hover decorations are
+suppressed. The CSV columns are:
 
 ```
 series,frequency_hz,resistance_ohm,reactance_ohm,gamma_real,gamma_imag,swr,reference_impedance_ohm

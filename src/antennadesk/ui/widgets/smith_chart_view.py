@@ -9,7 +9,17 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import QFont, QImage, QMouseEvent, QPainter, QPaintEvent, QPen, QPolygonF
+from PySide6.QtGui import (
+    QFont,
+    QImage,
+    QKeyEvent,
+    QMouseEvent,
+    QPainter,
+    QPaintEvent,
+    QPen,
+    QPolygonF,
+    QWheelEvent,
+)
 from PySide6.QtSvg import QSvgGenerator
 from PySide6.QtWidgets import QApplication, QSizePolicy, QWidget
 
@@ -26,6 +36,9 @@ _RESISTANCE_GRID = (0.2, 0.5, 1.0, 2.0, 5.0)
 _REACTANCE_GRID = (0.2, 0.5, 1.0, 2.0, 5.0)
 _DRAW_LIMIT = 700
 _HOVER_RADIUS_PX = 16.0
+_MIN_ZOOM = 1.0
+_MAX_ZOOM = 16.0
+_ZOOM_STEP = 1.25
 
 
 class SmithChartView(QWidget):
@@ -47,8 +60,14 @@ class SmithChartView(QWidget):
         self._measured_note = ""
         self._selected_frequency_hz: float | None = None
         self._hover: tuple[int, int] | None = None
+        self._zoom = _MIN_ZOOM
+        self._view_center = 0j
+        self._drag_start: QPointF | None = None
+        self._drag_center = 0j
+        self._suppress_hover = False
         self._colors = theme_colors(self.palette())
         self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMinimumSize(260, 260)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         app = QApplication.instance()
@@ -98,6 +117,27 @@ class SmithChartView(QWidget):
     def preview_points(self) -> tuple[SmithPoint, ...]:
         return self._preview
 
+    @property
+    def zoom(self) -> float:
+        return self._zoom
+
+    @property
+    def view_center(self) -> complex:
+        return self._view_center
+
+    def set_zoom(self, zoom: float) -> None:
+        if not math.isfinite(zoom):
+            raise ValueError("zoom must be finite")
+        self._zoom = min(max(zoom, _MIN_ZOOM), _MAX_ZOOM)
+        self._view_center = self._clamped_center(self._view_center)
+        self.update()
+
+    def reset_view(self) -> None:
+        self._zoom = _MIN_ZOOM
+        self._view_center = 0j
+        self._hover = None
+        self.update()
+
     def retranslate(self) -> None:
         self.update()
 
@@ -113,27 +153,113 @@ class SmithChartView(QWidget):
         self._preview = ()
         self._selected_frequency_hz = None
         self._hover = None
-        self.update()
+        self.reset_view()
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         rect = self._plot_rect()
         radius = self._radius(rect)
-        center = rect.center()
         if radius <= 0.0:
             self._hover = None
             self.update()
             return
         position = event.position()
-        gamma = complex(
-            (position.x() - center.x()) / radius,
-            (center.y() - position.y()) / radius,
-        )
+        if self._drag_start is not None:
+            delta = position - self._drag_start
+            scale = radius * self._zoom
+            center = complex(
+                self._drag_center.real - delta.x() / scale,
+                self._drag_center.imag + delta.y() / scale,
+            )
+            self._view_center = self._clamped_center(center)
+            self._hover = None
+            self.update()
+            return
+        if not rect.contains(position):
+            if self._hover is not None:
+                self._hover = None
+                self.update()
+            return
+        gamma = self._from_screen(position, rect.center(), radius)
         self._hover = self._nearest(gamma, rect)
         self.update()
 
-    def leaveEvent(self, event: QEvent) -> None:
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if (
+            event.button() is Qt.MouseButton.LeftButton
+            and self._simulated
+            and self._plot_rect().contains(event.position())
+        ):
+            self._drag_start = event.position()
+            self._drag_center = self._view_center
+            self._suppress_hover = True
+            self._hover = None
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        if event.button() is Qt.MouseButton.LeftButton and self._drag_start is not None:
+            self._drag_start = None
+            self._suppress_hover = False
+            self.unsetCursor()
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if event.button() is Qt.MouseButton.LeftButton:
+            self.reset_view()
+            event.accept()
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        rect = self._plot_rect()
+        if not self._simulated or not rect.contains(event.position()):
+            event.ignore()
+            return
+        steps = event.angleDelta().y() / 120.0
+        if steps == 0.0:
+            event.ignore()
+            return
+        factor = _ZOOM_STEP**steps
+        new_zoom = min(max(self._zoom * factor, _MIN_ZOOM), _MAX_ZOOM)
+        if math.isclose(new_zoom, self._zoom):
+            event.ignore()
+            return
+        radius = self._radius(rect)
+        gamma = self._from_screen(event.position(), rect.center(), radius)
+        scale = radius * new_zoom
+        center = complex(
+            gamma.real - (event.position().x() - rect.center().x()) / scale,
+            gamma.imag + (event.position().y() - rect.center().y()) / scale,
+        )
+        self._zoom = new_zoom
+        self._view_center = self._clamped_center(center)
         self._hover = None
         self.update()
+        event.accept()
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() in (Qt.Key.Key_Plus, Qt.Key.Key_Equal):
+            self.set_zoom(self._zoom * _ZOOM_STEP)
+            event.accept()
+            return
+        if event.key() == Qt.Key.Key_Minus:
+            self.set_zoom(self._zoom / _ZOOM_STEP)
+            event.accept()
+            return
+        if event.key() in (Qt.Key.Key_0, Qt.Key.Key_Escape):
+            self.reset_view()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def leaveEvent(self, event: QEvent) -> None:
+        if self._drag_start is None:
+            self._hover = None
+            self.update()
         super().leaveEvent(event)
 
     def paintEvent(self, event: QPaintEvent) -> None:
@@ -160,7 +286,11 @@ class SmithChartView(QWidget):
             painter = QPainter(generator)
             try:
                 painter.fillRect(QRectF(0.0, 0.0, 1200.0, 900.0), self._colors.background)
-                self._paint(painter, QRectF(0.0, 0.0, 1200.0, 900.0))
+                self._paint(
+                    painter,
+                    QRectF(0.0, 0.0, 1200.0, 900.0),
+                    suppress_hover=True,
+                )
             finally:
                 painter.end()
             return
@@ -168,13 +298,17 @@ class SmithChartView(QWidget):
         image.fill(self._colors.background)
         painter = QPainter(image)
         try:
-            self._paint(painter, QRectF(0.0, 0.0, 1200.0, 900.0))
+            self._paint(
+                painter,
+                QRectF(0.0, 0.0, 1200.0, 900.0),
+                suppress_hover=True,
+            )
         finally:
             painter.end()
         if not image.save(str(path)):
             raise OSError(f"could not write Smith chart image: {path}")
 
-    def _paint(self, painter: QPainter, rect: QRectF) -> None:
+    def _paint(self, painter: QPainter, rect: QRectF, *, suppress_hover: bool = False) -> None:
         painter.fillRect(rect, self._colors.background)
         title = self._translator.t("plot.smith")
         painter.setFont(scaled_font(11, QFont.Weight.Bold))
@@ -194,24 +328,35 @@ class SmithChartView(QWidget):
             )
             return
 
-        plot_rect = self._plot_rect()
+        plot_rect = self._plot_rect(rect)
         radius = self._radius(plot_rect)
         if radius <= 20.0:
             return
         center = plot_rect.center()
-        self._draw_grid(painter, center, radius)
+        painter.save()
+        painter.setClipRect(plot_rect)
+        self._draw_grid(painter, center, radius, plot_rect)
         self._draw_measured(painter, center, radius)
         self._draw_simulated(painter, center, radius)
         self._draw_preview(painter, center, radius)
-        self._draw_target(painter, center, radius)
-        self._draw_selected(painter, center, radius)
-        self._draw_hover(painter, center, radius)
+        self._draw_target(painter, center, radius, plot_rect)
+        self._draw_selected(painter, center, radius, plot_rect)
+        painter.restore()
+        if not suppress_hover:
+            self._draw_hover(painter, center, radius, plot_rect)
         self._draw_legend(painter, rect, plot_rect)
 
-    def _draw_grid(self, painter: QPainter, center: QPointF, radius: float) -> None:
+    def _draw_grid(
+        self,
+        painter: QPainter,
+        center: QPointF,
+        radius: float,
+        plot_rect: QRectF,
+    ) -> None:
         painter.setPen(QPen(self._colors.light_line, 0.8))
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawEllipse(center, radius, radius)
+        circle_center = self._to_screen(complex(0.0, 0.0), center, radius)
+        painter.drawEllipse(circle_center, radius * self._zoom, radius * self._zoom)
         painter.setPen(QPen(self._colors.grid, 1.0))
         painter.drawLine(
             self._to_screen(complex(-1.0, 0.0), center, radius),
@@ -220,48 +365,61 @@ class SmithChartView(QWidget):
 
         painter.setPen(QPen(self._colors.light_line, 0.7))
         painter.setFont(scaled_font(7))
-        for resistance in _RESISTANCE_GRID:
-            points = constant_resistance_circle_points(resistance, count=121)
+        sample_count = _arc_sample_count(self._zoom)
+        for resistance in _grid_values(_RESISTANCE_GRID, self._zoom):
+            points = constant_resistance_circle_points(resistance, count=sample_count)
             painter.drawPolyline(
                 QPolygonF([self._to_screen(point, center, radius) for point in points])
             )
             gamma = complex((resistance - 1.0) / (resistance + 1.0), 0.0)
             label = self._to_screen(gamma, center, radius)
-            painter.setPen(self._colors.secondary_text)
-            painter.drawText(
-                QRectF(label.x() - 18.0, label.y() + 3.0, 36.0, 14.0),
-                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop,
-                f"{resistance:g}",
-            )
-            painter.setPen(QPen(self._colors.light_line, 0.7))
+            if _label_visible(plot_rect, label):
+                painter.setPen(self._colors.secondary_text)
+                painter.drawText(
+                    QRectF(label.x() - 18.0, label.y() + 3.0, 36.0, 14.0),
+                    Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop,
+                    f"{resistance:g}",
+                )
+                painter.setPen(QPen(self._colors.light_line, 0.7))
 
         painter.setPen(QPen(self._colors.light_line, 0.7, Qt.PenStyle.DotLine))
-        for reactance in _REACTANCE_GRID:
+        for reactance in _grid_values(_REACTANCE_GRID, self._zoom):
             for value in (reactance, -reactance):
-                points = constant_reactance_arc_points(value, count=121)
+                points = constant_reactance_arc_points(value, count=sample_count)
                 painter.drawPolyline(
                     QPolygonF([self._to_screen(point, center, radius) for point in points])
                 )
                 first = points[0]
                 label = self._to_screen(first, center, radius)
-                painter.setPen(self._colors.secondary_text)
-                painter.drawText(
-                    QRectF(label.x() - 14.0, label.y() - 15.0, 28.0, 13.0),
-                    Qt.AlignmentFlag.AlignCenter,
-                    f"{value:+g}j",
-                )
-                painter.setPen(QPen(self._colors.light_line, 0.7, Qt.PenStyle.DotLine))
+                if _label_visible(plot_rect, label):
+                    painter.setPen(self._colors.secondary_text)
+                    painter.drawText(
+                        QRectF(label.x() - 14.0, label.y() - 15.0, 28.0, 13.0),
+                        Qt.AlignmentFlag.AlignCenter,
+                        f"{value:+g}j",
+                    )
+                    painter.setPen(QPen(self._colors.light_line, 0.7, Qt.PenStyle.DotLine))
 
         painter.setPen(self._colors.secondary_text)
         painter.setFont(scaled_font(8))
-        painter.drawText(
-            QRectF(center.x() - 60.0, center.y() + radius + 4.0, 120.0, 16.0),
-            Qt.AlignmentFlag.AlignCenter,
-            self._translator.t("smith.axis_hint"),
+        hint = self._to_screen(complex(0.0, -1.0), center, radius)
+        if _label_visible(plot_rect, hint):
+            painter.drawText(
+                QRectF(hint.x() - 60.0, hint.y() + 4.0, 120.0, 16.0),
+                Qt.AlignmentFlag.AlignCenter,
+                self._translator.t("smith.axis_hint"),
+            )
+
+    def _visible_series(self, points: Sequence[SmithPoint]) -> tuple[SmithPoint, ...]:
+        return _visible_points(
+            points,
+            zoom=self._zoom,
+            center=self._view_center,
+            limit=_DRAW_LIMIT,
         )
 
     def _draw_simulated(self, painter: QPainter, center: QPointF, radius: float) -> None:
-        points = _decimated(self._simulated, _DRAW_LIMIT)
+        points = self._visible_series(self._simulated)
         if len(points) >= 2:
             painter.setPen(QPen(self._colors.resistance, 2.0))
             painter.drawPolyline(
@@ -276,7 +434,7 @@ class SmithChartView(QWidget):
     def _draw_measured(self, painter: QPainter, center: QPointF, radius: float) -> None:
         if not self._measured:
             return
-        points = _decimated(self._measured, _DRAW_LIMIT)
+        points = self._visible_series(self._measured)
         if len(points) >= 2:
             painter.setPen(
                 QPen(
@@ -297,7 +455,7 @@ class SmithChartView(QWidget):
     def _draw_preview(self, painter: QPainter, center: QPointF, radius: float) -> None:
         if not self._preview:
             return
-        points = _decimated(self._preview, _DRAW_LIMIT)
+        points = self._visible_series(self._preview)
         if len(points) >= 2:
             painter.setPen(QPen(self._colors.pattern, 1.8, Qt.PenStyle.DashDotLine))
             painter.drawPolyline(
@@ -309,8 +467,16 @@ class SmithChartView(QWidget):
             screen = self._to_screen(point.gamma, center, radius)
             painter.drawEllipse(screen, 2.2, 2.2)
 
-    def _draw_target(self, painter: QPainter, center: QPointF, radius: float) -> None:
+    def _draw_target(
+        self,
+        painter: QPainter,
+        center: QPointF,
+        radius: float,
+        plot_rect: QRectF,
+    ) -> None:
         target = self._to_screen(complex(0.0, 0.0), center, radius)
+        if not plot_rect.contains(target):
+            return
         painter.setPen(QPen(self._colors.feed, 1.2))
         painter.drawLine(
             QPointF(target.x() - 5.0, target.y()),
@@ -328,18 +494,32 @@ class SmithChartView(QWidget):
             self._translator.t("smith.target"),
         )
 
-    def _draw_selected(self, painter: QPainter, center: QPointF, radius: float) -> None:
+    def _draw_selected(
+        self,
+        painter: QPainter,
+        center: QPointF,
+        radius: float,
+        plot_rect: QRectF,
+    ) -> None:
         point = self._selected_point()
         if point is None:
             return
         screen = self._to_screen(point.gamma, center, radius)
+        if not plot_rect.contains(screen):
+            return
         painter.setPen(QPen(self._colors.pattern, 2.0))
         painter.setBrush(self._colors.background)
         painter.drawEllipse(screen, 5.0, 5.0)
         painter.setBrush(self._colors.pattern)
         painter.drawEllipse(screen, 2.4, 2.4)
 
-    def _draw_hover(self, painter: QPainter, center: QPointF, radius: float) -> None:
+    def _draw_hover(
+        self,
+        painter: QPainter,
+        center: QPointF,
+        radius: float,
+        plot_rect: QRectF,
+    ) -> None:
         if self._hover is None:
             return
         series_index, index = self._hover
@@ -351,6 +531,8 @@ class SmithChartView(QWidget):
             return
         point = points[index]
         screen = self._to_screen(point.gamma, center, radius)
+        if not plot_rect.contains(screen):
+            return
         painter.setPen(QPen(self._colors.text, 1.0, Qt.PenStyle.DotLine))
         painter.setBrush(self._colors.text)
         painter.drawEllipse(screen, 2.5, 2.5)
@@ -438,23 +620,38 @@ class SmithChartView(QWidget):
                 self._measured_note,
             )
 
-    def _plot_rect(self) -> QRectF:
-        rect = QRectF(self.rect())
+    def _plot_rect(self, destination: QRectF | None = None) -> QRectF:
+        rect = QRectF(self.rect()) if destination is None else QRectF(destination)
         top = 52.0
         bottom = 54.0
         available = max(min(rect.width() - 24.0, rect.height() - top - bottom), 0.0)
-        left = (rect.width() - available) / 2.0
-        return QRectF(left, top, available, available)
+        left = rect.left() + (rect.width() - available) / 2.0
+        return QRectF(left, rect.top() + top, available, available)
 
     @staticmethod
     def _radius(rect: QRectF) -> float:
         return max(min(rect.width(), rect.height()) / 2.0 - 8.0, 0.0)
 
-    @staticmethod
-    def _to_screen(gamma: complex, center: QPointF, radius: float) -> QPointF:
+    def _to_screen(self, gamma: complex, center: QPointF, radius: float) -> QPointF:
+        scale = radius * self._zoom
         return QPointF(
-            center.x() + gamma.real * radius,
-            center.y() - gamma.imag * radius,
+            center.x() + (gamma.real - self._view_center.real) * scale,
+            center.y() - (gamma.imag - self._view_center.imag) * scale,
+        )
+
+    def _from_screen(self, position: QPointF, center: QPointF, radius: float) -> complex:
+        scale = radius * self._zoom
+        return complex(
+            self._view_center.real + (position.x() - center.x()) / scale,
+            self._view_center.imag + (center.y() - position.y()) / scale,
+        )
+
+    def _clamped_center(self, center: complex) -> complex:
+        half = 1.0 / self._zoom
+        limit = max(1.0 - half, 0.0)
+        return complex(
+            min(max(center.real, -limit), limit),
+            min(max(center.imag, -limit), limit),
         )
 
     def _selected_point(self) -> SmithPoint | None:
@@ -472,6 +669,8 @@ class SmithChartView(QWidget):
         radius = self._radius(rect)
         center = rect.center()
         target = self._to_screen(gamma, center, radius)
+        if not rect.contains(target):
+            return None
         best: tuple[int, int] | None = None
         best_distance = _HOVER_RADIUS_PX
         for series_index, points in enumerate((self._simulated, self._measured, self._preview)):
@@ -493,6 +692,51 @@ class SmithChartView(QWidget):
                 f"SWR {point.swr:.3f}" if math.isfinite(point.swr) else "SWR ∞",
             )
         )
+
+
+def _grid_values(base: tuple[float, ...], zoom: float) -> tuple[float, ...]:
+    values = set(base)
+    if zoom >= 2.0:
+        values.update((0.1, 10.0))
+    if zoom >= 4.0:
+        values.update((0.05, 20.0))
+    if zoom >= 8.0:
+        values.update((0.02, 50.0))
+    return tuple(sorted(values))
+
+
+def _arc_sample_count(zoom: float) -> int:
+    return min(721, max(121, round(121 * zoom)))
+
+
+def _label_visible(rect: QRectF, point: QPointF, margin: float = 8.0) -> bool:
+    return rect.adjusted(-margin, -margin, margin, margin).contains(point)
+
+
+def _visible_points(
+    points: Sequence[SmithPoint],
+    *,
+    zoom: float,
+    center: complex,
+    limit: int,
+) -> tuple[SmithPoint, ...]:
+    half = 1.0 / zoom
+    visible = [
+        point
+        for point in points
+        if abs(point.gamma.real - center.real) <= half
+        and abs(point.gamma.imag - center.imag) <= half
+    ]
+    if not visible:
+        return ()
+    if len(visible) <= limit or limit <= 0:
+        return tuple(visible)
+    if limit == 1:
+        return (visible[len(visible) // 2],)
+    if limit == 2:
+        return (visible[0], visible[-1])
+    middle = _decimated(visible[1:-1], limit - 2)
+    return (visible[0], *middle, visible[-1])
 
 
 def _decimated(points: Sequence[SmithPoint], limit: int) -> tuple[SmithPoint, ...]:

@@ -1372,3 +1372,41 @@ def test_polarization_tab_plots_axial_ratio_and_cp_overlay(qtbot: QtBot) -> None
 
     assert len(view._azimuth_plot.listDataItems()) >= 2
     assert "CP gain" in view._azimuth_plot.plotItem.titleLabel.text
+
+
+def test_smith_result_identity_resets_the_view_but_the_same_result_preserves_it(
+    qtbot: QtBot,
+) -> None:
+    view = ResultsView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+    result = _make_result()
+    view.set_result(result)
+    view._smith_view.set_zoom(4.0)
+    view._smith_view._view_center = complex(0.2, -0.1)
+
+    view.set_result(result)
+    assert view._smith_view.zoom == pytest.approx(4.0)
+    assert view._smith_view.view_center == pytest.approx(complex(0.2, -0.1))
+
+    view.set_result(replace(result, duration_s=0.2))
+    assert view._smith_view.zoom == pytest.approx(1.0)
+    assert view._smith_view.view_center == 0j
+
+
+def test_smith_reset_button_and_help_follow_the_data_state(qtbot: QtBot) -> None:
+    view = ResultsView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+    view.set_result(_make_result())
+    view._smith_view.set_zoom(4.0)
+
+    view._smith_reset.click()
+
+    assert view._smith_view.zoom == pytest.approx(1.0)
+    assert view._smith_reset.text() == "Reset view"
+    assert view._smith_reset.toolTip()
+    assert view._smith_reset.whatsThis()
+    assert view._smith_reset.accessibleDescription()
+    assert "Wheel zooms" in view._smith_view.toolTip()
+
+    view.set_result(None)
+    assert not view._smith_reset.isEnabled()

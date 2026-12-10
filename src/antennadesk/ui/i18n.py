@@ -2366,11 +2366,13 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.chart.smith": {
         Language.ENGLISH: (
             "Normalized impedance locus. Hover to read frequency, R, X, "
-            "reflection coefficient, and SWR."
+            "reflection coefficient, and SWR. Wheel zooms, drag pans, and "
+            "double-click or 0 resets; + and - also zoom."
         ),
         Language.SPANISH: (
             "Locus de impedancia normalizada. Pasá el cursor para leer frecuencia, "
-            "R, X, coeficiente de reflexión y ROE."
+            "R, X, coeficiente de reflexión y ROE. La rueda acerca, el arrastre "
+            "desplaza y el doble clic o 0 restablecen; + y - también acercan."
         ),
     },
     "help.chart.pattern": {
@@ -2423,6 +2425,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.smith.export_csv": {
         Language.ENGLISH: "Export the simulated and measured Smith points as CSV.",
         Language.SPANISH: "Exportá los puntos simulados y medidos de la carta de Smith como CSV.",
+    },
+    "help.smith.reset_view": {
+        Language.ENGLISH: "Reset the Smith chart to the full view (zoom 1, centered).",
+        Language.SPANISH: "Restablecé la carta de Smith a la vista completa (zoom 1, centrada).",
     },
     "help.smith.feed_group": {
         Language.ENGLISH: "Optional lossless feed-line preview applied to the antenna feedpoint.",
@@ -18682,6 +18688,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "smith.export_png": {
         Language.ENGLISH: "PNG...",
         Language.SPANISH: "PNG...",
+    },
+    "smith.reset_view": {
+        Language.ENGLISH: "Reset view",
+        Language.SPANISH: "Restablecer vista",
     },
     "smith.export_svg": {
         Language.ENGLISH: "SVG...",

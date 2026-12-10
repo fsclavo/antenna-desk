@@ -1856,6 +1856,13 @@ points are normalized to the display `Z0`; when the measurement's reference
 impedance differs, the tab states both values. The drawing is decimated for
 large sweeps, but the CSV export keeps every computed point.
 
+Use the mouse wheel to zoom (1×–16×) around the pointer, drag with the left
+button to pan, and double-click or press **0** to reset the view. The **Reset
+view** button and the **+**/**-** keys also zoom/reset without the mouse. A new
+result resets the view; changing the reference plane, marker, measurement, or
+preview preserves it. Zoom is a view-only state and is not saved in the
+project.
+
 **Feed-line preview** is a lossless what-if overlay. Set its length,
 characteristic impedance, and velocity factor; it is applied to the antenna
 feedpoint and does not change the project feed line. **Matching preview**
@@ -1869,9 +1876,11 @@ starting design, not an optimized or validated construction; network
 optimization remains a follow-up.
 
 **PNG...**, **SVG...**, and **CSV...** export the current chart and the
-simulated, measured, and preview points. The Smith chart is a presentation of
-the stored impedance and the preview transforms; it does not add
-electromagnetic accuracy or replace a full simulation.
+simulated, measured, and preview points. PNG/SVG use the current view (zoom and
+pan) on a 1200 × 900 canvas; **Reset view** returns to the full chart before
+export if needed. The Smith chart is a presentation of the stored impedance and
+the preview transforms; it does not add electromagnetic accuracy or replace a
+full simulation.
 
 ### Tuner matchability
 

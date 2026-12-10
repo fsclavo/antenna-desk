@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Smith chart zoom and navigation (UX69–UX72).** The Smith tab now supports
+  cursor-anchored wheel zoom from 1× to 16×, left-drag pan, double-click and
+  keyboard reset, a **Reset view** button, and zoom-aware minor grid lines,
+  label culling, and visible-subset decimation. PNG/SVG export uses the current
+  view on a correctly centered 1200×900 canvas and suppresses hover
+  decorations. Help, the user guide, and the Smith-chart contract are updated.
+  No solver, domain, schema, container, report-format, or numerical change.
+
 ## [0.19.0] - 2026-12-10
 
 ### Changed

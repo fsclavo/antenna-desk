@@ -265,10 +265,10 @@ Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archi
 | UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Implemented 2026-12-08; P2.** The element, length, and synthesis dialogs now use `ToolDialogFrame` with a scrollable body and pinned progress/action footer. Optional gain/F-B/efficiency/bandwidth/message columns hide when unavailable, and the element Pareto column appears only for multi-objective runs. Layout coverage populates results at 1100×965, 1366×768, and 1920×965. See §UX66 and the ADR-0065 amendment. |
 | UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Implemented 2026-12-08; P2.** A 43-dialog registry now measures every tool and generator dialog at 1366×768 and 1920×965 in EN/ES. Eleven high-risk dialogs moved to `ToolDialogFrame`; the rest pass the action-row guard, including large-font coverage for the migrated set. See §UX67 and `TOOL_DIALOG_LAYOUT.md`. |
 | UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Implemented 2026-12-08; P2.** The dense layout files are in the 180 s CI batch. A 29-family + Hexbeam × size × language × font × theme matrix, a dark/large-font tool-dialog pass, and 125%/150% offscreen scaling runs are green. ADR-0065, STATUS, CHANGELOG, the inventory, and `QA_PASS_2026-12-08_ux68.md` are closed. No skips or xfails. See §UX68. |
-| UX69 | Smith chart viewport, wheel zoom, pan, and reset | M | none | **Planned 2026-12-09; P2.** Cursor-anchored 1–16× zoom, drag pan, double-click/clear reset, clipped rendering, accurate hover, parameterized export rect, and current-view PNG/SVG. No domain, solver, schema, report, or dependency change. See §UX69. |
-| UX70 | Zoom-aware Smith grid, labels, and visible decimation | M | UX69 | **Planned 2026-12-09; P2.** Viewport label culling, minor grid values at zoom thresholds, visible-subset decimation, and a readable 2×/8×/maximum chart. 32× is enabled only if the grid remains legible and the render cost is acceptable. See §UX70. |
-| UX71 | Smith zoom integration, export, and bilingual help | S–M | UX69 | **Planned 2026-12-09; P2.** Reset on a new result, preserve zoom across plane/measurement/preview changes, keyboard-accessible reset, current-view export contract, EN/ES help, and accessible interaction. See §UX71. |
-| UX72 | Smith zoom QA, documentation, and track closure | S | UX69–UX71 | **Planned 2026-12-09; P2.** Full gate, light/dark/EN-ES/125%-150%/small-pane manual matrix, docs/changelog/status updates, QA record, and final zoom-ceiling/grid-policy sign-off. See §UX72. |
+| UX69 | Smith chart viewport, wheel zoom, pan, and reset | M | none | **Implemented 2026-12-10; P2.** Cursor-anchored 1–16× zoom, drag pan, double-click/clear reset, clipped rendering, accurate hover, parameterized export rect, and current-view PNG/SVG. No domain, solver, schema, report, or dependency change. See §UX69. |
+| UX70 | Zoom-aware Smith grid, labels, and visible decimation | M | UX69 | **Implemented 2026-12-10; P2.** Viewport label culling, minor grid values at 2×/4×/8×, visible-subset decimation, and a 16× ceiling. 32× remains disabled. See §UX70. |
+| UX71 | Smith zoom integration, export, and bilingual help | S–M | UX69 | **Implemented 2026-12-10; P2.** Reset on a new result, preserve zoom across plane/measurement/preview changes, keyboard/button reset, current-view export contract, and EN/ES help. See §UX71. |
+| UX72 | Smith zoom QA, documentation, and track closure | S | UX69–UX71 | **Documentation/tests implemented 2026-12-10; manual QA pending.** Full gate, light/dark/EN-ES/125%-150%/small-pane manual matrix, QA record, and final zoom-ceiling/grid-policy sign-off. See §UX72. |
 | UX73 | Linux desktop identity and taskbar icon | S–M | none; package rebuild | **Done 2026-12-09; P2.** Desktop ID matches the installed entry; AppImage carries root PNG + `.DirIcon` + 256×256 hicolor icon; `.deb` coverage is tested; Wayland/X11/AppImage manual QA passed with no blocking findings. See §UX73 and [`QA_PASS_2026-12-09_ux73.md`](archive/qa/QA_PASS_2026-12-09_ux73.md). |
 | DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
 | DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
@@ -4723,7 +4723,8 @@ defect.
 
 ## Smith chart zoom and navigation (UX69–UX72, planned 2026-12-09)
 
-**Status:** planned 2026-12-09; not started. **Priority:** P2, presentation-only;
+**Status:** UX69–UX71 implemented 2026-12-10; UX72 manual QA/closure pending.
+**Priority:** P2, presentation-only;
 independent of the active PF3 wave and the 1.2 site track. **Recommended
 order:** UX69 → UX70 → UX71 → UX72. **Dependencies:** none in production;
 UX70 depends on UX69, UX71 on UX69, and UX72 on UX69–UX71. **Decision:** no ADR
@@ -4810,7 +4811,7 @@ excluded by the existing Smith contract.
 
 ### UX69 — Viewport, wheel zoom, pan, and reset (P2, M)
 
-**Status:** planned. **Depends on:** none. **Effort:** M (2–4 days).
+**Status:** implemented 2026-12-10. **Depends on:** none. **Effort:** M (2–4 days).
 
 **Scope:**
 
@@ -4873,7 +4874,7 @@ excluded by the existing Smith contract.
 
 ### UX70 — Zoom-aware grid, labels, and visible decimation (P2, M)
 
-**Status:** planned. **Depends on:** UX69. **Effort:** M (2–3 days).
+**Status:** implemented 2026-12-10. **Depends on:** UX69. **Effort:** M (2–3 days).
 
 **Scope:**
 
@@ -4922,7 +4923,7 @@ excluded by the existing Smith contract.
 
 ### UX71 — ResultsView integration, export, and help (P2, S–M)
 
-**Status:** planned. **Depends on:** UX69. **Effort:** S–M (1–2 days).
+**Status:** implemented 2026-12-10. **Depends on:** UX69. **Effort:** S–M (1–2 days).
 
 **Scope:**
 
@@ -4975,7 +4976,8 @@ excluded by the existing Smith contract.
 
 ### UX72 — QA, documentation, and track closure (P2, S)
 
-**Status:** planned. **Depends on:** UX69–UX71. **Effort:** S (1 day plus
+**Status:** documentation and automated tests implemented 2026-12-10; manual QA
+and final closure pending. **Depends on:** UX69–UX71. **Effort:** S (1 day plus
 manual QA).
 
 **Scope:**
@@ -6935,7 +6937,7 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,454 passed, 1 skipped** on 2026-12-09 after UX73b (the
+- Full gate: **5,464 passed, 1 skipped** on 2026-12-10 after UX69–UX71 (the
   Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)

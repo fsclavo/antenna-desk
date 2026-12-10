@@ -462,6 +462,7 @@ HELP_MANIFEST = frozenset(
         "help.smith.export_png",
         "help.smith.export_svg",
         "help.smith.export_csv",
+        "help.smith.reset_view",
         "help.smith.feed_group",
         "help.smith.feed_length",
         "help.smith.feed_z0",

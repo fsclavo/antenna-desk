@@ -9,9 +9,9 @@ done; MW3 waived) plus the B1 bundled-worker packaging slice (published in
 UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1–QA3 implemented
 2026-12-08; **0.18.0 published 2026-12-09** with the tool-dialog and
-test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed
-2026-12-09; 0.19.0 published 2026-12-10 with schema 78 and container version
-2**
+test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed 2026-12-09; 0.19.0
+published 2026-12-10; UX69–UX71 Smith-chart zoom implemented, UX72 manual QA
+pending**
 
 ## Where we are
 
@@ -59,6 +59,13 @@ test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed
   keeps its embedded-pattern parity path. Full suite: **5,448 passed, 1
   skipped**. Consumer views still use the fully materialized path until PF3d.
   See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
+
+- **UX69–UX71 are implemented 2026-12-10.** The Smith chart supports
+  cursor-anchored 1×–16× wheel zoom, drag pan, double-click/keyboard/button
+  reset, zoom-aware minor grid lines, label culling, visible-subset decimation,
+  and current-view PNG/SVG export on a centered 1200×900 canvas. Help, the
+  user guide, and `docs/SMITH_CHART.md` are updated. UX72 manual QA remains.
+  See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX69–UX72.
 
 - **UX73c is implemented and UX73 is closed 2026-12-09.** The manual
   Wayland/X11/AppImage matrix passed with no blocking findings: correct icon in
@@ -737,9 +744,9 @@ test-strength work; **PF3 lazy pattern loading and UX73 desktop identity closed
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Start **UX69–UX72** (Smith-chart navigation and export) or choose the next
-   product slice; see
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX69.
+2. Run **UX72**, the Smith-chart manual QA matrix and track closure; UX69–UX71
+   are implemented. See
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX72.
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.

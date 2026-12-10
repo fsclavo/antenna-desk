@@ -248,6 +248,8 @@ class ResultsView(QWidget):
         self._smith_export_png = QPushButton(self._smith_tab)
         self._smith_export_svg = QPushButton(self._smith_tab)
         self._smith_export_csv = QPushButton(self._smith_tab)
+        self._smith_reset = QPushButton(self._smith_tab)
+        self._smith_reset.clicked.connect(self._smith_view.reset_view)
         self._smith_export_png.clicked.connect(lambda: self._export_smith_image(".png"))
         self._smith_export_svg.clicked.connect(lambda: self._export_smith_image(".svg"))
         self._smith_export_csv.clicked.connect(self._export_smith_csv)
@@ -347,6 +349,7 @@ class ResultsView(QWidget):
         smith_controls.addStretch(1)
         smith_exports = QHBoxLayout()
         smith_exports.addWidget(self._smith_note, 1)
+        smith_exports.addWidget(self._smith_reset)
         smith_exports.addWidget(self._smith_export_png)
         smith_exports.addWidget(self._smith_export_svg)
         smith_exports.addWidget(self._smith_export_csv)
@@ -986,6 +989,8 @@ class ResultsView(QWidget):
         *,
         band: BandResult | None = None,
     ) -> None:
+        if result is not self._result:
+            self._smith_view.reset_view()
         self._result = result
         self._active_band = band if band is not None else self._band_for_result(result)
         if band is not None:
@@ -1237,6 +1242,7 @@ class ResultsView(QWidget):
         self._smith_measurement_label.setText(self._translator.t("smith.measurement"))
         self._smith_export_png.setText(self._translator.t("smith.export_png"))
         self._smith_export_svg.setText(self._translator.t("smith.export_svg"))
+        self._smith_reset.setText(self._translator.t("smith.reset_view"))
         self._smith_export_csv.setText(self._translator.t("smith.export_csv"))
         plane_labels = {
             SmithPlane.SIMULATED.value: "smith.plane.simulated",
@@ -1458,6 +1464,7 @@ class ResultsView(QWidget):
             (self._smith_export_png, "smith.export_png"),
             (self._smith_export_svg, "smith.export_svg"),
             (self._smith_export_csv, "smith.export_csv"),
+            (self._smith_reset, "smith.reset_view"),
         ):
             apply_help(button, self._translator, key)
         for widget, key in (
@@ -1649,6 +1656,7 @@ class ResultsView(QWidget):
         self._smith_export_png.setEnabled(has_points)
         self._smith_export_svg.setEnabled(has_points)
         self._smith_export_csv.setEnabled(has_points)
+        self._smith_reset.setEnabled(has_points)
 
     def _set_smith_controls_enabled(self, enabled: bool) -> None:
         for widget in (
@@ -1660,6 +1668,7 @@ class ResultsView(QWidget):
             self._smith_export_png,
             self._smith_export_svg,
             self._smith_export_csv,
+            self._smith_reset,
         ):
             widget.setEnabled(enabled)
         self._smith_match_edit.setEnabled(enabled and self._smith_match_group.isChecked())
