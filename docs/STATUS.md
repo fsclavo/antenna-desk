@@ -10,8 +10,8 @@ UX63–UX68 tool-dialog screen-fit, optimizer migrations, and the measured
 layout registry implemented and QA-closed 2026-12-08; QA1 property expansion,
 QA2 boundary fault matrix, and QA3 mutation baseline implemented 2026-12-08;
 **0.18.0 published 2026-12-09** with the tool-dialog and test-strength work;
-**PF3 lazy pattern loading closed 2026-12-09; UX73a/UX73b desktop identity and
-packaging icon coverage implemented, UX73c manual QA next**
+**PF3 lazy pattern loading closed 2026-12-09; UX73 desktop identity, packaging
+icon coverage, and manual Wayland/X11/AppImage QA closed 2026-12-09**
 
 ## Where we are
 
@@ -50,6 +50,12 @@ packaging icon coverage implemented, UX73c manual QA next**
   skipped**. Consumer views still use the fully materialized path until PF3d.
   See [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md).
 
+- **UX73c is implemented and UX73 is closed 2026-12-09.** The manual
+  Wayland/X11/AppImage matrix passed with no blocking findings: correct icon in
+  dock/app switcher/app grid, pin/relaunch, `set_app_id("antennadesk")`, coherent
+  X11 desktop-file properties, and the same identity for source runs. See
+  [`QA_PASS_2026-12-09_ux73.md`](archive/qa/QA_PASS_2026-12-09_ux73.md).
+
 - **UX73b is implemented 2026-12-09.** The AppImage AppDir now carries the
   256×256 PNG at its root, as `.DirIcon`, and under
   `usr/share/icons/hicolor/256x256/apps/`; the desktop entry and SVG remain at
@@ -61,7 +67,7 @@ packaging icon coverage implemented, UX73c manual QA next**
   now uses the canonical `antennadesk` desktop ID before the first window, so
   Wayland `app_id` and X11 desktop-file properties match the installed entry.
   Application name/settings paths are unchanged. Packaging consistency and the
-  Wayland/X11/AppImage QA remain in UX73b/UX73c. See `docs/RELEASE.md`.
+  Wayland/X11/AppImage QA are closed by UX73b/UX73c. See `docs/RELEASE.md`.
 
 - **PF3e is implemented and PF3 is closed 2026-12-09.** The I/O benchmark adds
   `select-summary` and `load-patterns` steps: summary selection is **0.04 s /
@@ -721,9 +727,9 @@ packaging icon coverage implemented, UX73c manual QA next**
    enforcing a behavioral threshold. QA1–QA2 are implemented and the QA3
    baseline is classified; see
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QA1–QA3.
-2. Continue **UX73c**, the Wayland/X11/AppImage manual QA and desktop-identity
-   closure. UX73a/UX73b are implemented; see
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX73.
+2. Choose the next queued slice: **UX69–UX72** (Smith-chart navigation and
+   export) or a **0.19.0** release with PF3/UX73. UX73 is closed; see
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX69 and §UX73.
 3. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental. The B1 bundled worker is the release path. Keep DP5 blocked
    on the boom ADR and a traceable reference.

@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Linux desktop identity QA (UX73c).** The rebuilt package/AppImage passed
+  the Wayland/X11 manual matrix: correct dock/app-switcher/app-grid icon,
+  `set_app_id("antennadesk")`, coherent X11 desktop-file properties, and the
+  same identity for source runs. No code change.
 - **AppImage desktop icon coverage (UX73b).** The AppImage AppDir now includes
   the 256×256 PNG at the root, as `.DirIcon`, and under
   `usr/share/icons/hicolor/256x256/apps/` in addition to the SVG and desktop
