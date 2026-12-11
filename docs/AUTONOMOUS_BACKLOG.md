@@ -7,8 +7,9 @@ UX69–UX72 are closed; no product slice is queued. **AQ1–AQ8 are implemented
 release QA); **AQ9 is in progress** with the Raw, Smith, and Measurements
 tabs extracted; AQ10 remains planned (P3). UX74–UX80 are planned 2026-12-11
 for contextual-help and tooltip coverage (UX74 P0; UX75–UX78 and UX80 P1;
-UX79 P2). New-family product work remains paused behind the selective catalog
-freeze.
+UX79 P2). UX81 is a P2 presentation-only follow-up
+for explicit milliampere display in the Currents tab. New-family product work
+remains paused behind the selective catalog freeze.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -164,6 +165,14 @@ container, report format, or numerical reference, and adds no dependency.
 Recommended order: UX74 → UX75 → UX76 → UX77 → UX78 → UX79 → UX80. UX74 is P0;
 UX75–UX78 and UX80 are P1; UX79 is P2. See §Contextual help and tooltip
 coverage.
+
+UX81 is a P2 presentation-only follow-up opened 2026-12-11 after a user
+report that the Currents tab labels its y-axis `Current (A (x0.001))`. The
+plot already scales ticks to milliamperes; the fix is to convert explicitly to
+mA, label the unit, and disable PyQtGraph auto-SI prefixing so tiny currents
+cannot reintroduce the suffix. It changes no domain value, schema, solver,
+container, report, or numerical reference, and adds no dependency. Queue after
+UX80 and before FD1; it is independent of the other tracks. See §UX81.
 
 FD1–FD5 are a P2 existing-family enhancement track opened 2026-12-11: add a
 horizontal/vertical orientation to the folded dipole, keep the domain and
@@ -6468,12 +6477,124 @@ help pass.
 `tests/unit/ui/`, `docs/UI_HELP_STYLE.md`, `docs/STATUS.md`, `CHANGELOG.md`,
 and a QA record under `docs/archive/qa/`.
 
+## UX81 — Currents tab milliampere display (planned 2026-12-11)
+
+**Status:** planned; not active. **Priority:** P2. Promote to P1 only if a
+release or support case is blocked by the current-unit confusion. **Recommended
+order:** after UX80 and before FD1; independent, so it may run in parallel with
+any change set that does not touch `results_currents_tab.py`. **Effort:** S
+(about 0.5 day including tests and docs). **Dependencies:** none. **Decision:**
+no ADR; this is a presentation-only unit change that follows the canonical-unit
+boundary in [`DISPLAY_UNITS_SPEC.md`](DISPLAY_UNITS_SPEC.md). Keep amperes in
+the domain, project files, solver adapter, and machine-readable exports.
+
+**Trigger:** a user screenshot of the Currents tab shows
+`Current (A (x0.001))`. The axis range is 0.005–0.020 A; PyQtGraph already
+scaled the ticks to 5–20 and appended `(x0.001)` because the unit is embedded
+in the label text instead of being passed as the axis unit. The plot is
+therefore in mA in practice, but the label is confusing and fragile. The
+source is `setLabel("left", "Current (A)")` in
+`src/antennadesk/ui/widgets/results_currents_tab.py`.
+
+**Goal:** display segment current magnitude explicitly in mA in the plot,
+axis, and cursor, with a regression guard against the `(x0.001)` suffix. The
+canonical result remains `CurrentSample.magnitude_a` in amperes; this is a
+display conversion only.
+
+**Scope:**
+
+1. Add a pure Qt-free helper `current_ma_from_a(value_a)` (and, if useful,
+   `format_current_ma(value_a)`) in `src/antennadesk/ui/units.py`; if a
+   human-readable report ever needs segment currents, move the helper to
+   `src/antennadesk/presentation/units.py` in that slice. Do not change
+   `domain/common/units.py`.
+2. In `results_currents_tab.py`, convert the plotted `magnitude_a` values and
+   the cursor value to mA; set the left label to `Current (mA)`; disable
+   `autoSIPrefix` on that axis; update the `CursorSeries` label/unit. Keep the
+   `Segment current` title and the feed marker unchanged.
+3. In `ui/i18n.py`, change `currents.magnitude` to `Current (mA)` /
+   `Corriente (mA)` and update `help.chart.currents` to state that the plot is
+   in milliamperes. Optionally update `help.tab.currents`; keep every help entry
+   under 240 characters and in both languages.
+4. Use one decimal for the cursor (`19.5 mA`) to preserve the approximate
+   0.1 mA resolution of the current four-decimal ampere readout. Do not show
+   more precision than the source supports.
+5. Update `docs/USER_GUIDE.md` Currents and cursor paragraphs and add an
+   Unreleased `CHANGELOG.md` entry. Update `docs/STATUS.md` only if the test
+   baseline count changes.
+
+**Tests:**
+
+- `tests/unit/ui/test_display_units.py`: `0.0 A -> 0.0 mA`, `0.0002 A ->
+  0.2 mA`, `0.005 A -> 5.0 mA`, `0.0195 A -> 19.5 mA`, `0.2 A -> 200.0 mA`,
+  and `1.0 A -> 1000.0 mA`; assert the helper is a pure conversion and does not
+  touch the domain.
+- `tests/ui/test_results_currents_tab.py`: build the tab with a
+  `SimulationResult` whose segment currents are 0.005, 0.020, and 0.010 A;
+  assert the plotted y values are 5.0, 20.0, and 10.0; assert the left axis
+  label is `Current (mA)`; assert `axis.labelString()` contains no `(x`;
+  retranslate to Spanish and assert `Corriente (mA)`.
+- `tests/ui/test_results_view.py`: update the cursor assertion from
+  `0.2000 A` to `200.0 mA` and assert the readout does not contain
+  `(x0.001)`.
+- Regression for a sub-mA current: use 0.0002 A and assert the cursor reads
+  `0.2 mA` and the axis still has no `(x` suffix. This catches leaving
+  `autoSIPrefix` enabled after the conversion.
+- Help/i18n: both languages resolve `currents.magnitude` and
+  `help.chart.currents`; the help text mentions mA and stays within the
+  manifest limit. Add the keys to `HELP_MANIFEST` only if new help keys are
+  introduced; reuse the existing keys otherwise.
+- Keep the full gate green: `ruff check`, `ruff format --check`, both `mypy`
+  passes, and the full `NEC2C=... uv run pytest`.
+
+**Acceptance:**
+
+- The Currents axis reads `Current (mA)` or `Corriente (mA)`, the ticks and
+  cursor agree, and no `(x0.001)` suffix appears for normal or sub-mA data.
+- The plotted values are milliamperes (0.020 A plots as 20 mA), not an
+  unscaled ampere series with a milliampere label.
+- `CurrentSample.magnitude_a`, the project schema, parser, normalization,
+  CSV exports, reports, and tuner branch-current displays remain unchanged.
+- The solver excitation and normalization are unchanged; the help text does
+  not imply that the mA values are operating-power currents.
+- No new preference, unit selector, adaptive A/mA/µA policy, schema bump,
+  solver change, report-format change, or numerical reference.
+- The full gate is green and the user guide/changelog are updated.
+
+**Out of scope:** adaptive A/mA/µA selection, a global current-unit
+preference, converting the tuner or CSV source currents, changing
+`CurrentSample.magnitude_a` or the persisted payload, power-normalizing the
+Currents plot, redesigning the chart, and any solver or report work.
+
+**Risks and mitigation:**
+
+- **Label-only change:** would display 0.020 as 0.020 mA and be 1000× wrong;
+  test the plotted y values and the cursor, not only the label.
+- **Auto-SI prefix returns:** `autoSIPrefix` can append `(x0.001)` again for
+  values below 1 mA; disable it explicitly and keep the sub-mA regression.
+- **Axis/cursor drift:** both must use the same helper and unit; never format
+  the cursor independently.
+- **Scope creep:** this is not the adaptive display-units policy; keep it to
+  the Currents tab and leave power-level tuner currents in A.
+
+**Effort and order summary:** S (about 0.5 day). Single slice; no internal
+sub-order is required. Queue after UX80 and before FD1. It is independent of
+the solver, schema, and report tracks, so it can run in parallel with any
+non-ResultsView work.
+
+**Likely files:** `src/antennadesk/ui/widgets/results_currents_tab.py`,
+`src/antennadesk/ui/i18n.py`, `src/antennadesk/ui/units.py` (or
+`src/antennadesk/presentation/units.py`), `tests/unit/ui/test_display_units.py`,
+`tests/ui/test_results_currents_tab.py`, `tests/ui/test_results_view.py`,
+`docs/USER_GUIDE.md`, `CHANGELOG.md`, and `docs/STATUS.md` only if the test
+baseline changes.
+
 ## Folded dipole vertical orientation (FD1–FD5, planned 2026-12-11)
 
 **Status:** planned; not active. **Priority:** FD1–FD5 P2. Promote to P1 only
 with a release commitment. **Recommended order:** FD1 → FD2 → FD3 → FD4 → FD5.
 **Dependencies:** FD2 and FD3 depend on FD1; FD4 depends on FD1 and FD3; FD5
-closes the track. Run after UX74–UX80 and before AQ9 on-touch work; do not mix
+closes the track. Run after UX74–UX81 and before AQ9 on-touch work; do not mix
 it with new-family work. **Decision:** no ADR. This is an existing-family
 geometry and presentation enhancement. It reuses `FoldedDipoleParameters`,
 `DipoleOrientation`, the shared `DipoleForm`, and the existing solver path; it
