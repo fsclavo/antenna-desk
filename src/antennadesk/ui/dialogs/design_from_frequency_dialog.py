@@ -59,6 +59,7 @@ from ...domain.design.formulas import (
 )
 from ...domain.environment.ground import FREE_SPACE, GroundModel
 from ..fonts import scaled_dialog_size
+from ..help import apply_help
 from ..i18n import Translator
 from ..template_identity import label_key_for
 from ..units import (
@@ -317,7 +318,11 @@ class DesignFromFrequencyDialog(QDialog):
         self._add_row("polarization", "field.polarization", self._polarization)
         self._add_row("loop_shape", "design_from_frequency.loop_shape", self._loop_shape)
         self._add_row("vertical_form", "design_from_frequency.vertical_form", self._vertical_form)
-        self._add_row("j_pole_variant", "field.template", self._j_pole_variant)
+        self._add_row(
+            "j_pole_variant",
+            "design_from_frequency.j_pole_variant",
+            self._j_pole_variant,
+        )
         self._add_row("included_angle", "inverted_v.included_angle", self._included_angle)
         self._add_row("fan_bands", "design_from_frequency.fan_bands", self._fan_bands)
         self._add_row("radial_count", "vertical.radial_count", self._radial_count)
@@ -404,6 +409,8 @@ class DesignFromFrequencyDialog(QDialog):
     def _add_row(self, key: str, label_key: str, widget: QWidget) -> None:
         label = QLabel(self)
         label.setObjectName(label_key)
+        apply_help(label, self._translator, label_key)
+        apply_help(widget, self._translator, label_key)
         self._form.addRow(label, widget)
         self._rows[key] = (label, widget)
 
@@ -597,8 +604,11 @@ class DesignFromFrequencyDialog(QDialog):
                 self._translator.t("design_from_frequency.value"),
             ]
         )
-        for label, _widget in self._rows.values():
-            label.setText(self._translator.t(label.objectName()))
+        for label, widget in self._rows.values():
+            key = label.objectName()
+            label.setText(self._translator.t(key))
+            apply_help(label, self._translator, key)
+            apply_help(widget, self._translator, key)
         self._template_value.setText(self._translator.t(self._template_label_key))
         self._orientation.setItemText(0, self._translator.t("orientation.horizontal"))
         self._orientation.setItemText(1, self._translator.t("orientation.vertical"))
@@ -612,13 +622,21 @@ class DesignFromFrequencyDialog(QDialog):
         self._vertical_form.setItemText(2, "5/8 λ")
         self._j_pole_variant.setItemText(0, self._translator.t("catalog.j_pole"))
         self._j_pole_variant.setItemText(1, self._translator.t("catalog.slim_jim"))
-        locked_hint = self._translator.t("design_from_frequency.template_locked")
-        self._loop_shape.setToolTip(locked_hint)
-        self._j_pole_variant.setToolTip(locked_hint)
         self._template_hint.setText(
             self._translator.t("design_from_frequency.current_template_hint")
         )
         self._estimate_button.setText(self._translator.t("design_from_frequency.estimate"))
         self._apply.setText(self._translator.t("design_from_frequency.apply"))
         self._refine.setText(self._translator.t("design_from_frequency.refine_after_apply"))
+        apply_help(
+            self._estimate_button,
+            self._translator,
+            "design_from_frequency.estimate",
+        )
+        apply_help(self._apply, self._translator, "design_from_frequency.apply")
+        apply_help(
+            self._refine,
+            self._translator,
+            "design_from_frequency.refine_after_apply",
+        )
         self._hint.setText(self._translator.t("design_from_frequency.hint"))

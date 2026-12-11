@@ -35,6 +35,7 @@ from ...domain.antennas.vertical import (
 )
 from ...domain.design.component_calculators import inductive_reactance_ohm
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help, set_help_text
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -214,7 +215,7 @@ class VerticalForm(QWidget):
         self._coil_q.setRange(0.0, 100_000.0)
         self._coil_q.setDecimals(1)
         self._coil_q.setValue(0.0)
-        self._coil_q.setToolTip(translator.t("vertical.loading_coil_q_hint"))
+        set_help_text(self._coil_q, translator.t("vertical.loading_coil_q_hint"))
         self._coil_summary = QLabel(self._coil_group)
         self._coil_summary.setWordWrap(True)
 
@@ -235,6 +236,7 @@ class VerticalForm(QWidget):
             self._coil_q,
         )
         coil_form.addRow(self._coil_summary)
+        self._labels.bind_form(coil_form)
 
         self._top_hat_group = QGroupBox(translator.t("vertical.top_hat"), self)
         self._top_hat_enabled = QCheckBox(
@@ -275,6 +277,7 @@ class VerticalForm(QWidget):
             self._labels.label("vertical.top_hat_wires"),
             self._top_hat_wire_count,
         )
+        self._labels.bind_form(top_hat_form)
 
         if parameters is None and mobile:
             self._height_field.configure(2.0)
@@ -437,9 +440,18 @@ class VerticalForm(QWidget):
         self._labels.retranslate()
         self._coil_group.setTitle(self._translator.t("vertical.loading_coil"))
         self._coil_enabled.setText(self._translator.t("vertical.loading_coil_enabled"))
+        apply_help(
+            self._coil_enabled,
+            self._translator,
+            "vertical.loading_coil_enabled",
+        )
         self._top_hat_group.setTitle(self._translator.t("vertical.top_hat"))
         self._top_hat_enabled.setText(self._translator.t("vertical.top_hat_enabled"))
-        self._coil_q.setToolTip(self._translator.t("vertical.loading_coil_q_hint"))
+        apply_help(
+            self._top_hat_enabled,
+            self._translator,
+            "vertical.top_hat_enabled",
+        )
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(
             self._ground,

@@ -33,7 +33,7 @@ from ...domain.antennas.wire import Wire
 from ...domain.common.validation import Diagnostic
 from ...domain.environment.ground import GroundKind, GroundModel
 from ..fonts import scaled_dialog_size
-from ..help import apply_row_help
+from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -128,6 +128,8 @@ class CustomAntennaDialog(QDialog):
 
         self._add = QPushButton(translator.t("custom.add_wire"), self)
         self._remove = QPushButton(translator.t("custom.remove_wire"), self)
+        apply_help(self._add, translator, "custom.add_wire")
+        apply_help(self._remove, translator, "custom.remove_wire")
         self._add.clicked.connect(self._add_wire)
         self._remove.clicked.connect(self._remove_wire)
 
@@ -143,6 +145,7 @@ class CustomAntennaDialog(QDialog):
         self._radial_angle.setDecimals(1)
         self._radial_angle.setSuffix("°")
         self._add_radials = QPushButton(translator.t("custom.add_radials"), self)
+        apply_help(self._add_radials, translator, "custom.add_radials")
         self._add_radials.clicked.connect(self._add_radial_wires)
 
         self._feed_wire = QComboBox(self)
@@ -263,6 +266,10 @@ class CustomAntennaDialog(QDialog):
                 ),
             ]
         )
+        apply_help(self._table, self._translator, "custom.wire_table")
+        header_text = self._translator.t("help.custom.wire_table")
+        self._table.horizontalHeader().setToolTip(header_text)
+        self._table.horizontalHeader().setAccessibleDescription(header_text)
 
     def _table_value(self, value_m: float) -> str:
         value = value_m / self._display_units.meters_per_unit(self._table_unit)

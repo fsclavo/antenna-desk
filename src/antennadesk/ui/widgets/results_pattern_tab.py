@@ -174,6 +174,7 @@ class PatternTab(QWidget):
         self._azimuth_cut.currentIndexChanged.connect(self._render_patterns)
         self._elevation_cut.currentIndexChanged.connect(self._render_patterns)
         self._pattern_metric.currentIndexChanged.connect(self._render_patterns)
+        self._pattern_metric.currentIndexChanged.connect(self._update_metric_help)
         self.retranslate()
 
     @staticmethod
@@ -380,6 +381,7 @@ class PatternTab(QWidget):
                 index,
                 t.t(f"pattern.metric.{metric.value}"),
             )
+        self._update_metric_help()
         self._pattern_scale_label.setText(t.t("pattern.scale"))
         self._pattern_scale.setItemText(0, t.t("pattern.scale.auto"))
         for index in range(1, self._pattern_scale.count()):
@@ -394,20 +396,20 @@ class PatternTab(QWidget):
             (self._elevation_plot, "chart.pattern"),
         ):
             apply_help(plot, t, key)
-        for control, key in (
-            (self._pattern_frequency, "pattern.frequency"),
-            (self._azimuth_cut, "pattern.azimuth_cut"),
-            (self._elevation_cut, "pattern.elevation_cut"),
-            (self._pattern_metric, "pattern.metric"),
-            (self._pattern_scale, "pattern.scale"),
+        for label, control, key in (
+            (self._pattern_frequency_label, self._pattern_frequency, "pattern.frequency"),
+            (self._azimuth_cut_label, self._azimuth_cut, "pattern.azimuth_cut"),
+            (self._elevation_cut_label, self._elevation_cut, "pattern.elevation_cut"),
+            (self._pattern_scale_label, self._pattern_scale, "pattern.scale"),
         ):
+            apply_help(label, t, key)
             apply_help(control, t, key)
         apply_help(self._pattern_metric_summary, t, "pattern.metric_summary")
         apply_help(self._pattern_overlay_show, t, "pattern.overlay_show")
         apply_help(self._pattern_overlay_mode, t, "pattern.overlay_mode")
-        apply_help(self._cp_gain_overlay, t, "help.pattern.cp_overlay")
-        apply_help(self._ar_azimuth_plot, t, "help.chart.axial_ratio")
-        apply_help(self._ar_elevation_plot, t, "help.chart.axial_ratio")
+        apply_help(self._cp_gain_overlay, t, "pattern.cp_overlay")
+        apply_help(self._ar_azimuth_plot, t, "chart.axial_ratio")
+        apply_help(self._ar_elevation_plot, t, "chart.axial_ratio")
         self._pattern_view_tabs.setAccessibleDescription(t.t("help.tab.pattern"))
 
     def _on_frequency_changed(self, index: int) -> None:
@@ -419,6 +421,11 @@ class PatternTab(QWidget):
         self._populate_cut_values()
         self._render_patterns()
         self.selection_changed.emit()
+
+    def _update_metric_help(self, *_args: object) -> None:
+        key = f"pattern.metric.{self._pattern_metric_value().value}"
+        apply_help(self._pattern_metric, self._translator, key)
+        apply_help(self._pattern_metric_label, self._translator, key)
 
     def _pattern_metric_value(self) -> PatternGainMetric:
         value = self._pattern_metric.currentData()

@@ -28,8 +28,10 @@ from ...domain.design.band_plan import (
 )
 from ...domain.simulation.bands import AMATEUR_BANDS, amateur_band_by_id, amateur_band_for
 from ..fonts import scaled_dialog_size
+from ..help import apply_help
 from ..i18n import Translator
 from ..parallelism import MAX_UI_PARALLEL_WORKERS, default_parallel_workers
+from ..widgets.form_i18n import add_help_row
 
 PRESET_DEFAULT = "default"
 PRESET_CURRENT = "current"
@@ -110,6 +112,10 @@ class BandAnalysisDialog(QDialog):
         self._table.horizontalHeader().setStretchLastSection(True)
         self._table.setColumnWidth(0, 130)
         self._table.setColumnWidth(1, 220)
+        apply_help(self._table, translator, "band_analysis.table")
+        header_text = translator.t("help.band_analysis.table")
+        self._table.horizontalHeader().setToolTip(header_text)
+        self._table.horizontalHeader().setAccessibleDescription(header_text)
 
         for band in AMATEUR_BANDS:
             row = self._table.rowCount()
@@ -126,6 +132,7 @@ class BandAnalysisDialog(QDialog):
             self._table.setItem(row, 1, range_item)
             points = QSpinBox(self._table)
             points.setRange(3, 201)
+            apply_help(points, translator, "band_analysis.points")
             points.setValue(
                 selected_plan.selections[0].points
                 if selected_plan is not None and selected_plan.selections
@@ -139,7 +146,14 @@ class BandAnalysisDialog(QDialog):
         self._note.setWordWrap(True)
 
         form = QFormLayout()
-        form.addRow(translator.t("band.preset"), self._preset)
+        add_help_row(
+            form,
+            translator,
+            "band.preset",
+            self._preset,
+            help_key="band_analysis.preset",
+            parent=self,
+        )
         form.addRow(translator.t("band.workers"), self._workers)
 
         buttons = QDialogButtonBox(

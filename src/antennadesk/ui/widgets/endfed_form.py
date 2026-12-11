@@ -50,7 +50,7 @@ from ...domain.design.component_calculators import inductive_reactance_ohm
 from ...domain.design.formulas import half_wave_length_m
 from ...domain.design.matching_resolution import resolve_matching_network
 from ...domain.environment.ground import GroundKind, GroundModel
-from ..help import apply_help
+from ..help import apply_help, set_help_text
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -117,7 +117,7 @@ class EndFedForm(QWidget):
         self._feed_section.setDecimals(3)
         self._feed_section.setSuffix(f" {translator.t(length_unit_key(unit_system))}")
         self._feed_section.setValue(length_from_m(DEFAULT_FEED_SECTION_LENGTH_M, unit_system))
-        self._feed_section.setToolTip(translator.t("endfed.feed_section_hint"))
+        set_help_text(self._feed_section, translator.t("endfed.feed_section_hint"))
 
         self._feed_height = QDoubleSpinBox(self)
         self._feed_height.setDecimals(3)
@@ -151,7 +151,7 @@ class EndFedForm(QWidget):
                 translator.t(f"endfed.transformer_model.{model.value}"),
                 model.value,
             )
-        self._transformer_model.setToolTip(translator.t("endfed.transformer_model_hint"))
+        set_help_text(self._transformer_model, translator.t("endfed.transformer_model_hint"))
         self._transformer_model.currentIndexChanged.connect(self._transformer_model_changed)
 
         self._transformer_loss_model = QComboBox(self)
@@ -160,7 +160,9 @@ class EndFedForm(QWidget):
                 translator.t(f"endfed.transformer_loss_model.{loss_model.value}"),
                 loss_model.value,
             )
-        self._transformer_loss_model.setToolTip(translator.t("endfed.transformer_loss_model_hint"))
+        set_help_text(
+            self._transformer_loss_model, translator.t("endfed.transformer_loss_model_hint")
+        )
         self._transformer_loss_model.currentIndexChanged.connect(
             self._transformer_loss_model_changed
         )
@@ -171,14 +173,14 @@ class EndFedForm(QWidget):
         self._matching_capacitance.setDecimals(2)
         self._matching_capacitance.setSuffix(" pF")
         self._matching_capacitance.setValue(0.0)
-        self._matching_capacitance.setToolTip(translator.t("endfed.matching_capacitance_hint"))
+        set_help_text(self._matching_capacitance, translator.t("endfed.matching_capacitance_hint"))
 
         self._transformer_leakage = QDoubleSpinBox(self)
         self._transformer_leakage.setRange(0.0, 100_000.0)
         self._transformer_leakage.setDecimals(3)
         self._transformer_leakage.setSuffix(" µH")
         self._transformer_leakage.setValue(0.0)
-        self._transformer_leakage.setToolTip(translator.t("endfed.transformer_leakage_hint"))
+        set_help_text(self._transformer_leakage, translator.t("endfed.transformer_leakage_hint"))
 
         self._matching_override = QLabel(self)
         self._matching_override.setWordWrap(True)
@@ -236,6 +238,7 @@ class EndFedForm(QWidget):
             self._labels.label("endfed.loading_coil_q"),
             self._loading_coil_q,
         )
+        self._labels.bind_form(coil_form)
 
         self._design_network_group = QGroupBox(
             translator.t("endfed.design_matching_network"),
@@ -456,7 +459,7 @@ class EndFedForm(QWidget):
         self._installation_return.setValue(
             length_from_m(DEFAULT_INSTALLATION_RETURN_LENGTH_M, unit_system)
         )
-        self._installation_return.setToolTip(translator.t("endfed.installation_return_hint"))
+        set_help_text(self._installation_return, translator.t("endfed.installation_return_hint"))
 
         self._length_field = LengthField(
             self._length,
@@ -528,7 +531,7 @@ class EndFedForm(QWidget):
                 translator.t(f"endfed.return_path.{path.value}"),
                 path.value,
             )
-        self._return_path.setToolTip(translator.t("endfed.return_path_hint"))
+        set_help_text(self._return_path, translator.t("endfed.return_path_hint"))
         self._return_path.currentIndexChanged.connect(self._return_path_changed)
 
         self._common_mode_choke_group = QGroupBox(
@@ -726,6 +729,9 @@ class EndFedForm(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         self._labels.bind_form(form)
+        # These two fields keep their longer preset-specific hints.
+        set_help_text(self._matching_capacitance, translator.t("endfed.matching_capacitance_hint"))
+        set_help_text(self._transformer_leakage, translator.t("endfed.transformer_leakage_hint"))
         layout.addLayout(form)
         layout.addWidget(self._efhw_widget)
         layout.addWidget(self._shortened_widget)
@@ -792,13 +798,18 @@ class EndFedForm(QWidget):
         self._ground_presets.retranslate()
         self._labels.retranslate()
         self._counterpoise_enabled.setText(self._translator.t("endfed.counterpoise_enabled"))
+        apply_help(
+            self._counterpoise_enabled,
+            self._translator,
+            "endfed.counterpoise_enabled",
+        )
         for index in range(self._return_path.count()):
             path = EndFedReturnPath(str(self._return_path.itemData(index)))
             self._return_path.setItemText(
                 index,
                 self._translator.t(f"endfed.return_path.{path.value}"),
             )
-        self._return_path.setToolTip(self._translator.t("endfed.return_path_hint"))
+        set_help_text(self._return_path, self._translator.t("endfed.return_path_hint"))
         self._design_network_group.setTitle(self._translator.t("endfed.design_matching_network"))
         self._design_network_group.setToolTip(
             self._translator.t("endfed.design_matching_network_hint")
@@ -833,23 +844,27 @@ class EndFedForm(QWidget):
         self._installation_return_hint.setText(
             self._translator.t("endfed.installation_return_hint")
         )
-        self._feed_section.setToolTip(self._translator.t("endfed.feed_section_hint"))
-        self._installation_return.setToolTip(self._translator.t("endfed.installation_return_hint"))
+        set_help_text(self._feed_section, self._translator.t("endfed.feed_section_hint"))
+        set_help_text(
+            self._installation_return, self._translator.t("endfed.installation_return_hint")
+        )
         self._bend_enabled.setText(self._translator.t("endfed.bend_enabled"))
-        self._bend_vertical.setToolTip(self._translator.t("endfed.bend_vertical_hint"))
+        set_help_text(self._bend_vertical, self._translator.t("endfed.bend_vertical_hint"))
         apply_help(self._bend_enabled, self._translator, "endfed.bend_enabled")
         apply_help(self._bend_vertical, self._translator, "endfed.bend_vertical")
-        self._matching_capacitance.setToolTip(
-            self._translator.t("endfed.matching_capacitance_hint")
+        set_help_text(
+            self._matching_capacitance, self._translator.t("endfed.matching_capacitance_hint")
         )
-        self._transformer_leakage.setToolTip(self._translator.t("endfed.transformer_leakage_hint"))
+        set_help_text(
+            self._transformer_leakage, self._translator.t("endfed.transformer_leakage_hint")
+        )
         for index in range(self._transformer_model.count()):
             model = EndFedTransformerModel(str(self._transformer_model.itemData(index)))
             self._transformer_model.setItemText(
                 index,
                 self._translator.t(f"endfed.transformer_model.{model.value}"),
             )
-        self._transformer_model.setToolTip(self._translator.t("endfed.transformer_model_hint"))
+        set_help_text(self._transformer_model, self._translator.t("endfed.transformer_model_hint"))
         for index in range(self._transformer_loss_model.count()):
             loss_model = EndFedTransformerLossModel(
                 str(self._transformer_loss_model.itemData(index))
@@ -858,8 +873,8 @@ class EndFedForm(QWidget):
                 index,
                 self._translator.t(f"endfed.transformer_loss_model.{loss_model.value}"),
             )
-        self._transformer_loss_model.setToolTip(
-            self._translator.t("endfed.transformer_loss_model_hint")
+        set_help_text(
+            self._transformer_loss_model, self._translator.t("endfed.transformer_loss_model_hint")
         )
         self._matching_override.setText(self._translator.t("endfed.matching_override"))
         self._matching_override_edit.setText(self._translator.t("feed_matching.edit"))

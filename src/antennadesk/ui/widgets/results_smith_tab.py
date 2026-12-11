@@ -669,11 +669,21 @@ class SmithTab(QWidget):
             (self._smith_match_edit, "smith.match.edit"),
         ):
             apply_help(widget, self._translator, key)
-        for control, key in (
-            (self._smith_plane, "smith.plane"),
-            (self._smith_frequency, "smith.frequency"),
-            (self._smith_measurement, "smith.measurement"),
+        for label, control, key in (
+            (self._smith_plane_label, self._smith_plane, "smith.plane"),
+            (self._smith_frequency_label, self._smith_frequency, "smith.frequency"),
+            (self._smith_measurement_label, self._smith_measurement, "smith.measurement"),
+            (self._smith_feed_length_label, self._smith_feed_length, "smith.feed_length"),
+            (self._smith_feed_z0_label, self._smith_feed_z0, "smith.feed_z0"),
+            (self._smith_feed_vf_label, self._smith_feed_vf, "smith.feed_vf"),
+            (
+                self._smith_match_topology_label,
+                self._smith_match_topology,
+                "smith.match_topology",
+            ),
+            (self._smith_match_q_label, self._smith_match_q, "smith.match_q"),
         ):
+            apply_help(label, self._translator, key)
             apply_help(control, self._translator, key)
 
     def set_result(

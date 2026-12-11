@@ -6,8 +6,8 @@
 **Latest published release:** `0.20.0` (2026-12-10)
 **Development schema:** `78`
 **Container version:** `2`
-**Current test baseline:** 5,701 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked) and contextual help UX74–UX80 (planned; UX74 P0).
+**Current test baseline:** 5,837 passed, 1 skipped (2026-12-11)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked) and contextual help UX74–UX80 (implemented; automated closure green, manual visual QA pending).
 **Last QA:** 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
@@ -23,9 +23,18 @@
   trigger. AQ10 is blocked on one release after the freeze plus an
   owner-approved pilot family. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
-- UX74–UX80 are planned for contextual-help and tooltip coverage. UX74 is
-  **P0** because it fixes three help calls that silently produce empty
-  tooltips; UX75–UX78 and UX80 are P1, and UX79 is P2. See
+- UX74–UX80 are implemented: the help resolver accepts full and canonical
+  keys, the CP overlay and axial-ratio tooltips are populated, Estimate
+  Dimensions carries help in both enabled and disabled states, the simulation
+  sweep, custom-pattern, geometry, toolbar, and status controls have EN/ES
+  help, the pattern metrics, Measurements controls, and decision rows have
+  definitions, all 24 generator forms plus their nested controls, checkboxes,
+  and add/remove actions have help, Estimate Dimensions plus the G5RV, ZS6BKW,
+  Zepp, and Doublet dialogs have field help, and the remaining tool dialogs,
+  tables, and enable/disable checkboxes have help. The runtime
+  `test_help_coverage.py` guard, manifest extension, style guide, and QA record
+  are in place. Manual visual confirmation of font scaling, light/dark,
+  Shift+F1, and Spanish remains pending on a desktop session. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Contextual help.
 - 0.20.0 is published with UX69–UX72. 0.19.0 and earlier are published; see
   [`CHANGELOG.md`](../CHANGELOG.md) and [`archive/releases/`](archive/releases/)
@@ -38,7 +47,8 @@
 
 ## Next
 
-1. Start the **P0** contextual-help track with UX74, then UX75–UX80. See
+1. Record the UX80 manual visual matrix on a desktop session (font scaling,
+   light/dark, Shift+F1, Spanish), then continue with UX81 if prioritized. See
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Contextual help.
 2. AQ9's visible result-tab slices are done; the hidden sources table and
    reporting row builders need a named feature/defect trigger. AQ10 needs one

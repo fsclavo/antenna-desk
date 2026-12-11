@@ -21,6 +21,7 @@ from ...domain.antennas.loaded_dipole import (
 )
 from ...domain.antennas.materials import COPPER, ConductorMaterial
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -248,7 +249,9 @@ class LoadedDipoleForm(QWidget):
         self._orientation.setItemText(0, self._translator.t("orientation.horizontal"))
         self._orientation.setItemText(1, self._translator.t("orientation.vertical"))
         self._link_open.setText(self._translator.t("loaded_dipole.link_open"))
+        apply_help(self._link_open, self._translator, "loaded_dipole.link_open")
         self._coil_enabled.setText(self._translator.t("loaded_dipole.coil_enabled"))
+        apply_help(self._coil_enabled, self._translator, "loaded_dipole.coil_enabled")
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(
             self._ground,

@@ -339,7 +339,7 @@ from .exporters import (
     export_wire_schedule_csv,
     save_nec_deck,
 )
-from .help import apply_help
+from .help import apply_form_help, apply_help
 from .history import ProjectSnapshot, SnapshotCommand, history_action
 from .i18n import Language, Translator
 from .import_actions import (
@@ -1144,27 +1144,32 @@ class MainWindow(QMainWindow):
         self._sweep_group = QGroupBox(self)
         self._sweep_group.setTitle(self._translator.t("sweep.group_title"))
         self._sweep_mode_label = QLabel(self._sweep_group)
+        self._sweep_mode_label.setObjectName("sweep.mode")
         self._sweep_mode = QComboBox(self._sweep_group)
         self._sweep_mode.addItem(self._translator.t("sweep.auto"), None)
         self._sweep_mode.addItem(self._translator.t("sweep.custom"), "custom")
         self._sweep_mode.currentIndexChanged.connect(self._on_sweep_mode_changed)
         self._sweep_start_label = QLabel(self._sweep_group)
+        self._sweep_start_label.setObjectName("field.sweep_start")
         self._sweep_start = QDoubleSpinBox(self._sweep_group)
         self._sweep_start.setRange(0.1, 100_000.0)
         self._sweep_start.setDecimals(6)
         self._sweep_start.setSuffix(" MHz")
         self._sweep_start.setValue(7.0)
         self._sweep_stop_label = QLabel(self._sweep_group)
+        self._sweep_stop_label.setObjectName("field.sweep_stop")
         self._sweep_stop = QDoubleSpinBox(self._sweep_group)
         self._sweep_stop.setRange(0.1, 100_000.0)
         self._sweep_stop.setDecimals(6)
         self._sweep_stop.setSuffix(" MHz")
         self._sweep_stop.setValue(7.3)
         self._sweep_points_label = QLabel(self._sweep_group)
+        self._sweep_points_label.setObjectName("field.sweep_points")
         self._sweep_points = QSpinBox(self._sweep_group)
         self._sweep_points.setRange(2, 10_000)
         self._sweep_points.setValue(DEFAULT_GENERATED_SWEEP_POINTS)
         sweep_layout = QFormLayout(self._sweep_group)
+        self._sweep_layout = sweep_layout
         sweep_layout.addRow(self._sweep_mode_label, self._sweep_mode)
         sweep_layout.addRow(self._sweep_start_label, self._sweep_start)
         sweep_layout.addRow(self._sweep_stop_label, self._sweep_stop)
@@ -1181,6 +1186,7 @@ class MainWindow(QMainWindow):
             self._translator.t("custom.pattern_resolution"),
             self._pattern_group,
         )
+        self._custom_pattern_label.setObjectName("custom.pattern_resolution")
         self._custom_pattern_resolution = QComboBox(self._pattern_group)
         self._custom_pattern_resolution.addItem(self._translator.t("custom.pattern_auto"), None)
         for step in PATTERN_STEPS_DEG:
@@ -1193,6 +1199,7 @@ class MainWindow(QMainWindow):
             self._translator.t("custom.pattern_frequencies"),
             self._pattern_group,
         )
+        self._custom_pattern_frequency_label.setObjectName("custom.pattern_frequencies")
         self._custom_pattern_frequency_mode = QComboBox(self._pattern_group)
         self._custom_pattern_frequency_mode.addItem(
             self._translator.t("custom.pattern_frequencies_auto"),
@@ -1212,6 +1219,7 @@ class MainWindow(QMainWindow):
         self._custom_pattern_status = QLabel(self._pattern_group)
         self._custom_pattern_status.setWordWrap(True)
         pattern_layout = QFormLayout(self._pattern_group)
+        self._custom_pattern_layout = pattern_layout
         pattern_layout.addRow(
             self._custom_pattern_label,
             self._custom_pattern_resolution,
@@ -1837,6 +1845,7 @@ class MainWindow(QMainWindow):
         self._sweep_stop_label.setText(self._translator.t("field.sweep_stop"))
         self._sweep_points_label.setText(self._translator.t("field.sweep_points"))
         self._sweep_hint.setText(self._translator.t("sweep.hint"))
+        apply_form_help(self._sweep_layout, self._translator)
         self._pattern_group.setTitle(self._translator.t("pattern.settings_title"))
         self._band_group.setTitle(self._translator.t("band.group_title"))
         self._sidebar_tabs.setTabText(self._design_tab_index, self._translator.t("tab.design"))
@@ -1873,10 +1882,8 @@ class MainWindow(QMainWindow):
         apply_help(self._optimize_button, self._translator, "action.optimize")
         self._optimize_action.setToolTip(self._translator.t("help.action.optimize"))
         self._optimize_action.setWhatsThis(self._translator.t("help.action.optimize"))
-        self._status_label.setAccessibleDescription(self._translator.t("help.status.message"))
-        self._status_label.setWhatsThis(self._translator.t("help.status.message"))
-        self._solver_label.setAccessibleDescription(self._translator.t("help.status.solver"))
-        self._solver_label.setWhatsThis(self._translator.t("help.status.solver"))
+        apply_help(self._status_label, self._translator, "status.message")
+        apply_help(self._solver_label, self._translator, "status.solver")
         self._cancel_action.setToolTip(self._translator.t("help.action.cancel"))
         self._cancel_action.setWhatsThis(self._translator.t("help.action.cancel"))
         self._update_band_plan_label()
@@ -1900,6 +1907,7 @@ class MainWindow(QMainWindow):
                 self._translator.t("custom.pattern_frequencies_option", count=count),
             )
         self._update_custom_pattern_status()
+        apply_form_help(self._custom_pattern_layout, self._translator)
         self._export_csv_action.setText(self._translator.t("action.export_csv"))
         self._export_touchstone_action.setText(self._translator.t("action.export_touchstone"))
         self._export_nec_action.setText(self._translator.t("action.export_nec"))
@@ -1959,14 +1967,23 @@ class MainWindow(QMainWindow):
         self._help_menu.setTitle(self._translator.t("menu.help"))
         self._project_name_label.setText(self._translator.t("field.project_name"))
         self._variant_label.setText(self._translator.t("variant.label"))
+        apply_help(self._project_name_label, self._translator, "field.project_name")
+        apply_help(self._project_name, self._translator, "field.project_name")
+        apply_help(self._variant_label, self._translator, "variant.label")
+        apply_help(self._variant_combo, self._translator, "variant.label")
         self._view_label.setText(self._translator.t("geometry.view"))
         self._view_combo.setItemText(0, self._translator.t("geometry.view_construction"))
         self._view_combo.setItemText(1, self._translator.t("geometry.view_3d"))
+        apply_help(self._view_label, self._translator, "geometry.view")
+        apply_help(self._view_combo, self._translator, "geometry.view")
         self._link_3d_views.setText(self._translator.t("geometry.link_3d_views"))
         apply_help(self._link_3d_views, self._translator, "geometry.link_3d_views")
         self._height_label.setText(self._translator.t("geometry.vertical_scale"))
+        apply_help(self._height_label, self._translator, "geometry.vertical_scale")
+        apply_help(self._height_combo, self._translator, "geometry.vertical_scale")
         self._zoom_label.setText(self._translator.t("geometry.zoom"))
-        self._zoom_combo.setToolTip(self._translator.t("geometry.zoom_hint"))
+        apply_help(self._zoom_label, self._translator, "geometry.zoom")
+        apply_help(self._zoom_combo, self._translator, "geometry.zoom")
         self._start_page.retranslate()
         self._form.retranslate()
         self._ocfd_form.retranslate()
@@ -2295,11 +2312,14 @@ class MainWindow(QMainWindow):
         self._installation_edit.setEnabled(idle and has_project)
         self._design_from_frequency_action.setEnabled(idle and has_project and estimate_supported)
         self._estimate_button.setEnabled(idle and has_project and estimate_supported)
-        estimate_hint = ""
+        estimate_help = self._translator.t("help.action.design_from_frequency")
         if parameters is not None and not estimate_supported:
-            estimate_hint = self._estimate_unavailable_message(parameters)
-        self._estimate_button.setToolTip(estimate_hint)
-        self._design_from_frequency_action.setToolTip(estimate_hint)
+            estimate_help = f"{estimate_help} {self._estimate_unavailable_message(parameters)}"
+        self._estimate_button.setToolTip(estimate_help)
+        self._estimate_button.setWhatsThis(estimate_help)
+        self._estimate_button.setAccessibleDescription(estimate_help)
+        self._design_from_frequency_action.setToolTip(estimate_help)
+        self._design_from_frequency_action.setWhatsThis(estimate_help)
         scale_supported = parameters is not None and supports_frequency_scaling(parameters)
         self._scale_frequency_action.setEnabled(idle and has_project and scale_supported)
         scale_hint = self._translator.t("help.action.scale_frequency")

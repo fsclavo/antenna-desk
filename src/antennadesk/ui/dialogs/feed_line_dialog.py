@@ -60,6 +60,7 @@ class FeedLineDialog(QDialog):
         self.resize(*scaled_dialog_size(520, 340))
 
         self._enabled = QCheckBox(translator.t("feed_line.enabled"), self)
+        apply_help(self._enabled, translator, "feed_line.enabled")
         self._enabled.setChecked(feed_line is not None)
 
         self._catalog_label = QLabel(translator.t("feed_line.catalog"), self)

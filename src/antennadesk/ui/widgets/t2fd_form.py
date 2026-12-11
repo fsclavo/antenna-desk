@@ -25,6 +25,7 @@ from ...domain.antennas.t2fd import (
     t2fd_starting_dimensions,
 )
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -259,6 +260,7 @@ class T2FDForm(QWidget):
         self._ground_presets.retranslate()
         self._labels.retranslate()
         self._start.setText(self._translator.t("t2fd.starting_dimensions"))
+        apply_help(self._start, self._translator, "t2fd.starting_dimensions")
         retranslate_combo(
             self._orientation,
             self._translator,

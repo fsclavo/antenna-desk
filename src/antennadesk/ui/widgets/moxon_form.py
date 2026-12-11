@@ -26,6 +26,7 @@ from ...domain.antennas.moxon import (
 from ...domain.antennas.polarization import Polarization
 from ...domain.common import units
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import set_help_text
 from ..i18n import Translator
 from ..material_combo import (
     populate_template_material_combo,
@@ -168,7 +169,7 @@ class MoxonForm(QWidget):
         self._polarization.addItem("", Polarization.VERTICAL.value)
         self._polarization.setItemText(0, translator.t("orientation.horizontal"))
         self._polarization.setItemText(1, translator.t("orientation.vertical"))
-        self._polarization.setToolTip(translator.t("moxon.polarization_hint"))
+        set_help_text(self._polarization, translator.t("moxon.polarization_hint"))
 
         self._radius = QDoubleSpinBox(self)
         apply_radius_units(translator, unit_system, self._radius)
@@ -304,7 +305,7 @@ class MoxonForm(QWidget):
             1,
             self._translator.t("orientation.vertical"),
         )
-        self._polarization.setToolTip(self._translator.t("moxon.polarization_hint"))
+        set_help_text(self._polarization, self._translator.t("moxon.polarization_hint"))
         self._reference.setText(self._translator.t("moxon.reference_preset"))
         self._starting_state.retranslate()
         retranslate_material_combo(self._material, self._translator)

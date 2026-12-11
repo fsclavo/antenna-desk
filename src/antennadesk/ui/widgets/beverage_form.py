@@ -21,6 +21,7 @@ from ...domain.antennas.beverage import (
 )
 from ...domain.antennas.materials import COPPER, ConductorMaterial
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -227,6 +228,11 @@ class BeverageForm(QWidget):
         self._ground_presets.retranslate()
         self._labels.retranslate()
         self._termination_enabled.setText(self._translator.t("beverage.termination_enabled"))
+        apply_help(
+            self._termination_enabled,
+            self._translator,
+            "beverage.termination_enabled",
+        )
         self._transformer_hint.setText(self._translator.t("beverage.transformer_hint"))
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(

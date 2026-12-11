@@ -31,16 +31,19 @@ def help_text(
     3. the shared key, ``help.<key>``;
     4. the existing ``<key>_hint`` convention.
 
-    Missing translations return ``None`` so callers never render a raw key.
+    A single leading ``help.`` on ``key`` is normalized so callers may pass
+    either the canonical key or the full translation key. Missing translations
+    return ``None`` so callers never render a raw key.
     """
 
+    normalized = key.removeprefix("help.")
     candidates: list[str] = []
     if explicit_key:
         candidates.append(explicit_key)
     if family:
-        candidates.append(f"help.{family}.{key}")
-    candidates.append(f"help.{key}")
-    candidates.append(f"{key}_hint")
+        candidates.append(f"help.{family}.{normalized}")
+    candidates.append(f"help.{normalized}")
+    candidates.append(f"{normalized}_hint")
     for candidate in candidates:
         text = translator.optional(candidate)
         if text is not None and text.strip():
@@ -124,7 +127,15 @@ def apply_row_help(
     label = label_item.widget() if label_item is not None else None
     text = help_text(translator, key, family=family)
     if isinstance(label, QLabel):
+        if not label.objectName():
+            label.setObjectName(key)
         _set_widget_help(label, text)
     field = field_item.widget() if field_item is not None else None
     if field is not None:
         _set_widget_help(field, text)
+
+
+def set_help_text(widget: QWidget, text: str | None) -> None:
+    """Set tooltip, What's This, and accessible text from one string."""
+
+    _set_widget_help(widget, text)

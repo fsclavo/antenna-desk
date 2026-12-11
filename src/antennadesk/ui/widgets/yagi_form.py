@@ -32,6 +32,7 @@ from ...domain.antennas.yagi import (
     nbs_five_element,
 )
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help, set_help_text
 from ..i18n import Translator
 from ..material_combo import (
     populate_template_material_combo,
@@ -116,7 +117,7 @@ class YagiForm(QWidget):
         self._polarization.addItem("", Polarization.VERTICAL.value)
         self._polarization.setItemText(0, translator.t("orientation.horizontal"))
         self._polarization.setItemText(1, translator.t("orientation.vertical"))
-        self._polarization.setToolTip(translator.t("yagi.polarization_hint"))
+        set_help_text(self._polarization, translator.t("yagi.polarization_hint"))
 
         self._radius = QDoubleSpinBox(self)
         apply_radius_units(translator, unit_system, self._radius)
@@ -194,10 +195,11 @@ class YagiForm(QWidget):
         self._preset.clicked.connect(self._load_preset)
         self._driven = QComboBox(self)
         self._driven_folded = QCheckBox(translator.t("yagi.folded_driven"), self)
-        self._driven_folded.setToolTip(
+        set_help_text(
+            self._driven_folded,
             translator.t(
                 "yagi.folded_hint" if include_feed_transformer else "yagi.folded_stack_hint"
-            )
+            ),
         )
         self._driven_fold_spacing = QDoubleSpinBox(self)
         self._driven_fold_spacing.setDecimals(3)
@@ -216,7 +218,7 @@ class YagiForm(QWidget):
             translator.t("yagi.match_beta_hairpin"),
             YagiMatchType.BETA_HAIRPIN.value,
         )
-        self._match_type.setToolTip(translator.t("yagi.match_hint"))
+        set_help_text(self._match_type, translator.t("yagi.match_hint"))
         self._match_length = QDoubleSpinBox(self)
         self._match_length.setDecimals(3)
         self._match_length.setSuffix(f" {translator.t(length_unit_key(unit_system))}")
@@ -573,23 +575,27 @@ class YagiForm(QWidget):
         self._add.setText(self._translator.t("yagi.add_element"))
         self._remove.setText(self._translator.t("yagi.remove_element"))
         self._preset.setText(self._translator.t("yagi.nbs_preset"))
+        apply_help(self._add, self._translator, "yagi.add_element")
+        apply_help(self._remove, self._translator, "yagi.remove_element")
+        apply_help(self._preset, self._translator, "yagi.nbs_preset")
         self._starting_state.retranslate()
         self._driven_folded.setText(self._translator.t("yagi.folded_driven"))
-        self._driven_folded.setToolTip(
+        set_help_text(
+            self._driven_folded,
             self._translator.t(
                 "yagi.folded_hint" if self._include_feed_transformer else "yagi.folded_stack_hint"
-            )
+            ),
         )
         self._match_type.setItemText(0, self._translator.t("yagi.match_none"))
         self._match_type.setItemText(1, self._translator.t("yagi.match_beta_hairpin"))
-        self._match_type.setToolTip(self._translator.t("yagi.match_hint"))
+        set_help_text(self._match_type, self._translator.t("yagi.match_hint"))
         self._match_note.setText(self._translator.t("yagi.gamma_note"))
         retranslate_combo(
             self._polarization,
             self._translator,
             ("orientation.horizontal", "orientation.vertical"),
         )
-        self._polarization.setToolTip(self._translator.t("yagi.polarization_hint"))
+        set_help_text(self._polarization, self._translator.t("yagi.polarization_hint"))
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(
             self._ground,

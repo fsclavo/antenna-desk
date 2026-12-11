@@ -8,9 +8,9 @@ release QA); **AQ9 is in progress** with the Raw, Smith, Measurements,
 Currents, Diagnostics, Bands, Pattern, and Impedance/SWR tabs extracted, and
 the hidden sources table plus reporting builders wait for a feature/defect
 trigger. AQ10 is blocked on an owner-approved pilot family plus one release
-after the freeze. UX74–UX80
-are planned 2026-12-11 for contextual-help and tooltip coverage (UX74 P0;
-UX75–UX78 and UX80 P1; UX79 P2). UX81 is a P2 presentation-only follow-up
+after the freeze. UX74–UX80 are implemented 2026-12-11; the contextual-help
+track's automated closure is green, with manual visual QA pending. UX81
+is a P2 presentation-only follow-up
 for explicit milliampere display in the Currents tab. New-family product work
 remains paused behind the selective catalog freeze.
 
@@ -157,17 +157,22 @@ Recommended order: UX73a → UX73b → UX73c; queue after PF3d and ahead of
 UX69–UX72, before the next tagged release. See §UX73.
 
 UX74–UX80 are a presentation-only contextual-help track opened 2026-12-11
-after a full tooltip audit. UX74 fixes three help calls that silently produce
-empty tooltips, hardens the resolver against the same mistake, and restores the
-Estimate Dimensions tooltip. UX75–UX78 add bilingual help to the Simulation and
-Pattern controls, the Results measurements and decision metrics, the 24 antenna
-forms, Estimate Dimensions, and the four legacy family dialogs. UX79 covers the
-remaining tool dialogs and tables; UX80 adds the runtime help-coverage guard and
-closes the track. The track changes no solver, domain model, project schema,
-container, report format, or numerical reference, and adds no dependency.
-Recommended order: UX74 → UX75 → UX76 → UX77 → UX78 → UX79 → UX80. UX74 is P0;
-UX75–UX78 and UX80 are P1; UX79 is P2. See §Contextual help and tooltip
-coverage.
+after a full tooltip audit. UX74 fixed three help calls that silently produced
+empty tooltips, hardened the resolver against the same mistake, and restored
+the Estimate Dimensions tooltip. UX75 added bilingual help to the simulation
+sweep, custom-pattern settings, geometry controls, and toolbar fields. UX76
+added per-choice pattern metric definitions, Measurements controls, and
+per-row decision-metric help, and aligned the Pattern, Smith, Currents, and
+Measurements labels with their controls. UX77 completed help for the 24
+generator forms, fixed the nested EndFed/Vertical coil and top-hat controls,
+and wired the non-obvious checkboxes and add/remove/set-starting actions.
+UX78 completed help for Estimate Dimensions and the four legacy family
+dialogs. UX79 completed help for the remaining tool dialogs and secondary
+controls, including table headers and enable/disable checkboxes. UX80 added the
+runtime help-coverage guard, extended the manifest, documented the rules, and
+closed the automated track; manual visual QA remains. The track changes no
+solver, domain model, project schema, container, report format, or numerical
+reference, and adds no dependency.
 
 UX81 is a P2 presentation-only follow-up opened 2026-12-11 after a user
 report that the Currents tab labels its y-axis `Current (A (x0.001))`. The
@@ -323,7 +328,7 @@ union.
 - `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
   `:444` describes the current container 2/schema 78; `:475` says the project
   has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
-- Current baseline: **5,701 passed, 1 skipped** on 2026-12-11; 5,702 tests
+- Current baseline: **5,837 passed, 1 skipped** on 2026-12-11; 5,838 tests
   collected. The review is indexed under `docs/README.md` "Reviews", so the
   docs-index test is green.
 
@@ -6159,12 +6164,11 @@ under `docs/archive/qa/`.
 
 ## Contextual help and tooltip coverage (UX74–UX80, planned 2026-12-11)
 
-**Status:** planned; not active. **Priority:** UX74 P0; UX75–UX78 and UX80
-P1; UX79 P2. **Recommended order:** UX74 → UX75 → UX76 → UX77 → UX78 → UX79 →
-UX80. **Dependencies:** UX75–UX79 depend on UX74's resolver behavior; UX80
-depends on UX74–UX79 and closes the track. **Decision:** no ADR; this is
-presentation-only and follows [`UI_HELP_STYLE.md`](UI_HELP_STYLE.md). Do not
-add numerical claims: reuse the definitions already recorded in
+**Status:** implemented 2026-12-11; automated gate green, manual visual matrix
+pending on a desktop session. **Priority:** closed for code. **Dependencies:**
+UX80 depends on UX74–UX79. **Decision:** no ADR; this is presentation-only and
+follows [`UI_HELP_STYLE.md`](UI_HELP_STYLE.md). Do not add numerical claims:
+reuse the definitions already recorded in
 [`RESULT_METRICS.md`](RESULT_METRICS.md), ADR-0015, and ADR-0060.
 
 **Motivation:** A 2026-12-11 audit instantiated the main window, all antenna
@@ -6240,6 +6244,7 @@ change. Do not expand this into the family-surface or optimizer tracks.
 
 ### UX74 — Help resolver hardening and known broken tooltips (P0, S)
 
+**Status:** done 2026-12-11.
 **Depends on:** none. **Effort:** S (0.5–1 day). **Scope:**
 
 1. Normalize one leading `help.` in `help_text()`/`apply_help()` so a full key
@@ -6265,8 +6270,21 @@ change. Do not expand this into the family-surface or optimizer tracks.
 **Acceptance:** no empty help on these five controls; both key spellings work;
 no raw keys; no layout, solver, schema, report, or numerical change.
 
+**Result (2026-12-11):** `help_text()` now normalizes one leading `help.` before
+building the family/shared/`_hint` candidates, so full and canonical keys
+resolve identically. `PatternTab` passes `pattern.cp_overlay` and
+`chart.axial_ratio` to `apply_help`; both keys are in `HELP_MANIFEST`. The CP
+overlay and axial-ratio texts now define the metrics in EN/ES. Estimate
+Dimensions sets `help.action.design_from_frequency` on the action and button in
+both enabled and disabled states, appending the unsupported reason when
+applicable, with tooltip/What's This/accessible description kept in sync.
+Added resolver, CP/AR, and Estimate Dimensions regression tests. Targeted
+help/i18n tests: 39 passed. Full gate: 5,704 passed, 1 skipped in 670.91 s. No
+layout, solver, schema, report, or numerical change.
+
 ### UX75 — Simulation, pattern settings, and geometry help (P1, S–M)
 
+**Status:** done 2026-12-11.
 **Depends on:** UX74. **Effort:** S–M (1–2 days). **Scope:**
 
 1. Add and apply `help.sweep.mode`, then apply the existing
@@ -6295,8 +6313,21 @@ extend `tests/ui/test_help.py` and add focused assertions for the sweep, custom
 pattern, geometry, and toolbar controls; switch to Spanish and assert the text
 changes or remains non-empty.
 
+**Result (2026-12-11):** Added `help.sweep.mode`,
+`help.custom.pattern_resolution`, `help.custom.pattern_frequencies`,
+`help.geometry.view`, `help.geometry.vertical_scale`, `help.geometry.zoom`, and
+`help.variant.label` in EN/ES, and added the new keys to `HELP_MANIFEST`.
+Sweep and custom-pattern rows now use `apply_form_help()` with named labels;
+geometry, toolbar, and status widgets use `apply_help()`. The zoom help
+supersedes the short hint while keeping `geometry.zoom_hint` as the fallback.
+Disabled sweep controls retain their help. Added a focused main-window test
+covering labels, controls, disabled state, and Spanish. Targeted
+help/i18n/main-window tests: 170 passed. Full gate: 5,705 passed, 1 skipped in
+585.90 s. No layout, solver, schema, report, or numerical change.
+
 ### UX76 — Results Pattern, Measurements, and metric definitions (P1, M)
 
+**Status:** done 2026-12-11.
 **Depends on:** UX74. **Effort:** M (1–2 days). **Scope:**
 
 1. Replace the generic `help.pattern.metric` with per-choice help for
@@ -6328,8 +6359,20 @@ explains each row; no numerical or reporting change. **Tests:**
 `test_pattern_scale.py`, and a new `test_results_help.py`; assert label and
 control agree, per-item metric help, per-row table tooltips, and Spanish.
 
+**Result (2026-12-11):** Added per-choice `help.pattern.metric.power`,
+`.directivity`, and `.realized` definitions, applied dynamically to the metric
+combo and label. Added `help.measurement.select`, `.metric`, `.edit`, and
+`.delete`; applied help to the Pattern, Smith, Currents, and Measurements
+labels as well as their controls. Added `help.results.metric.*` for all 14
+decision rows and set the same definition tooltip on each label and value item;
+the group tooltip remains the summary. Added `tests/ui/test_results_help.py`
+covering label/control agreement, metric switching, decision-row tooltips, and
+Spanish. Targeted results/help tests: 116 passed. Full gate: 5,710 passed, 1
+skipped in 519.19 s. No numerical or reporting change.
+
 ### UX77 — Antenna form help completion and nested-form binding (P1, M)
 
+**Status:** done 2026-12-11.
 **Depends on:** UX74. **Effort:** M (2–3 days). **Scope:**
 
 1. Fill the missing help for the 24 generator forms below. Reuse
@@ -6388,8 +6431,20 @@ within 240 characters. **Tests:** new
 assertions for nested EndFed/Vertical controls; English/Spanish retranslation;
 existing form layout tests remain green.
 
+**Result (2026-12-11):** Added the 63 missing family, shared-wire, checkbox,
+and action keys in EN/ES, including the nested EndFed/Vertical coil and
+top-hat rows. `FormLabels.bind_form()` now pairs the nested coil/top-hat
+controls, and the non-obvious checkboxes plus Add/Remove element/pair, Add
+wire/radials, Load NBS preset, and Set starting dimensions actions carry help.
+The longer EndFed matching hints are preserved after binding. Added
+`tests/ui/test_form_help_coverage.py` with 24-form bilingual coverage, nested
+EndFed/Vertical assertions, and checkbox/action checks. Targeted form/dialog
+tests: 420 passed. Full gate: 5,739 passed, 1 skipped in 586.48 s. No layout,
+geometry, solver, schema, report, or numerical change.
+
 ### UX78 — Estimate Dimensions and legacy family dialogs (P1, M)
 
+**Status:** done 2026-12-11.
 **Depends on:** UX74, UX77 for shared keys. **Effort:** M (1–2 days). **Scope:**
 
 1. `design_from_frequency_dialog.py`: make `_add_row()` apply help for each
@@ -6417,8 +6472,19 @@ change. **Tests:** extend `test_design_from_frequency_dialog.py`,
 `test_zs6bkw_dialog.py`, `test_zepp_dialog.py`, and
 `test_doublet_dialog.py` with label/control and bilingual assertions.
 
+**Result (2026-12-11):** Added a shared `add_help_row()` helper and wired all
+G5RV, ZS6BKW, Zepp, and Doublet form rows with EN/ES help, including the
+matching-line preset, feed height, wire radius, and ZS6BKW variant. Estimate
+Dimensions now applies help to every dynamic row, its J-pole variant key, and
+the Estimate/Apply/Open-optimizer actions. Added `help.geometry.end_height`,
+`help.geometry.elements`, and the missing estimator/preset keys. Added
+`tests/ui/test_legacy_dialog_help.py` with five-dialog bilingual coverage and
+action assertions. Targeted dialog tests: 58 passed. Full gate: 5,750 passed,
+1 skipped in 698.90 s. No geometry or estimator behavior change.
+
 ### UX79 — Remaining tool dialogs and secondary controls (P2, M)
 
+**Status:** done 2026-12-11.
 **Depends on:** UX74; can run after UX77 in parallel with UX78 if the file sets
 do not overlap. **Effort:** M (1–2 days). **Scope:**
 
@@ -6452,8 +6518,19 @@ change. **Tests:** the existing dialog tests plus focused help assertions;
 `test_balun_loss_dialog.py`, `test_feed_line_dialog.py`, and
 `test_matching_network_dialog.py`.
 
+**Result (2026-12-11):** Added the 35 missing EN/ES keys for the element
+optimizer, band-analysis preset/points, convergence table and columns, catalog
+search/list/detail, construction save actions, preferences language/font size,
+loads/transmission tables, custom wire-coordinate convention, and the three
+enable/disable checkboxes. Element optimizer rows and the dynamic band-analysis
+preset use label/control help; convergence headers carry per-column definitions.
+Added `tests/ui/test_tool_dialog_help.py` plus focused assertions in the
+existing convergence test. Targeted dialog tests: 107 passed. Full gate:
+5,758 passed, 1 skipped in 689.00 s. No layout or behavior change.
+
 ### UX80 — Runtime help-coverage guard, docs, and QA closure (P1, S–M)
 
+**Status:** done 2026-12-11; the contextual-help track is closed.
 **Depends on:** UX74–UX79. **Effort:** S–M (1 day plus manual QA). **Scope:**
 
 1. Add `tests/ui/test_help_coverage.py`, parameterized over every generator
@@ -6485,6 +6562,18 @@ dialog row is added without help; all audit items are closed or explicitly
 allowlisted; English and Spanish are complete; the full gate is green; no
 solver, domain, schema, container, report, or numerical-reference change.
 
+**Result (2026-12-11):** Added `tests/ui/test_help_coverage.py` over the 24
+generator forms, the simple UX75–UX79 dialogs, and the Pattern/Measurements
+controls; it checks both languages, all three help channels, and disabled
+controls. Added the pure resolver test
+`tests/unit/ui/test_help_resolution.py`, extended `HELP_MANIFEST` with the 127
+new UX74–UX79 keys, and documented the full-key, nested-form, per-item combo,
+and `set_help_text()` rules in `UI_HELP_STYLE.md`. Added the QA record at
+`docs/archive/qa/QA_CHECKLIST_2026-12-11_ux80.md`. Automated QA batch: 137
+passed. Full gate: 5,837 passed, 1 skipped in 635.41 s. Manual visual
+confirmation of font scaling, light/dark, Shift+F1, and Spanish remains pending
+on a desktop session; the automated offscreen matrix is green.
+
 **Cross-cutting test matrix:**
 
 | Layer | Tests |
@@ -6515,13 +6604,13 @@ solver, domain, schema, container, report, or numerical-reference change.
 
 | Order | ID | Priority | Size | Depends on | Outcome |
 |---:|---|---|---|---|---|
-| 1 | UX74 | P0 | S | none | Resolver hardening, CP/AR tooltips, Estimate button |
-| 2 | UX75 | P1 | S–M | UX74 | Simulation, pattern settings, geometry, toolbar help |
-| 3 | UX76 | P1 | M | UX74 | Pattern metrics, Measurements, decision-metric definitions |
-| 4 | UX77 | P1 | M | UX74 | 24 antenna forms, nested forms, checkboxes/actions |
-| 5 | UX78 | P1 | M | UX74, UX77 shared | Estimate Dimensions and four legacy dialogs |
-| 6 | UX79 | P2 | M | UX74 | Remaining tool dialogs and secondary controls |
-| 7 | UX80 | P1 | S–M | UX74–UX79 | Runtime guard, docs, manual QA, closure |
+| 1 | UX74 | P0 | S | none | Resolver hardening, CP/AR tooltips, Estimate button (done 2026-12-11) |
+| 2 | UX75 | P1 | S–M | UX74 | Simulation, pattern settings, geometry, toolbar help (done 2026-12-11) |
+| 3 | UX76 | P1 | M | UX74 | Pattern metrics, Measurements, decision-metric definitions (done 2026-12-11) |
+| 4 | UX77 | P1 | M | UX74 | 24 antenna forms, nested forms, checkboxes/actions (done 2026-12-11) |
+| 5 | UX78 | P1 | M | UX74, UX77 shared | Estimate Dimensions and four legacy dialogs (done 2026-12-11) |
+| 6 | UX79 | P2 | M | UX74 | Remaining tool dialogs and secondary controls (done 2026-12-11) |
+| 7 | UX80 | P1 | S–M | UX74–UX79 | Runtime guard, docs, manual QA, closure (automated done 2026-12-11; manual QA pending) |
 
 **Effort:** roughly 2–3 working weeks for a solo maintainer including the
 manual matrix. UX74 alone is a same-day fix and should land before any larger
@@ -8642,9 +8731,9 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,701 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8 and the
+- Full gate: **5,837 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
   AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance tab
-  slices (the Windows-only console check is skipped).
+  slices, and UX74–UX80 (the Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)
 

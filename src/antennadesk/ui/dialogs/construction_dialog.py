@@ -29,6 +29,7 @@ from ...reporting.construction_sheet import (
 )
 from ..construction_package import write_construction_package
 from ..construction_pdf import write_construction_pdf
+from ..help import apply_help
 from ..i18n import Translator
 from ..widgets.tool_dialog import ToolDialogFrame
 
@@ -130,6 +131,9 @@ class ConstructionDialog(ToolDialogFrame):
         self._save = QPushButton(translator.t("construction.save"), self)
         self._save_pdf = QPushButton(translator.t("construction.save_pdf"), self)
         self._save_package = QPushButton(translator.t("construction.save_package"), self)
+        apply_help(self._save, translator, "construction.save_html")
+        apply_help(self._save_pdf, translator, "construction.save_pdf")
+        apply_help(self._save_package, translator, "construction.save_package")
         self._close = QPushButton(translator.t("action.close"), self)
         self._save.clicked.connect(self._save_html)
         self._save_pdf.clicked.connect(self._save_pdf_file)

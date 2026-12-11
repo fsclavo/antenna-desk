@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from PySide6.QtWidgets import QComboBox, QDoubleSpinBox
 
 from ...domain.environment.ground import GroundKind
+from ..help import set_help_text
 from ..i18n import Translator
 
 CUSTOM_SOIL_KEY = "custom"
@@ -83,7 +84,7 @@ class GroundPresetController:
         self._updating = False
 
         self._populate()
-        self._soil_combo.setToolTip(translator.t("soil.hint"))
+        set_help_text(self._soil_combo, translator.t("soil.hint"))
         self._ground_combo.currentIndexChanged.connect(self._update_enabled)
         self._soil_combo.currentIndexChanged.connect(self._apply_selected)
         self._permittivity.valueChanged.connect(self._sync_selection)
@@ -148,4 +149,4 @@ class GroundPresetController:
         index = self._soil_combo.findData(current) if current is not None else -1
         if index >= 0:
             self._soil_combo.setCurrentIndex(index)
-        self._soil_combo.setToolTip(self._translator.t("soil.hint"))
+        set_help_text(self._soil_combo, self._translator.t("soil.hint"))

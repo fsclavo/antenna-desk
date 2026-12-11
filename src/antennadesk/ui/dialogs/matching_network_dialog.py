@@ -68,6 +68,7 @@ class MatchingNetworkDialog(ToolDialogFrame):
         self._updating_target = False
         self._preview_mode = preview_mode
         self._enabled = QCheckBox(translator.t("matching_network.enabled"), self)
+        apply_help(self._enabled, translator, "matching_network.enabled")
         self._enabled.setChecked(network is not None or preview_mode)
         self._enabled.toggled.connect(self._update_controls)
 

@@ -49,6 +49,12 @@ def test_convergence_dialog_populates_the_density_table(qtbot: QtBot) -> None:
     assert dialog._table.item(0, 1).text() == "5"
     assert "Self-consistency" in dialog._status.text()
     assert dialog._export_button.isEnabled() is True
+    assert dialog._table.toolTip()
+    assert dialog._table.horizontalHeader().toolTip()
+    for column in range(dialog._table.columnCount()):
+        item = dialog._table.horizontalHeaderItem(column)
+        assert item is not None
+        assert item.toolTip()
     dialog.accept()
 
 

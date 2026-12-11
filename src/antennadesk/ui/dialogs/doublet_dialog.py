@@ -35,6 +35,7 @@ from ..units import (
     radius_from_m,
     radius_to_m,
 )
+from ..widgets.form_i18n import add_help_row
 from ..widgets.form_units import apply_radius_units
 from ..widgets.ground_presets import GroundPresetController
 
@@ -192,24 +193,29 @@ class DoubletDialog(QDialog):
         self._geometry.setWordWrap(True)
 
         form = QFormLayout()
-        form.addRow(translator.t("field.frequency"), self._frequency)
-        form.addRow(translator.t("field.length"), self._length)
-        form.addRow(translator.t("field.height"), self._height)
-        form.addRow(translator.t("field.orientation"), self._orientation)
-        form.addRow(translator.t("field.azimuth"), self._azimuth)
-        form.addRow(translator.t("field.wire_radius"), self._radius)
-        form.addRow(translator.t("field.material"), self._material)
-        form.addRow(translator.t("field.ground"), self._ground)
-        form.addRow(translator.t("field.soil_preset"), self._soil)
-        form.addRow(translator.t("field.permittivity"), self._permittivity)
-        form.addRow(translator.t("field.conductivity"), self._conductivity)
-        form.addRow(
-            translator.t("feed_line.characteristic_impedance"),
+        add_help_row(form, translator, "field.frequency", self._frequency, parent=self)
+        add_help_row(form, translator, "field.length", self._length, parent=self)
+        add_help_row(form, translator, "field.height", self._height, parent=self)
+        add_help_row(form, translator, "field.orientation", self._orientation, parent=self)
+        add_help_row(form, translator, "field.azimuth", self._azimuth, parent=self)
+        add_help_row(form, translator, "field.wire_radius", self._radius, parent=self)
+        add_help_row(form, translator, "field.material", self._material, parent=self)
+        add_help_row(form, translator, "field.ground", self._ground, parent=self)
+        add_help_row(form, translator, "field.soil_preset", self._soil, parent=self)
+        add_help_row(form, translator, "field.permittivity", self._permittivity, parent=self)
+        add_help_row(form, translator, "field.conductivity", self._conductivity, parent=self)
+        add_help_row(
+            form,
+            translator,
+            "feed_line.characteristic_impedance",
             self._line_impedance,
+            parent=self,
         )
-        form.addRow(translator.t("feed_line.length"), self._line_length)
-        form.addRow(translator.t("feed_line.velocity_factor"), self._line_velocity)
-        form.addRow(translator.t("feed_line.loss"), self._line_loss)
+        add_help_row(form, translator, "feed_line.length", self._line_length, parent=self)
+        add_help_row(
+            form, translator, "feed_line.velocity_factor", self._line_velocity, parent=self
+        )
+        add_help_row(form, translator, "feed_line.loss", self._line_loss, parent=self)
 
         hint = QLabel(translator.t("doublet.hint"), self)
         hint.setWordWrap(True)

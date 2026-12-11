@@ -8,8 +8,27 @@ from collections.abc import Sequence
 
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QWidget
 
-from ..help import apply_help
+from ..help import apply_help, apply_row_help
 from ..i18n import Translator
+
+
+def add_help_row(
+    form: QFormLayout,
+    translator: Translator,
+    key: str,
+    widget: QWidget,
+    *,
+    help_key: str | None = None,
+    parent: QWidget | None = None,
+) -> QLabel:
+    """Append a translated label/control row with shared help."""
+
+    label = QLabel(translator.t(key), parent)
+    resolved = help_key or key
+    label.setObjectName(resolved)
+    form.addRow(label, widget)
+    apply_row_help(form, form.rowCount() - 1, translator, resolved)
+    return label
 
 
 def retranslate_combo(

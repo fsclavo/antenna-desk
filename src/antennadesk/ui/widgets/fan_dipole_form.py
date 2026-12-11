@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 from ...domain.antennas.fan_dipole import FanDipoleParameters, FanElement
 from ...domain.antennas.materials import COPPER, ConductorMaterial
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -251,6 +252,8 @@ class FanDipoleForm(QWidget):
         self._retranslate_table_headers()
         self._add.setText(self._translator.t("fan.add_element"))
         self._remove.setText(self._translator.t("fan.remove_element"))
+        apply_help(self._add, self._translator, "fan.add_element")
+        apply_help(self._remove, self._translator, "fan.remove_element")
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(
             self._ground,

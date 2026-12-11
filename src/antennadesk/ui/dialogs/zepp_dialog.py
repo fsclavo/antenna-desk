@@ -31,6 +31,7 @@ from ...domain.antennas.zepp import (
 )
 from ...domain.environment.ground import GroundKind, GroundModel
 from ..fonts import scaled_dialog_size
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -43,6 +44,7 @@ from ..units import (
     radius_from_m,
     radius_to_m,
 )
+from ..widgets.form_i18n import add_help_row
 from ..widgets.form_units import apply_radius_units
 from ..widgets.ground_presets import GroundPresetController
 
@@ -145,25 +147,26 @@ class ZeppDialog(QDialog):
 
         self._start = QPushButton(self)
         self._start.clicked.connect(self._apply_starting_dimensions)
+        apply_help(self._start, translator, "action.load_starting_dimensions")
 
         self._geometry = QLabel(self)
         self._geometry.setWordWrap(True)
 
         form = QFormLayout()
-        form.addRow(translator.t("field.frequency"), self._frequency)
-        form.addRow(translator.t("zepp.radiator_length"), self._radiator_length)
-        form.addRow(translator.t("zepp.matching_length"), self._matching_length)
-        form.addRow(translator.t("zepp.spacing"), self._spacing)
-        form.addRow(translator.t("zepp.impedance"), self._impedance)
+        add_help_row(form, translator, "field.frequency", self._frequency, parent=self)
+        add_help_row(form, translator, "zepp.radiator_length", self._radiator_length, parent=self)
+        add_help_row(form, translator, "zepp.matching_length", self._matching_length, parent=self)
+        add_help_row(form, translator, "zepp.spacing", self._spacing, parent=self)
+        add_help_row(form, translator, "zepp.impedance", self._impedance, parent=self)
         form.addRow(self._start)
-        form.addRow(translator.t("zepp.base_height"), self._base_height)
-        form.addRow(translator.t("field.azimuth"), self._azimuth)
-        form.addRow(translator.t("g5rv.wire_radius"), self._radius)
-        form.addRow(translator.t("field.material"), self._material)
-        form.addRow(translator.t("field.ground"), self._ground)
-        form.addRow(translator.t("field.soil_preset"), self._soil)
-        form.addRow(translator.t("field.permittivity"), self._permittivity)
-        form.addRow(translator.t("field.conductivity"), self._conductivity)
+        add_help_row(form, translator, "zepp.base_height", self._base_height, parent=self)
+        add_help_row(form, translator, "field.azimuth", self._azimuth, parent=self)
+        add_help_row(form, translator, "g5rv.wire_radius", self._radius, parent=self)
+        add_help_row(form, translator, "field.material", self._material, parent=self)
+        add_help_row(form, translator, "field.ground", self._ground, parent=self)
+        add_help_row(form, translator, "field.soil_preset", self._soil, parent=self)
+        add_help_row(form, translator, "field.permittivity", self._permittivity, parent=self)
+        add_help_row(form, translator, "field.conductivity", self._conductivity, parent=self)
 
         hint = QLabel(translator.t("zepp.hint"), self)
         hint.setWordWrap(True)

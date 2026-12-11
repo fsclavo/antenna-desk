@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from ...domain.antennas.balun import BalunLoss
 from ..fonts import scaled_dialog_size
-from ..help import apply_row_help
+from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 
 
@@ -34,6 +34,7 @@ class BalunLossDialog(QDialog):
         self._result: BalunLoss | None = None
 
         self._enabled = QCheckBox(translator.t("balun_loss.enabled"), self)
+        apply_help(self._enabled, translator, "balun_loss.enabled")
         self._reference_loss = QDoubleSpinBox(self)
         self._reference_loss.setRange(0.0, 100.0)
         self._reference_loss.setDecimals(3)

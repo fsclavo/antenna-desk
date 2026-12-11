@@ -2381,13 +2381,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "help.chart.axial_ratio": {
         Language.ENGLISH: (
-            "Axial ratio versus angle for the selected cut. The dashed reference "
-            "is 3 dB. Values come from the stored far field and are descriptive."
+            "Axial ratio versus angle for the selected cut. 0 dB is circular; "
+            "higher values are more linear. The dashed reference is 3 dB. "
+            "Descriptive values from the stored far field."
         ),
         Language.SPANISH: (
-            "Relación axial versus ángulo para el corte elegido. La referencia "
-            "punteada es 3 dB. Los valores provienen del campo lejano guardado y "
-            "son descriptivos."
+            "Relación axial versus ángulo para el corte elegido. 0 dB es "
+            "circular; valores mayores son más lineales. La referencia punteada "
+            "es 3 dB. Valores descriptivos del campo lejano guardado."
         ),
     },
     "help.chart.currents": {
@@ -2490,14 +2491,15 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "help.pattern.cp_overlay": {
         Language.ENGLISH: (
-            "Overlay circular-polarization gain on the 2D gain cuts. It uses each "
-            "stored point's axial ratio and is descriptive, not a satellite link "
-            "budget."
+            "Circular-polarization gain available to a same-sense CP wave, "
+            "derived from total gain and axial ratio. At 0 dB axial ratio there "
+            "is no CP mismatch penalty. Overlay only; descriptive."
         ),
         Language.SPANISH: (
-            "Superponé la ganancia de polarización circular en los cortes 2D. Usa "
-            "la relación axial guardada de cada punto y es descriptiva, no un "
-            "presupuesto de enlace satelital."
+            "Ganancia de polarización circular disponible para una onda CP del "
+            "mismo sentido, derivada de la ganancia total y la relación axial. "
+            "Con 0 dB de relación axial no hay penalidad por desadaptación CP. "
+            "Solo superposición; descriptiva."
         ),
     },
     "help.pattern.overlay_mode": {
@@ -2540,6 +2542,38 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Gain metric shown in both cuts and the 3D lobe.",
         Language.SPANISH: "Métrica de ganancia mostrada en ambos cortes y el lóbulo 3D.",
     },
+    "help.pattern.metric.power": {
+        Language.ENGLISH: (
+            "Power gain relative to accepted power at the feed point; structure "
+            "losses are included, mismatch and feed-chain losses are not."
+        ),
+        Language.SPANISH: (
+            "Ganancia de potencia respecto de la potencia aceptada en la "
+            "alimentación; incluye pérdidas de estructura, no desadaptación ni "
+            "cadena de alimentación."
+        ),
+    },
+    "help.pattern.metric.directivity": {
+        Language.ENGLISH: (
+            "Directivity removes structure losses from power gain; feed-chain and "
+            "mismatch losses are excluded."
+        ),
+        Language.SPANISH: (
+            "La directividad quita las pérdidas de estructura de la ganancia de "
+            "potencia; excluye pérdidas de cadena y desadaptación."
+        ),
+    },
+    "help.pattern.metric.realized": {
+        Language.ENGLISH: (
+            "Realized gain includes mismatch and the transmitter-side feed-chain "
+            "cascade; it is at or below power gain."
+        ),
+        Language.SPANISH: (
+            "La ganancia realizada incluye la desadaptación y la cadena de "
+            "alimentación del transmisor; es igual o menor que la ganancia de "
+            "potencia."
+        ),
+    },
     "help.pattern.scale": {
         Language.ENGLISH: (
             "Radial scale for the polar cuts and 3D lobe. Auto uses the pattern "
@@ -2556,6 +2590,29 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: ("Power gain, directivity, and realized gain at the selected frequency."),
         Language.SPANISH: (
             "Ganancia de potencia, directividad y ganancia realizada en la frecuencia seleccionada."
+        ),
+    },
+    "help.custom.pattern_resolution": {
+        Language.ENGLISH: (
+            "Angular step between far-field pattern points. Smaller steps resolve "
+            "lobes better but increase runtime and file size. Auto follows the "
+            "template or selected bands."
+        ),
+        Language.SPANISH: (
+            "Paso angular entre puntos del patrón de campo lejano. Pasos menores "
+            "resuelven mejor los lóbulos pero aumentan el tiempo y el tamaño del "
+            "archivo. Automática sigue la plantilla o las bandas seleccionadas."
+        ),
+    },
+    "help.custom.pattern_frequencies": {
+        Language.ENGLISH: (
+            "Number of pattern snapshot frequencies. More snapshots increase "
+            "runtime and file size; Auto follows the template or selected bands."
+        ),
+        Language.SPANISH: (
+            "Cantidad de frecuencias de instantánea del patrón. Más instantáneas "
+            "aumentan el tiempo y el tamaño del archivo; Automática sigue la "
+            "plantilla o las bandas seleccionadas."
         ),
     },
     "help.currents.frequency": {
@@ -2593,6 +2650,514 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.status.message": {
         Language.ENGLISH: "Current application status and last operation result.",
         Language.SPANISH: "Estado actual de la aplicación y resultado de la última operación.",
+    },
+    "help.biquad.loop_side": {
+        Language.ENGLISH: "Side length of each square biquad loop.",
+        Language.SPANISH: "Longitud del lado de cada bucle cuadrado del biquad.",
+    },
+    "help.discone.cone_height": {
+        Language.ENGLISH: "Vertical height of the conical skirt from the feed to the base.",
+        Language.SPANISH: "Altura vertical del cono desde la alimentación hasta la base.",
+    },
+    "help.discone.disc_radius": {
+        Language.ENGLISH: "Radius of the top disc; with cone height it sets the aperture.",
+        Language.SPANISH: "Radio del disco superior; junto con la altura del cono define la apertura.",
+    },
+    "help.yagi.radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.yagi.driven": {
+        Language.ENGLISH: "Element-table row used as the driven element; it sets which wire is fed.",
+        Language.SPANISH: "Fila de la tabla usada como elemento alimentado; define qué hilo se alimenta.",
+    },
+    "help.endfed.feed_height": {
+        Language.ENGLISH: "Height of the feed point above ground for the end-fed wire.",
+        Language.SPANISH: "Altura del punto de alimentación sobre el suelo para el hilo alimentado en el extremo.",
+    },
+    "help.endfed.end_height": {
+        Language.ENGLISH: "Height of the far end of the wire; use it with feed height for a sloper.",
+        Language.SPANISH: "Altura del extremo lejano del hilo; usala con la altura de alimentación para una inclinada.",
+    },
+    "help.endfed.bend_horizontal": {
+        Language.ENGLISH: "Horizontal run after the inverted-L bend; ignored when the bend is disabled.",
+        Language.SPANISH: "Tramo horizontal tras el codo en L invertida; se ignora si el codo está desactivado.",
+    },
+    "help.endfed.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.endfed.feed_section": {
+        Language.ENGLISH: "Length of the vertical feed section before the radiator.",
+        Language.SPANISH: "Longitud del tramo vertical de alimentación antes del radiador.",
+    },
+    "help.endfed.installation_return": {
+        Language.ENGLISH: "Return path for the installation model: counterpoise, ground, or none.",
+        Language.SPANISH: "Camino de retorno del modelo de instalación: contraantena, suelo o ninguno.",
+    },
+    "help.endfed.matching_capacitance": {
+        Language.ENGLISH: "Capacitance of the matching capacitor in the transformer model.",
+        Language.SPANISH: "Capacitancia del capacitor de adaptación en el modelo del transformador.",
+    },
+    "help.endfed.transformer_leakage": {
+        Language.ENGLISH: "Leakage inductance of the transformer model; it affects the match at the feed.",
+        Language.SPANISH: "Inductancia de fuga del modelo del transformador; afecta la adaptación en la alimentación.",
+    },
+    "help.fan.apex_height": {
+        Language.ENGLISH: "Height of the common fan-dipole apex.",
+        Language.SPANISH: "Altura del vértice común del dipolo abanico.",
+    },
+    "help.fan.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.hexbeam.driver_half": {
+        Language.ENGLISH: "Length of one half of the driven element.",
+        Language.SPANISH: "Longitud de una mitad del elemento alimentado.",
+    },
+    "help.hexbeam.reflector_half": {
+        Language.ENGLISH: "Length of one half of the reflector element.",
+        Language.SPANISH: "Longitud de una mitad del elemento reflector.",
+    },
+    "help.hexbeam.feed_gap": {
+        Language.ENGLISH: "Gap between the two driven-element halves at the feed.",
+        Language.SPANISH: "Separación entre las dos mitades del elemento alimentado en la alimentación.",
+    },
+    "help.inverted_l.horizontal_length": {
+        Language.ENGLISH: "Length of the horizontal top run of the inverted L.",
+        Language.SPANISH: "Longitud del tramo horizontal superior de la L invertida.",
+    },
+    "help.inverted_l.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.inverted_v.apex_height": {
+        Language.ENGLISH: "Height of the inverted-V apex above ground.",
+        Language.SPANISH: "Altura del vértice de la V invertida sobre el suelo.",
+    },
+    "help.inverted_v.leg_length": {
+        Language.ENGLISH: "Length of each sloping leg of the inverted V.",
+        Language.SPANISH: "Longitud de cada pierna inclinada de la V invertida.",
+    },
+    "help.inverted_v.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.j_pole.stub_length": {
+        Language.ENGLISH: "Length of the matching stub below the radiator.",
+        Language.SPANISH: "Longitud del stub de adaptación bajo el radiador.",
+    },
+    "help.j_pole.base_height": {
+        Language.ENGLISH: "Height of the J-pole base above ground.",
+        Language.SPANISH: "Altura de la base del J-pole sobre el suelo.",
+    },
+    "help.j_pole.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.magnetic_loop.diameter": {
+        Language.ENGLISH: "Diameter of the loop conductor.",
+        Language.SPANISH: "Diámetro del conductor del bucle.",
+    },
+    "help.magnetic_loop.height": {
+        Language.ENGLISH: "Height of the loop center above ground.",
+        Language.SPANISH: "Altura del centro del bucle sobre el suelo.",
+    },
+    "help.magnetic_loop.sides": {
+        Language.ENGLISH: "Number of straight sides approximating the loop; more sides approach a circle.",
+        Language.SPANISH: "Cantidad de lados rectos que aproximan el bucle; más lados se acercan a un círculo.",
+    },
+    "help.vertical.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.moxon.width": {
+        Language.ENGLISH: "Overall width of the Moxon rectangle.",
+        Language.SPANISH: "Ancho total del rectángulo Moxon.",
+    },
+    "help.moxon.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.ocfd.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.phased_vertical.element_count": {
+        Language.ENGLISH: "Number of identical vertical elements in the array.",
+        Language.SPANISH: "Cantidad de elementos verticales idénticos del arreglo.",
+    },
+    "help.quad_beam.element_count": {
+        Language.ENGLISH: "Number of quad loops in the beam.",
+        Language.SPANISH: "Cantidad de bucles quad del haz.",
+    },
+    "help.quad_beam.loop_side": {
+        Language.ENGLISH: "Side length of each square quad loop.",
+        Language.SPANISH: "Longitud del lado de cada bucle quad cuadrado.",
+    },
+    "help.ringo.ring_sides": {
+        Language.ENGLISH: "Number of straight sides approximating the ring; more sides approach a circle.",
+        Language.SPANISH: "Cantidad de lados rectos que aproximan el anillo; más lados se acercan a un círculo.",
+    },
+    "help.ringo.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.scv.horizontal_length": {
+        Language.ENGLISH: "Length of the horizontal top run of the half-square.",
+        Language.SPANISH: "Longitud del tramo horizontal superior de la media onda cuadrada.",
+    },
+    "help.scv.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.t2fd.lowest_frequency": {
+        Language.ENGLISH: "Lowest frequency in the T2FD design band.",
+        Language.SPANISH: "Frecuencia más baja de la banda de diseño del T2FD.",
+    },
+    "help.t2fd.highest_frequency": {
+        Language.ENGLISH: "Highest frequency in the T2FD design band.",
+        Language.SPANISH: "Frecuencia más alta de la banda de diseño del T2FD.",
+    },
+    "help.t2fd.length": {
+        Language.ENGLISH: "Overall length of the terminated folded dipole.",
+        Language.SPANISH: "Longitud total del dipolo plegado terminado.",
+    },
+    "help.t2fd.spacing": {
+        Language.ENGLISH: "Spacing between the two T2FD conductors.",
+        Language.SPANISH: "Separación entre los dos conductores del T2FD.",
+    },
+    "help.t2fd.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.g5rv.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.trap_dipole.low_band": {
+        Language.ENGLISH: "Lower operating band of the trap dipole.",
+        Language.SPANISH: "Banda inferior de operación del dipolo con trampas.",
+    },
+    "help.trap_dipole.high_band": {
+        Language.ENGLISH: "Upper operating band selected by the trap.",
+        Language.SPANISH: "Banda superior de operación seleccionada por la trampa.",
+    },
+    "help.trap_dipole.inner_length": {
+        Language.ENGLISH: "Length of each inner radiator section, from the center to the trap.",
+        Language.SPANISH: "Longitud de cada sección interna del radiador, del centro a la trampa.",
+    },
+    "help.trap_dipole.outer_length": {
+        Language.ENGLISH: "Length of each outer section beyond the trap.",
+        Language.SPANISH: "Longitud de cada sección externa más allá de la trampa.",
+    },
+    "help.trap_dipole.wire_radius": {
+        Language.ENGLISH: "Conductor radius; it affects the modeled impedance and losses.",
+        Language.SPANISH: "Radio del conductor; afecta la impedancia y las pérdidas modeladas.",
+    },
+    "help.trap_yagi.element_count": {
+        Language.ENGLISH: "Number of elements in the trap Yagi.",
+        Language.SPANISH: "Cantidad de elementos del Yagi con trampas.",
+    },
+    "help.trap_yagi.driven_length": {
+        Language.ENGLISH: "Length of the driven element before trap loading.",
+        Language.SPANISH: "Longitud del elemento alimentado antes de la carga por trampa.",
+    },
+    "help.trap_yagi.reflector_spacing": {
+        Language.ENGLISH: "Spacing from the driven element to the reflector.",
+        Language.SPANISH: "Separación del elemento alimentado al reflector.",
+    },
+    "help.trap_yagi.director_spacing": {
+        Language.ENGLISH: "Spacing between adjacent directors.",
+        Language.SPANISH: "Separación entre directores adyacentes.",
+    },
+    "help.trap_yagi.reflector_scale": {
+        Language.ENGLISH: "Length scale of the reflector relative to the driven element.",
+        Language.SPANISH: "Escala de longitud del reflector respecto del elemento alimentado.",
+    },
+    "help.trap_yagi.director_scale": {
+        Language.ENGLISH: "Length scale of the directors relative to the driven element.",
+        Language.SPANISH: "Escala de longitud de los directores respecto del elemento alimentado.",
+    },
+    "help.vertical.base_height": {
+        Language.ENGLISH: "Height of the vertical base above the selected ground model.",
+        Language.SPANISH: "Altura de la base vertical sobre el modelo de suelo elegido.",
+    },
+    "help.vertical.loading_coil_q": {
+        Language.ENGLISH: "Quality factor of the loading coil; lower Q means more coil loss.",
+        Language.SPANISH: "Factor de calidad de la bobina de carga; un Q menor implica más pérdida.",
+    },
+    "help.zepp.radiator_length": {
+        Language.ENGLISH: "Length of the Zepp radiator wire.",
+        Language.SPANISH: "Longitud del hilo radiador del Zepp.",
+    },
+    "help.zepp.base_height": {
+        Language.ENGLISH: "Height of the Zepp feed end above ground.",
+        Language.SPANISH: "Altura del extremo de alimentación del Zepp sobre el suelo.",
+    },
+    "help.beverage.termination_enabled": {
+        Language.ENGLISH: "Terminate the Beverage with a resistor matched to its surge impedance.",
+        Language.SPANISH: "Terminá la Beverage con una resistencia adaptada a su impedancia característica.",
+    },
+    "help.biquad.reflector_enabled": {
+        Language.ENGLISH: "Add a wire reflector behind the biquad loop.",
+        Language.SPANISH: "Agregá un reflector de hilo detrás del bucle biquad.",
+    },
+    "help.loaded_dipole.link_open": {
+        Language.ENGLISH: "Open the link at the loading-coil position instead of shorting it.",
+        Language.SPANISH: "Abrí el enlace en la posición de la bobina de carga en lugar de cortocircuitarlo.",
+    },
+    "help.loaded_dipole.coil_enabled": {
+        Language.ENGLISH: "Enable the loading coils in each dipole leg.",
+        Language.SPANISH: "Activá las bobinas de carga en cada rama del dipolo.",
+    },
+    "help.vertical.loading_coil_enabled": {
+        Language.ENGLISH: "Enable the loading coil on the vertical radiator.",
+        Language.SPANISH: "Activá la bobina de carga en el radiador vertical.",
+    },
+    "help.vertical.top_hat_enabled": {
+        Language.ENGLISH: "Add a top-hat capacitance hat to the vertical.",
+        Language.SPANISH: "Agregá una capacidad de sombrero superior a la vertical.",
+    },
+    "help.endfed.counterpoise_enabled": {
+        Language.ENGLISH: "Add a counterpoise wire as the installation return path.",
+        Language.SPANISH: "Agregá un hilo de contraantena como camino de retorno de la instalación.",
+    },
+    "help.j_pole.folded": {
+        Language.ENGLISH: "Use the folded Slim-Jim geometry instead of the classic J-pole.",
+        Language.SPANISH: "Usá la geometría plegada Slim Jim en lugar del J-pole clásico.",
+    },
+    "help.fan.add_element": {
+        Language.ENGLISH: "Add a fan-dipole element pair at the next length.",
+        Language.SPANISH: "Agregá un par de elementos al dipolo abanico con la siguiente longitud.",
+    },
+    "help.fan.remove_element": {
+        Language.ENGLISH: "Remove the selected fan-dipole element pair.",
+        Language.SPANISH: "Quitá el par de elementos seleccionado del dipolo abanico.",
+    },
+    "help.yagi.add_element": {
+        Language.ENGLISH: "Append an element row to the Yagi table.",
+        Language.SPANISH: "Agregá una fila de elemento a la tabla del Yagi.",
+    },
+    "help.yagi.remove_element": {
+        Language.ENGLISH: "Remove the selected Yagi element row.",
+        Language.SPANISH: "Quitá la fila de elemento seleccionada del Yagi.",
+    },
+    "help.yagi.nbs_preset": {
+        Language.ENGLISH: "Replace the edited Yagi geometry with the NBS five-element reference preset.",
+        Language.SPANISH: "Reemplazá la geometría editada del Yagi con el preset de referencia NBS de cinco elementos.",
+    },
+    "help.action.load_starting_dimensions": {
+        Language.ENGLISH: "Replace edited dimensions with fresh starting values; the current geometry is overwritten.",
+        Language.SPANISH: "Reemplazá las dimensiones editadas con valores iniciales nuevos; se sobrescribe la geometría actual.",
+    },
+    "help.t2fd.starting_dimensions": {
+        Language.ENGLISH: "Replace the edited T2FD dimensions with values derived from the lowest frequency.",
+        Language.SPANISH: "Reemplazá las dimensiones editadas del T2FD con valores derivados de la frecuencia más baja.",
+    },
+    "help.trap_dipole.starting_dimensions": {
+        Language.ENGLISH: "Replace the edited trap-dipole dimensions with values derived from the bands.",
+        Language.SPANISH: "Reemplazá las dimensiones editadas del dipolo con trampas con valores derivados de las bandas.",
+    },
+    "help.custom.add_wire": {
+        Language.ENGLISH: "Append a wire row to the custom antenna geometry.",
+        Language.SPANISH: "Agregá una fila de hilo a la geometría de la antena personalizada.",
+    },
+    "help.custom.remove_wire": {
+        Language.ENGLISH: "Remove the selected wire row from the custom antenna.",
+        Language.SPANISH: "Quitá la fila de hilo seleccionada de la antena personalizada.",
+    },
+    "help.custom.add_radials": {
+        Language.ENGLISH: "Append radial wires around the current base point.",
+        Language.SPANISH: "Agregá hilos radiales alrededor del punto de base actual.",
+    },
+    "help.geometry.end_height": {
+        Language.ENGLISH: "Height of the far end of an end-fed wire; used with the feed height.",
+        Language.SPANISH: "Altura del extremo lejano de un hilo alimentado en el extremo; se usa con la altura de alimentación.",
+    },
+    "help.geometry.elements": {
+        Language.ENGLISH: "Number of elements in the Yagi or beam.",
+        Language.SPANISH: "Cantidad de elementos del Yagi o del haz.",
+    },
+    "help.design_from_frequency.loop_shape": {
+        Language.ENGLISH: "Loop shape used by the estimator: round loop, quad, or delta.",
+        Language.SPANISH: "Forma de bucle usada por el estimador: bucle redondo, quad o delta.",
+    },
+    "help.design_from_frequency.vertical_form": {
+        Language.ENGLISH: "Vertical radiator type: quarter wave, half wave, or 5/8 wave.",
+        Language.SPANISH: "Tipo de radiador vertical: cuarto de onda, media onda o 5/8 de onda.",
+    },
+    "help.design_from_frequency.j_pole_variant": {
+        Language.ENGLISH: "J-pole geometry: classic J-pole or folded Slim Jim.",
+        Language.SPANISH: "Geometría J-pole: J-pole clásica o Slim Jim plegada.",
+    },
+    "help.design_from_frequency.fan_bands": {
+        Language.ENGLISH: "Comma-separated design frequencies for each fan-dipole element.",
+        Language.SPANISH: "Frecuencias de diseño separadas por comas para cada elemento del dipolo abanico.",
+    },
+    "help.design_from_frequency.estimate": {
+        Language.ENGLISH: "Compute dimensions from the current inputs; edited dimensions change only after Apply.",
+        Language.SPANISH: "Calculá dimensiones con los valores actuales; las dimensiones editadas cambian solo al aplicar.",
+    },
+    "help.design_from_frequency.apply": {
+        Language.ENGLISH: "Apply the estimated dimensions to the current template.",
+        Language.SPANISH: "Aplicá las dimensiones estimadas a la plantilla actual.",
+    },
+    "help.design_from_frequency.refine_after_apply": {
+        Language.ENGLISH: "Open the family optimizer after applying the estimate.",
+        Language.SPANISH: "Abrí el optimizador de la familia después de aplicar la estimación.",
+    },
+    "help.g5rv.line_option": {
+        Language.ENGLISH: "Published matching-line preset used by the G5RV or ZS6BKW model.",
+        Language.SPANISH: "Preset publicado de línea de adaptación usado por el modelo G5RV o ZS6BKW.",
+    },
+    "help.g5rv.feed_height": {
+        Language.ENGLISH: "Height of the feed line above ground.",
+        Language.SPANISH: "Altura de la línea de alimentación sobre el suelo.",
+    },
+    "help.zs6bkw.variant": {
+        Language.ENGLISH: "Published ZS6BKW variant used for the matching-line preset.",
+        Language.SPANISH: "Variante publicada del ZS6BKW usada para el preset de línea de adaptación.",
+    },
+    "help.element_optimize.band": {
+        Language.ENGLISH: "Band used to set the target frequency and band edges.",
+        Language.SPANISH: "Banda usada para fijar la frecuencia objetivo y los bordes de banda.",
+    },
+    "help.element_optimize.weight_gain": {
+        Language.ENGLISH: "Weight of forward gain in the optimization score; zero disables it.",
+        Language.SPANISH: "Peso de la ganancia directa en la puntuación; cero la desactiva.",
+    },
+    "help.element_optimize.weight_fb": {
+        Language.ENGLISH: "Weight of front-to-back ratio in the optimization score; zero disables it.",
+        Language.SPANISH: "Peso de la relación delante/atrás en la puntuación; cero la desactiva.",
+    },
+    "help.element_optimize.weight_swr": {
+        Language.ENGLISH: "Weight of SWR in the optimization score; zero disables it.",
+        Language.SPANISH: "Peso de la ROE en la puntuación; cero la desactiva.",
+    },
+    "help.element_optimize.weight_efficiency": {
+        Language.ENGLISH: "Weight of radiation efficiency in the optimization score; zero disables it.",
+        Language.SPANISH: "Peso de la eficiencia de radiación en la puntuación; cero la desactiva.",
+    },
+    "help.yagi_optimize.bound": {
+        Language.ENGLISH: "Maximum percent change allowed for each optimized dimension.",
+        Language.SPANISH: "Cambio porcentual máximo permitido en cada dimensión optimizada.",
+    },
+    "help.yagi_optimize.samples": {
+        Language.ENGLISH: "Samples per variable and pass; more samples improve the search but increase runtime.",
+        Language.SPANISH: "Muestras por variable y pasada; más muestras mejoran la búsqueda pero aumentan el tiempo.",
+    },
+    "help.yagi_optimize.passes": {
+        Language.ENGLISH: "Optimization passes; more passes refine the result and increase runtime.",
+        Language.SPANISH: "Pasadas de optimización; más pasadas refinan el resultado y aumentan el tiempo.",
+    },
+    "help.band_analysis.preset": {
+        Language.ENGLISH: "Preset band selection; Custom keeps the checked bands and point counts.",
+        Language.SPANISH: "Selección de bandas predefinida; Personalizado conserva las bandas marcadas y sus puntos.",
+    },
+    "help.band_analysis.points": {
+        Language.ENGLISH: "Frequency points per band; more points resolve narrow features but increase runtime.",
+        Language.SPANISH: "Puntos de frecuencia por banda; más puntos resuelven detalles estrechos pero aumentan el tiempo.",
+    },
+    "help.band_analysis.table": {
+        Language.ENGLISH: "Band plan used by the analysis. Check a band and set its frequency points.",
+        Language.SPANISH: "Plan de bandas usado por el análisis. Marcá una banda y fijá sus puntos de frecuencia.",
+    },
+    "help.convergence.table": {
+        Language.ENGLISH: "Segmentation-density ladder from the self-consistency study.",
+        Language.SPANISH: "Escalera de densidad de segmentación del estudio de autoconsistencia.",
+    },
+    "help.convergence.column.density": {
+        Language.ENGLISH: "Relative segmentation density compared with the baseline.",
+        Language.SPANISH: "Densidad de segmentación relativa respecto de la base.",
+    },
+    "help.convergence.column.segments": {
+        Language.ENGLISH: "Total number of wire segments in this run.",
+        Language.SPANISH: "Cantidad total de segmentos de hilo en esta corrida.",
+    },
+    "help.convergence.column.resistance": {
+        Language.ENGLISH: "Feed-point resistance at the study frequency.",
+        Language.SPANISH: "Resistencia en el punto de alimentación en la frecuencia del estudio.",
+    },
+    "help.convergence.column.reactance": {
+        Language.ENGLISH: "Feed-point reactance at the study frequency.",
+        Language.SPANISH: "Reactancia en el punto de alimentación en la frecuencia del estudio.",
+    },
+    "help.convergence.column.magnitude": {
+        Language.ENGLISH: "Feed-point impedance magnitude at the study frequency.",
+        Language.SPANISH: "Magnitud de la impedancia de alimentación en la frecuencia del estudio.",
+    },
+    "help.convergence.column.swr": {
+        Language.ENGLISH: "SWR at the study frequency.",
+        Language.SPANISH: "ROE en la frecuencia del estudio.",
+    },
+    "help.convergence.column.gain": {
+        Language.ENGLISH: "Maximum power gain at the study frequency.",
+        Language.SPANISH: "Ganancia de potencia máxima en la frecuencia del estudio.",
+    },
+    "help.convergence.column.takeoff": {
+        Language.ENGLISH: "Takeoff angle of the maximum sampled gain.",
+        Language.SPANISH: "Ángulo de salida de la ganancia máxima muestreada.",
+    },
+    "help.convergence.column.status": {
+        Language.ENGLISH: "Run status for this density step.",
+        Language.SPANISH: "Estado de la corrida para este paso de densidad.",
+    },
+    "help.antenna_catalog.search": {
+        Language.ENGLISH: "Filter templates by name, description, family, or evidence label.",
+        Language.SPANISH: "Filtrá plantillas por nombre, descripción, familia o etiqueta de evidencia.",
+    },
+    "help.antenna_catalog.list": {
+        Language.ENGLISH: "Available antenna templates; select one to see its details.",
+        Language.SPANISH: "Plantillas de antena disponibles; seleccioná una para ver sus detalles.",
+    },
+    "help.antenna_catalog.detail": {
+        Language.ENGLISH: "Template description, family, and evidence label. Built-in/published models are documented; experimental models are exploratory.",
+        Language.SPANISH: "Descripción, familia y etiqueta de evidencia. Los modelos integrados/publicados están documentados; los experimentales son exploratorios.",
+    },
+    "help.construction.save_html": {
+        Language.ENGLISH: "Save the construction sheet as a standalone HTML file.",
+        Language.SPANISH: "Guardá la hoja de construcción como archivo HTML autónomo.",
+    },
+    "help.construction.save_pdf": {
+        Language.ENGLISH: "Save the construction sheet as a native PDF.",
+        Language.SPANISH: "Guardá la hoja de construcción como PDF nativo.",
+    },
+    "help.construction.save_package": {
+        Language.ENGLISH: "Save a package with the sheet and its linked images.",
+        Language.SPANISH: "Guardá un paquete con la hoja y sus imágenes vinculadas.",
+    },
+    "help.preferences.language": {
+        Language.ENGLISH: "Interface language; changes apply after accepting preferences.",
+        Language.SPANISH: "Idioma de la interfaz; los cambios se aplican al aceptar las preferencias.",
+    },
+    "help.preferences.font_size": {
+        Language.ENGLISH: "Interface font size; affects widgets and charts after applying.",
+        Language.SPANISH: "Tamaño de fuente de la interfaz; afecta widgets y gráficos al aplicar.",
+    },
+    "help.loads.table": {
+        Language.ENGLISH: "Loads attached to the selected wires. Select a row to remove it.",
+        Language.SPANISH: "Cargas asociadas a los hilos seleccionados. Seleccioná una fila para quitarla.",
+    },
+    "help.transmission_lines.table": {
+        Language.ENGLISH: "Transmission lines between wire points. Select a row to remove it.",
+        Language.SPANISH: "Líneas de transmisión entre puntos de hilos. Seleccioná una fila para quitarla.",
+    },
+    "help.custom.wire_table": {
+        Language.ENGLISH: "Wire coordinates are right-handed with X east, Y north, and Z up; values use the displayed length unit.",
+        Language.SPANISH: "Las coordenadas de los hilos son dextrógiras con X al este, Y al norte y Z hacia arriba; los valores usan la unidad de longitud mostrada.",
+    },
+    "help.balun_loss.enabled": {
+        Language.ENGLISH: "Include the balun insertion-loss model in the feed-chain cascade.",
+        Language.SPANISH: "Incluí el modelo de pérdida de inserción del balun en la cadena de alimentación.",
+    },
+    "help.feed_line.enabled": {
+        Language.ENGLISH: "Include a feed line in the transmitter-side cascade.",
+        Language.SPANISH: "Incluí una línea de alimentación en la cadena del lado del transmisor.",
+    },
+    "help.matching_network.enabled": {
+        Language.ENGLISH: "Include the project matching network in the feed chain.",
+        Language.SPANISH: "Incluí la red de adaptación del proyecto en la cadena de alimentación.",
     },
     "help.action.cancel": {
         Language.ENGLISH: "Stop the running simulation or analysis.",
@@ -3153,6 +3718,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Vertical type",
         Language.SPANISH: "Tipo de vertical",
     },
+    "design_from_frequency.j_pole_variant": {
+        Language.ENGLISH: "J-pole variant",
+        Language.SPANISH: "Variante J-pole",
+    },
     "design_from_frequency.fan_bands": {
         Language.ENGLISH: "Band frequencies (MHz, comma-separated)",
         Language.SPANISH: "Frecuencias de banda (MHz, separadas por coma)",
@@ -3616,6 +4185,15 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Name shown in the project title and saved in the project file.",
         Language.SPANISH: "Nombre que aparece en el título del proyecto y se guarda en el archivo.",
     },
+    "help.variant.label": {
+        Language.ENGLISH: (
+            "Active design variant. Switching variants loads its parameters and stored results."
+        ),
+        Language.SPANISH: (
+            "Variante de diseño activa. Al cambiar de variante se cargan sus "
+            "parámetros y resultados guardados."
+        ),
+    },
     "help.field.reference_impedance": {
         Language.ENGLISH: (
             "Impedance used for the reported SWR; it does not change the antenna model."
@@ -3672,6 +4250,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.field.sweep": {
         Language.ENGLISH: "Frequency range used for the impedance and SWR sweep.",
         Language.SPANISH: "Rango de frecuencias usado para el barrido de impedancia y ROE.",
+    },
+    "help.sweep.mode": {
+        Language.ENGLISH: (
+            "Auto follows the template or band plan; Custom uses the start, stop, "
+            "and point values below."
+        ),
+        Language.SPANISH: (
+            "Automático sigue la plantilla o el plan de bandas; Personalizado usa "
+            "los valores de inicio, fin y puntos de abajo."
+        ),
     },
     "help.field.sweep_enabled": {
         Language.ENGLISH: "Adds a frequency sweep instead of a single-frequency run.",
@@ -5606,6 +6194,130 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "descriptivos."
         ),
     },
+    "help.results.metric.bandwidth": {
+        Language.ENGLISH: (
+            "Contiguous SWR ≤ 2.0 range around the selected frequency. A boundary "
+            "beyond the sweep is unbracketed."
+        ),
+        Language.SPANISH: (
+            "Rango contiguo con ROE ≤ 2,0 alrededor de la frecuencia seleccionada. "
+            "Un borde fuera del barrido queda sin bordes."
+        ),
+    },
+    "help.results.metric.hpbw_azimuth": {
+        Language.ENGLISH: (
+            "-3 dB width of the azimuth cut through the sampled maximum-gain "
+            "direction; 0/360 wrapping is handled."
+        ),
+        Language.SPANISH: (
+            "Ancho a -3 dB del corte de azimut por la dirección de máxima ganancia "
+            "muestreada; contempla el cruce 0/360."
+        ),
+    },
+    "help.results.metric.hpbw_elevation": {
+        Language.ENGLISH: (
+            "-3 dB width of the elevation cut through the sampled maximum-gain "
+            "direction; theta is measured from the zenith."
+        ),
+        Language.SPANISH: (
+            "Ancho a -3 dB del corte de elevación por la dirección de máxima "
+            "ganancia muestreada; theta se mide desde el cenit."
+        ),
+    },
+    "help.results.metric.front_to_back": {
+        Language.ENGLISH: (
+            "Forward maximum minus the gain 180° away in azimuth at the same elevation."
+        ),
+        Language.SPANISH: "Máximo frontal menos la ganancia a 180° en azimut a la misma elevación.",
+    },
+    "help.results.metric.sidelobe": {
+        Language.ENGLISH: (
+            "Largest local maximum other than the main peak, relative to the main "
+            "peak; limited by the angular grid."
+        ),
+        Language.SPANISH: (
+            "Mayor máximo local distinto del principal, relativo al pico; limitado "
+            "por la grilla angular."
+        ),
+    },
+    "help.results.metric.takeoff": {
+        Language.ENGLISH: (
+            "Elevation above the horizon (90 - theta) at the maximum sampled power gain."
+        ),
+        Language.SPANISH: (
+            "Elevación sobre el horizonte (90 - theta) en la máxima ganancia de "
+            "potencia muestreada."
+        ),
+    },
+    "help.results.metric.efficiency": {
+        Language.ENGLISH: "Structure radiation efficiency from the power budget.",
+        Language.SPANISH: "Eficiencia de radiación de estructura según el balance de potencia.",
+    },
+    "help.results.metric.directivity": {
+        Language.ENGLISH: (
+            "Directivity removes structure losses from power gain; feed-chain and "
+            "mismatch losses are excluded."
+        ),
+        Language.SPANISH: (
+            "La directividad quita las pérdidas de estructura de la ganancia de "
+            "potencia; excluye pérdidas de cadena y desadaptación."
+        ),
+    },
+    "help.results.metric.realized": {
+        Language.ENGLISH: (
+            "Realized gain includes mismatch and the transmitter-side feed-chain "
+            "cascade; it is at or below power gain."
+        ),
+        Language.SPANISH: (
+            "La ganancia realizada incluye la desadaptación y la cadena de "
+            "alimentación del transmisor; es igual o menor que la ganancia de "
+            "potencia."
+        ),
+    },
+    "help.results.metric.axial_ratio": {
+        Language.ENGLISH: (
+            "20 log10(max(AR, 1/AR)); 0 dB is circular, higher values are more linear."
+        ),
+        Language.SPANISH: "20 log10(máx(AR, 1/AR)); 0 dB es circular, valores mayores son más lineales.",
+    },
+    "help.results.metric.polarization": {
+        Language.ENGLISH: (
+            "Sense derived from the stored polarization: RHCP, LHCP, linear, or the raw label."
+        ),
+        Language.SPANISH: (
+            "Sentido derivado de la polarización guardada: RHCP, LHCP, lineal o la "
+            "etiqueta original."
+        ),
+    },
+    "help.results.metric.cp_gain": {
+        Language.ENGLISH: (
+            "Co-pol CP gain = total gain plus the elliptical mismatch loss; a "
+            "heuristic projection, not a validated CP reference."
+        ),
+        Language.SPANISH: (
+            "Ganancia CP copolar = ganancia total más la pérdida por desadaptación "
+            "elíptica; proyección heurística, no referencia CP validada."
+        ),
+    },
+    "help.results.metric.xpd": {
+        Language.ENGLISH: (
+            "Cross-pol discrimination = 20 log10((AR + 1)/(AR - 1)); infinite for "
+            "perfect circular polarization."
+        ),
+        Language.SPANISH: (
+            "Discriminación cross-pol = 20 log10((AR + 1)/(AR - 1)); infinita para "
+            "polarización circular perfecta."
+        ),
+    },
+    "help.results.metric.resolution": {
+        Language.ENGLISH: (
+            "Angular spacing of the stored far-field samples, not a solver error estimate."
+        ),
+        Language.SPANISH: (
+            "Separación angular de las muestras de campo lejano guardadas, no una "
+            "estimación de error del solver."
+        ),
+    },
     "help.results.create_matching_network": {
         Language.ENGLISH: (
             "Create a project matching network from the raw primary-side feed "
@@ -5742,6 +6454,37 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "desplazamiento son independientes. Al activar el enlace, Construcción "
             "cambia a 3D y se adopta la cámara de geometría; al volver a Construcción, "
             "el enlace se desactiva."
+        ),
+    },
+    "help.geometry.view": {
+        Language.ENGLISH: (
+            "Construction shows the dimensioned sketch; 3D shows the interactive "
+            "geometry and linked pattern lobe."
+        ),
+        Language.SPANISH: (
+            "Construcción muestra el croquis acotado; 3D muestra la geometría "
+            "interactiva y el lóbulo del patrón enlazado."
+        ),
+    },
+    "help.geometry.vertical_scale": {
+        Language.ENGLISH: (
+            "Vertical exaggeration for the 3D geometry view. It changes the display "
+            "only, not the antenna model."
+        ),
+        Language.SPANISH: (
+            "Exageración vertical de la vista 3D de geometría. Cambia solo la "
+            "visualización, no el modelo de antena."
+        ),
+    },
+    "help.geometry.zoom": {
+        Language.ENGLISH: (
+            "Selected zoom factor for the sketch. Use the mouse wheel to zoom, drag "
+            "to pan, or double-click to reset; + and - also zoom."
+        ),
+        Language.SPANISH: (
+            "Factor de zoom seleccionado para el croquis. Usá la rueda para acercar, "
+            "arrastrá para desplazar o doble clic para restablecer; + y - también "
+            "acercan."
         ),
     },
     "help.section.feed_matching": {
@@ -6064,6 +6807,28 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.measurement.session": {
         Language.ENGLISH: "Optional field session that groups measurements taken under the same setup.",
         Language.SPANISH: "Sesión de campo opcional que agrupa mediciones tomadas con la misma instalación.",
+    },
+    "help.measurement.select": {
+        Language.ENGLISH: "Imported measurement used for the chart, table, and details.",
+        Language.SPANISH: "Medición importada usada para el gráfico, la tabla y los detalles.",
+    },
+    "help.measurement.metric": {
+        Language.ENGLISH: (
+            "Quantity plotted against the simulated sweep: SWR, resistance, "
+            "reactance, or impedance magnitude."
+        ),
+        Language.SPANISH: (
+            "Cantidad graficada contra el barrido simulado: ROE, resistencia, "
+            "reactancia o magnitud de impedancia."
+        ),
+    },
+    "help.measurement.edit": {
+        Language.ENGLISH: "Edit the selected measurement's metadata and stored samples.",
+        Language.SPANISH: "Editá los metadatos y las muestras guardadas de la medición seleccionada.",
+    },
+    "help.measurement.delete": {
+        Language.ENGLISH: "Delete the selected measurement from the project after confirmation.",
+        Language.SPANISH: "Eliminá la medición seleccionada del proyecto tras confirmar.",
     },
     "help.measurement.uncertainty.title": {
         Language.ENGLISH: "Documentation and comparison limits for the selected measurement.",
@@ -6754,6 +7519,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.action.simulate": {
         Language.ENGLISH: "Save the current form values and run the solver.",
         Language.SPANISH: "Guardá los valores actuales del formulario y ejecutá el solver.",
+    },
+    "help.action.design_from_frequency": {
+        Language.ENGLISH: (
+            "Estimate the current template's dimensions from its design "
+            "frequency. Disabled when the template has no frequency-first "
+            "estimator."
+        ),
+        Language.SPANISH: (
+            "Estimá las dimensiones de la plantilla actual desde su frecuencia "
+            "de diseño. Se deshabilita cuando la plantilla no tiene estimador "
+            "desde frecuencia."
+        ),
     },
     "help.action.analyze_bands": {
         Language.ENGLISH: "Run the current design over a selected set of amateur bands.",

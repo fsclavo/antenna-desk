@@ -22,6 +22,7 @@ from ...domain.antennas.zepp import (
     zepp_starting_parameters,
 )
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -212,6 +213,11 @@ class ZeppForm(QWidget):
         self._ground_presets.retranslate()
         self._labels.retranslate()
         self._starting.setText(self._translator.t("zepp.starting_dimensions"))
+        apply_help(
+            self._starting,
+            self._translator,
+            "action.load_starting_dimensions",
+        )
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(
             self._ground,

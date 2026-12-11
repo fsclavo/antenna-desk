@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 from ...domain.antennas.j_pole import JPoleParameters
 from ...domain.antennas.materials import COPPER, ConductorMaterial
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_template_material_combo,
@@ -244,6 +245,7 @@ class JPoleForm(QWidget):
         self._ground_presets.retranslate()
         self._labels.retranslate()
         self._folded.setText(self._translator.t("j_pole.folded"))
+        apply_help(self._folded, self._translator, "j_pole.folded")
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(
             self._ground,

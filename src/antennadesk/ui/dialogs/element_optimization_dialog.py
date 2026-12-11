@@ -44,6 +44,7 @@ from ...domain.optimization.pareto import ParetoObjectives, pareto_ranks
 from ...domain.optimization.synthesis import SynthesisTarget
 from ...domain.simulation.bands import amateur_band_for
 from ...domain.simulation.spec import SimulationSpec
+from ..help import apply_form_help
 from ..i18n import Translator
 from ..units import UnitSystem, length_from_m, length_unit_key
 from ..widgets.task_progress import TaskProgressBar, TaskProgressState
@@ -240,7 +241,24 @@ class ElementOptimizationDialog(ToolDialogFrame):
         self._label_samples = QLabel(translator.t("yagi_optimize.samples"), self)
         self._label_passes = QLabel(translator.t("yagi_optimize.passes"), self)
 
+        for label, key in (
+            (self._label_objective, "optimize.objective"),
+            (self._label_band, "element_optimize.band"),
+            (self._label_frequency, "synthesis.target_frequency"),
+            (self._label_r, "synthesis.target_resistance"),
+            (self._label_x, "synthesis.target_reactance"),
+            (self._label_weight_gain, "element_optimize.weight_gain"),
+            (self._label_weight_fb, "element_optimize.weight_fb"),
+            (self._label_weight_swr, "element_optimize.weight_swr"),
+            (self._label_weight_efficiency, "element_optimize.weight_efficiency"),
+            (self._label_bound, "yagi_optimize.bound"),
+            (self._label_evaluations, "optimize.max_evaluations"),
+            (self._label_samples, "yagi_optimize.samples"),
+            (self._label_passes, "yagi_optimize.passes"),
+        ):
+            label.setObjectName(key)
         form = QFormLayout()
+        self._form = form
         form.addRow(self._label_objective, self._objective)
         if self._band is not None:
             form.addRow(self._label_band, self._band)
@@ -255,6 +273,7 @@ class ElementOptimizationDialog(ToolDialogFrame):
         form.addRow(self._label_evaluations, self._max_evaluations)
         form.addRow(self._label_samples, self._samples)
         form.addRow(self._label_passes, self._passes)
+        apply_form_help(form, translator)
 
         self._evaluations = QTableWidget(0, 11, self)
         self._evaluations.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -357,6 +376,7 @@ class ElementOptimizationDialog(ToolDialogFrame):
             _EVAL_PARETO,
             self._objective_value() is not ElementOptimizationObjective.MULTI_OBJECTIVE,
         )
+        apply_form_help(self._form, self._translator)
 
     def _populate_table(self) -> None:
         self._updating = True

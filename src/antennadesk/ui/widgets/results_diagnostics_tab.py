@@ -24,7 +24,7 @@ from ...domain.simulation.metrics import decision_metrics
 from ...domain.simulation.result import FrequencyResult, SimulationResult, SimulationStatus
 from ...reporting.design_summary import design_evidence_rows
 from ...reporting.result_summary import representative_gain_frequency
-from ..help import apply_help
+from ..help import apply_help, help_text
 from ..i18n import Translator
 
 CONFIDENCE_TOPICS: tuple[str, ...] = (
@@ -233,8 +233,12 @@ class DiagnosticsTab(QWidget):
         )
         self._decision_table.setRowCount(len(rows))
         for row, (key, value) in enumerate(rows):
-            self._decision_table.setItem(row, 0, QTableWidgetItem(t(key)))
+            row_help = help_text(self._translator, key) or ""
+            label_item = QTableWidgetItem(t(key))
+            label_item.setToolTip(row_help)
+            self._decision_table.setItem(row, 0, label_item)
             item = QTableWidgetItem(value)
+            item.setToolTip(row_help)
             item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self._decision_table.setItem(row, 1, item)
         self._decision_table.resizeColumnsToContents()

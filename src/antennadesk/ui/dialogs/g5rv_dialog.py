@@ -44,6 +44,7 @@ from ..units import (
     radius_from_m,
     radius_to_m,
 )
+from ..widgets.form_i18n import add_help_row
 from ..widgets.form_units import LengthField, LengthFieldSpec, apply_radius_units
 from ..widgets.ground_presets import GroundPresetController
 
@@ -157,18 +158,18 @@ class G5RVDialog(QDialog):
         self._geometry.setWordWrap(True)
 
         form = QFormLayout()
-        form.addRow(translator.t("field.frequency"), self._frequency)
-        form.addRow(translator.t("field.height"), self._height)
-        form.addRow(translator.t("g5rv.feed_height"), self._feed_height)
-        form.addRow(translator.t("field.azimuth"), self._azimuth)
-        form.addRow(translator.t("g5rv.wire_radius"), self._radius)
-        form.addRow(translator.t("g5rv.line_option"), self._line_option)
-        form.addRow(translator.t("g5rv.velocity_factor"), self._velocity)
-        form.addRow(translator.t("field.material"), self._material)
-        form.addRow(translator.t("field.ground"), self._ground)
-        form.addRow(translator.t("field.soil_preset"), self._soil)
-        form.addRow(translator.t("field.permittivity"), self._permittivity)
-        form.addRow(translator.t("field.conductivity"), self._conductivity)
+        add_help_row(form, translator, "field.frequency", self._frequency, parent=self)
+        add_help_row(form, translator, "field.height", self._height, parent=self)
+        add_help_row(form, translator, "g5rv.feed_height", self._feed_height, parent=self)
+        add_help_row(form, translator, "field.azimuth", self._azimuth, parent=self)
+        add_help_row(form, translator, "g5rv.wire_radius", self._radius, parent=self)
+        add_help_row(form, translator, "g5rv.line_option", self._line_option, parent=self)
+        add_help_row(form, translator, "g5rv.velocity_factor", self._velocity, parent=self)
+        add_help_row(form, translator, "field.material", self._material, parent=self)
+        add_help_row(form, translator, "field.ground", self._ground, parent=self)
+        add_help_row(form, translator, "field.soil_preset", self._soil, parent=self)
+        add_help_row(form, translator, "field.permittivity", self._permittivity, parent=self)
+        add_help_row(form, translator, "field.conductivity", self._conductivity, parent=self)
 
         hint = QLabel(translator.t("g5rv.hint"), self)
         hint.setWordWrap(True)

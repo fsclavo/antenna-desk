@@ -143,6 +143,7 @@ class CurrentsTab(QWidget):
 
         self._currents_frequency_label.setText(self._translator.t("currents.frequency"))
         apply_help(self._currents_plot, self._translator, "chart.currents")
+        apply_help(self._currents_frequency_label, self._translator, "currents.frequency")
         apply_help(self._currents_frequency, self._translator, "currents.frequency")
 
     def apply_theme(self) -> None:

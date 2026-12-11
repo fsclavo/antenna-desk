@@ -31,6 +31,7 @@ from ...application.use_cases.run_convergence_study import (
 from ...domain.antennas.antenna import AntennaModel
 from ...domain.simulation.convergence import ConvergenceResult, convergence_csv
 from ...domain.simulation.spec import SimulationSpec
+from ..help import apply_help
 from ..i18n import Translator
 from ..workers.convergence_worker import ConvergenceWorker
 from ..workers.task_runner import TaskRunner
@@ -85,6 +86,14 @@ class ConvergenceDialog(QDialog):
         self._table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self._table.verticalHeader().setVisible(False)
         self._table.horizontalHeader().setStretchLastSection(True)
+        apply_help(self._table, translator, "convergence.table")
+        header_text = translator.t("help.convergence.table")
+        self._table.horizontalHeader().setToolTip(header_text)
+        self._table.horizontalHeader().setAccessibleDescription(header_text)
+        for column, key in enumerate(_COLUMNS):
+            item = self._table.horizontalHeaderItem(column)
+            if item is not None:
+                item.setToolTip(translator.t(f"help.{key}"))
 
         self._cancel_button = QPushButton(translator.t("action.cancel"), self)
         self._cancel_button.clicked.connect(self._cancel)

@@ -36,6 +36,8 @@ def test_help_resolution_order_and_missing_keys() -> None:
     dipole_transformer = help_text(translator, "field.transformer_ratio", family="dipole")
     hint = help_text(translator, "yagi.polarization")
     missing = help_text(translator, "field.unknown")
+    full_key = help_text(translator, "help.field.height")
+    missing_full_key = help_text(translator, "help.field.unknown")
 
     assert explicit == family
     assert "horizontal wire" in (explicit or "")
@@ -46,6 +48,8 @@ def test_help_resolution_order_and_missing_keys() -> None:
     assert "2:1" in (dipole_transformer or "")
     assert "polarization" in (hint or "").lower()
     assert missing is None
+    assert full_key == shared
+    assert missing_full_key is None
 
 
 def test_family_specific_labels_resolve_help() -> None:
@@ -207,6 +211,20 @@ def test_apply_help_clears_a_missing_key_instead_of_showing_it(
     assert label.accessibleDescription() == ""
 
 
+def test_apply_help_accepts_a_full_help_key(qtbot: QtBot) -> None:
+    translator = Translator(Language.ENGLISH)
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    label = QLabel(parent)
+
+    apply_help(label, translator, "help.field.height")
+
+    assert label.toolTip() == help_text(translator, "field.height")
+    assert "selected ground model" in label.toolTip()
+    assert label.whatsThis() == label.toolTip()
+    assert label.accessibleDescription() == label.toolTip()
+
+
 def test_main_window_sections_actions_and_tabs_have_help(window) -> None:  # type: ignore[no-untyped-def]
     assert "Antenna type" in window._design_panel.toolTip()
     assert "solver timeout" in window._solver_group.toolTip()
@@ -361,6 +379,119 @@ def test_results_view_exposes_help_and_accessibility(qtbot: QtBot) -> None:
 
     assert "Resistencia" in view._impedance_plot.toolTip()
     assert "Evidencia" in view._confidence_group.toolTip()
+
+
+def test_pattern_help_covers_cp_overlay_and_axial_ratio(qtbot: QtBot) -> None:
+    translator = Translator(Language.ENGLISH)
+    view = ResultsView(translator)
+    qtbot.addWidget(view)
+
+    for widget in (
+        view._cp_gain_overlay,
+        view._ar_azimuth_plot,
+        view._ar_elevation_plot,
+    ):
+        assert widget.toolTip()
+        assert widget.whatsThis() == widget.toolTip()
+        assert widget.accessibleDescription() == widget.toolTip()
+
+    assert "same-sense" in view._cp_gain_overlay.toolTip()
+    assert "0 dB is circular" in view._ar_azimuth_plot.toolTip()
+    assert "0 dB is circular" in view._ar_elevation_plot.toolTip()
+
+    translator.set_language(Language.SPANISH)
+    view.retranslate()
+
+    assert "mismo sentido" in view._cp_gain_overlay.toolTip()
+    assert "0 dB es circular" in view._ar_azimuth_plot.toolTip()
+    assert "0 dB es circular" in view._ar_elevation_plot.toolTip()
+
+
+def test_estimate_dimensions_help_tracks_enabled_and_disabled(
+    window,  # type: ignore[no-untyped-def]
+    monkeypatch,  # type: ignore[no-untyped-def]
+) -> None:
+    enabled = window._estimate_button.toolTip()
+    assert "Estimate the current template" in enabled
+    assert "frequency-first estimator" in enabled
+    assert window._estimate_button.whatsThis() == enabled
+    assert window._estimate_button.accessibleDescription() == enabled
+    assert window._design_from_frequency_action.toolTip() == enabled
+    assert window._design_from_frequency_action.whatsThis() == enabled
+
+    monkeypatch.setattr(main_window_module, "supports_estimation", lambda _params: False)
+    window._update_actions()
+
+    disabled = window._estimate_button.toolTip()
+    assert "Estimate the current template" in disabled
+    assert "no frequency-first estimator" in disabled
+    assert window._estimate_button.whatsThis() == disabled
+    assert window._design_from_frequency_action.toolTip() == disabled
+
+    window._set_language(Language.SPANISH)
+
+    spanish = window._estimate_button.toolTip()
+    assert "Estimá las dimensiones" in spanish
+    assert "estimador desde frecuencia" in spanish
+
+
+def test_simulation_geometry_toolbar_and_status_help(
+    window,  # type: ignore[no-untyped-def]
+) -> None:
+    for label, control in (
+        (window._sweep_mode_label, window._sweep_mode),
+        (window._sweep_start_label, window._sweep_start),
+        (window._sweep_stop_label, window._sweep_stop),
+        (window._sweep_points_label, window._sweep_points),
+    ):
+        assert control.toolTip()
+        assert label.toolTip() == control.toolTip()
+        assert control.whatsThis() == control.toolTip()
+        assert control.accessibleDescription() == control.toolTip()
+    assert "Auto follows" in window._sweep_mode.toolTip()
+    assert "start, stop" in window._sweep_mode.toolTip()
+    assert not window._sweep_start.isEnabled()
+    assert window._sweep_start.toolTip()
+
+    assert window._custom_pattern_resolution.toolTip()
+    assert window._custom_pattern_label.toolTip() == (window._custom_pattern_resolution.toolTip())
+    assert "angular step" in window._custom_pattern_resolution.toolTip().lower()
+    assert window._custom_pattern_frequency_label.toolTip() == (
+        window._custom_pattern_frequency_mode.toolTip()
+    )
+    assert "snapshot" in window._custom_pattern_frequency_mode.toolTip().lower()
+
+    for label, control in (
+        (window._view_label, window._view_combo),
+        (window._height_label, window._height_combo),
+        (window._zoom_label, window._zoom_combo),
+    ):
+        assert control.toolTip()
+        assert label.toolTip() == control.toolTip()
+        assert control.whatsThis() == control.toolTip()
+        assert control.accessibleDescription() == control.toolTip()
+    assert "dimensioned sketch" in window._view_combo.toolTip()
+    assert "display only" in window._height_combo.toolTip()
+    assert "mouse wheel" in window._zoom_combo.toolTip().lower()
+    assert "double-click" in window._zoom_combo.toolTip().lower()
+
+    assert window._project_name_label.toolTip() == window._project_name.toolTip()
+    assert "project title" in window._project_name.toolTip()
+    assert window._variant_label.toolTip() == window._variant_combo.toolTip()
+    assert "variant" in window._variant_combo.toolTip().lower()
+    assert "status" in window._status_label.toolTip().lower()
+    assert window._status_label.whatsThis() == window._status_label.toolTip()
+
+    window._set_language(Language.SPANISH)
+
+    assert "plantilla" in window._sweep_mode.toolTip().lower()
+    assert "paso angular" in window._custom_pattern_resolution.toolTip().lower()
+    assert "instantánea" in window._custom_pattern_frequency_mode.toolTip().lower()
+    assert "croquis" in window._view_combo.toolTip().lower()
+    assert "rueda" in window._zoom_combo.toolTip().lower()
+    assert "proyecto" in window._project_name.toolTip().lower()
+    assert "variante" in window._variant_combo.toolTip().lower()
+    assert "estado" in window._status_label.toolTip().lower()
 
 
 def test_dipole_form_applies_help_to_its_labels_and_controls(qtbot: QtBot) -> None:

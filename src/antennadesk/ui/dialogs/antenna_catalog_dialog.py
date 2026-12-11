@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..fonts import scaled_dialog_size
+from ..help import apply_help
 from ..i18n import Translator
 
 KEY_ROLE = int(Qt.ItemDataRole.UserRole)
@@ -426,6 +427,9 @@ class AntennaCatalogDialog(QDialog):
         self._buttons.rejected.connect(self.reject)
         self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
 
+        apply_help(self._search, translator, "antenna_catalog.search")
+        apply_help(self._list, translator, "antenna_catalog.list")
+        apply_help(self._detail, translator, "antenna_catalog.detail")
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(translator.t("catalog.type"), self))
         layout.addWidget(self._search)

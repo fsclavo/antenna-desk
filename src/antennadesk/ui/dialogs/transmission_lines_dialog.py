@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 from ...domain.antennas.transmission_line import TransmissionLine
 from ...domain.antennas.wire import Wire
 from ..fonts import scaled_dialog_size
-from ..help import apply_row_help
+from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 from ..units import (
     DisplayUnits,
@@ -186,6 +186,10 @@ class TransmissionLinesDialog(QDialog):
                 translator.t("transmission_lines.velocity_factor"),
             ]
         )
+        apply_help(self._table, translator, "transmission_lines.table")
+        header_text = translator.t("help.transmission_lines.table")
+        self._table.horizontalHeader().setToolTip(header_text)
+        self._table.horizontalHeader().setAccessibleDescription(header_text)
         self._update_offset_ranges()
         self._refresh()
 

@@ -23,6 +23,7 @@ from ...domain.antennas.biquad import (
 from ...domain.antennas.material_defaults import default_material_for_template
 from ...domain.antennas.materials import COPPER, ConductorMaterial
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_template_material_combo,
@@ -250,6 +251,11 @@ class BiquadForm(QWidget):
             tuple(f"biquad.kind.{kind.value}" for kind in BiquadKind),
         )
         self._reflector_enabled.setText(self._translator.t("biquad.reflector_enabled"))
+        apply_help(
+            self._reflector_enabled,
+            self._translator,
+            "biquad.reflector_enabled",
+        )
         self._transformer_hint.setText(self._translator.t("biquad.transformer_hint"))
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(

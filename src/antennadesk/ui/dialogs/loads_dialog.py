@@ -155,6 +155,10 @@ class LoadsDialog(QDialog):
                 translator.t("loads.capacitance"),
             ]
         )
+        apply_help(self._table, translator, "loads.table")
+        header_text = translator.t("help.loads.table")
+        self._table.horizontalHeader().setToolTip(header_text)
+        self._table.horizontalHeader().setAccessibleDescription(header_text)
         self._offset.setSuffix(f" {translator.t(length_unit_key(unit_system))}")
         self._update_offset_range()
         self._refresh()

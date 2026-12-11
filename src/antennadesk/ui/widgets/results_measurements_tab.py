@@ -637,6 +637,14 @@ class MeasurementsTab(QWidget):
         header_text = self._translator.t("help.table.measurement")
         self._measurement_table.horizontalHeader().setToolTip(header_text)
         self._measurement_table.horizontalHeader().setAccessibleDescription(header_text)
+        for label, control, key in (
+            (self._measurement_selector_label, self._measurement_selector, "measurement.select"),
+            (self._measurement_metric_label, self._measurement_metric, "measurement.metric"),
+        ):
+            apply_help(label, self._translator, key)
+            apply_help(control, self._translator, key)
+        apply_help(self._measurement_edit, self._translator, "measurement.edit")
+        apply_help(self._measurement_delete, self._translator, "measurement.delete")
         apply_help(self._measurement_sessions, self._translator, "measurement.sessions")
         apply_help(self._measurement_compare, self._translator, "measurement.compare")
         apply_help(self._measurement_tune, self._translator, "measurement.tune")

@@ -20,6 +20,7 @@ from ...domain.antennas.materials import COPPER, ConductorMaterial
 from ...domain.antennas.trap_dipole import TrapDipoleParameters
 from ...domain.design.formulas import half_wave_length_m
 from ...domain.environment.ground import GroundKind, GroundModel
+from ..help import apply_help
 from ..i18n import Translator
 from ..material_combo import (
     populate_material_combo,
@@ -260,6 +261,7 @@ class TrapDipoleForm(QWidget):
         self._ground_presets.retranslate()
         self._labels.retranslate()
         self._start.setText(self._translator.t("trap_dipole.starting_dimensions"))
+        apply_help(self._start, self._translator, "trap_dipole.starting_dimensions")
         retranslate_combo(
             self._orientation,
             self._translator,

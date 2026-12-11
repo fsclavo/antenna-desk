@@ -82,6 +82,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   resonance readout, band-edge guides, and raw matching-network context menu
   now live in `ImpedanceTab`; `ResultsView` dropped from 1,040 to 711 lines. No
   report-format, domain, schema, or numerical change.
+- **Contextual help resolver and known broken tooltips (UX74, 2026-12-11).**
+  `help_text()` accepts full and canonical `help.` keys, the CP overlay and
+  axial-ratio tooltips are populated and define their metrics in EN/ES, and
+  Estimate Dimensions carries help in both enabled and disabled states. Added
+  resolver and regression tests. No layout, solver, schema, report, or
+  numerical change.
+- **Simulation, pattern-settings, geometry, and toolbar help (UX75,
+  2026-12-11).** The sweep mode and fields, custom pattern resolution and
+  frequency count, geometry view/vertical scale/zoom, project name, design
+  variant, and status label now have EN/ES help on both labels and controls.
+  Added focused main-window help tests. No layout, solver, schema, report, or
+  numerical change.
+- **Results pattern, measurements, and decision-metric help (UX76,
+  2026-12-11).** Per-choice power-gain, directivity, and realized-gain
+  definitions; Measurements selector/metric/edit/delete help; matching help
+  on Pattern, Smith, Currents, and Measurements labels; and per-row decision
+  metric definitions. Added focused results-help tests. No numerical or
+  reporting change.
+- **Generator form help completion (UX77, 2026-12-11).** Added the missing
+  EN/ES help for all 24 generator forms, wired nested EndFed/Vertical
+  coil/top-hat controls through `bind_form()`, and covered the non-obvious
+  checkboxes plus add/remove/set-starting actions. Added a 24-form bilingual
+  coverage test. No layout, geometry, solver, schema, report, or numerical
+  change.
+- **Estimate Dimensions and legacy dialog help (UX78, 2026-12-11).** Added
+  row help to Estimate Dimensions, G5RV, ZS6BKW, Zepp, and Doublet, including
+  the dynamic estimator rows and the Estimate/Apply/Open-optimizer actions.
+  Added a shared `add_help_row()` helper and a bilingual legacy-dialog test.
+  No geometry or estimator behavior change.
+- **Remaining tool-dialog help (UX79, 2026-12-11).** Added help to the element
+  optimizer, band-analysis preset/points, convergence table columns, catalog
+  search/list/detail, construction save actions, preferences language/font
+  size, loads/transmission tables, custom wire-coordinate convention, and the
+  balun/feed-line/matching enable checkboxes. Added focused dialog-help tests.
+  No layout or behavior change.
+- **Runtime help-coverage guard and closure (UX80, 2026-12-11).** Added a
+  parameterized guard over the 24 generator forms, the simple tool dialogs,
+  and the Pattern/Measurements controls; extended `HELP_MANIFEST` with the new
+  keys; documented the full-key, nested-form, and per-item help rules; and
+  added the pure resolver test plus a QA record. Manual visual confirmation
+  remains pending. No solver, schema, report, or numerical change.
 
 ### Removed
 
