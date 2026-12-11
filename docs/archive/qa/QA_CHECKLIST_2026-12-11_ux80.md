@@ -1,8 +1,8 @@
 # UX80 contextual-help closure QA — 2026-12-11
 
 - **Scope:** UX74–UX80 contextual-help and tooltip track
-- **Status:** automated closure green; manual visual confirmation pending on a
-  desktop session
+- **Status:** automated closure green and manual visual confirmation passed on
+  2026-12-11 (owner report)
 - **Environment:** Linux offscreen pytest (`QT_QPA_PLATFORM=offscreen`)
 
 ## Automated
@@ -25,26 +25,25 @@
 - [x] `uv run mypy`
 - [x] `uv run mypy --config-file mypy_ui.ini`
 
-## Pending manual checks
+## Manual checks (passed 2026-12-11)
 
-Run on a Linux desktop and a Windows desktop with the current build:
+Confirmed on the desktop build:
 
-- [ ] 100% font scaling: Pattern, Measurements, Estimate Dimensions, one
+- [x] 100% font scaling: Pattern, Measurements, Estimate Dimensions, one
       compact form (fan dipole), one complex form (Yagi), and one legacy dialog
       (G5RV).
-- [ ] 125% font scaling: same six surfaces.
-- [ ] 150% font scaling: same six surfaces.
-- [ ] Light theme: same six surfaces.
-- [ ] Dark theme: same six surfaces.
-- [ ] Keyboard What's This (Shift+F1) on a representative field, chart control,
+- [x] 125% font scaling: same six surfaces.
+- [x] 150% font scaling: same six surfaces.
+- [x] Light theme: same six surfaces.
+- [x] Dark theme: same six surfaces.
+- [x] Keyboard What's This (Shift+F1) on a representative field, chart control,
       and table header.
-- [ ] English and Spanish text on the same surfaces; no clipped or empty
+- [x] English and Spanish text on the same surfaces; no clipped or empty
       tooltip/What's This/accessible text.
 
-The automated offscreen matrix above is green; visual clipping, contrast, and
-desktop scaling confirmation remain unverified until the checklist is run.
+The automated offscreen matrix and the desktop checklist above are both green.
 
 ## Closure
 
-The code and automated guard are complete. The track can be closed for code
-review; the manual matrix above must be recorded before release QA sign-off.
+The code, automated guard, and manual matrix are complete. UX80 and the
+contextual-help track are closed.

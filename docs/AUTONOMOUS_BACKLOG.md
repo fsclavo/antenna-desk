@@ -9,7 +9,7 @@ Currents, Diagnostics, Bands, Pattern, and Impedance/SWR tabs extracted, and
 the hidden sources table plus reporting builders wait for a feature/defect
 trigger. AQ10 is blocked on an owner-approved pilot family plus one release
 after the freeze. UX74–UX80 are implemented 2026-12-11; the contextual-help
-track's automated closure is green, with manual visual QA pending. UX81
+track's automated closure is green and manual visual QA passed. UX81
 is a P2 presentation-only follow-up
 for explicit milliampere display in the Currents tab. New-family product work
 remains paused behind the selective catalog freeze.
@@ -170,9 +170,9 @@ UX78 completed help for Estimate Dimensions and the four legacy family
 dialogs. UX79 completed help for the remaining tool dialogs and secondary
 controls, including table headers and enable/disable checkboxes. UX80 added the
 runtime help-coverage guard, extended the manifest, documented the rules, and
-closed the automated track; manual visual QA remains. The track changes no
-solver, domain model, project schema, container, report format, or numerical
-reference, and adds no dependency.
+closed the track; manual visual QA passed. The track changes no solver, domain
+model, project schema, container, report format, or numerical reference, and
+adds no dependency.
 
 UX81 is a P2 presentation-only follow-up opened 2026-12-11 after a user
 report that the Currents tab labels its y-axis `Current (A (x0.001))`. The
@@ -6164,12 +6164,12 @@ under `docs/archive/qa/`.
 
 ## Contextual help and tooltip coverage (UX74–UX80, planned 2026-12-11)
 
-**Status:** implemented 2026-12-11; automated gate green, manual visual matrix
-pending on a desktop session. **Priority:** closed for code. **Dependencies:**
-UX80 depends on UX74–UX79. **Decision:** no ADR; this is presentation-only and
-follows [`UI_HELP_STYLE.md`](UI_HELP_STYLE.md). Do not add numerical claims:
-reuse the definitions already recorded in
-[`RESULT_METRICS.md`](RESULT_METRICS.md), ADR-0015, and ADR-0060.
+**Status:** done 2026-12-11; automated gate green and manual visual matrix
+passed. **Priority:** closed. **Dependencies:** UX80 depends on UX74–UX79.
+**Decision:** no ADR; this is presentation-only and follows
+[`UI_HELP_STYLE.md`](UI_HELP_STYLE.md). Do not add numerical claims: reuse the
+definitions already recorded in [`RESULT_METRICS.md`](RESULT_METRICS.md),
+ADR-0015, and ADR-0060.
 
 **Motivation:** A 2026-12-11 audit instantiated the main window, all antenna
 generator forms, the Results view, and every dialog that can be built without
@@ -6570,9 +6570,8 @@ controls. Added the pure resolver test
 new UX74–UX79 keys, and documented the full-key, nested-form, per-item combo,
 and `set_help_text()` rules in `UI_HELP_STYLE.md`. Added the QA record at
 `docs/archive/qa/QA_CHECKLIST_2026-12-11_ux80.md`. Automated QA batch: 137
-passed. Full gate: 5,837 passed, 1 skipped in 635.41 s. Manual visual
-confirmation of font scaling, light/dark, Shift+F1, and Spanish remains pending
-on a desktop session; the automated offscreen matrix is green.
+passed. Full gate: 5,837 passed, 1 skipped in 635.41 s. Manual visual QA of
+font scaling, light/dark, Shift+F1, and Spanish passed on the desktop session.
 
 **Cross-cutting test matrix:**
 
@@ -6610,7 +6609,7 @@ on a desktop session; the automated offscreen matrix is green.
 | 4 | UX77 | P1 | M | UX74 | 24 antenna forms, nested forms, checkboxes/actions (done 2026-12-11) |
 | 5 | UX78 | P1 | M | UX74, UX77 shared | Estimate Dimensions and four legacy dialogs (done 2026-12-11) |
 | 6 | UX79 | P2 | M | UX74 | Remaining tool dialogs and secondary controls (done 2026-12-11) |
-| 7 | UX80 | P1 | S–M | UX74–UX79 | Runtime guard, docs, manual QA, closure (automated done 2026-12-11; manual QA pending) |
+| 7 | UX80 | P1 | S–M | UX74–UX79 | Runtime guard, docs, manual QA, closure (done 2026-12-11) |
 
 **Effort:** roughly 2–3 working weeks for a solo maintainer including the
 manual matrix. UX74 alone is a same-day fix and should land before any larger

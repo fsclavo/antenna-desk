@@ -121,8 +121,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   parameterized guard over the 24 generator forms, the simple tool dialogs,
   and the Pattern/Measurements controls; extended `HELP_MANIFEST` with the new
   keys; documented the full-key, nested-form, and per-item help rules; and
-  added the pure resolver test plus a QA record. Manual visual confirmation
-  remains pending. No solver, schema, report, or numerical change.
+  added the pure resolver test plus a QA record. Manual visual QA passed. No
+  solver, schema, report, or numerical change.
 
 ### Removed
 
