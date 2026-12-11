@@ -9,9 +9,9 @@ Currents, Diagnostics, Bands, Pattern, and Impedance/SWR tabs extracted, and
 the hidden sources table plus reporting builders wait for a feature/defect
 trigger. AQ10 is blocked on an owner-approved pilot family plus one release
 after the freeze. UX74–UX80 are implemented 2026-12-11; the contextual-help
-track's automated closure is green and manual visual QA passed. UX81
-is a P2 presentation-only follow-up
-for explicit milliampere display in the Currents tab. New-family product work
+track's automated closure is green and manual visual QA passed. UX81 is
+implemented 2026-12-11 and displays the Currents tab explicitly in
+milliamperes. New-family product work
 remains paused behind the selective catalog freeze.
 
 This is the only active execution queue. It contains shippable items,
@@ -174,20 +174,20 @@ closed the track; manual visual QA passed. The track changes no solver, domain
 model, project schema, container, report format, or numerical reference, and
 adds no dependency.
 
-UX81 is a P2 presentation-only follow-up opened 2026-12-11 after a user
+UX81 is a presentation-only follow-up opened 2026-12-11 after a user
 report that the Currents tab labels its y-axis `Current (A (x0.001))`. The
-plot already scales ticks to milliamperes; the fix is to convert explicitly to
-mA, label the unit, and disable PyQtGraph auto-SI prefixing so tiny currents
-cannot reintroduce the suffix. It changes no domain value, schema, solver,
-container, report, or numerical reference, and adds no dependency. Queue after
-UX80 and before FD1; it is independent of the other tracks. See §UX81.
+fix converts explicitly to mA, labels the unit, and disables PyQtGraph auto-SI
+prefixing so tiny currents cannot reintroduce the suffix. It changes no domain
+value, schema, solver, container, report, or numerical reference, and adds no
+dependency. See §UX81.
 
 FD1–FD5 are a P2 existing-family enhancement track opened 2026-12-11: add a
 horizontal/vertical orientation to the folded dipole, keep the domain and
 schema default horizontal for compatibility, and model the vertical two-wire
-loop so geometry and pattern follow the real installation. It changes no
-solver, antenna family, or dependency. Recommended order: FD1 → FD2 → FD3 →
-FD4 → FD5. See §Folded dipole vertical orientation.
+loop so geometry and pattern follow the real installation. FD1 is done;
+FD2–FD5 remain. It changes no solver, antenna family, or dependency.
+Recommended order: FD2 → FD3 → FD4 → FD5. See §Folded dipole vertical
+orientation.
 
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
 2026-12-01. `nec2c` remains the default. MW6–MW8 are implemented; the optional
@@ -289,7 +289,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
-| FD1 | Folded dipole vertical domain geometry | S–M | none | **Planned 2026-12-11; P2.** Add orientation to `FoldedDipoleParameters`, build the vertical two-wire loop with base-height semantics, and keep the horizontal output unchanged. See §FD1. |
+| FD1 | Folded dipole vertical domain geometry | S–M | none | **Done 2026-12-11; P2.** `FoldedDipoleParameters.orientation` builds the vertical two-wire loop with base-height semantics; horizontal output is unchanged. See §FD1. |
 | FD2 | Folded dipole orientation schema 79 | S | FD1 | **Planned 2026-12-11; P2.** Add the additive payload field; schema-78 projects load horizontal; horizontal and vertical round-trip. See §FD2. |
 | FD3 | Folded dipole editor, vertical preset, and frequency-first | M | FD1; FD2 | **Planned 2026-12-11; P2.** Expose orientation in the shared form, add the vertical catalog/preset route, and make the estimator use base height for vertical. See §FD3. |
 | FD4 | Folded dipole geometry, pattern, reports, and optimizer presentation | M | FD1; FD3 | **Planned 2026-12-11; P2.** Elevation scene, spacing callout, vertical pattern marker, report and optimizer labels. See §FD4. |
@@ -328,7 +328,7 @@ union.
 - `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
   `:444` describes the current container 2/schema 78; `:475` says the project
   has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
-- Current baseline: **5,837 passed, 1 skipped** on 2026-12-11; 5,838 tests
+- Current baseline: **5,846 passed, 1 skipped** on 2026-12-11; 5,847 tests
   collected. The review is indexed under `docs/README.md` "Reviews", so the
   docs-index test is green.
 
@@ -6629,14 +6629,11 @@ help pass.
 `tests/unit/ui/`, `docs/UI_HELP_STYLE.md`, `docs/STATUS.md`, `CHANGELOG.md`,
 and a QA record under `docs/archive/qa/`.
 
-## UX81 — Currents tab milliampere display (planned 2026-12-11)
+## UX81 — Currents tab milliampere display (done 2026-12-11)
 
-**Status:** planned; not active. **Priority:** P2. Promote to P1 only if a
-release or support case is blocked by the current-unit confusion. **Recommended
-order:** after UX80 and before FD1; independent, so it may run in parallel with
-any change set that does not touch `results_currents_tab.py`. **Effort:** S
-(about 0.5 day including tests and docs). **Dependencies:** none. **Decision:**
-no ADR; this is a presentation-only unit change that follows the canonical-unit
+**Status:** done 2026-12-11. **Priority:** P2. **Recommended order:** before
+FD1; independent. **Effort:** S. **Dependencies:** none. **Decision:** no ADR;
+this is a presentation-only unit change that follows the canonical-unit
 boundary in [`DISPLAY_UNITS_SPEC.md`](DISPLAY_UNITS_SPEC.md). Keep amperes in
 the domain, project files, solver adapter, and machine-readable exports.
 
@@ -6741,14 +6738,23 @@ non-ResultsView work.
 `docs/USER_GUIDE.md`, `CHANGELOG.md`, and `docs/STATUS.md` only if the test
 baseline changes.
 
-## Folded dipole vertical orientation (FD1–FD5, planned 2026-12-11)
+**Result (2026-12-11):** Added `current_ma_from_a()` and
+`format_current_ma()` to `ui/units.py`; `CurrentsTab` converts the plotted
+series and cursor to mA, labels the left axis `Current (mA)` /
+`Corriente (mA)`, and disables the left-axis auto-SI prefix. The cursor uses
+one decimal. Added unit and tab regressions for normal and sub-mA data, and
+updated the ResultsView cursor assertion. Targeted tests: 154 passed. Full
+gate: 5,841 passed, 1 skipped in 589.65 s. Canonical amperes, schema, solver,
+reports, and exports are unchanged.
 
-**Status:** planned; not active. **Priority:** FD1–FD5 P2. Promote to P1 only
-with a release commitment. **Recommended order:** FD1 → FD2 → FD3 → FD4 → FD5.
-**Dependencies:** FD2 and FD3 depend on FD1; FD4 depends on FD1 and FD3; FD5
-closes the track. Run after UX74–UX81 and before AQ9 on-touch work; do not mix
-it with new-family work. **Decision:** no ADR. This is an existing-family
-geometry and presentation enhancement. It reuses `FoldedDipoleParameters`,
+## Folded dipole vertical orientation (FD1–FD5, in progress 2026-12-11)
+
+**Status:** in progress; FD1 done, FD2–FD5 planned. **Priority:** FD1–FD5 P2.
+Promote to P1 only with a release commitment. **Recommended order:** FD2 →
+FD3 → FD4 → FD5. **Dependencies:** FD2 and FD3 depend on FD1; FD4 depends on
+FD1 and FD3; FD5 closes the track. Run before AQ9 on-touch work; do not mix it
+with new-family work. **Decision:** no ADR. This is an existing-family geometry
+and presentation enhancement. It reuses `FoldedDipoleParameters`,
 `DipoleOrientation`, the shared `DipoleForm`, and the existing solver path; it
 adds no family, solver, dependency, or antenna-type string.
 
@@ -6802,6 +6808,7 @@ geometry, and the T2FD height-label cleanup.
 
 ### FD1 — Domain vertical geometry and validation (P2, S–M)
 
+**Status:** done 2026-12-11.
 **Depends on:** none. **Effort:** S–M (1–2 days). **Scope:**
 
 1. Add `orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL` to
@@ -6834,6 +6841,16 @@ change in this slice.
   values, proving the compatibility default.
 - Add a geometry invariant test that every vertical wire is finite and that no
   long wire has zero length.
+
+**Result (2026-12-11):** Added `orientation` with a horizontal default and
+normalization to `FoldedDipoleParameters`; the vertical `to_antenna()` branch
+maps the long conductors from `height_m` to `height_m + total_length_m`,
+separates them along the rotated transverse axis, and keeps the horizontal
+conductors at the ends. Horizontal IDs, feed offset, transformer, ground, and
+length bookkeeping are unchanged. Added vertical orientation, azimuth, finite
+geometry, non-degenerate long-wire, and invalid-orientation tests. Targeted
+domain/geometry/persistence tests: 495 passed. Full gate: 5,846 passed, 1
+skipped in 626.71 s. No schema or UI change.
 
 ### FD2 — Schema 79 and project compatibility (P2, S)
 
@@ -8730,9 +8747,9 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,837 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
+- Full gate: **5,846 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
   AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance tab
-  slices, and UX74–UX80 (the Windows-only console check is skipped).
+  slices, UX74–UX81, and FD1 (the Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)
 

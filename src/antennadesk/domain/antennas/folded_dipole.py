@@ -12,6 +12,7 @@ from ..common.units import ensure_non_negative, ensure_positive
 from ..environment.environment import Environment
 from ..environment.ground import FREE_SPACE, GroundModel
 from .antenna import AntennaModel
+from .dipole import DipoleOrientation
 from .feed import FeedPoint
 from .geometry import Point3D
 from .materials import COPPER, ConductorMaterial
@@ -24,15 +25,20 @@ FOLDED_DIPOLE_REFERENCE_TRANSFORMER_RATIO = 4.0
 
 @dataclass(frozen=True, slots=True)
 class FoldedDipoleParameters:
-    """Parameters for a horizontal two-wire folded dipole.
+    """Parameters for a two-wire folded dipole in a horizontal or vertical plane.
 
     ``total_length_m`` is the length of each parallel conductor,
     ``spacing_m`` is the center-to-center spacing between them, and
-    ``height_m`` is the wire height above ground.  The feed is at the center
-    of the driven conductor.
+    ``height_m`` is the wire height above ground for a horizontal dipole or the
+    lower-end height for a vertical folded loop. The feed is at the center of
+    the driven conductor.
+
+    A vertical folded dipole is a folded loop in a vertical plane, not a single
+    vertical wire. Its long conductors run from ``height_m`` to
+    ``height_m + total_length_m``.
 
     ``transformer_ratio`` is the ideal feed transformer ratio applied by the
-    simulation link budget.  It is not part of the NEC geometry.  The default
+    simulation link budget. It is not part of the NEC geometry. The default
     of 4:1 is the common balun for an equal-conductor folded dipole and remains
     editable for a 6:1 or other matching choice.
     """
@@ -46,6 +52,7 @@ class FoldedDipoleParameters:
     material: ConductorMaterial = COPPER
     ground: GroundModel = FREE_SPACE
     transformer_ratio: float = FOLDED_DIPOLE_REFERENCE_TRANSFORMER_RATIO
+    orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL
 
     def __post_init__(self) -> None:
         ensure_positive(self.frequency_hz, name="frequency_hz")
@@ -58,6 +65,11 @@ class FoldedDipoleParameters:
             self,
             "azimuth_deg",
             units.normalize_azimuth_degrees(self.azimuth_deg),
+        )
+        object.__setattr__(
+            self,
+            "orientation",
+            DipoleOrientation(self.orientation),
         )
 
     @property
@@ -74,6 +86,12 @@ class FoldedDipoleParameters:
         perpendicular_y = direction_x
 
         def point(u: float, v: float) -> Point3D:
+            if self.orientation is DipoleOrientation.VERTICAL:
+                return Point3D(
+                    x_m=v * perpendicular_x,
+                    y_m=v * perpendicular_y,
+                    z_m=self.height_m + u + half_length,
+                )
             return Point3D(
                 x_m=u * direction_x + v * perpendicular_x,
                 y_m=u * direction_y + v * perpendicular_y,

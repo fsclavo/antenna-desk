@@ -123,6 +123,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   keys; documented the full-key, nested-form, and per-item help rules; and
   added the pure resolver test plus a QA record. Manual visual QA passed. No
   solver, schema, report, or numerical change.
+- **Currents tab milliampere display (UX81, 2026-12-11).** The segment-current
+  plot, axis label, and cursor now use mA with auto-SI prefixing disabled, so
+  normal and sub-mA values cannot show `(x0.001)`. Canonical amperes, schema,
+  solver, reports, and exports are unchanged.
 
 ### Removed
 

@@ -18,6 +18,7 @@ from ...domain.simulation.result import CurrentSample, FrequencyResult, Simulati
 from ..help import apply_help
 from ..i18n import Translator
 from ..theme import theme_colors
+from ..units import current_ma_from_a, format_current_ma
 from .chart_cursor import ChartCursor, CursorSeries
 
 
@@ -32,6 +33,7 @@ class CurrentsTab(QWidget):
         self._currents_frequency = QComboBox(self)
         self._currents_frequency_label = QLabel(self)
         self._currents_plot = self._make_plot()
+        self._currents_plot.getAxis("left").enableAutoSIPrefix(False)
         controls = QHBoxLayout()
         controls.addWidget(self._currents_frequency_label)
         controls.addWidget(self._currents_frequency)
@@ -83,7 +85,7 @@ class CurrentsTab(QWidget):
             return
 
         segments = [current.segment for current in currents]
-        magnitudes = [current.magnitude_a for current in currents]
+        magnitudes_ma = [current_ma_from_a(current.magnitude_a) for current in currents]
         self._currents_plot.setTitle(self._translator.t("plot.currents"), color=self._colors.text)
         self._currents_plot.setLabel(
             "bottom", self._translator.t("currents.segment"), color=self._colors.text
@@ -93,7 +95,7 @@ class CurrentsTab(QWidget):
         )
         self._currents_plot.plot(
             segments,
-            magnitudes,
+            magnitudes_ma,
             pen=pg.mkPen(self._colors.resistance, width=2),
             symbol="o",
             symbolSize=4,
@@ -112,7 +114,7 @@ class CurrentsTab(QWidget):
                 CursorSeries(
                     self._translator.t("currents.magnitude"),
                     tuple(float(value) for value in segments),
-                    tuple(magnitudes),
+                    tuple(magnitudes_ma),
                     self._colors.resistance,
                 ),
             ),
@@ -135,7 +137,7 @@ class CurrentsTab(QWidget):
             "cursor.current_readout",
             frequency=f"{frequency.frequency_hz / 1e6:.6f} MHz",
             segment=current.segment,
-            current=f"{current.magnitude_a:.4f} A",
+            current=format_current_ma(current.magnitude_a),
         )
 
     def retranslate(self) -> None:

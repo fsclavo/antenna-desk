@@ -2392,8 +2392,13 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         ),
     },
     "help.chart.currents": {
-        Language.ENGLISH: "Current magnitude along the modeled wires.",
-        Language.SPANISH: "Magnitud de corriente a lo largo de los hilos modelados.",
+        Language.ENGLISH: (
+            "Current magnitude in milliamperes along the modeled wires at the selected frequency."
+        ),
+        Language.SPANISH: (
+            "Magnitud de corriente en miliamperes a lo largo de los hilos "
+            "modelados en la frecuencia seleccionada."
+        ),
     },
     "help.chart.measurement": {
         Language.ENGLISH: "Imported measurement compared with the simulated SWR.",
@@ -19338,7 +19343,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         ),
     },
     "currents.segment": {Language.ENGLISH: "Segment", Language.SPANISH: "Segmento"},
-    "currents.magnitude": {Language.ENGLISH: "Current (A)", Language.SPANISH: "Corriente (A)"},
+    "currents.magnitude": {
+        Language.ENGLISH: "Current (mA)",
+        Language.SPANISH: "Corriente (mA)",
+    },
     "resonance.label": {
         Language.ENGLISH: "Resonance: {frequency} MHz, R={resistance} Ω",
         Language.SPANISH: "Resonancia: {frequency} MHz, R={resistance} Ω",

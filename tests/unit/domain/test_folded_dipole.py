@@ -6,6 +6,7 @@ import math
 
 import pytest
 
+from antennadesk.domain.antennas.dipole import DipoleOrientation
 from antennadesk.domain.antennas.folded_dipole import (
     DRIVEN_WIRE_ID,
     FOLDED_DIPOLE_REFERENCE_TRANSFORMER_RATIO,
@@ -109,3 +110,61 @@ def test_folded_dipole_preserves_ground() -> None:
 def test_folded_dipole_rejects_invalid_parameters(field: str, value: float) -> None:
     with pytest.raises(ValueError):
         _parameters(**{field: value})
+
+
+def test_folded_dipole_defaults_to_horizontal_orientation() -> None:
+    parameters = _parameters()
+
+    assert parameters.orientation is DipoleOrientation.HORIZONTAL
+    assert parameters.to_antenna().wires[0].start.z_m == pytest.approx(8.0)
+
+
+def test_folded_dipole_vertical_geometry_spans_height_to_height_plus_length() -> None:
+    parameters = _parameters(orientation=DipoleOrientation.VERTICAL)
+    driven, other, start_connector, end_connector = parameters.to_antenna().wires
+
+    for wire in (driven, other):
+        assert wire.start.z_m == pytest.approx(8.0)
+        assert wire.end.z_m == pytest.approx(28.0)
+        assert wire.start.x_m == pytest.approx(0.0)
+        assert wire.length_m == pytest.approx(20.0)
+
+    assert driven.start.y_m == pytest.approx(0.1)
+    assert other.start.y_m == pytest.approx(-0.1)
+    for connector in (start_connector, end_connector):
+        assert connector.start.z_m == pytest.approx(connector.end.z_m)
+        assert connector.length_m == pytest.approx(0.2)
+    assert parameters.total_conductor_length_m == pytest.approx(40.4)
+
+
+def test_folded_dipole_vertical_azimuth_rotates_the_plane() -> None:
+    driven = (
+        _parameters(
+            orientation=DipoleOrientation.VERTICAL,
+            azimuth_deg=90.0,
+        )
+        .to_antenna()
+        .wires[0]
+    )
+
+    assert driven.start.x_m == pytest.approx(-0.1)
+    assert driven.start.y_m == pytest.approx(0.0)
+    assert driven.end.x_m == pytest.approx(-0.1)
+    assert driven.end.y_m == pytest.approx(0.0)
+
+
+def test_folded_dipole_vertical_geometry_is_finite_and_non_degenerate() -> None:
+    wires = _parameters(orientation=DipoleOrientation.VERTICAL).to_antenna().wires
+
+    for wire in wires:
+        for point in (wire.start, wire.end):
+            assert math.isfinite(point.x_m)
+            assert math.isfinite(point.y_m)
+            assert math.isfinite(point.z_m)
+    for wire in wires[:2]:
+        assert wire.length_m > 0.0
+
+
+def test_folded_dipole_rejects_invalid_orientation() -> None:
+    with pytest.raises(ValueError):
+        _parameters(orientation="diagonal")

@@ -6,8 +6,8 @@
 **Latest published release:** `0.20.0` (2026-12-10)
 **Development schema:** `78`
 **Container version:** `2`
-**Current test baseline:** 5,837 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked) and contextual help UX74–UX80 (done and closed).
+**Current test baseline:** 5,846 passed, 1 skipped (2026-12-11)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical orientation FD1–FD5 (FD1 done; FD2–FD5 planned).
 **Last QA:** 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
@@ -36,6 +36,12 @@
   are in place. Manual visual QA of font scaling, light/dark, Shift+F1, and
   Spanish passed. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md)
   §Contextual help.
+- UX81 is done: the Currents tab plots and reads out segment current in mA,
+  disables the PyQtGraph auto-SI prefix, and keeps canonical amperes in the
+  domain and exports.
+- FD1 is done: `FoldedDipoleParameters` carries a horizontal/vertical
+  orientation; the vertical branch builds the two long conductors from base
+  height to base height plus length and keeps the horizontal geometry default.
 - 0.20.0 is published with UX69–UX72. 0.19.0 and earlier are published; see
   [`CHANGELOG.md`](../CHANGELOG.md) and [`archive/releases/`](archive/releases/)
   for the release history.
@@ -47,8 +53,8 @@
 
 ## Next
 
-1. Start **UX81** (Currents in mA) if prioritized, then the FD1–FD5 track. See
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Contextual help and
+1. Continue the folded-dipole track with **FD2** (schema 79 and horizontal
+   compatibility). See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md)
    §Folded dipole vertical orientation.
 2. AQ9's visible result-tab slices are done; the hidden sources table and
    reporting row builders need a named feature/defect trigger. AQ10 needs one

@@ -4,7 +4,28 @@ from __future__ import annotations
 
 import pytest
 
-from antennadesk.ui.units import DisplayUnits, LengthPolicy, UnitSystem, length_bounds
+from antennadesk.ui.units import (
+    DisplayUnits,
+    LengthPolicy,
+    UnitSystem,
+    current_ma_from_a,
+    format_current_ma,
+    length_bounds,
+)
+
+
+def test_current_milliampere_conversion_is_pure_and_exact() -> None:
+    assert current_ma_from_a(0.0) == 0.0
+    assert current_ma_from_a(0.0002) == pytest.approx(0.2)
+    assert current_ma_from_a(0.005) == pytest.approx(5.0)
+    assert current_ma_from_a(0.0195) == pytest.approx(19.5)
+    assert current_ma_from_a(0.2) == pytest.approx(200.0)
+    assert current_ma_from_a(1.0) == pytest.approx(1000.0)
+
+
+def test_current_milliampere_formatting_uses_one_decimal() -> None:
+    assert format_current_ma(0.0195) == "19.5 mA"
+    assert format_current_ma(0.0002) == "0.2 mA"
 
 
 def test_metric_auto_selects_by_magnitude() -> None:

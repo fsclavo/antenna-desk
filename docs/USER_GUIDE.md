@@ -1737,8 +1737,8 @@ with a large top load.
   Directivity and realized gain are derived by shifting the power-gain pattern
   to the corresponding value at its maximum direction. Power gain is not
   realized gain; see the gain summary below.
-- **Currents**: segment current magnitude for the selected frequency, with the
-  feed segment marked.
+- **Currents**: segment current magnitude in milliamperes for the selected
+  frequency, with the feed segment marked.
 - **Measurements**: imported VNA sweeps with measured and simulated SWR,
   resistance, reactance, or |Z|, plus measured/simulated resonance and their
   frequency difference.
@@ -1771,9 +1771,9 @@ the per-frequency CSV includes the new metrics.
 
 Hover the mouse over the Impedance, SWR, Pattern, Currents, or Measurements
 charts to show a cursor at the nearest data point. The floating readout shows
-the frequency, resistance/reactance, SWR, gain, current, segment, or measured
-and simulated values as appropriate. The cursor hides when the pointer leaves
-the chart and does not change the chart auto-range.
+the frequency, resistance/reactance, SWR, gain, current in mA, segment, or
+measured and simulated values as appropriate. The cursor hides when the pointer
+leaves the chart and does not change the chart auto-range.
 
 Diagrams and charts follow the application's light or dark Qt palette. The
 geometry sketch, chart backgrounds, axes, labels, and series colors update when

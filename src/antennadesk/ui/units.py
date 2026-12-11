@@ -61,6 +61,18 @@ def radius_unit_key(system: UnitSystem) -> str:
     return "unit.mm" if system is UnitSystem.METRIC else "unit.in"
 
 
+def current_ma_from_a(value_a: float) -> float:
+    """Convert a canonical ampere value to milliamperes for display."""
+
+    return value_a * 1_000.0
+
+
+def format_current_ma(value_a: float, *, decimals: int = 1) -> str:
+    """Format a canonical ampere value as a milliampere string."""
+
+    return f"{current_ma_from_a(value_a):.{decimals}f} mA"
+
+
 def length_bounds(system: UnitSystem) -> tuple[float, float]:
     # UHF construction details can be below the old 0.1 m / 0.3 ft floor.
     # Per-field LengthFieldSpec values tighten this further where needed.

@@ -149,7 +149,8 @@ def test_results_view_shows_currents_and_resonance(qtbot: QtBot) -> None:
     assert "SWR 1.500" in view._swr_cursor._label.text()
     view._currents_cursor.show_at_x(2.0)
     assert "segment 2" in view._currents_cursor._label.text()
-    assert "0.2000 A" in view._currents_cursor._label.text()
+    assert "200.0 mA" in view._currents_cursor._label.text()
+    assert "(x0.001)" not in view._currents_cursor._label.text()
 
 
 def test_results_view_shows_per_source_results(qtbot: QtBot) -> None:
