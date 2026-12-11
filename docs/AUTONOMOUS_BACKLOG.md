@@ -1,17 +1,16 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-11
-**Status:** active execution queue after the 0.20.0 release. PF3, UX73, and
-UX69–UX72 are closed; no product slice is queued. **PF4 is a P0 container-v2
-pattern-save regression queued first.** **AQ1–AQ8 are implemented
-2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample remain in
-release QA); **AQ9 is in progress** with the Raw, Smith, Measurements,
-Currents, Diagnostics, Bands, Pattern, and Impedance/SWR tabs extracted, and
-the hidden sources table plus reporting builders wait for a feature/defect
-trigger. AQ10 is blocked on an owner-approved pilot family plus one release
-after the freeze. UX74–UX80 are implemented 2026-12-11; the contextual-help
-track's automated closure is green and manual visual QA passed. UX81 is
-implemented 2026-12-11 and displays the Currents tab explicitly in
+**Status:** active execution queue after the 0.20.0 release. PF3, PF4, UX73,
+and UX69–UX72 are closed; no P0 product slice is queued. **AQ1–AQ8 are
+implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
+remain in release QA); **AQ9 is in progress** with the Raw, Smith,
+Measurements, Currents, Diagnostics, Bands, Pattern, and Impedance/SWR tabs
+extracted, and the hidden sources table plus reporting builders wait for a
+feature/defect trigger. AQ10 is blocked on an owner-approved pilot family plus
+one release after the freeze. UX74–UX80 are implemented 2026-12-11; the
+contextual-help track's automated closure is green and manual visual QA passed.
+UX81 is implemented 2026-12-11 and displays the Currents tab explicitly in
 milliamperes. New-family product work
 remains paused behind the selective catalog freeze.
 
@@ -47,11 +46,11 @@ is closed, DL6 is partial, and DL4 is canceled. Its rows are in the table;
 scope, acceptance, evidence, and risk are in §Product trust and station wave
 below.
 
-PF4 is a P0 regression fix opened 2026-12-11: any save that includes a
-simulation run whose far-field patterns do not occupy every sweep frequency
-fails in the writer with a `PatternIndexDocument` validation error. It is the
-first item in the active queue, ahead of FD2 and AQ9, and needs no schema or
-container change. See §PF4.
+PF4 was a P0 regression fix opened and closed 2026-12-11: any save that
+included a simulation run whose far-field patterns did not occupy every sweep
+frequency failed in the writer with a `PatternIndexDocument` validation error.
+The writer now numbers pattern ordinals independently of the sweep index. It
+needs no schema or container change. See §PF4.
 
 PF1 is a P0 reliability insertion outside the antenna wave; it landed before
 any further project-format change. It is closed after manual validation on
@@ -276,7 +275,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 
 | ID | Task | Size | Depends on | Acceptance |
 |---|---|---|---|---|
-| PF4 | Container-v2 sparse pattern ordinal save fix | S | none | **P0, planned 2026-12-11.** Sparse patterns save and round-trip with index/manifest ordinals `0..N-1`; single non-zero-frequency pattern, all-frequency, pattern-free, and session-save cases covered; no schema/container change. See §PF4. |
+| PF4 | Container-v2 sparse pattern ordinal save fix | S | none | **Done 2026-12-11; P0.** Sparse patterns save and round-trip with index/manifest ordinals `0..N-1`; single non-zero-frequency, all-frequency, shuffled, pattern-free, and session-save cases covered; no schema/container change. See §PF4. |
 | B4 | Fan-dipole coupling calibration | M | measurement | A coupled-fan measurement is reproduced; no scalar correction is invented |
 | C7i | HexBeam feed harness and inter-band coupling | L | traceable harness data or measurement | Model the parallel coax feed harness/jumper lengths and inter-band coupling, or keep it explicitly unavailable; no invented values. Blocked until a source or measurement exists. |
 | G27 | Optional transformer, common-mode choke, and coaxial loss models | L | G25; measured transformer insertion loss/core data; common-mode current model or measurement; manufacturer coax attenuation data | **Partially delivered.** EF7b added the measured transformer-loss table (`BalunLoss`); EF8 added the bounded feedpoint common-mode choke; ADR-0039 adds frequency-dependent feed-line attenuation with source-backed RG-58A/RG-213 tables, log-frequency interpolation, endpoint clamping, and a preflight range warning. The loss-accounting audit is also done (ADR-0040): the feed-chain sum must match the transducer gain, and NEC conductor/load losses including the feedpoint choke stay in the antenna power budget. Still deferred: analytical ferrite core loss with complex permeability/core geometry/winding/load data; frequency-interpolated `Zcm(f)` and shack-end choke placement; the remaining coax/choke evidence audit. All loss fields stay optional and off/zero by default; no invented loss numbers. |
@@ -335,7 +334,7 @@ union.
 - `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
   `:444` describes the current container 2/schema 78; `:475` says the project
   has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
-- Current baseline: **5,868 passed, 1 skipped** on 2026-12-11; 5,869 tests
+- Current baseline: **5,873 passed, 1 skipped** on 2026-12-11; 5,874 tests
   collected. The review is indexed under `docs/README.md` "Reviews", so the
   docs-index test is green.
 
@@ -1799,10 +1798,11 @@ persistence, session, UI, reporting, and benchmark tests.
 
 ## PF4 — Container-v2 sparse pattern ordinal save fix (P0, opened 2026-12-11)
 
-**Status:** planned. **Priority:** P0 persistence regression; release-blocking
-for any save that includes simulation runs with far-field patterns.
-**Size:** S. **Order:** first in the active queue, before FD2 and AQ9. It needs
-no schema, container, solver, or UI change and can ship in a patch release.
+**Status:** done 2026-12-11. **Priority:** P0 persistence regression;
+release-blocking for any save that includes simulation runs with far-field
+patterns. **Size:** S. **Order:** first in the active queue, before FD2 and
+AQ9. It needs no schema, container, solver, or UI change and can ship in a
+patch release.
 
 **Trigger (2026-12-11):** saving a project that contains a simulation run with
 far-field patterns failed with:
@@ -1905,6 +1905,18 @@ pruning policies, and a container migration.
 `tests/integration/persistence/test_project_container.py`, `CHANGELOG.md`
 (Unreleased → Fixed), and `docs/VALIDATION_PLAN.md` if the pattern-storage case
 list is updated.
+
+**Result (2026-12-11):** `_iter_project_entries()` now strips embedded
+`far_field` from every sweep frequency, sorts the pattern-bearing frequencies
+by `frequency_hz`, and numbers the pattern entries `0..N-1` independently of
+the sweep index. The index, manifest, and `PatternDescriptor` all use the
+pattern ordinal; the run payload keeps its original frequency order. Added five
+regressions covering sparse `[0, 25, 50, 74, 99]`, a single pattern at sweep
+index 50, contiguous `[0, 1, 2]`, shuffled frequencies, and the
+`prepare_session_payload` merge path. The existing pattern-free and corruption
+guards remain green. Full persistence subset: 149 passed. Full gate: 5,873
+passed, 1 skipped in 606.35 s. No schema, container version, solver, domain, or
+numerical change.
 
 **Effort:** S (roughly half a day: one writer change plus focused persistence
 tests and the full gate). **Release:** patch release after 0.20.0 if the owner
@@ -8940,9 +8952,10 @@ decision:
 ## Current baseline
 
 - Schema: **79**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,868 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
+- Full gate: **5,873 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
   AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance tab
-  slices, UX74–UX81, and FD1–FD5 (the Windows-only console check is skipped).
+  slices, UX74–UX81, FD1–FD5, and PF4 (the Windows-only console check is
+  skipped).
 
 ## Historical baseline (2026-12-02)
 

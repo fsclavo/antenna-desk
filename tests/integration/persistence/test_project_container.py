@@ -824,6 +824,65 @@ def _rich_result() -> SimulationResult:
     )
 
 
+def _sparse_result(
+    *,
+    frequency_count: int = 100,
+    pattern_indices: tuple[int, ...] = (0, 25, 50, 74, 99),
+    start_hz: float = 6_745_000.0,
+    stop_hz: float = 7_455_000.0,
+) -> SimulationResult:
+    """Build a synthetic sweep with far-field points only at selected indices."""
+
+    from antennadesk.domain.simulation.frequency import FrequencyPlan
+
+    base = _rich_result()
+    plan = FrequencyPlan.sweep(start_hz, stop_hz, frequency_count)
+    template = base.frequencies[0]
+    pattern_set = set(pattern_indices)
+    frequencies = tuple(
+        replace(
+            template,
+            frequency_hz=frequency_hz,
+            far_field=template.far_field if index in pattern_set else (),
+        )
+        for index, frequency_hz in enumerate(plan.frequencies_hz)
+    )
+    pattern_frequencies_hz = tuple(plan.frequencies_hz[index] for index in pattern_indices)
+    return replace(
+        base,
+        spec=replace(
+            base.spec,
+            frequency_plan=plan,
+            pattern_frequencies_hz=pattern_frequencies_hz,
+        ),
+        frequencies=frequencies,
+    )
+
+
+def _project_with_sparse_patterns(
+    sample_project: Project,
+    *,
+    frequency_count: int = 100,
+    pattern_indices: tuple[int, ...] = (0, 25, 50, 74, 99),
+) -> Project:
+    from antennadesk.application.use_cases.record_simulation_run import (
+        RecordSimulationRun,
+        RecordSimulationRunCommand,
+    )
+
+    return RecordSimulationRun().execute(
+        RecordSimulationRunCommand(
+            project=sample_project,
+            design_id=sample_project.designs[0].id,
+            result=_sparse_result(
+                frequency_count=frequency_count,
+                pattern_indices=pattern_indices,
+            ),
+            created_at=sample_project.updated_at,
+        )
+    )
+
+
 def test_round_trip_with_a_100_point_sweep(
     repository: ProjectContainerRepository,
     sample_project: Project,
@@ -2389,6 +2448,46 @@ def test_prepare_session_payload_adds_new_runs(
     }
 
 
+def test_prepare_session_payload_adds_a_sparse_pattern_run(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    from antennadesk.application.use_cases.record_simulation_run import (
+        RecordSimulationRun,
+        RecordSimulationRunCommand,
+    )
+
+    source_project = _project_with_runs(sample_project, count=1)
+    source = tmp_path / "source-sparse.antennadesk"
+    repository.save(source_project, source)
+    session = repository.open_session(source)
+    sparse_result = _sparse_result(pattern_indices=(0, 25, 50, 74, 99))
+    updated = RecordSimulationRun().execute(
+        RecordSimulationRunCommand(
+            project=session.project,
+            design_id=session.project.designs[0].id,
+            result=sparse_result,
+            created_at=source_project.updated_at + timedelta(minutes=10),
+        )
+    )
+    prepared = repository.prepare_session_payload(session, updated)
+    target = tmp_path / "with-sparse-run.antennadesk"
+    repository.write_payload(target, prepared)
+
+    loaded = repository.load(target)
+    assert len(loaded.simulation_runs) == 2
+    expected = replace(
+        source_project,
+        simulation_runs=(
+            source_project.simulation_runs[0],
+            updated.simulation_runs[-1],
+        ),
+        updated_at=updated.updated_at,
+    )
+    assert loaded == expected
+
+
 def test_prepare_session_payload_can_keep_only_retained_runs(
     repository: ProjectContainerRepository,
     sample_project: Project,
@@ -3054,6 +3153,134 @@ def test_saved_container_stores_far_field_patterns_separately(
     assert index["entries"][0]["path"] == pattern["path"]
     assert index["entries"][0]["point_count"] == 1
 
+    assert repository.load(path) == project
+
+
+def test_saved_container_renumbers_sparse_patterns_contiguously(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    pattern_indices = (0, 25, 50, 74, 99)
+    project = _project_with_sparse_patterns(sample_project, pattern_indices=pattern_indices)
+    run = project.simulation_runs[0]
+    path = tmp_path / "sparse-patterns.antennadesk"
+
+    repository.save(project, path)
+
+    entries = _read_entries(path)
+    manifest = json.loads(entries["manifest.json"])
+    run_index = next(value for value in manifest["runs"] if value["id"] == str(run.id))
+    index = json.loads(entries[f"runs/{run.id}/patterns/index.json"])
+    expected_frequencies = [run.result.frequencies[index].frequency_hz for index in pattern_indices]
+
+    assert [entry["ordinal"] for entry in index["entries"]] == [0, 1, 2, 3, 4]
+    assert [entry["path"] for entry in index["entries"]] == [
+        f"runs/{run.id}/patterns/{ordinal:04d}.json" for ordinal in range(5)
+    ]
+    assert [entry["frequency_hz"] for entry in index["entries"]] == expected_frequencies
+    assert [entry["point_count"] for entry in index["entries"]] == [1, 1, 1, 1, 1]
+    assert [entry["ordinal"] for entry in run_index["patterns"]] == [0, 1, 2, 3, 4]
+    assert [entry["path"] for entry in run_index["patterns"]] == [
+        f"runs/{run.id}/patterns/{ordinal:04d}.json" for ordinal in range(5)
+    ]
+    assert [entry["frequency_hz"] for entry in run_index["patterns"]] == expected_frequencies
+    for entry in index["entries"]:
+        document = json.loads(entries[entry["path"]])
+        assert document["frequency_hz"] == entry["frequency_hz"]
+        assert len(document["points"]) == entry["point_count"] == 1
+    run_document = json.loads(entries[f"runs/{run.id}.json"])
+    assert run_document["pattern_count"] == 5
+    assert all(
+        not frequency.get("far_field") for frequency in run_document["run"]["result"]["frequencies"]
+    )
+    assert repository.load(path) == project
+
+
+def test_saved_container_writes_a_single_nonzero_frequency_pattern_at_ordinal_zero(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    pattern_index = 50
+    project = _project_with_sparse_patterns(sample_project, pattern_indices=(pattern_index,))
+    run = project.simulation_runs[0]
+    path = tmp_path / "single-sparse-pattern.antennadesk"
+
+    repository.save(project, path)
+
+    entries = _read_entries(path)
+    index = json.loads(entries[f"runs/{run.id}/patterns/index.json"])
+    assert len(index["entries"]) == 1
+    assert index["entries"][0]["ordinal"] == 0
+    assert index["entries"][0]["path"] == f"runs/{run.id}/patterns/0000.json"
+    assert index["entries"][0]["frequency_hz"] == pytest.approx(
+        run.result.frequencies[pattern_index].frequency_hz
+    )
+    loaded = repository.load(path)
+    assert loaded == project
+    loaded_frequency = loaded.simulation_runs[0].result.frequencies[pattern_index]
+    assert loaded_frequency.far_field == run.result.frequencies[pattern_index].far_field
+
+
+def test_saved_container_keeps_contiguous_pattern_ordinals_unchanged(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_sparse_patterns(
+        sample_project,
+        frequency_count=3,
+        pattern_indices=(0, 1, 2),
+    )
+    run = project.simulation_runs[0]
+    path = tmp_path / "contiguous-patterns.antennadesk"
+
+    repository.save(project, path)
+
+    entries = _read_entries(path)
+    index = json.loads(entries[f"runs/{run.id}/patterns/index.json"])
+    assert [entry["ordinal"] for entry in index["entries"]] == [0, 1, 2]
+    assert [entry["path"] for entry in index["entries"]] == [
+        f"runs/{run.id}/patterns/{ordinal:04d}.json" for ordinal in range(3)
+    ]
+    assert repository.load(path) == project
+
+
+def test_saved_container_sorts_shuffled_pattern_frequencies_by_frequency(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project = _project_with_sparse_patterns(
+        sample_project,
+        frequency_count=3,
+        pattern_indices=(0, 2),
+    )
+    run = project.simulation_runs[0]
+    shuffled_result = replace(
+        run.result,
+        frequencies=tuple(reversed(run.result.frequencies)),
+    )
+    project = replace(
+        project,
+        simulation_runs=(
+            replace(
+                project.simulation_runs[0],
+                result=shuffled_result,
+            ),
+        ),
+    )
+    path = tmp_path / "shuffled-patterns.antennadesk"
+
+    repository.save(project, path)
+
+    entries = _read_entries(path)
+    index = json.loads(entries[f"runs/{run.id}/patterns/index.json"])
+    assert [entry["frequency_hz"] for entry in index["entries"]] == [
+        shuffled_result.frequencies[2].frequency_hz,
+        shuffled_result.frequencies[0].frequency_hz,
+    ]
     assert repository.load(path) == project
 
 

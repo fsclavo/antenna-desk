@@ -6,7 +6,7 @@
 **Latest published release:** `0.20.0` (2026-12-10)
 **Development schema:** `79`
 **Container version:** `2`
-**Current test baseline:** 5,868 passed, 1 skipped (2026-12-11)
+**Current test baseline:** 5,873 passed, 1 skipped (2026-12-11)
 **Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; manual visual QA pending).
 **Last QA:** 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
@@ -39,6 +39,10 @@
 - UX81 is done: the Currents tab plots and reads out segment current in mA,
   disables the PyQtGraph auto-SI prefix, and keeps canonical amperes in the
   domain and exports.
+- PF4 is done: the container-v2 writer numbers sparse pattern entries `0..N-1`
+  independently of the sweep index, so non-contiguous far-field snapshots save
+  and reload. Added sparse, single non-zero-frequency, contiguous, shuffled,
+  and session-save regressions; no schema or container change.
 - FD1 is done: `FoldedDipoleParameters` carries a horizontal/vertical
   orientation; the vertical branch turns the horizontal loop 90 degrees about
   its long axis, so the long conductors stay horizontal, stacked by the spacing,

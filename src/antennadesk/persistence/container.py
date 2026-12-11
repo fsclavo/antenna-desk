@@ -822,11 +822,14 @@ class ProjectContainerRepository:
             raw_input = result.pop("raw_input", "")
             raw_output = result.pop("raw_output", "")
             pattern_entries: list[PatternIndexItem] = []
-            for ordinal, frequency in enumerate(run.result.frequencies):
-                run_data["result"]["frequencies"][ordinal].pop("far_field", None)
-                if not frequency.far_field:
-                    continue
-                path = _pattern_path(run.id, ordinal)
+            for frequency_index, _frequency in enumerate(run.result.frequencies):
+                run_data["result"]["frequencies"][frequency_index].pop("far_field", None)
+            pattern_frequencies = sorted(
+                (frequency for frequency in run.result.frequencies if frequency.far_field),
+                key=lambda frequency: frequency.frequency_hz,
+            )
+            for pattern_ordinal, frequency in enumerate(pattern_frequencies):
+                path = _pattern_path(run.id, pattern_ordinal)
                 pattern_document = PatternDocument(
                     format=PATTERN_FORMAT,
                     schema_version=SCHEMA_VERSION,
@@ -835,7 +838,7 @@ class ProjectContainerRepository:
                 )
                 pattern_entries.append(
                     PatternIndexItem(
-                        ordinal=ordinal,
+                        ordinal=pattern_ordinal,
                         path=path,
                         frequency_hz=frequency.frequency_hz,
                         point_count=len(frequency.far_field),
@@ -845,7 +848,7 @@ class ProjectContainerRepository:
                     pattern_descriptors.append(
                         PatternDescriptor(
                             run_id=run.id,
-                            ordinal=ordinal,
+                            ordinal=pattern_ordinal,
                             path=path,
                             frequency_hz=frequency.frequency_hz,
                             point_count=len(frequency.far_field),

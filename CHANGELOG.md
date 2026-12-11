@@ -141,6 +141,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   flat loop below about 1 m, so raise the base height or use perfect ground for
   a sanity check.
 
+### Fixed
+
+- **Container-v2 sparse pattern save (PF4, 2026-12-11).** The writer now
+  numbers pattern entries `0..N-1` independently of the sweep index, so a run
+  whose far-field snapshots land on non-contiguous frequencies saves and
+  reloads. The index and manifest keep frequency order; single
+  non-zero-frequency, contiguous, shuffled, pattern-free, and session-save
+  cases are covered. No schema, container version, solver, or numerical change.
+
 ### Removed
 
 - **Retired the phase-1 `EditDipoleLength` use case (AQ8).** It had no

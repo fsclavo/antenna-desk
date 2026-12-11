@@ -47,6 +47,10 @@ Phase 1 tests are organized as follows:
   point arrays.
 - A run without far-field points has no pattern entries; a run that declares
   patterns must have the index and every referenced entry.
+- Pattern ordinals are assigned `0..N-1` in frequency order, independently of
+  the sweep index. Sparse snapshots at `[0, 25, 50, 74, 99]`, a single pattern
+  at a non-zero frequency, contiguous, shuffled, and session-save cases
+  round-trip with the index and manifest ordinals matching.
 - The manifest pattern index and the per-pattern size, CRC32, and SHA-256 are
   verified before use.
 - Missing, orphan, duplicate, wrong-frequency, wrong-point-count, and embedded
