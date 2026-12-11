@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-11
 **Status:** active execution queue after the 0.20.0 release. PF3, UX73, and
-UX69–UX72 are closed; no product slice is queued. **AQ1–AQ8 are implemented
+UX69–UX72 are closed; no product slice is queued. **PF4 is a P0 container-v2
+pattern-save regression queued first.** **AQ1–AQ8 are implemented
 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample remain in
 release QA); **AQ9 is in progress** with the Raw, Smith, Measurements,
 Currents, Diagnostics, Bands, Pattern, and Impedance/SWR tabs extracted, and
@@ -45,6 +46,12 @@ narrowed, DL7 is implemented as a bounded slice, and DL8 remains post-1.2. DL3
 is closed, DL6 is partial, and DL4 is canceled. Its rows are in the table;
 scope, acceptance, evidence, and risk are in §Product trust and station wave
 below.
+
+PF4 is a P0 regression fix opened 2026-12-11: any save that includes a
+simulation run whose far-field patterns do not occupy every sweep frequency
+fails in the writer with a `PatternIndexDocument` validation error. It is the
+first item in the active queue, ahead of FD2 and AQ9, and needs no schema or
+container change. See §PF4.
 
 PF1 is a P0 reliability insertion outside the antenna wave; it landed before
 any further project-format change. It is closed after manual validation on
@@ -270,6 +277,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 
 | ID | Task | Size | Depends on | Acceptance |
 |---|---|---|---|---|
+| PF4 | Container-v2 sparse pattern ordinal save fix | S | none | **P0, planned 2026-12-11.** Sparse patterns save and round-trip with index/manifest ordinals `0..N-1`; single non-zero-frequency pattern, all-frequency, pattern-free, and session-save cases covered; no schema/container change. See §PF4. |
 | B4 | Fan-dipole coupling calibration | M | measurement | A coupled-fan measurement is reproduced; no scalar correction is invented |
 | C7i | HexBeam feed harness and inter-band coupling | L | traceable harness data or measurement | Model the parallel coax feed harness/jumper lengths and inter-band coupling, or keep it explicitly unavailable; no invented values. Blocked until a source or measurement exists. |
 | G27 | Optional transformer, common-mode choke, and coaxial loss models | L | G25; measured transformer insertion loss/core data; common-mode current model or measurement; manufacturer coax attenuation data | **Partially delivered.** EF7b added the measured transformer-loss table (`BalunLoss`); EF8 added the bounded feedpoint common-mode choke; ADR-0039 adds frequency-dependent feed-line attenuation with source-backed RG-58A/RG-213 tables, log-frequency interpolation, endpoint clamping, and a preflight range warning. The loss-accounting audit is also done (ADR-0040): the feed-chain sum must match the transducer gain, and NEC conductor/load losses including the feedpoint choke stay in the antenna power budget. Still deferred: analytical ferrite core loss with complex permeability/core geometry/winding/load data; frequency-interpolated `Zcm(f)` and shack-end choke placement; the remaining coax/choke evidence audit. All loss fields stay optional and off/zero by default; no invented loss numbers. |
@@ -1789,6 +1797,120 @@ persistence, session, UI, reporting, and benchmark tests.
 5. Do not change PF1's container version, entry order, compression level, or
    deterministic output without an explicit ADR; keep the save/load invariant
    test green.
+
+## PF4 — Container-v2 sparse pattern ordinal save fix (P0, opened 2026-12-11)
+
+**Status:** planned. **Priority:** P0 persistence regression; release-blocking
+for any save that includes simulation runs with far-field patterns.
+**Size:** S. **Order:** first in the active queue, before FD2 and AQ9. It needs
+no schema, container, solver, or UI change and can ship in a patch release.
+
+**Trigger (2026-12-11):** saving a project that contains a simulation run with
+far-field patterns failed with:
+
+```text
+Could not save project: 1 validation error for PatternIndexDocument
+Value error, pattern index ordinals must be contiguous and ordered
+```
+
+The reported design was a 40 m end-fed at 7.1 MHz with finite ground. The
+default generated run uses a 100-point sweep from 6.745 to 7.455 MHz and the
+auto pattern budget selects a 1° grid (91 × 361 = 32,851 points, exactly the
+point count in the error). The five pattern snapshots land on sweep indices
+`[0, 25, 50, 74, 99]`, so the writer produced pattern ordinals
+`[0, 25, 50, 74, 99]`. `PatternIndexDocument` requires `[0, 1, 2, 3, 4]`.
+"Design only" works because that path drops `simulation_runs` before
+serializing.
+
+Reproduction confirmed the condition: patterns at sweep indices `[0, 2]` fail,
+a single pattern at index `1` fails, and patterns at `[0, 1]` or `[0, 1, 2]`
+save. The failure is independent of the antenna family. It covers plain
+single-run simulations, band analysis (100 points per band by default), and the
+v1→v2 re-save fallback; only pattern-free runs, design-only saves, and runs
+whose patterns occupy a contiguous prefix from frequency 0 succeed. No partial
+container is written: the error is raised while preparing the payload.
+
+**Root cause:** in `_iter_project_entries`
+(`src/antennadesk/persistence/container.py:823-864`), the writer enumerates all
+sweep frequencies, skips frequencies without `far_field`, and reuses the
+frequency index as the pattern ordinal for `_pattern_path()`,
+`PatternIndexItem(ordinal=...)`, and `PatternDescriptor(ordinal=...)`.
+`PatternIndexDocument` (`container.py:242-257`) and `RunIndexEntry`
+(`container.py:133-155`) correctly require ordinals `0..N-1`; ADR-0067 defines
+the ordinal as a zero-padded, frequency-sorted pattern index, not the sweep
+index. The reader already associates a pattern with its frequency through
+`frequency_hz` (`container.py:1185-1203`), so the format does not need to
+change. The existing integration test missed the regression because its run has
+a single pattern on frequency 0, where the sweep index and pattern ordinal
+coincide.
+
+**Fix outline:**
+
+1. Keep the sweep index only for stripping embedded `far_field` from the run
+   payload: `run_data["result"]["frequencies"][frequency_index].pop(...)`.
+2. Add a separate `pattern_ordinal` counter starting at 0. For each frequency
+   with `far_field`, use `pattern_ordinal` for `_pattern_path()`,
+   `PatternIndexItem.ordinal`, and `PatternDescriptor.ordinal`, then increment.
+3. Keep the pattern entries in frequency order. `run.result.frequencies` is a
+   sweep in normal runs; if a test uses shuffled frequencies, assign ordinals
+   in frequency-sorted order to honor ADR-0067.
+4. Do not relax the validators, change the `patterns/000N.json` naming, bump
+   the schema/container, or migrate existing v2 files. The on-disk contract is
+   already correct; only the writer's numbering is wrong.
+
+**Tests:**
+
+- Add a regression to
+  `tests/integration/persistence/test_project_container.py` with a 100-point
+  synthetic sweep and one-point patterns at indices `[0, 25, 50, 74, 99]`.
+  Save, inspect the container, and assert:
+  - `runs/<id>/patterns/index.json` ordinals are `[0, 1, 2, 3, 4]` and paths
+    are `0000.json` … `0004.json`;
+  - each index entry keeps the correct `frequency_hz` and `point_count`;
+  - the manifest `runs[].patterns` list matches the index;
+  - `runs/<id>.json` has `pattern_count = 5` and no embedded `far_field`;
+  - `repository.load(path) == project`.
+- Add a second regression with one pattern at a non-zero sweep index (for
+  example index 50): the index has ordinal 0 and path `0000.json`, and reload
+  attaches the points to the correct frequency.
+- Keep a short all-frequency case (patterns at `[0, 1, 2]`) to prove the
+  existing contiguous behavior is unchanged, and a pattern-free case to prove
+  no index is written.
+- Exercise the session path used by the UI: source v2 project with one stored
+  run, add a new sparse-pattern run, save through
+  `prepare_session_payload`, reload, and compare the merged project.
+- Keep the existing corruption guards green: non-contiguous ordinals, duplicate
+  paths, wrong frequency, wrong point count, missing index, and hash mismatch
+  must still raise `ProjectFormatError`.
+- Run `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`,
+  `uv run mypy --config-file mypy_ui.ini`, `uv run pytest`, and the real
+  `nec2c` integration subset (`NEC2C=... uv run pytest`).
+- Update `docs/VALIDATION_PLAN.md` pattern-storage section with the sparse
+  ordinal case if the new test names are documented there.
+
+**Acceptance:**
+
+- A project with sparse far-field patterns saves and reloads with identical
+  patterns, frequencies, point counts, run metadata, and manifest hashes.
+- Pattern ordinals in both the index and the manifest are always `0..N-1`.
+- A single pattern on a non-zero frequency saves.
+- All existing container, v1 migration, pattern-corruption, session, and
+  design-only tests remain green.
+- No schema, container version, solver, domain, or numerical change.
+
+**Out of scope:** relaxing `PatternIndexDocument`/`RunIndexEntry`, storing
+patterns at every sweep frequency, changing pattern planning or budgets,
+pruning policies, and a container migration.
+
+**Likely files:** `src/antennadesk/persistence/container.py`,
+`tests/integration/persistence/test_project_container.py`, `CHANGELOG.md`
+(Unreleased → Fixed), and `docs/VALIDATION_PLAN.md` if the pattern-storage case
+list is updated.
+
+**Effort:** S (roughly half a day: one writer change plus focused persistence
+tests and the full gate). **Release:** patch release after 0.20.0 if the owner
+approves one; otherwise the next tagged release. Do not mix this fix with FD2
+or the AQ9 slices.
 
 ## Project file operation consistency and responsiveness (PIO1–PIO8, planned 2026-12-02)
 
