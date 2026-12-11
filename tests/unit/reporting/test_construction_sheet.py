@@ -1807,7 +1807,7 @@ def test_stacked_yagi_wilkinson_construction_sheet_lists_the_divider(
     assert "Divider design frequency" in sheet
     assert "14.1000 MHz" in sheet
     assert "Branch impedance" in sheet
-    assert "70.7 Ω" in sheet
+    assert f"{stack.branch_impedance_ohm:.1f} Ω" in sheet
     assert "Isolation resistors" in sheet
     assert "quarter-wave" in sheet
     assert "pattern is reconstructed" in sheet

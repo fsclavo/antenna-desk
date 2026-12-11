@@ -50,8 +50,12 @@ current state; they are not the current source of truth.
 
 ### Project history
 
+- [`STATUS_HISTORY_2026-12-10.md`](STATUS_HISTORY_2026-12-10.md) — historical
+  status snapshot before the AQ6 documentation-truth pass.
 - [`backlog-completed-2026-11-20.md`](backlog-completed-2026-11-20.md) —
   completed queue rows extracted from the active backlog.
+- [`backlog-completed-2026-12-10.md`](backlog-completed-2026-12-10.md) —
+  completed queue rows extracted during the AQ6 documentation-truth pass.
 - [`founding-decisions.md`](founding-decisions.md) — the initial product
   decisions from 2026-10-28.
 - [`antennadesk-development-blueprint.md`](antennadesk-development-blueprint.md)

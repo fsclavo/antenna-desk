@@ -15,6 +15,7 @@ from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
+    wilkinson_branch_impedance_ohm,
 )
 from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiParameters
 from antennadesk.ui.dialogs.stacked_yagi_dialog import StackedYagiDialog
@@ -306,6 +307,11 @@ def test_dialog_builds_a_wilkinson_feed(qtbot: QtBot) -> None:
     assert form._splitter_design_frequency.isEnabled() is True
     assert form._amplitude_ratio.isEnabled() is False
     assert "Wilkinson" in form._wilkinson_note.text()
+    expected_branch = wilkinson_branch_impedance_ohm(
+        parameters.feed.characteristic_impedance_ohm,
+        parameters.count,
+    )
+    assert f"{expected_branch:.1f}" in form._wilkinson_note.text()
 
 
 def test_dialog_sets_individual_level_matching_networks(qtbot: QtBot) -> None:

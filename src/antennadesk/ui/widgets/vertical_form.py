@@ -33,6 +33,7 @@ from ...domain.antennas.vertical import (
     MOBILE_EXAMPLE_HEIGHT_M,
     VerticalParameters,
 )
+from ...domain.design.component_calculators import inductive_reactance_ohm
 from ...domain.environment.ground import GroundKind, GroundModel
 from ..i18n import Translator
 from ..material_combo import (
@@ -373,7 +374,12 @@ class VerticalForm(QWidget):
     def _coil_reactance_ohm(self) -> float:
         frequency_hz = self._frequency.value() * 1_000_000.0
         inductance_h = self._coil_inductance.value() * 1e-6
-        return 2.0 * math.pi * frequency_hz * inductance_h
+        if frequency_hz <= 0.0 or inductance_h <= 0.0:
+            return 0.0
+        return inductive_reactance_ohm(
+            inductance_h=inductance_h,
+            frequency_hz=frequency_hz,
+        )
 
     def _coil_q_from_resistance(self) -> float:
         reactance = self._coil_reactance_ohm()

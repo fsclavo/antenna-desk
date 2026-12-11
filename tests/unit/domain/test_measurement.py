@@ -29,6 +29,12 @@ def test_swr_uses_the_reflection_coefficient() -> None:
     assert swr_for_impedance(150 + 0j, 50.0) == pytest.approx(3.0)
 
 
+def test_swr_at_negative_reference_impedance_is_infinite() -> None:
+    assert math.isinf(swr_for_impedance(complex(-50.0, 0.0), 50.0))
+    with pytest.raises(ValueError):
+        reflection_coefficient(complex(-50.0, 0.0), 50.0)
+
+
 def test_reflection_helpers_reject_invalid_values() -> None:
     with pytest.raises(ValueError):
         reflection_coefficient(50 + 0j, 0.0)

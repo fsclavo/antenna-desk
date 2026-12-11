@@ -8,6 +8,7 @@ import json
 import re
 from pathlib import Path
 
+from antennadesk import __version__
 from antennadesk.persistence.constants import CONTAINER_VERSION, SCHEMA_VERSION
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,8 +31,21 @@ def _markdown_files() -> list[Path]:
     )
 
 
+CURRENT_STATE_PATTERN = re.compile(
+    r"<!-- current-state:start -->(.*?)<!-- current-state:end -->",
+    re.S,
+)
+
+
 def _without_fenced_code(text: str) -> str:
     return re.sub(r"(?ms)^```.*?^```\s*$", "", text)
+
+
+def _current_state_block() -> str:
+    text = _read(DOCS / "STATUS.md")
+    matches = CURRENT_STATE_PATTERN.findall(text)
+    assert len(matches) == 1, "docs/STATUS.md must have exactly one current-state block"
+    return matches[0]
 
 
 def test_local_markdown_links_resolve() -> None:
@@ -130,6 +144,40 @@ def test_schema_documents_name_the_current_version() -> None:
     assert f"**Development schema:** `{SCHEMA_VERSION}`" in status
     assert f"Schema: **{SCHEMA_VERSION}**" in backlog
     assert f"normal schema {SCHEMA_VERSION}" in project_bundle
+
+
+def test_current_state_block_matches_the_code_constants() -> None:
+    block = _current_state_block()
+
+    release = re.search(r"Latest published release:\*\* `([^`]+)`", block)
+    schema = re.search(r"Development schema:\*\* `(\d+)`", block)
+    container = re.search(r"Container version:\*\* `(\d+)`", block)
+
+    assert release is not None, "current-state block is missing the release"
+    assert release.group(1) == __version__
+    assert schema is not None, "current-state block is missing the schema"
+    assert int(schema.group(1)) == SCHEMA_VERSION
+    assert container is not None, "current-state block is missing the container"
+    assert int(container.group(1)) == CONTAINER_VERSION
+    assert "Current test baseline:" in block
+    assert "Current track:" in block
+    assert "Last QA:" in block
+
+
+def test_architecture_current_format_has_no_stale_version_claims() -> None:
+    architecture = _read(DOCS / "ARCHITECTURE.md")
+
+    assert "container version 1 and current schema version 77" not in architecture
+    assert "schemas 59 through 77" not in architecture
+    assert "the project has not shipped to users" not in architecture
+
+
+def test_roadmap_header_matches_the_current_release() -> None:
+    roadmap = _read(DOCS / "ROADMAP.md")
+
+    assert "after the 0.20.0 release" in roadmap
+    assert "PF3 is closed" in roadmap
+    assert "PF3 pattern-level lazy loading (planned 2026-12-09)" not in roadmap
 
 
 def test_changelog_does_not_repeat_unreleased_entries_in_release_sections() -> None:

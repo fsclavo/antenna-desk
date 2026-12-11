@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QMessageBox
 from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.antennas.load import SeriesLoad
+from antennadesk.domain.design.component_calculators import capacitance_for_resonance_f
 from antennadesk.ui.dialogs.loads_dialog import LoadsDialog
 from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.units import UnitSystem
@@ -88,8 +89,6 @@ def test_loads_dialog_calculator_applies_a_trap_result(
 
 
 def test_loads_dialog_adds_a_parallel_trap(qtbot: QtBot) -> None:
-    import math
-
     from antennadesk.domain.antennas.load import ParallelLoad
 
     dialog = LoadsDialog(
@@ -106,7 +105,10 @@ def test_loads_dialog_adds_a_parallel_trap(qtbot: QtBot) -> None:
 
     load = dialog.loads()[0]
     assert isinstance(load, ParallelLoad)
-    expected_c = 1.0 / ((2.0 * math.pi * 14_100_000.0) ** 2 * 10e-6)
+    expected_c = capacitance_for_resonance_f(
+        inductance_h=10e-6,
+        frequency_hz=14_100_000.0,
+    )
     assert load.capacitance_f == pytest.approx(expected_c)
 
 

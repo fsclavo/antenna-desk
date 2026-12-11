@@ -1220,7 +1220,7 @@ def test_stacked_yagi_wilkinson_summary_reports_the_divider() -> None:
     assert rows["Feed network"] == "Wilkinson N-port network"
     assert rows["Feed"].startswith("Wilkinson splitter input")
     assert rows["Divider design frequency"] == "14.1000 MHz"
-    assert rows["Branch impedance"] == "70.7 Ω"
+    assert rows["Branch impedance"] == f"{parameters.branch_impedance_ohm:.1f} Ω"
     assert rows["Isolation resistors"] == "2 x 50.0 Ω star"
     assert rows["Divider model"] == "ideal quarter-wave branches and star resistors"
     assert rows["Phase step"] == "set by the feed network"

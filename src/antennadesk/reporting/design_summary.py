@@ -1433,9 +1433,7 @@ def design_summary_rows(
         return tuple(rows)
     if isinstance(parameters, StackedYagiParameters):
         yagi = parameters.yagi
-        branch_impedance_ohm = parameters.feed.characteristic_impedance_ohm * math.sqrt(
-            parameters.count
-        )
+        branch_impedance_ohm = parameters.branch_impedance_ohm
         base_wires = yagi.to_antenna(include_support=False).wires
         total_conductor = parameters.count * sum(wire.length_m for wire in base_wires)
         rows.extend(

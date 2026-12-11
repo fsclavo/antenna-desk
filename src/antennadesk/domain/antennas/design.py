@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import assert_never
 
 from .beverage import ANTENNA_TYPE_BEVERAGE, BeverageParameters
 from .biquad import (
@@ -188,10 +189,17 @@ def antenna_type_for(parameters: AntennaDesignParameters) -> str:
         return ANTENNA_TYPE_ZEPP
     if isinstance(parameters, CustomAntennaParameters):
         return ANTENNA_TYPE_CUSTOM
-    raise TypeError(f"unsupported antenna parameters: {type(parameters)!r}")
+    assert_never(parameters)
 
 
 def primary_dimension_m(parameters: AntennaDesignParameters) -> float:
+    """Return the family's primary editable dimension when it has one.
+
+    Inverted L, magnetic loops, Yagi-style arrays (plain, stacked, and
+    dual-polarization), Moxon, fan dipoles, J-pole, Ringo, and custom geometry
+    have no single canonical dimension. Callers must use the family-specific
+    editor and must not synthesize a replacement dimension.
+    """
     if isinstance(parameters, DipoleParameters):
         return parameters.total_length_m
     if isinstance(parameters, DisconeParameters):
@@ -243,6 +251,13 @@ def with_primary_dimension(
     parameters: AntennaDesignParameters,
     dimension_m: float,
 ) -> AntennaDesignParameters:
+    """Return a copy scaled from the primary dimension when one exists.
+
+    Families without a single canonical dimension raise the same documented
+    ``TypeError`` as :func:`primary_dimension_m`; callers must not guess a
+    replacement dimension.
+    """
+
     if isinstance(parameters, DipoleParameters):
         return parameters.with_length(dimension_m)
     if isinstance(parameters, DisconeParameters):

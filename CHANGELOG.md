@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Architecture quality AQ1–AQ2 (2026-12-10).** Added
+  [ADR-0068](docs/ADR/0068-family-surface-completeness-and-catalog-freeze.md)
+  for the selective two-cycle catalog freeze and the family-surface contract.
+  The domain and schema family dispatchers now end with `assert_never`; the
+  loop payload branch in `_payload_antenna_type` is explicit instead of a
+  silent fallback. Added a 32-type factory inventory and a 66-case
+  union-derived dispatch test. No solver, schema, container, report-format, or
+  numerical change.
+- **Single-source engineering formulas (AQ5, 2026-12-10).** Measurement
+  reflection/SWR delegates to `common.reflection`; the trap dialog, vertical
+  and end-fed coil Q, and Wilkinson branch displays use the domain
+  calculators; `StackedYagiFeed` and `StackedYagiParameters` own the ideal
+  branch impedance. A trap-model parity test and updated UI/reporting
+  assertions keep the displayed values aligned. No solver, schema,
+  container, report-format, or numerical change.
+- **Family surface completeness matrix (AQ3, 2026-12-10).** Added a 104-case
+  domain/optimizer/estimator matrix and a 32-case schema round-trip matrix for
+  every antenna parameter type and the main variants. Test-only; no production
+  behavior change.
+- **Documentation truth and guard (AQ6, 2026-12-10).** `ARCHITECTURE` now
+  states container 2/schema 78 and no longer claims the project has not
+  shipped; `ROADMAP` is 0.20.0/PF3 closed; `STATUS` is one screen with a
+  guarded current-state block. The old status history and 78 completed queue
+  rows moved to `docs/archive/`, and the docs truth guard checks release,
+  schema, and container constants. No code change.
+- **Main-window form registry (AQ4, 2026-12-10).** The 29-branch design
+  selection and the 17-copy apply flow are now one `FormBinding` registry and
+  one `_commit_parameters` tail; the custom panel remains separate. The
+  32-type UI matrix and the existing main-window suite pass. `MainWindow`
+  dropped from 8,383 to 7,890 lines. No domain, schema, report-format, or
+  numerical change.
+
 ## [0.20.0] - 2026-12-10
 
 ### Added

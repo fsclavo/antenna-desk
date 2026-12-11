@@ -260,6 +260,7 @@ from ..domain.simulation.spec import DEFAULT_TIMEOUT_S, MAX_TIMEOUT_S, Simulatio
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
 from .catalog import CatalogContext, change_template_selection, new_antenna_selection
+from .design_forms import FormBinding, form_binding
 from .dialogs.antenna_advisor_dialog import AntennaAdvisorDialog
 from .dialogs.antenna_catalog_dialog import (
     AntennaCatalogDialog,
@@ -1138,6 +1139,7 @@ class MainWindow(QMainWindow):
             (self._zepp_form, self._zepp_scroll, 480),
         )
         self._update_form_panel_widths()
+        self._form_bindings = self._build_form_bindings()
 
         self._sweep_group = QGroupBox(self)
         self._sweep_group.setTitle(self._translator.t("sweep.group_title"))
@@ -2899,6 +2901,98 @@ class MainWindow(QMainWindow):
         self._height_combo.setCurrentIndex(0)
         self._height_combo.blockSignals(False)
 
+    def _build_form_bindings(self) -> dict[type[AntennaDesignParameters], FormBinding]:
+        """Return the parameter-type to editor binding used by the main window."""
+
+        dipole = form_binding(
+            self._form_scroll,
+            self._form,
+            reset_sweep=True,
+            refresh_attachments_on_apply=False,
+            clear_last_result_on_apply=True,
+        )
+        return {
+            DipoleParameters: dipole,
+            FoldedDipoleParameters: dipole,
+            LoopParameters: dipole,
+            OCFDParameters: form_binding(self._ocfd_scroll, self._ocfd_form),
+            VerticalParameters: form_binding(
+                self._vertical_scroll,
+                self._vertical_form,
+            ),
+            InvertedVParameters: form_binding(
+                self._inverted_v_scroll,
+                self._inverted_v_form,
+            ),
+            InvertedLParameters: form_binding(
+                self._inverted_l_scroll,
+                self._inverted_l_form,
+            ),
+            MagneticLoopParameters: form_binding(
+                self._magnetic_loop_scroll,
+                self._magnetic_loop_form,
+            ),
+            YagiParameters: form_binding(self._yagi_scroll, self._yagi_form),
+            StackedYagiParameters: form_binding(
+                self._stacked_yagi_scroll,
+                self._stacked_yagi_form,
+            ),
+            DualPolarizationYagiParameters: form_binding(
+                self._dual_polarization_yagi_scroll,
+                self._dual_polarization_yagi_form,
+            ),
+            MoxonParameters: form_binding(self._moxon_scroll, self._moxon_form),
+            FanDipoleParameters: form_binding(
+                self._fan_dipole_scroll,
+                self._fan_dipole_form,
+            ),
+            TrapDipoleParameters: form_binding(
+                self._trap_dipole_scroll,
+                self._trap_dipole_form,
+            ),
+            T2FDParameters: form_binding(self._t2fd_scroll, self._t2fd_form),
+            EndFedParameters: form_binding(self._endfed_scroll, self._endfed_form),
+            JPoleParameters: form_binding(self._j_pole_scroll, self._j_pole_form),
+            RingoParameters: form_binding(self._ringo_scroll, self._ringo_form),
+            FlowerPotParameters: form_binding(
+                self._flower_pot_scroll,
+                self._flower_pot_form,
+            ),
+            ScvParameters: form_binding(self._scv_scroll, self._scv_form),
+            BiquadParameters: form_binding(self._biquad_scroll, self._biquad_form),
+            BeverageParameters: form_binding(
+                self._beverage_scroll,
+                self._beverage_form,
+            ),
+            LoadedDipoleParameters: form_binding(
+                self._loaded_dipole_scroll,
+                self._loaded_dipole_form,
+            ),
+            PhasedVerticalParameters: form_binding(
+                self._phased_vertical_scroll,
+                self._phased_vertical_form,
+            ),
+            QuadBeamParameters: form_binding(
+                self._quad_beam_scroll,
+                self._quad_beam_form,
+            ),
+            LogPeriodicParameters: form_binding(
+                self._log_periodic_scroll,
+                self._log_periodic_form,
+            ),
+            DisconeParameters: form_binding(self._discone_scroll, self._discone_form),
+            TrapYagiParameters: form_binding(
+                self._trap_yagi_scroll,
+                self._trap_yagi_form,
+            ),
+            HexbeamParameters: form_binding(self._hexbeam_scroll, self._hexbeam_form),
+            TransmissionLineDoubletParameters: form_binding(
+                self._doublet_scroll,
+                self._doublet_form,
+            ),
+            ZeppParameters: form_binding(self._zepp_scroll, self._zepp_form),
+        }
+
     def _select_design(self, design_id: UUID) -> None:
         if self._project is None:
             return
@@ -2914,93 +3008,12 @@ class MainWindow(QMainWindow):
         if isinstance(design.parameters, CustomAntennaParameters):
             self._design_stack.setCurrentWidget(self._custom_panel)
             self._update_custom_panel(design)
-        elif isinstance(design.parameters, OCFDParameters):
-            self._design_stack.setCurrentWidget(self._ocfd_scroll)
-            self._ocfd_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, VerticalParameters):
-            self._design_stack.setCurrentWidget(self._vertical_scroll)
-            self._vertical_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, InvertedVParameters):
-            self._design_stack.setCurrentWidget(self._inverted_v_scroll)
-            self._inverted_v_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, InvertedLParameters):
-            self._design_stack.setCurrentWidget(self._inverted_l_scroll)
-            self._inverted_l_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, MagneticLoopParameters):
-            self._design_stack.setCurrentWidget(self._magnetic_loop_scroll)
-            self._magnetic_loop_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, YagiParameters):
-            self._design_stack.setCurrentWidget(self._yagi_scroll)
-            self._yagi_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, StackedYagiParameters):
-            self._design_stack.setCurrentWidget(self._stacked_yagi_scroll)
-            self._stacked_yagi_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, DualPolarizationYagiParameters):
-            self._design_stack.setCurrentWidget(self._dual_polarization_yagi_scroll)
-            self._dual_polarization_yagi_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, MoxonParameters):
-            self._design_stack.setCurrentWidget(self._moxon_scroll)
-            self._moxon_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, FanDipoleParameters):
-            self._design_stack.setCurrentWidget(self._fan_dipole_scroll)
-            self._fan_dipole_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, TrapDipoleParameters):
-            self._design_stack.setCurrentWidget(self._trap_dipole_scroll)
-            self._trap_dipole_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, T2FDParameters):
-            self._design_stack.setCurrentWidget(self._t2fd_scroll)
-            self._t2fd_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, EndFedParameters):
-            self._design_stack.setCurrentWidget(self._endfed_scroll)
-            self._endfed_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, JPoleParameters):
-            self._design_stack.setCurrentWidget(self._j_pole_scroll)
-            self._j_pole_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, RingoParameters):
-            self._design_stack.setCurrentWidget(self._ringo_scroll)
-            self._ringo_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, FlowerPotParameters):
-            self._design_stack.setCurrentWidget(self._flower_pot_scroll)
-            self._flower_pot_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, ScvParameters):
-            self._design_stack.setCurrentWidget(self._scv_scroll)
-            self._scv_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, BiquadParameters):
-            self._design_stack.setCurrentWidget(self._biquad_scroll)
-            self._biquad_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, BeverageParameters):
-            self._design_stack.setCurrentWidget(self._beverage_scroll)
-            self._beverage_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, LoadedDipoleParameters):
-            self._design_stack.setCurrentWidget(self._loaded_dipole_scroll)
-            self._loaded_dipole_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, PhasedVerticalParameters):
-            self._design_stack.setCurrentWidget(self._phased_vertical_scroll)
-            self._phased_vertical_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, QuadBeamParameters):
-            self._design_stack.setCurrentWidget(self._quad_beam_scroll)
-            self._quad_beam_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, LogPeriodicParameters):
-            self._design_stack.setCurrentWidget(self._log_periodic_scroll)
-            self._log_periodic_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, DisconeParameters):
-            self._design_stack.setCurrentWidget(self._discone_scroll)
-            self._discone_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, TrapYagiParameters):
-            self._design_stack.setCurrentWidget(self._trap_yagi_scroll)
-            self._trap_yagi_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, HexbeamParameters):
-            self._design_stack.setCurrentWidget(self._hexbeam_scroll)
-            self._hexbeam_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, TransmissionLineDoubletParameters):
-            self._design_stack.setCurrentWidget(self._doublet_scroll)
-            self._doublet_form.set_parameters(design.parameters)
-        elif isinstance(design.parameters, ZeppParameters):
-            self._design_stack.setCurrentWidget(self._zepp_scroll)
-            self._zepp_form.set_parameters(design.parameters)
         else:
-            self._design_stack.setCurrentWidget(self._form_scroll)
-            self._form.set_parameters(design.parameters, reset_sweep=True)
+            binding = self._form_bindings.get(type(design.parameters))
+            if binding is None:
+                raise TypeError(f"no form binding for {type(design.parameters).__name__}")
+            self._design_stack.setCurrentWidget(binding.scroll)
+            binding.set_parameters(design.parameters)
         self._results.set_design(design)
         self._set_geometry_model(design)
         self._auto_select_view(design)
@@ -3223,6 +3236,57 @@ class MainWindow(QMainWindow):
         self._update_actions()
         self._refresh_history_actions()
 
+    def _commit_parameters(
+        self,
+        *,
+        previous_design: DesignVariant,
+        parameters: AntennaDesignParameters,
+        project_name: str,
+        loads_override: tuple[LumpedLoad, ...] | None,
+        transmission_lines_override: tuple[TransmissionLine, ...] | None,
+        attachments_changed: bool,
+        refresh_attachments: bool,
+        clear_last_result: bool,
+    ) -> Project:
+        """Apply one parameter edit and run the invariant post-edit updates."""
+
+        project = self._project
+        design_id = self._design_id
+        if project is None or design_id is None:
+            raise ValueError(self._translator.t("error.no_project"))
+        updated = UpdateDipoleDesign().execute(
+            UpdateDipoleDesignCommand(
+                project=project,
+                design_id=design_id,
+                parameters=parameters,
+                loads=loads_override,
+                transmission_lines=transmission_lines_override,
+            )
+        )
+        updated = replace(updated, name=project_name)
+        self._project = updated
+        design = updated.design_by_id(design_id)
+        if parameters != previous_design.parameters or attachments_changed:
+            self._invalidate_design_result(design_id)
+            if clear_last_result:
+                self._last_result = None
+            self._results.set_result(None)
+        if refresh_attachments:
+            self._loads = design.antenna.loads
+            self._transmission_lines = design.antenna.transmission_lines
+        self._results.set_design(design)
+        self._set_geometry_model(design)
+        self._auto_select_view(design)
+        self._project_name_updating = True
+        self._project_name.setText(project_name)
+        self._project_name_updating = False
+        self._form_dirty = False
+        self._mark_project_dirty()
+        self._update_title()
+        self._update_actions()
+        self._update_height_control()
+        return updated
+
     def _apply_fields(self) -> Project:
         if self._project is None or self._design_id is None:
             raise ValueError(self._translator.t("error.no_project"))
@@ -3230,7 +3294,6 @@ class MainWindow(QMainWindow):
         if not project_name:
             raise ValueError("project name must not be empty")
         previous_design = self._project.design_by_id(self._design_id)
-        parameters: AntennaDesignParameters
         loads_override = self._loads if self._loads != previous_design.antenna.loads else None
         transmission_lines_override = (
             self._transmission_lines
@@ -3238,547 +3301,6 @@ class MainWindow(QMainWindow):
             else None
         )
         attachments_changed = loads_override is not None or transmission_lines_override is not None
-        if isinstance(previous_design.parameters, OCFDParameters):
-            parameters = self._ocfd_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, VerticalParameters):
-            parameters = self._vertical_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, InvertedVParameters):
-            parameters = self._inverted_v_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, InvertedLParameters):
-            parameters = self._inverted_l_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, MagneticLoopParameters):
-            parameters = self._magnetic_loop_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, YagiParameters):
-            parameters = self._yagi_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, MoxonParameters):
-            parameters = self._moxon_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, FanDipoleParameters):
-            parameters = self._fan_dipole_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, TrapDipoleParameters):
-            parameters = self._trap_dipole_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, T2FDParameters):
-            parameters = self._t2fd_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, EndFedParameters):
-            parameters = self._endfed_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, JPoleParameters):
-            parameters = self._j_pole_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, RingoParameters):
-            parameters = self._ringo_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, FlowerPotParameters):
-            parameters = self._flower_pot_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(previous_design.parameters, ScvParameters):
-            parameters = self._scv_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        if isinstance(
-            previous_design.parameters,
-            (
-                BeverageParameters,
-                BiquadParameters,
-                LoadedDipoleParameters,
-                DisconeParameters,
-                PhasedVerticalParameters,
-                StackedYagiParameters,
-                DualPolarizationYagiParameters,
-                TrapYagiParameters,
-                HexbeamParameters,
-                QuadBeamParameters,
-                LogPeriodicParameters,
-                TransmissionLineDoubletParameters,
-                ZeppParameters,
-            ),
-        ):
-            if isinstance(previous_design.parameters, BeverageParameters):
-                parameters = self._beverage_form.parameters()
-            elif isinstance(previous_design.parameters, BiquadParameters):
-                parameters = self._biquad_form.parameters()
-            elif isinstance(previous_design.parameters, LoadedDipoleParameters):
-                parameters = self._loaded_dipole_form.parameters()
-            elif isinstance(previous_design.parameters, PhasedVerticalParameters):
-                parameters = self._phased_vertical_form.parameters()
-            elif isinstance(previous_design.parameters, StackedYagiParameters):
-                parameters = self._stacked_yagi_form.parameters()
-            elif isinstance(previous_design.parameters, DualPolarizationYagiParameters):
-                parameters = self._dual_polarization_yagi_form.parameters()
-            elif isinstance(previous_design.parameters, QuadBeamParameters):
-                parameters = self._quad_beam_form.parameters()
-            elif isinstance(previous_design.parameters, LogPeriodicParameters):
-                parameters = self._log_periodic_form.parameters()
-            elif isinstance(previous_design.parameters, DisconeParameters):
-                parameters = self._discone_form.parameters()
-            elif isinstance(previous_design.parameters, TrapYagiParameters):
-                parameters = self._trap_yagi_form.parameters()
-            elif isinstance(previous_design.parameters, HexbeamParameters):
-                parameters = self._hexbeam_form.parameters()
-            elif isinstance(
-                previous_design.parameters,
-                TransmissionLineDoubletParameters,
-            ):
-                parameters = self._doublet_form.parameters()
-            else:
-                parameters = self._zepp_form.parameters()
-            updated = UpdateDipoleDesign().execute(
-                UpdateDipoleDesignCommand(
-                    project=self._project,
-                    design_id=self._design_id,
-                    parameters=parameters,
-                    loads=loads_override,
-                    transmission_lines=transmission_lines_override,
-                )
-            )
-            updated = replace(updated, name=project_name)
-            self._project = updated
-            design = updated.design_by_id(self._design_id)
-            if parameters != previous_design.parameters or attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._project_name_updating = True
-            self._project_name.setText(project_name)
-            self._project_name_updating = False
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
         if isinstance(previous_design.parameters, CustomAntennaParameters):
             design = previous_design
             if (
@@ -3802,35 +3324,20 @@ class MainWindow(QMainWindow):
             self._update_actions()
             self._update_height_control()
             return self._project
-        parameters = self._form.parameters()
-        updated = UpdateDipoleDesign().execute(
-            UpdateDipoleDesignCommand(
-                project=self._project,
-                design_id=self._design_id,
-                parameters=parameters,
-                loads=loads_override,
-                transmission_lines=transmission_lines_override,
-            )
+        binding = self._form_bindings.get(type(previous_design.parameters))
+        if binding is None:
+            raise TypeError(f"no form binding for {type(previous_design.parameters).__name__}")
+        parameters = binding.form.parameters()
+        return self._commit_parameters(
+            previous_design=previous_design,
+            parameters=parameters,
+            project_name=project_name,
+            loads_override=loads_override,
+            transmission_lines_override=transmission_lines_override,
+            attachments_changed=attachments_changed,
+            refresh_attachments=binding.refresh_attachments_on_apply,
+            clear_last_result=binding.clear_last_result_on_apply,
         )
-        updated = replace(updated, name=project_name)
-        self._project = updated
-        design = updated.design_by_id(self._design_id)
-        self._results.set_design(design)
-        self._set_geometry_model(design)
-        self._auto_select_view(design)
-        self._project_name_updating = True
-        self._project_name.setText(project_name)
-        self._project_name_updating = False
-        if parameters != previous_design.parameters or attachments_changed:
-            self._invalidate_design_result(self._design_id)
-            self._last_result = None
-            self._results.set_result(None)
-        self._form_dirty = False
-        self._mark_project_dirty()
-        self._update_title()
-        self._update_actions()
-        self._update_height_control()
-        return updated
 
     @history_action("history.apply_design")
     def apply_design(self) -> None:

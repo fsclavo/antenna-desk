@@ -46,6 +46,7 @@ from ...domain.antennas.matching_network import (
 )
 from ...domain.antennas.materials import COPPER, ConductorMaterial
 from ...domain.common import units
+from ...domain.design.component_calculators import inductive_reactance_ohm
 from ...domain.design.formulas import half_wave_length_m
 from ...domain.design.matching_resolution import resolve_matching_network
 from ...domain.environment.ground import GroundKind, GroundModel
@@ -1132,13 +1133,12 @@ class EndFedForm(QWidget):
         self._loading_coil_inductance.setEnabled(enabled)
         self._loading_coil_resistance.setEnabled(enabled)
         if enabled and self._loading_coil_inductance.value() > 0.0:
-            if self._loading_coil_resistance.value() > 0.0:
-                reactance = (
-                    2.0
-                    * math.pi
-                    * self._frequency.value()
-                    * self._loading_coil_inductance.value()
-                    * 1e-6
+            frequency_hz = self._frequency.value() * 1_000_000.0
+            inductance_h = self._loading_coil_inductance.value() * 1e-6
+            if self._loading_coil_resistance.value() > 0.0 and frequency_hz > 0.0:
+                reactance = inductive_reactance_ohm(
+                    inductance_h=inductance_h,
+                    frequency_hz=frequency_hz,
                 )
                 q_value = reactance / self._loading_coil_resistance.value()
                 self._loading_coil_q.setText(f"{q_value:.1f}")

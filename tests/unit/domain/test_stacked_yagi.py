@@ -18,6 +18,7 @@ from antennadesk.domain.antennas.stacked_yagi import (
     StackedYagiFeed,
     StackedYagiFeedMode,
     StackedYagiParameters,
+    wilkinson_branch_impedance_ohm,
 )
 from antennadesk.domain.antennas.yagi import YagiMatchType, nbs_five_element
 
@@ -332,3 +333,22 @@ def test_stack_accepts_one_level_transformer_per_level() -> None:
             spacing_m=10.6,
             feed=replace(feed, level_transformer_ratios=(4.0,)),
         )
+
+
+def test_wilkinson_branch_impedance_is_z0_sqrt_n() -> None:
+    for count in (2, 3, 4):
+        assert wilkinson_branch_impedance_ohm(50.0, count) == pytest.approx(50.0 * count**0.5)
+
+    yagi = nbs_five_element(frequency_hz=14_100_000.0, height_m=10.0)
+    stack = StackedYagiParameters(
+        yagi=yagi,
+        count=3,
+        spacing_m=10.6,
+        feed=StackedYagiFeed(characteristic_impedance_ohm=75.0),
+    )
+
+    assert stack.feed.branch_impedance_ohm(3) == pytest.approx(75.0 * 3**0.5)
+    assert stack.branch_impedance_ohm == pytest.approx(75.0 * 3**0.5)
+
+    with pytest.raises(ValueError, match="at least two ways"):
+        wilkinson_branch_impedance_ohm(50.0, 1)

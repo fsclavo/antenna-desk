@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
+from .common.reflection import calculate_reflection_coefficient, calculate_swr
 from .common.time import ensure_utc
 from .common.units import ensure_positive
 
@@ -17,15 +18,12 @@ MAX_MEASUREMENT_SESSION_TEXT_LENGTH = 4_000
 
 
 def reflection_coefficient(impedance_ohm: complex, reference_impedance_ohm: float) -> complex:
-    """Return the voltage reflection coefficient for an impedance."""
+    """Return the voltage reflection coefficient for an impedance.
 
-    ensure_positive(reference_impedance_ohm, name="reference_impedance_ohm")
-    if not math.isfinite(impedance_ohm.real) or not math.isfinite(impedance_ohm.imag):
-        raise ValueError("impedance must be finite")
-    denominator = impedance_ohm + reference_impedance_ohm
-    if denominator == 0:
-        raise ValueError("impedance plus reference impedance must be nonzero")
-    return (impedance_ohm - reference_impedance_ohm) / denominator
+    Delegates to the single reflection helper in ``common.reflection``.
+    """
+
+    return calculate_reflection_coefficient(impedance_ohm, reference_impedance_ohm)
 
 
 def impedance_from_reflection(
@@ -43,12 +41,13 @@ def impedance_from_reflection(
 
 
 def swr_for_impedance(impedance_ohm: complex, reference_impedance_ohm: float) -> float:
-    """Return the SWR for an impedance at a reference impedance."""
+    """Return the SWR for an impedance at a reference impedance.
 
-    magnitude = abs(reflection_coefficient(impedance_ohm, reference_impedance_ohm))
-    if magnitude >= 1.0:
-        return math.inf
-    return (1.0 + magnitude) / (1.0 - magnitude)
+    Delegates to ``common.calculate_swr``; ``-reference`` reports infinity
+    rather than raising, matching the simulation contract.
+    """
+
+    return calculate_swr(impedance_ohm, reference_impedance_ohm)
 
 
 @dataclass(frozen=True, slots=True)

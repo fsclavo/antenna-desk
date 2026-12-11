@@ -83,6 +83,38 @@ def test_reactances_and_balun_ratios() -> None:
     assert turns_ratio_for_impedance_ratio(49.0) == pytest.approx(7.0)
 
 
+def test_trap_models_match_the_resonance_calculator() -> None:
+    from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
+    from antennadesk.domain.antennas.trap_yagi import TrapYagiParameters
+
+    trap_dipole = TrapDipoleParameters(
+        frequency_hz=7_100_000.0,
+        high_band_frequency_hz=14_100_000.0,
+        inner_length_m=10.0,
+        outer_length_m=5.0,
+        trap_frequency_hz=14_100_000.0,
+        trap_inductance_h=10e-6,
+    )
+    trap_yagi = TrapYagiParameters(
+        frequency_hz=7_100_000.0,
+        high_band_frequency_hz=14_100_000.0,
+        driven_length_m=10.0,
+        reflector_spacing_m=2.0,
+        trap_inset_m=2.0,
+        trap_frequency_hz=14_100_000.0,
+        trap_inductance_h=10e-6,
+        director_spacing_m=1.0,
+    )
+
+    for parameters in (trap_dipole, trap_yagi):
+        assert parameters.trap_capacitance_f == pytest.approx(
+            capacitance_for_resonance_f(
+                inductance_h=parameters.trap_inductance_h,
+                frequency_hz=parameters.trap_frequency_hz,
+            )
+        )
+
+
 def test_skin_depth_and_wire_resistance() -> None:
     depth = skin_depth_m(frequency_hz=7_100_000.0, material=COPPER)
     dc, rf, same_depth = round_wire_resistance_per_m(

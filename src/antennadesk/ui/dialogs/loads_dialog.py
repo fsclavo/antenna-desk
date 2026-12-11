@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
 
 from PySide6.QtWidgets import (
@@ -24,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...domain.antennas.load import LoadKind, LumpedLoad, ParallelLoad, SeriesLoad
+from ...domain.design.component_calculators import capacitance_for_resonance_f
 from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
@@ -254,8 +254,11 @@ class LoadsDialog(QDialog):
             )
             return
         frequency_hz = self._trap_frequency.value() * 1_000_000.0
-        capacitance_f = 1.0 / ((2.0 * math.pi * frequency_hz) ** 2 * inductance_h)
         try:
+            capacitance_f = capacitance_for_resonance_f(
+                inductance_h=inductance_h,
+                frequency_hz=frequency_hz,
+            )
             load = ParallelLoad(
                 id=self._next_id(),
                 wire_id=wire_id,

@@ -1,10 +1,11 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-09
-**Status:** active product roadmap after the 0.19.0 release. The trust,
-station, site, solver, parallel-worker, dialog-layout, and test-strength tracks
-are closed as narrowed; the next planned product wave is PF3 pattern-level lazy
-loading.
+**Updated:** 2026-12-10
+**Status:** active product roadmap after the 0.20.0 release. PF3 is closed; the
+trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
+tracks are closed as narrowed. New-family work is paused for two release cycles
+behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
+track lands; see [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md).
 **Scope:** product direction, milestones, the ordered antenna expansion
 backlog, and the 1.0 trust/1.1 station/1.2 site tracks. The active execution
 queue is
@@ -619,7 +620,7 @@ stacking, and bounded cliff ground; DL4 is canceled. **DL8** remains post-1.2 un
 ADR exists. The names and numbers are working labels; the backlog is the
 executable order.
 
-### Next wave — PF3 pattern-level lazy loading (planned 2026-12-09)
+### Closed wave — PF3 pattern-level lazy loading (closed 2026-12-09)
 
 **Why now:** opening and selecting a large project still materializes every
 far-field pattern in the selected run. The PF1/PF2 container work made run
@@ -685,9 +686,9 @@ Release track:
 1. `v0.1.0` through `v0.20.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.20.0` is the current release. PF3, UX73, and UX69–UX72 are closed; the
-   next choice is another queued product slice or the next release cycle. There
-   is no committed date.
+2. `v0.20.0` is the current release. PF3, UX73, and UX69–UX72 are closed. The
+   architecture-quality track AQ1–AQ10 is the next execution queue behind the
+   selective catalog freeze; there is no committed release date.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

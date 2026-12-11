@@ -34,6 +34,7 @@ from ...domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
     stacked_yagi_parameters,
+    wilkinson_branch_impedance_ohm,
 )
 from ...domain.antennas.wilkinson_tolerance import analyze_stacked_yagi_tolerances
 from ...domain.antennas.yagi import nbs_five_element
@@ -879,7 +880,7 @@ class StackedYagiForm(QWidget):
                 self._translator.t(
                     "stacked_yagi.wilkinson_note",
                     count=count,
-                    branch=f"{impedance * math.sqrt(count):.1f}",
+                    branch=f"{wilkinson_branch_impedance_ohm(impedance, count):.1f}",
                     isolation=f"{impedance:.1f}",
                     design=(
                         self._splitter_design_frequency.value() or yagi.frequency_hz / 1_000_000.0

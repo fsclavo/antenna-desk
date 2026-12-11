@@ -252,6 +252,29 @@ def test_endfed_form_exposes_the_design_loaded_q_for_pi_and_t(qtbot: QtBot) -> N
     assert dialog._form.design_matching_topology() == "t"
 
 
+def test_endfed_loading_coil_q_uses_the_domain_reactance(qtbot: QtBot) -> None:
+    from antennadesk.domain.design.component_calculators import inductive_reactance_ohm
+
+    dialog = EndFedDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(dialog)
+    form = dialog._form
+    form._loading_coil_group.setChecked(True)
+    form._frequency.setValue(14.1)
+    form._loading_coil_inductance.setValue(10.0)
+    form._loading_coil_resistance.setValue(2.0)
+    form._update_loading_coil_controls()
+
+    expected_q = (
+        inductive_reactance_ohm(
+            inductance_h=10e-6,
+            frequency_hz=14_100_000.0,
+        )
+        / 2.0
+    )
+
+    assert float(form._loading_coil_q.text()) == pytest.approx(expected_q, abs=0.1)
+
+
 def test_endfed_dialog_sets_the_design_specific_l_network(qtbot: QtBot) -> None:
     from antennadesk.domain.antennas.endfed import shortened_efhw_40_10_parameters
 

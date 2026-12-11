@@ -44,6 +44,12 @@ of truth before adding another planning document.
 - [`../CHANGELOG.md`](../CHANGELOG.md) — released and unreleased behavior
   changes.
 
+## Reviews
+
+- [`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md) —
+  read-only architecture review; the implementation queue is AQ1–AQ10 in the
+  backlog. The document moves to `archive/reviews/` when the track closes.
+
 ## Engineering
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — layer boundaries and data flow.
@@ -191,6 +197,7 @@ Completed plans and release/QA records are in [`archive/`](archive/).
 - [ADR-0065 — Tool-dialog screen-fit contract](ADR/0065-tool-dialog-layout.md)
 - [ADR-0066 — Family optimizer Results and Pareto policy](ADR/0066-family-optimizer-results-pareto.md)
 - [ADR-0067 — Pattern entries and lazy pattern loading](ADR/0067-pattern-entry-lazy-loading.md)
+- [ADR-0068 — Family surface completeness and selective catalog freeze](ADR/0068-family-surface-completeness-and-catalog-freeze.md)
 
 ## Archive
 

@@ -1579,9 +1579,7 @@ def render_construction_sheet(
             )
             wilkinson_rows = ""
             if is_wilkinson:
-                branch_impedance = parameters.feed.characteristic_impedance_ohm * math.sqrt(
-                    parameters.count
-                )
+                branch_impedance = parameters.branch_impedance_ohm
                 level_matching_rows = "".join(
                     f"<tr><th>{_escape(tr('Level {level} matching', level=level_index + 1))}</th>"
                     f"<td>{_escape(matching_network_description(network, tr))}</td></tr>"
@@ -1651,9 +1649,7 @@ def render_construction_sheet(
 {f"<tr><th>Matched line loss</th><td>{parameters.feed.line_loss_db_per_100m:.2f} dB/100 m</td></tr>" if has_line_loss else ""}
 """
             if is_wilkinson:
-                branch_impedance = parameters.feed.characteristic_impedance_ohm * math.sqrt(
-                    parameters.count
-                )
+                branch_impedance = parameters.branch_impedance_ohm
                 construction_note = _note(
                     tr,
                     "Build {count} identical Yagis on one vertical stack with {spacing} m "

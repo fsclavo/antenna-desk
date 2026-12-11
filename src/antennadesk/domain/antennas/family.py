@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import assert_never
 
 from .beverage import BeverageParameters
 from .biquad import BiquadParameters
@@ -149,7 +150,7 @@ def antenna_family(parameters: AntennaDesignParameters) -> AntennaFamily:
         if parameters.generator_id is not None:
             return _GENERATOR_FAMILIES.get(parameters.generator_id, AntennaFamily.CUSTOM)
         return AntennaFamily.CUSTOM
-    raise TypeError(f"unsupported antenna parameters: {type(parameters)!r}")
+    assert_never(parameters)
 
 
 def antenna_template_id(parameters: AntennaDesignParameters) -> str:
@@ -217,4 +218,4 @@ def antenna_template_id(parameters: AntennaDesignParameters) -> str:
         return "zepp"
     if isinstance(parameters, CustomAntennaParameters):
         return parameters.generator_id or "custom"
-    raise TypeError(f"unsupported antenna parameters: {type(parameters)!r}")
+    assert_never(parameters)

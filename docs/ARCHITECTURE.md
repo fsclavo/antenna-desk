@@ -67,6 +67,14 @@ project bundles. The domain is no longer dipole-only.
 - UI widgets never perform electromagnetic calculations. Simulation runs in a
   `QThread` worker and returns a normalized `SimulationResult`.
 
+### Formula ownership
+
+Engineering formulas live in the domain under their owning value or module:
+`common/reflection.py` owns reflection and SWR, `design/component_calculators.py`
+owns LC and reactance conversions, and `antennas/stacked_yagi.py` owns the ideal
+Wilkinson branch impedance. UI and reporting own unit conversion and
+presentation only; they must not re-implement the formula.
+
 ### Qt worker lifecycle
 
 Background UI work goes through one controller,
@@ -423,25 +431,23 @@ The domain uses dataclasses. Pydantic v2 models live only in
 keeps schema concerns out of the domain while still rejecting malformed or
 untrusted files.
 
-Project files use the `antennadesk.project` ZIP container with container
-version 1 and current schema version 77. Saves are atomic: prepare a bounded
-temporary spool, stream the container into a temporary file in the target
-directory, flush and `fsync`, then replace the destination with `os.replace`.
-Autosave uses the
+Project files use the `antennadesk.project` ZIP container, currently container
+version 2 / schema 78. Saves are atomic: prepare a bounded temporary spool,
+stream the container into a temporary file in the target directory, flush and
+`fsync`, then replace the destination with `os.replace`. Autosave uses the
 application-data recovery folder: it writes a design-only project container
 (without completed simulation runs or raw solver output) atomically, then a
 small JSON metadata sidecar, and never replaces the project file. It is
 debounced after design edits and skipped above 2 MB. A normal save or close
 removes both; startup offers recover or discard. Recording a simulation result
 alone does not trigger autosave. The schema and container history is
-single-sourced in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md#schema-policy); the
-current build has no gzip/plain-JSON reader and migrates schemas 59 through 77
-in place on open.
+single-sourced in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md#schema-policy); container
+version 1 remains read-compatible, and schemas 59 through 78 migrate in place on
+open. Schema 58 and older, gzip, and plain JSON are rejected.
 
 Simulation runs are persisted as immutable runs (introduced in schema 30). Raw
 solver text is stored in optional separate entries so it can be omitted without
-rewriting the normalized result. Project files are versioned ZIP containers
-(container version 2, current schema version 78) with a manifest, project
+rewriting the normalized result. The current container has a manifest, project
 metadata, designs, runs, per-run pattern entries, raw text, and optimization
 summaries as separate validated entries. Saves are atomic and deterministic. The UI warns at 32 MB, blocks a
 container above 64 MB, blocks total expanded entries above 256 MB, and offers
@@ -471,9 +477,8 @@ Saving a `ProjectSession` streams unchanged run entries directly from the
 source container, serializes only new runs, and reopens the session from the
 saved file. Compaction uses the same path with the retained run ids. If a custom
 run store or new in-memory runs make the copy ambiguous, the repository falls
-back to materializing the run tuple. Gzip, plain
-JSON, and schema 58 and older are rejected; the project has not shipped to
-users. See [ADR-0050](ADR/0050-zip-project-container.md) and
+back to materializing the run tuple. See
+[ADR-0050](ADR/0050-zip-project-container.md) and
 [ADR-0057](ADR/0057-streaming-container-write.md).
 
 Multiband analysis is an application-level batch over the existing single-band

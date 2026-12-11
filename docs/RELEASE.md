@@ -291,7 +291,9 @@ are absent.
 3. Run `uv run mypy`.
 4. Run `uv run mypy --config-file mypy_ui.ini`.
 5. Run `NEC2C=... uv run pytest`.
-6. Update `CHANGELOG.md` and `__version__`.
+6. Update the current-state block in `docs/STATUS.md` (release, schema,
+   container, baseline) and `CHANGELOG.md`; update `__version__`; run
+   `uv run pytest tests/unit/test_documentation_truth.py -q`.
 7. Build and test the wheel, AppImage, Debian package, Windows installer, and
    Windows zip.
 8. Tag `v<version>` and push the tag.

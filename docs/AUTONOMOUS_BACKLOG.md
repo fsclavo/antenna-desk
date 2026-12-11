@@ -2,8 +2,10 @@
 
 **Date:** 2026-12-10
 **Status:** active execution queue after the 0.20.0 release. PF3, UX73, and
-UX69–UX72 are closed; no unblocked product slice is queued. The next choice is
-a new product slice or waiting on the external-data items below.
+UX69–UX72 are closed; no product slice is queued. **AQ1–AQ6 are implemented
+2026-12-10** (AQ4 manual visual smoke remains in release QA); AQ7–AQ10 remain
+planned (AQ7–AQ8 P2; AQ9–AQ10 P3). New-family product work remains paused
+behind the selective catalog freeze.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -209,98 +211,844 @@ QA1 → QA2 → QA3. QA1 is test-only and can run alongside product work; QA2 ad
 deterministic boundary fault injection; QA3 widens mutation coverage and only
 then considers a threshold. No runtime dependency is added.
 
-Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archive/backlog-completed-2026-11-20.md).
+AQ1–AQ10 are an architecture-quality track opened 2026-12-10 from
+[`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md) and
+recorded in [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md).
+The track pauses new antenna families for two release cycles (selective catalog
+freeze), removes the duplicated family dispatch in the main window, adds a
+data-driven family-surface completeness matrix, single-sources the duplicated
+engineering formulas, and restores the current-state documentation. It changes
+no solver, domain value, schema, container, report format, numerical reference,
+or runtime dependency. AQ1–AQ6 were P1 and are done; AQ7–AQ8 are P2; AQ9–AQ10
+are P3 and deferred/on-touch. Implemented order: AQ1 → AQ2 → AQ5 → AQ3 → AQ6 →
+AQ4; next: AQ7 → AQ8 → AQ9 → AQ10.
+
+Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archive/backlog-completed-2026-11-20.md)
+and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-12-10.md).
 
 | ID | Task | Size | Depends on | Acceptance |
 |---|---|---|---|---|
-| PF1 | ZIP project container and honest size contract | L | none | **Done 2026-11-24; manual validation passed.** A project that saves always reopens; design, runs, and optimizations are separate validated ZIP entries; per-entry/total limits apply on save and load; old runs are compacted by the save flow; oversized projects can be recovered design-only. PF2 and PF3 are done. See §PF1. |
-| PF2 | Streaming container write | M | PF1 (closed) | **Done 2026-11-27.** Two-phase temporary spool, manifest-first output, streamed copied runs, exact sizes, and atomic replace. Output remains byte-identical; lazy save/compact peak RSS fell from 174/84 MB to 45 MB. See §PF2 and ADR-0057. |
-| PF3 | Pattern-level lazy loading | L | PF1 (closed); PF3a–PF3e (implemented) | **Implemented and closed 2026-12-09.** Far-field patterns are stored as validated per-run entries; summaries hydrate without patterns, the Pattern/3D surface loads them in a worker, and reports/exports hydrate them before use. See §PF3. |
-| PF3a | Pattern-entry ADR | S | PF1/PF2 closed | **Accepted 2026-12-09.** Decided the entry layout, manifest metadata, container v2 / schema 78 with v1 read compatibility, explicit pattern state, limits, save/compact copying, and consumer order in [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). No code change in this slice. |
-| PF3b | Container v2 pattern entries and validation | M–L | PF3a | **Implemented 2026-12-09.** Container v2/schema 78, per-run pattern entries and index, manifest hashes, `pattern_count` consistency, v1 read compatibility, split-on-save, copied-entry preservation, corruption tests, and the regenerated example project. See §PF3. |
-| PF3c | Application pattern accessor and state | M | PF3b | **Implemented 2026-12-09.** `PatternAvailability`, `pattern_state()`, `load_run_without_patterns()`, `load_patterns()`, per-run cache/release, and v1 embedded-pattern parity. |
-| PF3d | Pattern consumer migration | M–L | PF3c | **Implemented 2026-12-09.** Project/design reads hydrate pattern-free summaries; the Pattern tab and 3D view load patterns in a worker; reports and pattern-bearing exports ensure patterns before use; v1 keeps its embedded path. Comparison continues to use freshly simulated runs. |
-| PF3e | Pattern memory benchmark and closure | S | PF3d | **Implemented 2026-12-09.** Added `select-summary` and `load-patterns` benchmark steps; recorded 0.04 s / 56.5 MB summary selection versus 5.83 s / 593.3 MB full selection, and 4.22 s / 401.1 MB for the first run's five patterns. PF3 is closed. |
-| PIO1 | Project file operation ADR and contract | S | none | **Done 2026-12-02; P1.** ADR-0062 defines the read/write DTOs, task protocol, progress matrix, `PreparedProject` ownership, reopen-failure behavior, generation rules, error mapping, and the full consumer inventory. No behavior change. See §PIO1. |
-| PIO2 | Latest project result from the run index | S–M | PIO1 | **Done 2026-12-02; P1.** `ProjectSession.latest_result()` merges the run index with in-memory runs, picks the newest single or batch from `created_at` (tie keeps the batch), loads only the winner, and applies the site-ground check without fallback. `MainWindow` no longer combines `latest_run` and `latest_band_analysis`. See §PIO2. |
-| PIO3 | `ProjectReadTask` and `ProjectIO.read_project` | M | PIO2 | **Done 2026-12-02; P1.** One `ReadProject` use case and `ProjectReadWorker` open the session, select the design, and hydrate only the initial result; `ProjectIO.read_project` keeps the progress dialog through the bind. File > Open, Recent Projects, startup restore, and design-only recovery use it. See §PIO3. |
-| PIO4 | Read path for design switch and undo/redo | M | PIO3 | **Done 2026-12-03; P1.** Undo/redo restores request only the selected design; other designs stay lazy. Design switches use a dedicated `TaskRunner`: one read at a time, newest request coalesced, older generations discarded, empty-results/error handled. See §PIO4. |
-| PIO5 | `ProjectWriteTask` and `ProjectIO.write_project` | M | PIO1; PIO3 soft | **Done 2026-12-07; P1.** `ProjectIO.write_project()` owns prepare → confirmation → write → reopen and closes `PreparedProject` exactly once. Save, Save As, Design Only, and compaction are migrated; write and reopen run off the GUI thread; written-but-reopen-failed is distinct. See §PIO5. |
-| PIO6 | Background autosave and recovery write | S–M | PIO5 | **Done 2026-12-07; P2.** Recovery writes run in a dedicated `TaskRunner`, coalesce to the newest pending snapshot, stay silent, and skip while an explicit save is active. Close is bounded. See §PIO6. |
-| PIO7 | Shared progress for bundles and explicit imports | M | PIO3; PIO5 | **Closed as not needed 2026-12-07; P2, optional.** Measured imports: typical 1k–10k-point VNA files are 3–42 ms; only synthetic 50k–100k files approach 250 ms. Bundles already share `ProjectIO.run_bundle_worker` and its presenter. See [`PIO_IMPORT_PERFORMANCE.md`](PIO_IMPORT_PERFORMANCE.md) and §PIO7. |
-| PIO8 | UI responsiveness benchmark, QA, and closure | S | PIO1–PIO6; PIO7 optional | **Done 2026-12-07; P1.** Offscreen benchmark records open/switch/save/autosave wall time and event-loop gaps; deterministic regressions pass; the manual desktop checklist passed with no blocking findings; PIO7 is closed as not needed. See §PIO8 and [`QA_PASS_2026-12-07_pio8.md`](archive/qa/QA_PASS_2026-12-07_pio8.md). |
 | B4 | Fan-dipole coupling calibration | M | measurement | A coupled-fan measurement is reproduced; no scalar correction is invented |
-| C7h | Optional 6 m HexBeam band | S | C7c; published 6 m row | **Done 2026-11-28.** Optional sixth band from the K4KIO G3TXQ row: 58.5 in driver half, 112.5 in reflector total, 6.5 in tip gap, 53.0 MHz, 4 in below 10 m. Schema 74, editor/help, frame fit, optimizer, reports, and 60-wire scene coverage. Evidence B; no performance claim. See ADR-0058. |
 | C7i | HexBeam feed harness and inter-band coupling | L | traceable harness data or measurement | Model the parallel coax feed harness/jumper lengths and inter-band coupling, or keep it explicitly unavailable; no invented values. Blocked until a source or measurement exists. |
 | G27 | Optional transformer, common-mode choke, and coaxial loss models | L | G25; measured transformer insertion loss/core data; common-mode current model or measurement; manufacturer coax attenuation data | **Partially delivered.** EF7b added the measured transformer-loss table (`BalunLoss`); EF8 added the bounded feedpoint common-mode choke; ADR-0039 adds frequency-dependent feed-line attenuation with source-backed RG-58A/RG-213 tables, log-frequency interpolation, endpoint clamping, and a preflight range warning. The loss-accounting audit is also done (ADR-0040): the feed-chain sum must match the transducer gain, and NEC conductor/load losses including the feedpoint choke stay in the antenna power budget. Still deferred: analytical ferrite core loss with complex permeability/core geometry/winding/load data; frequency-interpolated `Zcm(f)` and shack-end choke placement; the remaining coax/choke evidence audit. All loss fields stay optional and off/zero by default; no invented loss numbers. |
-| U6 | Documentation, help audit, and visual QA | S–M | U2–U5 | **Done 2026-11-24.** The user guide, roadmap, units spec, README, changelog, help tests, automated font-scaling/geometry checks, and the manual desktop light/dark/font-scaling checklist are complete. [`QA_PASS_2026-11-18.md`](archive/qa/QA_PASS_2026-11-18.md) and [`QA_PASS_2026-11-24.md`](archive/qa/QA_PASS_2026-11-24.md) record the gate and closure. |
-| DL3 | Live tuning preview | M–L | none | **Done 2026-11-27.** Primary and managed dimension sliders, coarse single-frequency preview, optional pattern preview, debounce/cancel, stale-result guard, preview badge, and apply/full-run path. The final follow-up adds Flower Pot feed/choke heights and the trapped-Yagi trap inset. See §DL3. |
-| DL5 | Support structures | M–L | ADR | **Done as narrowed 2026-11-24.** Yagi mast conductor plus 2–4 guy wires, geometry, BOM, scene, and schema 57–58. Conductive boom, tower, attachments, and structural hardware are deferred pending ADR/spike; no further 1.1 work. See §DL5. |
-| DL6 | Stacked Yagi arrays | L | DL5 (soft), ADR | **First slice implemented 2026-11-25.** 2–4 identical Yagis, schema 71, form and catalog routes, per-port **Sources**, front elevation scene, reports/BOM, a real nec2c two-port test, splitter + phase-line specification, a co-simulated lossless TL network, and a bounded spacing/phase optimizer inside the maximum top-height envelope. A matched line loss plus a per-port mismatch correction is applied to realized gain, one shared mast/guy set is modeled across every level, and a beta/hairpin match is built at every driven element. A pure-Python N-port feed-network solver, antenna Y-matrix extraction, a user-facing Wilkinson divider mode, and per-level L/Pi/T matching networks are implemented. A folded driven element is copied to every level as geometry-only, with optional ideal per-level transformer ratios, matched branch loss, isolation-resistor series/parallel parasitics, and a deterministic tolerance corner check in Wilkinson mode; a measured broadband splitter/isolation model remains explicitly unavailable. Network mode includes the reference line. Evidence C; no gain claim. See ADR-0049 and §DL6. |
 | DL7 | Native ground screen and cliff ground | M–L | ADR, spike | **Bounded slice implemented 2026-11-24; evidence B/C.** Cliff/second-medium far-field profile, schema 60, Site Ground dialog, and `GN`/`RP 2`/`RP 3` adapter. No external site reference is available; the native radial screen stays unvalidated for SWR and is not exposed. See ADR-0051, `spikes/dl7-ground-gn-spike.md`, and §DL7. |
 | DL8 | Full terrain model | XL | DL7, validated model | **Post-1.2.** Only with a validated terrain model or a second engine; otherwise explicitly unavailable. See §DL8. |
-| VR1 | Sloped vertical radials with uniform droop | M | ADR; next schema bump; vertical family | **Implemented 2026-11-24.** One uniform downward droop with physical radial length, ground-tip validation, schema 61, EN/ES editor/help, scene/report/live-tuning coverage, and a locked optimizer variable with a hard tip-clearance constraint. No per-radial angles, no performance claim, and the phased vertical is excluded. See §VR1 and ADR-0052. |
-| FP1 | Flower Pot half-wave family | L | ADR-0055; schema 72, revision 73 | **Implemented 2026-11-26; feed/choke revision 2026-11-27.** The length spike selected Option A: an explicit 1.087 NEC electrical scale over the published physical cut lengths, with both factors shown separately. The VK2ZOI-style coaxially fed vertical half-wave dipole for 2 m/6 m is in the catalog with two radiating arms, a physical feed at the bottom of the choke, construction-only choke heights (45/63 mm), a NEC equivalent source at the arm junction, editor/help, scene, reports/BOM, estimator, and a bounded top/bottom optimizer. No 5/8, double 5/8, dual-band sleeve, or high-gain variant. Evidence B for published dimensions, C for the coax/choke equivalent; no 50 Ω or gain claim. See §FP1 and ADR-0055. |
-| UX45 | Shared Qt worker lifecycle | M–L | short lifecycle ADR; no active feature slice | **Done 2026-11-25.** All 14 `QThread` sites use `ui/workers/task_runner.TaskRunner`: one controller owns start, queued GUI delivery, generation/stale-result rejection, cancellation, completion, failure, bounded close, and detached teardown. Modal project I/O and end-fed use the same controller. An architecture guard forbids `QThread(` and `moveToThread(` outside the controller. See §UX45 and ADR-0053. |
-| UX46 | 3D lobe orientation indicators | S | none | **Implemented 2026-11-26.** First layer. Max-gain ray, same-elevation back ray with F/B, antenna azimuth line/arrow or vertical dot, azimuth-ring labels, and Front/Back only for families with an explicit forward axis. Shared antenna color and feed marker. No solver, domain, schema, or report change. See §UX46. |
-| UX47 | Plan mini-map in the 3D lobe | S | UX46 | **Implemented 2026-11-26.** Top-view inset with the canonical footprint, shared feed marker, antenna azimuth, and max-gain azimuth; theme-aware, hidden at minimum size, and suppressed when it would collide with the max label. No synthetic family shape and no new engine. See §UX47. |
-| UX48 | Schematic antenna overlay in the 3D lobe | M | UX46 | **Implemented 2026-11-26.** Opt-in "Show antenna"; feed-centered, uniform-scale canonical wireframe with a not-to-scale note; support wires thinner/dashed; Auto/Full/Outline for large arrays; same color and feed marker as UX46. No solver, domain, schema, or report change; no new engine. See §UX48. |
-| UX49 | Linked geometry/pattern 3D cameras | S | UX46; UX48 | **Implemented 2026-11-26.** Opt-in link syncs yaw/pitch only; zoom and pan stay independent; reset and model-change propagation; exact projection tests; Construction mode switches to 3D or turns the link off with an explanation. The construction-sheet 3D export keeps a fixed 38°/26° camera. No solver, domain, schema, or report change; no new engine. See §UX49. |
-| UX50 | Yagi generator two-column reference dialog | M | none | **Implemented 2026-11-26.** The sidebar `YagiForm` stays single-column; only `YagiDialog` uses the wide two-column layout inside a scroll area. Geometry/support are on the left and material/site/feed on the right; notes and OK/Cancel stay outside the scroll. The default 920×860 layout fits English and Spanish without scrolling or a horizontal bar; at 920×640 the form scrolls and the actions remain visible. Tests cover column order, transformer placement, warnings, ten elements, large Spanish, and the single-column sidebar. See §UX50. |
-| UX51 | Antenna dialog layout standard and height guard | M–L | UX50 | **Implemented 2026-11-26.** ADR-0056 records the 640 px height budget, 920 px target width, sidebar exception, scaffold, sectioned layout, accessibility/tab-order contract, and rejected alternatives. `FormDialogFrame` owns the scroll/action split; `SectionedForm` keeps semantic sections atomic with one/two columns and label/help binding. Yagi is the reference. The guard covers 25 family dialogs in EN/ES with no exceptions, and negative tests reject a 1087 px form without scroll and the old single-column Yagi shape. No family migration in this item. See §UX51. |
-| UX52 | Complex family dialogs, wave 1 | M | UX51 | **Implemented 2026-11-26.** Loaded dipole, biquad, Moxon, and magnetic loop use `FormDialogFrame` and `SectionedForm` with two semantic columns, a scroll fallback, and actions outside the scroll. All four open at 920×640 with the form and actions visible and no horizontal scrollbar in EN/ES; parameter round-trips and existing family tests are unchanged. The loaded-dipole orientation selector now shows its labels immediately. See §UX52. |
-| UX53 | Complex family dialogs, wave 2 | M | UX51 | **Implemented 2026-11-26.** Beverage, SCV, J-pole, and OCFD use `FormDialogFrame` and `SectionedForm` with two semantic columns, scroll fallback, and actions outside. All four fit 920×640 without horizontal scrolling in EN/ES; the OCFD band-plan footer stays outside the scroll; large Spanish adds only a small vertical scroll for Beverage/SCV. Parameter round-trips and family tests are unchanged. See §UX53. |
-| UX54 | Scroll-heavy family dialog audit | M–L | UX51 | **Implemented 2026-11-26.** All twelve scroll-heavy dialogs use `FormDialogFrame` with a single semantic column and actions outside the scroll. ADR-0056 records the per-dialog decision; no two-column migration was needed. Stacked Yagi promotes its level/spacing/feed controls above the embedded editor. Primary fields are visible at 1920×1080 and 1366×768, with no horizontal scrollbar. No solver/schema change. See §UX54. |
-| UX55 | Compact families, visual QA, and track closure | S–M | UX51 for start; UX52–UX54 for closure | **Implemented 2026-11-26.** Fan dipole, Ringo, inverted V, and inverted L use `FormDialogFrame` without scroll and stay compact/single-column. All 25 family dialogs are in the guard with no exceptions. A 400-check offscreen matrix (light/dark, Medium/Large, EN/ES, 1366×768/1920×1080) passed with no action outside the dialog and no horizontal scrollbar. The manual desktop 125%/150% check passed, including Large font. See §UX55 and `archive/qa/QA_PASS_2026-11-26_ux55.md`. |
-| UX56 | 3D overlay centered on the beam symmetry plane | S–M | UX46; UX48 | **Implemented 2026-11-26.** The overlay is centered on the feed projected onto the beam symmetry plane for families with an explicit forward axis; the feed marker keeps its real cross-boom offset. Verticals, dipoles, loops without a declared axis, and custom models remain feed-centered. The uniform 35% scale is measured from the new center. No solver, domain, schema, or report change. See §UX56. |
-| UX57 | 3D back ray at the actual rear gain | S | UX46 | **Implemented 2026-11-26.** The same-elevation back ray ends at `max gain − F/B`, not at the forward peak radius. A missing or non-finite F/B hides the ray and label, and the minimum-distance guard hides a degenerate marker. No solver, domain, schema, or report change. See §UX57. |
-| UX58 | Deterministic Windows UI layout baseline | S | none | **Done 2026-11-27; Windows CI verified by UX61.** Pins `QT_FONT_DPI=96`/`QT_SCALE_FACTOR=1`, normalizes and restores the test font at 9–10 pt, records the resolved font/DPI/DPR/style/metrics, and isolates the dense layout files under a 180 s CI batch. No `skip`/`xfail`. Local layout batch: 182 passed. See §UX58. |
-| UX59 | Wrap long form rows across generator dialogs | M | UX58 | **Done 2026-11-27; Windows CI verified by UX61.** Shared `configure_form_layout()` applies `WrapLongRows`, growing fields, zero margins, and explicit spacing to every family `QFormLayout`; single-column labels wrap. Local guard at 920/initial widths and Large font: no horizontal bars; layout batch 226 passed. See §UX59. |
-| UX60 | Layout-based dialog sizing and Yagi table width | S–M | UX59 | **Done 2026-11-27; Windows CI verified by UX61.** Initial width grows to the form minimum only when needed and stays under the `scaled_dialog_size()` screen cap; the Yagi table no longer uses `AdjustToContents`; the Basic Antenna template value has a compact policy. All 26 dialogs remain free of horizontal scrolling at 920 px and Large font locally; no 1000 px exception or column collapse was needed. See §UX60. |
-| UX61 | Large-font layout guard, Windows closure, and docs | S–M | UX58–UX60 | **Done 2026-11-27.** 26 dialogs × EN/ES × Medium/Large × (920×640 + initial size); no horizontal scrollbar, actions visible/outside the scroll. Windows 3.12/3.13 layout batch: 330 passed. README `tests` badge passing. Manual Linux/Windows light-dark and 125%/150% checklist passed. See §UX61. |
-| UX62 | Pattern radial scale selector and fixed-dB mode | M | UX46, UX57 (closed) | **Done and QA-closed 2026-12-01.** Shared Auto and fixed −20/−30/−40/−60 dB radial scales for the 2D polar cuts and 3D lobe; one mapping for radius/color, explicit clipping, 10 dB legend ticks, and an unchanged F/B readout. Manual light/dark, EN/ES, compact-size, and font-scaling QA passed. No solver, domain, schema, report, storage, or numerical-reference change. See §UX62, ADR-0059, and `QA_PASS_2026-12-01_ux62.md`. |
-| UX63 | Tool-dialog screen-fit contract and family optimizer hotfix | S–M | none | **Implemented 2026-12-08; P1.** `ToolDialogFrame` owns a scrollable body, pinned footer, screen clamp, and deterministic geometry override; the family optimizer is its first consumer with bounded tables and `content_changed()` after results/failure/teardown. Footer visibility is tested at 1100×820, 1100×965, and 1366×768. No solver, domain, schema, or numerical change. See §UX63 and ADR-0065. |
-| UX64 | Family optimizer Configuration tab and progressive disclosure | M | UX63 | **Implemented 2026-12-08; P1.** Configuration / Results / Diagnostics tabs, collapsed Advanced section (seed/seed runs/workers/geometric limits), hidden inactive objective/mode rows, scope hint under the mode, and EN/ES tab/help strings. A 29-family matrix plus Hexbeam per-band descriptors builds the same structure. See §UX64. |
-| UX65 | Family optimizer Results/Diagnostics tabs and Pareto policy | M–L | UX64 | **Implemented 2026-12-08; P1.** One result table with dynamic columns, a selection detail panel, and an optional Pareto filter/marker; the separate Pareto table is gone. Single-objective runs hide Pareto; multi-objective runs use only positive weighted metrics and explain empty/all/missing-metric cases. Export moved to Results; Run/Cancel/Apply/Close stay pinned. See §UX65. |
-| UX66 | Element, length, and synthesis optimizer migration | M–L | UX63, UX65 (pattern) | **Implemented 2026-12-08; P2.** The element, length, and synthesis dialogs now use `ToolDialogFrame` with a scrollable body and pinned progress/action footer. Optional gain/F-B/efficiency/bandwidth/message columns hide when unavailable, and the element Pareto column appears only for multi-objective runs. Layout coverage populates results at 1100×965, 1366×768, and 1920×965. See §UX66 and the ADR-0065 amendment. |
-| UX67 | Remaining tool-dialog audit and migration | M–L | UX63, UX66 | **Implemented 2026-12-08; P2.** A 43-dialog registry now measures every tool and generator dialog at 1366×768 and 1920×965 in EN/ES. Eleven high-risk dialogs moved to `ToolDialogFrame`; the rest pass the action-row guard, including large-font coverage for the migrated set. See §UX67 and `TOOL_DIALOG_LAYOUT.md`. |
-| UX68 | Tool-dialog layout QA, CI, and documentation closure | S–M | UX67 | **Implemented 2026-12-08; P2.** The dense layout files are in the 180 s CI batch. A 29-family + Hexbeam × size × language × font × theme matrix, a dark/large-font tool-dialog pass, and 125%/150% offscreen scaling runs are green. ADR-0065, STATUS, CHANGELOG, the inventory, and `QA_PASS_2026-12-08_ux68.md` are closed. No skips or xfails. See §UX68. |
-| UX69 | Smith chart viewport, wheel zoom, pan, and reset | M | none | **Implemented 2026-12-10; P2.** Cursor-anchored 1–16× zoom, drag pan, double-click/clear reset, clipped rendering, accurate hover, parameterized export rect, and current-view PNG/SVG. No domain, solver, schema, report, or dependency change. See §UX69. |
-| UX70 | Zoom-aware Smith grid, labels, and visible decimation | M | UX69 | **Implemented 2026-12-10; P2.** Viewport label culling, minor grid values at 2×/4×/8×, visible-subset decimation, and a 16× ceiling. 32× remains disabled. See §UX70. |
-| UX71 | Smith zoom integration, export, and bilingual help | S–M | UX69 | **Implemented 2026-12-10; P2.** Reset on a new result, preserve zoom across plane/measurement/preview changes, keyboard/button reset, current-view export contract, and EN/ES help. See §UX71. |
-| UX72 | Smith zoom QA, documentation, and track closure | S | UX69–UX71 | **Done 2026-12-10; P2.** Full gate and the light/dark, EN/ES, 125%/150%, 1100×820/1366×768/1920×1080 manual matrix passed; the 16× ceiling and 2×/4×/8× minor-grid policy are recorded in [`QA_PASS_2026-12-10_ux69_72.md`](archive/qa/QA_PASS_2026-12-10_ux69_72.md). See §UX72. |
-| UX73 | Linux desktop identity and taskbar icon | S–M | none; package rebuild | **Done 2026-12-09; P2.** Desktop ID matches the installed entry; AppImage carries root PNG + `.DirIcon` + 256×256 hicolor icon; `.deb` coverage is tested; Wayland/X11/AppImage manual QA passed with no blocking findings. See §UX73 and [`QA_PASS_2026-12-09_ux73.md`](archive/qa/QA_PASS_2026-12-09_ux73.md). |
-| DP1 | Dual-polarization Yagi spike and ADR | S | none; post-1.2 decision | **Done 2026-12-01; P2.** Crossed 2 m NBS five-element study at 145 MHz: 28 NEC2C runs over collocated, longitudinal (2/5/10 cm), and vertical offsets; H/V symmetry, CP sense flip, inactive-port open/50 Ω, and CP metrics recorded. Chose symmetric longitudinal spacing (default 0.025 λ, minimum 0.01 λ), open inactive port, primary-port SWR, straight driven elements, and evidence C. ADR-0060 accepted; no production code or schema. See §DP1 and `docs/spikes/dp1-crossed-yagi-spike.md`. |
-| DP2 | Dual-polarization Yagi first family slice | L | DP1 (done); schema 75 | **Done 2026-12-01; P2.** New composed family with H/V/RHCP/LHCP/custom ideal modes, a shared boom axis and mast, symmetric longitudinal spacing (default 0.025 λ, range 0.01–0.10 λ), both catalog routes, inline editor, scene, reports, persistence, and real `nec2c` coverage. Ideal sources only; no hybrid, conductive boom, terminated port, or optimizer. Evidence C. See §DP2 and ADR-0060. |
-| DP3 | Two-port/quadrature-hybrid feed for the crossed Yagi | L | DP2; ADR-0054; ADR-0061 | **Done 2026-12-02; P2; schema 76.** Branch-line 3-port hybrid input + H/V, internal isolated-port termination, two-port antenna Y extraction, hybrid input SWR, input-to-isolated-termination isolation, per-port powers/impedances, two feed lines, per-port matching/transformers, and deterministic branch-length/impedance tolerance corners. H/V ideal modes unchanged. Makes the CP system SWR meaningful. See §DP3 and ADR-0061. |
-| DP3P1 | Snapshot-aware hybrid/Wilkinson pattern reconstruction | S | DP3 | **Done 2026-12-02; P1.** One shared helper decides the reconstruction far field; the hybrid and Wilkinson wrappers request patterns only at the planned snapshots (1e-6 Hz tolerance). A 100-point sweep with five snapshots yields five patterns, not 100; empty snapshots keep the legacy every-frequency behavior and a disabled far field stays disabled. No container, schema, solver, or numerical-reference change. See §DP3P. |
-| DP3P2 | Disable far field for antenna Y-matrix extraction | S | none | **Done 2026-12-02; P1.** Every driven extraction run forces `FarFieldRequest(enabled=False)` and clears the snapshot list; the extractor only reads port currents. A recording fake asserts the driven specs, the absence of far field, and the unchanged Y matrix; real NEC hybrid, Wilkinson, and network Y-matrix regressions pass unchanged. No solver, domain, schema, or numerical-reference change. See §DP3P. |
-| DP3P3 | Post-run pattern-size audit and warning | S | DP3P1 | **Done 2026-12-02; P2.** `application/pattern_audit.py` compares the actual pattern frequencies and points with the planned snapshots and the per-run budget. `RunSimulation` appends a translated `solver.pattern_budget_exceeded` warning (actual/planned counts, estimated bytes, raw text) when either is exceeded, so an oversized run reaches Diagnostics before saving. No solver, domain, schema, or numerical-reference change. See §DP3P. |
-| DP3P4 | Hybrid performance and save-size benchmark record | S | DP3P1; DP3P2 | **Done 2026-12-02; P2.** `scripts/benchmark_hybrid_feed.py` measures the 2 m LHCP hybrid at 5°/2°/1° and 21/51/100 points in separate processes. 5°/100 fits (1.30 MB container, 5.6 MB run entry, 2.0 s, 156 MB); 2°/100 fits but is heavy (5.64 MB, 24.8 MB run entry, 493 MB); 1°/five snapshots exceeds the 64 MiB entry limit. The legacy every-frequency 5°/100 case is 20× larger in points and 13.7× larger in run JSON. See §DP3P and [`HYBRID_FEED_PERFORMANCE.md`](HYBRID_FEED_PERFORMANCE.md). |
-| DP3P5 | Evaluate circuit-only results at non-pattern frequencies | M | DP3P1; DP3P2; DP3P4 | **Done 2026-12-02; P3 optional.** Frequencies without a pattern skip the NEC reconstruction and build impedance/SWR/source powers/losses from the extracted Y and feed-network solution; wire currents and gain are absent and the Currents tab explains the circuit-only mode. 5°/100 fell from 2.0 s/156 MB/5.6 MB to 1.0 s/116 MB/4.0 MB; 2°/100 from 3.1 s/493 MB/24.8 MB to 1.9 s/452 MB/23.1 MB. Pattern-bearing results are unchanged. See §DP3P. |
-| DP4 | CP-aware optimizer and axial-ratio presentation | M | DP3 | **Done 2026-12-02; P3.** The family descriptor searches base-Yagi lengths/gaps/height, H/V spacing, and custom amplitude/phase; `MAX_CP_GAIN`/`MIN_AXIAL_RATIO` objectives, CP metrics, registry/UI Apply Best, determinism, and a real `nec2c` case. The Pattern tab adds an axial-ratio-versus-angle view and a CP-gain overlay from the stored far field. Feed mode and hybrid network stay fixed; no boom or measurement. See §DP4. |
 | DP5 | Conductive-boom model and crossed-Yagi validation | XL | DL5 boom ADR; DP3; traceable reference or measurement | **Planned 2026-12-01; P3/blocked.** Model the boom and element mounts, or keep the limitation explicit; validate isolation and axial ratio against a measurement or a published crossed Yagi. Do not invent a correction factor. See §DP5. |
-| MW1 | Solver strategy ADR and evidence contract | S | owner approval 2026-12-01 | **Done 2026-12-07; P1.** ADR-0063 fixes `nec2c` as default, MoMWire as opt-in experimental, application-level preference, solver/basis/version identity, per-model/spec capability gating, no mixing or silent fallback, evidence B and naming rules, and kill criteria. No production code or dependency change. See §MW1. |
-| MW2 | Cross-engine regression benchmark | M | MW1 | **Done 2026-12-07; P1.** Dev-only harness covers dipole, thick-wire `EK`, folded, NBS Yagi, Moxon, loop, log-periodic, trap, finite ground, stacked ideal/network, `LD`/`TL`, and the Cebik gamma stress case; checks the published NBS/Moxon gains; Z/gain/takeoff/AGT/runtime with explicit tolerances and `--check-determinism`. Ten cases pass; the gamma NEC/MININEC split and the high-Q trap impedance are recorded differences. Evidence B. See [`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md). |
-| MW3 | Measured validation gate | M | MW1; traceable measurement | **Waived 2026-12-07; P1.** No traceable measurement is available and none is planned. MoMWire remains experimental; no "high accuracy" or "validated" claim. The requirement stays documented in §MW3 and can be reopened if a measurement appears. Do not invent a reference. |
-| MW4 | Process lifecycle and concurrency spike | M | MW1 | **Done 2026-12-07; Windows verified 2026-12-08; P1.** Selected one resident `momwire-nec2c-bs2` process per worker with one pinned basis, `NX` framing, process termination for timeout/cancel, restart after a crash, and a worker pool for parallel optimization. Startup about 0.37 s, then 4–7 ms per light deck; four workers handled 16 decks in 0.63 s. Mixed-basis tasks reproduced wrong-basis results (1/320 and 3/640), so the in-process drop-in remains test-only. Windows verified 2026-12-08 on 0.16.2 (avx2). See [`MW4_LIFECYCLE.md`](MW4_LIFECYCLE.md). |
-| MW5 | Packaging, licensing, and CI spike | M | MW1 | **Done 2026-12-07; P1.** Added the `solvers` optional extra; MIT license audit, wheel matrix (Linux x86_64, Windows amd64, macOS arm64), ~53 MB download / ~160 MB installed delta, +48 MB frozen probe, license-notice collection, and a non-blocking CI/Dependabot proposal. See [`MW5_PACKAGING.md`](MW5_PACKAGING.md). |
-| MW6 | Optional MoMWire solver MVP (experimental) | L | MW2, MW4, MW5 | **Done 2026-12-07; Windows verified 2026-12-08; P2.** Adapter pins `bs2`, reuses the NEC deck writer/parser/normalizer, adds the application-level Solver preference, one resident worker with timeout/cancellation/restart, solver/basis/engine/experimental metadata (schema 77), capability gating, UI/help, reports/exports, and tests. No default change or silent fallback. Windows verified on 0.16.2 (avx2). See [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md). |
-| MW7 | Experimental release gate and evidence closure | M | MW6; MW3 only for promotion | **Done 2026-12-07; P2.** Reviewed the MW2 matrix, MW4 lifecycle, MW5 packaging, and MW6 adapter. Decision: keep MoMWire experimental and make the optional adapter eligible for the next release. No promotion, default change, or accuracy claim; the user confirmed the Windows console does not appear on 2026-12-08. See [`MW7_EXPERIMENTAL_REVIEW.md`](MW7_EXPERIMENTAL_REVIEW.md). |
-| MW8 | Dependency maintenance and update automation | S | MW6 | **Done 2026-12-07; P3.** `solvers` is `momwire>=0.100.0,<0.200` on Python 3.12+ with 0.102.0 locked; 3.11 is excluded by an upstream import failure. Separate Dependabot `momwire` group, no auto-merge; advisory Linux/Windows `momwire-experimental` CI jobs run the MW2 matrix and adapter smoke. The 0.102.0 update kept 10 pass / 2 known. See [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md). |
-| B1 | Bundle the MoMWire worker in the desktop app | M | MW6, MW8 | **Done on Linux 2026-12-07; Windows verified 2026-12-08; P2.** The onedir includes a second `momwire-nec2c-bs2` executable sharing `_internal`; the frozen app locates it, the worker reports 0.102.0, and the adapter smoke/license audit pass. Linux bundle 339→388 MB (+49 MB). The 0.16.2 Windows worker loads avx2 with the vendored OpenMP DLLs beside the `.pyd`, and the user confirmed no console window. See [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md). |
-| PW1 | Parallel solver execution contract and ADR | S–M | none | **Implemented 2026-12-08; P1.** `SolverCapabilities.max_parallel_runs`, the optional `ConfigurableParallelism` control, wrapper delegation, thread-budget policy, and ADR-0064 are in place. The adapter ceiling is queryable without a solve. See §PW1. |
-| PW2 | MoMWire resident worker pool | L | PW1 | **Implemented 2026-12-08; P1.** Bounded pool of resident `momwire-nec2c-bs2` processes with lazy start, warm reuse, crash replacement, per-worker stderr, close-all, and one-thread-per-worker env when N > 1. Default current size 1 keeps single runs unchanged; supported ceiling 8. See §PW2. |
-| PW3 | Bounded deterministic evaluation scheduler | M | PW1; PW2 soft | **Implemented 2026-12-08; P1.** Optimizer and band analysis resolve/clamp the adapter budget, configure the pool, reset to one worker after the operation, and use one generation-synchronous batch path for 1 vs N. Submission order, progress, cancellation, and error isolation are preserved. See §PW3. |
-| PW4 | Engine-aware worker controls and diagnostics | S–M | PW2, PW3; UX64 | **Implemented 2026-12-08; P2.** The family and band dialogs take the maximum from `SolverCapabilities`, disable the control for a serial adapter, clamp the default, and describe the limit in EN/ES tooltips/What's This. See §PW4. |
-| PW5 | Parallel worker benchmark, cross-platform QA, and closure | S | PW2–PW4 | **Implemented 2026-12-08; P2.** `scripts/benchmark_parallel_optimization.py` records 1/2/4-worker runs; a real-worker integration test covers Linux and Windows; the UI/ADR/docs/QA are updated. The light-deck startup tradeoff is recorded; no wall-time CI gate. See §PW5 and [`QA_PASS_2026-12-08_parallel_workers.md`](archive/qa/QA_PASS_2026-12-08_parallel_workers.md). |
-| QA1 | Property-based coverage expansion | S–M | none | **Implemented 2026-12-08; P2.** Added persistence/container, migration, segmentation, optimizer, and two-port/link property modules plus a CI Hypothesis profile. The solver stays out of the property loop; no production module changed. See §QA1. |
-| QA2 | Boundary fault-injection matrix | M | QA1 (soft) | **Implemented 2026-12-08; P2.** Added `tests/support/faults.py` and a deterministic save/load/solver-spawn/importer matrix. Existing timeout/cancel/output and UI worker tests complete the coverage. No production hooks or new dependency. See §QA2. |
-| QA3 | Mutation scope and behavioral threshold | S–M | QA1; QA2 (soft) | **Implemented 2026-12-08 as report-only; threshold pending three stable weekly runs.** Classified every survivor, added tests for real gaps, and expanded `mutmut` to `frequency_scale.py`. Baseline: 523 mutants, 429 killed, 94 survived; all survivors are message/name/typing-only, equivalent, or defensive with no observable contract change. No UI mutation and no PR gate. See §QA3. |
+| AQ1 | Architecture-quality ADR and catalog-freeze policy | S | none | **Done 2026-12-10; P1.** ADR-0068 records the two-cycle selective freeze, family-surface contract, completeness matrix, `assert_never` policy, layer-specific registries, and descriptor decision rule. The ROADMAP freeze note and docs index are updated. No code. See §AQ1. |
+| AQ2 | Exhaustive dispatch with `assert_never` | S | AQ1 | **Done 2026-12-10; P1.** `antenna_type_for`, `antenna_family`, `antenna_template_id`, `_payload_antenna_type`, and `_parameters_from_domain` use `assert_never`; the loop payload fallback is explicit; the 66-case dispatch test and full gate are green. No behavior change. See §AQ2. |
+| AQ3 | Family surface matrix: domain, schema, optimizer, estimator | M | AQ1; AQ2 soft | **Done 2026-12-10; P1.** A 104-case domain/optimizer/estimator matrix and a 32-case schema round-trip matrix cover all types and the main variants; a new type without a factory or decision fails. No Qt/solver. See §AQ3. |
+| AQ4 | MainWindow form registry and `_apply_fields` extraction | M | AQ1; AQ2; AQ3 soft | **Done 2026-12-10; P1.** `FormBinding` registry replaces the `_select_design` and `_apply_fields` family chains; one `_commit_parameters` tail; the 32-type UI matrix and existing main-window tests are green. Manual visual smoke remains in release QA. See §AQ4. |
+| AQ5 | Single-source formulas | S–M | AQ1 | **Done 2026-12-10; P1.** Reflection/SWR delegate to `common.reflection`; the trap dialog, coil Q, and Wilkinson displays use the domain calculators; `StackedYagiFeed`/`StackedYagiParameters` own the ideal branch impedance. Tests and full gate are green; no numerical change. See §AQ5. |
+| AQ6 | Documentation truth and CI guard | S | AQ1 | **Done 2026-12-10; P1.** The current-state block matches the release/schema/container constants; `ARCHITECTURE`/`ROADMAP`/`STATUS` are corrected; the old STATUS history is archived; the docs truth guard runs in the suite/CI. See §AQ6. |
+| AQ7 | Geometry and reporting surface matrix | M | AQ3; AQ4 | **Planned 2026-12-10; P2.** All 32 types produce a canonical scene and non-empty report rows or an explicit unsupported reason; no synthetic geometry or report-format change. See §AQ7. |
+| AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Planned 2026-12-10; P2.** Recommended removal of `EditDipoleLength`; unused reason-key set removed or tested; custom no-op simplified. Docs/tests updated. See §AQ8. |
+| AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Planned 2026-12-10; P3/deferred.** One tab or per-family row builder at a time; unit tests per slice; no big-bang rewrite or report-format change. See §AQ9. |
+| AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ8 exit criteria | **Planned 2026-12-10; P3/conditional.** One owner-approved pilot family measures touch points; a documented go/no-go decides whether layer-specific registries are warranted. No speculative refactor. See §AQ10. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
 
+## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
+
+**Status:** **AQ1–AQ6 implemented 2026-12-10; AQ7–AQ10 planned.**
+**Priority:** AQ7–AQ8 P2; AQ9–AQ10 P3/deferred. **Recommended order:** AQ7 →
+AQ8 → AQ9 → AQ10. AQ9 starts only when a feature or defect touches the
+surface; AQ10 starts only after the freeze exit criteria.
+
+**Trigger:** the 2026-12-10 architecture review
+([`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md))
+found an ordered monolith with real ports and adapters, but with two large
+UI dispatch points, duplicated engineering formulas, and stale current-state
+documentation. The review did not run the suite or benchmarks and changed no
+code. This track implements the review's recommended improvements with a
+selective catalog freeze so the refactors happen against a stable 32-type
+union.
+
+**Measured starting point (2026-12-10):**
+
+- `MainWindow` is 8,383 lines and 276 methods. `_select_design` has 29
+  `isinstance` branches and 29 `set_parameters` calls. `_apply_fields` has 17
+  repetitions of the same commit flow: 15 top-level branches, one nested
+  13-type branch, and the fallback; the custom path is separate.
+- `ResultsView` is 3,439 lines. `design_summary_rows` spans about 1,298 lines
+  and `render_construction_sheet` about 1,898 lines.
+- The parameter union has **32** classes: 31 non-custom classes plus
+  `CustomAntennaParameters`. The catalog exposes 44 template routes over
+  those classes, so a catalog count is not a parameter-type count.
+- The duplicated formulas are SWR/reflection, LC resonance, inductive
+  reactance, and Wilkinson branch impedance.
+- `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
+  `:444` describes the current container 2/schema 78; `:475` says the project
+  has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
+- Current baseline: **5,679 passed, 1 skipped** on 2026-12-10; 5,680 tests
+  collected. The review is indexed under `docs/README.md` "Reviews", so the
+  docs-index test is green.
+
+**Goal:** make a missing family surface fail fast and visibly, remove the
+duplicated family dispatch from the main window, give each duplicated formula
+one owner, and make the current-state documentation testable. This is an
+architecture-quality track, not a product wave.
+
+**Non-goals:** no DDD, CQRS, or microservices; no big-bang rewrite of
+`MainWindow`, `ResultsView`, or reporting; no schema, container, report-format,
+solver, or numerical-reference change; no new runtime dependency; no
+performance track; no macOS work; no new antenna family during the freeze;
+no UI-owned electromagnetic formulas; no new numerical reference without a
+traceable source.
+
+**Catalog freeze policy (recorded by AQ1):**
+
+- Freeze new `AntennaDesignParameters` types, editors, geometry builders,
+  schema payloads, and catalog routes for two release cycles.
+- Allowed during the freeze: bug fixes, evidence/QA for existing families,
+  UX, i18n, reporting, documentation, tests, and optimizers for existing
+  families.
+- A variant that reuses an existing parameter type, editor, and geometry
+  without adding a new dispatch branch is allowed case by case.
+- An owner-approved exception must pass the AQ3/AQ7 matrix and the existing
+  family DoD before merge.
+- Exit criteria: AQ1–AQ8 closed; the completeness matrix green for all 32
+  types; the docs guard green; one release with no family-surface regression;
+  `STATUS` in one screen; formulas single-sourced.
+- After exit, AQ10 decides with a measured pilot family whether the
+  layer-specific registries or a domain `FamilyDescriptor` are warranted.
+
+**Owner decisions (2026-12-10):**
+
+- **Maintainers:** one today; a second is possible but not planned. Build the
+  completeness tests and ADR now; defer the `FamilyDescriptor` until AQ10.
+- **Catalog:** the owner asked for a recommendation. This track adopts the
+  selective two-cycle freeze above; confirm it in AQ1 before code.
+- **`EditDipoleLength`:** recommended removal; the owner may keep it as a
+  documented example instead. Record the final decision in AQ1/AQ8.
+- **Documentation:** current state and history are separate; do not duplicate
+  release history across docs.
+- **Performance:** out of scope; measure only if a concrete regression
+  appears.
+- **macOS:** out of scope; keep Linux and Windows.
+- **Schema:** no schema changes for family metadata; layer tables stay outside
+  the persisted format.
+
+**Cross-cutting validation for every AQ item:**
+
+- `uv run ruff check .`
+- `uv run ruff format --check .`
+- `uv run mypy`
+- `uv run mypy --config-file mypy_ui.ini`
+- `NEC2C=... uv run pytest` (full gate; real `nec2c` integration where the
+  item touches solver-adjacent behavior, otherwise the existing fast lane)
+- Add tests proportional to the surface: domain, persistence/schema, UI
+  offscreen, geometry, reporting, optimizer, estimator, and documentation.
+- No new numerical reference, no invented value, no new dependency, no
+  weakened CI gate, and no new platform skip.
+- Manual QA only for the items that touch UI, geometry, or reports; use
+  light/dark, EN/ES, and 125%/150% scaling for the touched surface.
+
+**Track acceptance (exit criteria):**
+
+1. AQ1–AQ8 are closed; AQ9/AQ10 have an explicit start condition or decision.
+2. The family-surface matrix is green for all 32 types on domain, schema,
+   optimizer, estimator, form binding, geometry, and reporting.
+3. A deliberate new parameter type fails the matrix and mypy before it can
+   ship.
+4. `_select_design` and `_apply_fields` have no per-family copy; one form
+   registry and one commit tail remain.
+5. SWR/reflection, LC resonance, inductive reactance, and Wilkinson branch
+   impedance each have one owner with tests.
+6. The current-state docs guard is green; `ARCHITECTURE`, `ROADMAP`, and
+   `STATUS` agree with the code constants.
+7. The full gate is green and one release ships without a family-surface
+   regression.
+8. `CHANGELOG`, `STATUS`, and the ADR index are updated; no open follow-up
+   remains except the deferred AQ9/AQ10 decisions.
+
+### AQ1 — Architecture-quality ADR and catalog-freeze policy (P1, S)
+
+**Status:** **done 2026-12-10.**
+**Depends on:** none.
+**Goal:** record the decisions that the rest of the track depends on so they
+are not re-litigated per item.
+
+**Scope:**
+
+1. Add `docs/ADR/0068-family-surface-completeness-and-catalog-freeze.md` with:
+   - the two-cycle selective freeze, allowed work, exceptions, and exit
+     criteria;
+   - the canonical family surfaces: parameter type, `antenna_type`,
+     `AntennaFamily`, `template_id`, primary dimension, schema payload, form
+     binding, geometry scene, reporting rows, estimator decision, and
+     optimizer decision;
+   - the completeness-matrix contract and the rule that a missing surface is a
+     test failure, not a `TypeError`;
+   - the `assert_never` rule for exhaustive unions and the documented
+     exceptions for families without a single primary dimension;
+   - the layer-specific registry rule: a domain manifest may describe domain
+     metadata; schema payload classes stay in persistence; Qt widgets stay in
+     UI; reporting labels stay in reporting; no cross-layer registry imports
+     Qt or Pydantic into the domain;
+   - the `FamilyDescriptor` decision rule: only after the AQ10 pilot, based on
+     measured touch points, not speculation;
+   - the `EditDipoleLength` decision (AQ8 removes it unless the owner records
+     an explicit exception);
+   - the documentation source-of-truth split: `STATUS` current, `CHANGELOG`
+     history, `ROADMAP` direction, `AUTONOMOUS_BACKLOG` active queue,
+     `ARCHITECTURE` current structure with historical sections marked.
+   If 0068 is taken by the time this starts, use the next free ADR number and
+   update the references in this track.
+2. Add the ADR to the index and link it from this track and from AQ2/AQ3.
+3. Record the freeze in `docs/ROADMAP.md` only as a short note that new family
+   work is paused; do not rewrite the product roadmap.
+4. Keep the 2026-12-10 review indexed under `docs/README.md` "Reviews" (done
+   2026-12-10), or move it to `docs/archive/reviews/` and update the index.
+   Link it from the ADR if it moves; keep the date reference if it is not
+   committed.
+
+**Tests and validation:**
+
+- ADR numbering, index link, relative links, and the docs-index test pass after
+  the review is moved or indexed.
+- No code, schema, container, or numerical change; the full gate is not
+  required for this slice, but the fast lane must stay green.
+- Owner review of the freeze policy and exit criteria before AQ2 starts.
+
+**Acceptance criteria:**
+
+- ADR-0068 is accepted and indexed.
+- The track's scope, priority, order, non-goals, and exit criteria are
+  explicit.
+- No implementation ambiguity remains for AQ2–AQ10.
+- The review's recommendations and the owner's decisions on maintainers,
+  catalog freeze, `EditDipoleLength`, docs, performance, macOS, and schema are
+  recorded.
+
+**Result (2026-12-10):** [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md)
+is accepted and indexed; `ROADMAP.md` records the freeze; the review is indexed
+under `docs/README.md` "Reviews"; the docs truth tests pass. No code, schema,
+container, or numerical change.
+
+### AQ2 — Exhaustive dispatch with `assert_never` (P1, S)
+
+**Status:** **done 2026-12-10.**
+**Depends on:** AQ1.
+**Goal:** make a new parameter type fail static analysis at every exhaustive
+dispatch instead of falling through to a runtime `TypeError`.
+
+**Scope:**
+
+1. `src/antennadesk/domain/antennas/design.py`:
+   - `antenna_type_for` (`:118`) ends with `assert_never(parameters)`.
+   - Keep `primary_dimension_m` (`:194`) and `with_primary_dimension` (`:242`)
+     as documented unsupported cases: not every family has one primary
+     dimension. Use a specific exception or a documented `None` path; do not
+     pretend the union is exhaustive there.
+2. `src/antennadesk/domain/antennas/family.py`:
+   - `antenna_family` (`:87`) and `antenna_template_id` (`:155`) end with
+     `assert_never(parameters)`.
+3. `src/antennadesk/persistence/schema.py`:
+   - `_payload_antenna_type` (`:1303`) ends with `assert_never(value)`.
+   - `_parameters_from_domain` (`:1859`) ends with `assert_never(value)`.
+   - Audit `_parameters_payload_class` (`:1375`); it is keyed by antenna-type
+     string, so keep its explicit unknown-type `None` path and cover it in
+     AQ3 instead of forcing `assert_never`.
+4. Audit other exhaustive `isinstance` chains in `domain/`, `application/`,
+   `persistence/`, and `reporting/`. Convert only when the union is genuinely
+   exhaustive and there is no legitimate unsupported case.
+5. Add a short comment at each `assert_never` referencing ADR-0068 and the
+   surface it guards.
+
+**Tests and validation:**
+
+- New `tests/unit/domain/test_dispatch_exhaustiveness.py`:
+  - use the AQ3 factories (or a temporary factory map) to call
+    `antenna_type_for`, `antenna_family`, and `antenna_template_id` for all 32
+    types and assert no `TypeError`;
+  - assert `primary_dimension_m` returns a positive value or raises the
+    documented exception for every type;
+  - assert `_payload_antenna_type` accepts every supported payload and rejects
+    an unknown payload with the documented error;
+  - assert `_parameters_from_domain` maps every supported parameter type to
+    its payload without falling through.
+- Manual mypy proof: temporarily add a dummy member to the
+  `AntennaDesignParameters` union on a scratch branch, run `uv run mypy`, and
+  confirm every `assert_never` branch fails; revert the dummy. Record the
+  result in the task notes.
+- Existing domain/schema tests remain unchanged.
+
+**Acceptance criteria:**
+
+- All exhaustive dispatches use `assert_never`; the unsupported-primary-
+  dimension path is documented and tested.
+- A deliberate union extension fails mypy at each guarded dispatch.
+- No runtime behavior change for the current 32 types.
+- `uv run mypy` and `uv run mypy --config-file mypy_ui.ini` are clean.
+
+**Result (2026-12-10):** `assert_never` guards added to `antenna_type_for`,
+`antenna_family`, `antenna_template_id`, `_payload_antenna_type`, and
+`_parameters_from_domain`. `_payload_antenna_type` now has an explicit
+`LoopParametersPayload` branch; the old fallback silently returned loop for an
+unhandled payload. `tests/support/family_factories.py` covers all 32 types and
+`tests/unit/domain/test_dispatch_exhaustiveness.py` has 66 cases. A temporary
+probe member added to `AntennaDesignParameters` failed mypy at the
+`assert_never` guards in `design.py`, `family.py` (two functions),
+`optimization/registry.py`, and `schema.py`; the probe was reverted. Full gate:
+5,533 passed, 1 skipped in 562.78 s; both mypy passes are clean. No behavior
+change for the current types.
+
+### AQ3 — Family surface matrix: domain, schema, optimizer, estimator (P1, M)
+
+**Status:** **done 2026-12-10.**
+**Depends on:** AQ1; AQ2 soft.
+**Goal:** one data-driven test that proves every parameter type has a decision
+on the non-UI surfaces and that a new type cannot be forgotten.
+
+**Scope:**
+
+1. Add `tests/unit/domain/test_family_surface_matrix.py`. Keep the imports
+   domain/persistence-only; if the schema/project fixtures make it too broad,
+   split the schema round-trip into a sibling persistence test rather than
+   creating a new test layer.
+2. Define `PARAMETER_FACTORIES: dict[type[AntennaDesignParameters], Callable[[], AntennaDesignParameters]]`
+   covering all 32 types. Assert
+   `set(PARAMETER_FACTORIES) == set(get_args(AntennaDesignParameters))`; a new
+   type without a factory fails before the surface assertions.
+3. For each factory, assert:
+   - `antenna_type_for(parameters)` returns a non-empty string;
+   - `antenna_family(parameters)` returns a valid `AntennaFamily`;
+   - `antenna_template_id(parameters)` returns a non-empty string;
+   - `primary_dimension_m(parameters)` returns a finite positive value or the
+     documented unsupported exception;
+   - a minimal `Project` with the design round-trips through the schema and
+     preserves the parameter type, antenna type, and required numeric fields;
+   - `optimizer_availability(parameters)` returns exactly one of a descriptor
+     or an explicit reason key, and never raises;
+   - `supports_estimation(parameters)` returns a bool; when false,
+     `estimator_type_for(parameters)` raises `UnsupportedEstimateError` with a
+     non-empty reason.
+4. Add variant sub-cases where one parameter class maps to multiple antenna
+   types or templates: SCV half-square/bobtail, Biquad single/double,
+   transmission-line doublet G5RV/ZS6BKW, and the end-fed presets that have
+   distinct estimator decisions. Hexbeam per-band descriptor selection stays
+   covered by the existing optimizer tests; the matrix uses the default
+   availability.
+5. Keep the matrix in the fast lane: no Qt, no solver, no network, no large
+   pattern arrays. Use the existing project/schema fixtures and keep each
+   payload minimal.
+6. Fail messages must name the type and the missing surface, e.g.
+   `VerticalParameters: missing optimizer decision`.
+
+**Tests and validation:**
+
+- The matrix itself; existing schema, optimizer, and estimator tests.
+- Fast lane and full gate; mypy; no numerical reference.
+- Confirm the matrix catches a deliberate omission: remove one factory entry
+  or one optimizer decision on a scratch branch and verify the failure text;
+  revert.
+
+**Acceptance criteria:**
+
+- All 32 types and the listed variants are covered.
+- A new type without a factory or decision fails the matrix.
+- Schema round-trip is green for every type; unknown payloads are rejected.
+- The matrix is deterministic and runs in the fast lane.
+- ADR-0068 is linked from the test module docstring.
+
+**Result (2026-12-10):** Added
+`tests/unit/domain/test_family_surface_matrix.py` (104 cases) and
+`tests/unit/persistence/test_family_schema_matrix.py` (32 cases); the
+unsupported-primary-dimension inventory moved to
+`tests/support/family_factories.py`. All 32 types and the SCV/Biquad/doublet/
+end-fed variants are covered. A deliberate missing factory failed the inventory
+and the four per-type matrix cases; the probe was reverted. Full gate: 5,673
+passed, 1 skipped in 569.71 s. No production change.
+
+### AQ4 — MainWindow form registry and `_apply_fields` extraction (P1, M)
+
+**Status:** **done 2026-12-10 (automated); manual visual smoke pending release
+QA.**
+**Depends on:** AQ1; AQ2; AQ3 soft.
+**Goal:** remove the two largest per-family dispatch chains in `MainWindow`
+without changing behavior or touching the domain, schema, or reporting.
+
+**Scope:**
+
+1. Define a small UI protocol and binding:
+   - `ParameterForm` protocol with `set_parameters(parameters)` and
+     `parameters()`;
+   - `FormBinding(scroll: QWidget, form: ParameterForm)`;
+   - `self._form_bindings: dict[type[AntennaDesignParameters], FormBinding]`
+     built after all forms are created.
+2. Register every type, including the multi-type forms:
+   - `DipoleForm` for `DipoleParameters`, `FoldedDipoleParameters`, and
+     `LoopParameters`;
+   - `ScvForm` for the two SCV kinds;
+   - `BiquadForm` for the two Biquad kinds;
+   - `TransmissionLineDoubletForm` for G5RV/ZS6BKW;
+   - `EndFedForm` for the preset variants;
+   - the remaining family forms map one-to-one.
+   Keep `CustomAntennaParameters` on the existing custom panel path.
+3. Replace `_select_design` (`:2905`, 29 `isinstance` branches and 29
+   `set_parameters` calls) with:
+   - lookup by `type(design.parameters)`;
+   - `self._design_stack.setCurrentWidget(binding.scroll)`;
+   - `binding.form.set_parameters(design.parameters)`;
+   - custom panel handled before the lookup.
+4. Replace `_apply_fields` (`:3226`, 17 repetitions of the commit flow) with:
+   - lookup by `type(previous_design.parameters)`;
+   - `parameters = binding.form.parameters()`;
+   - one `_commit_parameters(...)` helper that owns the invariant tail:
+     `UpdateDipoleDesign`, project-name replace, result invalidation, loads
+     and transmission-line refresh, `set_design`, geometry model, auto view,
+     dirty state, title, actions, and height control.
+   Keep the custom path and any genuinely special form behavior explicit.
+5. Connect `changed` signals through the registry only if the connection order
+   and semantics are identical; otherwise keep the explicit connections and
+   use the registry only for selection and update. Do not change signal
+   ordering or worker behavior.
+6. Do not touch `ResultsView`, reporting, the solver, the schema, or the
+   domain. This is a UI-internal refactor.
+
+**Tests and validation:**
+
+- New `tests/ui/test_main_window_form_matrix.py` with `pytest-qt`
+  offscreen:
+  - parameterized over all 32 types using the AQ3 factories;
+  - for each type, create a minimal project/design, select it, and assert the
+    expected stack widget is current and the form is populated;
+  - call `apply_design()` or `_apply_fields()` and assert the project
+    round-trips, no exception is raised, and the result invalidation matches
+    the changed/unchanged contract;
+  - cover the shared-form variants (Folded/Loop, SCV, Biquad, doublet,
+    end-fed presets) and the custom panel;
+  - assert a changed parameter invalidates the old result and an unchanged
+    apply does not.
+- Existing UI tests must pass unchanged.
+- Manual smoke: dipole, Yagi, stacked Yagi, magnetic loop, and custom panel;
+  light/dark and EN/ES. Scaling QA only if the refactor touches layout (it
+  should not).
+
+**Acceptance criteria:**
+
+- `_select_design` and `_apply_fields` contain no per-family `isinstance`
+  chain except the custom/special path.
+- One form registry and one commit tail remain.
+- The 32-type UI matrix is green; existing UI tests pass.
+- Behavior is unchanged: project name, loads/TL overrides, invalidation,
+  geometry, dirty state, title, actions, and height control.
+- `MainWindow` line count drops materially; no new dependency or worker.
+
+**Result (2026-12-10):** Added `ui/design_forms.py` (`ParameterForm`,
+`FormBinding`, `form_binding`) and a 31-key registry. Dipole, folded dipole, and
+loop share the wire form with its reset-sweep and fallback flags; the custom
+panel remains separate. `_select_design` is now a registry lookup, and
+`_apply_fields` is one custom branch plus `_commit_parameters`; `MainWindow`
+dropped from 8,383 to 7,890 lines and one `UpdateDipoleDesign().execute`
+remains. New `tests/ui/test_main_window_form_matrix.py` covers the registry
+inventory, the shared wire form, and all 32 types through select/apply. The
+main-window suite: 338 passed. Full gate: 5,679 passed, 1 skipped in 526.56 s.
+Manual light/dark and EN/ES visual smoke remains in release QA; this refactor
+does not change form layouts.
+
+**Risks and mitigations:**
+
+- Signal-order or side-effect regression: extract `_commit_parameters` first
+  with the existing branches, verify the suite, then replace the chains.
+- Shared forms with variant-specific fields: cover each variant in the matrix;
+  keep the existing form tests.
+- UI matrix runtime: keep fixtures minimal; if the full `MainWindow` matrix is
+  slow, test the registry mapping in isolation and keep a representative
+  end-to-end subset.
+
+### AQ5 — Single-source formulas (P1, S–M)
+
+**Status:** **done 2026-12-10.**
+**Depends on:** AQ1; independent of AQ2–AQ4.
+**Goal:** each duplicated engineering formula has one owner; the UI and
+reporting only convert units and format.
+
+**Scope:**
+
+1. SWR and reflection:
+   - `src/antennadesk/domain/measurement.py` (`reflection_coefficient`,
+     `swr_for_impedance`) delegates to
+     `src/antennadesk/domain/common/reflection.py`.
+   - Keep the domain-specific function signatures. Decide the denominator-zero
+     contract explicitly: `measurement` currently raises on `-Z0`, while
+     `common.calculate_swr` returns infinity. Record the chosen contract and
+     test the `-Z0`, open, short, and matched cases.
+2. LC resonance:
+   - `src/antennadesk/ui/dialogs/loads_dialog.py:257` calls
+     `capacitance_for_resonance_f` from
+     `src/antennadesk/domain/design/component_calculators.py`.
+3. Inductive reactance:
+   - `src/antennadesk/ui/widgets/vertical_form.py:376` and
+     `src/antennadesk/ui/widgets/endfed_form.py:1138` call
+     `inductive_reactance_ohm`; make the Hz/H conversion explicit at the UI
+     boundary.
+4. Wilkinson branch impedance:
+   - Add `StackedYagiFeed.branch_impedance_ohm` to
+     `src/antennadesk/domain/antennas/stacked_yagi.py:44` as
+     `characteristic_impedance_ohm * sqrt(count)`.
+   - Use it in `src/antennadesk/ui/widgets/stacked_yagi_form.py:882`,
+     `src/antennadesk/reporting/design_summary.py:1436`, and
+     `src/antennadesk/reporting/construction_sheet.py:1582,1654`.
+   - Document that this is the ideal lossless branch impedance; the existing
+     lossy network behavior is unchanged.
+5. Add a short "formula ownership" note to `docs/ARCHITECTURE.md` or
+   `docs/DOMAIN_MODEL.md`: the domain owns the formula; UI/reporting own units
+   and presentation.
+
+**Tests and validation:**
+
+- Unit tests for the owner functions:
+  - SWR = 1 at the reference impedance, infinity at open/short, finite and
+    reciprocal for representative loads; explicit `-Z0` contract;
+  - LC resonance identity and inverse functions;
+  - inductive reactance scales linearly with frequency and inductance;
+  - Wilkinson branch impedance for N = 2, 3, 4 and a non-50 Ω line.
+- Update the UI/reporting tests to assert the displayed value matches the
+  owner function, not a duplicated literal.
+- Regression: a representative stacked-Yagi splitter report and a trap-load
+  dialog case produce the same displayed values as before.
+- No solver call is required for the formula tests; no new numerical
+  reference.
+
+**Acceptance criteria:**
+
+- No duplicated SWR/reflection, LC, inductive-reactance, or Wilkinson formula
+  remains in UI or reporting.
+- The owner function is covered by unit tests and the displayed values match.
+- The `-Z0` behavior is explicit and tested.
+- Report/UI output is unchanged for existing fixtures.
+- No numerical reference or solver change.
+
+**Result (2026-12-10):** `measurement` delegates to `common.reflection`;
+`calculate_swr` now reuses `calculate_reflection_coefficient` and keeps the
+`-Z0` infinity contract, while the reflection coefficient still raises. The
+trap dialog, vertical/end-fed coil Q, and Wilkinson displays use the domain
+calculators; `StackedYagiFeed.branch_impedance_ohm(count)` and
+`StackedYagiParameters.branch_impedance_ohm` replace the four copies. Added a
+trap-model parity test and updated the UI/reporting tests to compare against
+the owner values. Full gate: 5,537 passed, 1 skipped in 521.23 s.
+
+### AQ6 — Documentation truth and CI guard (P1, S)
+
+**Status:** **done 2026-12-10.**
+**Depends on:** AQ1.
+**Goal:** current-state documentation matches the code, and future drift is a
+test failure instead of a review finding.
+
+**Scope:**
+
+1. Correct `docs/ARCHITECTURE.md`:
+   - the paragraph at `:427` (container 1/schema 77) is stale; either mark it
+     as historical container v1 or rewrite it to the current container 2/schema
+     78 and link `DOMAIN_MODEL.md#schema-policy`;
+   - the `:444` paragraph is current; keep it as the single current-format
+     statement;
+   - remove or rewrite "the project has not shipped to users" at `:475`;
+     0.20.0 is published.
+2. Correct `docs/ROADMAP.md`: the header still says 0.19.0/PF3 planned; update
+   to 0.20.0 and PF3 closed, and state that new family work is paused by the
+   selective freeze.
+3. Add a current-state contract:
+   - `docs/CURRENT_STATE.md` (or one fenced block in `STATUS.md`) with release,
+     schema, container, test baseline, and last QA;
+   - extend `tests/unit/test_documentation_truth.py` with the current-state
+     check (or add a small `scripts/check_docs_state.py` if the test becomes
+     unwieldy); it imports `__version__`, `SCHEMA_VERSION`, and
+     `CONTAINER_VERSION`, and compares them with the current-state block;
+   - do not scan historical sections for old version numbers; target the
+     explicit block only;
+   - run the guard in CI and add it to the release checklist;
+   - index `docs/CURRENT_STATE.md` in `docs/README.md` if it is a new file, or
+     keep the block inside the already-indexed `STATUS.md`.
+4. Slim `docs/STATUS.md` to one screen: current release, schema, track, next
+   action, and links. Move older release notes to `docs/archive/releases/`.
+   Keep `CHANGELOG.md` as the canonical release history.
+5. Move closed backlog items to `docs/archive/backlog/`; keep only open,
+   blocked, and deferred items in the active queue. Do not delete history.
+6. When the track closes, move the review to `docs/archive/reviews/`, update
+   the "Reviews" entry in `docs/README.md`, and link the archived document from
+   ADR-0068. Keep `test_docs_index_lists_every_current_document` green.
+
+**Tests and validation:**
+
+- Extend `tests/unit/test_documentation_truth.py` rather than creating a new
+  docs test module; it already checks schema claims and the docs index. Add
+  the current-state release/container/schema check there, or add a standalone
+  `scripts/check_docs_state.py` only if the test becomes unwieldy.
+- The docs guard test/script, plus the existing docs link check.
+- Fast lane and full gate; no code/schema behavior change.
+- Dry-run the release checklist with the guard enabled.
+- Confirm a deliberate version mismatch fails the guard with the expected
+  message; revert.
+
+**Acceptance criteria:**
+
+- `ARCHITECTURE`, `ROADMAP`, and `STATUS` agree with the code constants.
+- The docs guard is green and fails on a deliberate mismatch.
+- `STATUS` is one screen; closed material is archived; `CHANGELOG` remains the
+  history.
+- The review is archived or explicitly linked, not left as an unowned root
+  document.
+- No historical version reference is rewritten or lost.
+
+**Result (2026-12-10):** `ARCHITECTURE.md` now has one current-format statement
+(container 2/schema 78), the stale container 1/schema 77 paragraph is gone, the
+"not shipped" claim is removed, and the v1 read-compatibility/migration note is
+explicit. `ROADMAP.md` is 0.20.0/PF3 closed and the PF3 heading is marked
+closed. `STATUS.md` is one screen with a guarded current-state block; its
+800-line history moved to
+[`archive/STATUS_HISTORY_2026-12-10.md`](archive/STATUS_HISTORY_2026-12-10.md),
+and 78 completed queue rows moved to
+[`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-12-10.md).
+Added the current-state constants guard, the stale-architecture-claims guard,
+and the roadmap-header guard, plus a release-checklist step. A deliberate
+schema mismatch in the current-state block failed the guard (77 vs 78); the
+probe was reverted. Full gate: 5,676 passed, 1 skipped in 583.21 s. No
+production change.
+
+### AQ7 — Geometry and reporting surface matrix (P2, M)
+
+**Status:** planned 2026-12-10.
+**Depends on:** AQ3; AQ4.
+**Goal:** extend the completeness matrix to the canonical scene and reporting
+surfaces without a big-bang reporting rewrite.
+
+**Scope:**
+
+1. Geometry:
+   - for every type, build a minimal valid model and assert
+     `ui/geometry/builder.py` produces a non-empty scene, canonical wires, no
+     synthetic replacement shape, and a default view;
+   - reuse the existing scene-contract and default-view tests/fixtures;
+   - use offscreen Qt only where the builder requires it; prefer pure builder
+     functions for the matrix.
+2. Reporting:
+   - for every type, assert `design_summary_rows` returns non-empty rows and
+     `render_construction_sheet` produces a non-empty, finite result without
+     exceptions or missing labels;
+   - use the existing report fixtures; do not add a new report format.
+3. Cross-surface invariants:
+   - when `primary_dimension_m` is defined, the summary's primary dimension
+     matches it;
+   - the antenna-type label matches `antenna_type_for`;
+   - the family label matches `antenna_family`.
+4. Extract per-family row builders only where the matrix exposes duplication or
+   when a later change touches the file; do not rewrite the reporting modules
+   as part of this item.
+
+**Tests and validation:**
+
+- The expanded matrix; existing scene and report tests; offscreen UI.
+- Representative manual smoke: one report per family group; light/dark and
+  EN/ES for the touched sample.
+- No solver, schema, report-format, or numerical change.
+
+**Acceptance criteria:**
+
+- All 32 types are covered by geometry and reporting assertions, or have an
+  explicit unsupported reason recorded in the matrix.
+- No type produces an empty scene, a synthetic replacement, or empty report
+  rows silently.
+- Existing report output is unchanged for the current fixtures.
+- The matrix remains deterministic and reasonably fast.
+
+### AQ8 — Dead-code cleanup and `EditDipoleLength` decision (P2, S)
+
+**Status:** planned 2026-12-10.
+**Depends on:** AQ1.
+**Recommended decision:** remove `EditDipoleLength`; the owner may record an
+explicit exception in ADR-0068 instead.
+
+**Scope:**
+
+1. `EditDipoleLength`:
+   - remove `src/antennadesk/application/use_cases/edit_dipole_length.py` and
+     its export;
+   - migrate `tests/acceptance/test_phase1_flow.py` and
+     `tests/unit/application/test_use_cases.py` to `UpdateDipoleDesign`;
+   - remove it from `docs/ARCHITECTURE.md:21`; do not rewrite ADR-0005 or
+     historical CHANGELOG entries;
+   - add a "Removed" line to the next `CHANGELOG` release.
+   - If the owner keeps it: mark it `legacy/example` in the docstring, state
+     that the UI does not use it, and add a contract test. The default
+     recommendation is removal.
+2. `OPTIMIZER_REASON_KEYS`:
+   - it is currently unused; either remove the set and the unused
+     `_REASON_PENDING`/`_REASON_UNSUPPORTED` constants, or use the set in a
+     test that every user-visible reason key has EN/ES translation. Prefer the
+     test if the keys are user-visible.
+3. Custom-antenna no-op:
+   - replace `max(conductivity_s_per_m * 0.0 + 0.001, 0.001)` in
+     `src/antennadesk/ui/dialogs/custom_antenna_dialog.py:338` with `0.001`
+     and a comment explaining the minimum radius, or implement the intended
+     conductivity-derived minimum. No fake expression.
+
+**Tests and validation:**
+
+- Full application/acceptance tests after the `EditDipoleLength` migration.
+- If the reason-key set is kept, an i18n completeness test for the keys.
+- No behavior change except the removal; no solver/schema/report change.
+- Docs link check.
+
+**Acceptance criteria:**
+
+- No production use case without a consumer remains, or the exception is
+  documented and tested.
+- No unused public reason-key set remains.
+- The custom-antenna radius expression is honest and commented.
+- Tests and docs are updated; the next CHANGELOG records the removal.
+
+### AQ9 — ResultsView and reporting extract-on-touch (P3, L, deferred)
+
+**Status:** planned 2026-12-10; **deferred** until a feature or defect touches
+the surface, or until AQ1–AQ8 are green and capacity exists.
+**Depends on:** AQ4; AQ7; a concrete feature/defect trigger.
+**Goal:** reduce the god-widget/god-function risk without a big-bang rewrite.
+
+**Scope:**
+
+1. `src/antennadesk/ui/widgets/results_view.py` (3,439 lines):
+   - extract one tab at a time (Impedance, SWR, Smith, Pattern, 3D, Currents,
+     Bands, Measurements, Export) into a widget/controller with a narrow
+     interface;
+   - the parent keeps tab composition and shared result state;
+   - start with the tab with the highest churn or the one the triggering
+     feature touches; record the slice in the backlog and CHANGELOG.
+2. `src/antennadesk/reporting/design_summary.py` and
+   `src/antennadesk/reporting/construction_sheet.py`:
+   - extract per-family row builders into separate modules;
+   - share computed domain facts, not labels or formatting;
+   - keep the report format and numeric output unchanged.
+3. Add unit tests per extracted tab/builder and offscreen UI tests for the
+   touched tab.
+
+**Non-goals:** no full ResultsView rewrite; no new report format; no
+solver/domain/schema change; no visual redesign.
+
+**Tests and validation:**
+
+- Unit tests per extracted slice; existing ResultsView/report tests.
+- Offscreen UI; manual light/dark, EN/ES, and scaling for the touched tab.
+- Full gate.
+
+**Acceptance criteria:**
+
+- Each extracted slice is independently testable and has a narrow interface.
+- Parent line/method count drops; existing behavior and report output are
+  unchanged.
+- No big-bang rewrite; the slice is tied to a real feature/defect.
+
+### AQ10 — FamilyDescriptor decision and pilot (P3, M–L, conditional)
+
+**Status:** planned 2026-12-10; **conditional** on AQ1–AQ8 exit criteria.
+**Depends on:** AQ1–AQ8 exit criteria; owner-approved pilot family.
+**Goal:** decide with measured data whether a central descriptor or
+layer-specific registries are worth building.
+
+**Scope:**
+
+1. Add **one** pilot family after the freeze, using the new checklist and the
+   AQ3/AQ7 matrix. This is the only allowed new family until the decision is
+   recorded.
+2. Measure:
+   - files changed and lines changed per surface;
+   - number of mechanical dispatch points;
+   - new tests and fixtures;
+   - review time and defects found by the matrix;
+   - comparison with the pre-freeze baseline of 7+ mechanical touch points.
+3. Decision:
+   - if the pilot touches 4 or fewer mechanical points and the matrix catches
+     omissions, keep the per-layer tables; do not build a descriptor;
+   - if the pilot still touches 5 or more and the work is error-prone,
+     implement layer-specific registries:
+     - `domain/antennas/family_manifest.py` for domain metadata and variant
+       functions;
+     - a local payload table in `persistence/schema.py`;
+     - a local form binding table in `ui`;
+     - per-family reporting builders.
+   - do not create a single cross-layer descriptor that imports Qt or
+     Pydantic into the domain.
+4. Record the decision in ADR-0068 (amendment) or a new ADR, including the
+   measured touch points and rejected alternatives.
+
+**Tests and validation:**
+
+- The pilot family's full DoD: scene contract, default view, both catalog
+  routes, estimator, optimizer descriptor/availability, schema round-trip,
+  reports, EN/ES help, tests, and evidence.
+- The AQ3/AQ7 matrix green with the pilot included.
+- Full gate and manual QA for the pilot's UI/report surfaces.
+
+**Acceptance criteria:**
+
+- A documented go/no-go decision with measured touch points.
+- If go: the layer-specific design is accepted, bounded, and tested.
+- If no-go: the rationale and the measured data are recorded; no speculative
+  refactor.
+- The freeze exits cleanly and the next product decision is explicit.
+
+### Order and effort summary
+
+| Order | ID | Priority | Size | Depends on | Why now |
+|---:|---|---|---|---|---|
+| 1 | AQ1 | P1 | S | none | Records the freeze and the contract before code changes |
+| 2 | AQ2 | P1 | S | AQ1 | Cheapest static guard; unlocks safe union changes |
+| 3 | AQ5 | P1 | S–M | AQ1 | Independent correctness win; can run in parallel |
+| 4 | AQ3 | P1 | M | AQ1; AQ2 soft | Turns missing surfaces into test failures |
+| 5 | AQ6 | P1 | S | AQ1 | Independent docs truth; can run in parallel |
+| 6 | AQ4 | P1 | M | AQ1; AQ2; AQ3 soft | Removes the two largest UI dispatch chains |
+| 7 | AQ7 | P2 | M | AQ3; AQ4 | Extends the matrix to geometry/reporting |
+| 8 | AQ8 | P2 | S | AQ1 | Removes dead surface after the policy is set |
+| 9 | AQ9 | P3 | L | AQ4; AQ7; feature touch | Deferred until a real touch |
+| 10 | AQ10 | P3 | M–L | AQ1–AQ8 exit | Data-driven descriptor decision |
+
+**Effort:** AQ1–AQ6 are roughly one working week for a solo maintainer with
+the tests; AQ7–AQ8 add another 1–2 days; AQ9 is a multi-day slice per tab;
+AQ10 is a pilot plus a decision. Do not compress the P1 wave by skipping the
+matrix or the manual mypy proof.
+
+### Risks and mitigations
+
+| Risk | Probability | Impact | Mitigation |
+|---|---|---|---|
+| `MainWindow` regression from the form registry | Medium | Medium | Extract `_commit_parameters` first, keep behavior identical, run the 32-type UI matrix and existing UI tests; manual smoke |
+| Matrix fixtures drift from the union | Medium | Medium | Assert the factory map equals `get_args(AntennaDesignParameters)`; a new type without a fixture fails |
+| `assert_never` false positive for a legitimate unsupported case | Low | Low | Apply only to exhaustive unions; keep `primary_dimension_m` and unknown schema strings as documented exceptions |
+| Docs guard brittle against historical references | Medium | Low | Guard one explicit current-state block; never scan historical sections; test the mismatch path |
+| Formula consolidation changes edge-case behavior | Low | Medium | Decide the `-Z0` contract explicitly; parity/identity tests; no numerical reference change |
+| Scope creep into new families during the freeze | Medium | Medium | AQ1 records the freeze and the exception process; AQ10 is the only new-family path |
+| UI matrix too slow for the fast lane | Medium | Low | Keep fixtures minimal; test the registry in isolation and keep a small end-to-end subset |
+| Solo-maintainer capacity | High | Medium | P1 first; AQ9/AQ10 deferred; each item independently shippable |
+
+### Likely files
+
+- `docs/ADR/0068-family-surface-completeness-and-catalog-freeze.md` (new)
+- `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/STATUS.md`,
+  `CHANGELOG.md`, `docs/README.md`
+- `docs/CURRENT_STATE.md` (new) and `scripts/check_docs_state.py` (new)
+- `src/antennadesk/domain/antennas/design.py`
+- `src/antennadesk/domain/antennas/family.py`
+- `src/antennadesk/domain/antennas/stacked_yagi.py`
+- `src/antennadesk/domain/measurement.py`
+- `src/antennadesk/domain/common/reflection.py`
+- `src/antennadesk/domain/design/component_calculators.py`
+- `src/antennadesk/persistence/schema.py`
+- `src/antennadesk/ui/main_window.py`
+- `src/antennadesk/ui/dialogs/loads_dialog.py`
+- `src/antennadesk/ui/dialogs/custom_antenna_dialog.py`
+- `src/antennadesk/ui/widgets/vertical_form.py`
+- `src/antennadesk/ui/widgets/endfed_form.py`
+- `src/antennadesk/ui/widgets/stacked_yagi_form.py`
+- `src/antennadesk/reporting/design_summary.py`
+- `src/antennadesk/reporting/construction_sheet.py`
+- `src/antennadesk/application/use_cases/edit_dipole_length.py` (removal)
+- `tests/unit/domain/test_dispatch_exhaustiveness.py` (new)
+- `tests/unit/domain/test_family_surface_matrix.py` (new)
+- `tests/ui/test_main_window_form_matrix.py` (new)
+- `tests/unit/test_documentation_truth.py` (extend) or the docs guard script
+- `tests/acceptance/test_phase1_flow.py`, `tests/unit/application/test_use_cases.py`
 
 ## PF1 — ZIP project container and honest size contract
 
@@ -6937,8 +7685,8 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,467 passed, 1 skipped** on 2026-12-10 after the Smith curve
-  segmentation fix (the Windows-only console check is skipped).
+- Full gate: **5,679 passed, 1 skipped** on 2026-12-10 after AQ1–AQ6 (the
+  Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)
 

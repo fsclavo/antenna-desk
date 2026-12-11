@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 from datetime import datetime
-from typing import Literal, Self
+from typing import Literal, Self, assert_never
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -1305,6 +1305,8 @@ def _payload_antenna_type(value: ParameterPayload) -> str:
         return ANTENNA_TYPE_WIRE_DIPOLE
     if isinstance(value, FoldedDipoleParametersPayload):
         return ANTENNA_TYPE_FOLDED_DIPOLE
+    if isinstance(value, LoopParametersPayload):
+        return ANTENNA_TYPE_LOOP
     if isinstance(value, LogPeriodicParametersPayload):
         return ANTENNA_TYPE_LOG_PERIODIC
     if isinstance(value, OCFDParametersPayload):
@@ -1369,7 +1371,7 @@ def _payload_antenna_type(value: ParameterPayload) -> str:
         return ANTENNA_TYPE_MAGNETIC_LOOP
     if isinstance(value, CustomParametersPayload):
         return ANTENNA_TYPE_CUSTOM
-    return ANTENNA_TYPE_LOOP
+    assert_never(value)
 
 
 def _parameters_payload_class(antenna_type: str) -> type[ParameterPayload] | None:
@@ -1921,7 +1923,7 @@ def _parameters_from_domain(value: AntennaDesignParameters) -> ParameterPayload:
         return _zepp_parameters_from_domain(value)
     if isinstance(value, CustomAntennaParameters):
         return _custom_parameters_from_domain(value)
-    raise TypeError(f"unsupported antenna parameters: {type(value)!r}")
+    assert_never(value)
 
 
 def _ocfd_parameters_from_domain(value: OCFDParameters) -> OCFDParametersPayload:

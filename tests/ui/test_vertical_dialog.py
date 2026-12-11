@@ -7,6 +7,7 @@ import math
 import pytest
 from pytestqt.qtbot import QtBot
 
+from antennadesk.domain.design.component_calculators import inductive_reactance_ohm
 from antennadesk.ui.dialogs.vertical_dialog import VerticalDialog
 from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.units import UnitSystem
@@ -93,7 +94,10 @@ def test_vertical_loading_coil_q_and_resistance_stay_consistent(
 
     form._coil_q.setValue(100.0)
 
-    reactance = 2.0 * 3.141592653589793 * 14_100_000.0 * 4.511e-6
+    reactance = inductive_reactance_ohm(
+        inductance_h=4.511e-6,
+        frequency_hz=14_100_000.0,
+    )
     assert form._coil_resistance.value() == pytest.approx(
         reactance / 100.0,
         abs=0.001,

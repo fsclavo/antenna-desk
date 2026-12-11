@@ -33,6 +33,26 @@ SPLITTER_NODE_LENGTH_M = 0.01
 SPLITTER_NODE_RADIUS_M = 0.0005
 
 
+def wilkinson_branch_impedance_ohm(
+    characteristic_impedance_ohm: float,
+    count: int,
+) -> float:
+    """Return the ideal Wilkinson quarter-wave branch impedance.
+
+    The divider transforms ``count`` equal branches to the system impedance, so
+    each branch is ``Z0 * sqrt(count)``. This is the ideal lossless value; the
+    tolerance and lossy-network models remain separate.
+    """
+
+    ensure_positive(
+        characteristic_impedance_ohm,
+        name="characteristic_impedance_ohm",
+    )
+    if count < 2:
+        raise ValueError("a Wilkinson divider requires at least two ways")
+    return characteristic_impedance_ohm * math.sqrt(count)
+
+
 class StackedYagiFeedMode(StrEnum):
     IDEAL = "ideal"
     PHASE_LINES = "phase_lines"
@@ -138,6 +158,14 @@ class StackedYagiFeed:
         """Return the matched line loss for a zero-based level line."""
 
         return self.line_loss_db_per_100m * self.line_length_for_level(level_index) / 100.0
+
+    def branch_impedance_ohm(self, count: int) -> float:
+        """Return the ideal Wilkinson branch impedance for ``count`` ways."""
+
+        return wilkinson_branch_impedance_ohm(
+            self.characteristic_impedance_ohm,
+            count,
+        )
 
     def splitter_design_frequency_for(self, default_frequency_hz: float) -> float:
         """Return the declared Wilkinson design frequency or the default."""
@@ -290,6 +318,12 @@ class StackedYagiParameters:
     @property
     def source_amplitudes(self) -> tuple[float, ...]:
         return (1.0, *((self.amplitude_ratio,) * (self.count - 1)))
+
+    @property
+    def branch_impedance_ohm(self) -> float:
+        """Ideal Wilkinson branch impedance for this stack's level count."""
+
+        return self.feed.branch_impedance_ohm(self.count)
 
     @property
     def splitter_design_frequency_hz(self) -> float:
