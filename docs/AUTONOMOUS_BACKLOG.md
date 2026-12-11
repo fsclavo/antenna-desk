@@ -164,6 +164,13 @@ Recommended order: UX74 → UX75 → UX76 → UX77 → UX78 → UX79 → UX80. U
 UX75–UX78 and UX80 are P1; UX79 is P2. See §Contextual help and tooltip
 coverage.
 
+FD1–FD5 are a P2 existing-family enhancement track opened 2026-12-11: add a
+horizontal/vertical orientation to the folded dipole, keep the domain and
+schema default horizontal for compatibility, and model the vertical two-wire
+loop so geometry and pattern follow the real installation. It changes no
+solver, antenna family, or dependency. Recommended order: FD1 → FD2 → FD3 →
+FD4 → FD5. See §Folded dipole vertical orientation.
+
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
 2026-12-01. `nec2c` remains the default. MW6–MW8 are implemented; the optional
 adapter is experimental and eligible for the next release. MW3 is **waived**
@@ -262,6 +269,11 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
+| FD1 | Folded dipole vertical domain geometry | S–M | none | **Planned 2026-12-11; P2.** Add orientation to `FoldedDipoleParameters`, build the vertical two-wire loop with base-height semantics, and keep the horizontal output unchanged. See §FD1. |
+| FD2 | Folded dipole orientation schema 79 | S | FD1 | **Planned 2026-12-11; P2.** Add the additive payload field; schema-78 projects load horizontal; horizontal and vertical round-trip. See §FD2. |
+| FD3 | Folded dipole editor, vertical preset, and frequency-first | M | FD1; FD2 | **Planned 2026-12-11; P2.** Expose orientation in the shared form, add the vertical catalog/preset route, and make the estimator use base height for vertical. See §FD3. |
+| FD4 | Folded dipole geometry, pattern, reports, and optimizer presentation | M | FD1; FD3 | **Planned 2026-12-11; P2.** Elevation scene, spacing callout, vertical pattern marker, report and optimizer labels. See §FD4. |
+| FD5 | Folded dipole orientation solver QA, docs, and closure | S–M | FD1–FD4 | **Planned 2026-12-11; P2.** Rotation-invariance and ground sanity tests, full gate, docs/status/changelog, and track closure. See §FD5. |
 
 ## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
 
@@ -6419,6 +6431,310 @@ help pass.
 `matching_network_dialog.py`, the corresponding tests under `tests/ui/` and
 `tests/unit/ui/`, `docs/UI_HELP_STYLE.md`, `docs/STATUS.md`, `CHANGELOG.md`,
 and a QA record under `docs/archive/qa/`.
+
+## Folded dipole vertical orientation (FD1–FD5, planned 2026-12-11)
+
+**Status:** planned; not active. **Priority:** FD1–FD5 P2. Promote to P1 only
+with a release commitment. **Recommended order:** FD1 → FD2 → FD3 → FD4 → FD5.
+**Dependencies:** FD2 and FD3 depend on FD1; FD4 depends on FD1 and FD3; FD5
+closes the track. Run after UX74–UX80 and before AQ9 on-touch work; do not mix
+it with new-family work. **Decision:** no ADR. This is an existing-family
+geometry and presentation enhancement. It reuses `FoldedDipoleParameters`,
+`DipoleOrientation`, the shared `DipoleForm`, and the existing solver path; it
+adds no family, solver, dependency, or antenna-type string.
+
+**Trigger:** the folded dipole always builds a horizontal loop. The 2026-12-11
+review found that `FoldedDipoleParameters.to_antenna()` sets both long
+conductors at `z = height_m`, so the geometry and the NEC pattern are horizontal
+by construction. Vertical folded dipoles are common in VHF/UHF FM and broadcast
+installations. The presentation layer already understands `orientation`:
+`ui/pattern_orientation.py` reads it, `ui/geometry/views.py` chooses elevation
+for a vertical plane, and the 3D/polar views draw a vertical antenna marker.
+T2FD already exercises the same path with a vertical terminated folded dipole.
+The missing surfaces are the canonical vertical geometry and its schema,
+editor, report, and optimizer coverage.
+
+**Goal:** add a horizontal/vertical orientation to the folded dipole, with a
+vertical two-wire loop that models the real installation and produces the
+correct pattern. The pattern must follow the canonical wires; never rotate the
+pattern independently in the view.
+
+**Track decisions:**
+
+1. **Compatibility default.** `FoldedDipoleParameters.orientation` and the
+   persisted payload default to `HORIZONTAL`. A vertical default for new
+   designs, if the owner wants it, is a catalog/editor policy only; it must not
+   change the domain or schema default or reinterpret old projects.
+2. **Height semantics.** For a horizontal folded dipole, `height_m` is the wire
+   height above ground. For a vertical folded dipole, `height_m` is the base
+   height of the lower ends; the top is `height_m + total_length_m`. The editor,
+   estimator, geometry summary, reports, and optimizer label must say which one
+   applies.
+3. **Azimuth semantics.** A vertical folded dipole still has a plane. Unlike a
+   single vertical wire, `azimuth_deg` is meaningful: it rotates the plane
+   around Z. Keep the parameter and the control enabled, document the meaning,
+   and do not copy T2FD's hidden-azimuth behavior.
+4. **Pattern presentation.** `antenna_orientation()` drives only the antenna
+   glyph and azimuth reference. The far-field pattern comes from the rotated
+   canonical wires. A presentation-only rotation is out of scope and would hide
+   a geometry error.
+5. **No new reference values.** The horizontal ARRL folded-dipole reference
+   remains the absolute check. Vertical solver QA uses free-space rotational
+   invariance and a ground sanity check, not an invented gain or impedance
+   number.
+6. **Reuse T2FD, not its rough edges.** Reuse the vertical `point(along,
+   across)` mapping from `t2fd.py`. Do not copy the frequency-first label
+   ambiguity that calls a vertical base height "Height"; fix the folded path
+   correctly and record the T2FD cleanup separately if it is worth doing.
+
+**Out of scope:** a new antenna family, a new parameter type, a new solver, a
+new dependency, rotating only the pattern view, changing the horizontal
+geometry, and the T2FD height-label cleanup.
+
+### FD1 — Domain vertical geometry and validation (P2, S–M)
+
+**Depends on:** none. **Effort:** S–M (1–2 days). **Scope:**
+
+1. Add `orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL` to
+   `FoldedDipoleParameters`; normalize it in `__post_init__`; update the
+   docstring and the `height_m` description.
+2. Add the vertical branch to `to_antenna()` using the T2FD mapping: the long
+   conductors run from `z = height_m` to `z = height_m + total_length_m`; the
+   two conductors are separated by `spacing_m` along the plane's transverse
+   axis; `azimuth_deg` rotates that plane; the end connectors are horizontal.
+   Keep the wire IDs, radius, material, ground, feed at the driven midpoint, and
+   transformer ratio. Keep `total_conductor_length_m` unchanged.
+3. Keep the horizontal branch identical to the current output. Do not change
+   the wire IDs or the feed offset.
+4. Document that a vertical folded dipole is a folded loop in a vertical plane,
+   not a single vertical wire, and that the lower end is `height_m` above
+   ground.
+
+**Acceptance:** vertical geometry is canonical, finite, and buildable;
+horizontal geometry and the 4:1 transformer are unchanged; no schema or UI
+change in this slice.
+
+**Tests:**
+
+- `tests/unit/domain/test_folded_dipole.py`: default orientation is horizontal;
+  vertical returns four wires; the two long wires are vertical and span
+  `[height_m, height_m + total_length_m]`; the connectors are horizontal and
+  `spacing_m` long; the feed offset is `total_length_m / 2`; azimuth rotates the
+  plane; `total_conductor_length_m` is unchanged; an invalid orientation raises.
+- Keep the existing horizontal tests green without adding explicit orientation
+  values, proving the compatibility default.
+- Add a geometry invariant test that every vertical wire is finite and that no
+  long wire has zero length.
+
+### FD2 — Schema 79 and project compatibility (P2, S)
+
+**Depends on:** FD1. **Effort:** S (0.5–1 day). **Scope:**
+
+1. Add `orientation: DipoleOrientation = HORIZONTAL` to
+   `FoldedDipoleParametersPayload`; map it in both schema directions.
+2. Bump `SCHEMA_VERSION` by one (currently 78 → 79); add 78 to the container
+   migration path; rely on the payload default for a missing orientation and add
+   an explicit migration test rather than rewriting data.
+3. Update the schema matrix and the current schema references required by the
+   implementation: `docs/DOMAIN_MODEL.md`, `docs/STATUS.md`,
+   `docs/ARCHITECTURE.md` if it names the version, and `README.md` if it states
+   the development schema. Keep the user-facing changelog entry for FD5.
+
+**Acceptance:** schema 79 is additive; schema-78 projects load with horizontal
+orientation and save as 79; horizontal and vertical both round-trip; no other
+payload changes.
+
+**Tests:**
+
+- `tests/unit/persistence/test_geometry_persistence.py`: horizontal and vertical
+  round-trip; the payload orientation is preserved.
+- `tests/unit/persistence/test_family_schema_matrix.py`: add both orientation
+  cases to the folded-dipole payload matrix.
+- `tests/unit/persistence/test_schema_guards.py` or the container migration
+  tests: a schema-78 folded payload without `orientation` loads horizontal and
+  saves as 79; a schema-79 vertical payload loads vertical; invalid values are
+  rejected.
+- `tests/unit/test_documentation_truth.py` remains green.
+
+### FD3 — Editor, vertical preset, and frequency-first flow (P2, M)
+
+**Depends on:** FD1; FD2. **Effort:** M (2–3 days). **Scope:**
+
+1. `DipoleForm`: show the orientation row for the folded dipole; read and
+   return `orientation`; switch the height label to "Base height" for vertical;
+   keep azimuth enabled and explain that it rotates the plane; keep the 4:1
+   transformer default and make the template-switch behavior explicit.
+2. Catalog and `BasicAntennaDialog`: add a "Folded dipole (vertical)"
+   preset/route or a documented builder option. Keep the generic "Folded
+   dipole" horizontal. If the owner wants new designs vertical by default, set
+   that only in the catalog/basic-dialog starting parameters and record the
+   decision; do not change the domain or schema default. Use a documented base
+   height and the existing 4:1 transformer.
+3. `DesignFromFrequencyDialog` and `estimate_folded_dipole`: expose orientation;
+   pass `intent.orientation`; for vertical use `intent.base_height_m` and the
+   `field.base_height` row; for horizontal use `intent.height_m` and
+   `field.height`. Do not leave the T2FD-style mislabeled height path in the
+   folded flow.
+4. Verify `main_window._preserve_estimated_settings` keeps orientation; add a
+   branch only if the generic copy does not cover it.
+5. i18n: reuse `help.field.orientation`; add EN/ES text for the vertical catalog
+   description and any new row label; add user-visible keys to
+   `HELP_MANIFEST`.
+
+**Acceptance:** users can select horizontal or vertical from both entry points;
+the vertical preset starts with a documented base height; the estimator and
+editor use the correct height semantics; no hidden height behavior.
+
+**Tests:**
+
+- `tests/ui/test_main_window_templates.py`: the orientation row is visible for
+  the folded dipole; vertical selection yields
+  `FoldedDipoleParameters.orientation == VERTICAL` and the base-height label;
+  horizontal selection restores the height label; template switching is
+  explicit.
+- `tests/ui/test_basic_antenna_dialog.py` and
+  `tests/ui/test_catalog_routing.py`: the vertical preset creates vertical
+  parameters through both New Antenna and Change Template.
+- `tests/unit/domain/design/test_estimators.py`: folded vertical uses
+  `base_height_m` and orientation; horizontal is unchanged.
+- `tests/ui/test_design_from_frequency_dialog.py` and
+  `tests/ui/test_main_window_design_from_frequency.py`: the orientation row,
+  base-height label, applied parameters, and preservation on re-estimate.
+- `tests/unit/ui/test_i18n.py`: new keys are bilingual, short, and in the help
+  manifest.
+- `tests/ui/test_main_window_form_matrix.py` remains green for the shared form.
+
+### FD4 — Geometry, pattern, reports, and optimizer presentation (P2, M)
+
+**Depends on:** FD1; FD3. **Effort:** M (2–3 days). **Scope:**
+
+1. Geometry: verify `recommended_view()` selects elevation for the vertical
+   plane; keep all four wires; add the horizontal spacing dimension or a detail
+   inset in the vertical/elevation branch, since the current spacing inset is
+   only in the non-vertical branch; add orientation and base height to the
+   folded summary; avoid zero-length dimensions.
+2. Pattern: add a presentation test that `antenna_orientation()` returns
+   `(azimuth, True)` for a vertical folded dipole and that the 3D/polar antenna
+   marker uses the vertical path. Do not rotate the pattern mesh.
+3. Reports: add an `Orientation` row; label `Height` versus `Base height`; show
+   azimuth because it rotates the plane; add a construction-sheet installation
+   note and keep the computed feed height. Audit the comparison and HTML
+   surfaces that print folded rows.
+4. Optimizer: make the `height_m` variable label `field.base_height` when
+   vertical; rely on `replace()` to preserve orientation; extend the
+   field-coverage and budget tests.
+
+**Acceptance:** vertical orientation is visible and dimensioned in the
+construction view; the pattern follows the geometry; reports and the optimizer
+use the correct labels; horizontal output is unchanged.
+
+**Tests:**
+
+- `tests/ui/geometry/test_scene.py` and `tests/ui/geometry/test_contract.py`:
+  the vertical folded scene has four polylines, resolves to elevation, has a
+  spacing dimension or inset, and reports orientation/base height; the
+  horizontal scene is unchanged.
+- `tests/ui/test_pattern_orientation.py`: folded vertical returns vertical; a
+  ResultsView test confirms the vertical antenna marker.
+- `tests/unit/reporting/test_design_summary.py`,
+  `test_construction_sheet.py`, `test_localization.py`, and
+  `test_html_report.py`: vertical rows, base-height label, and orientation.
+- `tests/unit/optimization/test_registry.py` and
+  `test_frequency_family_matrix.py`: descriptor label and orientation
+  preservation.
+- `tests/ui/test_geometry_view.py`: vertical summary and spacing helper.
+- Update `tests/ui/geometry/golden_scenes.json` only for intentional scene
+  changes and record why.
+
+### FD5 — Solver QA, documentation, and track closure (P2, S–M)
+
+**Depends on:** FD1–FD4. **Effort:** S–M (1–2 days plus the full gate). **Scope:**
+
+1. Solver integration: add a free-space rotational-invariance test with the
+   same length, spacing, radius, segmentation, and feed transformer. Rotate one
+   model from horizontal to vertical about its center, or use equivalent
+   centered coordinates, and compare maximum total gain and feed
+   resistance/reactance. Document the tolerance and justify it with a
+   segmentation check; do not invent a pass threshold. Keep the ARRL horizontal
+   reference as the absolute check.
+2. Ground sanity: with a ground model, assert that the vertical folded dipole
+   solves, has no error diagnostics, has finite gain, and shows the expected
+   broadside behavior. Do not assert an invented exact gain.
+3. Run the full gate with `NEC2C=...` when available; record the skipped solver
+   tests when it is not.
+4. Update `docs/DOMAIN_MODEL.md`, `docs/USER_GUIDE.md`,
+   `docs/ANTENNA_DESIGN_ESTIMATORS.md`, `docs/GEOMETRY_PRESENTATION.md` if the
+   contract changed, `docs/STATUS.md`, and `CHANGELOG.md`.
+5. Manual QA: light/dark and EN/ES for horizontal and vertical folded in
+   geometry, 3D pattern, polar cuts, summary, and construction sheet; record it
+   under `docs/archive/qa/` if the release process requires it.
+6. Mark FD1–FD5 done and update the queue and status. Do not leave a vertical
+   domain default behind.
+
+**Acceptance:** the full gate is green; horizontal behavior is unchanged;
+vertical works end-to-end; old projects load; documentation, status, and
+changelog are updated.
+
+**Tests:**
+
+- New `tests/integration/simulation/test_folded_dipole_orientation.py` or an
+  extension of `test_nec2c_families.py`: the vertical model solves with four
+  wires and no error diagnostics; free-space rotation invariance; ground
+  sanity.
+- Full gate: `uv run ruff check .`, `uv run ruff format --check .`,
+  `uv run mypy`, `uv run mypy --config-file mypy_ui.ini`, and the full
+  `NEC2C=... uv run pytest`.
+- `tests/unit/test_documentation_truth.py`, the help coverage guard, and the
+  existing horizontal ARRL folded-dipole reference remain green.
+
+### Order and effort summary
+
+| Order | ID | Priority | Size | Depends on | Outcome |
+|---:|---|---|---|---|---|
+| 1 | FD1 | P2 | S–M | none | Vertical two-wire geometry and base-height semantics |
+| 2 | FD2 | P2 | S | FD1 | Schema 79 and horizontal compatibility |
+| 3 | FD3 | P2 | M | FD1, FD2 | Editor, vertical preset, frequency-first |
+| 4 | FD4 | P2 | M | FD1, FD3 | Geometry, pattern, reports, optimizer |
+| 5 | FD5 | P2 | S–M | FD1–FD4 | Solver QA, docs, manual QA, closure |
+
+**Effort:** roughly 1.5–2.5 working weeks for a solo maintainer including the
+schema, visual QA, and solver runs. FD1 and FD2 are the bounded foundation; do
+not start FD3 before they are green.
+
+**Risks and mitigation:**
+
+| Risk | Probability | Impact | Mitigation |
+|---|---|---|---|
+| Height semantics are confused between wire height and base height | High | Medium | Use distinct labels, estimator rows, report labels, and domain tests |
+| A vertical default leaks into the domain or schema | Medium | High | Keep `HORIZONTAL` as the domain/payload default; make vertical a catalog/editor policy only |
+| The vertical plan view is edge-on and hides the spacing | Medium | Medium | Resolve construction to elevation and add the spacing dimension/inset there |
+| The pattern is rotated in the view instead of the wires | Low | High | Test `antenna_orientation()` and the canonical coordinates; forbid a view-only transform |
+| Schema migration reinterprets old projects | Low | High | Payload default horizontal; explicit 78→79 migration and round-trip tests |
+| Azimuth is hidden but still affects the model | Medium | Medium | Keep azimuth visible and documented as the plane rotation; do not copy T2FD's hidden behavior |
+| Free-space rotation test is numerically brittle | Medium | Low | Document the tolerance, justify it with a segmentation check, and keep the test in free space |
+| Catalog-freeze scope creep | Low | High | Existing-family enhancement only; no new type, family, solver, or dependency |
+
+**Likely files:** `src/antennadesk/domain/antennas/folded_dipole.py`,
+`src/antennadesk/domain/design/estimators.py`,
+`src/antennadesk/domain/optimization/families/typed.py`,
+`src/antennadesk/persistence/schema.py`,
+`src/antennadesk/persistence/constants.py`,
+`src/antennadesk/persistence/container.py`,
+`src/antennadesk/ui/widgets/dipole_form.py`,
+`src/antennadesk/ui/widgets/geometry_view.py`,
+`src/antennadesk/ui/dialogs/basic_antenna_dialog.py`,
+`src/antennadesk/ui/dialogs/design_from_frequency_dialog.py`,
+`src/antennadesk/ui/catalog.py`, `src/antennadesk/ui/template_identity.py`,
+`src/antennadesk/ui/i18n.py`,
+`src/antennadesk/ui/geometry/builder.py`,
+`src/antennadesk/ui/geometry/views.py`,
+`src/antennadesk/ui/pattern_orientation.py` (tests only unless a marker path is
+missing), `src/antennadesk/reporting/design_summary.py`,
+`src/antennadesk/reporting/construction_sheet.py`, the corresponding tests under
+`tests/unit/` and `tests/ui/`, `tests/ui/geometry/golden_scenes.json` only when
+a scene change is intentional, `docs/DOMAIN_MODEL.md`, `docs/USER_GUIDE.md`,
+`docs/ANTENNA_DESIGN_ESTIMATORS.md`, `docs/GEOMETRY_PRESENTATION.md`,
+`docs/STATUS.md`, and `CHANGELOG.md`.
 
 ## Adaptive length display units (implemented 2026-11-18; QA closed 2026-11-24)
 
