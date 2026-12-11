@@ -4,8 +4,10 @@
 **Status:** active execution queue after the 0.20.0 release. PF3, UX73, and
 UX69–UX72 are closed; no product slice is queued. **AQ1–AQ8 are implemented
 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample remain in
-release QA); AQ9–AQ10 remain planned (P3). New-family product work remains
-paused behind the selective catalog freeze.
+release QA); AQ9–AQ10 remain planned (P3). UX74–UX80 are planned 2026-12-11
+for contextual-help and tooltip coverage (UX74 P0; UX75–UX78 and UX80 P1;
+UX79 P2). New-family product work remains paused behind the selective catalog
+freeze.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -148,6 +150,19 @@ solver, domain, schema, container, report, or numerical value, and adds no
 dependency.
 Recommended order: UX73a → UX73b → UX73c; queue after PF3d and ahead of
 UX69–UX72, before the next tagged release. See §UX73.
+
+UX74–UX80 are a presentation-only contextual-help track opened 2026-12-11
+after a full tooltip audit. UX74 fixes three help calls that silently produce
+empty tooltips, hardens the resolver against the same mistake, and restores the
+Estimate Dimensions tooltip. UX75–UX78 add bilingual help to the Simulation and
+Pattern controls, the Results measurements and decision metrics, the 24 antenna
+forms, Estimate Dimensions, and the four legacy family dialogs. UX79 covers the
+remaining tool dialogs and tables; UX80 adds the runtime help-coverage guard and
+closes the track. The track changes no solver, domain model, project schema,
+container, report format, or numerical reference, and adds no dependency.
+Recommended order: UX74 → UX75 → UX76 → UX77 → UX78 → UX79 → UX80. UX74 is P0;
+UX75–UX78 and UX80 are P1; UX79 is P2. See §Contextual help and tooltip
+coverage.
 
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
 2026-12-01. `nec2c` remains the default. MW6–MW8 are implemented; the optional
@@ -6020,6 +6035,390 @@ Manual:
 `packaging/antennadesk.png` (and optional derived PNG sizes), `CHANGELOG.md`,
 `docs/RELEASE.md`, `docs/STATUS.md` only if release-relevant, and a QA record
 under `docs/archive/qa/`.
+
+## Contextual help and tooltip coverage (UX74–UX80, planned 2026-12-11)
+
+**Status:** planned; not active. **Priority:** UX74 P0; UX75–UX78 and UX80
+P1; UX79 P2. **Recommended order:** UX74 → UX75 → UX76 → UX77 → UX78 → UX79 →
+UX80. **Dependencies:** UX75–UX79 depend on UX74's resolver behavior; UX80
+depends on UX74–UX79 and closes the track. **Decision:** no ADR; this is
+presentation-only and follows [`UI_HELP_STYLE.md`](UI_HELP_STYLE.md). Do not
+add numerical claims: reuse the definitions already recorded in
+[`RESULT_METRICS.md`](RESULT_METRICS.md), ADR-0015, and ADR-0060.
+
+**Motivation:** A 2026-12-11 audit instantiated the main window, all antenna
+generator forms, the Results view, and every dialog that can be built without
+external result data in the offscreen platform, then checked the help resolver
+statically. The system is well designed, but coverage is uneven and three calls
+fail silently:
+
+- `results_view.py:1516-1518` pass `help.pattern.cp_overlay` and
+  `help.chart.axial_ratio` to `apply_help()`. `help.py:37-48` expects the key
+  without the `help.` prefix, so the checkbox “CP gain” and both axial-ratio
+  charts have empty tooltip, What’s This, and accessible description. The text
+  already exists in `i18n.py:2491` and `i18n.py:2382`.
+- `main_window.py:2295-2302` assigns `estimate_hint = ""` when the estimator is
+  supported and then calls `setToolTip("")`; “Estimate Dimensions…” loses its
+  help when enabled. The existing test only covers the disabled case
+  (`tests/ui/test_main_window_design_from_frequency.py:386`).
+- The Simulation sweep (`main_window.py:1146-1172`) and custom-pattern
+  (`main_window.py:1180-1211`) controls have no help even though
+  `help.field.sweep_start`, `sweep_stop`, and `sweep_points` already exist.
+- Measurements selector, metric, Edit, and Delete (`results_view.py:510-535`)
+  have no help; Sessions, Compare, and Tune do (`results_view.py:1479-1481`).
+- The Pattern “Metric” tooltip is generic and does not explain power gain,
+  directivity, and realized gain (`i18n.py:2539`). The decision-metrics table
+  has one group tooltip but no per-row definitions (`results_view.py:3296-3344`).
+- 24 generator forms have about 65 field labels without help, including core
+  fields such as `yagi.driven`, `hexbeam.feed_gap`, `t2fd.spacing`,
+  `trap_yagi.reflector_scale`, and `magnetic_loop.sides`. In `EndFedForm` and
+  `VerticalForm`, nested loading-coil and top-hat labels have help while their
+  controls do not because the nested `QFormLayout`s are not passed to
+  `bind_form()` (`endfed_form.py:208-236`, `728`; `vertical_form.py:221-237`,
+  `267-276`, `305`).
+- G5RV, ZS6BKW, Zepp, and Doublet have no field help at all (53 form rows), and
+  some `help.g5rv.*`/`help.zepp.*` entries are written but never wired.
+  `DesignFromFrequencyDialog` has 16 dynamic rows and no field help;
+  `ElementOptimizationDialog` has 13 rows and only one tooltip.
+- Tests are spot checks. `HELP_MANIFEST` in `tests/unit/ui/test_i18n.py:123`
+  verifies selected translations, not that a widget received help.
+
+**Goal:** Give every non-obvious user-visible control a bilingual tooltip,
+What’s This text, and accessible description; make label and control help agree;
+and add a runtime guard so the same gaps cannot return. The work is
+presentation-only and changes no solver, domain model, project schema,
+container, report, or numerical reference.
+
+**Out of scope:** a new help browser or user guide, redesigning labels, adding
+help to obvious OK/Cancel/Close controls, tooltips for pure status/summary
+labels, automated screenshot comparison of tooltips, and any domain or solver
+change. Do not expand this into the family-surface or optimizer tracks.
+
+**Coverage contract:**
+
+1. Help keys follow the existing resolution order: explicit key, family
+   override `help.<family>.<key>`, shared `help.<key>`, then `<key>_hint`.
+   Reuse a shared `help.field.*` key when the semantics match; add a family key
+   only when the meaning or assumption differs.
+2. `help_text()` must accept both `"pattern.cp_overlay"` and the accidental
+   `"help.pattern.cp_overlay"` by stripping one leading `help.`. Update the
+   three call sites to the canonical form anyway, and test both spellings.
+3. Apply help through `apply_help()`, `apply_row_help()`, or `FormLabels`.
+   Labels and their paired controls must carry identical help. A disabled
+   control keeps its help.
+4. Every new help entry is English and Spanish, has no raw key, and stays under
+   240 characters. Add the user-visible ones to `HELP_MANIFEST`.
+5. For technical combo choices, add per-item tooltips with
+   `Qt.ItemDataRole.ToolTipRole` or update the control tooltip when the
+   selection changes. Do not rely on one generic sentence for three metrics.
+6. The audit allowlist is explicit: only OK/Cancel/Close, pure status labels,
+   and fields demonstrated to be self-evident may be exempt. Every exemption
+   names the widget and the reason in the coverage test.
+7. Metric definitions must reuse `RESULT_METRICS.md`, ADR-0015, and ADR-0060.
+   Do not invent reference values or stronger accuracy claims.
+
+### UX74 — Help resolver hardening and known broken tooltips (P0, S)
+
+**Depends on:** none. **Effort:** S (0.5–1 day). **Scope:**
+
+1. Normalize one leading `help.` in `help_text()`/`apply_help()` so a full key
+   resolves exactly like the canonical key. Keep `explicit_key` precedence and
+   the existing `_hint` fallback. Add a unit test that both spellings return
+   the same text and that a truly missing key still returns `None`.
+2. Change `results_view.py:1516-1518` to `pattern.cp_overlay` and
+   `chart.axial_ratio`. Add both keys to `HELP_MANIFEST`.
+3. Rewrite `help.pattern.cp_overlay` to define CP gain, not only the overlay:
+   the gain available to a same-sense circularly polarized wave, derived from
+   total gain and axial ratio, with 0 dB axial ratio meaning no CP mismatch
+   penalty. Rewrite `help.chart.axial_ratio` to state that 0 dB is circular and
+   higher values are more linear. Keep both entries under 240 characters and
+   translate them.
+4. Fix the Estimate Dimensions action and button so the enabled state carries
+   help (add `help.action.design_from_frequency`) and the disabled state shows
+   the base help plus `design_from_frequency.unsupported` or the more specific
+   reason. Do not leave an empty tooltip.
+5. Add regression tests: CP overlay and both AR charts have non-empty
+   tooltip/What’s This/accessible description; Estimate Dimensions is non-empty
+   when enabled and contains the reason when disabled; both languages.
+
+**Acceptance:** no empty help on these five controls; both key spellings work;
+no raw keys; no layout, solver, schema, report, or numerical change.
+
+### UX75 — Simulation, pattern settings, and geometry help (P1, S–M)
+
+**Depends on:** UX74. **Effort:** S–M (1–2 days). **Scope:**
+
+1. Add and apply `help.sweep.mode`, then apply the existing
+   `help.field.sweep_start`, `sweep_stop`, and `sweep_points` to the mode combo,
+   three spin boxes, and their labels in `main_window.py:1146-1172`.
+   `sweep.hint` remains the visible inline explanation; the tooltips explain
+   each field.
+2. Add and apply `help.custom.pattern_resolution` and
+   `help.custom.pattern_frequencies` to the two custom-pattern combos and
+   labels (`main_window.py:1180-1211`). Explain angular step, runtime/file-size
+   trade-off, and that Auto follows the template or bands.
+3. Add and apply `help.geometry.view` and `help.geometry.vertical_scale` to the
+   view and height combos (`main_window.py:1436-1444`). Expand the zoom help so
+   it explains both the selected factor and the wheel/drag/double-click
+   interaction; keep `geometry.zoom_hint` as the fallback.
+4. Add `help.variant.label` and apply it to the toolbar variant combo and label;
+   apply the existing `help.field.project_name` to the project name field.
+   Optionally add `help.status.message` as the status-label tooltip while
+   preserving its What’s This/accessible text.
+5. Apply help to both the label and the control. Use `apply_row_help()` for the
+   `QFormLayout` rows rather than hard-coded indices where possible.
+
+**Acceptance:** all Simulation and Geometry controls listed above have EN/ES
+help; disabled controls retain it; no layout or behavior change. **Tests:**
+extend `tests/ui/test_help.py` and add focused assertions for the sweep, custom
+pattern, geometry, and toolbar controls; switch to Spanish and assert the text
+changes or remains non-empty.
+
+### UX76 — Results Pattern, Measurements, and metric definitions (P1, M)
+
+**Depends on:** UX74. **Effort:** M (1–2 days). **Scope:**
+
+1. Replace the generic `help.pattern.metric` with per-choice help for
+   `help.pattern.metric.power`, `help.pattern.metric.directivity`, and
+   `help.pattern.metric.realized`, or update one tooltip dynamically when the
+   combo changes. Define power gain relative to accepted power, directivity with
+   structure losses removed, and realized gain including feed-chain and
+   mismatch losses. Reuse ADR-0015 and `RESULT_METRICS.md`.
+2. Add `help.measurement.select`, `help.measurement.metric`,
+   `help.measurement.edit`, and `help.measurement.delete`; apply them to the
+   selector, metric combo, Edit, Delete, and their labels in
+   `results_view.py:510-535`.
+3. Add per-row decision-metric help keys under `help.results.metric.*` and set
+   each `QTableWidgetItem` tooltip in `results_view.py:3296-3344`: bandwidth,
+   HPBW azimuth, HPBW elevation, front-to-back, sidelobe, takeoff, efficiency,
+   directivity, realized gain, axial ratio, polarization sense, CP gain, XPD,
+   and pattern resolution. At minimum explain CP gain, axial ratio, XPD,
+   directivity vs realized gain, efficiency, and takeoff.
+4. Apply help to the Pattern, Smith, Currents, and Measurements labels that
+   currently rely on the control tooltip alone. Keep the existing table-header
+   help.
+5. Keep the group-level `help.results.decision_metrics` as the summary and use
+   the per-row text for definitions.
+
+**Acceptance:** every Pattern control and every Measurements control has
+EN/ES help; the three pattern metrics are distinguishable; the decision table
+explains each row; no numerical or reporting change. **Tests:**
+`tests/ui/test_results_view.py`, `test_pattern_overlay.py`,
+`test_pattern_scale.py`, and a new `test_results_help.py`; assert label and
+control agree, per-item metric help, per-row table tooltips, and Spanish.
+
+### UX77 — Antenna form help completion and nested-form binding (P1, M)
+
+**Depends on:** UX74. **Effort:** M (2–3 days). **Scope:**
+
+1. Fill the missing help for the 24 generator forms below. Reuse
+   `help.field.height`, `base_height`, `wire_radius`, `diameter`, `length`,
+   `azimuth`, `material`, `ground`, `permittivity`, and `conductivity` where
+   they match; add family-specific entries only for different semantics.
+2. Fix the nested forms so labels and controls agree:
+   `endfed_form.py:208-236` and `vertical_form.py:221-237`, `267-276` must call
+   `bind_form()` for the coil/top-hat layouts or pass the control into
+   `FormLabels.label()`.
+3. Add help for the non-obvious checkboxes: Beverage termination, Biquad wire
+   reflector, Loaded Dipole links/loading coils, Vertical loading coil/top hat,
+   EndFed inverted-L bend/counterpoise, and J-pole folded/Slim Jim.
+   `help.endfed.bend_enabled` already exists and must be wired.
+4. Add brief tooltips to the Add/Remove element, Add/Remove pair, Add wire,
+   Add radials, Load NBS preset, and Set starting dimensions actions. Explain
+   side effects: adding a row, replacing geometry with a reference preset, or
+   overwriting edited dimensions with a fresh estimate.
+
+| Form | Missing help keys to resolve |
+|---|---|
+| `biquad_form.py` | `biquad.loop_side` |
+| `discone_form.py` | `discone.cone_height`, `discone.disc_radius` |
+| `dual_polarization_yagi_form.py` | `yagi.radius`, `yagi.driven` |
+| `endfed_form.py` | `endfed.feed_height`, `endfed.end_height`, `endfed.bend_horizontal`, `endfed.wire_radius`; nested coil controls |
+| `fan_dipole_form.py` | `fan.apex_height`, `fan.wire_radius` |
+| `hexbeam_form.py` | `hexbeam.driver_half`, `hexbeam.reflector_half`, `hexbeam.feed_gap` |
+| `inverted_l_form.py` | `inverted_l.horizontal_length`, `inverted_l.wire_radius` |
+| `inverted_v_form.py` | `inverted_v.apex_height`, `inverted_v.leg_length`, `inverted_v.wire_radius` |
+| `j_pole_form.py` | `j_pole.stub_length`, `j_pole.base_height`, `j_pole.wire_radius` |
+| `magnetic_loop_form.py` | `magnetic_loop.diameter`, `magnetic_loop.height`, `magnetic_loop.sides`, `vertical.wire_radius` |
+| `moxon_form.py` | `moxon.width`, `moxon.wire_radius` |
+| `ocfd_form.py` | `ocfd.wire_radius` |
+| `phased_vertical_form.py` | `phased_vertical.element_count` |
+| `quad_beam_form.py` | `quad_beam.element_count`, `quad_beam.loop_side` |
+| `ringo_form.py` | `ringo.ring_sides`, `ringo.wire_radius` |
+| `scv_form.py` | `scv.horizontal_length`, `scv.wire_radius` |
+| `stacked_yagi_form.py` | `yagi.radius`, `yagi.driven` |
+| `t2fd_form.py` | `t2fd.lowest_frequency`, `t2fd.highest_frequency`, `t2fd.length`, `t2fd.spacing`, `t2fd.wire_radius` |
+| `transmission_line_doublet_form.py` | `endfed.feed_height`, `g5rv.wire_radius` |
+| `trap_dipole_form.py` | `trap_dipole.low_band`, `trap_dipole.high_band`, `trap_dipole.inner_length`, `trap_dipole.outer_length`, `trap_dipole.wire_radius` |
+| `trap_yagi_form.py` | `trap_yagi.element_count`, `trap_yagi.driven_length`, `trap_yagi.reflector_spacing`, `trap_yagi.director_spacing`, `trap_yagi.reflector_scale`, `trap_yagi.director_scale` |
+| `vertical_form.py` | `vertical.base_height`, `vertical.wire_radius`; nested coil/top-hat controls |
+| `yagi_form.py` | `yagi.radius`, `yagi.driven` |
+| `zepp_form.py` | `zepp.radiator_length`, `zepp.base_height`, `g5rv.wire_radius` |
+
+Prioritize the non-obvious rows (`driven`, `feed_gap`, `spacing`,
+`reflector_scale`, `sides`, `stub_length`, `horizontal run`, section lengths)
+over obvious dimensions. A shared `help.field.wire_radius` or
+`help.field.height` is preferable to six near-duplicate texts.
+
+**Acceptance:** every form row has label and control help, or a documented
+allowlist entry; nested controls match their labels; all text is bilingual and
+within 240 characters. **Tests:** new
+`tests/ui/test_form_help_coverage.py` parameterized over the 24 forms; focused
+assertions for nested EndFed/Vertical controls; English/Spanish retranslation;
+existing form layout tests remain green.
+
+### UX78 — Estimate Dimensions and legacy family dialogs (P1, M)
+
+**Depends on:** UX74, UX77 for shared keys. **Effort:** M (1–2 days). **Scope:**
+
+1. `design_from_frequency_dialog.py`: make `_add_row()` apply help for each
+   translated label key, or call `apply_row_help()` for all 16 rows. Add or
+   reuse help for template, frequency, highest frequency, height, base/end
+   height, orientation, polarization, loop shape, vertical type, J-pole
+   variant, included angle, fan bands, radial count, Yagi elements, and Quad
+   Beam loops. Add help for the “Open the family optimizer after applying”
+   checkbox, Estimate, and Apply actions.
+2. G5RV, ZS6BKW, Zepp, and Doublet: replace
+   `addRow(translator.t(key), widget)` with row help. Reuse `help.field.*` and
+   wire the existing unused `help.g5rv.line_impedance`, `line_length`,
+   `velocity_factor`, `help.zepp.impedance`, `matching_length`, and `spacing`.
+   Add `help.g5rv.feed_height`, `help.g5rv.wire_radius`,
+   `help.zs6bkw.variant`, and the Doublet/feed-line keys needed by its rows.
+3. Apply help to the “Set starting dimensions from frequency” actions and the
+   “Load reference” action; explain that they replace edited dimensions.
+4. Keep the existing bottom hint/evidence labels; they are not a substitute for
+   field help.
+
+**Acceptance:** all form rows in these five dialogs have EN/ES help; no unused
+`help.g5rv.*`/`help.zepp.*` entries remain; no geometry or estimator behavior
+change. **Tests:** extend `test_design_from_frequency_dialog.py`,
+`test_main_window_design_from_frequency.py`, `test_g5rv_dialog.py`,
+`test_zs6bkw_dialog.py`, `test_zepp_dialog.py`, and
+`test_doublet_dialog.py` with label/control and bilingual assertions.
+
+### UX79 — Remaining tool dialogs and secondary controls (P2, M)
+
+**Depends on:** UX74; can run after UX77 in parallel with UX78 if the file sets
+do not overlap. **Effort:** M (1–2 days). **Scope:**
+
+1. `element_optimization_dialog.py`: add help to all 13 form rows, including
+   objective, band, target R/X, gain/FB/SWR/efficiency weights, bound percent,
+   max evaluations, samples, and passes. Reuse `help.optimize.*` and
+   `help.synthesis.*` where they already fit.
+2. `band_analysis_dialog.py`: add help to the preset combo and the per-band
+   points spin boxes; explain that points trade resolution for runtime.
+3. `convergence_dialog.py`: add one table/header help entry and column
+   definitions for density, segments, R, X, |Z|, SWR, gain, takeoff, status.
+4. `antenna_catalog_dialog.py`: add help to search, list, detail, and the
+   Built-in/Published/Experimental evidence labels.
+5. `construction_dialog.py`: add help to Save HTML, Save PDF, and Save Package.
+6. `preferences_dialog.py`: add help to Language and Font Size.
+7. `loads_dialog.py` and `transmission_lines_dialog.py`: apply a table-level
+   tooltip/accessible description; the field rows already have help.
+8. `custom_antenna_dialog.py`: add a coordinate-convention tooltip to the wire
+   table header (right-handed, Z up) and help to Add wire, Remove wires, and
+   Add radials.
+9. `balun_loss_dialog.py`, `feed_line_dialog.py`, and
+   `matching_network_dialog.py`: add help to the enable/disable checkbox.
+
+**Acceptance:** every non-obvious control in these dialogs has EN/ES help or a
+documented allowlist entry; table headers explain their columns; no layout
+change. **Tests:** the existing dialog tests plus focused help assertions;
+`test_element_optimization_dialog.py`, `test_band_analysis_dialog.py`,
+`test_convergence_dialog.py`, `test_antenna_catalog_dialog.py`,
+`test_construction_dialog.py`, `test_preferences.py`, `test_loads_dialog.py`,
+`test_transmission_lines_dialog.py`, `test_custom_dialog.py`,
+`test_balun_loss_dialog.py`, `test_feed_line_dialog.py`, and
+`test_matching_network_dialog.py`.
+
+### UX80 — Runtime help-coverage guard, docs, and QA closure (P1, S–M)
+
+**Depends on:** UX74–UX79. **Effort:** S–M (1 day plus manual QA). **Scope:**
+
+1. Add `tests/ui/test_help_coverage.py`, parameterized over every generator
+   form and the simple dialogs covered by UX75–UX79. For every `QFormLayout`
+   row, assert:
+   - the label and paired control both have non-empty tooltip;
+   - tooltip, What’s This, and accessible description are identical;
+   - both languages produce non-empty text;
+   - the control keeps help when disabled.
+   Use a small explicit allowlist for OK/Cancel/Close and pure status labels;
+   each entry needs a reason in the test module.
+2. Add a unit test for the leading-`help.` normalization and the existing
+   resolution order.
+3. Extend `HELP_MANIFEST` with every new user-visible key from UX74–UX79, and
+   keep `test_every_help_entry_is_bilingual_and_short` green.
+4. Update [`UI_HELP_STYLE.md`](UI_HELP_STYLE.md) with the full-key rule, the
+   label-plus-control rule for nested forms, and the per-item combo guidance.
+   Update `CHANGELOG.md` and `docs/STATUS.md` when the track lands.
+5. Run the manual matrix: 100%/125%/150% font scaling and light/dark on the
+   Pattern, Measurements, Estimate Dimensions, one compact form, one complex
+   form, and one legacy dialog; check keyboard What’s This (Shift+F1) and
+   Spanish; record the result under `docs/archive/qa/`.
+6. Run the full gate: `uv run ruff check .`, `uv run ruff format --check .`,
+   `uv run mypy`, `uv run mypy --config-file mypy_ui.ini`, and the full
+   `NEC2C=... uv run pytest`.
+
+**Acceptance:** the guard fails when a new form row, Pattern control, or legacy
+dialog row is added without help; all audit items are closed or explicitly
+allowlisted; English and Spanish are complete; the full gate is green; no
+solver, domain, schema, container, report, or numerical-reference change.
+
+**Cross-cutting test matrix:**
+
+| Layer | Tests |
+|---|---|
+| Resolver | `tests/unit/ui/test_help.py`: full-key normalization, resolution order, missing key returns `None` |
+| Application | `tests/ui/test_help.py`: label/control equality, disabled controls, English/Spanish retranslation |
+| Antenna forms | `tests/ui/test_form_help_coverage.py` (new) over 24 forms; nested EndFed/Vertical cases |
+| Results | `tests/ui/test_results_view.py`, `test_pattern_overlay.py`, `test_pattern_scale.py`, `test_results_help.py` (new) |
+| Main window | `tests/ui/test_help.py` plus sweep/custom-pattern/geometry assertions |
+| Estimate Dimensions | `test_design_from_frequency_dialog.py`, `test_main_window_design_from_frequency.py` |
+| Legacy dialogs | `test_g5rv_dialog.py`, `test_zs6bkw_dialog.py`, `test_zepp_dialog.py`, `test_doublet_dialog.py` |
+| Tool dialogs | Existing per-dialog tests listed in UX79 |
+| Docs/i18n | `tests/unit/ui/test_i18n.py`: manifest, bilingual, ≤240 characters, no raw keys |
+
+**Risks and mitigation:**
+
+| Risk | Probability | Impact | Mitigation |
+|---|---|---|---|
+| 65 fields become a long, low-value text pass | High | Medium | Prioritize non-obvious semantic fields; reuse shared `help.field.*`; allowlist obvious dimensions |
+| Duplicate or conflicting family/shared keys | Medium | Low | Follow the documented resolution order; add a family key only when semantics differ |
+| Guard becomes brittle as forms evolve | Medium | Medium | Parameterize by class and row, keep a short explicit allowlist, and assert rules rather than exact text |
+| Spanish text drifts or is missing | Medium | Medium | Bilingual coverage test; no raw keys; review both languages in the manual matrix |
+| Tooltip text exceeds the 240-character limit | Low | Low | The existing i18n test fails; rewrite instead of appending |
+| Nested form binding changes layout | Low | Low | Bind help only; do not reparent or change row order; run form layout tests |
+| Scope creep into solver or reporting | Low | High | Presentation-only item; metric definitions reuse existing docs and add no numerical claims |
+
+**Order and effort summary:**
+
+| Order | ID | Priority | Size | Depends on | Outcome |
+|---:|---|---|---|---|---|
+| 1 | UX74 | P0 | S | none | Resolver hardening, CP/AR tooltips, Estimate button |
+| 2 | UX75 | P1 | S–M | UX74 | Simulation, pattern settings, geometry, toolbar help |
+| 3 | UX76 | P1 | M | UX74 | Pattern metrics, Measurements, decision-metric definitions |
+| 4 | UX77 | P1 | M | UX74 | 24 antenna forms, nested forms, checkboxes/actions |
+| 5 | UX78 | P1 | M | UX74, UX77 shared | Estimate Dimensions and four legacy dialogs |
+| 6 | UX79 | P2 | M | UX74 | Remaining tool dialogs and secondary controls |
+| 7 | UX80 | P1 | S–M | UX74–UX79 | Runtime guard, docs, manual QA, closure |
+
+**Effort:** roughly 2–3 working weeks for a solo maintainer including the
+manual matrix. UX74 alone is a same-day fix and should land before any larger
+help pass.
+
+**Likely files:** `src/antennadesk/ui/help.py`,
+`src/antennadesk/ui/i18n.py`, `src/antennadesk/ui/main_window.py`,
+`src/antennadesk/ui/widgets/results_view.py`,
+`src/antennadesk/ui/widgets/*_form.py` (24 generator forms),
+`src/antennadesk/ui/dialogs/design_from_frequency_dialog.py`,
+`g5rv_dialog.py`, `zs6bkw_dialog.py`, `zepp_dialog.py`, `doublet_dialog.py`,
+`element_optimization_dialog.py`, `band_analysis_dialog.py`,
+`convergence_dialog.py`, `antenna_catalog_dialog.py`, `construction_dialog.py`,
+`preferences_dialog.py`, `loads_dialog.py`, `transmission_lines_dialog.py`,
+`custom_antenna_dialog.py`, `balun_loss_dialog.py`, `feed_line_dialog.py`,
+`matching_network_dialog.py`, the corresponding tests under `tests/ui/` and
+`tests/unit/ui/`, `docs/UI_HELP_STYLE.md`, `docs/STATUS.md`, `CHANGELOG.md`,
+and a QA record under `docs/archive/qa/`.
 
 ## Adaptive length display units (implemented 2026-11-18; QA closed 2026-11-24)
 
