@@ -267,7 +267,12 @@ def folded_dipole_descriptor(parameters: FoldedDipoleParameters) -> AntennaOptim
             0.15,
         ),
         _length(
-            "height_m", "field.height", "optimize.group.geometry", parameters.height_m, 0.25, 0.0
+            "height_m",
+            "field.base_height" if parameters.orientation.value == "vertical" else "field.height",
+            "optimize.group.geometry",
+            parameters.height_m,
+            0.25,
+            0.0,
         ),
         _length(
             "spacing_m",

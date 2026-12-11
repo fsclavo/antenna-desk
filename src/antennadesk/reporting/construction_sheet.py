@@ -15,7 +15,7 @@ from ..domain.antennas.branch_line_hybrid_tolerance import (
     analyze_branch_line_hybrid_tolerances,
 )
 from ..domain.antennas.custom import CustomAntennaParameters
-from ..domain.antennas.dipole import DipoleParameters
+from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationYagiParameters,
@@ -727,11 +727,22 @@ def render_construction_sheet(
             total=f"{parameters.total_conductor_length_m:.4f}",
         )
     elif isinstance(parameters, FoldedDipoleParameters):
+        vertical = parameters.orientation is DipoleOrientation.VERTICAL
+        height_label = "Base height" if vertical else "Height"
+        top_height_row = (
+            f"<tr><th>Top height</th><td>{_length(parameters.top_height_m, display_units)}</td></tr>"
+            if vertical
+            else ""
+        )
         feed_rows = f"""
+<tr><th>Orientation</th><td>{_escape(tr(parameters.orientation.value))}</td></tr>
 <tr><th>Driven element length</th><td>{_length(parameters.total_length_m, display_units)}</td></tr>
 <tr><th>End connector length</th><td>{_length(parameters.spacing_m, display_units)}</td></tr>
 <tr><th>Feed location</th><td>{_escape(tr("center of driven element"))}</td></tr>
 <tr><th>Feed transformer</th><td>{parameters.transformer_ratio:g}:1</td></tr>
+<tr><th>{_escape(tr(height_label))}</th><td>{_length(parameters.height_m, display_units)}</td></tr>
+{top_height_row}
+<tr><th>Azimuth</th><td>{parameters.azimuth_deg:.1f}°</td></tr>
 <tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
 """
         if parameters.transformer_ratio == 1.0:
@@ -755,6 +766,17 @@ def render_construction_sheet(
                 spacing=f"{parameters.spacing_m:.4f}",
                 ratio=f"{parameters.transformer_ratio:g}",
                 conductor=f"{parameters.total_conductor_length_m:.4f}",
+            )
+        if parameters.orientation is DipoleOrientation.VERTICAL:
+            construction_note += " " + _note(
+                tr,
+                "This is a folded loop in a vertical plane; the two long "
+                "conductors stay horizontal. The lower conductor is {base} m above "
+                "ground and the upper conductor is {top} m. Azimuth {azimuth}° "
+                "rotates the plane.",
+                base=f"{parameters.height_m:.4f}",
+                top=f"{parameters.top_height_m:.4f}",
+                azimuth=f"{parameters.azimuth_deg:.1f}",
             )
     elif isinstance(parameters, ScvParameters):
         if parameters.kind is ScvKind.HALF_SQUARE:

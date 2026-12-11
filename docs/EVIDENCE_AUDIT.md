@@ -65,7 +65,7 @@ the evidence registry.
 | Template | Why it remains experimental | Possible next evidence |
 |---|---|---|
 | `magnetic_loop` | Small-loop geometry with an ideal series tuning capacitor and optional ESR; the coupling loop and detailed capacitor loss are not modeled. | A published magnetic-loop design with dimensions, capacitor ESR, measured impedance, and efficiency. |
-| `folded_dipole_vertical` | Derived from the published horizontal folded-dipole geometry; the vertical plane is checked by free-space rotational invariance and a ground sanity test, not by a measured vertical reference. | A measured or published vertical folded-dipole design with dimensions, ground conditions, and measured impedance or pattern. |
+| `folded_dipole_vertical` | Derived from the published horizontal folded-dipole geometry by turning it 90 degrees about its long axis; the long conductors stay horizontal, the loop plane is vertical, and the feed is on the lower conductor. Free-space rotational invariance and perfect/finite-ground sanity tests are used, not a measured vertical-plane reference. | A measured or published vertical-plane folded-dipole design with dimensions, ground conditions, and measured impedance or pattern. |
 | `inverted_l` | Bent end-fed geometry; no independent numeric reference for this configuration. | A published inverted-L design with dimensions and measured impedance. |
 | `fan_dipole` | Mutual coupling and the V angle are installation-specific; the elements are not independent dipoles. | A published coupled-fan measurement, not a scalar angle correction. |
 | `random_wire` | Performance depends on the tuner and the installation; the length is deliberately non-resonant. | No universal numeric reference; keep experimental. |

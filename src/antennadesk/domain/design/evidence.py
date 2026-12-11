@@ -63,14 +63,17 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         template="folded_dipole_vertical",
         level=EvidenceLevel.EXPERIMENTAL,
         source=(
-            "Derived from the published horizontal folded-dipole geometry; the "
-            "vertical plane is checked by free-space rotational invariance and a "
-            "ground sanity test."
+            "Derived from the published horizontal folded-dipole geometry by "
+            "turning it 90 degrees about its long axis; the long conductors stay "
+            "horizontal, the loop plane becomes vertical, and the feed is on the "
+            "lower conductor. Checked by free-space rotational invariance and "
+            "perfect/finite-ground sanity tests."
         ),
-        tolerance="No independent vertical gain or impedance reference.",
+        tolerance="No independent vertical-plane gain or impedance reference.",
         limitation=(
-            "The vertical variant inherits the horizontal folded-dipole model and "
-            "is not separately measured."
+            "The vertical-plane variant inherits the horizontal folded-dipole "
+            "model, remains horizontally polarized, and is not separately "
+            "measured."
         ),
     ),
     "loop": EvidenceEntry(

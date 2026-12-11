@@ -190,5 +190,5 @@ def test_folded_vertical_preset_uses_base_height(qtbot: QtBot) -> None:
 
     assert isinstance(parameters, FoldedDipoleParameters)
     assert parameters.orientation is DipoleOrientation.VERTICAL
-    assert parameters.height_m == pytest.approx(0.25)
+    assert parameters.height_m == pytest.approx(8.0)
     assert dialog._form._labels()["field.height"].text() == "Base height"

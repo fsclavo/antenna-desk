@@ -1315,12 +1315,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "catalog.folded_dipole_vertical.description": {
         Language.ENGLISH: (
-            "Folded loop in a vertical plane; its lower end sits at the selected "
-            "base height and azimuth rotates the plane."
+            "Folded dipole turned onto a vertical plane: the two long conductors "
+            "stay horizontal, one above the other, and the lower conductor sits at "
+            "the selected base height. Azimuth rotates the plane."
         ),
         Language.SPANISH: (
-            "Lazo plegado en un plano vertical; su extremo inferior queda a la "
-            "altura base elegida y el azimut rota el plano."
+            "Dipolo plegado girado a un plano vertical: los dos conductores largos "
+            "quedan horizontales, uno encima del otro, y el conductor inferior queda "
+            "a la altura base elegida. El azimut rota el plano."
         ),
     },
     "catalog.loop.description": {
@@ -3308,6 +3310,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "geometry.plan_summary_folded": {
         Language.ENGLISH: "Folded dipole · element {element} · spacing {spacing} · total conductor {total}",
         Language.SPANISH: "Dipolo plegado · elemento {element} · separación {spacing} · conductor total {total}",
+    },
+    "geometry.plan_summary_folded_vertical": {
+        Language.ENGLISH: (
+            "Folded dipole · vertical plane · element {element} · spacing {spacing} · "
+            "base height {base} · azimuth {azimuth} · total conductor {total}"
+        ),
+        Language.SPANISH: (
+            "Dipolo plegado · plano vertical · elemento {element} · separación {spacing} · "
+            "altura base {base} · azimut {azimuth} · conductor total {total}"
+        ),
     },
     "geometry.plan_summary_loop": {
         Language.ENGLISH: "Loop · circumference {circumference} · diameter {diameter} · {sides} sides",

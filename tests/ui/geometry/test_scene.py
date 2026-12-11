@@ -1461,3 +1461,29 @@ def test_stacked_yagi_beta_match_draws_every_level_stub() -> None:
 
     assert len(scene.polylines) == len(model.wires)
     assert sum("hairpin-short" in wire.id for wire in model.wires) == 2
+
+
+def test_folded_vertical_scene_uses_elevation_and_spacing_inset() -> None:
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
+
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=0.25,
+        spacing_m=0.2,
+        orientation=DipoleOrientation.VERTICAL,
+    )
+
+    scene = _scene(parameters, "folded_dipole", GeometryViewMode.ELEVATION, "Folded dipole")
+
+    assert len(scene.polylines) == 4
+    assert "vertical" in scene.summary.lower()
+    assert "base height 0.25 m" in scene.summary
+    assert "top height 0.45 m" in scene.summary
+    assert "azimuth 0.0°" in scene.summary
+    inset = next(inset for inset in scene.insets if inset.label.startswith("spacing detail"))
+    assert len(inset.polylines) == 2
+    assert len(inset.dimensions) == 1
+    dimension = inset.dimensions[0]
+    assert dimension.start.x_m == pytest.approx(dimension.end.x_m)
+    assert abs(dimension.start.y_m - dimension.end.y_m) == pytest.approx(0.2)

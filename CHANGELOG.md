@@ -127,6 +127,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   plot, axis label, and cursor now use mA with auto-SI prefixing disabled, so
   normal and sub-mA values cannot show `(x0.001)`. Canonical amperes, schema,
   solver, reports, and exports are unchanged.
+- **Folded dipole vertical-plane orientation (FD1–FD5, 2026-12-11).** The
+  folded dipole can be turned into a vertical plane: the two long conductors
+  stay horizontal, one above the other, with vertical end connectors and the
+  feed on the lower conductor. Base height, top height (base + spacing), an
+  8 m catalog preset matching the horizontal folded default, schema 79
+  persistence, estimator and form labels, elevation geometry with a vertical
+  spacing inset, a horizontal wire-axis pattern marker, report/construction
+  rows, and a base-height optimizer label follow the orientation. Horizontal
+  behavior and the 4:1 transformer remain unchanged. Free-space rotation,
+  finite-ground at the 8 m default, and a low-height perfect-ground sanity
+  check pass; the finite-ground model can report negative resistance for this
+  flat loop below about 1 m, so raise the base height or use perfect ground for
+  a sanity check.
 
 ### Removed
 

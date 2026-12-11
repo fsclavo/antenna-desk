@@ -119,38 +119,63 @@ def test_folded_dipole_defaults_to_horizontal_orientation() -> None:
     assert parameters.to_antenna().wires[0].start.z_m == pytest.approx(8.0)
 
 
-def test_folded_dipole_vertical_geometry_spans_height_to_height_plus_length() -> None:
+def test_folded_dipole_vertical_geometry_keeps_the_long_conductors_horizontal() -> None:
     parameters = _parameters(orientation=DipoleOrientation.VERTICAL)
     driven, other, start_connector, end_connector = parameters.to_antenna().wires
 
     for wire in (driven, other):
-        assert wire.start.z_m == pytest.approx(8.0)
-        assert wire.end.z_m == pytest.approx(28.0)
-        assert wire.start.x_m == pytest.approx(0.0)
+        assert wire.start.z_m == pytest.approx(wire.end.z_m)
+        assert wire.start.x_m == pytest.approx(-10.0)
+        assert wire.end.x_m == pytest.approx(10.0)
+        assert wire.start.y_m == pytest.approx(0.0)
+        assert wire.end.y_m == pytest.approx(0.0)
         assert wire.length_m == pytest.approx(20.0)
 
-    assert driven.start.y_m == pytest.approx(0.1)
-    assert other.start.y_m == pytest.approx(-0.1)
+    assert driven.start.z_m == pytest.approx(8.0)
+    assert other.start.z_m == pytest.approx(8.2)
     for connector in (start_connector, end_connector):
-        assert connector.start.z_m == pytest.approx(connector.end.z_m)
+        assert connector.start.z_m == pytest.approx(connector.end.z_m - 0.2)
+        assert connector.start.x_m == pytest.approx(connector.end.x_m)
+        assert connector.start.y_m == pytest.approx(connector.end.y_m)
         assert connector.length_m == pytest.approx(0.2)
+    assert driven.length_m == pytest.approx(20.0)
+    assert other.length_m == pytest.approx(20.0)
     assert parameters.total_conductor_length_m == pytest.approx(40.4)
 
 
-def test_folded_dipole_vertical_azimuth_rotates_the_plane() -> None:
-    driven = (
-        _parameters(
-            orientation=DipoleOrientation.VERTICAL,
-            azimuth_deg=90.0,
-        )
-        .to_antenna()
-        .wires[0]
-    )
+def test_folded_dipole_vertical_top_height_is_base_plus_spacing() -> None:
+    parameters = _parameters(orientation=DipoleOrientation.VERTICAL)
 
-    assert driven.start.x_m == pytest.approx(-0.1)
-    assert driven.start.y_m == pytest.approx(0.0)
-    assert driven.end.x_m == pytest.approx(-0.1)
-    assert driven.end.y_m == pytest.approx(0.0)
+    assert parameters.top_height_m == pytest.approx(8.2)
+
+
+def test_folded_dipole_vertical_feed_is_on_the_lower_conductor() -> None:
+    parameters = _parameters(orientation=DipoleOrientation.VERTICAL)
+    antenna = parameters.to_antenna()
+
+    assert antenna.feed.wire_id == DRIVEN_WIRE_ID
+    assert antenna.feed_wire.start.z_m == pytest.approx(8.0)
+    assert antenna.feed_wire.end.z_m == pytest.approx(8.0)
+    assert antenna.feed.offset_m == pytest.approx(10.0)
+
+
+def test_folded_dipole_vertical_azimuth_rotates_the_plane() -> None:
+    parameters = _parameters(
+        orientation=DipoleOrientation.VERTICAL,
+        azimuth_deg=90.0,
+    )
+    driven, other, start_connector, end_connector = parameters.to_antenna().wires
+
+    assert driven.start.x_m == pytest.approx(0.0)
+    assert driven.start.y_m == pytest.approx(-10.0)
+    assert driven.end.x_m == pytest.approx(0.0)
+    assert driven.end.y_m == pytest.approx(10.0)
+    assert driven.start.z_m == pytest.approx(8.0)
+    assert other.start.z_m == pytest.approx(8.2)
+    assert start_connector.start.x_m == pytest.approx(0.0)
+    assert start_connector.start.y_m == pytest.approx(-10.0)
+    assert start_connector.end.x_m == pytest.approx(0.0)
+    assert end_connector.end.y_m == pytest.approx(10.0)
 
 
 def test_folded_dipole_vertical_geometry_is_finite_and_non_degenerate() -> None:

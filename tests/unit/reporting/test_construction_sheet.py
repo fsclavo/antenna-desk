@@ -1861,3 +1861,32 @@ def test_stacked_yagi_folded_construction_sheet_reports_geometry_only(
     assert "Fold spacing" in sheet
     assert "0.1000 m" in sheet
     assert "No transformer is built into the geometry" in sheet
+
+
+def test_folded_vertical_construction_sheet_reports_base_height(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+
+    design = sample_project.designs[0]
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=0.25,
+        spacing_m=0.2,
+        azimuth_deg=30.0,
+        orientation=DipoleOrientation.VERTICAL,
+    )
+    folded = design.with_parameters(parameters)
+    sheet = render_construction_sheet(sample_project, folded, None)
+
+    assert "Orientation" in sheet
+    assert "vertical" in sheet
+    assert "Base height" in sheet
+    assert "0.2500 m" in sheet
+    assert "Top height" in sheet
+    assert "0.4500 m" in sheet
+    assert "vertical plane" in sheet
+    assert "upper conductor" in sheet
+    assert "30.0°" in sheet

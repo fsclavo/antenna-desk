@@ -1266,3 +1266,26 @@ def test_stacked_yagi_folded_summary_reports_geometry_only() -> None:
     assert rows["Folded driven element"] == "yes"
     assert rows["Fold spacing"] == "0.1000 m"
     assert "Per-level transformer" not in rows
+
+
+def test_folded_vertical_summary_uses_orientation_and_base_height() -> None:
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=0.25,
+        spacing_m=0.2,
+        azimuth_deg=30.0,
+        orientation=DipoleOrientation.VERTICAL,
+    )
+
+    rows = dict(design_summary_rows(parameters))
+
+    assert rows["Type"] == "folded dipole (vertical)"
+    assert rows["Orientation"] == "vertical"
+    assert rows["Base height"] == "0.2500 m"
+    assert rows["Top height"] == "0.4500 m"
+    assert rows["Azimuth"] == "30.0°"
+    assert "Height" not in rows

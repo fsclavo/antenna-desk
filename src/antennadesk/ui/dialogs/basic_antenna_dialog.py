@@ -51,11 +51,13 @@ def _starting_parameters(
 ) -> AntennaDesignParameters | None:
     """Build a frequency-aware starting point with the standard field defaults."""
 
+    vertical = orientation is DipoleOrientation.VERTICAL
+    folded_vertical = vertical and antenna_type == ANTENNA_TYPE_FOLDED_DIPOLE
     intent = DesignIntent(
         frequency_hz=frequency_hz,
         antenna_type=antenna_type,
         height_m=8.0,
-        base_height_m=0.25 if orientation is DipoleOrientation.VERTICAL else 0.0,
+        base_height_m=8.0 if folded_vertical else (0.25 if vertical else 0.0),
         orientation=orientation,
         ground=GroundModel.finite(
             relative_permittivity=13.0,

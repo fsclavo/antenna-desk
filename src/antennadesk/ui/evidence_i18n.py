@@ -33,14 +33,20 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
     },
     "folded_dipole_vertical": {
         "source": (
-            "Derivado de la geometría publicada del dipolo plegado horizontal; "
-            "el plano vertical se verifica por invariancia rotacional en espacio "
-            "libre y una prueba de sensatez con suelo."
+            "Derivado de la geometría publicada del dipolo plegado horizontal "
+            "girándolo 90° sobre su eje largo; los conductores largos quedan "
+            "horizontales, el plano del lazo se vuelve vertical y la "
+            "alimentación queda en el conductor inferior. Se verifica por "
+            "invariancia rotacional en espacio libre y pruebas de sensatez con "
+            "suelo perfecto y finito."
         ),
-        "tolerance": "No hay referencia independiente de ganancia o impedancia vertical.",
+        "tolerance": (
+            "No hay referencia independiente de ganancia o impedancia para el plano vertical."
+        ),
         "limitation": (
-            "La variante vertical hereda el modelo horizontal del dipolo plegado "
-            "y no está medida por separado."
+            "La variante de plano vertical hereda el modelo horizontal del "
+            "dipolo plegado, sigue polarizada horizontalmente y no está medida "
+            "por separado."
         ),
     },
     "loop": {

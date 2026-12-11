@@ -151,11 +151,18 @@ The basic templates are:
   adds the sag and conductor length. Sag is a geometry setting and is not
   optimized.
 - **Folded dipole**: two parallel elements and two end connectors; set the
-  element length and spacing. The feed transformer ratio defaults to **4:1**
-  and remains editable to **6:1** or **1:1**. It is an ideal transformer; balun
-  loss and common-mode current are not modeled. A 4:1 on a ~267 Ω folded dipole
-  leaves about 67 Ω, so the residual SWR is about 1.3 unless you add a matching
-  network.
+  element length and spacing. Choose horizontal or vertical orientation. In the
+  vertical orientation the loop plane is vertical but the two long conductors
+  stay horizontal, one above the other, with vertical end connectors; the lower
+  conductor is the **base height**, the top is base plus spacing, and azimuth
+  rotates the plane. New vertical folded designs start at an **8 m base
+  height**, matching the horizontal folded default. Very low base heights over
+  finite ground can make the solver report a negative resistance; raise the
+  base height to about 1 m or use perfect ground for a sanity check. The feed
+  transformer ratio defaults to **4:1** and remains editable to **6:1** or
+  **1:1**. It is an ideal transformer; balun loss and common-mode current are
+  not modeled. A 4:1 on a ~267 Ω folded dipole leaves about 67 Ω, so the
+  residual SWR is about 1.3 unless you add a matching network.
 - **Loop**: a regular polygon in a vertical or horizontal plane; set the
   circumference, the number of sides, the orientation, and the height above
   ground. A horizontal loop is the sky-loop configuration. The feed transformer
@@ -172,10 +179,11 @@ between:
   chooses the projection that shows the principal plane instead of asking you
   to pick an arbitrary projection:
   - vertical-plane antennas (J-Pole, Slim Jim, vertical loops, vertical
-    Yagi/Moxon, half-square, bobtail, biquad, Ringo, Flower Pot) use the front
-    elevation;
+    Yagi/Moxon, vertical folded dipole, half-square, bobtail, biquad, Ringo,
+    Flower Pot) use the front elevation;
   - horizontal planar antennas and beams (Yagi, Moxon, log-periodic, hexbeam,
-    trapped Yagi, T2FD, folded dipole, horizontal loop) use the top view;
+    trapped Yagi, T2FD, horizontal folded dipole, horizontal loop) use the top
+    view;
   - a cubical quad uses the top boom layout;
   - non-planar antennas (vertical with radials, discone, phased vertical) use
     the front elevation with a top inset;

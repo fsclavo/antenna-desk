@@ -42,6 +42,8 @@ def test_explicit_forward_axis_is_limited_to_beam_families() -> None:
 
 
 def test_antenna_orientation_distinguishes_vertical_and_horizontal() -> None:
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+
     horizontal = DipoleParameters(
         frequency_hz=7_100_000.0,
         total_length_m=20.0,
@@ -54,7 +56,18 @@ def test_antenna_orientation_distinguishes_vertical_and_horizontal() -> None:
         height_m=1.0,
         orientation=DipoleOrientation.VERTICAL,
     )
+    folded_vertical = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=0.25,
+        spacing_m=0.2,
+        azimuth_deg=75.0,
+        orientation=DipoleOrientation.VERTICAL,
+    )
 
     assert antenna_orientation(horizontal) == (30.0, False)
     assert antenna_orientation(vertical) == (0.0, True)
+    # The folded vertical keeps its long conductors horizontal; the azimuth
+    # still identifies the wire axis and the pattern marker must not be a dot.
+    assert antenna_orientation(folded_vertical) == (75.0, False)
     assert antenna_orientation(None) == (None, False)

@@ -6,8 +6,8 @@
 **Latest published release:** `0.20.0` (2026-12-10)
 **Development schema:** `79`
 **Container version:** `2`
-**Current test baseline:** 5,858 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical orientation FD1–FD5 (FD1–FD3 done; FD4–FD5 planned).
+**Current test baseline:** 5,868 passed, 1 skipped (2026-12-11)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; manual visual QA pending).
 **Last QA:** 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
@@ -40,14 +40,28 @@
   disables the PyQtGraph auto-SI prefix, and keeps canonical amperes in the
   domain and exports.
 - FD1 is done: `FoldedDipoleParameters` carries a horizontal/vertical
-  orientation; the vertical branch builds the two long conductors from base
-  height to base height plus length and keeps the horizontal geometry default.
+  orientation; the vertical branch turns the horizontal loop 90 degrees about
+  its long axis, so the long conductors stay horizontal, stacked by the spacing,
+  and the end connectors are vertical. The horizontal geometry default is
+  unchanged.
 - FD2 is done: schema 79 stores the folded-dipole orientation, schema-78
   projects load as horizontal and save as 79, and horizontal/vertical payloads
   round-trip. The example container is regenerated at schema 79.
 - FD3 is done: the folded-dipole form exposes orientation and base-height
-  semantics, the catalog and Change Template have a vertical preset starting at
-  0.25 m, and the estimator/Estimate Dimensions use base height for vertical.
+  semantics, the catalog and Change Template have a vertical-plane preset
+  starting at 8 m (matching the horizontal folded default), and the
+  estimator/Estimate Dimensions use base height for the lower conductor.
+- FD4 is done: the vertical folded scene resolves to elevation, keeps the four
+  canonical wires, and adds a vertical spacing inset plus an
+  orientation/base-height/top-height summary. The 3D marker follows the
+  horizontal wire axis, and reports, construction sheet, and optimizer label
+  follow the orientation.
+- FD5 is done: free-space rotation invariance, finite-ground at the 8 m default,
+  and a low-height perfect-ground sanity check pass; the docs/changelog are
+  updated, and the FD1–FD5 track is closed. Manual light/dark and EN/ES
+  confirmation remains pending. The finite-ground model can still report a
+  negative resistance for this flat loop below about 1 m; the documentation
+  recommends raising the base height for finite-ground simulations.
 - 0.20.0 is published with UX69–UX72. 0.19.0 and earlier are published; see
   [`CHANGELOG.md`](../CHANGELOG.md) and [`archive/releases/`](archive/releases/)
   for the release history.
@@ -59,8 +73,9 @@
 
 ## Next
 
-1. Continue the folded-dipole track with **FD4** (geometry, pattern, reports,
-   and optimizer presentation). See
+1. Record the FD5 manual light/dark and EN/ES matrix for horizontal and
+   vertical folded dipole surfaces. Then continue with the AQ9 hidden Sources
+   table or reporting builders only when a concrete trigger appears. See
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Folded dipole vertical
    orientation.
 2. AQ9's visible result-tab slices are done; the hidden sources table and

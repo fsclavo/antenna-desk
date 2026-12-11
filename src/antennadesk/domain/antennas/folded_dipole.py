@@ -30,12 +30,14 @@ class FoldedDipoleParameters:
     ``total_length_m`` is the length of each parallel conductor,
     ``spacing_m`` is the center-to-center spacing between them, and
     ``height_m`` is the wire height above ground for a horizontal dipole or the
-    lower-end height for a vertical folded loop. The feed is at the center of
-    the driven conductor.
+    lower-conductor height for a vertical folded loop. The feed is at the
+    center of the driven conductor.
 
-    A vertical folded dipole is a folded loop in a vertical plane, not a single
-    vertical wire. Its long conductors run from ``height_m`` to
-    ``height_m + total_length_m``.
+    A vertical folded dipole is the horizontal folded dipole turned 90 degrees
+    about its long axis, not a vertically polarized loop. The two long
+    conductors stay horizontal, one above the other, and the end connectors are
+    vertical. The loop lies in a vertical plane; its vertical extent is
+    ``spacing_m`` and its top is ``height_m + spacing_m``.
 
     ``transformer_ratio`` is the ideal feed transformer ratio applied by the
     simulation link budget. It is not part of the NEC geometry. The default
@@ -76,6 +78,13 @@ class FoldedDipoleParameters:
     def total_conductor_length_m(self) -> float:
         return 2.0 * self.total_length_m + 2.0 * self.spacing_m
 
+    @property
+    def top_height_m(self) -> float:
+        """Return the highest conductor height above ground."""
+        if self.orientation is DipoleOrientation.VERTICAL:
+            return self.height_m + self.spacing_m
+        return self.height_m
+
     def to_antenna(self, *, name: str = "Folded dipole") -> AntennaModel:
         half_length = self.total_length_m / 2.0
         half_spacing = self.spacing_m / 2.0
@@ -87,10 +96,12 @@ class FoldedDipoleParameters:
 
         def point(u: float, v: float) -> Point3D:
             if self.orientation is DipoleOrientation.VERTICAL:
+                # Keep the long conductors horizontal and stack them along Z.
+                # v is the across-the-plane offset; the driven wire is lower.
                 return Point3D(
-                    x_m=v * perpendicular_x,
-                    y_m=v * perpendicular_y,
-                    z_m=self.height_m + u + half_length,
+                    x_m=u * direction_x,
+                    y_m=u * direction_y,
+                    z_m=self.height_m + half_spacing - v,
                 )
             return Point3D(
                 x_m=u * direction_x + v * perpendicular_x,

@@ -1503,10 +1503,29 @@ class GeometryView(QWidget):
             long_wires = sorted(self._model.wires, key=lambda wire: wire.length_m, reverse=True)[:2]
             element_m = long_wires[0].length_m
             spacing_m = math.dist(
-                (long_wires[0].start.x_m, long_wires[0].start.y_m),
-                (long_wires[1].start.x_m, long_wires[1].start.y_m),
+                (
+                    long_wires[0].start.x_m,
+                    long_wires[0].start.y_m,
+                    long_wires[0].start.z_m,
+                ),
+                (
+                    long_wires[1].start.x_m,
+                    long_wires[1].start.y_m,
+                    long_wires[1].start.z_m,
+                ),
             )
             total_conductor_m = 2.0 * element_m + 2.0 * spacing_m
+            orientation = getattr(self._parameters, "orientation", None)
+            vertical = getattr(orientation, "value", orientation) == "vertical"
+            if vertical:
+                return self._translator.t(
+                    "geometry.plan_summary_folded_vertical",
+                    element=self._format_length(element_m),
+                    spacing=self._format_length(spacing_m),
+                    base=self._format_length(getattr(self._parameters, "height_m", 0.0)),
+                    azimuth=f"{getattr(self._parameters, 'azimuth_deg', 0.0):.1f}°",
+                    total=self._format_length(total_conductor_m),
+                )
             return self._translator.t(
                 "geometry.plan_summary_folded",
                 element=self._format_length(element_m),
@@ -1543,13 +1562,17 @@ class GeometryView(QWidget):
         first, second = long_wires
         dx = first.end.x_m - first.start.x_m
         dy = first.end.y_m - first.start.y_m
-        length = math.hypot(dx, dy)
+        dz = first.end.z_m - first.start.z_m
+        length = math.sqrt(dx * dx + dy * dy + dz * dz)
         if length < 1e-9:
             return 0.0
-        return abs(
-            (second.start.x_m - first.start.x_m) * (-dy / length)
-            + (second.start.y_m - first.start.y_m) * (dx / length)
-        )
+        vx = second.start.x_m - first.start.x_m
+        vy = second.start.y_m - first.start.y_m
+        vz = second.start.z_m - first.start.z_m
+        cross_x = vy * dz - vz * dy
+        cross_y = vz * dx - vx * dz
+        cross_z = vx * dy - vy * dx
+        return math.sqrt(cross_x * cross_x + cross_y * cross_y + cross_z * cross_z) / length
 
     def _draw_load_marker(self, painter: QPainter, point: QPointF, label: str) -> None:
         painter.setPen(QPen(self._colors.reactance, 1.5))

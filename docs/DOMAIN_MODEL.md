@@ -131,11 +131,13 @@ User-facing parameters for a two-wire folded dipole in a horizontal or vertical
 plane:
 
 - `frequency_hz`
-- `total_length_m`: length of each parallel element
-- `height_m`: wire height above ground for horizontal, or lower-end base height
-  for vertical
-- `spacing_m`: center-to-center spacing between the elements
-- `azimuth_deg`: rotates the plane around Z
+- `total_length_m`: length of each parallel element; horizontal in both
+  orientations
+- `height_m`: wire height above ground for horizontal, or the height of the
+  lower long conductor for vertical
+- `spacing_m`: center-to-center spacing between the elements; horizontal for
+  horizontal and vertical for vertical
+- `azimuth_deg`: rotates the long-wire axis and the vertical plane around Z
 - `wire_radius_m`
 - `material`
 - `ground`
@@ -144,13 +146,14 @@ plane:
 
 `to_antenna()` generates four wires: two parallel elements and two end
 connectors. The feed is at the center of the driven element. For a vertical
-folded dipole the long elements run from `height_m` to
-`height_m + total_length_m`; it is a folded loop in a vertical plane, not a
-single vertical wire. The total conductor length is
-`2 * total_length_m + 2 * spacing_m`. The ideal transformer is applied by
-`SimulationSpec.feed_transformer_ratio`; it is not part of the NEC geometry.
-The default 4:1 matches the common equal-conductor folded-dipole balun and
-remains editable for a 6:1 or 1:1 feed.
+folded dipole the model is the horizontal folded dipole turned 90 degrees about
+its long axis: the two long conductors stay horizontal, one above the other,
+the end connectors are vertical, and the loop lies in a vertical plane. The
+lower conductor is at `height_m`; the top is `height_m + spacing_m`. The total
+conductor length is `2 * total_length_m + 2 * spacing_m`. The ideal transformer
+is applied by `SimulationSpec.feed_transformer_ratio`; it is not part of the NEC
+geometry. The default 4:1 matches the common equal-conductor folded-dipole balun
+and remains editable for a 6:1 or 1:1 feed.
 
 ### LoopParameters
 

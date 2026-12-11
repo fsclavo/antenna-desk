@@ -595,9 +595,11 @@ def design_summary_rows(
             ]
         )
     elif isinstance(parameters, FoldedDipoleParameters):
+        vertical = parameters.orientation is DipoleOrientation.VERTICAL
         rows.extend(
             [
-                ("Type", "folded dipole"),
+                ("Type", "folded dipole (vertical)" if vertical else "folded dipole"),
+                ("Orientation", parameters.orientation.value),
                 ("Element length", _length(parameters.total_length_m, display_units)),
                 ("Spacing", _length(parameters.spacing_m, display_units)),
                 (
@@ -605,7 +607,15 @@ def design_summary_rows(
                     _length(parameters.total_conductor_length_m, display_units),
                 ),
                 ("Feed transformer", f"{parameters.transformer_ratio:g}:1"),
-                ("Height", _length(parameters.height_m, display_units)),
+                (
+                    "Base height" if vertical else "Height",
+                    _length(parameters.height_m, display_units),
+                ),
+                *(
+                    [("Top height", _length(parameters.top_height_m, display_units))]
+                    if vertical
+                    else []
+                ),
                 ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
             ]
         )

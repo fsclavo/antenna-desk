@@ -846,6 +846,11 @@ REPORT_SPANISH: dict[str, str] = {
     "wire dipole": "dipolo de hilo",
     "yes": "sí",
     # Report phrases.
+    "This is a folded loop in a vertical plane; the two long conductors stay horizontal. The lower conductor is {base} m above ground and the upper conductor is {top} m. Azimuth {azimuth}° rotates the plane.": (  # noqa: E501
+        "Este es un lazo plegado en un plano vertical; los dos conductores largos "
+        "quedan horizontales. El conductor inferior está a {base} m sobre el suelo "
+        "y el superior a {top} m. El azimut {azimuth}° rota el plano."
+    ),
     "No band patterns available.": "No hay patrones por banda disponibles.",
     "No diagnostics.": "Sin diagnósticos.",
     "No far-field pattern available.": "No hay patrón de campo lejano disponible.",

@@ -98,7 +98,7 @@ def _parameters_for(key: str) -> object:
         "folded_dipole_vertical": FoldedDipoleParameters(
             frequency_hz=7_100_000.0,
             total_length_m=20.0,
-            height_m=0.25,
+            height_m=8.0,
             spacing_m=0.2,
             orientation=DipoleOrientation.VERTICAL,
         ),

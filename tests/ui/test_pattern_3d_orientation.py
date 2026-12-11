@@ -317,3 +317,70 @@ def test_pattern_3d_hides_the_plan_inset_at_compact_sizes(qtbot: QtBot) -> None:
     qtbot.addWidget(view)
 
     assert view._minimap_rect(QRectF(0.0, 0.0, 320.0, 220.0)) is None
+
+
+def test_folded_vertical_design_uses_the_azimuth_pattern_marker(qtbot: QtBot) -> None:
+    from datetime import UTC, datetime
+
+    from antennadesk.application.use_cases.create_dipole_project import (
+        CreateDipoleProject,
+        CreateDipoleProjectCommand,
+    )
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+    from antennadesk.domain.simulation.frequency import FrequencyPlan
+    from antennadesk.domain.simulation.result import (
+        FarFieldPoint,
+        FrequencyResult,
+        SimulationResult,
+        SimulationStatus,
+    )
+    from antennadesk.domain.simulation.solver import SolverMetadata
+    from antennadesk.domain.simulation.spec import SimulationSpec
+    from antennadesk.ui.widgets.results_view import ResultsView
+
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=0.25,
+        spacing_m=0.2,
+        azimuth_deg=75.0,
+        orientation=DipoleOrientation.VERTICAL,
+    )
+    design = CreateDipoleProject().execute(
+        CreateDipoleProjectCommand(
+            project_name="Folded vertical",
+            variant_name="Folded vertical",
+            parameters=parameters,
+        )
+    )
+    spec = SimulationSpec(frequency_plan=FrequencyPlan.single(parameters.frequency_hz))
+    frequency = FrequencyResult(
+        frequency_hz=parameters.frequency_hz,
+        feed_tag=1,
+        feed_segment=1,
+        impedance_ohm=complex(50.0, 0.0),
+        swr=1.0,
+        input_power_w=0.001,
+        far_field=(
+            FarFieldPoint(45.0, 75.0, None, None, 10.0, 0.0, 0.0, None, None, None, None, None),
+        ),
+    )
+    result = SimulationResult(
+        status=SimulationStatus.COMPLETED,
+        spec=spec,
+        model_fingerprint="a" * 64,
+        solver=SolverMetadata(name="fake", version="1.0"),
+        frequencies=(frequency,),
+        duration_s=0.1,
+        started_at=datetime(2026, 12, 11, tzinfo=UTC),
+        finished_at=datetime(2026, 12, 11, tzinfo=UTC),
+    )
+    view = ResultsView(Translator(Language.ENGLISH))
+    qtbot.addWidget(view)
+
+    view.set_result(result)
+    view.set_design(design.designs[0])
+
+    assert view._pattern_3d._antenna_azimuth == pytest.approx(75.0)
+    assert view._pattern_3d._antenna_vertical is False

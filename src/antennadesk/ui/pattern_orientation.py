@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dual_polarization_yagi import DualPolarizationYagiParameters
+from ..domain.antennas.folded_dipole import FoldedDipoleParameters
 from ..domain.antennas.hexbeam import HexbeamParameters
 from ..domain.antennas.log_periodic import LogPeriodicParameters
 from ..domain.antennas.moxon import MoxonParameters
@@ -36,6 +37,11 @@ def antenna_orientation(
     azimuth = getattr(parameters, "azimuth_deg", None)
     orientation = getattr(parameters, "orientation", None)
     vertical = getattr(orientation, "value", orientation) == "vertical"
+    if vertical and isinstance(parameters, FoldedDipoleParameters):
+        # The vertical folded dipole keeps its long conductors horizontal.
+        # Its azimuth still identifies the wire axis, so the marker is not a
+        # vertical dot even though the loop plane is vertical.
+        vertical = False
     return (float(azimuth) if isinstance(azimuth, (int, float)) else None, vertical)
 
 

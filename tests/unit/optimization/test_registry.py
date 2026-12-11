@@ -1479,3 +1479,26 @@ def test_every_optimizer_reason_key_has_bilingual_text() -> None:
         assert spanish.t(key, **values).strip()
         assert english.t(key, **values) != key
         assert spanish.t(key, **values) != key
+
+
+def test_folded_vertical_descriptor_uses_base_height_label_and_preserves_orientation() -> None:
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
+
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=0.25,
+        spacing_m=0.2,
+        orientation=DipoleOrientation.VERTICAL,
+    )
+    availability = optimizer_availability(parameters)
+    descriptor = availability.descriptor
+    assert descriptor is not None
+
+    height = next(item for item in descriptor.variables if item.name == "height_m")
+    assert height.label_key == "field.base_height"
+
+    rebuilt = descriptor.build_parameters({**descriptor.initial_values, "height_m": 0.5})
+    assert isinstance(rebuilt, FoldedDipoleParameters)
+    assert rebuilt.orientation is DipoleOrientation.VERTICAL
+    assert rebuilt.height_m == pytest.approx(0.5)

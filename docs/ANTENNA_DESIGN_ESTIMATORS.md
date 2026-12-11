@@ -55,7 +55,7 @@ warnings, and a dimension tolerance.
 | Family | Starting estimate | Confidence | Notes |
 |---|---|---|---|
 | Wire dipole | `0.5λ × 0.95` total length | empirical | Height and ground affect resonance |
-| Folded dipole | same element length; `0.02λ` spacing; 4:1 ideal feed transformer | empirical | Spacing controls step-up impedance; the 4:1 default is editable to 6:1 or 1:1 |
+| Folded dipole | same element length; `0.02λ` spacing; 4:1 ideal feed transformer | empirical | Spacing controls step-up impedance; the 4:1 default is editable to 6:1 or 1:1; vertical keeps the long conductors horizontal and the loop plane vertical, uses the selected base height, and keeps the plane azimuth |
 | Loop / quad / delta | circumference `λ × (1.02895 + 0.05028/N + 0.09665/N²)`; 2:1 ideal feed transformer | empirical | `N` sides; quad=4, delta=3; calibrated polygon preset; the delta case falls in ON4UN's published 1.05–1.06λ range; vertical and horizontal loops share the same circumference rule; the 2:1 default is editable to 1:1 or 4:1 |
 | Vertical 1/4 | `0.25λ × 0.95`; radial `0.25λ` | empirical | ARRL 234/f length rule; radial count/length are starting values |
 | Vertical 1/2 | `0.5λ × 0.95`; radial `0.25λ` | empirical | High feed impedance; matching required |
@@ -97,6 +97,17 @@ displayed SWR is about 1.3, not 1.0. Use the project matching network for an
 exact 50 Ω match. The transformer is ideal: balun loss, common-mode current, and
 balance are not modeled. The estimator warning and the construction sheet state
 the modeled ratio.
+
+For a vertical folded dipole, `height_m` is the height of the lower long
+conductor and the top is `height_m + spacing_m`; the long conductors remain
+horizontal and the loop plane is vertical. The catalog preset starts at an 8 m
+base height, matching the horizontal folded default. The estimator uses
+`base_height_m` for the vertical row and leaves the horizontal `height_m` path
+unchanged. The azimuth rotates the vertical plane; it is not hidden. The
+finite-ground solver can report a negative resistance for this flat loop at very
+low base heights; raise the base height to about 1 m or use a perfect ground for
+a numerical sanity check. This is the same low-height limitation documented for
+radial planes.
 
 ### Loop feed transformer
 

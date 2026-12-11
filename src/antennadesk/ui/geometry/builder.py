@@ -22,6 +22,7 @@ from ...domain.antennas.custom import ANTENNA_TYPE_CUSTOM, CustomAntennaParamete
 from ...domain.antennas.dipole import (
     ANTENNA_TYPE_WIRE_DIPOLE,
     SAG_SEGMENTS,
+    DipoleOrientation,
     DipoleParameters,
 )
 from ...domain.antennas.discone import ANTENNA_TYPE_DISCONE, DisconeParameters
@@ -407,15 +408,30 @@ def _model_z_extents(model: AntennaModel) -> tuple[float, float]:
 
 
 def _perpendicular_distance(first: Wire, second: Wire) -> float:
+    """Return the perpendicular distance from ``second`` to ``first``'s line.
+
+    Folded elements are parallel, so this is their center-to-center spacing.
+    The calculation is three-dimensional: a vertical folded dipole separates
+    its long conductors along Z while a horizontal folded dipole separates them
+    in the XY plane.
+    """
+
     dx = first.end.x_m - first.start.x_m
     dy = first.end.y_m - first.start.y_m
-    length = math.hypot(dx, dy)
+    dz = first.end.z_m - first.start.z_m
+    length = math.sqrt(dx * dx + dy * dy + dz * dz)
     if length <= 1e-12:
-        return 0.0
-    return abs(
-        (second.start.x_m - first.start.x_m) * (-dy / length)
-        + (second.start.y_m - first.start.y_m) * (dx / length)
-    )
+        return math.dist(
+            (first.start.x_m, first.start.y_m, first.start.z_m),
+            (second.start.x_m, second.start.y_m, second.start.z_m),
+        )
+    vx = second.start.x_m - first.start.x_m
+    vy = second.start.y_m - first.start.y_m
+    vz = second.start.z_m - first.start.z_m
+    cross_x = vy * dz - vz * dy
+    cross_y = vz * dx - vx * dz
+    cross_z = vx * dy - vy * dx
+    return math.sqrt(cross_x * cross_x + cross_y * cross_y + cross_z * cross_z) / length
 
 
 def _load_markers(model: AntennaModel, factory: _Factory) -> tuple[SceneMarker, ...]:
@@ -608,8 +624,71 @@ def _add_single_wire_dimensions(
             )
 
 
+def _add_folded_spacing_inset(
+    factory: _Factory,
+    spacing: float,
+    translator: Translator,
+    insets: list[SceneInset],
+    *,
+    vertical: bool = False,
+) -> None:
+    if spacing <= 1e-9:
+        return
+    length = max(spacing * 3.0, 0.1)
+    text = _format_length(spacing, translator, factory.display_units)
+    if vertical:
+        polylines = (
+            ScenePolyline(
+                (ScenePoint(0.0, 0.0), ScenePoint(length, 0.0)),
+                role="wire",
+            ),
+            ScenePolyline(
+                (ScenePoint(0.0, spacing), ScenePoint(length, spacing)),
+                role="wire",
+            ),
+        )
+        dimensions = (
+            Dimension(
+                start=ScenePoint(0.0, 0.0),
+                end=ScenePoint(0.0, spacing),
+                text=text,
+                side="left",
+                priority=90,
+            ),
+        )
+    else:
+        height = max(spacing * 3.0, 0.1)
+        polylines = (
+            ScenePolyline(
+                (ScenePoint(-spacing / 2.0, 0.0), ScenePoint(-spacing / 2.0, height)),
+                role="wire",
+            ),
+            ScenePolyline(
+                (ScenePoint(spacing / 2.0, 0.0), ScenePoint(spacing / 2.0, height)),
+                role="wire",
+            ),
+        )
+        dimensions = (
+            Dimension(
+                start=ScenePoint(-spacing / 2.0, 0.0),
+                end=ScenePoint(spacing / 2.0, 0.0),
+                text=text,
+                side="below",
+                priority=90,
+            ),
+        )
+    insets.append(
+        SceneInset(
+            label=translator.t("geometry.detail_spacing"),
+            polylines=polylines,
+            dimensions=dimensions,
+        )
+    )
+
+
 def _add_folded_dimensions(
     model: AntennaModel,
+    parameters: object | None,
     factory: _Factory,
     dimensions: list[Dimension],
     insets: list[SceneInset],
@@ -620,6 +699,13 @@ def _add_folded_dimensions(
         return
     element, other = long_wires
     spacing = _perpendicular_distance(element, other)
+    mid_element = _wire_point(element, 0.5)
+    mid_other = _wire_point(other, 0.5)
+    horizontal_gap = math.hypot(
+        mid_element.x_m - mid_other.x_m,
+        mid_element.y_m - mid_other.y_m,
+    )
+    vertical_spacing = abs(mid_element.z_m - mid_other.z_m) > horizontal_gap
     min_z, max_z = _model_z_extents(model)
     dimensions.append(
         factory.dimension(element.start, element.end, element.length_m, side="auto", priority=80)
@@ -646,47 +732,34 @@ def _add_folded_dimensions(
                     priority=60,
                 )
             )
+        if isinstance(parameters, FoldedDipoleParameters):
+            _add_folded_spacing_inset(
+                factory,
+                spacing,
+                translator,
+                insets,
+                vertical=vertical_spacing,
+            )
+    elif vertical_spacing:
+        _add_folded_spacing_inset(
+            factory,
+            spacing,
+            translator,
+            insets,
+            vertical=True,
+        )
     else:
         dimensions.append(
             factory.dimension(
-                _wire_point(element, 0.5),
-                _wire_point(other, 0.5),
+                mid_element,
+                mid_other,
                 spacing,
                 side="below",
                 priority=75,
             )
         )
         if element.length_m > 1e-9 and spacing / element.length_m < 0.02:
-            height = max(spacing * 3.0, 0.1)
-            polylines = (
-                ScenePolyline(
-                    (ScenePoint(-spacing / 2.0, 0.0), ScenePoint(-spacing / 2.0, height)),
-                    role="wire",
-                ),
-                ScenePolyline(
-                    (ScenePoint(spacing / 2.0, 0.0), ScenePoint(spacing / 2.0, height)),
-                    role="wire",
-                ),
-            )
-            insets.append(
-                SceneInset(
-                    label=translator.t("geometry.detail_spacing"),
-                    polylines=polylines,
-                    dimensions=(
-                        Dimension(
-                            start=ScenePoint(-spacing / 2.0, 0.0),
-                            end=ScenePoint(spacing / 2.0, 0.0),
-                            text=_format_length(
-                                spacing,
-                                translator,
-                                factory.display_units,
-                            ),
-                            side="below",
-                            priority=90,
-                        ),
-                    ),
-                )
-            )
+            _add_folded_spacing_inset(factory, spacing, translator, insets)
 
 
 def _add_loop_dimensions(
@@ -3481,6 +3554,18 @@ def _summary(
                 f"{_format_length(parameters.total_conductor_length_m, translator, display_units)}",
             ]
         )
+        if parameters.orientation is DipoleOrientation.VERTICAL:
+            parts.extend(
+                [
+                    f"{translator.t('field.orientation').lower()} "
+                    f"{translator.t('orientation.vertical').lower()}",
+                    f"{translator.t('field.base_height').lower()} "
+                    f"{_format_length(parameters.height_m, translator, display_units)}",
+                    f"{translator.t('geometry.top_height').lower()} "
+                    f"{_format_length(parameters.top_height_m, translator, display_units)}",
+                    f"{translator.t('geometry.azimuth').lower()} {parameters.azimuth_deg:.1f}°",
+                ]
+            )
     elif isinstance(parameters, JPoleParameters) or antenna_type == ANTENNA_TYPE_J_POLE:
         folded = is_folded_j_pole(parameters, model)
         template = display_name or translator.t("catalog.slim_jim" if folded else "catalog.j_pole")
@@ -4656,7 +4741,7 @@ def build_scene(
         else:
             _add_loop_dimensions(model, None, factory, dimensions, notes)
     elif effective_type in {ANTENNA_TYPE_FOLDED_DIPOLE, ANTENNA_TYPE_T2FD}:
-        _add_folded_dimensions(model, factory, dimensions, insets, translator)
+        _add_folded_dimensions(model, parameters, factory, dimensions, insets, translator)
     elif effective_type == ANTENNA_TYPE_J_POLE:
         _add_j_pole_dimensions(
             model,

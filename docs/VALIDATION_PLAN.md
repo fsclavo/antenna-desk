@@ -288,12 +288,11 @@ acceptable for many dimension/heuristic comparisons, but not universally for
 gain, nulls, or impedance.
 
 <!-- evidence-table:start -->
-
 | Template | Level | Source | Tolerance | Limitation |
 |---|---|---|---|---|
 | `wire_dipole` | A | NEC-2 User's Guide examples 1 and 3; ARRL Antenna Book, 24th ed., Ch. 2, p. 2.12 | 0.05 Ω impedance; 0.15 dB gain | Free-space and the published ground cases only. Optional wire sag uses a nine-segment parabolic approximation and is not part of the published reference comparison. |
 | `folded_dipole` | B | ARRL Antenna Book, 24th ed., Ch. 2, pp. 2.12-2.13: an equal-conductor folded dipole has the same gain and four times the resistance | 0.2 dB gain; 0.5 on the resistance ratio | No independent absolute impedance reference. |
-| `folded_dipole_vertical` | C | Derived from the published horizontal folded-dipole geometry; the vertical plane is checked by free-space rotational invariance and a ground sanity test. | No independent vertical gain or impedance reference. | The vertical variant inherits the horizontal folded-dipole model and is not separately measured. |
+| `folded_dipole_vertical` | C | Derived from the published horizontal folded-dipole geometry by turning it 90 degrees about its long axis; the long conductors stay horizontal, the loop plane becomes vertical, and the feed is on the lower conductor. Checked by free-space rotational invariance and perfect/finite-ground sanity tests. | No independent vertical-plane gain or impedance reference. | The vertical-plane variant inherits the horizontal folded-dipole model, remains horizontally polarized, and is not separately measured. |
 | `loop` | B | ARRL Antenna Book, 24th ed., Ch. 5, p. 5.4, for the quad case; the polygon correction is a calibrated starting rule | 15 Ω for the quad preset only | Delta and arbitrary polygon side counts are structural. |
 | `quad_loop` | A | ARRL Antenna Book, 24th ed., Ch. 5, p. 5.4: about 120 Ω at resonance | 15 Ω | Published quad geometry only. |
 | `delta_loop` | B | ON4UN, Low-Band DXing, Ch. 10: resonant delta-loop circumference is approximately 1.05-1.06 wavelengths | 1% on the resonant circumference | Circumference only; feedpoint impedance and polarization depend on the feed position and height. |
@@ -336,7 +335,6 @@ gain, nulls, or impedance.
 | `hexbeam` | B | Steve Hunt, G3TXQ, 'A Broadband Hexbeam', antenneX no. 128, December 2007: 20 m reference at 14.184 MHz with a 218 in driver half, 412 in reflector total, 24 in tip gap, and 130 in turning radius; optional 6 m row from the K4KIO G3TXQ guide: 58.5/112.5/6.5 in, 4 in below 10 m, 53.0 MHz | 1% on the published driver/reflector half-lengths, tip gap, and turning radius | The model reconstructs the M-shaped driver and rear U-shaped reflector on the six-spreader frame; every wire point stays inside the turning radius, and the tip spacer matches the published gap. Custom band rows are user-supplied and are not covered by the published reference. It does not reproduce the exact commercial frame, spreader sag, feed harness, balun, or inter-band coupling. Gain, front-to-back ratio, and impedance are not independently validated. The optional 6 m row is a published starting dimension; its interaction with the crowded 10 m stack is not validated. |
 | `doublet` | B | VU3DXR, '94-Foot Multi Band Doublet Antenna': 94 ft total, 41 ft of 450 Ω ladder line, 1:1 current balun, and a tuner | 5% on the radiator and feed-line lengths; 450 Ω line | The tuner and balun are not modeled; feed-line length, impedance, and installation dominate the match. The editor default is a half-wave dipole, so the 94 ft design is a starting point. |
 | `custom` | C | User-defined wire geometry | Not applicable | No accuracy claim; imports and diagnostics only. |
-
 <!-- evidence-table:end -->
 
 `src/antennadesk/domain/design/evidence.py` is the machine-readable source of

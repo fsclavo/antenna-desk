@@ -37,7 +37,9 @@ synthetic shape.
    for vertical-plane antennas, top for horizontal planar antennas and beams,
    top for the cubical-quad boom layout, and front with a top inset for
    non-planar models. A vertical Yagi or Moxon uses elevation even though the
-   boom is horizontal. A projection that collapses a wire to zero length is
+   boom is horizontal. A folded dipole with a vertical plane keeps its two long
+   conductors horizontal, so the elevation view shows the loop and a spacing
+   detail inset. A projection that collapses a wire to zero length is
    not a user-facing construction view; it may remain as an internal
    projection for tests and exports only. The scene builder keeps
    `ELEVATION` and `PLAN` as internal modes.
