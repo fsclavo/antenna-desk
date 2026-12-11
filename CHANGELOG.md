@@ -53,6 +53,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   planes, selectors, feed-line and matching previews, exports, labels, help,
   and accessibility now live in `SmithTab`; `ResultsView` dropped from 3,439 to
   2,822 lines. No report-format, domain, schema, or numerical change.
+- **ResultsView Measurements-tab extraction (AQ9 third slice, 2026-12-11).**
+  The measurement selector, comparison table and plot, resonance readout,
+  uncertainty card, and edit/delete/sessions/compare/tune signals now live in
+  `MeasurementsTab`; `ResultsView` dropped from 2,822 to 2,281 lines. No
+  report-format, domain, schema, or numerical change.
 
 ### Removed
 
