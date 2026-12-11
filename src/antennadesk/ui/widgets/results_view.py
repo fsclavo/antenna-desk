@@ -4,25 +4,17 @@
 
 from __future__ import annotations
 
-import math
-from collections.abc import Callable, Sequence
-from dataclasses import replace
+from collections.abc import Sequence
 from pathlib import Path
 from uuid import UUID
 
 import pyqtgraph as pg
-from PySide6.QtCore import QEvent, QPoint, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPixmap
+from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
-    QCheckBox,
-    QComboBox,
-    QGroupBox,
-    QHBoxLayout,
-    QHeaderView,
     QLabel,
     QMenu,
-    QSplitter,
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
@@ -30,87 +22,33 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ...domain.antennas.flower_pot import FlowerPotParameters
 from ...domain.antennas.matching_network import MatchingNetwork
-from ...domain.common.validation import Diagnostic, Severity
 from ...domain.design.matching_design import (
     MatchingNetworkDesign,
-    matching_network_design_from_frequency,
 )
-from ...domain.environment.ground import GroundKind
 from ...domain.measurement import Measurement, MeasurementSession
 from ...domain.projects.project import DesignVariant
 from ...domain.simulation.band_result import BandAnalysisResult, BandResult
-from ...domain.simulation.band_summary import summarize_band
-from ...domain.simulation.bands import AMATEUR_BANDS, amateur_band_for
-from ...domain.simulation.metrics import axial_ratio_db, cp_gain_db, decision_metrics
-from ...domain.simulation.pattern import (
-    PatternGainMetric,
-    front_to_back_db,
-    max_power_gain_db,
-    pattern_gain_offset_db,
-)
-from ...domain.simulation.resonance import ResonancePoint, find_resonances
 from ...domain.simulation.result import (
-    CurrentSample,
     FrequencyResult,
     SimulationResult,
-    SimulationStatus,
 )
-from ...reporting.design_summary import design_evidence_rows
-from ...reporting.result_summary import representative_gain_frequency
 from ..fonts import apply_plot_fonts
 from ..help import apply_help
 from ..i18n import Translator
-from ..pattern_orientation import antenna_orientation, forward_axis_azimuth
-from ..pattern_overlay import OverlayMode, overlay_from_model
-from ..pattern_scale import (
-    DEFAULT_FIXED_FLOOR_DB,
-    FIXED_FLOOR_CHOICES_DB,
-    PatternRadialScale,
-)
 from ..theme import theme_colors
 from ..units import DisplayUnits
-from .chart_cursor import ChartCursor, CursorSeries
-from .polar_pattern_view import PolarPatternView
-from .radiation_pattern_3d_view import RadiationPattern3DView
+from .results_bands_tab import BandBar, BandsTab
+from .results_currents_tab import CurrentsTab
+from .results_diagnostics_tab import CONFIDENCE_TOPICS as CONFIDENCE_TOPICS
+from .results_diagnostics_tab import DiagnosticsTab
+from .results_impedance_tab import DEFAULT_MARKER_LIMIT as DEFAULT_MARKER_LIMIT
+from .results_impedance_tab import ImpedanceTab
+from .results_impedance_tab import marker_indices as marker_indices
 from .results_measurements_tab import MeasurementsTab
+from .results_pattern_tab import PatternTab
 from .results_raw_tab import RawTab
 from .results_smith_tab import SmithTab
-
-DEFAULT_MARKER_LIMIT = 20
-
-
-def marker_indices(
-    count: int,
-    *,
-    limit: int = DEFAULT_MARKER_LIMIT,
-) -> tuple[int, ...]:
-    """Return bounded symbol indices spanning the full computed series.
-
-    The line, table, cursor, and exports keep every point. Only the visible
-    symbol layer is decimated; endpoints are always represented.
-    """
-
-    if count <= 0 or limit <= 0:
-        return ()
-    if count <= limit:
-        return tuple(range(count))
-    if limit == 1:
-        return (count // 2,)
-    return tuple(sorted({round(index * (count - 1) / (limit - 1)) for index in range(limit)}))
-
-
-CONFIDENCE_TOPICS: tuple[str, ...] = (
-    "impedance",
-    "swr",
-    "efficiency",
-    "gain",
-    "takeoff",
-    "bandwidth",
-    "ground",
-    "feed_loss",
-)
 
 
 class ResultsView(QWidget):
@@ -143,65 +81,28 @@ class ResultsView(QWidget):
         self._active_band: BandResult | None = None
         self._bands_tab_index = -1
 
-        self._band_bar = QWidget(self)
-        self._band_label = QLabel(self._band_bar)
-        self._band_selector = QComboBox(self._band_bar)
-        self._band_selector.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        self._band_bar = BandBar(translator, self)
+        self._band_label = self._band_bar._band_label
+        self._band_selector = self._band_bar._band_selector
         self._band_selector.currentIndexChanged.connect(self._on_band_selector_changed)
-        band_bar_layout = QHBoxLayout(self._band_bar)
-        band_bar_layout.setContentsMargins(0, 0, 0, 4)
-        band_bar_layout.setSpacing(6)
-        band_bar_layout.addWidget(self._band_label)
-        band_bar_layout.addWidget(self._band_selector)
-        band_bar_layout.addStretch(1)
-        self._band_bar.setVisible(False)
 
         self._tabs = QTabWidget(self)
-        self._impedance_tab = QWidget(self)
-        self._pattern_tab = QWidget(self)
-        self._currents_tab = QWidget(self)
-        self._diagnostics_tab = QWidget(self)
+        self._impedance_tab = ImpedanceTab(translator, self)
+        self._pattern_tab = PatternTab(translator, self)
         self._raw_tab = RawTab(self._translator, self)
-        self._bands_tab = QWidget(self)
-        self._bands_table = QTableWidget(0, 8, self._bands_tab)
-        self._configure_table(self._bands_table)
-        bands_layout = QVBoxLayout(self._bands_tab)
-        bands_layout.setContentsMargins(0, 0, 0, 0)
-        bands_layout.addWidget(self._bands_table)
+        self._bands_tab = BandsTab(translator, self)
+        self._bands_table = self._bands_tab._bands_table
+        self._bands_tab.band_selected.connect(self._on_band_selected)
+        self._bands_tab.band_activated.connect(self._on_band_activated)
         self._bands_tab.setVisible(False)
-
-        self._table = QTableWidget(0, 5, self._impedance_tab)
-        self._configure_table(self._table)
-        self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self._table.customContextMenuRequested.connect(self._show_impedance_context_menu)
-        self._impedance_plot = self._make_plot()
-        self._impedance_plot.addLegend()
-        self._swr_plot = self._make_plot()
-        self._impedance_markers: tuple[pg.ScatterPlotItem, ...] = ()
-        self._swr_markers: tuple[pg.ScatterPlotItem, ...] = ()
-        self._resonance_label = QLabel(self._impedance_tab)
-        self._resonance_label.setWordWrap(True)
-
-        self._impedance_charts_splitter = QSplitter(
-            Qt.Orientation.Horizontal,
-            self._impedance_tab,
-        )
-        self._impedance_charts_splitter.addWidget(self._impedance_plot)
-        self._impedance_charts_splitter.addWidget(self._swr_plot)
-        self._impedance_charts_splitter.setStretchFactor(0, 1)
-        self._impedance_charts_splitter.setStretchFactor(1, 1)
-
-        impedance_splitter = QSplitter(Qt.Orientation.Vertical, self._impedance_tab)
-        impedance_splitter.addWidget(self._table)
-        impedance_splitter.addWidget(self._impedance_charts_splitter)
-        impedance_splitter.setStretchFactor(0, 1)
-        impedance_splitter.setStretchFactor(1, 3)
-        impedance_layout = QVBoxLayout(self._impedance_tab)
-        impedance_layout.setContentsMargins(0, 0, 0, 0)
-        impedance_layout.addWidget(self._resonance_label)
-        impedance_layout.addWidget(impedance_splitter)
-
-        self._impedance_layout = impedance_layout
+        self._table = self._impedance_tab._table
+        self._impedance_plot = self._impedance_tab._impedance_plot
+        self._swr_plot = self._impedance_tab._swr_plot
+        self._resonance_label = self._impedance_tab._resonance_label
+        self._impedance_charts_splitter = self._impedance_tab._impedance_charts_splitter
+        self._impedance_cursor = self._impedance_tab._impedance_cursor
+        self._swr_cursor = self._impedance_tab._swr_cursor
+        self._impedance_tab.matching_network_requested.connect(self.matching_network_requested.emit)
 
         self._smith_tab = SmithTab(translator, self._display_units, self)
         self._smith_view = self._smith_tab._smith_view
@@ -245,117 +146,39 @@ class ResultsView(QWidget):
         sources_layout.addWidget(self._sources_note)
         sources_layout.addWidget(self._sources_table)
 
-        self._pattern_frequency = QComboBox(self._pattern_tab)
-        self._pattern_frequency_label = QLabel(self._pattern_tab)
-        self._azimuth_cut = QComboBox(self._pattern_tab)
-        self._azimuth_cut_label = QLabel(self._pattern_tab)
-        self._elevation_cut = QComboBox(self._pattern_tab)
-        self._elevation_cut_label = QLabel(self._pattern_tab)
-        self._pattern_metric = QComboBox(self._pattern_tab)
-        for metric in PatternGainMetric:
-            self._pattern_metric.addItem("", metric.value)
-        self._pattern_metric_label = QLabel(self._pattern_tab)
-        self._pattern_scale = QComboBox(self._pattern_tab)
-        self._pattern_scale.addItem("", PatternRadialScale.AUTO.value)
-        for floor_db in FIXED_FLOOR_CHOICES_DB:
-            self._pattern_scale.addItem("", floor_db)
-        self._pattern_scale_label = QLabel(self._pattern_tab)
-        self._pattern_scale.currentIndexChanged.connect(self._on_pattern_scale_changed)
-        self._pattern_metric_summary = QLabel(self._pattern_tab)
-        self._pattern_metric_summary.setWordWrap(True)
-        self._azimuth_plot = self._make_plot()
-        self._elevation_plot = self._make_plot()
-        self._azimuth_polar = PolarPatternView(translator, self._pattern_tab)
-        self._elevation_polar = PolarPatternView(translator, self._pattern_tab)
-        self._pattern_3d = RadiationPattern3DView(translator, self._pattern_tab)
-        self._pattern_3d.camera_changed.connect(self.pattern_camera_changed)
-        self._pattern_3d_tab = QWidget(self._pattern_tab)
-        self._pattern_3d_tab_layout = QVBoxLayout(self._pattern_3d_tab)
-        self._pattern_3d_tab_layout.setContentsMargins(0, 0, 0, 0)
-        overlay_controls = QHBoxLayout()
-        self._pattern_overlay_show = QCheckBox(self._pattern_3d_tab)
-        self._pattern_overlay_mode = QComboBox(self._pattern_3d_tab)
-        for mode in OverlayMode:
-            self._pattern_overlay_mode.addItem("", mode.value)
-        self._pattern_overlay_mode.setEnabled(False)
-        self._pattern_overlay_show.toggled.connect(self._overlay_visibility_changed)
-        self._pattern_overlay_mode.currentIndexChanged.connect(self._overlay_mode_changed)
-        overlay_controls.addWidget(self._pattern_overlay_show)
-        overlay_controls.addWidget(self._pattern_overlay_mode)
-        overlay_controls.addStretch(1)
-        self._pattern_3d_tab_layout.addLayout(overlay_controls)
-        self._pattern_3d_tab_layout.addWidget(self._pattern_3d)
-        self._cp_gain_overlay = QCheckBox(self._pattern_tab)
-        self._cp_gain_overlay.toggled.connect(self._render_patterns)
-        self._polarization_tab = QWidget(self._pattern_tab)
-        self._ar_azimuth_plot = self._make_plot()
-        self._ar_elevation_plot = self._make_plot()
-        polarization_splitter = QSplitter(Qt.Orientation.Horizontal, self._polarization_tab)
-        polarization_splitter.addWidget(self._ar_azimuth_plot)
-        polarization_splitter.addWidget(self._ar_elevation_plot)
-        polarization_splitter.setStretchFactor(0, 1)
-        polarization_splitter.setStretchFactor(1, 1)
-        polarization_layout = QVBoxLayout(self._polarization_tab)
-        polarization_layout.setContentsMargins(0, 0, 0, 0)
-        polarization_layout.addWidget(polarization_splitter)
-        pattern_controls = QHBoxLayout()
-        pattern_controls.addWidget(self._pattern_frequency_label)
-        pattern_controls.addWidget(self._pattern_frequency)
-        pattern_controls.addSpacing(12)
-        pattern_controls.addWidget(self._azimuth_cut_label)
-        pattern_controls.addWidget(self._azimuth_cut)
-        pattern_controls.addSpacing(12)
-        pattern_controls.addWidget(self._elevation_cut_label)
-        pattern_controls.addWidget(self._elevation_cut)
-        pattern_controls.addSpacing(12)
-        pattern_controls.addWidget(self._pattern_metric_label)
-        pattern_controls.addWidget(self._pattern_metric)
-        pattern_controls.addSpacing(12)
-        pattern_controls.addWidget(self._pattern_scale_label)
-        pattern_controls.addWidget(self._pattern_scale)
-        pattern_controls.addSpacing(12)
-        pattern_controls.addWidget(self._cp_gain_overlay)
-        pattern_controls.addStretch(1)
-        pattern_layout = QVBoxLayout(self._pattern_tab)
-        pattern_layout.setContentsMargins(0, 0, 0, 0)
-        pattern_layout.addLayout(pattern_controls)
-        pattern_layout.addWidget(self._pattern_metric_summary)
-        azimuth_splitter = QSplitter(Qt.Orientation.Vertical, self._pattern_tab)
-        azimuth_splitter.addWidget(self._azimuth_plot)
-        azimuth_splitter.addWidget(self._azimuth_polar)
-        azimuth_splitter.setStretchFactor(0, 1)
-        azimuth_splitter.setStretchFactor(1, 1)
-        elevation_splitter = QSplitter(Qt.Orientation.Vertical, self._pattern_tab)
-        elevation_splitter.addWidget(self._elevation_plot)
-        elevation_splitter.addWidget(self._elevation_polar)
-        elevation_splitter.setStretchFactor(0, 1)
-        elevation_splitter.setStretchFactor(1, 1)
-        cuts_splitter = QSplitter(Qt.Orientation.Horizontal, self._pattern_tab)
-        cuts_splitter.addWidget(azimuth_splitter)
-        cuts_splitter.addWidget(elevation_splitter)
-        cuts_splitter.setStretchFactor(0, 1)
-        cuts_splitter.setStretchFactor(1, 1)
-        self._cut_tab = QWidget(self._pattern_tab)
-        cut_layout = QVBoxLayout(self._cut_tab)
-        cut_layout.setContentsMargins(0, 0, 0, 0)
-        cut_layout.addWidget(cuts_splitter)
-        self._pattern_view_tabs = QTabWidget(self._pattern_tab)
-        self._pattern_view_tabs.addTab(self._cut_tab, "")
-        self._pattern_view_tabs.addTab(self._pattern_3d_tab, "")
-        self._pattern_view_tabs.addTab(self._polarization_tab, "")
-        pattern_layout.addWidget(self._pattern_view_tabs)
+        self._pattern_frequency = self._pattern_tab._pattern_frequency
+        self._pattern_frequency_label = self._pattern_tab._pattern_frequency_label
+        self._azimuth_cut = self._pattern_tab._azimuth_cut
+        self._azimuth_cut_label = self._pattern_tab._azimuth_cut_label
+        self._elevation_cut = self._pattern_tab._elevation_cut
+        self._elevation_cut_label = self._pattern_tab._elevation_cut_label
+        self._pattern_metric = self._pattern_tab._pattern_metric
+        self._pattern_metric_label = self._pattern_tab._pattern_metric_label
+        self._pattern_scale = self._pattern_tab._pattern_scale
+        self._pattern_scale_label = self._pattern_tab._pattern_scale_label
+        self._pattern_metric_summary = self._pattern_tab._pattern_metric_summary
+        self._azimuth_plot = self._pattern_tab._azimuth_plot
+        self._elevation_plot = self._pattern_tab._elevation_plot
+        self._azimuth_polar = self._pattern_tab._azimuth_polar
+        self._elevation_polar = self._pattern_tab._elevation_polar
+        self._pattern_3d = self._pattern_tab._pattern_3d
+        self._pattern_3d_tab = self._pattern_tab._pattern_3d_tab
+        self._pattern_overlay_show = self._pattern_tab._pattern_overlay_show
+        self._pattern_overlay_mode = self._pattern_tab._pattern_overlay_mode
+        self._cp_gain_overlay = self._pattern_tab._cp_gain_overlay
+        self._polarization_tab = self._pattern_tab._polarization_tab
+        self._ar_azimuth_plot = self._pattern_tab._ar_azimuth_plot
+        self._ar_elevation_plot = self._pattern_tab._ar_elevation_plot
+        self._cut_tab = self._pattern_tab._cut_tab
+        self._pattern_view_tabs = self._pattern_tab._pattern_view_tabs
+        self._azimuth_cursor = self._pattern_tab._azimuth_cursor
+        self._elevation_cursor = self._pattern_tab._elevation_cursor
 
-        self._currents_frequency = QComboBox(self._currents_tab)
-        self._currents_frequency_label = QLabel(self._currents_tab)
-        self._currents_plot = self._make_plot()
-        currents_controls = QHBoxLayout()
-        currents_controls.addWidget(self._currents_frequency_label)
-        currents_controls.addWidget(self._currents_frequency)
-        currents_controls.addStretch(1)
-        currents_layout = QVBoxLayout(self._currents_tab)
-        currents_layout.setContentsMargins(0, 0, 0, 0)
-        currents_layout.addLayout(currents_controls)
-        currents_layout.addWidget(self._currents_plot)
+        self._currents_tab = CurrentsTab(translator, self)
+        self._currents_frequency = self._currents_tab._currents_frequency
+        self._currents_frequency_label = self._currents_tab._currents_frequency_label
+        self._currents_plot = self._currents_tab._currents_plot
+        self._currents_cursor = self._currents_tab._currents_cursor
 
         self._measurements_tab = MeasurementsTab(translator, self)
         self._measurement_selector = self._measurements_tab._measurement_selector
@@ -394,67 +217,19 @@ class ResultsView(QWidget):
             self.measurement_tune_requested.emit
         )
 
-        self._decision_group = QGroupBox(self._diagnostics_tab)
-        self._decision_table = QTableWidget(0, 2, self._decision_group)
-        self._configure_table(self._decision_table)
-        self._decision_table.horizontalHeader().setVisible(False)
-        decision_layout = QVBoxLayout(self._decision_group)
-        decision_layout.addWidget(self._decision_table)
-        self._decision_group.setLayout(decision_layout)
-        apply_help(self._decision_group, self._translator, "results.decision_metrics")
-        apply_help(self._decision_table, self._translator, "results.decision_metrics")
-
-        self._confidence_group = QGroupBox(self._diagnostics_tab)
-        self._confidence_evidence = QLabel(self._confidence_group)
-        self._confidence_evidence.setWordWrap(True)
-        self._confidence_evidence.setTextInteractionFlags(
-            Qt.TextInteractionFlag.TextSelectableByMouse
-        )
-        self._confidence_topic_label = QLabel(self._confidence_group)
-        self._confidence_topic = QComboBox(self._confidence_group)
-        for topic in CONFIDENCE_TOPICS:
-            self._confidence_topic.addItem("", topic)
-        self._confidence_topic.currentIndexChanged.connect(self._render_confidence_explanation)
-        self._confidence_explanation = QLabel(self._confidence_group)
-        self._confidence_explanation.setWordWrap(True)
-        self._confidence_explanation.setTextInteractionFlags(
-            Qt.TextInteractionFlag.TextSelectableByMouse
-        )
-        self._confidence_disclaimer = QLabel(self._confidence_group)
-        self._confidence_disclaimer.setWordWrap(True)
-        self._confidence_disclaimer.setStyleSheet("font-style: italic;")
-        confidence_layout = QVBoxLayout(self._confidence_group)
-        confidence_layout.addWidget(self._confidence_evidence)
-        confidence_layout.addWidget(self._confidence_topic_label)
-        confidence_layout.addWidget(self._confidence_topic)
-        confidence_layout.addWidget(self._confidence_explanation)
-        confidence_layout.addWidget(self._confidence_disclaimer)
-        apply_help(self._confidence_group, self._translator, "confidence.title")
-        apply_help(self._confidence_topic, self._translator, "confidence.topic")
-        apply_help(
-            self._confidence_explanation,
-            self._translator,
-            "confidence.topic",
-        )
-
-        self._summary = QLabel(self._diagnostics_tab)
-        self._summary.setWordWrap(True)
-        self._summary.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self._gain_summary = QLabel(self._diagnostics_tab)
-        self._gain_summary.setWordWrap(True)
-        self._gain_summary.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self._gain_summary.setVisible(False)
-        self._diagnostics = QTableWidget(0, 3, self._diagnostics_tab)
-        self._configure_table(self._diagnostics)
-        self._diagnostics_empty = QLabel(self._diagnostics_tab)
-        diagnostics_layout = QVBoxLayout(self._diagnostics_tab)
-        diagnostics_layout.setContentsMargins(0, 0, 0, 0)
-        diagnostics_layout.addWidget(self._decision_group)
-        diagnostics_layout.addWidget(self._confidence_group)
-        diagnostics_layout.addWidget(self._summary)
-        diagnostics_layout.addWidget(self._gain_summary)
-        diagnostics_layout.addWidget(self._diagnostics)
-        diagnostics_layout.addWidget(self._diagnostics_empty)
+        self._diagnostics_tab = DiagnosticsTab(translator, self)
+        self._decision_group = self._diagnostics_tab._decision_group
+        self._decision_table = self._diagnostics_tab._decision_table
+        self._confidence_group = self._diagnostics_tab._confidence_group
+        self._confidence_evidence = self._diagnostics_tab._confidence_evidence
+        self._confidence_topic_label = self._diagnostics_tab._confidence_topic_label
+        self._confidence_topic = self._diagnostics_tab._confidence_topic
+        self._confidence_explanation = self._diagnostics_tab._confidence_explanation
+        self._confidence_disclaimer = self._diagnostics_tab._confidence_disclaimer
+        self._summary = self._diagnostics_tab._summary
+        self._gain_summary = self._diagnostics_tab._gain_summary
+        self._diagnostics = self._diagnostics_tab._diagnostics
+        self._diagnostics_empty = self._diagnostics_tab._diagnostics_empty
 
         self._tabs.addTab(self._impedance_tab, "")
         self._tabs.addTab(self._smith_tab, "")
@@ -472,19 +247,9 @@ class ResultsView(QWidget):
         layout.addWidget(self._band_bar)
         layout.addWidget(self._tabs)
 
-        self._impedance_cursor = ChartCursor(self._impedance_plot)
-        self._swr_cursor = ChartCursor(self._swr_plot)
-        self._azimuth_cursor = ChartCursor(self._azimuth_plot)
-        self._elevation_cursor = ChartCursor(self._elevation_plot)
-        self._currents_cursor = ChartCursor(self._currents_plot)
-
-        self._pattern_frequency.currentIndexChanged.connect(self._on_pattern_frequency_changed)
-        self._azimuth_cut.currentIndexChanged.connect(self._render_patterns)
-        self._elevation_cut.currentIndexChanged.connect(self._render_patterns)
-        self._pattern_metric.currentIndexChanged.connect(self._render_patterns)
-        self._currents_frequency.currentIndexChanged.connect(self._render_currents)
-        self._bands_table.itemSelectionChanged.connect(self._on_band_selected)
-        self._bands_table.itemDoubleClicked.connect(self._on_band_double_clicked)
+        self._pattern_tab.band_requested.connect(self._on_pattern_band_requested)
+        self._pattern_tab.selection_changed.connect(self._render_diagnostics)
+        self._pattern_tab.camera_changed.connect(self.pattern_camera_changed.emit)
         self._apply_theme()
         self.retranslate()
         app = QApplication.instance()
@@ -493,12 +258,6 @@ class ResultsView(QWidget):
 
     def _plots(self) -> tuple[pg.PlotWidget, ...]:
         return (
-            self._impedance_plot,
-            self._swr_plot,
-            self._azimuth_plot,
-            self._elevation_plot,
-            self._ar_azimuth_plot,
-            self._ar_elevation_plot,
             self._currents_plot,
             self._measurement_plot,
         )
@@ -509,9 +268,19 @@ class ResultsView(QWidget):
         plot.showGrid(x=True, y=True, alpha=0.3)
         return plot
 
+    @property
+    def _impedance_markers(self) -> tuple[pg.ScatterPlotItem, ...]:
+        return self._impedance_tab._impedance_markers
+
+    @property
+    def _swr_markers(self) -> tuple[pg.ScatterPlotItem, ...]:
+        return self._impedance_tab._swr_markers
+
     def _on_application_font_changed(self, font: QFont) -> None:
         del font
         apply_plot_fonts(self._plots())
+        self._impedance_tab.apply_fonts()
+        self._pattern_tab.apply_fonts()
         self._apply_raw_fonts()
         for table in (
             self._table,
@@ -524,7 +293,10 @@ class ResultsView(QWidget):
 
     def _apply_theme(self) -> None:
         self._colors = theme_colors(self.palette())
+        self._impedance_tab.apply_theme(self._colors)
         self._measurements_tab.apply_theme()
+        self._currents_tab.apply_theme()
+        self._pattern_tab.apply_theme(self._colors)
         for plot in self._plots():
             plot.setBackground(self._colors.plot_background)
             for axis_name in ("left", "bottom"):
@@ -536,10 +308,6 @@ class ResultsView(QWidget):
                 legend.setLabelTextColor(self._colors.text)
         apply_plot_fonts(self._plots())
         for cursor in (
-            self._impedance_cursor,
-            self._swr_cursor,
-            self._azimuth_cursor,
-            self._elevation_cursor,
             self._currents_cursor,
             self._measurement_cursor,
         ):
@@ -548,9 +316,6 @@ class ResultsView(QWidget):
                 background=self._colors.background,
                 line=self._colors.dimension,
             )
-        self._azimuth_polar.update()
-        self._elevation_polar.update()
-        self._pattern_3d.update()
         self._smith_view.update()
 
     def changeEvent(self, event: QEvent) -> None:
@@ -571,20 +336,7 @@ class ResultsView(QWidget):
         self._raw_tab.apply_scaled_font()
 
     def save_pattern_image(self, path: Path) -> None:
-        widget = self._pattern_3d if self._pattern_view_tabs.currentIndex() == 1 else self._cut_tab
-        if widget is self._cut_tab:
-            if widget.width() < 100 or widget.height() < 100:
-                widget.resize(1_200, 800)
-            layout = widget.layout()
-            if layout is not None:
-                layout.activate()
-            pixmap = QPixmap(widget.size())
-            pixmap.fill(self._colors.background)
-            widget.render(pixmap)
-        else:
-            pixmap = widget.grab()
-        if pixmap.isNull() or not pixmap.save(str(path), "PNG"):
-            raise OSError(f"could not write pattern image: {path}")
+        self._pattern_tab.save_image(path)
 
     def save_band_pattern_images(self, paths: Sequence[Path]) -> tuple[Path, ...]:
         """Save one current pattern view per band, then restore the selection."""
@@ -613,81 +365,22 @@ class ResultsView(QWidget):
 
     def set_design(self, design: DesignVariant | None) -> None:
         self._design = design
-        overlay = overlay_from_model(
-            design.antenna if design is not None else None,
-            forward_azimuth=(
-                forward_axis_azimuth(design.parameters) if design is not None else None
-            ),
-        )
-        if (
-            overlay is not None
-            and design is not None
-            and isinstance(design.parameters, FlowerPotParameters)
-        ):
-            # The pattern overlay is a physical-construction aid: anchor it at
-            # the feed connector, not at the NEC equivalent source at the arm
-            # junction. The geometry scene still marks both points separately.
-            anchor = (
-                0.0,
-                0.0,
-                design.parameters.physical_feed_height_m,
-            )
-            overlay = replace(overlay, feed=anchor, center=anchor)
-        self._pattern_3d.set_overlay(overlay)
-        self._render_patterns()
+        self._pattern_tab.set_design(design)
+        self._diagnostics_tab.set_design(design)
         self._render_confidence()
 
     def pattern_camera(self) -> tuple[float, float]:
         """Return the 3D lobe camera yaw and pitch in degrees."""
 
-        return self._pattern_3d.camera_angles()
+        return self._pattern_tab.camera()
 
     def set_pattern_camera(self, yaw_deg: float, pitch_deg: float) -> None:
         """Apply a linked camera without emitting a feedback signal."""
 
-        self._pattern_3d.set_camera(yaw_deg, pitch_deg)
-
-    def _overlay_visibility_changed(self, visible: bool) -> None:
-        self._pattern_3d.set_overlay_visible(visible)
-        self._pattern_overlay_mode.setEnabled(visible)
-        self._pattern_3d.update()
-
-    def _overlay_mode_changed(self, *_args: object) -> None:
-        value = self._pattern_overlay_mode.currentData()
-        try:
-            mode = OverlayMode(str(value))
-        except ValueError:
-            mode = OverlayMode.AUTO
-        self._pattern_3d.set_overlay_mode(mode)
+        self._pattern_tab.set_camera(yaw_deg, pitch_deg)
 
     def _render_confidence(self) -> None:
-        t = self._translator.t
-        if self._design is None:
-            self._confidence_evidence.setText(t("confidence.no_design"))
-            self._confidence_topic.setEnabled(False)
-        else:
-            rows = design_evidence_rows(
-                self._design,
-                labeler=self._translator.report,
-            )
-            lines = [
-                f"{self._translator.report(label)}: {self._translator.report(value)}"
-                for label, value in rows
-            ]
-            lines.append(t("confidence.modeled"))
-            lines.append(t("confidence.uncertainties"))
-            self._confidence_evidence.setText("\n".join(lines))
-            self._confidence_topic.setEnabled(True)
-        self._confidence_disclaimer.setText(t("confidence.disclaimer"))
-        self._render_confidence_explanation()
-
-    def _render_confidence_explanation(self, *_args: object) -> None:
-        if self._design is None:
-            self._confidence_explanation.clear()
-            return
-        topic = self._confidence_topic.currentData()
-        if isinstance(topic, str):
-            self._confidence_explanation.setText(self._translator.t(f"confidence.explain.{topic}"))
+        self._diagnostics_tab.render_confidence()
 
     def _on_tab_changed(self, _index: int) -> None:
         self.tab_changed.emit(self.current_view())
@@ -743,57 +436,18 @@ class ResultsView(QWidget):
         self._active_band = band if band is not None else self._band_for_result(result)
         if band is not None:
             self._sync_band_selector(band)
-        self._pattern_frequency.blockSignals(True)
-        self._currents_frequency.blockSignals(True)
-        self._pattern_frequency.clear()
-        self._currents_frequency.clear()
-        self._pattern_frequencies = ()
-        self._pattern_band_results = ()
-        if result is not None:
-            for frequency in result.frequencies:
-                self._currents_frequency.addItem(f"{frequency.frequency_hz / 1e6:g} MHz")
-            entries = self._pattern_entries(result)
-            self._pattern_frequencies = tuple(frequency for _band, frequency in entries)
-            self._pattern_band_results = tuple(band for band, _frequency in entries)
-            for band_result, frequency in entries:
-                band_name = (
-                    band_result.band.name
-                    if band_result is not None
-                    else getattr(amateur_band_for(frequency.frequency_hz), "name", None)
-                )
-                label = f"{frequency.frequency_hz / 1e6:g} MHz"
-                if band_name is not None:
-                    label += f" ({band_name})"
-                self._pattern_frequency.addItem(label)
-        if self._pattern_frequencies:
-            target = (
-                self._design.parameters.frequency_hz
-                if self._design is not None
-                else self._pattern_frequencies[0].frequency_hz
-            )
-            candidate_indices = [
-                index
-                for index, band_result in enumerate(self._pattern_band_results)
-                if band_result is None or band_result.result is result
-            ]
-            if not candidate_indices:
-                candidate_indices = list(range(len(self._pattern_frequencies)))
-            self._pattern_frequency.setCurrentIndex(
-                min(
-                    candidate_indices,
-                    key=lambda index: abs(self._pattern_frequencies[index].frequency_hz - target),
-                )
-            )
-        self._pattern_frequency.blockSignals(False)
-        self._currents_frequency.blockSignals(False)
-        if self._currents_frequency.count() > 0:
-            self._currents_frequency.setCurrentIndex(0)
+        self._impedance_tab.set_result(
+            result,
+            self._active_band.band.name if self._active_band is not None else None,
+        )
+        entries = self._pattern_entries(result) if result is not None else ()
+        self._pattern_tab.set_result(result, entries)
         target_frequency_hz = (
             self._design.parameters.frequency_hz if self._design is not None else None
         )
         self._smith_tab.set_result(result, target_frequency_hz=target_frequency_hz)
         self._measurements_tab.set_result(result)
-        self._populate_cut_values()
+        self._currents_tab.set_result(result)
         self._render()
         self._smith_tab.refresh_preview_if_active()
 
@@ -818,21 +472,13 @@ class ResultsView(QWidget):
             None,
         )
 
-    def _chart_title(self, key: str) -> str:
-        title = self._translator.t(key)
-        if self._active_band is None:
-            return title
-        return f"{title} — {self._active_band.band.name}"
-
     def set_band_analysis(self, analysis: BandAnalysisResult | None) -> None:
         self._band_analysis = analysis
         self._active_band = None
-        self._band_selector.blockSignals(True)
-        self._band_selector.clear()
-        self._band_selector.blockSignals(False)
+        self._impedance_tab.set_band_name(None)
+        self._band_bar.clear()
         self._band_bar.setVisible(False)
-        self._bands_table.blockSignals(True)
-        self._bands_table.setRowCount(0)
+        self._bands_tab.clear()
         if analysis is None or not analysis.bands:
             if self._bands_tab_index >= 0:
                 if self._tabs.currentWidget() is self._bands_tab:
@@ -840,7 +486,6 @@ class ResultsView(QWidget):
                 self._tabs.removeTab(self._bands_tab_index)
                 self._bands_tab_index = -1
                 self._bands_tab.setVisible(False)
-            self._bands_table.blockSignals(False)
             if self._result is not None:
                 self._render_impedance()
             return
@@ -859,61 +504,24 @@ class ResultsView(QWidget):
             self._bands_tab_index,
             self._translator.t("help.tab.bands"),
         )
-        self._band_selector.blockSignals(True)
-        for band_result in analysis.bands:
-            self._band_selector.addItem(band_result.band.name)
-        self._band_selector.setCurrentIndex(0)
-        self._band_selector.blockSignals(False)
+        self._band_bar.set_bands(analysis.bands)
         self._band_bar.setVisible(True)
-        self._render_bands()
-        if self._bands_table.rowCount():
-            self._bands_table.selectRow(0)
-        self._bands_table.blockSignals(False)
+        self._bands_tab.set_analysis(analysis)
 
-    def _render_bands(self) -> None:
-        self._bands_table.setRowCount(0)
-        analysis = self._band_analysis
-        if analysis is None:
-            return
-        for band_result in analysis.bands:
-            summary = summarize_band(band_result.band, band_result.result)
-            row = self._bands_table.rowCount()
-            self._bands_table.insertRow(row)
-            band_item = QTableWidgetItem(band_result.band.name)
-            band_item.setData(Qt.ItemDataRole.UserRole, band_result)
-            self._bands_table.setItem(row, 0, band_item)
-            values = (
-                f"{band_result.band.start_hz / 1e6:.3f} - {band_result.band.stop_hz / 1e6:.3f}",
-                "—" if summary.best_swr is None else f"{summary.best_swr:.3f}",
-                "—" if summary.best_swr_hz is None else f"{summary.best_swr_hz / 1e6:.6f} MHz",
-                "—" if summary.max_gain_db is None else f"{summary.max_gain_db:.2f} dBi",
-                "—" if summary.takeoff_deg is None else f"{summary.takeoff_deg:.1f}°",
-                "—"
-                if summary.efficiency_percent is None
-                else f"{summary.efficiency_percent:.1f} %",
-                self._translator.t(f"status.{summary.status.value}"),
-            )
-            for column, value in enumerate(values, start=1):
-                self._bands_table.setItem(row, column, QTableWidgetItem(value))
-
-    def _on_band_selected(self) -> None:
-        row = self._bands_table.currentRow()
-        if row < 0:
-            return
-        item = self._bands_table.item(row, 0)
-        if item is None:
-            return
-        band_result = item.data(Qt.ItemDataRole.UserRole)
+    def _on_band_selected(self, band_result: object | None = None) -> None:
+        if not isinstance(band_result, BandResult):
+            band_result = self._bands_tab.current_band()
         if not isinstance(band_result, BandResult):
             return
         self.set_result(band_result.result, band=band_result)
         self.band_selected.emit(band_result)
 
-    def _on_band_double_clicked(self, item: QTableWidgetItem) -> None:
-        if item.row() < 0:
-            return
-        self._bands_table.selectRow(item.row())
+    def _on_band_activated(self, band_result: object) -> None:
+        del band_result
         self._tabs.setCurrentWidget(self._impedance_tab)
+
+    def _on_band_double_clicked(self, item: QTableWidgetItem) -> None:
+        self._bands_tab.on_band_double_clicked(item)
 
     def _on_band_selector_changed(self, index: int) -> None:
         analysis = self._band_analysis
@@ -921,8 +529,8 @@ class ResultsView(QWidget):
             return
         if index >= self._bands_table.rowCount():
             return
-        current = self._bands_table.currentRow()
-        self._bands_table.selectRow(index)
+        current = self._bands_tab.current_row()
+        self._bands_tab.select_row(index)
         if current == index and self._active_band is not analysis.bands[index]:
             self._on_band_selected()
 
@@ -949,72 +557,14 @@ class ResultsView(QWidget):
                 self._bands_tab_index,
                 self._translator.t("help.tab.bands"),
             )
-        self._confidence_group.setTitle(self._translator.t("confidence.title"))
-        self._confidence_topic_label.setText(self._translator.t("confidence.topic_label"))
-        for index, topic in enumerate(CONFIDENCE_TOPICS):
-            self._confidence_topic.setItemText(
-                index,
-                self._translator.t(f"confidence.topic.{topic}"),
-            )
-        self._decision_group.setTitle(self._translator.t("results.decision_metrics"))
-        apply_help(self._decision_group, self._translator, "results.decision_metrics")
-        apply_help(self._decision_table, self._translator, "results.decision_metrics")
-        apply_help(self._confidence_group, self._translator, "confidence.title")
-        apply_help(self._confidence_topic, self._translator, "confidence.topic")
-        apply_help(
-            self._confidence_explanation,
-            self._translator,
-            "confidence.topic",
-        )
-        self._render_confidence()
-        self._render_decision_metrics()
+        self._impedance_tab.retranslate()
+        self._diagnostics_tab.retranslate()
         self._smith_tab.retranslate()
-        self._band_label.setText(self._translator.t("band.table.band"))
-        self._bands_table.setHorizontalHeaderLabels(
-            [
-                self._translator.t("band.table.band"),
-                self._translator.t("band.table.range"),
-                self._translator.t("band.table.best_swr"),
-                self._translator.t("band.table.at_frequency"),
-                self._translator.t("band.table.gain"),
-                self._translator.t("band.table.takeoff"),
-                self._translator.t("band.table.efficiency"),
-                self._translator.t("band.table.status"),
-            ]
-        )
-        if self._band_analysis is not None:
-            self._render_bands()
-        self._pattern_overlay_show.setText(self._translator.t("pattern.overlay_show"))
-        self._pattern_overlay_mode.setItemText(
-            0,
-            self._translator.t("pattern.overlay_mode.auto"),
-        )
-        self._pattern_overlay_mode.setItemText(
-            1,
-            self._translator.t("pattern.overlay_mode.full"),
-        )
-        self._pattern_overlay_mode.setItemText(
-            2,
-            self._translator.t("pattern.overlay_mode.outline"),
-        )
-        self._pattern_view_tabs.setTabText(0, self._translator.t("pattern.cut_tab"))
-        self._pattern_view_tabs.setTabText(1, self._translator.t("pattern.3d_tab"))
-        self._pattern_view_tabs.setTabText(2, self._translator.t("pattern.polarization_tab"))
-        self._pattern_view_tabs.setTabToolTip(0, self._translator.t("help.tab.pattern"))
-        self._pattern_view_tabs.setTabToolTip(1, self._translator.t("help.tab.pattern"))
-        self._pattern_view_tabs.setTabToolTip(2, self._translator.t("help.tab.polarization"))
-        self._cp_gain_overlay.setText(self._translator.t("pattern.cp_overlay"))
+        self._band_bar.retranslate()
+        self._bands_tab.retranslate()
+        self._pattern_tab.retranslate()
         self._raw_tab.retranslate()
         self._apply_accessibility()
-        self._table.setHorizontalHeaderLabels(
-            [
-                self._translator.t("table.frequency"),
-                self._translator.t("table.resistance"),
-                self._translator.t("table.reactance"),
-                self._translator.t("table.impedance"),
-                self._translator.t("table.swr"),
-            ]
-        )
         self._sources_table.setHorizontalHeaderLabels(
             [
                 self._translator.t("table.frequency"),
@@ -1028,32 +578,7 @@ class ResultsView(QWidget):
             ]
         )
         self._sources_note.setText(self._translator.t("sources.note"))
-        self._diagnostics.setHorizontalHeaderLabels(
-            [
-                self._translator.t("diagnostic.severity"),
-                self._translator.t("diagnostic.code"),
-                self._translator.t("diagnostic.message"),
-            ]
-        )
-        self._pattern_frequency_label.setText(self._translator.t("pattern.frequency"))
-        self._azimuth_cut_label.setText(self._translator.t("pattern.azimuth_cut"))
-        self._elevation_cut_label.setText(self._translator.t("pattern.elevation_cut"))
-        self._pattern_metric_label.setText(self._translator.t("pattern.metric"))
-        for index, metric in enumerate(PatternGainMetric):
-            self._pattern_metric.setItemText(
-                index,
-                self._translator.t(f"pattern.metric.{metric.value}"),
-            )
-        self._pattern_scale_label.setText(self._translator.t("pattern.scale"))
-        self._pattern_scale.setItemText(0, self._translator.t("pattern.scale.auto"))
-        for index in range(1, self._pattern_scale.count()):
-            data = self._pattern_scale.itemData(index)
-            if isinstance(data, (int, float)) and not isinstance(data, bool):
-                self._pattern_scale.setItemText(
-                    index,
-                    self._translator.t("pattern.scale.fixed_option", floor=f"{float(data):g}"),
-                )
-        self._currents_frequency_label.setText(self._translator.t("currents.frequency"))
+        self._currents_tab.retranslate()
         self._measurements_tab.retranslate()
         for table in (
             self._table,
@@ -1068,124 +593,27 @@ class ResultsView(QWidget):
     def _render(self) -> None:
         self._render_impedance()
         self._render_smith()
-        self._render_patterns()
+        self._pattern_tab.refresh()
         self._render_currents()
         self._render_measurements()
         self._render_diagnostics()
         self._render_raw()
 
     def _apply_accessibility(self) -> None:
-        for table, key in (
-            (self._table, "table.impedance"),
-            (self._sources_table, "table.sources"),
-            (self._bands_table, "table.bands"),
-            (self._diagnostics, "table.diagnostics"),
-        ):
-            apply_help(table, self._translator, key)
-            text = self._translator.t(f"help.{key}")
-            table.horizontalHeader().setToolTip(text)
-            table.horizontalHeader().setAccessibleDescription(text)
-        for plot, key in (
-            (self._impedance_plot, "chart.impedance"),
-            (self._swr_plot, "chart.swr"),
-            (self._azimuth_plot, "chart.pattern"),
-            (self._elevation_plot, "chart.pattern"),
-            (self._currents_plot, "chart.currents"),
-        ):
-            apply_help(plot, self._translator, key)
+        apply_help(self._sources_table, self._translator, "table.sources")
+        text = self._translator.t("help.table.sources")
+        self._sources_table.horizontalHeader().setToolTip(text)
+        self._sources_table.horizontalHeader().setAccessibleDescription(text)
         self._measurements_tab.apply_accessibility()
-        for control, key in (
-            (self._band_selector, "band.selector"),
-            (self._pattern_frequency, "pattern.frequency"),
-            (self._azimuth_cut, "pattern.azimuth_cut"),
-            (self._elevation_cut, "pattern.elevation_cut"),
-            (self._pattern_metric, "pattern.metric"),
-            (self._pattern_scale, "pattern.scale"),
-            (self._currents_frequency, "currents.frequency"),
-        ):
-            apply_help(control, self._translator, key)
+        self._currents_tab.retranslate()
+        self._diagnostics_tab.apply_accessibility()
         self._smith_tab.apply_accessibility()
-        apply_help(self._pattern_metric_summary, self._translator, "pattern.metric_summary")
-        apply_help(self._pattern_overlay_show, self._translator, "pattern.overlay_show")
-        apply_help(self._pattern_overlay_mode, self._translator, "pattern.overlay_mode")
-        apply_help(self._cp_gain_overlay, self._translator, "help.pattern.cp_overlay")
-        apply_help(self._ar_azimuth_plot, self._translator, "help.chart.axial_ratio")
-        apply_help(self._ar_elevation_plot, self._translator, "help.chart.axial_ratio")
-        self._pattern_view_tabs.setAccessibleDescription(self._translator.t("help.tab.pattern"))
 
     def _matching_point_for_row(self, row: int) -> MatchingNetworkDesign | None:
-        result = self._result
-        if result is None or not 0 <= row < len(result.frequencies):
-            return None
-        return matching_network_design_from_frequency(
-            result.frequencies[row],
-            result.spec,
-        )
+        return self._impedance_tab.matching_point_for_row(row)
 
     def _create_impedance_context_menu(self, row: int) -> QMenu:
-        point = self._matching_point_for_row(row)
-        menu = QMenu(self)
-        action = menu.addAction(self._translator.t("results.create_matching_network"))
-        action.setEnabled(point is not None)
-        action.setToolTip(self._translator.t("help.results.create_matching_network"))
-        if point is not None:
-            action.triggered.connect(
-                lambda _checked=False, point=point: self.matching_network_requested.emit(point)
-            )
-        else:
-            unavailable = menu.addAction(self._translator.t("results.matching_point_unavailable"))
-            unavailable.setEnabled(False)
-        return menu
-
-    def _show_impedance_context_menu(self, position: QPoint) -> None:
-        index = self._table.indexAt(position)
-        if not index.isValid():
-            return
-        menu = self._create_impedance_context_menu(index.row())
-        menu.exec(self._table.viewport().mapToGlobal(position))
-
-    def _add_marker_layer(
-        self,
-        plot: pg.PlotWidget,
-        x: Sequence[float],
-        y: Sequence[float],
-        color: QColor,
-    ) -> pg.ScatterPlotItem | None:
-        indices = marker_indices(len(x))
-        if not indices:
-            return None
-        marker = pg.ScatterPlotItem(
-            x=[x[index] for index in indices],
-            y=[y[index] for index in indices],
-            size=5,
-            pen=pg.mkPen(color, width=1),
-            brush=pg.mkBrush(color),
-        )
-        plot.addItem(marker, ignoreBounds=True)
-        return marker
-
-    def _add_band_edges(self, x_values: Sequence[float]) -> None:
-        if len(x_values) < 2:
-            return
-        lower, upper = min(x_values), max(x_values)
-        seen: set[float] = set()
-        for band in AMATEUR_BANDS:
-            if band.stop_hz / 1e6 < lower or band.start_hz / 1e6 > upper:
-                continue
-            for edge_hz in (band.start_hz, band.stop_hz):
-                edge = edge_hz / 1e6
-                if lower <= edge <= upper and edge not in seen:
-                    seen.add(edge)
-                    line = pg.InfiniteLine(
-                        pos=edge,
-                        angle=90,
-                        pen=pg.mkPen(
-                            self._colors.grid,
-                            style=Qt.PenStyle.DotLine,
-                        ),
-                    )
-                    line.setToolTip(self._translator.t("results.band_edge", band=band.name))
-                    self._swr_plot.addItem(line)
+        return self._impedance_tab.create_context_menu(row)
 
     def _render_smith(self) -> None:
         self._smith_tab.refresh()
@@ -1212,178 +640,9 @@ class ResultsView(QWidget):
         return self._smith_tab.csv_text()
 
     def _render_impedance(self) -> None:
-        self._table.setRowCount(0)
-        self._impedance_plot.clear()
-        self._swr_plot.clear()
-        self._impedance_markers = ()
-        self._swr_markers = ()
-
-        if self._result is None or not self._result.frequencies:
-            self._impedance_cursor.clear()
-            self._swr_cursor.clear()
-            self._table.setRowCount(0)
-            self._resonance_label.setText("")
-            self._resonance_label.setVisible(False)
-            self._impedance_plot.setTitle(
-                self._translator.t("results.none"), color=self._colors.text
-            )
-            self._swr_plot.setTitle(self._translator.t("results.none"), color=self._colors.text)
-            return
-
-        frequencies = self._result.frequencies
-        self._table.setRowCount(len(frequencies))
-        for row, frequency in enumerate(frequencies):
-            values = [
-                f"{frequency.frequency_hz / 1e6:.6f}",
-                f"{frequency.impedance_ohm.real:.3f}",
-                f"{frequency.impedance_ohm.imag:+.3f}",
-                f"{abs(frequency.impedance_ohm):.3f}",
-                "∞" if math.isinf(frequency.swr) else f"{frequency.swr:.3f}",
-            ]
-            for column, value in enumerate(values):
-                item = QTableWidgetItem(value)
-                item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-                self._table.setItem(row, column, item)
-        self._table.resizeColumnsToContents()
-        self._render_sources(frequencies)
-        x = [frequency.frequency_hz / 1e6 for frequency in frequencies]
-        resistance = [frequency.impedance_ohm.real for frequency in frequencies]
-        reactance = [frequency.impedance_ohm.imag for frequency in frequencies]
-        self._impedance_plot.setTitle(self._chart_title("plot.impedance"), color=self._colors.text)
-        self._impedance_plot.setLabel(
-            "bottom", self._translator.t("table.frequency"), color=self._colors.text
-        )
-        self._impedance_plot.setLabel(
-            "left", self._translator.t("plot.impedance_axis"), color=self._colors.text
-        )
-        self._impedance_plot.plot(
-            x,
-            resistance,
-            pen=pg.mkPen(self._colors.resistance, width=2),
-            name=self._translator.t("table.resistance"),
-        )
-        self._impedance_plot.plot(
-            x,
-            reactance,
-            pen=pg.mkPen(self._colors.reactance, width=2),
-            name=self._translator.t("table.reactance"),
-        )
-        self._impedance_markers = tuple(
-            marker
-            for marker in (
-                self._add_marker_layer(
-                    self._impedance_plot,
-                    x,
-                    resistance,
-                    self._colors.resistance,
-                ),
-                self._add_marker_layer(
-                    self._impedance_plot,
-                    x,
-                    reactance,
-                    self._colors.reactance,
-                ),
-            )
-            if marker is not None
-        )
-
-        swr_x: list[float] = []
-        swr_y: list[float] = []
-        for frequency in frequencies:
-            if math.isfinite(frequency.swr):
-                swr_x.append(frequency.frequency_hz / 1e6)
-                swr_y.append(frequency.swr)
-        self._swr_plot.setTitle(self._chart_title("plot.swr"), color=self._colors.text)
-        self._swr_plot.setLabel(
-            "bottom", self._translator.t("table.frequency"), color=self._colors.text
-        )
-        self._swr_plot.setLabel("left", self._translator.t("table.swr"), color=self._colors.text)
-        if swr_x:
-            self._swr_plot.plot(
-                swr_x,
-                swr_y,
-                pen=pg.mkPen(self._colors.swr, width=2),
-            )
-            marker = self._add_marker_layer(
-                self._swr_plot,
-                swr_x,
-                swr_y,
-                self._colors.swr,
-            )
-            if marker is not None:
-                self._swr_markers = (marker,)
-            self._add_band_edges(swr_x)
-
-        if len(frequencies) < 2:
-            resonances: tuple[ResonancePoint, ...] = ()
-            self._resonance_label.setText("")
-            self._resonance_label.setVisible(False)
-        else:
-            resonances = find_resonances(
-                [frequency.frequency_hz for frequency in frequencies],
-                [frequency.impedance_ohm for frequency in frequencies],
-            )
-            self._resonance_label.setVisible(True)
-        if resonances:
-            self._resonance_label.setText(
-                " · ".join(
-                    self._translator.t(
-                        "resonance.label",
-                        frequency=f"{point.frequency_hz / 1e6:.3f}",
-                        resistance=f"{point.impedance_ohm.real:.2f}",
-                    )
-                    for point in resonances
-                )
-            )
-            for point in resonances:
-                self._impedance_plot.addItem(
-                    pg.InfiniteLine(
-                        pos=point.frequency_hz / 1e6,
-                        angle=90,
-                        pen=pg.mkPen(self._colors.grid, style=Qt.PenStyle.DashLine),
-                        label=f"{point.frequency_hz / 1e6:.3f} MHz",
-                        labelOpts={"position": 0.96, "color": self._colors.secondary_text},
-                    )
-                )
-                self._swr_plot.addItem(
-                    pg.InfiniteLine(
-                        pos=point.frequency_hz / 1e6,
-                        angle=90,
-                        pen=pg.mkPen(self._colors.grid, style=Qt.PenStyle.DashLine),
-                    )
-                )
-        else:
-            self._resonance_label.setText(self._translator.t("resonance.none"))
-
-        energy = CursorSeries(
-            self._translator.t("table.resistance"),
-            tuple(x),
-            tuple(resistance),
-            self._colors.resistance,
-        )
-        reactance_series = CursorSeries(
-            self._translator.t("table.reactance"),
-            tuple(x),
-            tuple(reactance),
-            self._colors.reactance,
-        )
-        self._impedance_cursor.set_series(
-            (energy, reactance_series),
-            readout_builder=lambda cursor_x, _values: self._impedance_readout(
-                cursor_x, frequencies
-            ),
-        )
-        self._swr_cursor.set_series(
-            (
-                CursorSeries(
-                    self._translator.t("table.swr"),
-                    tuple(swr_x),
-                    tuple(swr_y),
-                    self._colors.swr,
-                ),
-            ),
-            readout_builder=lambda cursor_x, _values: self._swr_readout(cursor_x, frequencies),
-        )
+        self._impedance_tab.refresh()
+        if self._result is not None:
+            self._render_sources(self._result.frequencies)
 
     def _render_sources(self, frequencies: tuple[FrequencyResult, ...]) -> None:
         rows = [
@@ -1412,870 +671,41 @@ class ResultsView(QWidget):
                 self._sources_table.setItem(row, column, item)
         self._sources_table.resizeColumnsToContents()
 
-    def _impedance_readout(self, x_mhz: float, frequencies: tuple[FrequencyResult, ...]) -> str:
-        frequency = min(
-            frequencies,
-            key=lambda item: abs(item.frequency_hz / 1e6 - x_mhz),
-        )
-        swr = "∞" if math.isinf(frequency.swr) else f"{frequency.swr:.3f}"
-        return self._translator.t(
-            "cursor.impedance_readout",
-            frequency=f"{frequency.frequency_hz / 1e6:.6f} MHz",
-            resistance=f"{frequency.impedance_ohm.real:.3f} Ω",
-            reactance=f"{frequency.impedance_ohm.imag:+.3f} Ω",
-            magnitude=f"{abs(frequency.impedance_ohm):.3f} Ω",
-            swr=swr,
-        )
-
-    def _swr_readout(self, x_mhz: float, frequencies: tuple[FrequencyResult, ...]) -> str:
-        frequency = min(
-            frequencies,
-            key=lambda item: abs(item.frequency_hz / 1e6 - x_mhz),
-        )
-        swr = "∞" if math.isinf(frequency.swr) else f"{frequency.swr:.3f}"
-        return self._translator.t(
-            "cursor.swr_readout",
-            frequency=f"{frequency.frequency_hz / 1e6:.6f} MHz",
-            swr=swr,
-        )
-
     def _render_currents(self) -> None:
-        self._currents_plot.clear()
-        self._currents_cursor.clear()
-        if self._result is None or not self._result.frequencies:
-            self._currents_plot.setTitle(
-                self._translator.t("results.none"), color=self._colors.text
-            )
-            return
-        index = self._currents_frequency.currentIndex()
-        if index < 0 or index >= len(self._result.frequencies):
-            return
-        frequency = self._result.frequencies[index]
-        currents = frequency.currents
-        if not currents:
-            self._currents_plot.setTitle(
-                self._translator.t("currents.none"), color=self._colors.text
-            )
-            return
-
-        segments = [current.segment for current in currents]
-        magnitudes = [current.magnitude_a for current in currents]
-        self._currents_plot.setTitle(self._translator.t("plot.currents"), color=self._colors.text)
-        self._currents_plot.setLabel(
-            "bottom", self._translator.t("currents.segment"), color=self._colors.text
-        )
-        self._currents_plot.setLabel(
-            "left", self._translator.t("currents.magnitude"), color=self._colors.text
-        )
-        self._currents_plot.plot(
-            segments,
-            magnitudes,
-            pen=pg.mkPen(self._colors.resistance, width=2),
-            symbol="o",
-            symbolSize=4,
-        )
-        self._currents_plot.addItem(
-            pg.InfiniteLine(
-                pos=frequency.feed_segment,
-                angle=90,
-                pen=pg.mkPen(self._colors.feed, style=Qt.PenStyle.DashLine),
-                label=self._translator.t("geometry.feed"),
-                labelOpts={"position": 0.95, "color": self._colors.feed},
-            )
-        )
-        self._currents_cursor.set_series(
-            (
-                CursorSeries(
-                    self._translator.t("currents.magnitude"),
-                    tuple(float(value) for value in segments),
-                    tuple(magnitudes),
-                    self._colors.resistance,
-                ),
-            ),
-            readout_builder=lambda cursor_x, _values: self._currents_readout(
-                cursor_x, frequency, currents
-            ),
-        )
-
-    def _currents_readout(
-        self,
-        segment_x: float,
-        frequency: FrequencyResult,
-        currents: tuple[CurrentSample, ...],
-    ) -> str:
-        current = min(
-            currents,
-            key=lambda item: abs(item.segment - segment_x),
-        )
-        return self._translator.t(
-            "cursor.current_readout",
-            frequency=f"{frequency.frequency_hz / 1e6:.6f} MHz",
-            segment=current.segment,
-            current=f"{current.magnitude_a:.4f} A",
-        )
-
-    def _on_pattern_frequency_changed(self, index: int) -> None:
-        if 0 <= index < len(self._pattern_band_results):
-            band_result = self._pattern_band_results[index]
-            if band_result is not None and band_result.result is not self._result:
-                self.set_result(band_result.result, band=band_result)
-                self._select_pattern_index(index)
-                self._select_bands_row(band_result)
-                self.band_selected.emit(band_result)
-                return
-        self._populate_cut_values()
-        self._render_patterns()
-        self._render_decision_metrics()
-
-    def _select_pattern_index(self, index: int) -> None:
-        if not 0 <= index < self._pattern_frequency.count():
-            return
-        self._pattern_frequency.blockSignals(True)
-        self._pattern_frequency.setCurrentIndex(index)
-        self._pattern_frequency.blockSignals(False)
-        self._populate_cut_values()
-        self._render_patterns()
+        self._currents_tab.refresh()
 
     def _select_bands_row(self, band_result: BandResult) -> None:
-        if self._band_analysis is None:
-            return
-        row = next(
-            (
-                index
-                for index, candidate in enumerate(self._band_analysis.bands)
-                if candidate is band_result
-            ),
-            -1,
-        )
-        if row < 0:
-            return
-        self._bands_table.blockSignals(True)
-        self._bands_table.selectRow(row)
-        self._bands_table.blockSignals(False)
-        self._sync_band_selector(band_result)
+        if self._bands_tab.select_band(band_result):
+            self._band_bar.set_current_band(band_result)
 
     def _sync_band_selector(self, band_result: BandResult) -> None:
-        analysis = self._band_analysis
-        if analysis is None:
-            return
-        index = next(
-            (
-                candidate_index
-                for candidate_index, candidate in enumerate(analysis.bands)
-                if candidate is band_result
-            ),
-            -1,
-        )
-        if index < 0 or index >= self._band_selector.count():
-            return
-        self._band_selector.blockSignals(True)
-        self._band_selector.setCurrentIndex(index)
-        self._band_selector.blockSignals(False)
-
-    def _pattern_metric_value(self) -> PatternGainMetric:
-        value = self._pattern_metric.currentData()
-        try:
-            return PatternGainMetric(str(value))
-        except ValueError:
-            return PatternGainMetric.POWER
-
-    def _pattern_metric_name(self) -> str:
-        return self._translator.t(f"pattern.metric.{self._pattern_metric_value().value}")
+        self._band_bar.set_current_band(band_result)
 
     def _selected_pattern_frequency(self) -> FrequencyResult | None:
-        index = self._pattern_frequency.currentIndex()
-        if 0 <= index < len(self._pattern_frequencies):
-            return self._pattern_frequencies[index]
-        return None
+        return self._pattern_tab.selected_frequency()
 
-    @staticmethod
-    def _cut_value(combo: QComboBox) -> float | None:
-        value = combo.currentData()
-        return float(value) if isinstance(value, (int, float)) else None
-
-    @staticmethod
-    def _set_cut_values(
-        combo: QComboBox,
-        values: Sequence[float],
-        *,
-        default: float | None,
-        label: Callable[[float], str],
-    ) -> None:
-        current = combo.currentData()
-        combo.blockSignals(True)
-        combo.clear()
-        for value in values:
-            combo.addItem(label(value), value)
-        combo.blockSignals(False)
-        selected = (
-            float(current)
-            if isinstance(current, (int, float)) and float(current) in values
-            else default
-        )
-        combo.blockSignals(True)
-        combo.setCurrentIndex(combo.findData(selected) if selected is not None else -1)
-        combo.blockSignals(False)
-
-    def _populate_cut_values(self) -> None:
-        frequency = self._selected_pattern_frequency()
-        points = (
-            [point for point in frequency.far_field if point.gain_total_db is not None]
-            if frequency is not None
-            else []
-        )
-        if not points:
-            self._set_cut_values(
-                self._azimuth_cut,
-                (),
-                default=None,
-                label=lambda value: f"θ={value:g}°",
-            )
-            self._set_cut_values(
-                self._elevation_cut,
-                (),
-                default=None,
-                label=lambda value: f"φ={value:g}°",
-            )
+    def _on_pattern_band_requested(self, band_result: object) -> None:
+        if not isinstance(band_result, BandResult):
             return
-        maximum = max(
-            points,
-            key=lambda point: point.gain_total_db if point.gain_total_db is not None else -math.inf,
-        )
-        theta_values = tuple(sorted({point.theta_deg for point in points}))
-        phi_values = tuple(sorted({point.phi_deg for point in points}))
-        self._set_cut_values(
-            self._azimuth_cut,
-            theta_values,
-            default=maximum.theta_deg,
-            label=lambda value: f"θ={value:g}°",
-        )
-        self._set_cut_values(
-            self._elevation_cut,
-            phi_values,
-            default=maximum.phi_deg,
-            label=lambda value: f"φ={value:g}°",
-        )
-
-    def _pattern_scale_value(self) -> tuple[PatternRadialScale, float]:
-        data = self._pattern_scale.currentData()
-        if isinstance(data, (int, float)) and not isinstance(data, bool):
-            floor_db = float(data)
-            if math.isfinite(floor_db) and floor_db > 0.0:
-                return PatternRadialScale.FIXED_DB, floor_db
-        return PatternRadialScale.AUTO, DEFAULT_FIXED_FLOOR_DB
-
-    def _on_pattern_scale_changed(self, _index: int = -1) -> None:
-        self._apply_pattern_scale()
-
-    def _apply_pattern_scale(self) -> None:
-        mode, floor_db = self._pattern_scale_value()
-        self._azimuth_polar.set_scale(mode, floor_db)
-        self._elevation_polar.set_scale(mode, floor_db)
-        self._pattern_3d.set_scale(mode, floor_db)
-
-    def _render_patterns(self) -> None:
-        for plot in (self._azimuth_plot, self._elevation_plot):
-            plot.clear()
-        for plot in (self._ar_azimuth_plot, self._ar_elevation_plot):
-            plot.clear()
-            plot.setTitle(self._translator.t("pattern.ar_none"), color=self._colors.text)
-        for cursor in (self._azimuth_cursor, self._elevation_cursor):
-            cursor.clear()
-        self._azimuth_polar.set_points(())
-        self._elevation_polar.set_points(())
-        self._pattern_3d.set_points(())
-        self._pattern_metric_summary.setText("")
-        self._pattern_scale.setEnabled(False)
-        self._cp_gain_overlay.setEnabled(False)
-        if self._result is None or not self._result.frequencies:
-            self._set_empty_pattern(self._translator.t("results.none"))
-            return
-        frequency = self._selected_pattern_frequency()
-        if frequency is None:
-            title = (
-                self._translator.t("pattern.negative_resistance")
-                if any(item.impedance_ohm.real <= 0.0 for item in self._result.frequencies)
-                else self._translator.t("pattern.none")
-            )
-            self._set_empty_pattern(title)
-            return
-        has_axial_ratio = any(axial_ratio_db(point) is not None for point in frequency.far_field)
-        self._cp_gain_overlay.setEnabled(has_axial_ratio)
-        if has_axial_ratio:
-            self._render_polarization_cuts(frequency)
-        metric = self._pattern_metric_value()
-        metric_label = self._pattern_metric_name()
-        offset = pattern_gain_offset_db(frequency, metric)
-        if offset is None:
-            title = (
-                self._translator.t("pattern.negative_resistance")
-                if frequency.impedance_ohm.real <= 0.0
-                else self._translator.t("pattern.metric_unavailable", metric=metric_label)
-            )
-            self._set_empty_pattern(title)
-            self._update_metric_summary(frequency)
-            return
-        self._azimuth_polar.set_metric_label(metric_label)
-        self._elevation_polar.set_metric_label(metric_label)
-        self._pattern_3d.set_metric_label(metric_label)
-        self._pattern_scale.setEnabled(max_power_gain_db(frequency.far_field) is not None)
-        self._render_azimuth_cut(frequency, metric_label, offset)
-        self._render_elevation_cut(frequency, metric_label, offset)
-        ground = (
-            self._design is not None
-            and self._design.antenna.environment.ground.kind is not GroundKind.FREE_SPACE
-        )
-        parameters = self._design.parameters if self._design is not None else None
-        antenna_azimuth, antenna_vertical = antenna_orientation(parameters)
-        model = self._design.antenna if self._design is not None else None
-        footprint_segments = (
-            tuple(
-                (wire.start.x_m, wire.start.y_m, wire.end.x_m, wire.end.y_m) for wire in model.wires
-            )
-            if model is not None
-            else ()
-        )
-        feed_point: tuple[float, float] | None = None
-        if model is not None:
-            try:
-                feed_wire = model.feed_wire
-                ratio = min(max(model.feed.offset_m / feed_wire.length_m, 0.0), 1.0)
-                feed_point = (
-                    feed_wire.start.x_m + (feed_wire.end.x_m - feed_wire.start.x_m) * ratio,
-                    feed_wire.start.y_m + (feed_wire.end.y_m - feed_wire.start.y_m) * ratio,
-                )
-            except (ValueError, AttributeError):
-                feed_point = None
-        self._pattern_3d.set_points(
-            tuple(
-                (point.theta_deg, point.phi_deg, point.gain_total_db + offset)
-                for point in frequency.far_field
-                if point.gain_total_db is not None
-            ),
-            ground=ground,
-            antenna_azimuth=antenna_azimuth,
-            antenna_vertical=antenna_vertical,
-            forward_azimuth=forward_axis_azimuth(parameters),
-            front_to_back_db=front_to_back_db(frequency.far_field),
-            footprint_segments=footprint_segments,
-            feed_point=feed_point,
-        )
-        self._update_metric_summary(frequency)
-        self._apply_pattern_scale()
-
-    def _set_empty_pattern(self, title: str) -> None:
-        for plot in (self._azimuth_plot, self._elevation_plot):
-            plot.setTitle(title, color=self._colors.text)
-        for cursor in (self._azimuth_cursor, self._elevation_cursor):
-            cursor.clear()
-        self._azimuth_polar.set_points(())
-        self._elevation_polar.set_points(())
-        self._pattern_3d.set_points(())
-        self._pattern_scale.setEnabled(False)
-
-    def _render_azimuth_cut(
-        self,
-        frequency: FrequencyResult,
-        metric_label: str,
-        offset: float,
-    ) -> None:
-        cut = self._cut_value(self._azimuth_cut)
-        points = (
-            [
-                (point.phi_deg, point.gain_total_db + offset)
-                for point in frequency.far_field
-                if point.gain_total_db is not None
-                and cut is not None
-                and abs(point.theta_deg - cut) < 1e-6
-            ]
-            if cut is not None
-            else []
-        )
-        if not points:
-            self._azimuth_plot.setTitle(
-                self._translator.t("pattern.none"),
-                color=self._colors.text,
-            )
-            self._azimuth_polar.set_points(())
-            return
-        points.sort(key=lambda item: item[0])
-        angle = [item[0] for item in points]
-        gain = [item[1] for item in points]
-        overlay = self._cp_overlay_points(frequency, cut=cut, axis="phi")
-        title = self._translator.t(
-            "pattern.azimuth_title",
-            cut=f"{cut:g}",
-            metric=metric_label,
-        )
-        if overlay:
-            title = f"{title} · {self._translator.t('pattern.cp_overlay')}"
-        self._azimuth_plot.setTitle(title, color=self._colors.text)
-        self._azimuth_plot.setLabel(
-            "bottom",
-            self._translator.t("pattern.azimuth"),
-            color=self._colors.text,
-        )
-        self._azimuth_plot.setLabel(
-            "left",
-            self._translator.t("pattern.metric_axis", metric=metric_label),
-            color=self._colors.text,
-        )
-        self._azimuth_plot.plot(
-            angle,
-            gain,
-            pen=pg.mkPen(self._colors.pattern, width=2),
-            symbol="o",
-            symbolSize=4,
-        )
-        if overlay:
-            self._azimuth_plot.plot(
-                [item[0] for item in overlay],
-                [item[1] for item in overlay],
-                pen=pg.mkPen(self._colors.series_b, width=2, style=Qt.PenStyle.DashLine),
-                symbol="t",
-                symbolSize=4,
-            )
-        self._azimuth_plot.setXRange(min(angle), max(angle), padding=0.02)
-        self._azimuth_cursor.set_series(
-            (
-                CursorSeries(
-                    metric_label,
-                    tuple(angle),
-                    tuple(gain),
-                    self._colors.pattern,
-                ),
-            ),
-            readout_builder=lambda cursor_x, values: self._pattern_readout(cursor_x, "φ", values),
-            wrap_period=360.0,
-        )
-        self._azimuth_polar.set_cut(cut, symbol="θ")
-        self._azimuth_polar.set_mirror(False)
-        self._azimuth_polar.set_closed(True)
-        parameters = self._design.parameters if self._design is not None else None
-        azimuth, vertical = antenna_orientation(parameters)
-        if azimuth is not None and not vertical:
-            self._azimuth_polar.set_antenna(azimuth)
-        else:
-            self._azimuth_polar.set_antenna(None, vertical=vertical)
-        self._azimuth_polar.set_title(
-            f"{self._translator.t('pattern.polar_azimuth')} · {metric_label}"
-        )
-        self._azimuth_polar.set_points(tuple(zip(angle, gain, strict=True)))
-
-    def _render_elevation_cut(
-        self,
-        frequency: FrequencyResult,
-        metric_label: str,
-        offset: float,
-    ) -> None:
-        cut = self._cut_value(self._elevation_cut)
-        points = (
-            [
-                (point.theta_deg, point.gain_total_db + offset)
-                for point in frequency.far_field
-                if point.gain_total_db is not None
-                and cut is not None
-                and abs(point.phi_deg - cut) < 1e-6
-            ]
-            if cut is not None
-            else []
-        )
-        if not points:
-            self._elevation_plot.setTitle(
-                self._translator.t("pattern.none"),
-                color=self._colors.text,
-            )
-            self._elevation_polar.set_points(())
-            return
-        points.sort(key=lambda item: item[0])
-        angle = [item[0] for item in points]
-        gain = [item[1] for item in points]
-        overlay = self._cp_overlay_points(frequency, cut=cut, axis="theta")
-        title = self._translator.t(
-            "pattern.elevation_title",
-            cut=f"{cut:g}",
-            metric=metric_label,
-        )
-        if overlay:
-            title = f"{title} · {self._translator.t('pattern.cp_overlay')}"
-        self._elevation_plot.setTitle(title, color=self._colors.text)
-        self._elevation_plot.setLabel(
-            "bottom",
-            self._translator.t("pattern.elevation"),
-            color=self._colors.text,
-        )
-        self._elevation_plot.setLabel(
-            "left",
-            self._translator.t("pattern.metric_axis", metric=metric_label),
-            color=self._colors.text,
-        )
-        self._elevation_plot.plot(
-            angle,
-            gain,
-            pen=pg.mkPen(self._colors.pattern, width=2),
-            symbol="o",
-            symbolSize=4,
-        )
-        if overlay:
-            self._elevation_plot.plot(
-                [item[0] for item in overlay],
-                [item[1] for item in overlay],
-                pen=pg.mkPen(self._colors.series_b, width=2, style=Qt.PenStyle.DashLine),
-                symbol="t",
-                symbolSize=4,
-            )
-        self._elevation_plot.setXRange(min(angle), max(angle), padding=0.02)
-        self._elevation_cursor.set_series(
-            (
-                CursorSeries(
-                    metric_label,
-                    tuple(angle),
-                    tuple(gain),
-                    self._colors.pattern,
-                ),
-            ),
-            readout_builder=lambda cursor_x, values: self._pattern_readout(cursor_x, "θ", values),
-        )
-        self._elevation_polar.set_cut(cut, symbol="φ")
-        self._elevation_polar.set_mirror(True)
-        self._elevation_polar.set_closed(max(angle) >= 180.0)
-        parameters = self._design.parameters if self._design is not None else None
-        orientation = getattr(parameters, "orientation", None)
-        vertical = getattr(orientation, "value", orientation) == "vertical"
-        self._elevation_polar.set_antenna(None, vertical=vertical)
-        self._elevation_polar.set_title(
-            f"{self._translator.t('pattern.polar_elevation')} · {metric_label}"
-        )
-        self._elevation_polar.set_points(tuple(zip(angle, gain, strict=True)))
-
-    def _cp_overlay_points(
-        self,
-        frequency: FrequencyResult,
-        *,
-        cut: float | None,
-        axis: str,
-    ) -> list[tuple[float, float]]:
-        if cut is None or not self._cp_gain_overlay.isChecked():
-            return []
-        points: list[tuple[float, float]] = []
-        for point in frequency.far_field:
-            other = point.theta_deg if axis == "phi" else point.phi_deg
-            if abs(other - cut) >= 1e-6:
-                continue
-            value = cp_gain_db(point)
-            if value is not None:
-                points.append((point.phi_deg if axis == "phi" else point.theta_deg, value))
-        points.sort(key=lambda item: item[0])
-        return points
-
-    def _render_polarization_cuts(self, frequency: FrequencyResult) -> None:
-        azimuth_cut = self._cut_value(self._azimuth_cut)
-        elevation_cut = self._cut_value(self._elevation_cut)
-        azimuth: list[tuple[float, float]] = []
-        if azimuth_cut is not None:
-            for point in frequency.far_field:
-                if abs(point.theta_deg - azimuth_cut) >= 1e-6:
-                    continue
-                value = axial_ratio_db(point)
-                if value is not None:
-                    azimuth.append((point.phi_deg, value))
-        elevation: list[tuple[float, float]] = []
-        if elevation_cut is not None:
-            for point in frequency.far_field:
-                if abs(point.phi_deg - elevation_cut) >= 1e-6:
-                    continue
-                value = axial_ratio_db(point)
-                if value is not None:
-                    elevation.append((point.theta_deg, value))
-        self._plot_axial_ratio(
-            self._ar_azimuth_plot,
-            azimuth,
-            title_key="pattern.ar_azimuth_title",
-            cut=azimuth_cut,
-            x_key="pattern.azimuth",
-        )
-        self._plot_axial_ratio(
-            self._ar_elevation_plot,
-            elevation,
-            title_key="pattern.ar_elevation_title",
-            cut=elevation_cut,
-            x_key="pattern.elevation",
-        )
-
-    def _plot_axial_ratio(
-        self,
-        plot: pg.PlotWidget,
-        points: list[tuple[float, float]],
-        *,
-        title_key: str,
-        cut: float | None,
-        x_key: str,
-    ) -> None:
-        if not points or cut is None:
-            plot.setTitle(self._translator.t("pattern.ar_none"), color=self._colors.text)
-            return
-        points.sort(key=lambda item: item[0])
-        angles = [item[0] for item in points]
-        values = [item[1] for item in points]
-        title = self._translator.t(title_key, cut=f"{cut:g}")
-        title = f"{title} · {self._translator.t('pattern.ar_reference')}"
-        plot.setTitle(title, color=self._colors.text)
-        plot.setLabel("bottom", self._translator.t(x_key), color=self._colors.text)
-        plot.setLabel("left", self._translator.t("pattern.ar_axis"), color=self._colors.text)
-        plot.plot(
-            angles,
-            values,
-            pen=pg.mkPen(self._colors.pattern, width=2),
-            symbol="d",
-            symbolSize=4,
-        )
-        plot.plot(
-            [min(angles), max(angles)],
-            [3.0, 3.0],
-            pen=pg.mkPen(self._colors.secondary_text, width=1, style=Qt.PenStyle.DashLine),
-        )
-        plot.setXRange(min(angles), max(angles), padding=0.02)
-        plot.setYRange(0.0, max(6.0, max(values) * 1.15))
-
-    def _update_metric_summary(self, frequency: FrequencyResult) -> None:
-        self._pattern_metric_summary.setText(
-            self._translator.t(
-                "pattern.metric_summary",
-                power=self._metric_value(max_power_gain_db(frequency.far_field)),
-                directivity=self._metric_value(frequency.directivity_db),
-                realized=self._metric_value(frequency.realized_gain_db),
-            )
-        )
-
-    def _metric_value(self, value: float | None) -> str:
-        if value is None or not math.isfinite(value):
-            return self._translator.t("pattern.metric_value_unavailable")
-        return f"{value:.2f} dBi"
-
-    def _pattern_readout(
-        self,
-        angle_deg: float,
-        symbol: str,
-        values: tuple[tuple[str, float], ...],
-    ) -> str:
-        gain = f"{values[0][0]}: {values[0][1]:.3f} dBi" if values else "—"
-        return self._translator.t(
-            "cursor.gain_readout",
-            angle=f"{symbol}={angle_deg:g}°",
-            gain=gain,
-        )
+        index = self._pattern_tab.current_index()
+        self.set_result(band_result.result, band=band_result)
+        self._pattern_tab.select_index(index)
+        self._select_bands_row(band_result)
+        self.band_selected.emit(band_result)
 
     def _render_measurements(self) -> None:
         self._measurements_tab.refresh()
 
     def _render_diagnostics(self) -> None:
-        self._render_decision_metrics()
-        self._render_confidence()
-        self._diagnostics.setRowCount(0)
-        if self._result is None:
-            self._summary.setText(self._translator.t("results.none"))
-            self._gain_summary.setText("")
-            self._gain_summary.setVisible(False)
-            self._diagnostics_empty.setText("")
-            self._diagnostics_empty.setVisible(False)
-            return
-
-        status = self._status_text(self._result.status)
-        self._summary.setText(
-            self._translator.t(
-                "results.summary",
-                status=status,
-                solver=self._result.solver.display_name,
-                frequencies=len(self._result.frequencies),
-                duration=self._result.duration_s,
-                fingerprint=self._result.model_fingerprint[:12],
-            )
+        self._diagnostics_tab.set_context(
+            self._result,
+            self._design,
+            self._selected_pattern_frequency(),
         )
-        gain_summary = self._gain_summary_text()
-        self._gain_summary.setText(gain_summary)
-        self._gain_summary.setVisible(bool(gain_summary))
-        diagnostics = self._result.diagnostics
-        self._diagnostics.setRowCount(len(diagnostics))
-        for row, diagnostic in enumerate(diagnostics):
-            self._diagnostics.setItem(
-                row,
-                0,
-                QTableWidgetItem(self._severity_text(diagnostic.severity)),
-            )
-            self._diagnostics.setItem(row, 1, QTableWidgetItem(diagnostic.code))
-            message = QTableWidgetItem(self._diagnostic_message(diagnostic))
-            message.setToolTip(diagnostic.message)
-            self._diagnostics.setItem(row, 2, message)
-        self._diagnostics.resizeColumnsToContents()
-        self._diagnostics.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        self._diagnostics_empty.setText(self._translator.t("diagnostic.none"))
-        self._diagnostics_empty.setVisible(not diagnostics)
-
-    def _render_decision_metrics(self) -> None:
-        self._decision_table.setRowCount(0)
-        if self._result is None or not self._result.frequencies:
-            self._decision_group.setVisible(False)
-            return
-        frequency = self._selected_pattern_frequency()
-        if frequency is None:
-            target = (
-                self._design.parameters.frequency_hz
-                if self._design is not None
-                else self._result.frequencies[0].frequency_hz
-            )
-            frequency = min(
-                self._result.frequencies,
-                key=lambda item: abs(item.frequency_hz - target),
-            )
-        metrics = decision_metrics(frequency, self._result.frequencies)
-        t = self._translator.t
-        bandwidth = metrics.swr_bandwidth_2_1
-        if bandwidth.bandwidth_hz is not None:
-            bandwidth_text = f"{bandwidth.bandwidth_hz / 1e6:.3f} MHz"
-        elif bandwidth.lower_hz is not None and bandwidth.upper_hz is not None:
-            bandwidth_text = t("results.metric.unbracketed")
-        else:
-            bandwidth_text = t("results.metric.unavailable")
-        rows = (
-            ("results.metric.bandwidth", bandwidth_text),
-            (
-                "results.metric.hpbw_azimuth",
-                self._beamwidth_text(
-                    metrics.hpbw_azimuth.width_deg,
-                    metrics.hpbw_azimuth.bracketed,
-                ),
-            ),
-            (
-                "results.metric.hpbw_elevation",
-                self._beamwidth_text(
-                    metrics.hpbw_elevation.width_deg,
-                    metrics.hpbw_elevation.bracketed,
-                ),
-            ),
-            (
-                "results.metric.front_to_back",
-                self._metric_value_text(metrics.front_to_back_db, "dB"),
-            ),
-            ("results.metric.sidelobe", self._metric_value_text(metrics.sidelobe_level_db, "dB")),
-            ("results.metric.takeoff", self._metric_value_text(metrics.takeoff_deg, "°")),
-            (
-                "results.metric.efficiency",
-                self._metric_value_text(metrics.efficiency_percent, "%"),
-            ),
-            ("results.metric.directivity", self._metric_value_text(metrics.directivity_db, "dBi")),
-            ("results.metric.realized", self._metric_value_text(metrics.realized_gain_db, "dBi")),
-            (
-                "results.metric.axial_ratio",
-                self._metric_value_text(metrics.axial_ratio_db, "dB"),
-            ),
-            (
-                "results.metric.polarization",
-                metrics.polarization_sense or t("results.metric.unavailable"),
-            ),
-            ("results.metric.cp_gain", self._metric_value_text(metrics.cp_gain_db, "dBi")),
-            (
-                "results.metric.xpd",
-                "∞"
-                if metrics.cross_polar_discrimination_db == math.inf
-                else (
-                    t("results.metric.unavailable")
-                    if metrics.cross_polar_discrimination_db is None
-                    else f"{metrics.cross_polar_discrimination_db:.1f} dB"
-                ),
-            ),
-            (
-                "results.metric.resolution",
-                self._metric_value_text(metrics.pattern_resolution_deg, "°"),
-            ),
-        )
-        self._decision_table.setRowCount(len(rows))
-        for row, (key, value) in enumerate(rows):
-            self._decision_table.setItem(row, 0, QTableWidgetItem(t(key)))
-            item = QTableWidgetItem(value)
-            item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            self._decision_table.setItem(row, 1, item)
-        self._decision_table.resizeColumnsToContents()
-        self._decision_table.horizontalHeader().setSectionResizeMode(
-            0,
-            QHeaderView.ResizeMode.Stretch,
-        )
-        self._decision_group.setVisible(True)
-
-    def _beamwidth_text(self, value: float | None, bracketed: bool) -> str:
-        if value is not None:
-            return f"{value:.1f}°"
-        if not bracketed:
-            return self._translator.t("results.metric.unbracketed")
-        return self._translator.t("results.metric.unavailable")
-
-    def _metric_value_text(self, value: float | None, suffix: str) -> str:
-        if value is None:
-            return self._translator.t("results.metric.unavailable")
-        if math.isinf(value):
-            return "∞"
-        return f"{value:.2f} {suffix}"
-
-    def _gain_summary_text(self) -> str:
-        if self._result is None:
-            return ""
-        metrics: tuple[float | None, ...] = (
-            self._result.max_total_gain_db,
-            self._result.max_directivity_db,
-            self._result.max_realized_gain_db,
-        )
-        frequency = representative_gain_frequency(self._result)
-        if frequency is not None:
-            metrics = (
-                *metrics,
-                frequency.mismatch_loss_db,
-                frequency.feed_line_loss_db,
-                frequency.branch_loss_db,
-                frequency.network_loss_db,
-                frequency.isolation_db,
-                frequency.balun_loss_db,
-                frequency.transformer_loss_db,
-            )
-        if all(metric is None for metric in metrics):
-            return ""
-        t = self._translator.t
-
-        def value(value: float | None, suffix: str) -> str:
-            return f"{value:.2f} {suffix}" if value is not None else "—"
-
-        first = t(
-            "results.gain_summary",
-            gain=value(self._result.max_total_gain_db, "dBi"),
-            directivity=value(self._result.max_directivity_db, "dBi"),
-            realized=value(self._result.max_realized_gain_db, "dBi"),
-        )
-        if frequency is None:
-            return first
-        second = t(
-            "results.link_summary",
-            frequency=f"{frequency.frequency_hz / 1e6:.3f}",
-            mismatch=value(frequency.mismatch_loss_db, "dB"),
-            line=value(frequency.feed_line_loss_db, "dB"),
-            branch=value(frequency.branch_loss_db, "dB"),
-            network=value(frequency.network_loss_db, "dB"),
-            isolation=value(frequency.isolation_db, "dB"),
-            balun=value(frequency.balun_loss_db, "dB"),
-            transformer=value(frequency.transformer_loss_db, "dB"),
-        )
-        return f"{first} · {second}"
+        self._diagnostics_tab.refresh()
 
     def _render_raw(self) -> None:
         if self._result is None:
             self._raw_tab.clear()
             return
         self._raw_tab.set_raw(self._result.raw_input, self._result.raw_output)
-
-    def _status_text(self, status: SimulationStatus) -> str:
-        return self._translator.t(f"status_value.{status.value}")
-
-    def _severity_text(self, severity: Severity) -> str:
-        return self._translator.t(f"severity.{severity.value}")
-
-    def _diagnostic_message(self, diagnostic: Diagnostic) -> str:
-        key = f"diagnostic.{diagnostic.code}"
-        translated = self._translator.t(key)
-        return diagnostic.message if translated == key else translated

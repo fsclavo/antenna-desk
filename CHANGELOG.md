@@ -58,6 +58,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   uncertainty card, and edit/delete/sessions/compare/tune signals now live in
   `MeasurementsTab`; `ResultsView` dropped from 2,822 to 2,281 lines. No
   report-format, domain, schema, or numerical change.
+- **ResultsView Currents-tab extraction (AQ9 fourth slice, 2026-12-11).** The
+  currents frequency selector, segment plot, feed marker, cursor, theme, and
+  help now live in `CurrentsTab`; `ResultsView` dropped from 2,281 to 2,194
+  lines. No report-format, domain, schema, or numerical change.
+- **ResultsView Diagnostics-tab extraction (AQ9 fifth slice, 2026-12-11).**
+  Decision metrics, confidence, result/gain summaries, and the diagnostics
+  table now live in `DiagnosticsTab`; `ResultsView` dropped from 2,194 to 1,881
+  lines. No report-format, domain, schema, or numerical change.
+- **ResultsView Bands-tab extraction (AQ9 sixth slice, 2026-12-11).** The
+  per-band summary table, selection/activation behavior, headers, and help now
+  live in `BandsTab`, and the band label/selector live in `BandBar`;
+  `ResultsView` dropped from 1,881 to 1,784 lines. No report-format, domain,
+  schema, or numerical change.
+- **ResultsView Pattern-tab extraction (AQ9 seventh slice, 2026-12-11).** The
+  frequency/cut controls, azimuth/elevation cuts, polar views, 3D lobe,
+  polarization charts, metric summary, radial scale, overlay controls, camera
+  forwarding, and pattern image rendering now live in `PatternTab`;
+  `ResultsView` dropped from 1,784 to 1,040 lines. No report-format, domain,
+  schema, or numerical change.
+- **ResultsView Impedance/SWR-tab extraction (AQ9 eighth slice, 2026-12-11).**
+  The impedance table, impedance and SWR charts, cursors, marker layers,
+  resonance readout, band-edge guides, and raw matching-network context menu
+  now live in `ImpedanceTab`; `ResultsView` dropped from 1,040 to 711 lines. No
+  report-format, domain, schema, or numerical change.
 
 ### Removed
 
