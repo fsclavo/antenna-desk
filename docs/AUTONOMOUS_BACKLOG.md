@@ -1,11 +1,11 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-10
+**Date:** 2026-12-11
 **Status:** active execution queue after the 0.20.0 release. PF3, UX73, and
-UX69–UX72 are closed; no product slice is queued. **AQ1–AQ6 are implemented
-2026-12-10** (AQ4 manual visual smoke remains in release QA); AQ7–AQ10 remain
-planned (AQ7–AQ8 P2; AQ9–AQ10 P3). New-family product work remains paused
-behind the selective catalog freeze.
+UX69–UX72 are closed; no product slice is queued. **AQ1–AQ7 are implemented
+2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample remain in
+release QA); AQ8–AQ10 remain planned (AQ8 P2; AQ9–AQ10 P3). New-family
+product work remains paused behind the selective catalog freeze.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -240,7 +240,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | AQ4 | MainWindow form registry and `_apply_fields` extraction | M | AQ1; AQ2; AQ3 soft | **Done 2026-12-10; P1.** `FormBinding` registry replaces the `_select_design` and `_apply_fields` family chains; one `_commit_parameters` tail; the 32-type UI matrix and existing main-window tests are green. Manual visual smoke remains in release QA. See §AQ4. |
 | AQ5 | Single-source formulas | S–M | AQ1 | **Done 2026-12-10; P1.** Reflection/SWR delegate to `common.reflection`; the trap dialog, coil Q, and Wilkinson displays use the domain calculators; `StackedYagiFeed`/`StackedYagiParameters` own the ideal branch impedance. Tests and full gate are green; no numerical change. See §AQ5. |
 | AQ6 | Documentation truth and CI guard | S | AQ1 | **Done 2026-12-10; P1.** The current-state block matches the release/schema/container constants; `ARCHITECTURE`/`ROADMAP`/`STATUS` are corrected; the old STATUS history is archived; the docs truth guard runs in the suite/CI. See §AQ6. |
-| AQ7 | Geometry and reporting surface matrix | M | AQ3; AQ4 | **Planned 2026-12-10; P2.** All 32 types produce a canonical scene and non-empty report rows or an explicit unsupported reason; no synthetic geometry or report-format change. See §AQ7. |
+| AQ7 | Geometry and reporting surface matrix | M | AQ3; AQ4 | **Done 2026-12-11; P2.** A union-derived geometry matrix covers all 32 types with canonical scenes, feed markers, finite points, and family labels; a reporting matrix covers summary, construction sheet, and primary dimension. No report-format change. See §AQ7. |
 | AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Planned 2026-12-10; P2.** Recommended removal of `EditDipoleLength`; unused reason-key set removed or tested; custom no-op simplified. Docs/tests updated. See §AQ8. |
 | AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Planned 2026-12-10; P3/deferred.** One tab or per-family row builder at a time; unit tests per slice; no big-bang rewrite or report-format change. See §AQ9. |
 | AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ8 exit criteria | **Planned 2026-12-10; P3/conditional.** One owner-approved pilot family measures touch points; a documented go/no-go decides whether layer-specific registries are warranted. No speculative refactor. See §AQ10. |
@@ -250,10 +250,10 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 
 ## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
 
-**Status:** **AQ1–AQ6 implemented 2026-12-10; AQ7–AQ10 planned.**
-**Priority:** AQ7–AQ8 P2; AQ9–AQ10 P3/deferred. **Recommended order:** AQ7 →
-AQ8 → AQ9 → AQ10. AQ9 starts only when a feature or defect touches the
-surface; AQ10 starts only after the freeze exit criteria.
+**Status:** **AQ1–AQ7 implemented 2026-12-11; AQ8–AQ10 planned.**
+**Priority:** AQ8 P2; AQ9–AQ10 P3/deferred. **Recommended order:** AQ8 → AQ9 →
+AQ10. AQ9 starts only when a feature or defect touches the surface; AQ10
+starts only after the freeze exit criteria.
 
 **Trigger:** the 2026-12-10 architecture review
 ([`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md))
@@ -280,7 +280,7 @@ union.
 - `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
   `:444` describes the current container 2/schema 78; `:475` says the project
   has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
-- Current baseline: **5,679 passed, 1 skipped** on 2026-12-10; 5,680 tests
+- Current baseline: **5,681 passed, 1 skipped** on 2026-12-11; 5,682 tests
   collected. The review is indexed under `docs/README.md` "Reviews", so the
   docs-index test is green.
 
@@ -810,7 +810,8 @@ production change.
 
 ### AQ7 — Geometry and reporting surface matrix (P2, M)
 
-**Status:** planned 2026-12-10.
+**Status:** **done 2026-12-11 (automated); manual report sample pending release
+QA.**
 **Depends on:** AQ3; AQ4.
 **Goal:** extend the completeness matrix to the canonical scene and reporting
 surfaces without a big-bang reporting rewrite.
@@ -853,6 +854,17 @@ surfaces without a big-bang reporting rewrite.
   rows silently.
 - Existing report output is unchanged for the current fixtures.
 - The matrix remains deterministic and reasonably fast.
+
+**Result (2026-12-11):** Added
+`tests/ui/geometry/test_family_matrix.py` (all 32 types through
+`build_scene`: non-empty canonical polylines, feed marker, finite points,
+family label in the summary) and
+`tests/unit/reporting/test_family_report_matrix.py` (all 32 types through
+`design_summary_rows` and `render_construction_sheet`: Type/Frequency rows,
+non-empty sheet, and the primary dimension present for supported types). No
+production change and no per-family row extraction was needed. Full gate:
+5,681 passed, 1 skipped in 579.81 s. The representative report visual smoke
+remains in release QA; no report format changed.
 
 ### AQ8 — Dead-code cleanup and `EditDipoleLength` decision (P2, S)
 
@@ -7685,7 +7697,7 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,679 passed, 1 skipped** on 2026-12-10 after AQ1–AQ6 (the
+- Full gate: **5,681 passed, 1 skipped** on 2026-12-11 after AQ1–AQ7 (the
   Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)

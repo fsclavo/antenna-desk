@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   32-type UI matrix and the existing main-window suite pass. `MainWindow`
   dropped from 8,383 to 7,890 lines. No domain, schema, report-format, or
   numerical change.
+- **Geometry and reporting surface matrix (AQ7, 2026-12-11).** A union-derived
+  scene matrix covers all 32 parameter types with canonical polylines, feed
+  markers, finite points, and family labels. A reporting matrix covers every
+  type's summary, construction sheet, and primary dimension. Test-only; no
+  production or report-format change.
 
 ## [0.20.0] - 2026-12-10
 

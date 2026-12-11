@@ -1,23 +1,24 @@
 # Project status
 
-**Updated:** 2026-12-10
+**Updated:** 2026-12-11
 
 <!-- current-state:start -->
 **Latest published release:** `0.20.0` (2026-12-10)
 **Development schema:** `78`
 **Container version:** `2`
-**Current test baseline:** 5,679 passed, 1 skipped (2026-12-10)
-**Current track:** architecture quality AQ1–AQ10; AQ1–AQ6 done; AQ7 next.
+**Current test baseline:** 5,681 passed, 1 skipped (2026-12-11)
+**Current track:** architecture quality AQ1–AQ10; AQ1–AQ7 done; AQ8 next.
 **Last QA:** 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
 
-- The architecture-quality track is the active queue. AQ1–AQ6 are done:
+- The architecture-quality track is the active queue. AQ1–AQ7 are done:
   ADR-0068 records the selective catalog freeze and the family-surface
-  contract; the domain/schema dispatch guards, the 32-type surface matrix, the
-  formula owners, the documentation guard, and the main-window form registry
-  are in place. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
+  contract; the domain/schema dispatch guards, the 32-type surface matrix,
+  the formula owners, the documentation guard, the main-window form registry,
+  and the geometry/reporting matrices are in place. See
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
 - 0.20.0 is published with UX69–UX72. 0.19.0 and earlier are published; see
   [`CHANGELOG.md`](../CHANGELOG.md) and [`archive/releases/`](archive/releases/)
   for the release history.
@@ -29,8 +30,8 @@
 
 ## Next
 
-1. Continue the AQ track: AQ7 (geometry/reporting matrix), then AQ8–AQ10 as
-   capacity allows. AQ4's manual light/dark and EN/ES visual smoke remains in
+1. Continue the AQ track with AQ8–AQ10 as capacity allows. AQ4's manual
+   light/dark and EN/ES visual smoke and AQ7's report visual sample remain in
    release QA.
 2. Monitor QA3 through three consecutive stable weekly mutation runs before
    enforcing a behavioral threshold.
