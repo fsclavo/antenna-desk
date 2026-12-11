@@ -379,6 +379,7 @@ class FoldedDipoleParametersPayload(StrictModel):
         default=FOLDED_DIPOLE_REFERENCE_TRANSFORMER_RATIO,
         gt=0.0,
     )
+    orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL
 
 
 class LoopParametersPayload(StrictModel):
@@ -1801,6 +1802,7 @@ def _folded_parameters_from_domain(
         material=_material_from_domain(value.material),
         ground=_ground_from_domain(value.ground),
         transformer_ratio=value.transformer_ratio,
+        orientation=value.orientation,
     )
 
 
@@ -3226,6 +3228,7 @@ def _folded_parameters_to_domain(
         material=_material_to_domain(value.material),
         ground=_ground_to_domain(value.ground),
         transformer_ratio=value.transformer_ratio,
+        orientation=value.orientation,
     )
 
 

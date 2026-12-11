@@ -293,6 +293,7 @@ gain, nulls, or impedance.
 |---|---|---|---|---|
 | `wire_dipole` | A | NEC-2 User's Guide examples 1 and 3; ARRL Antenna Book, 24th ed., Ch. 2, p. 2.12 | 0.05 Ω impedance; 0.15 dB gain | Free-space and the published ground cases only. Optional wire sag uses a nine-segment parabolic approximation and is not part of the published reference comparison. |
 | `folded_dipole` | B | ARRL Antenna Book, 24th ed., Ch. 2, pp. 2.12-2.13: an equal-conductor folded dipole has the same gain and four times the resistance | 0.2 dB gain; 0.5 on the resistance ratio | No independent absolute impedance reference. |
+| `folded_dipole_vertical` | C | Derived from the published horizontal folded-dipole geometry; the vertical plane is checked by free-space rotational invariance and a ground sanity test. | No independent vertical gain or impedance reference. | The vertical variant inherits the horizontal folded-dipole model and is not separately measured. |
 | `loop` | B | ARRL Antenna Book, 24th ed., Ch. 5, p. 5.4, for the quad case; the polygon correction is a calibrated starting rule | 15 Ω for the quad preset only | Delta and arbitrary polygon side counts are structural. |
 | `quad_loop` | A | ARRL Antenna Book, 24th ed., Ch. 5, p. 5.4: about 120 Ω at resonance | 15 Ω | Published quad geometry only. |
 | `delta_loop` | B | ON4UN, Low-Band DXing, Ch. 10: resonant delta-loop circumference is approximately 1.05-1.06 wavelengths | 1% on the resonant circumference | Circumference only; feedpoint impedance and polarization depend on the feed position and height. |

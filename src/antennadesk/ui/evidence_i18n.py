@@ -31,6 +31,18 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
         "tolerance": "0,2 dB de ganancia; 0,5 en la relación de resistencia",
         "limitation": "No hay referencia independiente de impedancia absoluta.",
     },
+    "folded_dipole_vertical": {
+        "source": (
+            "Derivado de la geometría publicada del dipolo plegado horizontal; "
+            "el plano vertical se verifica por invariancia rotacional en espacio "
+            "libre y una prueba de sensatez con suelo."
+        ),
+        "tolerance": "No hay referencia independiente de ganancia o impedancia vertical.",
+        "limitation": (
+            "La variante vertical hereda el modelo horizontal del dipolo plegado "
+            "y no está medida por separado."
+        ),
+    },
     "loop": {
         "source": (
             "ARRL Antenna Book, 24.ª ed., cap. 5, pág. 5.4, para el caso "

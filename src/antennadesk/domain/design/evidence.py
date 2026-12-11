@@ -59,6 +59,20 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         tolerance="0.2 dB gain; 0.5 on the resistance ratio",
         limitation="No independent absolute impedance reference.",
     ),
+    "folded_dipole_vertical": EvidenceEntry(
+        template="folded_dipole_vertical",
+        level=EvidenceLevel.EXPERIMENTAL,
+        source=(
+            "Derived from the published horizontal folded-dipole geometry; the "
+            "vertical plane is checked by free-space rotational invariance and a "
+            "ground sanity test."
+        ),
+        tolerance="No independent vertical gain or impedance reference.",
+        limitation=(
+            "The vertical variant inherits the horizontal folded-dipole model and "
+            "is not separately measured."
+        ),
+    ),
     "loop": EvidenceEntry(
         template="loop",
         level=EvidenceLevel.PUBLISHED,

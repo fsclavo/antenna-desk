@@ -6313,6 +6313,10 @@ class MainWindow(QMainWindow):
             and isinstance(estimated, FoldedDipoleParameters)
         ) or (isinstance(previous, LoopParameters) and isinstance(estimated, LoopParameters)):
             updates["transformer_ratio"] = previous.transformer_ratio
+            if isinstance(previous, FoldedDipoleParameters) and isinstance(
+                estimated, FoldedDipoleParameters
+            ):
+                updates["orientation"] = previous.orientation
         elif isinstance(previous, JPoleParameters) and isinstance(estimated, JPoleParameters):
             updates.update(folded=previous.folded, gap_m=previous.gap_m)
         elif isinstance(previous, RingoParameters) and isinstance(estimated, RingoParameters):

@@ -767,3 +767,27 @@ def test_failed_creation_keeps_the_current_tab(
     assert created is False
     assert window._sidebar_tabs.currentWidget() is window._simulation_tab
     window._dirty = False
+
+
+def test_folded_dipole_orientation_row_and_base_height_label(window: MainWindow) -> None:
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+
+    window._form.set_antenna_type("folded_dipole")
+    assert window._form._orientation.isHidden() is False
+
+    window._form._orientation.setCurrentIndex(1)
+    parameters = window._form.parameters()
+
+    assert isinstance(parameters, FoldedDipoleParameters)
+    assert parameters.orientation is DipoleOrientation.VERTICAL
+    assert window._form._azimuth.isEnabled() is True
+    assert window._form._labels()["field.height"].text() == "Base height"
+
+    window._form._orientation.setCurrentIndex(0)
+    horizontal = window._form.parameters()
+
+    assert isinstance(horizontal, FoldedDipoleParameters)
+    assert horizontal.orientation is DipoleOrientation.HORIZONTAL
+    assert window._form._labels()["field.height"].text() == "Height"
+    window._dirty = False

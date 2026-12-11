@@ -357,3 +357,34 @@ def test_design_dialog_uses_per_field_units_when_auto(qtbot: QtBot) -> None:
     assert dialog._height_field.unit == "m"
     assert dialog._base_height_field.unit == "cm"
     assert dialog._end_height_field.unit == "m"
+
+
+def test_folded_vertical_uses_base_height_and_orientation(qtbot: QtBot) -> None:
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+
+    dialog = _dialog(
+        qtbot,
+        FoldedDipoleParameters(
+            frequency_hz=7_100_000.0,
+            total_length_m=20.0,
+            height_m=0.25,
+            spacing_m=0.2,
+            orientation=DipoleOrientation.VERTICAL,
+        ),
+    )
+
+    assert not dialog._orientation.isHidden()
+    assert dialog._rows["height"][0].text() == "Base height"
+
+    dialog._orientation.setCurrentIndex(0)
+    assert dialog._rows["height"][0].text() == "Height"
+    dialog._orientation.setCurrentIndex(1)
+    assert dialog._rows["height"][0].text() == "Base height"
+
+    dialog._height.setValue(0.4)
+    dialog._run_estimate()
+    parameters = dialog.estimated_parameters()
+
+    assert isinstance(parameters, FoldedDipoleParameters)
+    assert parameters.orientation is DipoleOrientation.VERTICAL
+    assert parameters.height_m == pytest.approx(0.4)

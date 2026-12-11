@@ -127,24 +127,30 @@ for vertical dipoles.
 
 ### FoldedDipoleParameters
 
-User-facing parameters for a horizontal two-wire folded dipole:
+User-facing parameters for a two-wire folded dipole in a horizontal or vertical
+plane:
 
 - `frequency_hz`
 - `total_length_m`: length of each parallel element
-- `height_m`: wire height above ground
+- `height_m`: wire height above ground for horizontal, or lower-end base height
+  for vertical
 - `spacing_m`: center-to-center spacing between the elements
-- `azimuth_deg`
+- `azimuth_deg`: rotates the plane around Z
 - `wire_radius_m`
 - `material`
 - `ground`
 - `transformer_ratio`: ideal feed transformer ratio, default `4.0`
+- `orientation`: `horizontal` (default) or `vertical`
 
 `to_antenna()` generates four wires: two parallel elements and two end
-connectors. The feed is at the center of the driven element. The total
-conductor length is `2 * total_length_m + 2 * spacing_m`. The ideal transformer
-is applied by `SimulationSpec.feed_transformer_ratio`; it is not part of the NEC
-geometry. The default 4:1 matches the common equal-conductor folded-dipole
-balun and remains editable for a 6:1 or 1:1 feed.
+connectors. The feed is at the center of the driven element. For a vertical
+folded dipole the long elements run from `height_m` to
+`height_m + total_length_m`; it is a folded loop in a vertical plane, not a
+single vertical wire. The total conductor length is
+`2 * total_length_m + 2 * spacing_m`. The ideal transformer is applied by
+`SimulationSpec.feed_transformer_ratio`; it is not part of the NEC geometry.
+The default 4:1 matches the common equal-conductor folded-dipole balun and
+remains editable for a 6:1 or 1:1 feed.
 
 ### LoopParameters
 
@@ -1014,7 +1020,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `78`; the application writes version 78 and
+trusted. The current schema is `79`; the application writes version 79 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1031,8 +1037,9 @@ predecessor of the dual-polarization Yagi family; a 75 container loads with the
 ideal dual-polarization feed default and no hybrid fields; a 76 container
 loads unchanged because the solver metadata basis, engine, and experimental
 fields are optional; a 77 container loads with its far-field patterns embedded
-in the run document, and saving rewrites it as schema 78 with separate pattern
-entries. Container version 1 is read with the fully materialized layout and is
+in the run document, and saving rewrites it as schema 79 with separate pattern
+entries; a 78 container loads with horizontal folded-dipole orientation.
+Container version 1 is read with the fully materialized layout and is
 rewritten as version 2 on save; there is no gzip/plain-JSON or schema-below-59
 reader. The complete
 example
@@ -1068,9 +1075,9 @@ migration.
 
 ## Schema policy
 
-- Current version: `78`.
-- Container versions 1 and 2 are accepted, with schema versions 59 through 77
-  migrated to 78 on open. A 59
+- Current version: `79`.
+- Container versions 1 and 2 are accepted, with schema versions 59 through 78
+  migrated to 79 on open. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the

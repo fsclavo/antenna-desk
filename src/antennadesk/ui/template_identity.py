@@ -8,7 +8,7 @@ from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import BiquadKind, BiquadParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
-from ..domain.antennas.dipole import DipoleParameters
+from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import DualPolarizationYagiParameters
 from ..domain.antennas.endfed import EndFedParameters, EndFedPreset
@@ -53,6 +53,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_FAN_DIPOLE,
     CATALOG_TYPE_FLOWER_POT,
     CATALOG_TYPE_FOLDED_DIPOLE,
+    CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL,
     CATALOG_TYPE_G5RV,
     CATALOG_TYPE_HALF_SQUARE,
     CATALOG_TYPE_HEXBEAM,
@@ -124,6 +125,7 @@ _KNOWN_CUSTOM_GENERATORS = frozenset(
 _LABEL_KEYS = {
     CATALOG_TYPE_WIRE_DIPOLE: "antenna_type.wire_dipole",
     CATALOG_TYPE_FOLDED_DIPOLE: "antenna_type.folded_dipole",
+    CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL: "catalog.folded_dipole_vertical",
     CATALOG_TYPE_LOOP: "antenna_type.loop",
 }
 
@@ -134,7 +136,11 @@ def catalog_key_for(parameters: AntennaDesignParameters) -> str:
     if isinstance(parameters, DipoleParameters):
         return CATALOG_TYPE_WIRE_DIPOLE
     if isinstance(parameters, FoldedDipoleParameters):
-        return CATALOG_TYPE_FOLDED_DIPOLE
+        return (
+            CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL
+            if parameters.orientation is DipoleOrientation.VERTICAL
+            else CATALOG_TYPE_FOLDED_DIPOLE
+        )
     if isinstance(parameters, LoopParameters):
         return {
             3: CATALOG_TYPE_DELTA_LOOP,

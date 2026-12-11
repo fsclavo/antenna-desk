@@ -131,11 +131,11 @@ class DesignFromFrequencyDialog(QDialog):
         material = COPPER
         ground: GroundModel = FREE_SPACE
 
-        if isinstance(parameters := initial_parameters, DipoleParameters):
+        if isinstance(parameters := initial_parameters, DipoleParameters) or isinstance(
+            parameters, FoldedDipoleParameters
+        ):
             height_m = parameters.height_m
             orientation = parameters.orientation
-        elif isinstance(parameters, FoldedDipoleParameters):
-            height_m = parameters.height_m
         elif isinstance(parameters, LoopParameters):
             height_m = parameters.height_m
             loop_shape = {
@@ -403,6 +403,7 @@ class DesignFromFrequencyDialog(QDialog):
             self._quad_beam_elements.valueChanged,
         ):
             signal.connect(self._clear_estimate)
+        self._orientation.currentIndexChanged.connect(self._update_rows)
         self._update_rows()
         self.retranslate()
 
@@ -443,6 +444,8 @@ class DesignFromFrequencyDialog(QDialog):
             visible.add("fan_bands")
         if family == "endfed":
             visible.update({"height", "end_height"})
+        if family == "folded_dipole":
+            visible.add("orientation")
         if family == "t2fd":
             visible.update({"highest_frequency", "height", "orientation"})
         if family in {"yagi", "moxon"}:
@@ -452,7 +455,18 @@ class DesignFromFrequencyDialog(QDialog):
         if family == "quad_beam":
             visible.add("quad_beam_elements")
         height_label, _height_widget = self._rows["height"]
-        height_label.setObjectName("endfed.feed_height" if family == "endfed" else "field.height")
+        if family == "endfed":
+            height_key = "endfed.feed_height"
+        elif family == "folded_dipole" and (
+            self._orientation.currentData() == DipoleOrientation.VERTICAL.value
+        ):
+            height_key = "field.base_height"
+        else:
+            height_key = "field.height"
+        height_label.setObjectName(height_key)
+        height_label.setText(self._translator.t(height_key))
+        apply_help(height_label, self._translator, height_key)
+        apply_help(_height_widget, self._translator, height_key)
         for key, (label, widget) in self._rows.items():
             label.setVisible(key in visible)
             widget.setVisible(key in visible)
@@ -475,13 +489,19 @@ class DesignFromFrequencyDialog(QDialog):
             if not bands:
                 raise ValueError(self._translator.t("design_from_frequency.invalid_bands"))
             fan_bands = tuple(bands)
+        orientation = DipoleOrientation(str(self._orientation.currentData()))
+        vertical_folded = family == "folded_dipole" and orientation is DipoleOrientation.VERTICAL
         return DesignIntent(
             frequency_hz=self._frequency.value() * 1_000_000.0,
             antenna_type=family,
-            height_m=self._height_field.value_m(),
-            base_height_m=self._base_height_field.value_m(),
+            height_m=0.0 if vertical_folded else self._height_field.value_m(),
+            base_height_m=(
+                self._height_field.value_m()
+                if vertical_folded
+                else self._base_height_field.value_m()
+            ),
             end_height_m=self._end_height_field.value_m(),
-            orientation=DipoleOrientation(str(self._orientation.currentData())),
+            orientation=orientation,
             polarization=Polarization(str(self._polarization.currentData())),
             azimuth_deg=self._azimuth_deg,
             wire_radius_m=self._wire_radius_m,

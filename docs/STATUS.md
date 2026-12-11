@@ -4,10 +4,10 @@
 
 <!-- current-state:start -->
 **Latest published release:** `0.20.0` (2026-12-10)
-**Development schema:** `78`
+**Development schema:** `79`
 **Container version:** `2`
-**Current test baseline:** 5,846 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical orientation FD1–FD5 (FD1 done; FD2–FD5 planned).
+**Current test baseline:** 5,858 passed, 1 skipped (2026-12-11)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical orientation FD1–FD5 (FD1–FD3 done; FD4–FD5 planned).
 **Last QA:** 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
@@ -42,6 +42,12 @@
 - FD1 is done: `FoldedDipoleParameters` carries a horizontal/vertical
   orientation; the vertical branch builds the two long conductors from base
   height to base height plus length and keeps the horizontal geometry default.
+- FD2 is done: schema 79 stores the folded-dipole orientation, schema-78
+  projects load as horizontal and save as 79, and horizontal/vertical payloads
+  round-trip. The example container is regenerated at schema 79.
+- FD3 is done: the folded-dipole form exposes orientation and base-height
+  semantics, the catalog and Change Template have a vertical preset starting at
+  0.25 m, and the estimator/Estimate Dimensions use base height for vertical.
 - 0.20.0 is published with UX69–UX72. 0.19.0 and earlier are published; see
   [`CHANGELOG.md`](../CHANGELOG.md) and [`archive/releases/`](archive/releases/)
   for the release history.
@@ -53,9 +59,10 @@
 
 ## Next
 
-1. Continue the folded-dipole track with **FD2** (schema 79 and horizontal
-   compatibility). See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md)
-   §Folded dipole vertical orientation.
+1. Continue the folded-dipole track with **FD4** (geometry, pattern, reports,
+   and optimizer presentation). See
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Folded dipole vertical
+   orientation.
 2. AQ9's visible result-tab slices are done; the hidden sources table and
    reporting row builders need a named feature/defect trigger. AQ10 needs one
    release after the freeze and an owner-approved pilot family. AQ4's manual

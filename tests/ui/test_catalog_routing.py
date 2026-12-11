@@ -13,7 +13,7 @@ from antennadesk.domain.antennas.biquad import (
     biquad_parameters,
 )
 from antennadesk.domain.antennas.custom import CustomAntennaParameters
-from antennadesk.domain.antennas.dipole import DipoleParameters
+from antennadesk.domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
 from antennadesk.domain.antennas.dual_polarization_yagi import (
     dual_polarization_yagi_parameters,
@@ -94,6 +94,13 @@ def _parameters_for(key: str) -> object:
             total_length_m=20.0,
             height_m=8.0,
             spacing_m=0.2,
+        ),
+        "folded_dipole_vertical": FoldedDipoleParameters(
+            frequency_hz=7_100_000.0,
+            total_length_m=20.0,
+            height_m=0.25,
+            spacing_m=0.2,
+            orientation=DipoleOrientation.VERTICAL,
         ),
         "loop": LoopParameters(
             frequency_hz=7_100_000.0,

@@ -8,7 +8,11 @@ import math
 
 from ..antennas.custom import ANTENNA_TYPE_CUSTOM
 from ..antennas.design import AntennaDesignParameters, antenna_type_for
-from ..antennas.dipole import ANTENNA_TYPE_WIRE_DIPOLE, DipoleParameters
+from ..antennas.dipole import (
+    ANTENNA_TYPE_WIRE_DIPOLE,
+    DipoleOrientation,
+    DipoleParameters,
+)
 from ..antennas.endfed import (
     ANTENNA_TYPE_ENDFED,
     EndFedParameters,
@@ -142,16 +146,19 @@ def estimate_dipole(intent: DesignIntent) -> DimensionEstimate:
 def estimate_folded_dipole(intent: DesignIntent) -> DimensionEstimate:
     length = half_wave_length_m(intent.frequency_hz)
     spacing = max(wavelength_m(intent.frequency_hz) * FOLDED_SPACING_FACTOR, 0.01)
+    vertical = intent.orientation is DipoleOrientation.VERTICAL
+    height_m = intent.base_height_m if vertical else intent.height_m
     parameters = FoldedDipoleParameters(
         frequency_hz=intent.frequency_hz,
         total_length_m=length,
-        height_m=intent.height_m,
+        height_m=height_m,
         spacing_m=spacing,
         azimuth_deg=intent.azimuth_deg,
         wire_radius_m=intent.wire_radius_m,
         material=intent.material,
         ground=intent.ground,
         transformer_ratio=FOLDED_DIPOLE_REFERENCE_TRANSFORMER_RATIO,
+        orientation=intent.orientation,
     )
     return DimensionEstimate(
         parameters=parameters,
@@ -167,7 +174,7 @@ def estimate_folded_dipole(intent: DesignIntent) -> DimensionEstimate:
         rows=(
             _length_row("field.element_length", length),
             _length_row("field.spacing", spacing),
-            _length_row("field.height", intent.height_m),
+            _length_row("field.base_height" if vertical else "field.height", height_m),
         ),
     )
 

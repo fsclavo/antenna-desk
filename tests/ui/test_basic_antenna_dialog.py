@@ -172,3 +172,23 @@ def test_result_parameters_requires_acceptance(qtbot: QtBot) -> None:
 
     with pytest.raises(ValueError):
         dialog.result_parameters()
+
+
+def test_folded_vertical_preset_uses_base_height(qtbot: QtBot) -> None:
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
+
+    dialog = BasicAntennaDialog(
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+        antenna_type=ANTENNA_TYPE_FOLDED_DIPOLE,
+        frequency_hz=7_100_000.0,
+        initial_orientation=DipoleOrientation.VERTICAL,
+    )
+    qtbot.addWidget(dialog)
+
+    parameters = dialog.parameters()
+
+    assert isinstance(parameters, FoldedDipoleParameters)
+    assert parameters.orientation is DipoleOrientation.VERTICAL
+    assert parameters.height_m == pytest.approx(0.25)
+    assert dialog._form._labels()["field.height"].text() == "Base height"

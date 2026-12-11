@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QDialog, QWidget
 from ..application.ports.antenna_solver import AntennaSolver
 from ..domain.antennas.biquad import BiquadKind
 from ..domain.antennas.design import AntennaDesignParameters
+from ..domain.antennas.dipole import DipoleOrientation
 from ..domain.antennas.endfed import EndFedPreset
 from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.matching_network import MatchingNetwork
@@ -37,6 +38,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_FAN_DIPOLE,
     CATALOG_TYPE_FLOWER_POT,
     CATALOG_TYPE_FOLDED_DIPOLE,
+    CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL,
     CATALOG_TYPE_G5RV,
     CATALOG_TYPE_HALF_SQUARE,
     CATALOG_TYPE_HEXBEAM,
@@ -257,6 +259,9 @@ def _new_basic(
     default_name: str,
     *,
     initial_sides: int | None = None,
+    initial_orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL,
+    title_key: str | None = None,
+    description_key: str | None = None,
 ) -> NewBuilder:
     def build(context: CatalogContext) -> CatalogSelection | None:
         dialog = _dialog_class("BasicAntennaDialog")(
@@ -266,6 +271,9 @@ def _new_basic(
             antenna_type=antenna_type,
             frequency_hz=_current_frequency(context),
             initial_sides=initial_sides,
+            initial_orientation=initial_orientation,
+            title_key=title_key,
+            description_key=description_key,
         )
         if not _accepted(dialog):
             return None
@@ -312,6 +320,13 @@ NEW_BUILDERS: dict[str, NewBuilder] = {
     CATALOG_TYPE_FOLDED_DIPOLE: _new_basic(
         CATALOG_TYPE_FOLDED_DIPOLE,
         "Folded dipole",
+    ),
+    CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL: _new_basic(
+        CATALOG_TYPE_FOLDED_DIPOLE,
+        "Folded dipole (vertical)",
+        initial_orientation=DipoleOrientation.VERTICAL,
+        title_key="catalog.folded_dipole_vertical",
+        description_key="catalog.folded_dipole_vertical.description",
     ),
     CATALOG_TYPE_LOOP: _new_basic(CATALOG_TYPE_LOOP, "Loop"),
     CATALOG_TYPE_DELTA_LOOP: _new_basic(
@@ -459,6 +474,9 @@ def _change_basic(
     antenna_type: str,
     *,
     initial_sides: int | None = None,
+    initial_orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL,
+    title_key: str | None = None,
+    description_key: str | None = None,
 ) -> ChangeBuilder:
     def build(context: CatalogContext) -> CatalogChange | None:
         dialog = _dialog_class("BasicAntennaDialog")(
@@ -468,6 +486,9 @@ def _change_basic(
             antenna_type=antenna_type,
             frequency_hz=_current_frequency(context),
             initial_sides=initial_sides,
+            initial_orientation=initial_orientation,
+            title_key=title_key,
+            description_key=description_key,
         )
         if not _accepted(dialog):
             return None
@@ -518,6 +539,12 @@ def _change_j_pole(*, folded: bool) -> ChangeBuilder:
 CHANGE_BUILDERS: dict[str, ChangeBuilder] = {
     CATALOG_TYPE_WIRE_DIPOLE: _change_basic(CATALOG_TYPE_WIRE_DIPOLE),
     CATALOG_TYPE_FOLDED_DIPOLE: _change_basic(CATALOG_TYPE_FOLDED_DIPOLE),
+    CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL: _change_basic(
+        CATALOG_TYPE_FOLDED_DIPOLE,
+        initial_orientation=DipoleOrientation.VERTICAL,
+        title_key="catalog.folded_dipole_vertical",
+        description_key="catalog.folded_dipole_vertical.description",
+    ),
     CATALOG_TYPE_LOOP: _change_basic(CATALOG_TYPE_LOOP),
     CATALOG_TYPE_DELTA_LOOP: _change_basic(CATALOG_TYPE_LOOP, initial_sides=3),
     CATALOG_TYPE_QUAD_LOOP: _change_basic(CATALOG_TYPE_LOOP, initial_sides=4),

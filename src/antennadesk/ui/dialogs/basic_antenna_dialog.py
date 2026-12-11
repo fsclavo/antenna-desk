@@ -7,7 +7,7 @@ from __future__ import annotations
 from PySide6.QtWidgets import QLabel, QMessageBox, QWidget
 
 from ...domain.antennas.design import AntennaDesignParameters, antenna_type_for
-from ...domain.antennas.dipole import ANTENNA_TYPE_WIRE_DIPOLE
+from ...domain.antennas.dipole import ANTENNA_TYPE_WIRE_DIPOLE, DipoleOrientation
 from ...domain.antennas.folded_dipole import ANTENNA_TYPE_FOLDED_DIPOLE
 from ...domain.antennas.loop import ANTENNA_TYPE_LOOP
 from ...domain.design import (
@@ -47,6 +47,7 @@ def _starting_parameters(
     antenna_type: str,
     frequency_hz: float,
     initial_sides: int | None,
+    orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL,
 ) -> AntennaDesignParameters | None:
     """Build a frequency-aware starting point with the standard field defaults."""
 
@@ -54,6 +55,8 @@ def _starting_parameters(
         frequency_hz=frequency_hz,
         antenna_type=antenna_type,
         height_m=8.0,
+        base_height_m=0.25 if orientation is DipoleOrientation.VERTICAL else 0.0,
+        orientation=orientation,
         ground=GroundModel.finite(
             relative_permittivity=13.0,
             conductivity_s_per_m=0.005,
@@ -78,7 +81,10 @@ class BasicAntennaDialog(FormDialogFrame):
         antenna_type: str = ANTENNA_TYPE_WIRE_DIPOLE,
         frequency_hz: float = 7_100_000.0,
         initial_sides: int | None = None,
+        initial_orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL,
         parameters: AntennaDesignParameters | None = None,
+        title_key: str | None = None,
+        description_key: str | None = None,
     ) -> None:
         if parameters is not None:
             antenna_type = antenna_type_for(parameters)
@@ -89,7 +95,12 @@ class BasicAntennaDialog(FormDialogFrame):
         if parameters is not None:
             form.set_parameters(parameters, reset_sweep=True)
         else:
-            starting = _starting_parameters(antenna_type, frequency_hz, initial_sides)
+            starting = _starting_parameters(
+                antenna_type,
+                frequency_hz,
+                initial_sides,
+                initial_orientation,
+            )
             if starting is not None:
                 form.set_parameters(starting, reset_sweep=True)
             else:
@@ -99,16 +110,18 @@ class BasicAntennaDialog(FormDialogFrame):
                     form.set_sides(initial_sides)
 
         if antenna_type == ANTENNA_TYPE_LOOP and initial_sides == 3:
-            title_key = "catalog.delta_loop"
+            default_title_key = "catalog.delta_loop"
         elif antenna_type == ANTENNA_TYPE_LOOP and initial_sides == 4:
-            title_key = "catalog.quad_loop"
+            default_title_key = "catalog.quad_loop"
         else:
-            title_key = _TITLE_KEYS[antenna_type]
-        hint = QLabel(translator.t(_DESCRIPTION_KEYS[antenna_type]))
+            default_title_key = _TITLE_KEYS[antenna_type]
+        resolved_title_key = title_key or default_title_key
+        resolved_description_key = description_key or _DESCRIPTION_KEYS[antenna_type]
+        hint = QLabel(translator.t(resolved_description_key))
         hint.setWordWrap(True)
 
         super().__init__(
-            title=translator.t(title_key),
+            title=translator.t(resolved_title_key),
             form=form,
             notes=(hint,),
             initial_size=(560, 740),

@@ -191,10 +191,9 @@ dependency. See §UX81.
 FD1–FD5 are a P2 existing-family enhancement track opened 2026-12-11: add a
 horizontal/vertical orientation to the folded dipole, keep the domain and
 schema default horizontal for compatibility, and model the vertical two-wire
-loop so geometry and pattern follow the real installation. FD1 is done;
-FD2–FD5 remain. It changes no solver, antenna family, or dependency.
-Recommended order: FD2 → FD3 → FD4 → FD5. See §Folded dipole vertical
-orientation.
+loop so geometry and pattern follow the real installation. FD1–FD3 are done;
+FD4–FD5 remain. It changes no solver, antenna family, or dependency.
+Recommended order: FD4 → FD5. See §Folded dipole vertical orientation.
 
 MW1–MW8 are a **post-1.2, owner-approved, gated solver track** opened
 2026-12-01. `nec2c` remains the default. MW6–MW8 are implemented; the optional
@@ -298,8 +297,8 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
 | FD1 | Folded dipole vertical domain geometry | S–M | none | **Done 2026-12-11; P2.** `FoldedDipoleParameters.orientation` builds the vertical two-wire loop with base-height semantics; horizontal output is unchanged. See §FD1. |
-| FD2 | Folded dipole orientation schema 79 | S | FD1 | **Planned 2026-12-11; P2.** Add the additive payload field; schema-78 projects load horizontal; horizontal and vertical round-trip. See §FD2. |
-| FD3 | Folded dipole editor, vertical preset, and frequency-first | M | FD1; FD2 | **Planned 2026-12-11; P2.** Expose orientation in the shared form, add the vertical catalog/preset route, and make the estimator use base height for vertical. See §FD3. |
+| FD2 | Folded dipole orientation schema 79 | S | FD1 | **Done 2026-12-11; P2.** Additive payload field; schema-78 projects load horizontal and save as 79; horizontal and vertical round-trip. See §FD2. |
+| FD3 | Folded dipole editor, vertical preset, and frequency-first | M | FD1; FD2 | **Done 2026-12-11; P2.** Orientation is editable for the folded dipole, a vertical catalog route starts at 0.25 m base height, and the estimator uses base height for vertical. See §FD3. |
 | FD4 | Folded dipole geometry, pattern, reports, and optimizer presentation | M | FD1; FD3 | **Planned 2026-12-11; P2.** Elevation scene, spacing callout, vertical pattern marker, report and optimizer labels. See §FD4. |
 | FD5 | Folded dipole orientation solver QA, docs, and closure | S–M | FD1–FD4 | **Planned 2026-12-11; P2.** Rotation-invariance and ground sanity tests, full gate, docs/status/changelog, and track closure. See §FD5. |
 
@@ -336,7 +335,7 @@ union.
 - `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
   `:444` describes the current container 2/schema 78; `:475` says the project
   has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
-- Current baseline: **5,846 passed, 1 skipped** on 2026-12-11; 5,847 tests
+- Current baseline: **5,858 passed, 1 skipped** on 2026-12-11; 5,859 tests
   collected. The review is indexed under `docs/README.md` "Reviews", so the
   docs-index test is green.
 
@@ -6871,14 +6870,14 @@ reports, and exports are unchanged.
 
 ## Folded dipole vertical orientation (FD1–FD5, in progress 2026-12-11)
 
-**Status:** in progress; FD1 done, FD2–FD5 planned. **Priority:** FD1–FD5 P2.
-Promote to P1 only with a release commitment. **Recommended order:** FD2 →
-FD3 → FD4 → FD5. **Dependencies:** FD2 and FD3 depend on FD1; FD4 depends on
-FD1 and FD3; FD5 closes the track. Run before AQ9 on-touch work; do not mix it
-with new-family work. **Decision:** no ADR. This is an existing-family geometry
-and presentation enhancement. It reuses `FoldedDipoleParameters`,
-`DipoleOrientation`, the shared `DipoleForm`, and the existing solver path; it
-adds no family, solver, dependency, or antenna-type string.
+**Status:** in progress; FD1–FD3 done, FD4–FD5 planned. **Priority:** FD1–FD5
+P2. Promote to P1 only with a release commitment. **Recommended order:** FD4 →
+FD5. **Dependencies:** FD4 depends on FD1 and FD3; FD5 closes the track. Run
+before AQ9 on-touch work; do not mix it with new-family work. **Decision:** no
+ADR. This is an existing-family geometry and presentation enhancement. It
+reuses `FoldedDipoleParameters`, `DipoleOrientation`, the shared `DipoleForm`,
+and the existing solver path; it adds no family, solver, dependency, or
+antenna-type string.
 
 **Trigger:** the folded dipole always builds a horizontal loop. The 2026-12-11
 review found that `FoldedDipoleParameters.to_antenna()` sets both long
@@ -6976,6 +6975,7 @@ skipped in 626.71 s. No schema or UI change.
 
 ### FD2 — Schema 79 and project compatibility (P2, S)
 
+**Status:** done 2026-12-11.
 **Depends on:** FD1. **Effort:** S (0.5–1 day). **Scope:**
 
 1. Add `orientation: DipoleOrientation = HORIZONTAL` to
@@ -7004,8 +7004,20 @@ payload changes.
   rejected.
 - `tests/unit/test_documentation_truth.py` remains green.
 
+**Result (2026-12-11):** Bumped `SCHEMA_VERSION` to 79, added
+`orientation` to `FoldedDipoleParametersPayload` with a horizontal default,
+mapped it in both schema directions, and added 78 to the container migration
+list. Added horizontal/vertical round-trips, payload orientation preservation,
+schema-78-without-orientation-to-horizontal, and invalid-orientation tests.
+Updated DOMAIN_MODEL, STATUS, ARCHITECTURE, README, and PROJECT_BUNDLE schema
+references to 79, regenerated the example container at schema 79, and added 78
+to the manifest acceptance list. Targeted persistence/schema tests: 351
+passed. Full gate: 5,853 passed, 1 skipped in 580.77 s. No other payload
+change.
+
 ### FD3 — Editor, vertical preset, and frequency-first flow (P2, M)
 
+**Status:** done 2026-12-11.
 **Depends on:** FD1; FD2. **Effort:** M (2–3 days). **Scope:**
 
 1. `DipoleForm`: show the orientation row for the folded dipole; read and
@@ -7051,6 +7063,17 @@ editor use the correct height semantics; no hidden height behavior.
 - `tests/unit/ui/test_i18n.py`: new keys are bilingual, short, and in the help
   manifest.
 - `tests/ui/test_main_window_form_matrix.py` remains green for the shared form.
+
+**Result (2026-12-11):** `DipoleForm` now shows the orientation row for the
+folded dipole, returns the selected orientation, keeps azimuth enabled, and
+switches the height label/help to base height for vertical. Added a vertical
+folded-dipole catalog route (`catalog.folded_dipole_vertical`, 0.25 m base
+height) for both New Antenna and Change Template, plus evidence and material
+mappings. The estimator and Estimate Dimensions use `base_height_m` for
+vertical and `height_m` for horizontal, and the main-window re-estimate
+preserves orientation. Added estimator, form, catalog, basic-dialog, and
+estimate-dialog tests. Targeted UI/domain tests: 337 passed. Full gate: 5,858
+passed, 1 skipped in 621.09 s. No solver or report-format change.
 
 ### FD4 — Geometry, pattern, reports, and optimizer presentation (P2, M)
 
@@ -8868,10 +8891,11 @@ decision:
 
 ## Current baseline
 
-- Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,846 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
+- Schema: **79**; container version 2 (container v1 is read-compatible).
+- Full gate: **5,858 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
   AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance tab
-  slices, UX74–UX81, and FD1 (the Windows-only console check is skipped).
+  slices, UX74–UX81, FD1, FD2, and FD3 (the Windows-only console check is
+  skipped).
 
 ## Historical baseline (2026-12-02)
 

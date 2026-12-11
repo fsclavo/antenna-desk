@@ -1309,6 +1309,20 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Two parallel elements joined at the ends, with adjustable spacing.",
         Language.SPANISH: "Dos elementos paralelos unidos en los extremos, con separación ajustable.",
     },
+    "catalog.folded_dipole_vertical": {
+        Language.ENGLISH: "Folded dipole (vertical)",
+        Language.SPANISH: "Dipolo plegado (vertical)",
+    },
+    "catalog.folded_dipole_vertical.description": {
+        Language.ENGLISH: (
+            "Folded loop in a vertical plane; its lower end sits at the selected "
+            "base height and azimuth rotates the plane."
+        ),
+        Language.SPANISH: (
+            "Lazo plegado en un plano vertical; su extremo inferior queda a la "
+            "altura base elegida y el azimut rota el plano."
+        ),
+    },
     "catalog.loop.description": {
         Language.ENGLISH: "Regular-polygon loop in a vertical or horizontal plane.",
         Language.SPANISH: "Lazo poligonal regular en un plano vertical u horizontal.",

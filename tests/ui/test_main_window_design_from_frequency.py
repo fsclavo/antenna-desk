@@ -442,15 +442,17 @@ def test_design_from_frequency_preserves_folded_dipole_transformer(
     window: MainWindow,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
     from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
     from antennadesk.domain.design import Confidence, DimensionEstimate
 
     current = FoldedDipoleParameters(
         frequency_hz=7_100_000.0,
         total_length_m=20.0,
-        height_m=8.0,
+        height_m=0.25,
         spacing_m=0.2,
         transformer_ratio=6.0,
+        orientation=DipoleOrientation.VERTICAL,
     )
     use_parameters(window, current)
     estimated = FoldedDipoleParameters(
@@ -485,6 +487,7 @@ def test_design_from_frequency_preserves_folded_dipole_transformer(
     assert isinstance(design.parameters, FoldedDipoleParameters)
     assert design.parameters.total_length_m == pytest.approx(19.8)
     assert design.parameters.transformer_ratio == pytest.approx(6.0)
+    assert design.parameters.orientation is DipoleOrientation.VERTICAL
     window._dirty = False
 
 

@@ -446,6 +446,9 @@ class DipoleForm(QWidget):
             length_m = parameters.total_length_m
             self._spacing_field.configure(parameters.spacing_m)
             self._transformer.setValue(parameters.transformer_ratio)
+            orientation_index = self._orientation.findData(parameters.orientation.value)
+            if orientation_index >= 0:
+                self._orientation.setCurrentIndex(orientation_index)
         elif isinstance(parameters, LoopParameters):
             antenna_type = ANTENNA_TYPE_LOOP
             length_m = parameters.circumference_m
@@ -533,6 +536,7 @@ class DipoleForm(QWidget):
                 total_length_m=length_m,
                 spacing_m=self._spacing_field.value_m(),
                 transformer_ratio=self._transformer.value(),
+                orientation=DipoleOrientation(self._orientation.currentData()),
             )
         if antenna_type == ANTENNA_TYPE_LOOP:
             return LoopParameters(
@@ -648,7 +652,7 @@ class DipoleForm(QWidget):
         is_dipole = antenna_type == ANTENNA_TYPE_WIRE_DIPOLE
         is_folded = antenna_type == ANTENNA_TYPE_FOLDED_DIPOLE
         is_loop = antenna_type == ANTENNA_TYPE_LOOP
-        self._set_row_visible(self._orientation, is_dipole or is_loop)
+        self._set_row_visible(self._orientation, is_dipole or is_loop or is_folded)
         self._set_row_visible(self._spacing, is_folded)
         self._set_row_visible(self._transformer, is_folded or is_loop)
         self._set_row_visible(self._sides, is_loop)
@@ -677,19 +681,22 @@ class DipoleForm(QWidget):
 
     def _update_orientation_labels(self) -> None:
         is_dipole = self._antenna_type == ANTENNA_TYPE_WIRE_DIPOLE
+        is_folded = self._antenna_type == ANTENNA_TYPE_FOLDED_DIPOLE
         is_loop = self._antenna_type == ANTENNA_TYPE_LOOP
         vertical = self._orientation.currentData() in {
             DipoleOrientation.VERTICAL.value,
             LoopOrientation.VERTICAL.value,
-        } and (is_dipole or is_loop)
+        } and (is_dipole or is_folded or is_loop)
         self._azimuth.setEnabled(not (is_dipole and vertical))
         self._sag.setEnabled(is_dipole and not vertical)
         labels = self._labels()
         height_label = labels.get("field.height")
         if height_label is not None:
-            height_label.setText(
-                self._translator.t("field.base_height" if vertical else "field.height")
-            )
+            key = "field.base_height" if vertical else "field.height"
+            height_label.setText(self._translator.t(key))
+            apply_help(height_label, self._translator, key)
+        height_key = "field.base_height" if vertical else "field.height"
+        apply_help(self._height, self._translator, height_key)
 
     def _update_ground_controls(self) -> None:
         finite = self._ground.currentData() == GroundKind.FINITE.value

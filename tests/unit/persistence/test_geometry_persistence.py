@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 
 import pytest
@@ -12,11 +13,13 @@ from antennadesk.application.use_cases.create_dipole_project import (
 )
 from antennadesk.domain.antennas.biquad import BiquadKind, biquad_parameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
-from antennadesk.domain.antennas.dipole import DipoleParameters
+from antennadesk.domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
 from antennadesk.domain.antennas.loop import LoopOrientation, LoopParameters
 from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
 from antennadesk.domain.projects.project import Project
+from antennadesk.persistence.constants import SCHEMA_VERSION
+from antennadesk.persistence.container import ProjectContainerRepository
 from antennadesk.persistence.schema import (
     BiquadParametersPayload,
     FoldedDipoleParametersPayload,
@@ -1845,3 +1848,78 @@ def test_stacked_yagi_folded_driven_element_round_trips_through_the_schema() -> 
     assert restored_yagi.driven_fold_spacing_m == pytest.approx(0.1)
     assert restored_yagi.transformer_ratio == pytest.approx(1.0)
     assert "level-1-element-2-a" in {wire.id for wire in restored.designs[0].antenna.wires}
+
+
+@pytest.mark.parametrize(
+    "orientation",
+    [DipoleOrientation.HORIZONTAL, DipoleOrientation.VERTICAL],
+)
+def test_folded_dipole_orientation_round_trips(
+    orientation: DipoleOrientation,
+) -> None:
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+        spacing_m=0.2,
+        orientation=orientation,
+    )
+    original = _project(parameters, f"Folded {orientation.value}")
+
+    document = document_from_project(original)
+    restored = project_from_document(document)
+
+    payload = document.project.designs[0].parameters
+    assert isinstance(payload, FoldedDipoleParametersPayload)
+    assert payload.orientation is orientation
+    assert restored.designs[0].parameters == parameters
+    assert restored.designs[0].antenna == original.designs[0].antenna
+
+
+def test_schema_78_folded_payload_without_orientation_loads_horizontal() -> None:
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+        spacing_m=0.2,
+    )
+    document = document_from_project(_project(parameters, "Schema 78"))
+    data = document.model_dump(mode="json")
+    data["schema_version"] = 78
+    payload = data["project"]["designs"][0]["parameters"]
+    assert isinstance(payload, dict)
+    payload.pop("orientation")
+
+    migrated = ProjectContainerRepository._migrate_payload(
+        json.dumps(data, separators=(",", ":")).encode("utf-8")
+    )
+    restored = ProjectDocument.model_validate_json(migrated)
+
+    restored_payload = restored.project.designs[0].parameters
+    assert isinstance(restored_payload, FoldedDipoleParametersPayload)
+    assert restored.schema_version == SCHEMA_VERSION == 79
+    assert restored_payload.orientation is DipoleOrientation.HORIZONTAL
+    assert project_from_document(restored).designs[0].parameters == parameters
+
+
+def test_folded_payload_rejects_invalid_orientation() -> None:
+    with pytest.raises(ValueError):
+        FoldedDipoleParametersPayload.model_validate(
+            {
+                "frequency_hz": 7_100_000.0,
+                "total_length_m": 20.0,
+                "height_m": 8.0,
+                "spacing_m": 0.2,
+                "material": {
+                    "name": "copper",
+                    "conductivity_s_per_m": 58_000_000.0,
+                    "relative_permeability": 1.0,
+                },
+                "ground": {
+                    "kind": "free_space",
+                    "relative_permittivity": None,
+                    "conductivity_s_per_m": None,
+                },
+                "orientation": "diagonal",
+            }
+        )

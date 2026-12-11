@@ -845,3 +845,37 @@ def test_vertical_moxon_rejects_a_height_below_the_half_width() -> None:
                 polarization=Polarization.VERTICAL,
             )
         )
+
+
+def test_folded_vertical_uses_base_height_and_orientation() -> None:
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+
+    estimate = estimate_intent(
+        _intent(
+            "folded_dipole",
+            height_m=99.0,
+            base_height_m=0.5,
+            orientation=DipoleOrientation.VERTICAL,
+        )
+    )
+    parameters = estimate.parameters
+
+    assert isinstance(parameters, FoldedDipoleParameters)
+    assert parameters.orientation is DipoleOrientation.VERTICAL
+    assert parameters.height_m == pytest.approx(0.5)
+    assert {row.label_key for row in estimate.rows} == {
+        "field.element_length",
+        "field.spacing",
+        "field.base_height",
+    }
+
+
+def test_folded_horizontal_keeps_using_height() -> None:
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+
+    estimate = estimate_intent(_intent("folded_dipole", height_m=12.0))
+
+    assert isinstance(estimate.parameters, FoldedDipoleParameters)
+    assert estimate.parameters.orientation is DipoleOrientation.HORIZONTAL
+    assert estimate.parameters.height_m == pytest.approx(12.0)
+    assert "field.height" in {row.label_key for row in estimate.rows}

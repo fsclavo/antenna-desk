@@ -65,6 +65,7 @@ the evidence registry.
 | Template | Why it remains experimental | Possible next evidence |
 |---|---|---|
 | `magnetic_loop` | Small-loop geometry with an ideal series tuning capacitor and optional ESR; the coupling loop and detailed capacitor loss are not modeled. | A published magnetic-loop design with dimensions, capacitor ESR, measured impedance, and efficiency. |
+| `folded_dipole_vertical` | Derived from the published horizontal folded-dipole geometry; the vertical plane is checked by free-space rotational invariance and a ground sanity test, not by a measured vertical reference. | A measured or published vertical folded-dipole design with dimensions, ground conditions, and measured impedance or pattern. |
 | `inverted_l` | Bent end-fed geometry; no independent numeric reference for this configuration. | A published inverted-L design with dimensions and measured impedance. |
 | `fan_dipole` | Mutual coupling and the V angle are installation-specific; the elements are not independent dipoles. | A published coupled-fan measurement, not a scalar angle correction. |
 | `random_wire` | Performance depends on the tuner and the installation; the length is deliberately non-resonant. | No universal numeric reference; keep experimental. |
@@ -207,7 +208,7 @@ published reference supplies a traceable numeric metric or measured impedance.
 
 - **A, reference-backed:** 5 templates.
 - **B, published/heuristic:** 25 templates.
-- **C, experimental:** 14 templates, all with a documented limitation.
+- **C, experimental:** 15 templates, all with a documented limitation.
 
 The `half_square` and `bobtail_curtain` templates entered the catalog at level B
 on 2026-11-07 from Cebik's published 7.15 MHz dimensions. They are new

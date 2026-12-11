@@ -16,7 +16,13 @@ from antennadesk.application.use_cases.create_dipole_project import (
     CreateDipoleProjectCommand,
 )
 from antennadesk.domain.antennas.design import AntennaDesignParameters, antenna_type_for
-from antennadesk.persistence.schema import document_from_project, project_from_document
+from antennadesk.domain.antennas.dipole import DipoleOrientation
+from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+from antennadesk.persistence.schema import (
+    FoldedDipoleParametersPayload,
+    document_from_project,
+    project_from_document,
+)
 from support.family_factories import PARAMETER_FACTORIES
 
 PARAMETER_TYPES = get_args(AntennaDesignParameters)
@@ -59,3 +65,34 @@ def test_every_parameter_type_round_trips_through_the_schema(
     assert restored_design.antenna == project.designs[0].antenna, (
         f"{label}: schema round-trip changed the canonical geometry"
     )
+
+
+@pytest.mark.parametrize(
+    "orientation",
+    [DipoleOrientation.HORIZONTAL, DipoleOrientation.VERTICAL],
+)
+def test_folded_dipole_orientation_round_trips_through_the_schema(
+    orientation: DipoleOrientation,
+) -> None:
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+        spacing_m=0.2,
+        orientation=orientation,
+    )
+    project = CreateDipoleProject().execute(
+        CreateDipoleProjectCommand(
+            project_name=f"Folded {orientation.value}",
+            variant_name=orientation.value,
+            parameters=parameters,
+        )
+    )
+
+    document = document_from_project(project)
+    restored = project_from_document(document)
+
+    payload = document.project.designs[0].parameters
+    assert isinstance(payload, FoldedDipoleParametersPayload)
+    assert payload.orientation is orientation
+    assert restored.designs[0].parameters == parameters

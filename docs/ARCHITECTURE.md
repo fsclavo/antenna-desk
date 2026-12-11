@@ -282,7 +282,7 @@ The second slice adds two multi-wire templates:
 `AntennaDesignParameters` is the union of the supported parameter types.
 `DesignVariant` stores the union and validates that `antenna_type` matches the
 parameters. The canonical model remains the shared `AntennaModel`, so the
-solver adapter does not need geometry-specific branches. Schema version 78 is
+solver adapter does not need geometry-specific branches. Schema version 79 is
 current: parameter payloads are additive within the current container. A
 design may also store an optional analysis band plan; it is intent metadata
 and never changes the canonical geometry. Series RLC loads are
@@ -432,7 +432,7 @@ keeps schema concerns out of the domain while still rejecting malformed or
 untrusted files.
 
 Project files use the `antennadesk.project` ZIP container, currently container
-version 2 / schema 78. Saves are atomic: prepare a bounded temporary spool,
+version 2 / schema 79. Saves are atomic: prepare a bounded temporary spool,
 stream the container into a temporary file in the target directory, flush and
 `fsync`, then replace the destination with `os.replace`. Autosave uses the
 application-data recovery folder: it writes a design-only project container
@@ -442,8 +442,8 @@ debounced after design edits and skipped above 2 MB. A normal save or close
 removes both; startup offers recover or discard. Recording a simulation result
 alone does not trigger autosave. The schema and container history is
 single-sourced in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md#schema-policy); container
-version 1 remains read-compatible, and schemas 59 through 78 migrate in place on
-open. Schema 58 and older, gzip, and plain JSON are rejected.
+version 1 remains read-compatible, and schemas 59 through 78 migrate to 79 in
+place on open. Schema 58 and older, gzip, and plain JSON are rejected.
 
 Simulation runs are persisted as immutable runs (introduced in schema 30). Raw
 solver text is stored in optional separate entries so it can be omitted without
