@@ -354,7 +354,7 @@ def test_results_view_exposes_help_and_accessibility(qtbot: QtBot) -> None:
     assert "Evidence" in view._confidence_group.toolTip()
     assert "topic" in view._confidence_topic.toolTip().lower()
     assert view._pattern_view_tabs.accessibleDescription()
-    assert view._raw_tabs.accessibleDescription()
+    assert view._raw_tab.tabs.accessibleDescription()
 
     translator.set_language(Language.SPANISH)
     view.retranslate()

@@ -45,6 +45,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   markers, finite points, and family labels. A reporting matrix covers every
   type's summary, construction sheet, and primary dimension. Test-only; no
   production or report-format change.
+- **ResultsView raw-tab extraction (AQ9 first slice, 2026-12-11).** The raw NEC
+  input/output views, fixed-font scaling, labels, tooltips, and accessibility
+  now live in `RawTab`; ResultsView keeps tab composition and shared result
+  state. No report-format, domain, schema, or numerical change.
+- **ResultsView Smith-tab extraction (AQ9 second slice, 2026-12-11).** Smith
+  planes, selectors, feed-line and matching previews, exports, labels, help,
+  and accessibility now live in `SmithTab`; `ResultsView` dropped from 3,439 to
+  2,822 lines. No report-format, domain, schema, or numerical change.
 
 ### Removed
 

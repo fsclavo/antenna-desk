@@ -6,8 +6,8 @@
 **Latest published release:** `0.20.0` (2026-12-10)
 **Development schema:** `78`
 **Container version:** `2`
-**Current test baseline:** 5,682 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 next) and contextual help UX74–UX80 (planned; UX74 P0).
+**Current test baseline:** 5,687 passed, 1 skipped (2026-12-11)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with Raw and Smith extracted) and contextual help UX74–UX80 (planned; UX74 P0).
 **Last QA:** 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
@@ -17,7 +17,10 @@
   ADR-0068 records the selective catalog freeze and the family-surface
   contract; the domain/schema dispatch guards, the 32-type surface matrix, the
   formula owners, the documentation guard, the main-window form registry, the
-  geometry/reporting matrices, and the dead-code cleanup are in place. See
+  geometry/reporting matrices, and the dead-code cleanup are in place. AQ9
+  has the Raw and Smith tabs extracted into `RawTab` and `SmithTab`; the
+  Measurements slice waits for UX76 or a named defect trigger. AQ10 remains
+  planned/conditional on the freeze exit and a pilot family. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
 - UX74–UX80 are planned for contextual-help and tooltip coverage. UX74 is
   **P0** because it fixes three help calls that silently produce empty
@@ -36,9 +39,10 @@
 
 1. Start the **P0** contextual-help track with UX74, then UX75–UX80. See
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Contextual help.
-2. Continue the AQ track with AQ9–AQ10 as capacity allows. AQ4's manual
-   light/dark and EN/ES visual smoke and AQ7's report visual sample remain in
-   release QA.
+2. AQ9's Raw and Smith tab slices are done; the Measurements slice needs UX76
+   or a named defect trigger. AQ10 remains planned/conditional on the freeze
+   exit and a pilot family. AQ4's manual light/dark and EN/ES visual smoke and
+   AQ7's report visual sample remain in release QA.
 3. Monitor QA3 through three consecutive stable weekly mutation runs before
    enforcing a behavioral threshold.
 4. Keep the optional solver track closed: MW3 remains waived and MoMWire stays

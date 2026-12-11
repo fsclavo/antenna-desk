@@ -13,7 +13,7 @@ import pytest
 from PySide6.QtWidgets import QDialog
 from pytestqt.qtbot import QtBot
 
-import antennadesk.ui.widgets.results_view as results_view_module
+import antennadesk.ui.widgets.results_smith_tab as results_smith_tab_module
 from antennadesk.domain.antennas.matching_network import PiNetwork
 from antennadesk.domain.simulation.frequency import FrequencyPlan
 from antennadesk.domain.simulation.result import (
@@ -1214,7 +1214,7 @@ def test_results_view_smith_matching_preview_can_be_manually_edited(
         def result_network(self) -> PiNetwork:
             return manual
 
-    monkeypatch.setattr(results_view_module, "MatchingNetworkDialog", _FakeDialog)
+    monkeypatch.setattr(results_smith_tab_module, "MatchingNetworkDialog", _FakeDialog)
     view = ResultsView(Translator(Language.ENGLISH))
     qtbot.addWidget(view)
     view.set_result(_make_result())
