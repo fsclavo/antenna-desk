@@ -46,6 +46,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   type's summary, construction sheet, and primary dimension. Test-only; no
   production or report-format change.
 
+### Removed
+
+- **Retired the phase-1 `EditDipoleLength` use case (AQ8).** It had no
+  production consumer; `UpdateDipoleDesign` is the single design-edit path and
+  covers every family. The acceptance/unit tests now exercise
+  `UpdateDipoleDesign`, and the architecture use-case list no longer names the
+  retired command. The optimizer reason-key set is exercised by a bilingual
+  completeness test, and the custom-antenna wire radius no longer contains a
+  no-op conductivity expression. No solver, schema, container, report-format,
+  or numerical change.
+
 ## [0.20.0] - 2026-12-10
 
 ### Added

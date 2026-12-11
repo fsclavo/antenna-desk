@@ -11,10 +11,6 @@ from antennadesk.application.use_cases.create_dipole_project import (
     CreateDipoleProject,
     CreateDipoleProjectCommand,
 )
-from antennadesk.application.use_cases.edit_dipole_length import (
-    EditDipoleLength,
-    EditDipoleLengthCommand,
-)
 from antennadesk.application.use_cases.update_dipole_design import (
     UpdateDipoleDesign,
     UpdateDipoleDesignCommand,
@@ -67,13 +63,13 @@ def test_create_dipole_rejects_empty_names(
         )
 
 
-def test_edit_length_rejects_unknown_design(sample_project: Project) -> None:
+def test_update_design_rejects_unknown_design(sample_project: Project) -> None:
     with pytest.raises(KeyError):
-        EditDipoleLength().execute(
-            EditDipoleLengthCommand(
+        UpdateDipoleDesign().execute(
+            UpdateDipoleDesignCommand(
                 project=sample_project,
                 design_id=uuid4(),
-                total_length_m=19.5,
+                parameters=sample_project.designs[0].parameters,
             )
         )
 
@@ -251,26 +247,26 @@ def test_record_simulation_run(sample_project: Project) -> None:
     assert project.simulation_runs[0].design_id == design.id
 
 
-def test_edit_length_rejects_a_folded_dipole(sample_project: Project) -> None:
+def test_update_design_accepts_a_folded_dipole(sample_project: Project) -> None:
     from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
 
-    design = sample_project.designs[0].with_parameters(
-        FoldedDipoleParameters(
-            frequency_hz=7_100_000.0,
-            total_length_m=20.0,
-            height_m=8.0,
+    folded = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+    )
+    design = sample_project.designs[0]
+
+    updated = UpdateDipoleDesign().execute(
+        UpdateDipoleDesignCommand(
+            project=sample_project,
+            design_id=design.id,
+            parameters=folded,
         )
     )
-    project = sample_project.with_design(design, updated_at=sample_project.updated_at)
 
-    with pytest.raises(ValueError, match="wire dipoles"):
-        EditDipoleLength().execute(
-            EditDipoleLengthCommand(
-                project=project,
-                design_id=design.id,
-                total_length_m=19.5,
-            )
-        )
+    assert updated.designs[0].parameters == folded
+    assert updated.designs[0].antenna_type == "folded_dipole"
 
 
 def test_update_design_accepts_a_loop(sample_project: Project) -> None:

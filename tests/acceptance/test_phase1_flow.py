@@ -11,12 +11,12 @@ from antennadesk.application.use_cases.create_dipole_project import (
     CreateDipoleProject,
     CreateDipoleProjectCommand,
 )
-from antennadesk.application.use_cases.edit_dipole_length import (
-    EditDipoleLength,
-    EditDipoleLengthCommand,
-)
 from antennadesk.application.use_cases.open_project import OpenProject
 from antennadesk.application.use_cases.save_project import SaveProject
+from antennadesk.application.use_cases.update_dipole_design import (
+    UpdateDipoleDesign,
+    UpdateDipoleDesignCommand,
+)
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -52,11 +52,11 @@ def test_editing_length_keeps_previous_snapshot_unchanged(
     loaded = OpenProject(repository).execute(path)
     design = loaded.designs[0]
 
-    edited = EditDipoleLength().execute(
-        EditDipoleLengthCommand(
+    edited = UpdateDipoleDesign().execute(
+        UpdateDipoleDesignCommand(
             project=loaded,
             design_id=design.id,
-            total_length_m=19.5,
+            parameters=design.parameters.with_length(19.5),
             updated_at=loaded.updated_at + timedelta(hours=1),
         )
     )

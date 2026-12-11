@@ -334,9 +334,9 @@ class CustomAntennaDialog(QDialog):
                         length_m * math.sin(angle),
                         0.0,
                     ),
-                    radius_m=max(
-                        self._selected_material().conductivity_s_per_m * 0.0 + 0.001, 0.001
-                    ),
+                    # Fixed starting radius; material conductivity is a
+                    # separate selection and does not define the wire radius.
+                    radius_m=0.001,
                     material=material,
                 )
             )

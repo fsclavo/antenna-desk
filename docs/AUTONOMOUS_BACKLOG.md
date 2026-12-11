@@ -2,10 +2,10 @@
 
 **Date:** 2026-12-11
 **Status:** active execution queue after the 0.20.0 release. PF3, UX73, and
-UX69–UX72 are closed; no product slice is queued. **AQ1–AQ7 are implemented
+UX69–UX72 are closed; no product slice is queued. **AQ1–AQ8 are implemented
 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample remain in
-release QA); AQ8–AQ10 remain planned (AQ8 P2; AQ9–AQ10 P3). New-family
-product work remains paused behind the selective catalog freeze.
+release QA); AQ9–AQ10 remain planned (P3). New-family product work remains
+paused behind the selective catalog freeze.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -241,7 +241,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | AQ5 | Single-source formulas | S–M | AQ1 | **Done 2026-12-10; P1.** Reflection/SWR delegate to `common.reflection`; the trap dialog, coil Q, and Wilkinson displays use the domain calculators; `StackedYagiFeed`/`StackedYagiParameters` own the ideal branch impedance. Tests and full gate are green; no numerical change. See §AQ5. |
 | AQ6 | Documentation truth and CI guard | S | AQ1 | **Done 2026-12-10; P1.** The current-state block matches the release/schema/container constants; `ARCHITECTURE`/`ROADMAP`/`STATUS` are corrected; the old STATUS history is archived; the docs truth guard runs in the suite/CI. See §AQ6. |
 | AQ7 | Geometry and reporting surface matrix | M | AQ3; AQ4 | **Done 2026-12-11; P2.** A union-derived geometry matrix covers all 32 types with canonical scenes, feed markers, finite points, and family labels; a reporting matrix covers summary, construction sheet, and primary dimension. No report-format change. See §AQ7. |
-| AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Planned 2026-12-10; P2.** Recommended removal of `EditDipoleLength`; unused reason-key set removed or tested; custom no-op simplified. Docs/tests updated. See §AQ8. |
+| AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Done 2026-12-11; P2.** `EditDipoleLength` removed and its tests migrated to `UpdateDipoleDesign`; `OPTIMIZER_REASON_KEYS` is covered by a bilingual translation test; the custom-antenna radius no-op is simplified. Docs/tests updated. See §AQ8. |
 | AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Planned 2026-12-10; P3/deferred.** One tab or per-family row builder at a time; unit tests per slice; no big-bang rewrite or report-format change. See §AQ9. |
 | AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ8 exit criteria | **Planned 2026-12-10; P3/conditional.** One owner-approved pilot family measures touch points; a documented go/no-go decides whether layer-specific registries are warranted. No speculative refactor. See §AQ10. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
@@ -250,10 +250,10 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 
 ## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
 
-**Status:** **AQ1–AQ7 implemented 2026-12-11; AQ8–AQ10 planned.**
-**Priority:** AQ8 P2; AQ9–AQ10 P3/deferred. **Recommended order:** AQ8 → AQ9 →
-AQ10. AQ9 starts only when a feature or defect touches the surface; AQ10
-starts only after the freeze exit criteria.
+**Status:** **AQ1–AQ8 implemented 2026-12-11; AQ9–AQ10 planned.**
+**Priority:** AQ9–AQ10 P3/deferred. **Recommended order:** AQ9 → AQ10. AQ9
+starts only when a feature or defect touches the surface; AQ10 starts only
+after the freeze exit criteria.
 
 **Trigger:** the 2026-12-10 architecture review
 ([`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md))
@@ -280,7 +280,7 @@ union.
 - `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
   `:444` describes the current container 2/schema 78; `:475` says the project
   has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
-- Current baseline: **5,681 passed, 1 skipped** on 2026-12-11; 5,682 tests
+- Current baseline: **5,682 passed, 1 skipped** on 2026-12-11; 5,683 tests
   collected. The review is indexed under `docs/README.md` "Reviews", so the
   docs-index test is green.
 
@@ -868,7 +868,7 @@ remains in release QA; no report format changed.
 
 ### AQ8 — Dead-code cleanup and `EditDipoleLength` decision (P2, S)
 
-**Status:** planned 2026-12-10.
+**Status:** **done 2026-12-11.**
 **Depends on:** AQ1.
 **Recommended decision:** remove `EditDipoleLength`; the owner may record an
 explicit exception in ADR-0068 instead.
@@ -911,6 +911,15 @@ explicit exception in ADR-0068 instead.
 - No unused public reason-key set remains.
 - The custom-antenna radius expression is honest and commented.
 - Tests and docs are updated; the next CHANGELOG records the removal.
+
+**Result (2026-12-11):** Removed `EditDipoleLength` and migrated the phase-1
+acceptance and unit tests to `UpdateDipoleDesign`; removed it from the
+architecture use-case list and added the CHANGELOG `Removed` entry.
+`OPTIMIZER_REASON_KEYS` is now used by an EN/ES translation test, including the
+formatted frequency-mismatch key. Replaced the custom-antenna
+`conductivity * 0.0 + 0.001` no-op with a fixed 0.001 m starting radius and a
+comment. Full gate: 5,682 passed, 1 skipped in 568.65 s. No solver, schema,
+container, report-format, or numerical change.
 
 ### AQ9 — ResultsView and reporting extract-on-touch (P3, L, deferred)
 
@@ -7697,7 +7706,7 @@ decision:
 ## Current baseline
 
 - Schema: **78**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,681 passed, 1 skipped** on 2026-12-11 after AQ1–AQ7 (the
+- Full gate: **5,682 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8 (the
   Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)

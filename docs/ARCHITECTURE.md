@@ -18,8 +18,8 @@ presentation
 application
   ports: ProjectRepository, AntennaSolver, CancelToken
   use cases: CreateDipoleProject, SaveProject, OpenProject,
-             EditDipoleLength, UpdateDipoleDesign, AddDesignVariant,
-             RenameDesignVariant, DeleteDesignVariant, RunSimulation,
+             UpdateDipoleDesign, AddDesignVariant, RenameDesignVariant,
+             DeleteDesignVariant, RunSimulation,
              OptimizeDipoleLength
   simulation services: segment layout, model-quality resolution,
              segmentation diagnostics, typed-family specs, far-field

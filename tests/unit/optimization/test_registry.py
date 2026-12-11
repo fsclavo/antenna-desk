@@ -68,6 +68,7 @@ from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiPar
 from antennadesk.domain.antennas.zepp import zepp_starting_parameters
 from antennadesk.domain.optimization.registry import (
     KNOWN_PARAMETER_TYPES,
+    OPTIMIZER_REASON_KEYS,
     SUPPORTED_OPTIMIZER_TYPES,
     optimizer_availability,
 )
@@ -1463,3 +1464,18 @@ def test_dual_polarization_yagi_optimizer_is_cp_aware() -> None:
         item.message_key == "optimize.constraint.vertical_clearance"
         for item in descriptor.validate(low)
     )
+
+
+def test_every_optimizer_reason_key_has_bilingual_text() -> None:
+    from antennadesk.ui.i18n import Language, Translator
+
+    english = Translator(Language.ENGLISH)
+    spanish = Translator(Language.SPANISH)
+
+    values = {"family": "test", "element": "1", "wavelength_ratio": "1.0"}
+    for key in OPTIMIZER_REASON_KEYS:
+        assert key.startswith("optimize.unavailable.")
+        assert english.t(key, **values).strip()
+        assert spanish.t(key, **values).strip()
+        assert english.t(key, **values) != key
+        assert spanish.t(key, **values) != key
