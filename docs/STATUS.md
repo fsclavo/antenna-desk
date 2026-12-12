@@ -101,6 +101,10 @@
 5. Keep DP5, DL8, the measured broadband splitter, and the FP1 variants blocked
    or deferred until their evidence exists.
 6. Choose the next product slice or release after the freeze.
+7. GM1 (Yagi gamma-match spike/ADR) is registered as a conditional P2/P3
+   evaluation. The equivalent L/Pi/T network remains the product path; do not
+   start GM2–GM6 without the GM1 decision and owner approval, and do not
+   preempt AQ10.
 
 Active execution: [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). Product
 direction: [`ROADMAP.md`](ROADMAP.md). Full history:

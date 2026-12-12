@@ -12,7 +12,9 @@ one release after the freeze. UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
 UX81 is implemented 2026-12-11 and displays the Currents tab explicitly in
 milliamperes. New-family product work
-remains paused behind the selective catalog freeze.
+remains paused behind the selective catalog freeze. GM1–GM6 are registered
+2026-12-11 as a conditional Yagi gamma-match evaluation; the equivalent L/Pi/T
+network remains the product path and GM1 does not preempt AQ10.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -201,6 +203,13 @@ adapter is experimental and eligible for the next release. MW3 is **waived**
 stays explicitly experimental and no "high accuracy" claim is made. See
 §Optional high-fidelity solver track.
 
+GM1–GM6 are a **conditional Yagi gamma-match evaluation** opened 2026-12-11.
+The recorded product path remains the equivalent L/Pi/T network. GM1 is a
+bounded **P2** spike/ADR; GM2–GM6 are **P3/conditional** and start only if GM1
+selects a full-wave path and the owner approves. Do not preempt AQ10 or change
+the default solver. Recommended order: GM1 → GM2 → GM4 → GM3 → GM5 → GM6. See
+§Yagi gamma-match evaluation.
+
 PW1–PW5 are a **post-1.2 parallel solver execution track** opened
 2026-12-08 after the 0.16.2 Windows check. The accelerator fix removed the
 pure-Python fallback, but a family optimization still runs one MoMWire worker
@@ -300,6 +309,12 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | FD3 | Folded dipole editor, vertical preset, and frequency-first | M | FD1; FD2 | **Done 2026-12-11; P2.** Orientation is editable for the folded dipole, a vertical catalog route starts at 8 m base height, and the estimator uses base height for vertical. See §FD3. |
 | FD4 | Folded dipole geometry, pattern, reports, and optimizer presentation | M | FD1; FD3 | **Done 2026-12-11; P2.** Vertical elevation scene with a vertical spacing inset and orientation/base-height/top-height summary, horizontal wire-axis pattern marker, report/construction rows, and base-height optimizer label. See §FD4. |
 | FD5 | Folded dipole orientation solver QA, docs, and closure | S–M | FD1–FD4 | **Done 2026-12-11; P2.** Rotation-invariance and ground sanity solver tests, full gate, docs/status/changelog, and track closure; offscreen light/dark and EN/ES visual QA passed, desktop scaling smoke pending. See §FD5. |
+| GM1 | Yagi gamma-match spike and ADR | S | MW1–MW8; owner approval for evaluation | **P2; planned 2026-12-11.** Product-builder Cebik case on `nec2c` and MoMWire `bs2` across segmentation densities; record Z/gain/AGT/convergence; decide MoMWire-only, both-with-warning, or equivalent-only; ADR records geometry, gating, evidence B/C, ADR-0036 amendment, and DP/stacked/trap exclusion. No production code. See §GM1. |
+| GM2 | Gamma domain geometry, feed/load, and schema | M | GM1 selects full-wave; owner approval | **P3/conditional.** Add `YagiMatchType.GAMMA`, rod/capacitor fields, split driven element, connectors, series capacitor load, feed on the connector, validation, next-schema migration and round-trip; beta/folded/none unchanged. See §GM2. |
+| GM4 | Gamma solver policy, gating, and result identity | S–M | GM1; GM2 soft | **P3/conditional.** Model/spec-level MoMWire-only or both-solver warning; explicit diagnostics, no silent fallback, solver/basis/experimental metadata in results/reports; tests for missing MoMWire, switching, comparison, optimizer, and default-path regression. See §GM4. |
+| GM3 | Gamma UI, scene, help, reports, and feed connection | M | GM2; GM4 soft | **P3/conditional.** Gamma option and conditional fields, EN/ES help and manifest, canonical scene/default view/summary, `FeedTopology.GAMMA` and ADR-0036 amendment, design summary/construction sheet/PDF/CSV, scene/report/help tests. See §GM3. |
+| GM5 | Gamma optimizer descriptor and numerical QA | M | GM2–GM4 | **P3/conditional.** Bounded rod/capacitance/spacing variables and constraints, or an explicit unavailable reason; determinism, budget, Apply Best, convergence/sensitivity QA; no numerical-noise chasing. See §GM5. |
+| GM6 | Gamma evidence, docs, QA, and closure | S | GM2–GM5 | **P3/conditional.** Evidence B/C, no A/accuracy claim; update validation plan, evidence audit, user guide, domain model, roadmap, ADR cross-links, changelog, STATUS; offscreen EN/ES/light-dark/scaling QA; full gate. See §GM6. |
 
 ## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
 
@@ -8912,6 +8927,302 @@ the fast lane remains fast; every discovered defect gets a deterministic
 regression test; and Windows/Linux behavior is not weakened with platform
 skips.
 
+## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
+
+**Status:** **planned/conditional; not started.** The recorded product path
+remains the equivalent L/Pi/T matching network. GM1 is a bounded **P2**
+spike/ADR; GM2–GM6 are **P3/conditional** and start only if GM1 selects a
+full-wave path and the owner approves. Do not preempt AQ10 or change the
+default solver. **Order:** GM1 → GM2 → GM4 → GM3 → GM5 → GM6. GM4 lands before
+GM3 because the UI needs the final solver policy and diagnostic text; GM2 can
+overlap with the GM1 documentation. **Release:** post-0.21.0, after the active
+AQ10/freeze decision.
+
+**Trigger:** the 2026-12-11 review found that MoMWire `bs2` already moves the
+Cebik gamma benchmark from the NEC branch to the corrected-MININEC branch
+([`SOLVER_CROSS_ENGINE.md`](SOLVER_CROSS_ENGINE.md)): `nec2c` 55.56 − 4.75j /
+5.79 dBi / AGT 0.9336; MoMWire 49.48 − 2.39j / 6.23 dBi / AGT 1.0278; published
+NEC-4 55.30 − 0.06j / 5.80 dBi / AGT 0.902 and corrected MININEC
+50.04 + 0.07j / 6.25 dBi / AGT 1.0005. This weakens the original "NEC-2 is
+unreliable" blocker, but it is a published method comparison, not a
+measurement. MW1–MW8 are implemented; MW3 is waived, so MoMWire stays
+experimental.
+
+**Goal:** decide whether a first-class full-wave gamma match is viable and, if
+so, add it as an explicitly experimental option without changing the default
+solver, the recorded equivalent-network path, or any existing model result.
+
+**Non-goals:** no default-solver change; no per-antenna solver preference; no
+solver mixing inside one run/optimization/comparison; no silent fallback; no
+"high accuracy" or "validated" claim; no gamma in dual-polarization, stacked,
+or trap Yagi in this track; no conductive boom, coax shield, balun, capacitor
+ESR, or shorting-bar/connector-plate geometry; no new dependency; no numerical
+reference invented.
+
+**Track decisions:**
+
+1. **The product path stays the equivalent network.** The matching-network
+   dialog remains the default answer for `nec2c` users. A full-wave gamma is an
+   additional experimental option, not a replacement.
+2. **Full-wave gamma is an evaluation first.** GM1 decides between MoMWire-only,
+   both solvers with a visible warning, and equivalent-only. Do not add
+   production code before that decision.
+3. **Evidence stays B/C.** The Cebik case is a published method comparison (B);
+   the product geometry, optimizer, and segmentation are C until a measured
+   reference exists. ADR-0063 and the MW3 waiver apply.
+4. **No silent gate.** If gamma requires MoMWire, the model/spec capability
+   check returns an explicit diagnostic before a solver runs; the UI explains
+   the choice and offers the equivalent network. Never infer gamma from wire
+   IDs.
+5. **Geometry is canonical.** The builder emits the driven element split at the
+   feed and at the rod tap, the gamma rod, the center connector with the source,
+   the far connector short, and a series capacitor load. The scene draws those
+   wires; no synthesized replacement shape.
+6. **Segmentation is part of the contract.** Gamma uses explicit,
+   junction-aligned segment overrides (at least the connector/source and rod);
+   the generic Yagi heuristic is not allowed to choose the gamma wires' counts
+   silently. The spike records the convergence table.
+7. **Scope is single Yagi only.** Dual-polarization, stacked, and trap Yagi
+   remain out; ADR-0060 stays in force for DP. A later decision may extend the
+   model, but not by copy-paste.
+8. **Schema is additive.** Reuse the generic `match_length_m`/`match_spacing_m`
+   semantics for the rod length/spacing, add rod diameter and capacitance
+   fields, and migrate from the next free schema. Do not reserve a version in
+   code before the slice.
+9. **Optimizer is optional and bounded.** Add gamma variables only if the
+   descriptor can enforce spacing/length/capacitance bounds and a fixed
+   segmentation policy; otherwise ship an explicit unavailable reason.
+10. **Documentation changes with the decision.** ADR-0036 is amended for the
+    feed-connection topology; ADR-0060 remains unchanged; `VALIDATION_PLAN`,
+    `EVIDENCE_AUDIT`, `USER_GUIDE`, `DOMAIN_MODEL`, `ROADMAP`, and `STATUS`
+    record the final scope and evidence.
+
+### GM1 — Spike, ADR, and decision gate (P2, S, 3–5 days)
+
+**Status:** not started. **Depends on:** MW1–MW8; owner approval for the
+evaluation. **No production code.**
+
+**Work:**
+
+1. Build the Cebik 28 MHz gamma case through the real
+   `YagiParameters.to_antenna()` path (or a spike-only builder that mirrors it),
+   not only the hand-built benchmark deck. Record canonical wire IDs, feed wire
+   and offset, load wire/offset, source segment, and segmentation overrides.
+2. Run `nec2c` and MoMWire `bs2` with the connector at 1/3/5 segments and the
+   driver/rod at 10/40 and finer. Align junctions and put the source on the
+   middle segment. Repeat at 2–3 rod lengths/capacitances around Cebik.
+3. Record Z, gain, AGT, pattern, runtime, and any refusal. Use the existing
+   gamma cross-engine tolerance (5 Ω / 0.3 dB / 0.05 AGT) and do not average
+   the methods or hide the split.
+4. Check the product path: `SimulationSpec` segmentation, parser/normalizer,
+   `LD` load, feed on a non-element wire, reports, and optimizer availability.
+5. Decide one of: **A** full-wave gamma with MoMWire only; **B** full-wave gamma
+   with both solvers and a visible `nec2c` warning; **C** equivalent network
+   only. Record the rejected options and the reason.
+6. Write the ADR: geometry, feed/capacitor topology, segmentation contract,
+   solver gate, evidence level, UI wording, DP/stacked/trap exclusion,
+   ADR-0036 amendment, and ADR-0060 unchanged.
+
+**Acceptance:** deterministic results; a convergence table; the ADR accepted;
+no production code; no new numerical reference; if the decision is **C**, close
+GM2–GM6 and update the deferred note; full gate green.
+
+**Likely files:** `docs/spikes/gamma-match-evaluation.md` (new), the ADR,
+`scripts/benchmark_solver_engines.py` (only if a reusable case is added), and
+the backlog/roadmap cross-links.
+
+### GM2 — Gamma domain geometry, feed/load, and schema (P3/conditional, M)
+
+**Status:** not started. **Depends on:** GM1 decision A/B; owner approval.
+
+**Scope:**
+
+- Add `YagiMatchType.GAMMA`; keep `NONE`/`BETA_HAIRPIN` unchanged.
+- Reuse `match_length_m` and `match_spacing_m` as the gamma rod length and
+  center-to-center spacing; document the gamma semantics in the field help.
+  Add `match_rod_diameter_m` and `match_capacitance_f` (positive; the initial
+  value is a heuristic, not a reference).
+- Build the driven element split at the feed and at the rod tap; add the gamma
+  rod, center connector, far connector short, and a `SeriesLoad` capacitor on
+  the center connector at the feed offset. The primary feed is on the center
+  connector, not the driven element.
+- Validate: straight driven element only; mutually exclusive with folded and
+  beta/hairpin; rod length shorter than the driven half-element; spacing
+  greater than the sum of the element and rod radii plus a clearance; rod
+  diameter positive; capacitance positive; tapered tips rejected; vertical
+  polarization either supported with the rotated geometry or rejected with an
+  explicit diagnostic; mast/guy wires do not collide with the gamma assembly.
+- Add the additive schema fields and migration from the next free schema;
+  round-trip and next-schema tests.
+
+**Tests:** domain builder wire IDs/topology, feed and load placement, validation
+matrix, schema migration/round-trip, geometry counts, and no regression for
+`none`, folded, and beta/hairpin.
+
+**Acceptance:** the canonical model contains the gamma wires, source, and
+series capacitor; the feed is on the connector; beta/folded/none are unchanged;
+full gate green.
+
+### GM4 — Solver policy, capability gating, and result identity (P3/conditional, S–M)
+
+**Status:** not started. **Depends on:** GM1; GM2 soft.
+
+**Scope:** implement the GM1 decision at the model/spec layer, not by family
+name or wire-ID sniffing.
+
+- **MoMWire-only:** `nec2c.validate` returns an explicit error before solve;
+  the UI disables the gamma run or explains the solver switch; the equivalent
+  network is offered. No auto-switch, no silent fallback.
+- **Both solvers:** `nec2c` returns a warning with the published method bias;
+  MoMWire returns the experimental/basis note. Each result records solver,
+  version, basis, and experimental status. No mixing inside one run,
+  comparison, or optimization.
+- Add/record a capability or spec requirement rather than inspecting gamma wire
+  IDs. Keep the default `nec2c` path unchanged for non-gamma models.
+
+**Tests:** `nec2c` gamma error/warning; MoMWire success; missing worker/extra;
+solver switching and comparison invalidation; optimizer behavior; metadata and
+report identity; no silent fallback; non-gamma regression.
+
+**Acceptance:** the policy is explicit and visible; no default-solver change for
+existing models; no solver mixing or fallback; full gate green.
+
+### GM3 — Gamma UI, scene, help, reports, and feed connection (P3/conditional, M)
+
+**Status:** not started. **Depends on:** GM2; GM4 soft.
+
+**Scope:**
+
+- Add the gamma choice to the Yagi match selector and the conditional rod
+  length, spacing, diameter, and capacitance fields; keep units and validation
+  consistent with the domain.
+- Replace the "gamma not modeled" note with an experimental explanation, the
+  solver policy, and the equivalent-network fallback. Add English and Spanish
+  help, update the help manifest, and pass the help coverage tests.
+- Draw the canonical gamma wires in the geometry scene; include them in the
+  default view and the scene summary. Add the scene contract/default-view tests.
+- Add `FeedTopology.GAMMA` and the constructive terminals (center conductor to
+  the rod through the capacitor; shield to the driven-element center); amend
+  ADR-0036. Add the feed-connection dialog and construction-sheet coverage.
+- Add design-summary, construction-sheet, PDF/ZIP, and CSV rows for the gamma
+  rod, spacing, diameter, capacitance, feed topology, solver limitation, and
+  "experimental / no measured reference".
+- No catalog route; this is a Yagi variant.
+
+**Tests:** form/retranslate/units, help coverage, scene contract/default,
+feed-connection detail, design-summary/construction/PDF/CSV, and the geometry
+and reporting matrices.
+
+**Acceptance:** every visible surface shows the gamma assembly and its limits;
+EN/ES help is complete; no untranslated strings; full gate green.
+
+### GM5 — Gamma optimizer descriptor and numerical QA (P3/conditional, M)
+
+**Status:** not started. **Depends on:** GM2–GM4.
+
+**Scope:**
+
+- Extend the Yagi family optimizer descriptor with bounded gamma variables:
+  rod length, spacing, capacitance, and optionally rod diameter. Add spacing,
+  length, capacitance, and collision constraints; keep the fixed segmentation
+  policy so the optimizer does not chase segmentation noise.
+- Keep the budget, determinism, field-coverage, and Apply Best contracts. If a
+  trustworthy descriptor is not possible, return an explicit unavailable reason
+  and do not silently optimize the beta/hairpin variables.
+- Add a deterministic convergence/sensitivity QA case for the Cebik geometry
+  and a solver QA case on `nec2c`/MoMWire according to the GM1 policy.
+
+**Tests:** registry/field coverage, bounds/constraints, budget, determinism,
+Apply Best, solver QA, and the gamma convergence case.
+
+**Acceptance:** the descriptor is complete or explicitly unavailable; no invalid
+candidates; no numerical-noise chasing; full gate green.
+
+### GM6 — Evidence, documentation, QA, and closure (P3/conditional, S)
+
+**Status:** not started. **Depends on:** GM2–GM5.
+
+**Scope:**
+
+- Add/update the gamma evidence entry: B for the Cebik published comparator,
+  C for the product geometry/optimizer, no A and no accuracy claim. Record the
+  method split and the lack of measurement.
+- Update `VALIDATION_PLAN`, `EVIDENCE_AUDIT`, `USER_GUIDE`, `DOMAIN_MODEL`,
+  `ROADMAP` item 6, the deferred table, ADR-0036 (amendment), ADR-0060
+  (cross-link only), `GEOMETRY_PRESENTATION` if the scene changes, `CHANGELOG`,
+  and `STATUS`.
+- Run the full gate and the offscreen visual QA matrix: light/dark, EN/ES,
+  125%/150%; real desktop scaling optional. Run the solver matrix and the
+  release QA note if the feature ships.
+- Close the track or record the no-go decision and keep the equivalent network
+  as the product path.
+
+**Acceptance:** docs are consistent; no stale "gamma not modeled" text remains;
+the evidence level is explicit; full gate green; the track is closed or
+explicitly deferred.
+
+### Cross-cutting acceptance
+
+- Full gate: `uv run ruff check .`, `uv run ruff format --check .`,
+  `uv run mypy`, `uv run mypy --config-file mypy_ui.ini`, `uv run pytest`.
+- No default-solver change, no solver mixing, no silent fallback, no per-antenna
+  solver preference.
+- No gamma in DP/stacked/trap; ADR-0060 remains in force for DP.
+- No new runtime dependency; no numeric reference invented; no promotion or
+  "high accuracy" label while MW3 is waived.
+- Every new field, scene, report row, and primary action has EN/ES help and
+  help-coverage coverage.
+- Existing model results and non-gamma tests remain unchanged.
+
+### Risks and mitigations
+
+- **Segmentation sensitivity:** GM1 records convergence; gamma wires use
+  explicit aligned overrides; no optimizer without a fixed policy.
+- **Solver-policy friction:** GM1 decides; the UI offers the equivalent
+  network; no silent switch.
+- **Evidence overclaim:** B/C labels; no A; visible limitations.
+- **Scope creep:** single Yagi only; DP/stacked/trap are separate decisions.
+- **Schema churn:** additive fields and the next free version; no reserved
+  version.
+- **Freeze conflict:** the track is a variant of an existing family; obtain the
+  ADR-0068 owner exception before GM2.
+
+### Order and effort summary
+
+| Item | Priority | Size | Depends on | Outcome |
+|---|---|---|---|---|
+| GM1 | P2 | S | MW1–MW8; owner approval | Spike/ADR and product-path decision |
+| GM2 | P3/conditional | M | GM1 A/B; owner approval | Gamma domain geometry, feed/load, schema |
+| GM4 | P3/conditional | S–M | GM1; GM2 soft | Solver policy, gating, and identity |
+| GM3 | P3/conditional | M | GM2; GM4 soft | UI, scene, help, reports, feed connection |
+| GM5 | P3/conditional | M | GM2–GM4 | Optimizer descriptor and numerical QA |
+| GM6 | P3/conditional | S | GM2–GM5 | Evidence, docs, QA, closure |
+
+Indicative effort: GM1 3–5 days; GM2 5–8 days; GM4 2–4 days; GM3 5–8 days;
+GM5 4–6 days; GM6 2–3 days. The total is about 3–4 weeks at the project's
+quality bar; it is not a one-day change.
+
+### Likely files
+
+- Domain: `src/antennadesk/domain/antennas/yagi.py`,
+  `domain/design/feed_connection.py`, `domain/design/evidence.py`,
+  `domain/optimization/families/yagi.py`.
+- Application/simulation: `application/simulation_specs.py`,
+  `application/discretization.py` (only if segmentation hooks are needed),
+  `simulation/nec2/input_writer.py` (only if the existing `LD`/`EX` path needs a
+  fix), `simulation/nec2/solver.py`, `simulation/momwire/solver.py`.
+- Persistence: `persistence/schema.py`, `persistence/constants.py`.
+- UI/reporting: `ui/widgets/yagi_form.py`, `ui/geometry/builder.py`,
+  `ui/geometry/views.py`, `ui/i18n.py`, `ui/help.py`, `ui/report_i18n.py`,
+  `ui/evidence_i18n.py`, `reporting/design_summary.py`,
+  `reporting/construction_sheet.py`, `reporting/construction_package.py`,
+  `reporting/csv_export.py`.
+- Tests: domain, persistence, application, simulation/`nec2c`/MoMWire, UI,
+  geometry, reporting, and help-coverage suites.
+- Docs: the ADR, `docs/spikes/gamma-match-evaluation.md`, `VALIDATION_PLAN`,
+  `EVIDENCE_AUDIT`, `USER_GUIDE`, `DOMAIN_MODEL`, `ROADMAP`, `STATUS`,
+  `CHANGELOG`, and this backlog.
+
 ## Historical design notes
 
 Completed design notes, research, and historical sequencing are archived:
@@ -8940,7 +9251,7 @@ decision:
 | Near-field and RF exposure (DL4) | Canceled 2026-11-24; not relevant enough to the amateur design workflow for the required safety-claim work | [`ROADMAP.md`](ROADMAP.md) |
 | Fan-dipole angle optimization and an explicit per-element feed model | Needs a different antenna model, not another scalar correction | [`ROADMAP.md`](ROADMAP.md), [`FAN_DIPOLE_CALIBRATION.md`](FAN_DIPOLE_CALIBRATION.md) |
 | Measured or optimized 20/10 m fan-dipole preset | Needs a traceable source or measurement | [`ROADMAP.md`](ROADMAP.md) |
-| Gamma match for the Yagi | NEC-2 is unreliable for close-spaced gamma assemblies; the beta/hairpin match is implemented. The product path is an equivalent gamma network to be scoped separately; full-wave gamma is gated behind the MW1–MW8 solver track. | [`ROADMAP.md`](ROADMAP.md) item 6, §Optional high-fidelity solver track |
+| Gamma match for the Yagi | The recorded product path is the equivalent L/Pi/T network. MoMWire enables a separate, conditional evaluation of a full-wave gamma; GM1 is a bounded spike/ADR and GM2–GM6 start only after its decision and owner approval. No measured gamma reference; NEC-2/NEC-4 share the published method bias. | [`ROADMAP.md`](ROADMAP.md) item 6, §Yagi gamma-match evaluation (GM1–GM6), [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md) |
 | Boom-mounting correction | No universal published model. DL5 models the boom, mast, tower, and guy wires as conductors; an empirical correction factor remains deferred. | [`ROADMAP.md`](ROADMAP.md) item 14 and §DL5, [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Conductive crossed-Yagi boom and polarization validation (DP5) | Needs the DL5 boom ADR/spike and a traceable crossed-Yagi reference or measurement; DP5 is blocked and must not invent a correction factor | §DP5, [`ROADMAP.md`](ROADMAP.md), [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Report-specific metric selection for power, directivity, and realized gain | The UI selector exists; export-specific selection is optional | [`ROADMAP.md`](ROADMAP.md) |

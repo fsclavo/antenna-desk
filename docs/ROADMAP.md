@@ -208,7 +208,10 @@ implemented and published in 0.17.0. See
 
 The preference is application-level, not per antenna. Capability gating is per
 model/spec; unsupported designs do not silently fall back. The existing gamma
-equivalent-network path is independent and is not blocked by this track.
+equivalent-network path is independent and is not blocked by this track. A
+separate conditional full-wave gamma evaluation (GM1–GM6) is registered in the
+backlog; it is not part of this track, keeps the equivalent network as the
+product path, and needs its own ADR and owner decision.
 
 ## Milestones
 
@@ -371,7 +374,7 @@ point; `C` is structural/experimental only.
 | 3 | Elevated radials / ground screen | Modification of `vertical` | S–M | High | B/A | **Implemented on 2026-11-06; uniform droop added 2026-11-24:** the vertical editor has no-radial, ground-radial, elevated-radial, and dense ground-screen starting presets over the existing radial fields, plus one uniform downward droop with physical radial length. The screen remains a dense radial approximation, not a bonded mesh; no performance claim. See ADR-0052. |
 | 4 | Magnetic loop | New family | L | High | B/C; A only with an exact published design | **Implemented on 2026-11-07:** first-class tuned small loop with a top gap, ideal series capacitor and ESR, conductor-loss simulation, efficiency reporting, SWR-bandwidth reporting, and a dedicated editor. A coupling loop and detailed capacitor loss model remain limitations. |
 | 5 | Yagi folded driven element | Modification of `yagi` | M | Medium | B/A | **Implemented on 2026-11-07:** optional two-conductor folded driven element with end connectors and adjustable spacing. The published NBS preset can be loaded with the folded element; feed impedance remains a tuning result, not a reference value. |
-| 6 | Gamma / beta / hairpin match | Modification of `yagi` | M | Medium | B/A | **Partially implemented on 2026-11-07:** beta/hairpin geometry with a split driven element, shorted stub, and adjustable length/spacing. Gamma is deliberately deferred because NEC-2 close-spaced gamma assemblies are unreliable; use the matching-network dialog for an equivalent. |
+| 6 | Gamma / beta / hairpin match | Modification of `yagi` | M | Medium | B/A (beta); B/C (gamma) | **Partially implemented on 2026-11-07:** beta/hairpin geometry with a split driven element, shorted stub, and adjustable length/spacing. Gamma is deliberately deferred because NEC-2 close-spaced gamma assemblies are unreliable; use the matching-network dialog for an equivalent. **2026-12-11:** a conditional full-wave gamma evaluation (GM1–GM6) is registered in the backlog; the product path remains the equivalent network, and GM1 decides whether MoMWire makes a full-wave option viable. |
 | 7 | Balun/unun with losses | Cross-cutting model | M | High | B/C | **Implemented on 2026-11-07:** project-level matched insertion loss with a power-law frequency fit. It reduces realized gain and is reported per frequency; it does not alter geometry, impedance, or SWR. Apply it to EFHW, OCFD, G5RV, T2FD, or any other design. |
 | 8 | Capacity hat / top-loaded vertical | Modification of `vertical` | M | High | B/A | **Implemented:** the vertical template already has a capacitive top hat and loading coil. Reports, construction sheet, and scene summary now expose the hat geometry, with a dedicated scene contract case. The hat remains an application starting point, not an independently validated loading design. |
 | 9 | Explicit EFHW presets for the existing EndFed + OCFD/G5RV variants | Presets/UX, not a new family | S | Medium–high | A/B | **Implemented on 2026-11-07:** the EndFed editor is labeled EFHW, exposes 40/20/10 m preset buttons using the published 66/33/16 ft lengths and 49:1 transformer, and keeps the existing harmonic band plan. OCFD/G5RV variants remain presets. |
