@@ -3,7 +3,7 @@
 **Updated:** 2026-12-11
 
 <!-- current-state:start -->
-**Latest published release:** `0.20.0` (2026-12-10); **0.20.1 prepared**
+**Latest published release:** `0.20.0` (2026-12-10); **0.21.0 prepared**
 **Development schema:** `79`
 **Container version:** `2`
 **Current test baseline:** 5,876 passed, 1 skipped (2026-12-11)
@@ -67,12 +67,12 @@
   finite-ground model can still report a negative resistance for this flat loop
   below about 1 m; the documentation recommends raising the base height for
   finite-ground simulations.
-- **0.20.1 is prepared 2026-12-11.** It publishes PF4 (sparse pattern save),
+- **0.21.0 is prepared 2026-12-11.** It publishes PF4 (sparse pattern save),
   FD1–FD5 (vertical-plane folded dipole, schema 79, 8 m preset), UX81 (Currents
   in mA), AQ1–AQ9 (architecture extraction), UX74–UX80 (contextual help), and
   the FD5 visual/localization fixes. No solver or numerical-reference change;
   the tag workflow will rebuild the native packages. See
-  [`RELEASE_QA_0.20.1.md`](archive/releases/RELEASE_QA_0.20.1.md).
+  [`RELEASE_QA_0.21.0.md`](archive/releases/RELEASE_QA_0.21.0.md).
 - 0.20.0 is published with UX69–UX72. 0.19.0 and earlier are published; see
   [`CHANGELOG.md`](../CHANGELOG.md) and [`archive/releases/`](archive/releases/)
   for the release history.
@@ -84,10 +84,10 @@
 
 ## Next
 
-1. Tag and publish **0.20.1** after the prepared release commit is green, then
+1. Tag and publish **0.21.0** after the prepared release commit is green, then
    verify the published checksums. The offscreen 125%/150% font-scaling smoke
    passed; a real desktop scaling pass remains optional. See
-   [`RELEASE_QA_0.20.1.md`](archive/releases/RELEASE_QA_0.20.1.md).
+   [`RELEASE_QA_0.21.0.md`](archive/releases/RELEASE_QA_0.21.0.md).
 2. AQ9's visible result-tab slices are done; the hidden sources table and
    reporting row builders need a named feature/defect trigger. AQ10 needs one
    release after the freeze and an owner-approved pilot family. AQ4's manual

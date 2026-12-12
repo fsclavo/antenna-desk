@@ -1,8 +1,8 @@
-# AntennaDesk 0.20.1 release QA
+# AntennaDesk 0.21.0 release QA
 
-- **Version:** `0.20.1`
+- **Version:** `0.21.0`
 - **Date prepared:** 2026-12-11
-- **Tag:** `v0.20.1` (pending)
+- **Tag:** `v0.21.0` (pending)
 - **Release:** pending
 - **Workflow:** pending
 - **Status:** prepared, not tagged or published
@@ -45,7 +45,7 @@
 ## Validation
 
 - Full suite: **5,876 passed, 1 skipped** (the Windows-only console-hiding
-  check) in 609.92 s.
+  check) in 594.31 s.
 - `uv run ruff check .` — pass.
 - `uv run ruff format --check .` — pass.
 - `uv run mypy` — pass.
@@ -78,12 +78,12 @@
 
 ## Local pre-tag packaging
 
-- [x] `antennadesk-0.20.1-py3-none-any.whl`
-  (`7d5b9f6391264245fcff0c97af047b01c80e96d93f1b72b8fc35d59e987a044c`);
-  clean-venv import reports `0.20.1`; the offscreen module entry point reports
-  `0.20.1`.
-- [x] `antennadesk-0.20.1.tar.gz`
-  (`e228deb40827e424be7cfd2c8d5ce12781ccb16901cf9a482db304969596695f`).
+- [x] `antennadesk-0.21.0-py3-none-any.whl`
+  (`41dea56a20f624665a026858e311e3ae1c36a865d2c9cbef95104785c67ab2bf`);
+  clean-venv import reports `0.21.0`; the offscreen module entry point reports
+  `0.21.0`.
+- [x] `antennadesk-0.21.0.tar.gz`
+  (`c9a5093212952df9fcdf4764045d280b20db08f81da3e1b191ea40b9cec53bff`).
 - [ ] Native AppImage, Debian, and Windows packages: the tag workflow builds
   them and runs the frozen and installed smoke tests.
 
@@ -92,10 +92,10 @@ the authoritative artifacts and checksums.
 
 ## Publication checklist (pending)
 
-- [ ] Tag `v0.20.1` and run the release workflow.
+- [ ] Tag `v0.21.0` and run the release workflow.
 - [ ] Verify all published assets and SHA-256 checksums.
-- [ ] Install the published wheel in a clean venv and import `0.20.1`.
-- [ ] Verify the AppImage and Debian launchers report `0.20.1` and resolve the
+- [ ] Install the published wheel in a clean venv and import `0.21.0`.
+- [ ] Verify the AppImage and Debian launchers report `0.21.0` and resolve the
   bundled `nec2c` and MoMWire worker.
 - [ ] Verify the Windows installer, portable zip, frozen executable, and
   installed-app smoke tests.

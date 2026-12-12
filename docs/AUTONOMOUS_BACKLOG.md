@@ -1,7 +1,7 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-11
-**Status:** active execution queue after the 0.20.0 release; **0.20.1 is
+**Status:** active execution queue after the 0.20.0 release; **0.21.0 is
 prepared.** PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product slice is queued. **AQ1–AQ8 are
 implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
@@ -1920,7 +1920,7 @@ passed, 1 skipped in 606.35 s. No schema, container version, solver, domain, or
 numerical change.
 
 **Effort:** S (roughly half a day: one writer change plus focused persistence
-tests and the full gate). **Release:** included in **0.20.1**. Do not mix this
+tests and the full gate). **Release:** included in **0.21.0**. Do not mix this
 fix with FD2 or the AQ9 slices.
 
 ## Project file operation consistency and responsiveness (PIO1–PIO8, planned 2026-12-02)
@@ -7219,7 +7219,7 @@ EN/ES visual matrix passed, with the desktop font-scaling smoke still pending.
 The visual QA found and fixed the clipped spacing-inset dimension and ground
 bleed-through, the unreadable construction-sheet preview in dark mode, and the
 missing Spanish report labels for the vertical type and simulation rows. Full
-gate: 5,876 passed, 1 skipped in 609.92 s. No solver, family, dependency, or
+gate: 5,876 passed, 1 skipped in 594.31 s. No solver, family, dependency, or
 numerical-reference change beyond the vertical geometry itself.
 
 ### Order and effort summary

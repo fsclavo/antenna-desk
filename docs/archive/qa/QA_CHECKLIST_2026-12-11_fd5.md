@@ -23,7 +23,7 @@
 - [x] Pattern horizontal wire-axis marker and antenna-orientation tests
 - [x] Design summary, construction sheet, report localization, and optimizer
       label tests
-- [x] Full gate: **5,876 passed, 1 skipped** in 609.92 s; the skip is the
+- [x] Full gate: **5,876 passed, 1 skipped** in 594.31 s; the skip is the
       Windows-only console-hiding test
 - [x] `uv run ruff check .`
 - [x] `uv run ruff format --check .`
