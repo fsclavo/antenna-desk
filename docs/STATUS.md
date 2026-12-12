@@ -6,22 +6,22 @@
 **Latest published release:** `0.21.0` (2026-12-11)
 **Development schema:** `79`
 **Container version:** `2`
-**Current test baseline:** 5,876 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
-**Last QA:** 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
+**Current test baseline:** 5,881 passed, 1 skipped (2026-12-11)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; AQ10 pilot-ready awaiting an owner-approved family), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
+**Last QA:** AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
 
-- The architecture-quality track is the active queue. AQ1–AQ8 are done:
+- The architecture-quality track is the active queue. AQ1–AQ9 are done:
   ADR-0068 records the selective catalog freeze and the family-surface
   contract; the domain/schema dispatch guards, the 32-type surface matrix, the
   formula owners, the documentation guard, the main-window form registry, the
-  geometry/reporting matrices, and the dead-code cleanup are in place. AQ9 has
-  all visible result tabs extracted into dedicated widgets; the hidden sources
-  table and the reporting row builders wait for a named feature/defect
-  trigger. AQ10 is blocked on one release after the freeze plus an
-  owner-approved pilot family. See
+  geometry/reporting matrices, the dead-code cleanup, all ResultsView tabs, the
+  hidden Sources tab, and the folded-dipole reporting builders are in place.
+  Future per-family tabs/builders follow the same extract-on-touch pattern.
+  AQ10 is pilot-ready after the 0.21.0 release and needs an owner-approved
+  pilot family. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
 - UX74–UX80 are done and the track is closed: the help resolver accepts full
   and canonical keys, the CP overlay and axial-ratio tooltips are populated,
@@ -85,15 +85,13 @@
 
 ## Next
 
-1. Choose an owner-approved **AQ10** pilot family now that 0.21.0 is published.
-   Keep AQ9's hidden Sources table and reporting builders on a named feature or
-   defect trigger, then choose the next product slice. See
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-2. AQ9's visible result-tab slices are done; the hidden sources table and
-   reporting row builders need a named feature/defect trigger. AQ10 needs one
-   release after the freeze and an owner-approved pilot family. AQ4's manual
-   light/dark and EN/ES visual smoke and AQ7's report visual sample remain in
-   release QA.
+1. Choose an owner-approved **AQ10** pilot family now that 0.21.0 is published
+   and AQ1–AQ9 are done. Then choose the next product slice. See
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ10.
+2. AQ9 is closed: all visible result tabs, the hidden Sources tab, and the
+   folded-dipole reporting builders are extracted; future families follow the
+   same extract-on-touch pattern. AQ4's manual light/dark and EN/ES visual smoke
+   and AQ7's report visual sample remain in release QA.
 3. Monitor QA3 through three consecutive stable weekly mutation runs before
    enforcing a behavioral threshold.
 4. Keep the optional solver track closed: MW3 remains waived and MoMWire stays

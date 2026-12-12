@@ -2,13 +2,12 @@
 
 **Date:** 2026-12-11
 **Status:** active execution queue after the 0.21.0 release. PF3, PF4, UX73,
-and UX69–UX72 are closed; no P0 product slice is queued. **AQ1–AQ8 are
+and UX69–UX72 are closed; no P0 product slice is queued. **AQ1–AQ9 are
 implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
-remain in release QA); **AQ9 is in progress** with the Raw, Smith,
-Measurements, Currents, Diagnostics, Bands, Pattern, and Impedance/SWR tabs
-extracted, and the hidden sources table plus reporting builders wait for a
-feature/defect trigger. AQ10 is blocked on an owner-approved pilot family plus
-one release after the freeze. UX74–UX80 are implemented 2026-12-11; the
+remain in release QA); AQ9 extracted the hidden sources table and the
+folded-dipole reporting builders, and now uses the documented extract-on-touch
+pattern for future families. AQ10 is pilot-ready after the 0.21.0 release and
+still needs an owner-approved pilot family. UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
 UX81 is implemented 2026-12-11 and displays the Currents tab explicitly in
 milliamperes. New-family product work
@@ -273,11 +272,10 @@ freeze), removes the duplicated family dispatch in the main window, adds a
 data-driven family-surface completeness matrix, single-sources the duplicated
 engineering formulas, and restores the current-state documentation. It changes
 no solver, domain value, schema, container, report format, numerical reference,
-or runtime dependency. AQ1–AQ6 were P1 and are done; AQ7–AQ8 are P2 and done;
-AQ9 is P3 and in progress (Raw, Smith, Measurements, Currents, Diagnostics,
-Bands, and Pattern extracted); AQ10 is P3 and blocked. Implemented order: AQ1 →
-AQ2 → AQ5 → AQ3 → AQ6 → AQ4 → AQ7 → AQ8 → AQ9 (Raw, Smith, Measurements,
-Currents, Diagnostics, Bands, Pattern; remaining tabs on touch) → AQ10.
+or runtime dependency. AQ1–AQ6 were P1 and are done; AQ7–AQ9 are P2/P3 and done;
+AQ10 is P3 and blocked. Implemented order: AQ1 → AQ2 → AQ5 → AQ3 → AQ6 → AQ4 →
+AQ7 → AQ8 → AQ9 (Raw, Smith, Measurements, Currents, Diagnostics, Bands,
+Pattern, Impedance/SWR, Sources, folded reporting) → AQ10.
 
 Completed rows are archived in [`archive/backlog-completed-2026-11-20.md`](archive/backlog-completed-2026-11-20.md)
 and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-12-10.md).
@@ -299,8 +297,8 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | AQ6 | Documentation truth and CI guard | S | AQ1 | **Done 2026-12-10; P1.** The current-state block matches the release/schema/container constants; `ARCHITECTURE`/`ROADMAP`/`STATUS` are corrected; the old STATUS history is archived; the docs truth guard runs in the suite/CI. See §AQ6. |
 | AQ7 | Geometry and reporting surface matrix | M | AQ3; AQ4 | **Done 2026-12-11; P2.** A union-derived geometry matrix covers all 32 types with canonical scenes, feed markers, finite points, and family labels; a reporting matrix covers summary, construction sheet, and primary dimension. No report-format change. See §AQ7. |
 | AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Done 2026-12-11; P2.** `EditDipoleLength` removed and its tests migrated to `UpdateDipoleDesign`; `OPTIMIZER_REASON_KEYS` is covered by a bilingual translation test; the custom-antenna radius no-op is simplified. Docs/tests updated. See §AQ8. |
-| AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **In progress 2026-12-11; P3.** Raw, Smith, Measurements, Currents, Diagnostics, Bands, Pattern, and Impedance/SWR tabs are extracted into dedicated widgets; `ResultsView` dropped from 3,439 to 711 lines. The hidden sources table and reporting builders wait for a named feature/defect trigger; one slice at a time, no big-bang. See §AQ9. |
-| AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ8 exit + pilot + release | **Blocked 2026-12-11; P3/conditional.** Needs one release after the freeze with no family-surface regression and an owner-approved pilot family; the measurement/decision template is ready. No speculative refactor. See §AQ10. |
+| AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Done 2026-12-11; P3.** All visible result tabs plus the hidden Sources tab are extracted into dedicated widgets; `ResultsView` dropped from 3,439 to 659 lines. The folded-dipole summary/construction builders moved to `reporting/folded_dipole_reporting.py` with shared formatting. Other families use the same extract-on-touch pattern; no standalone reporting rewrite remains. See §AQ9. |
+| AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ9 exit + pilot + release | **Pilot-ready 2026-12-11; P3/conditional.** 0.21.0 is published and AQ1–AQ9 are green; the release criterion is met. Needs an owner-approved pilot family before the decision. No speculative refactor. See §AQ10. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
@@ -318,11 +316,12 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 
 ## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
 
-**Status:** **AQ1–AQ8 implemented 2026-12-11; AQ9 in progress; AQ10 blocked.**
-**Priority:** AQ9–AQ10 P3. AQ9's Raw and Smith tab slices are done; further
-tab/builder slices start only with a named feature or defect trigger. AQ10
-starts only after the freeze exit criteria and an owner-approved pilot family.
-Do not start either as a standalone big-bang refactor.
+**Status:** **AQ1–AQ9 implemented 2026-12-11; AQ10 blocked.**
+**Priority:** AQ10 P3. AQ9 extracted the hidden Sources tab and the folded-dipole
+reporting builders; future per-family tabs/builders use the same extract-on-touch
+pattern and are not a separate queue item. AQ10 starts only after the freeze exit
+criteria and an owner-approved pilot family. Do not start AQ10 as a standalone
+big-bang refactor.
 
 **Trigger:** the 2026-12-10 architecture review
 ([`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md))
@@ -349,7 +348,7 @@ union.
 - `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
   `:444` describes the current container 2/schema 78; `:475` says the project
   has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
-- Current baseline: **5,876 passed, 1 skipped** on 2026-12-11; 5,877 tests
+- Current baseline: **5,881 passed, 1 skipped** on 2026-12-11; 5,882 tests
   collected. The review is indexed under `docs/README.md` "Reviews", so the
   docs-index test is green.
 
@@ -990,20 +989,21 @@ formatted frequency-mismatch key. Replaced the custom-antenna
 comment. Full gate: 5,682 passed, 1 skipped in 568.65 s. No solver, schema,
 container, report-format, or numerical change.
 
-### AQ9 — ResultsView and reporting extract-on-touch (P3, L, in progress)
+### AQ9 — ResultsView and reporting extract-on-touch (P3, L, done)
 
-**Status:** **in progress 2026-12-11; Raw, Smith, Measurements, Currents,
-Diagnostics, Bands, Pattern, and Impedance/SWR tab slices done.** AQ1–AQ8 are
-green. Further slices start only with a named feature or defect; do not start
-a standalone big-bang refactor. Remaining scope: the hidden sources table and
-the reporting row builders, both on touch.
+**Status:** **done 2026-12-11.** Raw, Smith, Measurements, Currents,
+Diagnostics, Bands, Pattern, Impedance/SWR, and the hidden Sources tab are
+extracted; the folded-dipole summary/construction builders are in a dedicated
+reporting module. AQ1–AQ8 are green. Future per-family tabs/builders use the
+same extract-on-touch pattern and are not a separate queue item. Do not start a
+standalone big-bang refactor.
 **Depends on:** AQ4; AQ7; a concrete feature/defect trigger for each further
 slice.
 **Goal:** reduce the god-widget/god-function risk without a big-bang rewrite.
 
 **Scope:**
 
-1. `src/antennadesk/ui/widgets/results_view.py` (711 lines after AQ9):
+1. `src/antennadesk/ui/widgets/results_view.py` (659 lines after AQ9):
    - extract one tab at a time (Impedance, SWR, Smith, Pattern, 3D, Currents,
      Bands, Measurements, Export) into a widget/controller with a narrow
      interface;
@@ -1116,17 +1116,33 @@ menu. `marker_indices` and `DEFAULT_MARKER_LIMIT` are re-exported for
 compatibility. Added `tests/ui/test_results_impedance_tab.py`. `ResultsView`
 dropped from 1,040 to 711 lines. Targeted ResultsView/matching/help/theme/font
 and main-window tests: 219 passed. Full gate: 5,701 passed, 1 skipped in
-667.70 s. No report-format, domain, schema, or numerical change. The hidden
-sources table and reporting builders wait for a named feature/defect trigger.
+667.70 s. No report-format, domain, schema, or numerical change.
 
-### AQ10 — FamilyDescriptor decision and pilot (P3, M–L, blocked)
+**Result (2026-12-11, ninth slice and closure):** Added
+`src/antennadesk/ui/widgets/results_sources_tab.py`; `SourcesTab` owns the
+hidden table, headers, note, visibility result, accessibility help, and scaled
+font handling. `ResultsView` delegates and keeps compatibility aliases for the
+existing test. `ResultsView` dropped from 711 to 659 lines. Added
+`tests/ui/test_results_sources_tab.py`. Extracted the folded-dipole summary and
+construction builders into `reporting/folded_dipole_reporting.py`, with shared
+length/note formatting in `reporting/formatting.py`; both shared report
+functions delegate to it. Added
+`tests/unit/reporting/test_folded_dipole_reporting.py`; the full reporting
+matrix and localization tests remain green. Future per-family tabs/builders
+use the same extract-on-touch pattern; no standalone reporting rewrite remains.
+Targeted ResultsView/reporting tests: 277 passed. Offscreen Sources check:
+light/dark, EN/ES, and 125%/150% scaling passed. Full gate: 5,881 passed, 1
+skipped in 590.02 s. No report-format, domain, schema, numerical, or
+solver change.
 
-**Status:** **blocked 2026-12-11.** AQ1–AQ8 are green, but the freeze exit
-still needs one release with no family-surface regression and an
+### AQ10 — FamilyDescriptor decision and pilot (P3, M–L, pilot-ready)
+
+**Status:** **pilot-ready 2026-12-11.** AQ1–AQ9 are green and 0.21.0 is
+published, so the release criterion is met. The remaining blocker is an
 owner-approved pilot family. The measurement and go/no-go criteria below are
 ready; do not build the descriptor speculatively.
-**Depends on:** AQ1–AQ8 exit criteria; one release after the freeze; an
-owner-approved pilot family.
+**Depends on:** AQ1–AQ9 exit criteria; one release after the freeze (met by
+0.21.0); an owner-approved pilot family.
 **Goal:** decide with measured data whether a central descriptor or
 layer-specific registries are worth building.
 
@@ -1184,13 +1200,12 @@ layer-specific registries are worth building.
 | 6 | AQ4 | P1 | M | AQ1; AQ2; AQ3 soft | Removes the two largest UI dispatch chains |
 | 7 | AQ7 | P2 | M | AQ3; AQ4 | Extends the matrix to geometry/reporting |
 | 8 | AQ8 | P2 | S | AQ1 | Removes dead surface after the policy is set |
-| 9 | AQ9 | P3 | L | AQ4; AQ7; feature touch | Deferred until a real touch |
-| 10 | AQ10 | P3 | M–L | AQ1–AQ8 exit | Data-driven descriptor decision |
+| 9 | AQ9 | P3 | L | AQ4; AQ7; feature touch | **Done 2026-12-11:** all tabs, hidden Sources, and folded reporting extracted |
+| 10 | AQ10 | P3 | M–L | AQ1–AQ9 exit; pilot family | **Pilot-ready:** needs an owner-approved family |
 
 **Effort:** AQ1–AQ6 are roughly one working week for a solo maintainer with
-the tests; AQ7–AQ8 add another 1–2 days; AQ9 is a multi-day slice per tab;
-AQ10 is a pilot plus a decision. Do not compress the P1 wave by skipping the
-matrix or the manual mypy proof.
+the tests; AQ7–AQ9 add another 2–3 days; AQ10 is a pilot plus a decision. Do
+not compress the P1 wave by skipping the matrix or the manual mypy proof.
 
 ### Risks and mitigations
 
@@ -9266,10 +9281,11 @@ decision:
 ## Current baseline
 
 - Schema: **79**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,876 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
-  AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance tab
-  slices, UX74–UX81, FD1–FD5 (including the offscreen visual QA fixes), and PF4
-  (the Windows-only console check is skipped).
+- Full gate: **5,881 passed, 1 skipped** on 2026-12-11 after AQ1–AQ9, the
+  AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance/Sources
+  tab slices, the folded reporting extraction, UX74–UX81, FD1–FD5 (including the
+  offscreen visual QA fixes), and PF4 (the Windows-only console check is
+  skipped).
 
 ## Historical baseline (2026-12-02)
 

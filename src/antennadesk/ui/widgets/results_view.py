@@ -9,13 +9,11 @@ from pathlib import Path
 from uuid import UUID
 
 import pyqtgraph as pg
-from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtCore import QEvent, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
-    QLabel,
     QMenu,
-    QTableWidget,
     QTableWidgetItem,
     QTabWidget,
     QVBoxLayout,
@@ -34,7 +32,6 @@ from ...domain.simulation.result import (
     SimulationResult,
 )
 from ..fonts import apply_plot_fonts
-from ..help import apply_help
 from ..i18n import Translator
 from ..theme import theme_colors
 from ..units import DisplayUnits
@@ -49,6 +46,7 @@ from .results_measurements_tab import MeasurementsTab
 from .results_pattern_tab import PatternTab
 from .results_raw_tab import RawTab
 from .results_smith_tab import SmithTab
+from .results_sources_tab import SourcesTab
 
 
 class ResultsView(QWidget):
@@ -136,15 +134,9 @@ class ResultsView(QWidget):
         self._smith_match_edit = self._smith_tab._smith_match_edit
         self._smith_match_controls = self._smith_tab._smith_match_controls
 
-        self._sources_tab = QWidget(self)
-        self._sources_table = QTableWidget(0, 8, self._sources_tab)
-        self._configure_table(self._sources_table)
-        self._sources_note = QLabel(self._sources_tab)
-        self._sources_note.setWordWrap(True)
-        sources_layout = QVBoxLayout(self._sources_tab)
-        sources_layout.setContentsMargins(0, 0, 0, 0)
-        sources_layout.addWidget(self._sources_note)
-        sources_layout.addWidget(self._sources_table)
+        self._sources_tab = SourcesTab(translator, self)
+        self._sources_table = self._sources_tab._table
+        self._sources_note = self._sources_tab._note
 
         self._pattern_frequency = self._pattern_tab._pattern_frequency
         self._pattern_frequency_label = self._pattern_tab._pattern_frequency_label
@@ -281,10 +273,10 @@ class ResultsView(QWidget):
         apply_plot_fonts(self._plots())
         self._impedance_tab.apply_fonts()
         self._pattern_tab.apply_fonts()
+        self._sources_tab.apply_scaled_font()
         self._apply_raw_fonts()
         for table in (
             self._table,
-            self._sources_table,
             self._bands_table,
             self._measurement_table,
             self._diagnostics,
@@ -323,14 +315,6 @@ class ResultsView(QWidget):
             self._apply_theme()
             self._render()
         super().changeEvent(event)
-
-    @staticmethod
-    def _configure_table(table: QTableWidget) -> None:
-        table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        table.setAlternatingRowColors(True)
-        table.verticalHeader().setVisible(False)
-        table.horizontalHeader().setStretchLastSection(True)
 
     def _apply_raw_fonts(self) -> None:
         self._raw_tab.apply_scaled_font()
@@ -564,25 +548,13 @@ class ResultsView(QWidget):
         self._bands_tab.retranslate()
         self._pattern_tab.retranslate()
         self._raw_tab.retranslate()
+        self._sources_tab.retranslate()
         self._apply_accessibility()
-        self._sources_table.setHorizontalHeaderLabels(
-            [
-                self._translator.t("table.frequency"),
-                self._translator.t("table.source"),
-                self._translator.t("table.wire"),
-                self._translator.t("table.amplitude"),
-                self._translator.t("table.phase"),
-                self._translator.t("table.resistance"),
-                self._translator.t("table.reactance"),
-                self._translator.t("table.power"),
-            ]
-        )
-        self._sources_note.setText(self._translator.t("sources.note"))
         self._currents_tab.retranslate()
         self._measurements_tab.retranslate()
+        self._sources_tab.apply_scaled_font()
         for table in (
             self._table,
-            self._sources_table,
             self._bands_table,
             self._measurement_table,
             self._diagnostics,
@@ -600,10 +572,7 @@ class ResultsView(QWidget):
         self._render_raw()
 
     def _apply_accessibility(self) -> None:
-        apply_help(self._sources_table, self._translator, "table.sources")
-        text = self._translator.t("help.table.sources")
-        self._sources_table.horizontalHeader().setToolTip(text)
-        self._sources_table.horizontalHeader().setAccessibleDescription(text)
+        self._sources_tab.apply_accessibility()
         self._measurements_tab.apply_accessibility()
         self._currents_tab.retranslate()
         self._diagnostics_tab.apply_accessibility()
@@ -645,31 +614,10 @@ class ResultsView(QWidget):
             self._render_sources(self._result.frequencies)
 
     def _render_sources(self, frequencies: tuple[FrequencyResult, ...]) -> None:
-        rows = [
-            (frequency, source_index, source)
-            for frequency in frequencies
-            for source_index, source in enumerate(frequency.source_results, start=1)
-        ]
+        has_rows = self._sources_tab.set_frequencies(frequencies)
         index = self._tabs.indexOf(self._sources_tab)
         if index >= 0:
-            self._tabs.setTabVisible(index, bool(rows))
-        self._sources_table.setRowCount(len(rows))
-        for row, (frequency, source_index, source) in enumerate(rows):
-            values = [
-                f"{frequency.frequency_hz / 1e6:.6f}",
-                f"S{source_index}",
-                source.wire_id,
-                f"{source.amplitude:.3f}",
-                f"{source.phase_deg:.1f}°",
-                f"{source.impedance_ohm.real:.3f}",
-                f"{source.impedance_ohm.imag:+.3f}",
-                f"{source.power_w:+.6f}",
-            ]
-            for column, value in enumerate(values):
-                item = QTableWidgetItem(value)
-                item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-                self._sources_table.setItem(row, column, item)
-        self._sources_table.resizeColumnsToContents()
+            self._tabs.setTabVisible(index, has_rows)
 
     def _render_currents(self) -> None:
         self._currents_tab.refresh()

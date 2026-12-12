@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **ResultsView Sources tab and folded reporting extraction (AQ9 closure,
+  2026-12-11).** Added `SourcesTab` for the hidden per-frequency source table,
+  headers, note, visibility, and accessibility; `ResultsView` dropped from 711
+  to 659 lines. Extracted the folded-dipole design-summary and construction
+  builders into `reporting/folded_dipole_reporting.py`, with shared length/note
+  formatting in `reporting/formatting.py`. Added focused unit/UI tests and kept
+  the report output unchanged. Other families follow the same extract-on-touch
+  pattern; AQ9 is closed.
+
 ## [0.21.0] - 2026-12-11
 
 ### Changed

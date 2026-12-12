@@ -73,6 +73,8 @@ from ..domain.environment.ground import GroundModel
 from ..domain.projects.installation import InstallationProfile
 from ..domain.projects.project import DesignVariant
 from ..presentation.units import DisplayUnits
+from .folded_dipole_reporting import folded_dipole_summary_rows
+from .formatting import format_length as _length
 from .localization import Labeler, identity_labeler
 
 _HEXBEAM_BAND_SET_LABELS: dict[HexbeamBandSetKind, str] = {
@@ -87,17 +89,6 @@ def hexbeam_band_set_label(parameters: HexbeamParameters) -> str:
 
     kind = hexbeam_band_set_kind(parameters)
     return _HEXBEAM_BAND_SET_LABELS.get(kind, "custom")
-
-
-def _length(
-    value_m: float,
-    display_units: DisplayUnits | None,
-    *,
-    decimals: int = 4,
-) -> str:
-    if display_units is None:
-        return f"{value_m:.{decimals}f} m"
-    return display_units.format_length(value_m, trim=False)
 
 
 def ground_text(ground: GroundModel, labeler: Labeler | None = None) -> str:
@@ -595,30 +586,7 @@ def design_summary_rows(
             ]
         )
     elif isinstance(parameters, FoldedDipoleParameters):
-        vertical = parameters.orientation is DipoleOrientation.VERTICAL
-        rows.extend(
-            [
-                ("Type", "folded dipole (vertical)" if vertical else "folded dipole"),
-                ("Orientation", parameters.orientation.value),
-                ("Element length", _length(parameters.total_length_m, display_units)),
-                ("Spacing", _length(parameters.spacing_m, display_units)),
-                (
-                    "Total conductor length",
-                    _length(parameters.total_conductor_length_m, display_units),
-                ),
-                ("Feed transformer", f"{parameters.transformer_ratio:g}:1"),
-                (
-                    "Base height" if vertical else "Height",
-                    _length(parameters.height_m, display_units),
-                ),
-                *(
-                    [("Top height", _length(parameters.top_height_m, display_units))]
-                    if vertical
-                    else []
-                ),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-            ]
-        )
+        rows.extend(folded_dipole_summary_rows(parameters, display_units))
     elif isinstance(parameters, VerticalParameters):
         type_name = "loaded vertical" if parameters.loading_coil_enabled else "vertical"
         if parameters.top_hat_enabled:

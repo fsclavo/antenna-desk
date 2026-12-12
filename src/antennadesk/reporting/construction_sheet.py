@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import html
 import math
-import re
 from pathlib import Path
 
 from ..domain.antennas.beverage import BeverageParameters
@@ -15,7 +14,7 @@ from ..domain.antennas.branch_line_hybrid_tolerance import (
     analyze_branch_line_hybrid_tolerances,
 )
 from ..domain.antennas.custom import CustomAntennaParameters
-from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
+from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationYagiParameters,
@@ -91,6 +90,9 @@ from .design_summary import (
     transmission_line_summary_rows,
 )
 from .feed_schematic import feed_schematic_svg
+from .folded_dipole_reporting import folded_dipole_construction_section
+from .formatting import format_length as _length
+from .formatting import render_note as _render_note
 from .localization import (
     PREFLIGHT_CATEGORY_LABELS,
     Labeler,
@@ -216,42 +218,6 @@ def _network_branch_text(inductance_h: float, capacitance_f: float) -> str:
     return "—"
 
 
-def _render_note(
-    labeler: Labeler,
-    template: str,
-    *,
-    display_units: DisplayUnits | None = None,
-    **values: object,
-) -> str:
-    """Render one localized construction paragraph."""
-
-    if display_units is None:
-        return f"<p>{labeler(template, **values)}</p>"
-    names = re.findall(r"\{(\w+)(?::[^}]*)?\} m", template)
-    lengths: list[float] = []
-    for name in names:
-        raw = values.get(name)
-        try:
-            lengths.append(float(raw))  # type: ignore[arg-type]
-        except (TypeError, ValueError):
-            continue
-    if not lengths:
-        return f"<p>{labeler(template, **values)}</p>"
-    unit = display_units.unit_for(max(lengths))
-    factor = display_units.meters_per_unit(unit)
-    decimals = display_units.decimals_for(unit)
-    converted = dict(values)
-    for name in names:
-        raw = values.get(name)
-        try:
-            meters = float(raw)  # type: ignore[arg-type]
-        except (TypeError, ValueError):
-            continue
-        converted[name] = f"{meters / factor:.{decimals}f}"
-    text = labeler(template, **converted).replace(" m", f" {unit}")
-    return f"<p>{text}</p>"
-
-
 def _resonance_text(result: SimulationResult | None, tr: Labeler) -> str:
     if result is None or len(result.frequencies) < 2:
         return "—"
@@ -309,17 +275,6 @@ def _preflight_section(report: PreflightReport | None, tr: Labeler) -> str:
 </tbody>
 </table>
 """
-
-
-def _length(
-    value_m: float,
-    display_units: DisplayUnits | None,
-    *,
-    decimals: int = 4,
-) -> str:
-    if display_units is None:
-        return f"{value_m:.{decimals}f} m"
-    return display_units.format_length(value_m, trim=False)
 
 
 def _units_title(display_units: DisplayUnits | None) -> str:
@@ -727,57 +682,14 @@ def render_construction_sheet(
             total=f"{parameters.total_conductor_length_m:.4f}",
         )
     elif isinstance(parameters, FoldedDipoleParameters):
-        vertical = parameters.orientation is DipoleOrientation.VERTICAL
-        height_label = "Base height" if vertical else "Height"
-        top_height_row = (
-            f"<tr><th>Top height</th><td>{_length(parameters.top_height_m, display_units)}</td></tr>"
-            if vertical
-            else ""
+        section = folded_dipole_construction_section(
+            parameters,
+            feed_height_m=feed_height_m,
+            display_units=display_units,
+            tr=tr,
         )
-        feed_rows = f"""
-<tr><th>Orientation</th><td>{_escape(tr(parameters.orientation.value))}</td></tr>
-<tr><th>Driven element length</th><td>{_length(parameters.total_length_m, display_units)}</td></tr>
-<tr><th>End connector length</th><td>{_length(parameters.spacing_m, display_units)}</td></tr>
-<tr><th>Feed location</th><td>{_escape(tr("center of driven element"))}</td></tr>
-<tr><th>Feed transformer</th><td>{parameters.transformer_ratio:g}:1</td></tr>
-<tr><th>{_escape(tr(height_label))}</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-{top_height_row}
-<tr><th>Azimuth</th><td>{parameters.azimuth_deg:.1f}°</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        if parameters.transformer_ratio == 1.0:
-            construction_note = _note(
-                tr,
-                "Cut two equal driven elements of {total} m and two end connectors of "
-                "{spacing} m. Join them at both ends and feed the center of one "
-                "element. The total conductor length is {conductor} m.",
-                total=f"{parameters.total_length_m:.4f}",
-                spacing=f"{parameters.spacing_m:.4f}",
-                conductor=f"{parameters.total_conductor_length_m:.4f}",
-            )
-        else:
-            construction_note = _note(
-                tr,
-                "Cut two equal driven elements of {total} m and two end connectors of "
-                "{spacing} m. Join them at both ends and feed the center of one "
-                "element through a {ratio}:1 transformer. The total conductor "
-                "length is {conductor} m.",
-                total=f"{parameters.total_length_m:.4f}",
-                spacing=f"{parameters.spacing_m:.4f}",
-                ratio=f"{parameters.transformer_ratio:g}",
-                conductor=f"{parameters.total_conductor_length_m:.4f}",
-            )
-        if parameters.orientation is DipoleOrientation.VERTICAL:
-            construction_note += " " + _note(
-                tr,
-                "This is a folded loop in a vertical plane; the two long "
-                "conductors stay horizontal. The lower conductor is {base} m above "
-                "ground and the upper conductor is {top} m. Azimuth {azimuth}° "
-                "rotates the plane.",
-                base=f"{parameters.height_m:.4f}",
-                top=f"{parameters.top_height_m:.4f}",
-                azimuth=f"{parameters.azimuth_deg:.1f}",
-            )
+        feed_rows = section.feed_rows
+        construction_note = section.construction_note
     elif isinstance(parameters, ScvParameters):
         if parameters.kind is ScvKind.HALF_SQUARE:
             feed_point = tr("the top corner of one outer vertical")
