@@ -9,15 +9,16 @@ Desktop application for designing, simulating, and building antennas for
 amateur radio. Local-first, Linux and Windows, powered by a NEC-2
 electromagnetic engine.
 
-**Status:** pre-1.0. Latest published release: `0.20.0` (2026-12-10) with
-schema 78, container version 2, the optional experimental MoMWire solver, lazy
-far-field pattern loading, the Linux desktop identity fix, and the Smith-chart
-zoom/navigation. The current development schema is `79`; release status is
-tracked in [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators,
-simulation, measurements, optimization, matching, and reporting flows are
-implemented. Native AppImage, Debian, and Windows packages include `nec2c` and
-the optional experimental MoMWire worker. `nec2c` remains the default. `0.20.0`
-is published. Signing is optional and deferred for later releases. Center-fed
+**Status:** pre-1.0. Latest published release: `0.20.0` (2026-12-10);
+`0.20.1` is prepared with schema 79, the vertical-plane folded dipole, PF4
+sparse-pattern saves, Currents in mA, the AQ architecture extraction, and the
+contextual-help closure. The current development schema is `79`; release status
+is tracked in [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog,
+estimators, simulation, measurements, optimization, matching, and reporting
+flows are implemented. Native AppImage, Debian, and Windows packages include
+`nec2c` and the optional experimental MoMWire worker. `nec2c` remains the
+default. `0.20.1` is prepared. Signing is optional and deferred for later
+releases. Center-fed
 dipoles, folded dipoles, trap dipoles, T2FDs, vertical and horizontal loops,
 magnetic loops, custom wires, Yagis, Moxon, log-periodic arrays, fan dipoles,
 inverted-Vs, inverted-Ls, OCFDs, end-fed wires, slopers, random wires, doublets,

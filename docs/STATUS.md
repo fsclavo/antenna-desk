@@ -3,12 +3,12 @@
 **Updated:** 2026-12-11
 
 <!-- current-state:start -->
-**Latest published release:** `0.20.0` (2026-12-10)
+**Latest published release:** `0.20.0` (2026-12-10); **0.20.1 prepared**
 **Development schema:** `79`
 **Container version:** `2`
 **Current test baseline:** 5,876 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark and EN/ES visual QA passed; desktop font-scaling smoke pending).
-**Last QA:** FD5 folded-dipole offscreen visual matrix (light/dark, EN/ES); 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
+**Last QA:** FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
@@ -62,10 +62,17 @@
   follow the orientation.
 - FD5 is done: free-space rotation invariance, finite-ground at the 8 m default,
   and a low-height perfect-ground sanity check pass; the docs/changelog are
-  updated, and the FD1–FD5 track is closed. Manual light/dark and EN/ES
-  confirmation remains pending. The finite-ground model can still report a
-  negative resistance for this flat loop below about 1 m; the documentation
-  recommends raising the base height for finite-ground simulations.
+  updated, and the FD1–FD5 track is closed. The offscreen light/dark, EN/ES, and
+  125%/150% scaling matrix passed; a real desktop scaling pass is optional. The
+  finite-ground model can still report a negative resistance for this flat loop
+  below about 1 m; the documentation recommends raising the base height for
+  finite-ground simulations.
+- **0.20.1 is prepared 2026-12-11.** It publishes PF4 (sparse pattern save),
+  FD1–FD5 (vertical-plane folded dipole, schema 79, 8 m preset), UX81 (Currents
+  in mA), AQ1–AQ9 (architecture extraction), UX74–UX80 (contextual help), and
+  the FD5 visual/localization fixes. No solver or numerical-reference change;
+  the tag workflow will rebuild the native packages. See
+  [`RELEASE_QA_0.20.1.md`](archive/releases/RELEASE_QA_0.20.1.md).
 - 0.20.0 is published with UX69–UX72. 0.19.0 and earlier are published; see
   [`CHANGELOG.md`](../CHANGELOG.md) and [`archive/releases/`](archive/releases/)
   for the release history.
@@ -77,11 +84,10 @@
 
 ## Next
 
-1. Run the FD5 desktop font-scaling smoke (125%/150%) for horizontal and
-   vertical folded dipole surfaces. Then continue with the AQ9 hidden Sources
-   table or reporting builders only when a concrete trigger appears. See
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Folded dipole vertical
-   orientation.
+1. Tag and publish **0.20.1** after the prepared release commit is green, then
+   verify the published checksums. The offscreen 125%/150% font-scaling smoke
+   passed; a real desktop scaling pass remains optional. See
+   [`RELEASE_QA_0.20.1.md`](archive/releases/RELEASE_QA_0.20.1.md).
 2. AQ9's visible result-tab slices are done; the hidden sources table and
    reporting row builders need a named feature/defect trigger. AQ10 needs one
    release after the freeze and an owner-approved pilot family. AQ4's manual

@@ -1,8 +1,9 @@
 # FD5 folded-dipole vertical orientation QA — 2026-12-11
 
 - **Scope:** FD1–FD5 folded-dipole horizontal/vertical orientation
-- **Status:** automated checks and offscreen light/dark + EN/ES visual QA
-  completed 2026-12-11; a desktop font-scaling smoke remains manual
+- **Status:** automated checks, offscreen light/dark + EN/ES visual QA, and an
+  offscreen 125%/150% font-scaling smoke completed 2026-12-11; a real desktop
+  scaling smoke remains optional
 - **Environment:** Linux offscreen Qt (Fusion) at 1200×700 / 1400×900, with the
   local `nec2c` build
 
@@ -22,7 +23,7 @@
 - [x] Pattern horizontal wire-axis marker and antenna-orientation tests
 - [x] Design summary, construction sheet, report localization, and optimizer
       label tests
-- [x] Full gate: **5,876 passed, 1 skipped** in 580.72 s; the skip is the
+- [x] Full gate: **5,876 passed, 1 skipped** in 609.92 s; the skip is the
       Windows-only console-hiding test
 - [x] `uv run ruff check .`
 - [x] `uv run ruff format --check .`
@@ -49,6 +50,11 @@
       earlier 0.2 m spacing case) and points to a higher base or perfect ground.
 - [x] 3D overlay: enabling and hiding the schematic antenna overlay leaves the
       solved lobe and camera unchanged; the overlay is presentation-only.
+- [x] Offscreen 125%/150% font scaling: geometry, pattern 3D, editor,
+      estimate, and construction-sheet preview remain usable. At 150% and
+      1200 px, the geometry header elides the final azimuth value; the full
+      value remains in the reports. The 3D axis labels crowd slightly but stay
+      readable.
 - [x] Light/dark: geometry, pattern cuts, 3D lobe, editor, estimator, and
       construction-sheet preview are readable. The sheet keeps its print-light
       background in dark mode.
@@ -77,11 +83,14 @@
 - The offscreen QA used one construction figure. The interactive app also
   supplies the isometric sheet figure, so the preview grid is more balanced in
   normal use.
-- Desktop font scaling (125%/150%) remains a manual release-QA smoke; the
-  offscreen matrix covered light/dark and EN/ES, not OS scaling.
+- Desktop font scaling (125%/150%) now has an offscreen smoke; a real desktop
+  pass remains optional release QA.
+- The offscreen QA used one construction figure. The interactive app also
+  supplies the isometric sheet figure, so the preview grid is more balanced in
+  normal use.
 
 ## Closure
 
-The code, automated solver checks, schema migration, documentation, and
-offscreen light/dark + EN/ES visual matrix are complete. The desktop
-font-scaling smoke remains manual before release QA sign-off.
+The code, automated solver checks, schema migration, documentation, and the
+offscreen light/dark + EN/ES + 125%/150% visual matrix are complete. The real
+desktop scaling pass remains optional release QA.

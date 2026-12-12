@@ -150,11 +150,13 @@ def test_current_state_block_matches_the_code_constants() -> None:
     block = _current_state_block()
 
     release = re.search(r"Latest published release:\*\* `([^`]+)`", block)
+    prepared = re.search(r"\*\*`?([0-9]+\.[0-9]+\.[0-9]+)`? prepared\*\*", block)
     schema = re.search(r"Development schema:\*\* `(\d+)`", block)
     container = re.search(r"Container version:\*\* `(\d+)`", block)
 
     assert release is not None, "current-state block is missing the release"
-    assert release.group(1) == __version__
+    expected_release = prepared.group(1) if prepared is not None else release.group(1)
+    assert expected_release == __version__
     assert schema is not None, "current-state block is missing the schema"
     assert int(schema.group(1)) == SCHEMA_VERSION
     assert container is not None, "current-state block is missing the container"
