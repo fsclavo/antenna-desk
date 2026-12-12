@@ -1,8 +1,7 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-11
-**Status:** active execution queue after the 0.20.0 release; **0.21.0 is
-prepared.** PF3, PF4, UX73,
+**Status:** active execution queue after the 0.21.0 release. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product slice is queued. **AQ1–AQ8 are
 implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
 remain in release QA); **AQ9 is in progress** with the Raw, Smith,

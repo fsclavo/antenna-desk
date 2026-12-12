@@ -1,7 +1,7 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-10
-**Status:** active product roadmap after the 0.20.0 release. PF3 is closed; the
+**Updated:** 2026-12-11
+**Status:** active product roadmap after the 0.21.0 release. PF3 is closed; the
 trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
 behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
@@ -41,7 +41,7 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.20.0` (2026-12-10). The 1.0 Confidence and
+**Latest published release:** `0.21.0` (2026-12-11). The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -153,7 +153,7 @@ Completed:
   with feed-line presets, portable project bundles, editable BOM costs (schema
   45), and the Moxon/Yagi catalog starting frequencies. It is published with
   unsigned, checksum-verified artifacts.
-- Releases `v0.7.0` through `v0.20.0` added the remaining catalog families and
+- Releases `v0.7.0` through `v0.21.0` added the remaining catalog families and
   typed presets, family optimizers, measurement and matching workflows,
   multiband analysis, construction/reporting surfaces, the optional
   experimental MoMWire solver and parallel workers, the screen-fit tool-dialog
@@ -271,7 +271,7 @@ equivalent-network path is independent and is not blocked by this track.
   Windows zip, and checksums (completed).
 - Optional GPG detached signatures and Windows Authenticode signing hooks
   (completed, deferred for the initial release).
-- Published `v0.1.0` through `v0.20.0` with unsigned, SHA-256-verified
+- Published `v0.1.0` through `v0.21.0` with unsigned, SHA-256-verified
   artifacts (completed).
 - Keep the wheel/sdist smoke test as the fallback distribution path
   (completed).
@@ -683,12 +683,12 @@ Modeling track:
 
 Release track:
 
-1. `v0.1.0` through `v0.20.0` are published with SHA-256-verified artifacts;
+1. `v0.1.0` through `v0.21.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.20.0` is the current release. PF3, UX73, and UX69–UX72 are closed. The
-   architecture-quality track AQ1–AQ10 is the next execution queue behind the
-   selective catalog freeze; there is no committed release date.
+2. `v0.21.0` is the current release. PF4, FD1–FD5, UX81, AQ1–AQ9, and
+   UX74–UX80 are closed. The next choice is an owner-approved AQ10 pilot family
+   or another product slice; there is no committed release date.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

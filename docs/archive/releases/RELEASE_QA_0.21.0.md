@@ -2,10 +2,11 @@
 
 - **Version:** `0.21.0`
 - **Date prepared:** 2026-12-11
-- **Tag:** `v0.21.0` (pending)
-- **Release:** pending
-- **Workflow:** pending
-- **Status:** prepared, not tagged or published
+- **Date published:** 2026-12-11
+- **Tag:** `v0.21.0`
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.21.0>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/48912180194>
+- **Status:** published 2026-12-11
 - **Schema:** 79
 - **Container:** 2
 - **Previous release:** `0.20.0` (2026-12-10)
@@ -74,28 +75,47 @@
   folded loop at very low base heights and very flat spacing; the user guide
   recommends raising the base height or using perfect ground for a sanity check.
 - The native AppImage, Debian, and Windows packages are rebuilt by the tag
-  workflow; this prepared commit checks the wheel and sdist only.
+  workflow; the workflow's frozen and installed smoke tests passed.
 
 ## Local pre-tag packaging
 
 - [x] `antennadesk-0.21.0-py3-none-any.whl`
   (`41dea56a20f624665a026858e311e3ae1c36a865d2c9cbef95104785c67ab2bf`);
-  clean-venv import reports `0.21.0`; the offscreen module entry point reports
-  `0.21.0`.
-- [x] `antennadesk-0.21.0.tar.gz`
-  (`c9a5093212952df9fcdf4764045d280b20db08f81da3e1b191ea40b9cec53bff`).
-- [ ] Native AppImage, Debian, and Windows packages: the tag workflow builds
-  them and runs the frozen and installed smoke tests.
+  the local build matches the published wheel, and a clean-venv import reports
+  `0.21.0`; the offscreen module entry point reports `0.21.0`.
+- [x] `antennadesk-0.21.0.tar.gz` local build
+  (`c9a5093212952df9fcdf4764045d280b20db08f81da3e1b191ea40b9cec53bff`);
+  the tag workflow rebuilt the authoritative sdist below.
+- [x] Native AppImage, Debian, and Windows packages: the tag workflow built
+  them and ran the frozen, installed, and checksum smoke tests.
 
-The locally built wheel and sdist are pre-tag checks; the tag workflow rebuilds
-the authoritative artifacts and checksums.
+The locally built wheel and sdist were pre-tag checks; the published assets
+below are authoritative.
 
-## Publication checklist (pending)
+## Publication verification (2026-12-11)
 
-- [ ] Tag `v0.21.0` and run the release workflow.
-- [ ] Verify all published assets and SHA-256 checksums.
-- [ ] Install the published wheel in a clean venv and import `0.21.0`.
-- [ ] Verify the AppImage and Debian launchers report `0.21.0` and resolve the
-  bundled `nec2c` and MoMWire worker.
-- [ ] Verify the Windows installer, portable zip, frozen executable, and
-  installed-app smoke tests.
+The release workflow
+[`48912180194`](https://github.com/fsclavo/antenna-desk/actions/runs/48912180194)
+completed green and published 12 assets (six packages plus six `.sha256`
+files). The wheel and sdist checksums were re-verified from the downloaded
+release assets; the native package checksums below are recorded from the
+published `.sha256` assets after the workflow's frozen/installer smoke tests.
+
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.21.0-py3-none-any.whl` | `41dea56a20f624665a026858e311e3ae1c36a865d2c9cbef95104785c67ab2bf` |
+| `antennadesk-0.21.0.tar.gz` | `319a7e6775739a070234299479d3ebc57e8d7f0624fd14536780b28a1c754712` |
+| `AntennaDesk-0.21.0-x86_64.AppImage` | `81af51664e677a96e4ca265e8bc3e4bc8c9c2d58296e589ad58ca0575ccfc898` |
+| `antennadesk_0.21.0_amd64.deb` | `6537377bbb77c4e0062531a860f24e4249ee2b6eeb75d1cbb3c9dc242091874f` |
+| `AntennaDesk-0.21.0-windows-x86_64.zip` | `0064f634e3600e5554f7787c95db40ad78a07e99d84fd8f6a506452016313812` |
+| `AntennaDesk-0.21.0-windows-x86_64-setup.exe` | `64e010287d8ace78600d5df33a44e08d28e7e275950491e745457af0b1b09fc1` |
+
+- [x] Tag `v0.21.0` and run the release workflow.
+- [x] Release is public (`isDraft=false`, `isPrerelease=false`) with 12 assets.
+- [x] Download and verify the published wheel and sdist checksums.
+- [x] Install the published wheel in a clean venv; import and `--version`
+  report `0.21.0`.
+- [x] The workflow's AppImage and Debian launcher smoke tests identify
+  `0.21.0` and resolve the bundled `nec2c` and MoMWire worker.
+- [x] The workflow's Windows frozen executable, installed app, and uninstaller
+  smoke tests passed.

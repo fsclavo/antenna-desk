@@ -177,7 +177,7 @@ def test_architecture_current_format_has_no_stale_version_claims() -> None:
 def test_roadmap_header_matches_the_current_release() -> None:
     roadmap = _read(DOCS / "ROADMAP.md")
 
-    assert "after the 0.20.0 release" in roadmap
+    assert "after the 0.21.0 release" in roadmap
     assert "PF3 is closed" in roadmap
     assert "PF3 pattern-level lazy loading (planned 2026-12-09)" not in roadmap
 
