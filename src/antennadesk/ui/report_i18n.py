@@ -755,6 +755,9 @@ REPORT_SPANISH: dict[str, str] = {
     "Gain and efficiency": "Ganancia y eficiencia",
     "Impedance": "Impedancia",
     "Resonance": "Resonancia",
+    "Simulated frequency": "Frecuencia simulada",
+    "Solver": "Solver",
+    "Fingerprint": "Huella",
     "Wilkinson splitter input (primary); every level is a network port": (
         "Entrada del divisor Wilkinson (principal); cada nivel es un puerto de red"
     ),
@@ -831,6 +834,7 @@ REPORT_SPANISH: dict[str, str] = {
     "custom wires": "hilos personalizados",
     "fan dipole": "dipolo en abanico",
     "folded dipole": "dipolo plegado",
+    "folded dipole (vertical)": "dipolo plegado (vertical)",
     "free_space": "espacio libre",
     "horizontal": "horizontal",
     "inverted L": "L invertida",

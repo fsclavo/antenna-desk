@@ -31,6 +31,7 @@ from ..construction_package import write_construction_package
 from ..construction_pdf import write_construction_pdf
 from ..help import apply_help
 from ..i18n import Translator
+from ..theme import LIGHT_PALETTE
 from ..widgets.tool_dialog import ToolDialogFrame
 
 
@@ -89,6 +90,8 @@ class ConstructionDialog(ToolDialogFrame):
         self._auxiliary_data_uri = _png_data_uri(auxiliary_image) if auxiliary_image else None
         self._isometric_data_uri = _png_data_uri(isometric_image) if isometric_image else None
         self._browser = QTextBrowser(self)
+        self._browser.setPalette(LIGHT_PALETTE)
+        self._browser.setStyleSheet("QTextBrowser { background: #ffffff; color: #222222; }")
         self._browser.setOpenExternalLinks(False)
         preview_uri = "construction-figure" if figure_image is not None else None
         auxiliary_preview = "installation-view" if auxiliary_image is not None else None

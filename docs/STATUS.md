@@ -6,9 +6,9 @@
 **Latest published release:** `0.20.0` (2026-12-10)
 **Development schema:** `79`
 **Container version:** `2`
-**Current test baseline:** 5,873 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; manual visual QA pending).
-**Last QA:** 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
+**Current test baseline:** 5,876 passed, 1 skipped (2026-12-11)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ8 done; AQ9 in progress with all visible result tabs extracted; AQ10 blocked), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark and EN/ES visual QA passed; desktop font-scaling smoke pending).
+**Last QA:** FD5 folded-dipole offscreen visual matrix (light/dark, EN/ES); 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
@@ -77,7 +77,7 @@
 
 ## Next
 
-1. Record the FD5 manual light/dark and EN/ES matrix for horizontal and
+1. Run the FD5 desktop font-scaling smoke (125%/150%) for horizontal and
    vertical folded dipole surfaces. Then continue with the AQ9 hidden Sources
    table or reporting builders only when a concrete trigger appears. See
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Folded dipole vertical

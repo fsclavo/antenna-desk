@@ -235,6 +235,19 @@ class GeometryView(QWidget):
                 self._three_d_pitch_deg,
             ) = previous
 
+    @contextmanager
+    def _rendered_export_theme(self) -> Iterator[None]:
+        """Render report figures on the fixed light theme, then restore."""
+
+        palette = QPalette(self.palette())
+        colors = self._colors
+        self.set_export_theme()
+        try:
+            yield
+        finally:
+            self.setPalette(palette)
+            self._colors = colors
+
     def _image_for_mode(
         self,
         mode: GeometryViewMode,
@@ -246,19 +259,20 @@ class GeometryView(QWidget):
     ) -> QImage:
         if self._model is None:
             raise OSError("no geometry model to export")
-        image = QImage(
-            width,
-            height,
-            QImage.Format.Format_ARGB32_Premultiplied,
-        )
-        image.fill(self._colors.background)
-        with self._rendered_mode(mode, zoom=zoom, camera=camera):
-            painter = QPainter(image)
-            try:
-                self._render(painter, QRectF(0.0, 0.0, float(width), float(height)))
-            finally:
-                painter.end()
-        return image
+        with self._rendered_export_theme():
+            image = QImage(
+                width,
+                height,
+                QImage.Format.Format_ARGB32_Premultiplied,
+            )
+            image.fill(self._colors.background)
+            with self._rendered_mode(mode, zoom=zoom, camera=camera):
+                painter = QPainter(image)
+                try:
+                    self._render(painter, QRectF(0.0, 0.0, float(width), float(height)))
+                finally:
+                    painter.end()
+            return image
 
     def _svg_for_mode(
         self,
@@ -271,30 +285,31 @@ class GeometryView(QWidget):
     ) -> bytes:
         if self._model is None:
             raise OSError("no geometry model to export")
-        data = QByteArray()
-        buffer = QBuffer(data)
-        if not buffer.open(QIODevice.OpenModeFlag.WriteOnly):
-            raise OSError("could not open the geometry SVG buffer")
-        generator = QSvgGenerator()
-        generator.setOutputDevice(buffer)
-        generator.setSize(QSize(width, height))
-        generator.setViewBox(QRect(0, 0, width, height))
-        generator.setTitle(self._display_name or "")
-        generator.setDescription(self._translator.t("panel.geometry"))
-        try:
-            with self._rendered_mode(mode, zoom=zoom, camera=camera):
-                painter = QPainter(generator)
-                try:
-                    painter.fillRect(
-                        QRectF(0.0, 0.0, float(width), float(height)),
-                        self._colors.background,
-                    )
-                    self._render(painter, QRectF(0.0, 0.0, float(width), float(height)))
-                finally:
-                    painter.end()
-        finally:
-            buffer.close()
-        return bytes(data.data())
+        with self._rendered_export_theme():
+            data = QByteArray()
+            buffer = QBuffer(data)
+            if not buffer.open(QIODevice.OpenModeFlag.WriteOnly):
+                raise OSError("could not open the geometry SVG buffer")
+            generator = QSvgGenerator()
+            generator.setOutputDevice(buffer)
+            generator.setSize(QSize(width, height))
+            generator.setViewBox(QRect(0, 0, width, height))
+            generator.setTitle(self._display_name or "")
+            generator.setDescription(self._translator.t("panel.geometry"))
+            try:
+                with self._rendered_mode(mode, zoom=zoom, camera=camera):
+                    painter = QPainter(generator)
+                    try:
+                        painter.fillRect(
+                            QRectF(0.0, 0.0, float(width), float(height)),
+                            self._colors.background,
+                        )
+                        self._render(painter, QRectF(0.0, 0.0, float(width), float(height)))
+                    finally:
+                        painter.end()
+            finally:
+                buffer.close()
+            return bytes(data.data())
 
     def set_export_theme(self) -> None:
         """Use a fixed light theme for deterministic report and sheet exports."""
@@ -1120,6 +1135,9 @@ class GeometryView(QWidget):
                 inset_width,
                 inset_height,
             )
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(self._colors.background)
+            painter.drawRect(outer)
             painter.setPen(QPen(self._colors.light_line, 1.0, Qt.PenStyle.DashLine))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(outer)

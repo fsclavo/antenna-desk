@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
-from PySide6.QtGui import QColor, QImage
+from PySide6.QtGui import QColor, QImage, QPalette
 from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.projects.project import Project
@@ -27,6 +27,23 @@ def test_construction_dialog_shows_dimensions(
     assert "Total wire length" in text
     assert "Construction notes" in text
     assert "No result yet." in text
+
+
+def test_construction_dialog_uses_a_light_sheet_palette(
+    qtbot: QtBot,
+    sample_project: Project,
+) -> None:
+    dialog = ConstructionDialog(
+        Translator(Language.ENGLISH),
+        sample_project,
+        sample_project.designs[0],
+        None,
+    )
+    qtbot.addWidget(dialog)
+
+    palette = dialog._browser.palette()
+    assert palette.color(QPalette.ColorRole.Base).lightness() > 200
+    assert palette.color(QPalette.ColorRole.Text).lightness() < 128
 
 
 def test_construction_dialog_shows_the_preflight_report(

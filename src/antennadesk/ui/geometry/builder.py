@@ -649,8 +649,8 @@ def _add_folded_spacing_inset(
         )
         dimensions = (
             Dimension(
-                start=ScenePoint(0.0, 0.0),
-                end=ScenePoint(0.0, spacing),
+                start=ScenePoint(length / 2.0, 0.0),
+                end=ScenePoint(length / 2.0, spacing),
                 text=text,
                 side="left",
                 priority=90,

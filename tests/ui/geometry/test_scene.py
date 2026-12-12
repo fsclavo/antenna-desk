@@ -1487,3 +1487,5 @@ def test_folded_vertical_scene_uses_elevation_and_spacing_inset() -> None:
     dimension = inset.dimensions[0]
     assert dimension.start.x_m == pytest.approx(dimension.end.x_m)
     assert abs(dimension.start.y_m - dimension.end.y_m) == pytest.approx(0.2)
+    x_values = [point.x_m for polyline in inset.polylines for point in polyline.points]
+    assert min(x_values) < dimension.start.x_m < max(x_values)

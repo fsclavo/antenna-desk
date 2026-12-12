@@ -299,7 +299,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | FD2 | Folded dipole orientation schema 79 | S | FD1 | **Done 2026-12-11; P2.** Additive payload field; schema-78 projects load horizontal and save as 79; horizontal and vertical round-trip. See §FD2. |
 | FD3 | Folded dipole editor, vertical preset, and frequency-first | M | FD1; FD2 | **Done 2026-12-11; P2.** Orientation is editable for the folded dipole, a vertical catalog route starts at 8 m base height, and the estimator uses base height for vertical. See §FD3. |
 | FD4 | Folded dipole geometry, pattern, reports, and optimizer presentation | M | FD1; FD3 | **Done 2026-12-11; P2.** Vertical elevation scene with a vertical spacing inset and orientation/base-height/top-height summary, horizontal wire-axis pattern marker, report/construction rows, and base-height optimizer label. See §FD4. |
-| FD5 | Folded dipole orientation solver QA, docs, and closure | S–M | FD1–FD4 | **Done 2026-12-11; P2.** Rotation-invariance and ground sanity solver tests, full gate, docs/status/changelog, and track closure; manual visual QA pending. See §FD5. |
+| FD5 | Folded dipole orientation solver QA, docs, and closure | S–M | FD1–FD4 | **Done 2026-12-11; P2.** Rotation-invariance and ground sanity solver tests, full gate, docs/status/changelog, and track closure; offscreen light/dark and EN/ES visual QA passed, desktop scaling smoke pending. See §FD5. |
 
 ## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
 
@@ -334,7 +334,7 @@ union.
 - `docs/ARCHITECTURE.md:427` still describes container 1/schema 77;
   `:444` describes the current container 2/schema 78; `:475` says the project
   has not shipped. `docs/ROADMAP.md:3` still says 0.19.0/PF3 planned.
-- Current baseline: **5,873 passed, 1 skipped** on 2026-12-11; 5,874 tests
+- Current baseline: **5,876 passed, 1 skipped** on 2026-12-11; 5,877 tests
   collected. The review is indexed under `docs/README.md` "Reviews", so the
   docs-index test is green.
 
@@ -7168,7 +7168,8 @@ in 559.71 s. No solver or report-format change.
 
 ### FD5 — Solver QA, documentation, and track closure (P2, S–M)
 
-**Status:** done 2026-12-11; manual visual QA pending. **Depends on:** FD1–FD4.
+**Status:** done 2026-12-11; offscreen light/dark and EN/ES visual QA passed,
+desktop font-scaling smoke pending. **Depends on:** FD1–FD4.
 **Effort:** S–M (1–2 days plus the full gate). **Scope:**
 
 1. Solver integration: add a free-space rotational-invariance test with the
@@ -7213,10 +7214,13 @@ this flat loop below about 1 m, which the USER_GUIDE, estimator notes, and QA
 checklist record.
 Updated DOMAIN_MODEL, USER_GUIDE, ANTENNA_DESIGN_ESTIMATORS,
 GEOMETRY_PRESENTATION, STATUS, and CHANGELOG. The QA checklist is at
-`docs/archive/qa/QA_CHECKLIST_2026-12-11_fd5.md`; manual light/dark and EN/ES
-confirmation remains pending. Full gate: 5,868 passed, 1 skipped in 605.95 s.
-No solver, family, dependency, or numerical-reference change beyond the
-vertical geometry itself.
+`docs/archive/qa/QA_CHECKLIST_2026-12-11_fd5.md`; the offscreen light/dark and
+EN/ES visual matrix passed, with the desktop font-scaling smoke still pending.
+The visual QA found and fixed the clipped spacing-inset dimension and ground
+bleed-through, the unreadable construction-sheet preview in dark mode, and the
+missing Spanish report labels for the vertical type and simulation rows. Full
+gate: 5,876 passed, 1 skipped in 580.72 s. No solver, family, dependency, or
+numerical-reference change beyond the vertical geometry itself.
 
 ### Order and effort summary
 
@@ -8952,10 +8956,10 @@ decision:
 ## Current baseline
 
 - Schema: **79**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,873 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
+- Full gate: **5,876 passed, 1 skipped** on 2026-12-11 after AQ1–AQ8, the
   AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance tab
-  slices, UX74–UX81, FD1–FD5, and PF4 (the Windows-only console check is
-  skipped).
+  slices, UX74–UX81, FD1–FD5 (including the offscreen visual QA fixes), and PF4
+  (the Windows-only console check is skipped).
 
 ## Historical baseline (2026-12-02)
 

@@ -149,6 +149,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   reloads. The index and manifest keep frequency order; single
   non-zero-frequency, contiguous, shuffled, pattern-free, and session-save
   cases are covered. No schema, container version, solver, or numerical change.
+- **Folded-dipole vertical visual QA fixes (2026-12-11).** The spacing inset now
+  centers and shows its dimension, with an opaque theme background so the main
+  ground line cannot bleed through. The construction-sheet preview stays
+  print-light in dark mode, and report geometry figures use the light export
+  theme. Spanish reports now translate the vertical folded-dipole type and the
+  simulation rows.
 
 ### Removed
 

@@ -1,9 +1,10 @@
 # FD5 folded-dipole vertical orientation QA — 2026-12-11
 
 - **Scope:** FD1–FD5 folded-dipole horizontal/vertical orientation
-- **Status:** automated solver and full gate green; manual visual confirmation
-  pending on a desktop session
-- **Environment:** Linux offscreen pytest with the local `nec2c` build
+- **Status:** automated checks and offscreen light/dark + EN/ES visual QA
+  completed 2026-12-11; a desktop font-scaling smoke remains manual
+- **Environment:** Linux offscreen Qt (Fusion) at 1200×700 / 1400×900, with the
+  local `nec2c` build
 
 ## Automated
 
@@ -21,32 +22,66 @@
 - [x] Pattern horizontal wire-axis marker and antenna-orientation tests
 - [x] Design summary, construction sheet, report localization, and optimizer
       label tests
-- [x] Full gate: **5,868 passed, 1 skipped** in 605.95 s; the skip is the
+- [x] Full gate: **5,876 passed, 1 skipped** in 580.72 s; the skip is the
       Windows-only console-hiding test
 - [x] `uv run ruff check .`
 - [x] `uv run ruff format --check .`
 - [x] `uv run mypy`
 - [x] `uv run mypy --config-file mypy_ui.ini`
 
-## Pending manual checks
+## Visual QA matrix (offscreen)
 
-Run on a desktop build with `nec2c`:
+- [x] Horizontal folded dipole: light/dark and EN/ES geometry (plan), summary,
+      polar cuts, 3D pattern, and construction sheet. Geometry is unchanged:
+      20 m elements, 0.84 m spacing, 8 m height.
+- [x] Vertical folded dipole: light/dark and EN/ES geometry (elevation), summary,
+      polar cuts, 3D pattern, and construction sheet. The two long conductors
+      are horizontal at 8.00/8.85 m, the end connectors are vertical, and the
+      feed is on the lower conductor. The spacing inset shows `0.84 m`.
+- [x] Catalog/Change Template: the **Folded dipole (vertical)** editor opens
+      with an 8 m base height, the vertical description, and the
+      `Base height` / `Altura de base` label.
+- [x] Estimate Dimensions: vertical shows the `Base height` / `Altura de base`
+      row at 8.000 m, preserves orientation, and keeps the element/spacing rows.
+- [x] Low base height: the default 8 m preset is solver-stable; a 0.25 m base
+      with the default 0.84 m spacing also completes. The documented
+      negative-resistance caution remains for very flat loops (for example the
+      earlier 0.2 m spacing case) and points to a higher base or perfect ground.
+- [x] 3D overlay: enabling and hiding the schematic antenna overlay leaves the
+      solved lobe and camera unchanged; the overlay is presentation-only.
+- [x] Light/dark: geometry, pattern cuts, 3D lobe, editor, estimator, and
+      construction-sheet preview are readable. The sheet keeps its print-light
+      background in dark mode.
+- [x] EN/ES: the geometry summary, pattern controls and antenna marker, editor,
+      estimator, construction-sheet labels, and design-summary report are
+      translated.
 
-- [ ] Horizontal folded dipole: light/dark and English/Spanish geometry,
-      summary, 3D pattern, polar cuts, and construction sheet.
-- [ ] Vertical folded dipole: the same six surfaces, including the base-height
-      and top-height labels, the vertical spacing inset, azimuth plane rotation,
-      and the horizontal wire-axis pattern marker. The two long conductors must
-      stay horizontal, one above the other, with vertical end connectors.
-- [ ] Catalog/Change Template: the **Folded dipole (vertical)** preset opens
-      with an 8 m base height, matching the horizontal folded default.
-- [ ] Estimate Dimensions: vertical uses the **Base height** row and preserves
-      orientation on re-estimate.
-- [ ] Low base height: confirm the documented negative-resistance warning and
-      the guidance to raise the base height or use perfect ground are clear.
-- [ ] Enable/hide the 3D overlay and confirm no view-only pattern rotation.
+## Findings fixed during QA
+
+1. The vertical spacing inset drew the two conductors but clipped the `0.84 m`
+   dimension and let the main ground line show through. The dimension is now
+   centered inside the inset and the inset has an opaque theme background.
+2. The construction-sheet preview was unreadable in dark mode because the
+   `QTextBrowser` inherited the dark palette. It now uses a light print palette
+   and stylesheet, and report geometry figures render with a temporary light
+   export theme.
+3. `folded dipole (vertical)` and the simulation labels (`Simulated frequency`,
+   `Solver`, `Fingerprint`) were untranslated in the Spanish construction sheet.
+   The report labels now go through `report_i18n` with Spanish translations.
+
+## Remaining observations
+
+- The construction sheet repeats `Orientation`, `Feed transformer`, `Base
+  height`, `Top height`, and `Azimuth` in both the design-summary and feed rows.
+  It is redundant but readable; no format change was made during QA.
+- The offscreen QA used one construction figure. The interactive app also
+  supplies the isometric sheet figure, so the preview grid is more balanced in
+  normal use.
+- Desktop font scaling (125%/150%) remains a manual release-QA smoke; the
+  offscreen matrix covered light/dark and EN/ES, not OS scaling.
 
 ## Closure
 
-The code, automated solver checks, schema migration, and documentation are
-complete. The manual visual matrix must be recorded before release QA sign-off.
+The code, automated solver checks, schema migration, documentation, and
+offscreen light/dark + EN/ES visual matrix are complete. The desktop
+font-scaling smoke remains manual before release QA sign-off.

@@ -2146,18 +2146,20 @@ def render_construction_sheet(
     simulation_rows = ""
     if result is not None and frequency is not None:
         simulation_rows = f"""
-<tr><th>Simulated frequency</th><td>{frequency.frequency_hz / 1e6:.6f} MHz</td></tr>
-<tr><th>Impedance</th><td>{frequency.impedance_ohm.real:.3f} {frequency.impedance_ohm.imag:+.3f}j Ω</td></tr>
+<tr><th>{_escape(tr("Simulated frequency"))}</th><td>{frequency.frequency_hz / 1e6:.6f} MHz</td></tr>
+<tr><th>{_escape(tr("Impedance"))}</th><td>{frequency.impedance_ohm.real:.3f} {frequency.impedance_ohm.imag:+.3f}j Ω</td></tr>
 <tr><th>{_escape(tr("SWR ({impedance:g} Ω)", impedance=result.spec.reference_impedance_ohm))}</th><td>{_swr_text(frequency)}</td></tr>
-<tr><th>Efficiency</th><td>{f"{efficiency:.2f} %" if efficiency is not None else "—"}</td></tr>
+<tr><th>{_escape(tr("Efficiency"))}</th><td>{f"{efficiency:.2f} %" if efficiency is not None else "—"}</td></tr>
 {"".join(f"<tr><th>{_escape(label)}</th><td>{_escape(value)}</td></tr>" for label, value in localize_rows(gain_metric_rows(result), tr))}
 {bandwidth_row}
-<tr><th>Resonance</th><td>{_escape(_resonance_text(result, tr))}</td></tr>
-<tr><th>Solver</th><td>{_escape(result.solver.name)} {_escape(result.solver.version)}</td></tr>
-<tr><th>Fingerprint</th><td><code>{_escape(result.model_fingerprint)}</code></td></tr>
+<tr><th>{_escape(tr("Resonance"))}</th><td>{_escape(_resonance_text(result, tr))}</td></tr>
+<tr><th>{_escape(tr("Solver"))}</th><td>{_escape(result.solver.name)} {_escape(result.solver.version)}</td></tr>
+<tr><th>{_escape(tr("Fingerprint"))}</th><td><code>{_escape(result.model_fingerprint)}</code></td></tr>
 """
     else:
-        simulation_rows = f"<tr><th>Simulation</th><td>{_escape(tr('No result yet.'))}</td></tr>"
+        simulation_rows = (
+            f"<tr><th>{_escape(tr('Simulation'))}</th><td>{_escape(tr('No result yet.'))}</td></tr>"
+        )
 
     feed_connection_svg = feed_schematic_svg(feed_detail, tr)
     connection_rows = "".join(

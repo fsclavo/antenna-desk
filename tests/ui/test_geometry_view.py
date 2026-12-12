@@ -430,6 +430,27 @@ def test_construction_image_renders_without_changing_the_view(qtbot: QtBot) -> N
     assert (view._mode, view._zoom, view._pan, view._height_exaggeration) == before
 
 
+def test_construction_image_uses_the_light_export_theme(qtbot: QtBot) -> None:
+    from PySide6.QtGui import QColor, QPalette
+
+    from antennadesk.ui.theme import theme_colors
+
+    view = _make_view(qtbot)
+    dark_palette = QPalette(view.palette())
+    dark_palette.setColor(QPalette.ColorRole.Window, QColor("#1e1e1e"))
+    dark_palette.setColor(QPalette.ColorRole.Base, QColor("#252525"))
+    view.setPalette(dark_palette)
+    view._colors = theme_colors(dark_palette)
+    live_palette = QPalette(view.palette())
+    live_colors = view._colors
+
+    image = view.construction_image(400, 240)
+
+    assert image.pixelColor(1, 1).lightness() > 200
+    assert view.palette() == live_palette
+    assert view._colors == live_colors
+
+
 def test_construction_svg_is_vector_and_preserves_the_view(qtbot: QtBot) -> None:
     view = _make_view(qtbot)
     view.set_zoom(2.0)

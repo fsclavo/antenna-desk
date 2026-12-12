@@ -230,6 +230,37 @@ def test_spanish_folded_dipole_sheet_translates_the_transformer_note(
     assert "through a 4:1 transformer" not in sheet
 
 
+def test_spanish_folded_vertical_sheet_translates_the_type_and_heights(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.dipole import DipoleOrientation
+    from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+
+    parameters = FoldedDipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+        spacing_m=0.845,
+        orientation=DipoleOrientation.VERTICAL,
+    )
+    folded = sample_project.designs[0].with_parameters(parameters)
+    sheet = render_construction_sheet(
+        sample_project,
+        folded,
+        _result(),
+        labeler=Translator(Language.SPANISH).report,
+        language="es",
+    )
+
+    assert "dipolo plegado (vertical)" in sheet
+    assert "Altura de base" in sheet
+    assert "Altura superior" in sheet
+    assert "Frecuencia simulada" in sheet
+    assert "Huella" in sheet
+    assert "folded dipole (vertical)" not in sheet
+    assert "Simulated frequency" not in sheet
+
+
 def test_spanish_folded_yagi_sheet_translates_the_transformer_note(
     sample_project: Project,
 ) -> None:
