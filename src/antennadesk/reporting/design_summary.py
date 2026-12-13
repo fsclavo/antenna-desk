@@ -12,6 +12,7 @@ from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.branch_line_hybrid_tolerance import (
     analyze_branch_line_hybrid_tolerances,
 )
+from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
@@ -59,6 +60,7 @@ from ..domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ..domain.antennas.t2fd import T2FDParameters
+from ..domain.antennas.transformer import format_impedance_ratio
 from ..domain.antennas.transmission_line import TransmissionLine
 from ..domain.antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
@@ -587,6 +589,57 @@ def design_summary_rows(
         )
     elif isinstance(parameters, FoldedDipoleParameters):
         rows.extend(folded_dipole_summary_rows(parameters, display_units))
+    elif isinstance(parameters, CobwebParameters):
+        rows.extend(
+            [
+                ("Type", "Cobweb"),
+                ("Bands", ", ".join(cobweb_band.name for cobweb_band in parameters.bands)),
+                (
+                    "Conductor per band",
+                    " / ".join(
+                        _length(cobweb_band.total_length_m, display_units)
+                        for cobweb_band in parameters.bands
+                    ),
+                ),
+                (
+                    "Total element conductor",
+                    _length(parameters.element_conductor_length_m, display_units),
+                ),
+                (
+                    "Feed harness conductor",
+                    _length(parameters.feed_network_conductor_length_m, display_units),
+                ),
+                (
+                    "Total conductor",
+                    _length(parameters.total_conductor_length_m, display_units),
+                ),
+                ("Feed transformer", format_impedance_ratio(parameters.transformer_ratio)),
+                ("Electrical length scale", f"{parameters.electrical_length_scale:g}"),
+                ("Feed offset", _length(parameters.feed_offset_m, display_units)),
+                ("Wire height", _length(parameters.height_m, display_units)),
+                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
+                ("Ground", ground_text(parameters.ground, labeler)),
+            ]
+        )
+        for cobweb_band in parameters.bands:
+            rows.append(
+                (
+                    "Band side / corner / tip gap",
+                    tr(
+                        "{band}: {side} / {corner} / {gap}",
+                        band=cobweb_band.name,
+                        side=_length(
+                            cobweb_band.side_m(parameters.minimum_tip_gap_m),
+                            display_units,
+                        ),
+                        corner=_length(cobweb_band.center_to_corner_m, display_units),
+                        gap=_length(
+                            cobweb_band.tip_gap_m(parameters.minimum_tip_gap_m),
+                            display_units,
+                        ),
+                    ),
+                )
+            )
     elif isinstance(parameters, VerticalParameters):
         type_name = "loaded vertical" if parameters.loading_coil_enabled else "vertical"
         if parameters.top_hat_enabled:

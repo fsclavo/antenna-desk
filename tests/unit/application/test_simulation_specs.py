@@ -16,6 +16,7 @@ from antennadesk.application.simulation_specs import (
 )
 from antennadesk.domain.antennas.beverage import beverage_parameters
 from antennadesk.domain.antennas.biquad import BiquadKind, biquad_parameters
+from antennadesk.domain.antennas.cobweb import CobwebParameters
 from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
@@ -150,6 +151,24 @@ def test_custom_sweep_disabled_keeps_the_design_frequency() -> None:
     assert spec.frequency_plan.count == 1
     assert spec.frequency_plan.start_hz == pytest.approx(7_100_000.0)
     assert spec.frequency_plan.stop_hz == pytest.approx(7_100_000.0)
+
+
+def test_cobweb_active_band_uses_one_element_model_and_band_sweep() -> None:
+    parameters = CobwebParameters()
+
+    spec = build_typed_family_simulation_spec(
+        parameters,
+        active_cobweb_band="15m",
+    )
+    band = next(item for item in parameters.bands if item.name == "15m")
+
+    assert spec.frequency_plan.start_hz == pytest.approx(band.frequency_hz * 0.90)
+    assert spec.frequency_plan.stop_hz == pytest.approx(band.frequency_hz * 1.10)
+    assert spec.feed_transformer_ratio == pytest.approx(0.25)
+    assert spec.segmentation.wire_segments is not None
+    assert {wire_id for wire_id, _ in spec.segmentation.wire_segments} == {
+        f"cobweb-15m-{half}-{index}" for half in ("upper", "lower") for index in range(1, 4)
+    }
 
 
 def test_hexbeam_active_band_selects_the_band_center() -> None:

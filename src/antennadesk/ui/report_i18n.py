@@ -312,6 +312,23 @@ REPORT_SPANISH: dict[str, str] = {
     "Band": "Banda",
     "Band set": "Set de bandas",
     "Bands": "Bandas",
+    "Cobweb": "Cobweb",
+    "Conductor per band": "Conductor por banda",
+    "Total element conductor": "Conductor total de elementos",
+    "Feed harness conductor": "Conductor del arnés de alimentación",
+    "Electrical length scale": "Escala de longitud eléctrica",
+    "Band side / corner / tip gap": "Lado / esquina / separación de puntas por banda",
+    "{band}: {side} / {corner} / {gap}": "{band}: {side} / {corner} / {gap}",
+    "Build {count} nested square dipoles from the per-band wire lengths. Each band is open at the left side center and fed at the right side center. Join the five feedpoints to the common harness at {offset} from the center and use an ideal {ratio}:1 transformer. The harness and its short taps are an installation approximation, not part of the published element lengths. Keep the frame corners on the stated corner radius and verify the tip gap before cutting.": (  # noqa: E501
+        "Construí {count} dipolos cuadrados anidados con los largos de hilo por "
+        "banda. Cada banda está abierta en el centro del lado izquierdo y "
+        "alimentada en el centro del lado derecho. Uní los cinco puntos de "
+        "alimentación al arnés común a {offset} del centro y usá un transformador "
+        "ideal {ratio}:1. El arnés y sus derivaciones cortas son una aproximación "
+        "de instalación, no forman parte de los largos de elemento publicados. "
+        "Mantené las esquinas del bastidor en el radio indicado y verificá la "
+        "separación de puntas antes de cortar."
+    ),
     "published G3TXQ": "G3TXQ publicada",
     "reference-scaled": "escalada desde la referencia",
     "Feed model": "Modelo de alimentación",

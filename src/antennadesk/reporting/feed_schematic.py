@@ -13,6 +13,7 @@ from ..domain.antennas.feed_connection import (
     FeedInterface,
     FeedTerminal,
 )
+from ..domain.antennas.transformer import format_impedance_ratio
 from .localization import Labeler, identity_labeler
 
 WIDTH = 720
@@ -337,7 +338,7 @@ def _interface_drawing(detail: FeedConnectionDetail, tr: Labeler) -> list[str]:
         else tr("Modeled as ideal")
     )
     if detail.interface is FeedInterface.TRANSFORMER and detail.transformer_ratio is not None:
-        subtitle = f"{detail.transformer_ratio:g}:1 · {subtitle}"
+        subtitle = f"{format_impedance_ratio(detail.transformer_ratio)} · {subtitle}"
     parts = [
         *_device_ports(),
         _group("interface-device", _device_block(title, subtitle)),

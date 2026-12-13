@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import BiquadKind, BiquadParameters
+from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
@@ -43,6 +44,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_BEVERAGE,
     CATALOG_TYPE_BIQUAD,
     CATALOG_TYPE_BOBTAIL_CURTAIN,
+    CATALOG_TYPE_COBWEB,
     CATALOG_TYPE_CUSTOM,
     CATALOG_TYPE_DELTA_LOOP,
     CATALOG_TYPE_DISCONE,
@@ -126,6 +128,7 @@ _LABEL_KEYS = {
     CATALOG_TYPE_WIRE_DIPOLE: "antenna_type.wire_dipole",
     CATALOG_TYPE_FOLDED_DIPOLE: "antenna_type.folded_dipole",
     CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL: "catalog.folded_dipole_vertical",
+    CATALOG_TYPE_COBWEB: "catalog.cobweb",
     CATALOG_TYPE_LOOP: "antenna_type.loop",
 }
 
@@ -141,6 +144,8 @@ def catalog_key_for(parameters: AntennaDesignParameters) -> str:
             if parameters.orientation is DipoleOrientation.VERTICAL
             else CATALOG_TYPE_FOLDED_DIPOLE
         )
+    if isinstance(parameters, CobwebParameters):
+        return CATALOG_TYPE_COBWEB
     if isinstance(parameters, LoopParameters):
         return {
             3: CATALOG_TYPE_DELTA_LOOP,

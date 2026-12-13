@@ -33,6 +33,7 @@ _COPPER_TEMPLATES = frozenset(
         "wire_dipole",
         "folded_dipole",
         "folded_dipole_vertical",
+        "cobweb",
         "bobtail_curtain",
         "beverage",
         "loaded_dipole",

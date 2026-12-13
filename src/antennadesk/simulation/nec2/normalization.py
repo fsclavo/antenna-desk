@@ -13,6 +13,7 @@ from ...application.discretization import SegmentLayout
 from ...application.fingerprint import model_fingerprint
 from ...domain.antennas.antenna import AntennaModel
 from ...domain.antennas.matching_network import MatchingNetworkOrigin
+from ...domain.antennas.transformer import format_impedance_ratio
 from ...domain.antennas.transmission_line import mismatched_line_loss_db
 from ...domain.common.validation import Diagnostic, Severity
 from ...domain.simulation.link import link_budget
@@ -221,7 +222,8 @@ def normalize_nec2_result(
                 severity=Severity.INFO,
                 message=(
                     "impedance, SWR, and realized gain include an ideal "
-                    f"{spec.feed_transformer_ratio:g}:1 feed transformer"
+                    f"{format_impedance_ratio(spec.feed_transformer_ratio)} "
+                    "feed transformer"
                 ),
                 field="feed_transformer_ratio",
             )

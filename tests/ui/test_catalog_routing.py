@@ -12,6 +12,7 @@ from antennadesk.domain.antennas.biquad import (
     BiquadKind,
     biquad_parameters,
 )
+from antennadesk.domain.antennas.cobweb import CobwebParameters
 from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
@@ -102,6 +103,7 @@ def _parameters_for(key: str) -> object:
             spacing_m=0.2,
             orientation=DipoleOrientation.VERTICAL,
         ),
+        "cobweb": CobwebParameters(),
         "loop": LoopParameters(
             frequency_hz=7_100_000.0,
             circumference_m=40.0,

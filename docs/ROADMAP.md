@@ -1,11 +1,13 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-11
+**Updated:** 2026-12-12
 **Status:** active product roadmap after the 0.21.0 release. PF3 is closed; the
 trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
 behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
 track lands; see [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md).
+A bounded post-freeze six-family wave is registered in the backlog; it is not
+active.
 **Scope:** product direction, milestones, the ordered antenna expansion
 backlog, and the 1.0 trust/1.1 station/1.2 site tracks. The active execution
 queue is
@@ -391,6 +393,33 @@ point; `C` is structural/experimental only.
 | 20 | Shortened loaded EFHW | EndFed variant | M | Medium | B/C | **Implemented on 2026-11-09, matching model extended 2026-11-10, inverted-L option 2026-11-11:** 80-10 m (20.35 m + 110 µH + 2.39 m) and 40-20-10 m (10.01 m + 23 µH + 1.85 m) presets with a 49:1 transformer, editable series coil, schema 33 for the matching values, schema 34 for the project design target, and schema 35 for the optional inverted-L bend, catalog entries, band plans, reports, construction notes, and optimizer variables. The optional primary 100 pF shunt and 0.198 µH leakage estimate are modeled; an optional measured 49:1 loss table from Squash Practice/AF7NX is available, and the bend uses a sharp 90° corner with an 8 m vertical starting section and no independent validation. An optional feedpoint common-mode choke accepts measured series R/X on the coax shield (ADR-0037), and an optional design-specific L-network can replace the fixed internal match (ADR-0038); shack-end choke placement, shield transfer impedance, ground, capacitor ESR, and winding capacitance are not modeled. Edited or scaled geometry is experimental. |
 | 21 | Flower Pot half-wave | New family | L | High | B/C | **Implemented 2026-11-26 (schema 72; feed/choke revision schema 73).** VK2ZOI coaxially fed vertical half-wave dipole for 2 m/6 m, with two radiating arms, a physical feed at the bottom of the choke, construction-only choke heights, a NEC equivalent source at the arm junction, a physical cut list, and a bounded top/bottom optimizer. The spike selected Option A: an explicit 1.087 NEC electrical scale over the published physical cut lengths, kept separate from the 0.88 construction factor. The 5/8, double 5/8, dual-band sleeve, and high-gain variants are deferred until their primitives and validation exist. Evidence B for the published starting dimensions and C for the coax/choke equivalent; no 50 Ω or gain claim. See ADR-0055 and [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §FP1. |
 
+### Post-freeze catalog wave (active 2026-12-12)
+
+The owner registered a bounded six-family wave (CW1–CW6) plus the CW0
+validation reference dossier to close mainstream catalog gaps after the
+ADR-0068 freeze. The owner declared the freeze closed on 2026-12-12; the wave
+is now active. CW0 is complete and CW1 Cobweb was implemented as the AQ10
+pilot. The execution detail, references, tests, QA, and per-family DoD are in
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
+The wave uses the existing canonical wire/load/transformer/transmission-line
+primitives and does not change the solver. Owner decisions confirmed
+2026-12-12: Cobweb is the AQ10 pilot; the trapped vertical is generic; HB9CV
+is a variant with the feed limitation; the Cobweb is 5-band first.
+
+| Order | Family | Variants | Size | Priority | Evidence ceiling | Status |
+|---:|---|---|---|---|---|---|
+| CW0 | Validation reference dossier | six reference packages | S–M | P1 | n/a | done 2026-12-12 |
+| CW1 | Cobweb | G3TXQ 5-band primary; G3TPW deferred; optional 6 m later | L | P1 | B for dimensions/SWR/pattern; C for absolute gain and inter-band coupling | done 2026-12-12 |
+| CW2 | Quagi | 2 m 7/8-element; 432 MHz 15-element | M | P1 | A/B for measured gain; B for F/B/SWR/pattern | pending |
+| CW3 | Phased 2-element beam | ZL Special primary; HB9CV variant with feed limitation | M–L | P2 | B for ZL Special; C for HB9CV feed | pending |
+| CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | B/A for pattern/RDF/null; C for absolute gain | pending |
+| CW5 | Trapped multiband vertical | generic 2–4 band; ideal traps; radial screen | L–XL | P3 | B/C for SWR/R/X; C for gain/pattern/trap loss | pending |
+| CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M–L | P3 | B/A for CP/AR/gain; C for harness | pending |
+
+The wave is deliberately bounded: after CW6, catalog expansion closes unless
+the owner opens a new wave. It does not reopen the decision-to-measurement
+product focus or the per-family validation rules.
+
 ### HexBeam follow-ups (C6/C7 implemented 2026-11-18)
 
 These extend an existing family; they are not new antenna families. The
@@ -471,9 +500,12 @@ Rules for this track:
 - Progressive disclosure: Guided, Standard, and Advanced modes; no new dialog
   for every option.
 - Local-first: no accounts, servers, or telemetry.
-- Pause new antenna families. The existing catalog covers the common cases;
-  the log-periodic straight-element family is implemented, and its optional
-  7 MHz swept-element variant is the only remaining C3 follow-up.
+- Pause open-ended new antenna families. The existing catalog covers the
+  common cases; the log-periodic straight-element family is implemented, and
+  its optional 7 MHz swept-element variant is the only remaining C3 follow-up.
+  The owner-approved post-freeze six-family wave (CW1–CW6, plus the CW0
+  reference dossier) is the bounded exception; it does not reopen open-ended
+  catalog expansion.
 - Each release leaves the full gate green and is usable on its own.
 
 | Release | ID | Item | Outcome | Size | Evidence | Status |
@@ -640,7 +672,7 @@ show a pruned pattern as zero gain.
 
 **Sequence:** **PF3a — pattern-entry ADR** is accepted as
 [`ADR-0067`](ADR/0067-pattern-entry-lazy-loading.md). **PF3b–PF3e** are
-implemented and the track is **closed**: version 2/schema 78 stores patterns in
+implemented and the track is **closed**: version 2/schema 80 stores patterns in
 per-run entries, initial reads are pattern-free, the Pattern/3D surface or an
 export requests them on demand, and the benchmark records 0.04 s / 56.5 MB for
 summary selection versus 5.83 s / 593.3 MB for the full run. The full
@@ -690,8 +722,9 @@ Release track:
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
 2. `v0.21.0` is the current release. PF4, FD1–FD5, UX81, AQ1–AQ9, and
-   UX74–UX80 are closed. The next choice is an owner-approved AQ10 pilot family
-   or another product slice; there is no committed release date.
+   UX74–UX80 are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10
+   decision are done (bounded per-layer registries). CW2 awaits its reference
+   package. There is no committed release date.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

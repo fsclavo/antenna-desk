@@ -75,6 +75,7 @@ warnings, and a dimension tolerance.
 | Biquad / double biquad | loop side `0.25λ × 0.95`; reflector `0.5 × side` | heuristic | No independent numerical reference; the wire reflector and shared-rail current distribution are experimental |
 | Beverage | length `1.0λ`; height, termination, and 9:1 feed transformer from the editor | heuristic | Receiving antenna; the termination, matching transformer, and low gain are not independently validated |
 | T2FD | span `300/F(MHz)` ft, spacing `10/F(MHz)` ft | heuristic | Broadband starting geometry; highest design frequency is required; not a resonance calculation |
+| Cobweb | G3TXQ 20 m per-side wire scaled by `14.15/f`; corner-to-half-length ratio `72.25/201` | reference scaled within 14–29.7 MHz; heuristic outside | One scaled band only; the catalog preset has the published five-band table. The physical cuts are the authority. |
 
 Ground-mounted radials are placed 1 cm above the ground plane in the NEC deck.
 The estimator and project keep the requested base height; the clearance is a
@@ -108,6 +109,23 @@ finite-ground solver can report a negative resistance for this flat loop at very
 low base heights; raise the base height to about 1 m or use a perfect ground for
 a numerical sanity check. This is the same low-height limitation documented for
 radial planes.
+
+### Cobweb electrical model and feed
+
+The published G3TXQ table is the physical construction authority: five nested
+square dipoles, each open at the left center and fed at the right center. The
+estimator creates one scaled band at the requested frequency; the catalog
+preset carries all five rows.
+
+The solver applies `electrical_length_scale = 1.04` to the square side and tip
+path. This is a documented calibration to the published 20 m SWR minimum for
+the stated PVC-insulated wire, not a claim about a bare conductor. The 1:4
+Guanella balun is stored as the impedance ratio `0.25` (the solver divides the
+antenna impedance by it) and is displayed as `1:4`. The common harness is kept
+for construction/display only; each numerical run uses one active band with its
+six element wires, and **Analyze Bands** runs every selected band separately.
+The 20 m ARRL/MFJ gain comparison is not a pass/fail target because its model
+conditions differ.
 
 ### Loop feed transformer
 
@@ -704,6 +722,15 @@ Reference sources currently used:
 6. Make the current-template **Estimate Dimensions** dialog recognize the new
    template without adding a free family selector.
 7. Update the user guide and changelog.
+
+## Planned post-freeze estimators
+
+The six families in the registered post-freeze catalog wave (CW1–CW6, with the
+CW0 reference dossier) are not implemented and have no rows in this document. Their proposed estimator
+sources, scaling rules, assumptions, and tolerances are recorded in
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
+Add a row here only when the estimator lands; do not treat the planned values
+as shipped formulas.
 
 ## Current limitations
 

@@ -14,6 +14,7 @@ from collections.abc import Callable
 
 from antennadesk.domain.antennas.beverage import BeverageParameters
 from antennadesk.domain.antennas.biquad import BiquadParameters
+from antennadesk.domain.antennas.cobweb import G3TXQ_COBWEB_BANDS, CobwebParameters
 from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
@@ -75,6 +76,10 @@ def _folded_dipole() -> FoldedDipoleParameters:
         height_m=8.0,
         spacing_m=0.1,
     )
+
+
+def _cobweb() -> CobwebParameters:
+    return CobwebParameters(bands=G3TXQ_COBWEB_BANDS)
 
 
 def _log_periodic() -> LogPeriodicParameters:
@@ -331,6 +336,7 @@ PARAMETER_FACTORIES: dict[
 ] = {
     DipoleParameters: _dipole,
     FoldedDipoleParameters: _folded_dipole,
+    CobwebParameters: _cobweb,
     LogPeriodicParameters: _log_periodic,
     LoopParameters: _loop,
     MagneticLoopParameters: _magnetic_loop,
@@ -368,6 +374,7 @@ UNSUPPORTED_PRIMARY_DIMENSION_TYPES: frozenset[type[AntennaDesignParameters]] = 
     {
         InvertedLParameters,
         MagneticLoopParameters,
+        CobwebParameters,
         YagiParameters,
         StackedYagiParameters,
         DualPolarizationYagiParameters,

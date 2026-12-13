@@ -1,28 +1,28 @@
 # Project status
 
-**Updated:** 2026-12-11
+**Updated:** 2026-12-12
 
 <!-- current-state:start -->
 **Latest published release:** `0.21.0` (2026-12-11)
-**Development schema:** `79`
+**Development schema:** `80`
 **Container version:** `2`
-**Current test baseline:** 5,881 passed, 1 skipped (2026-12-11)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; AQ10 pilot-ready awaiting an owner-approved family), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
-**Last QA:** AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
+**Current test baseline:** 5,932 passed, 1 skipped (2026-12-12)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done and AQ10 decision recorded: bounded per-layer registries), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
+**Last QA:** CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
 
 - The architecture-quality track is the active queue. AQ1–AQ9 are done:
   ADR-0068 records the selective catalog freeze and the family-surface
-  contract; the domain/schema dispatch guards, the 32-type surface matrix, the
+  contract; the domain/schema dispatch guards, the union-derived surface matrix, the
   formula owners, the documentation guard, the main-window form registry, the
   geometry/reporting matrices, the dead-code cleanup, all ResultsView tabs, the
   hidden Sources tab, and the folded-dipole reporting builders are in place.
   Future per-family tabs/builders follow the same extract-on-touch pattern.
-  AQ10 is pilot-ready after the 0.21.0 release and needs an owner-approved
-  pilot family. See
-  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
+  The owner declared the freeze closed on 2026-12-12; CW1 Cobweb is the AQ10
+  pilot and is complete. AQ10's measured decision is GO for bounded per-layer
+  registries. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
 - UX74–UX80 are done and the track is closed: the help resolver accepts full
   and canonical keys, the CP overlay and axial-ratio tooltips are populated,
   Estimate Dimensions carries help in both enabled and disabled states, the
@@ -77,17 +77,31 @@
 - 0.20.0 is published with UX69–UX72. 0.19.0 and earlier are published; see
   [`CHANGELOG.md`](../CHANGELOG.md) and [`archive/releases/`](archive/releases/)
   for the release history.
-- New-family product work is paused for two release cycles behind the
-  selective catalog freeze. Bug fixes, evidence, UI, reports, tests, and
-  optimizers for existing families remain in scope.
+- The owner declared the ADR-0068 freeze closed on 2026-12-12. The bounded
+  post-freeze six-family catalog wave (CW1–CW6, plus the CW0 reference dossier)
+  is active: CW1 Cobweb is implemented, and the five owner decisions were
+  confirmed 2026-12-12 (Cobweb pilot, generic trapped vertical, HB9CV variant
+  with feed limitation, 5-band Cobweb first). The other five families start
+  only after their reference package and the AQ10 decision.
+- CW1 Cobweb is done: the catalog has the G3TXQ 20/17/15/12/10 m family,
+  schema 80 stores its five-band payload, the editor exposes the band table,
+  height, azimuth, 1:4 ideal transformer, 1.04 electrical length scale, feed
+  offset, material, and ground, and the solver runs one active band at a time
+  with per-band band analysis. The construction/display model keeps the common
+  feed harness. Solver QA checks the published resonance and pre-balun
+  resistance; the MFJ gain comparison is documented but not asserted. The
+  family optimizer is explicitly unavailable for the fixed multiband table.
+  See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §CW1.
 - The solver, schema, container, report format, and numerical references are
   unchanged by the AQ track. MoMWire remains experimental; MW3 is waived.
 
 ## Next
 
-1. Choose an owner-approved **AQ10** pilot family now that 0.21.0 is published
-   and AQ1–AQ9 are done. Then choose the next product slice. See
-   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ10.
+1. Implement the AQ10 bounded per-layer registry slice (domain metadata, schema
+   payloads, UI form bindings, reporting builders), then start CW2 only after
+   its CW0 reference package is accepted. See
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ10 and §Post-freeze
+   catalog wave, and [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md).
 2. AQ9 is closed: all visible result tabs, the hidden Sources tab, and the
    folded-dipole reporting builders are extracted; future families follow the
    same extract-on-touch pattern. AQ4's manual light/dark and EN/ES visual smoke

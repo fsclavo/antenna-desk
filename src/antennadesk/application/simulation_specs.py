@@ -17,6 +17,7 @@ from typing import Any
 
 from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import BiquadParameters
+from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.discone import DisconeParameters
@@ -94,6 +95,7 @@ class SimulationSpecContext:
     pattern_step_deg: float = DEFAULT_PATTERN_STEP_DEG
     custom_sweep: CustomSweepOptions = field(default_factory=CustomSweepOptions)
     active_hexbeam_band: str | None = None
+    active_cobweb_band: str | None = None
 
     def __post_init__(self) -> None:
         if self.pattern_step_deg <= 0.0:
@@ -335,6 +337,34 @@ def _moxon_spec(parameters: MoxonParameters, context: SimulationSpecContext) -> 
             SegmentationPolicy(min_segments_per_wire=3),
         ),
         far_field=far_field_request(context.pattern_step_deg, parameters.ground),
+    )
+
+
+def _cobweb_spec(
+    parameters: CobwebParameters,
+    context: SimulationSpecContext,
+) -> SimulationSpec:
+    active = context.active_cobweb_band or parameters.bands[0].name
+    key = active.casefold()
+    selected = next(
+        (band for band in parameters.bands if band.name.casefold() == key),
+        parameters.bands[0],
+    )
+    model = parameters.to_antenna(active_band=selected.name)
+    frequency_hz = selected.frequency_hz
+    return SimulationSpec(
+        frequency_plan=FrequencyPlan.sweep(
+            frequency_hz * 0.90,
+            frequency_hz * 1.10,
+            201,
+        ),
+        segmentation=aligned_policy_for_model(
+            model,
+            frequency_hz * 1.10,
+            SegmentationPolicy(min_segments_per_wire=3),
+        ),
+        far_field=far_field_request(context.pattern_step_deg, parameters.ground),
+        feed_transformer_ratio=parameters.transformer_ratio,
     )
 
 
@@ -815,6 +845,7 @@ _BUILDERS: dict[type[object], Builder] = {
     StackedYagiParameters: _stacked_yagi_spec,
     DualPolarizationYagiParameters: _dual_polarization_yagi_spec,
     MoxonParameters: _moxon_spec,
+    CobwebParameters: _cobweb_spec,
     FanDipoleParameters: _fan_dipole_spec,
     TrapDipoleParameters: _trap_dipole_spec,
     T2FDParameters: _t2fd_spec,
@@ -844,6 +875,7 @@ def build_typed_family_simulation_spec(
     pattern_step_deg: float = DEFAULT_PATTERN_STEP_DEG,
     custom_sweep: CustomSweepOptions | None = None,
     active_hexbeam_band: str | None = None,
+    active_cobweb_band: str | None = None,
 ) -> SimulationSpec:
     """Build the spec for a typed family outside the basic dipole forms."""
 
@@ -857,5 +889,6 @@ def build_typed_family_simulation_spec(
         pattern_step_deg=pattern_step_deg,
         custom_sweep=custom_sweep if custom_sweep is not None else CustomSweepOptions(),
         active_hexbeam_band=active_hexbeam_band,
+        active_cobweb_band=active_cobweb_band,
     )
     return builder(parameters, context)

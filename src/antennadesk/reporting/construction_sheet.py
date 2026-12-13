@@ -13,6 +13,7 @@ from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.branch_line_hybrid_tolerance import (
     analyze_branch_line_hybrid_tolerances,
 )
+from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
@@ -48,6 +49,7 @@ from ..domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ..domain.antennas.t2fd import T2FDParameters
+from ..domain.antennas.transformer import format_impedance_ratio
 from ..domain.antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
@@ -690,6 +692,53 @@ def render_construction_sheet(
         )
         feed_rows = section.feed_rows
         construction_note = section.construction_note
+    elif isinstance(parameters, CobwebParameters):
+        band_rows = "".join(
+            (
+                "<tr><th>{name} frequency</th><td>{frequency:.6f} MHz</td></tr>"
+                "<tr><th>{name} half-length per side</th><td>{half}</td></tr>"
+                "<tr><th>{name} corner radius</th><td>{corner}</td></tr>"
+                "<tr><th>{name} square side</th><td>{side}</td></tr>"
+                "<tr><th>{name} tip gap</th><td>{gap}</td></tr>"
+            ).format(
+                name=_escape(band.name),
+                frequency=band.frequency_hz / 1e6,
+                half=_length(band.half_length_m, display_units),
+                corner=_length(band.center_to_corner_m, display_units),
+                side=_length(
+                    band.side_m(parameters.minimum_tip_gap_m),
+                    display_units,
+                ),
+                gap=_length(
+                    band.tip_gap_m(parameters.minimum_tip_gap_m),
+                    display_units,
+                ),
+            )
+            for band in parameters.bands
+        )
+        feed_rows = f"""
+{band_rows}
+<tr><th>Total element conductor</th><td>{_length(parameters.element_conductor_length_m, display_units)}</td></tr>
+<tr><th>Feed harness conductor</th><td>{_length(parameters.feed_network_conductor_length_m, display_units)}</td></tr>
+<tr><th>Total conductor</th><td>{_length(parameters.total_conductor_length_m, display_units)}</td></tr>
+<tr><th>Feed transformer</th><td>{format_impedance_ratio(parameters.transformer_ratio)} ideal</td></tr>
+<tr><th>Electrical length scale</th><td>{parameters.electrical_length_scale:g}</td></tr>
+<tr><th>Feed offset from center</th><td>{_length(parameters.feed_offset_m, display_units)}</td></tr>
+<tr><th>Wire height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
+"""
+        construction_note = _note(
+            tr,
+            "Build {count} nested square dipoles from the per-band wire lengths. "
+            "Each band is open at the left side center and fed at the right side "
+            "center. Join the five feedpoints to the common harness at {offset} "
+            "from the center and use an ideal {ratio}:1 transformer. The harness "
+            "and its short taps are an installation approximation, not part of "
+            "the published element lengths. Keep the frame corners on the stated "
+            "corner radius and verify the tip gap before cutting.",
+            count=len(parameters.bands),
+            offset=_length(parameters.feed_offset_m, display_units),
+            ratio=format_impedance_ratio(parameters.transformer_ratio),
+        )
     elif isinstance(parameters, ScvParameters):
         if parameters.kind is ScvKind.HALF_SQUARE:
             feed_point = tr("the top corner of one outer vertical")

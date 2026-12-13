@@ -1,6 +1,6 @@
 # Evidence audit
 
-**Date:** 2026-11-05; updated 2026-11-26
+**Date:** 2026-11-05; updated 2026-12-12
 **Scope:** catalog templates classified as experimental in
 `src/antennadesk/domain/design/evidence.py`.
 
@@ -11,6 +11,16 @@ template merely because its geometry looks reasonable. Level B requires a
 published design rule or starting point with a traceable source and a stated
 tolerance; level A requires a numerical comparison with an independent source.
 A missing reference keeps the template at level C with a visible limitation.
+
+## Planned post-freeze families
+
+The six families in the registered post-freeze catalog wave (CW1–CW6, with the
+CW0 reference dossier) enter the catalog one at a time. The Cobweb (CW1) is
+now implemented and has an `evidence.py` entry; the remaining CW2–CW6
+packages are recorded in
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
+Do not add a family here until it lands; the entry must use the actual
+implemented geometry and the reference accepted in CW0.
 
 ## Promoted so far
 
@@ -31,6 +41,7 @@ A missing reference keeps the template at level C with a visible limitation.
 | `zepp` | C | B | ARRL Antenna Book, 24th ed., Ch. 20: a true Zepp is an end-fed half-wave radiator matched by a quarter-wave open-wire line; W8JI, “End-fed vertical J-pole and horizontal Zepp”: a 1/4 λ stub feeding a 1/2 λ element with a 1:1 current balun at the tuner | 5 % on the half-wave and quarter-wave starting lengths; spacing and radius set the stub impedance |
 | `biquad` | C | B | Martybugs, “Biquad Antenna Construction” (after Trevor Marshall), 2.44 GHz: quarter-wave sides (about 31 mm), 15 mm reflector spacing, and a 123 mm square solid reflector; measured 11–12 dBi | 2 % on loop side; 10 % on reflector spacing |
 | `beverage` | C | B | W. Silver, N0AX, and F. Donovan, W3LPL, “The Beverage Antenna, 100 Years Later”, *QST*, November 2021, pp. 55–57: one-wavelength starting length, 500 Ω termination, 6–10 ft typical height | 1 % on the one-wavelength starting length; 500 Ω nominal termination |
+| `cobweb` | — | B | S. Hunt, G3TXQ, “Cobweb Antenna” (2012): five-band per-side wire, center-to-corner, and measured SWR rows at 25 ft; ARRL/MFJ-1836H EZNEC 20 m pattern comparison at 14.15 MHz | ±2 % on wire length and center-to-corner; ±5 % on 2:1/3:1 SWR bandwidth; ±2 Ω on the ~12 Ω pre-transformer resistance; ±1 dB on the modeled 20 m peak gain |
 
 The corresponding tests are:
 
@@ -207,7 +218,7 @@ published reference supplies a traceable numeric metric or measured impedance.
 ## Current summary
 
 - **A, reference-backed:** 5 templates.
-- **B, published/heuristic:** 25 templates.
+- **B, published/heuristic:** 26 templates.
 - **C, experimental:** 15 templates, all with a documented limitation.
 
 The `half_square` and `bobtail_curtain` templates entered the catalog at level B

@@ -6,6 +6,14 @@ from __future__ import annotations
 
 import math
 
+from ..antennas.cobweb import (
+    ANTENNA_TYPE_COBWEB,
+    COBWEB_REFERENCE_HEIGHT_M,
+    COBWEB_REFERENCE_TRANSFORMER_RATIO,
+    G3TXQ_COBWEB_BANDS,
+    CobwebBand,
+    CobwebParameters,
+)
 from ..antennas.custom import ANTENNA_TYPE_CUSTOM
 from ..antennas.design import AntennaDesignParameters, antenna_type_for
 from ..antennas.dipole import (
@@ -72,6 +80,7 @@ from .formulas import (
     SOURCE_CEBIK_MOXON,
     SOURCE_CEBIK_T2FD,
     SOURCE_DL6WU_YAGI,
+    SOURCE_G3TXQ_COBWEB,
     SOURCE_G3TXQ_HEXBEAM,
     SOURCE_M0UKD_J_POLE,
     SOURCE_PA9X_EFHW,
@@ -793,6 +802,55 @@ def estimate_moxon(intent: DesignIntent) -> DimensionEstimate:
     )
 
 
+def estimate_cobweb(intent: DesignIntent) -> DimensionEstimate:
+    reference = G3TXQ_COBWEB_BANDS[0]
+    scale = reference.frequency_hz / intent.frequency_hz
+    half_length = reference.half_length_m * scale
+    center_to_corner = reference.center_to_corner_m * scale
+    reference_scaled = 14_000_000.0 <= intent.frequency_hz <= 29_700_000.0
+    warnings = [
+        "estimator.warning.starting_point",
+        "estimator.warning.cobweb_single_band",
+    ]
+    if not reference_scaled:
+        warnings.append("estimator.warning.cobweb_out_of_range")
+    parameters = CobwebParameters(
+        bands=(
+            CobwebBand(
+                name="estimated",
+                frequency_hz=intent.frequency_hz,
+                half_length_m=half_length,
+                center_to_corner_m=center_to_corner,
+            ),
+        ),
+        height_m=max(intent.height_m, COBWEB_REFERENCE_HEIGHT_M * 0.1),
+        azimuth_deg=intent.azimuth_deg,
+        wire_radius_m=intent.wire_radius_m,
+        material=intent.material,
+        ground=intent.ground,
+        transformer_ratio=COBWEB_REFERENCE_TRANSFORMER_RATIO,
+    )
+    return DimensionEstimate(
+        parameters=parameters,
+        method_id="cobweb.g3txq_frequency_scaled",
+        confidence=(Confidence.REFERENCE_SCALED if reference_scaled else Confidence.HEURISTIC),
+        tolerance_m=half_length * (0.02 if reference_scaled else 0.05),
+        source_ids=(SOURCE_G3TXQ_COBWEB,),
+        assumptions=(
+            "estimator.assumption.reference_scaling"
+            if reference_scaled
+            else "estimator.assumption.height_and_ground",
+            "estimator.assumption.cobweb_harness",
+        ),
+        warnings=tuple(warnings),
+        rows=(
+            _length_row("cobweb.half_length", half_length),
+            _length_row("cobweb.center_to_corner", center_to_corner),
+            _length_row("field.height", parameters.height_m),
+        ),
+    )
+
+
 def estimate_hexbeam(intent: DesignIntent) -> DimensionEstimate:
     parameters = published_hexbeam_parameters(
         frequency_hz=intent.frequency_hz,
@@ -826,6 +884,7 @@ def estimate_hexbeam(intent: DesignIntent) -> DimensionEstimate:
 ESTIMATORS = {
     ANTENNA_TYPE_WIRE_DIPOLE: estimate_dipole,
     ANTENNA_TYPE_FOLDED_DIPOLE: estimate_folded_dipole,
+    ANTENNA_TYPE_COBWEB: estimate_cobweb,
     ANTENNA_TYPE_LOOP: estimate_loop,
     ANTENNA_TYPE_VERTICAL: estimate_vertical,
     ANTENNA_TYPE_INVERTED_V: estimate_inverted_v,

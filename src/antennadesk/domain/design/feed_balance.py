@@ -11,6 +11,7 @@ electromagnetic model.
 from __future__ import annotations
 
 from ..antennas.biquad import BiquadParameters
+from ..antennas.cobweb import CobwebParameters
 from ..antennas.custom import CustomAntennaParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
@@ -36,6 +37,7 @@ from ..antennas.zepp import ZeppParameters
 
 _BALANCED_TYPES = (
     BiquadParameters,
+    CobwebParameters,
     DipoleParameters,
     FlowerPotParameters,
     FoldedDipoleParameters,

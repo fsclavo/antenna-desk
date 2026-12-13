@@ -1325,6 +1325,20 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "a la altura base elegida. El azimut rota el plano."
         ),
     },
+    "catalog.cobweb": {
+        Language.ENGLISH: "Cobweb",
+        Language.SPANISH: "Cobweb",
+    },
+    "catalog.cobweb.description": {
+        Language.ENGLISH: (
+            "Five nested square dipoles for 20/17/15/12/10 m, sharing one 4:1 "
+            "feed; the G3TXQ single-wire design."
+        ),
+        Language.SPANISH: (
+            "Cinco dipolos cuadrados anidados para 20/17/15/12/10 m, con una "
+            "alimentación 4:1 común; el diseño G3TXQ de hilo simple."
+        ),
+    },
     "catalog.loop.description": {
         Language.ENGLISH: "Regular-polygon loop in a vertical or horizontal plane.",
         Language.SPANISH: "Lazo poligonal regular en un plano vertical u horizontal.",
@@ -3849,6 +3863,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "G3TXQ — broadband HexBeam 20 m reference",
         Language.SPANISH: "G3TXQ — referencia de 20 m del HexBeam de banda ancha",
     },
+    "source.g3txq.cobweb.five_band_table": {
+        Language.ENGLISH: "G3TXQ — Cobweb five-band wire and corner table",
+        Language.SPANISH: "G3TXQ — tabla de hilo y esquina de cinco bandas del Cobweb",
+    },
     "source.antennadesk.heuristic.application_preset": {
         Language.ENGLISH: "AntennaDesk application preset (heuristic)",
         Language.SPANISH: "Preset de aplicación de AntennaDesk (heurístico)",
@@ -3897,6 +3915,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "dimensions are scaled from a published reference design",
         Language.SPANISH: "las dimensiones se escalan desde un diseño de referencia publicado",
     },
+    "estimator.assumption.cobweb_harness": {
+        Language.ENGLISH: (
+            "the common feed harness and the ideal 4:1 transformer are an "
+            "installation approximation; the published element lengths are the "
+            "construction authority"
+        ),
+        Language.SPANISH: (
+            "el arnés de alimentación común y el transformador 4:1 ideal son una "
+            "aproximación de instalación; los largos de elemento publicados son la "
+            "autoridad de construcción"
+        ),
+    },
     "estimator.assumption.moxon_extrapolation": {
         Language.ENGLISH: (
             "dimensions are extrapolated from the Cebik 20 m reference; this is "
@@ -3924,6 +3954,20 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "esta estimación crea una sola banda escalada; agregá las demás "
             "bandas publicadas en el editor del HexBeam"
         ),
+    },
+    "estimator.warning.cobweb_single_band": {
+        Language.ENGLISH: (
+            "this estimate creates one scaled Cobweb band; use the catalog preset "
+            "for the published five-band table"
+        ),
+        Language.SPANISH: (
+            "esta estimación crea una sola banda Cobweb escalada; usá el preset "
+            "del catálogo para la tabla publicada de cinco bandas"
+        ),
+    },
+    "estimator.warning.cobweb_out_of_range": {
+        Language.ENGLISH: ("the G3TXQ table covers 20-10 m; this frequency is an extrapolation"),
+        Language.SPANISH: ("la tabla G3TXQ cubre 20-10 m; esta frecuencia es una extrapolación"),
     },
     "estimator.warning.inverted_v_angle_increased": {
         Language.ENGLISH: ("the included angle was widened to keep the leg ends above ground"),
@@ -5585,6 +5629,112 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.ringo.ring_height": {
         Language.ENGLISH: "Height of the matching ring above ground.",
         Language.SPANISH: "Altura del anillo de adaptación sobre el suelo.",
+    },
+    "help.cobweb.band": {
+        Language.ENGLISH: (
+            "Band label from the G3TXQ table. Keep the 20/17/15/12/10 m order "
+            "when you use the catalog preset."
+        ),
+        Language.SPANISH: (
+            "Etiqueta de banda de la tabla G3TXQ. Mantené el orden 20/17/15/12/10 m "
+            "al usar el preset del catálogo."
+        ),
+    },
+    "help.cobweb.bands": {
+        Language.ENGLISH: (
+            "One row per band. The wire length is the published cut on each side "
+            "of the feedpoint; the corner and tip-gap columns are derived."
+        ),
+        Language.SPANISH: (
+            "Una fila por banda. El largo de hilo es el corte publicado a cada "
+            "lado del feed; las columnas de esquina y separación son derivadas."
+        ),
+    },
+    "help.cobweb.active_band": {
+        Language.ENGLISH: (
+            "The solver simulates one Cobweb band at a time because the shared "
+            "feed couples the elements. Analyze Bands runs each selected band; "
+            "the drawing still shows all five."
+        ),
+        Language.SPANISH: (
+            "El solver simula una banda por vez porque la alimentación común "
+            "acopla los elementos. Analizar bandas ejecuta cada banda; el dibujo "
+            "muestra las cinco."
+        ),
+    },
+    "help.cobweb.half_length": {
+        Language.ENGLISH: (
+            "Published wire length on each side of the feedpoint, not the total "
+            "dipole length. The total conductor for one band is twice this value; "
+            "the corner radius scales with the wire when you edit it."
+        ),
+        Language.SPANISH: (
+            "Largo de hilo publicado a cada lado del punto de alimentación, no el "
+            "largo total del dipolo. El conductor total de una banda es el doble; "
+            "el radio de esquina escala con el hilo al editarlo."
+        ),
+    },
+    "help.cobweb.center_to_corner": {
+        Language.ENGLISH: (
+            "Installation distance from the square center to a wire corner. The "
+            "wire length is authoritative; the square is enlarged only when the "
+            "published length would close the left-side tip gap."
+        ),
+        Language.SPANISH: (
+            "Distancia de instalación desde el centro del cuadrado hasta una esquina "
+            "del hilo. El largo del hilo es la autoridad; el cuadrado se agranda "
+            "solo cuando el largo publicado cerraría la separación de puntas."
+        ),
+    },
+    "help.cobweb.tip_gap": {
+        Language.ENGLISH: (
+            "Open gap between the two wire tips at the left side center. A small "
+            "positive gap is required; the 10 m published wire enlarges its square "
+            "slightly to keep this gap open."
+        ),
+        Language.SPANISH: (
+            "Separación abierta entre las dos puntas en el centro del lado "
+            "izquierdo. Se requiere una separación positiva pequeña; el hilo "
+            "publicado de 10 m agranda apenas su cuadrado para mantenerla."
+        ),
+    },
+    "help.cobweb.feed_offset": {
+        Language.ENGLISH: (
+            "Distance from the square center to the common balun feed node. The "
+            "short harness connects all five band feedpoints to this node; it is "
+            "an installation approximation, not a published element dimension."
+        ),
+        Language.SPANISH: (
+            "Distancia desde el centro del cuadrado hasta el nodo común del balún. "
+            "El arnés corto conecta los cinco puntos de alimentación a este nodo; "
+            "es una aproximación de instalación, no una dimensión publicada del "
+            "elemento."
+        ),
+    },
+    "help.cobweb.electrical_length_scale": {
+        Language.ENGLISH: (
+            "Solver-only scale for the PVC-insulated wire. The default 1.04 is "
+            "calibrated to the published 20 m SWR minimum; the physical G3TXQ "
+            "cuts and corner dimensions are unchanged. Set it to 1.0 to see the "
+            "bare-wire model, which resonates high."
+        ),
+        Language.SPANISH: (
+            "Escala solo para el solver por el hilo con aislamiento de PVC. El "
+            "valor 1,04 se calibra con el mínimo de ROE de 20 m; los cortes "
+            "físicos de G3TXQ no cambian. Poné 1,0 para el modelo de hilo desnudo."
+        ),
+    },
+    "help.cobweb.load_g3txq": {
+        Language.ENGLISH: (
+            "Restore the five published G3TXQ bands, the 25 ft reference height, "
+            "the 36 in feed offset, and the ideal 4:1 transformer. This replaces "
+            "the current band rows."
+        ),
+        Language.SPANISH: (
+            "Restaura las cinco bandas publicadas de G3TXQ, la altura de referencia "
+            "de 25 ft, el desplazamiento de feed de 36 in y el transformador 4:1 "
+            "ideal. Reemplaza las filas de banda actuales."
+        ),
     },
     "help.flower_pot.top_length": {
         Language.ENGLISH: (
@@ -7840,6 +7990,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Sagged wire: {segments} straight segments.",
         Language.SPANISH: "Hilo con flecha: {segments} tramos rectos.",
     },
+    "geometry.cobweb_note": {
+        Language.ENGLISH: "{band} square side {side} m; nested bands share the feed.",
+        Language.SPANISH: "Lado del cuadrado de {band} {side} m; las bandas anidadas comparten la alimentación.",
+    },
     "field.base_height": {Language.ENGLISH: "Base height", Language.SPANISH: "Altura de base"},
     "field.orientation": {Language.ENGLISH: "Orientation", Language.SPANISH: "Orientación"},
     "field.polarization": {
@@ -9392,6 +9546,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "Plan de partida de dos bandas a partir de las frecuencias de diseño "
             "de las trampas; no están validadas las pérdidas de las trampas ni el "
             "ancho de banda instalado."
+        ),
+    },
+    "band.note.cobweb": {
+        Language.ENGLISH: (
+            "Published G3TXQ 20/17/15/12/10 m plan; the common harness and ideal "
+            "4:1 transformer are installation approximations."
+        ),
+        Language.SPANISH: (
+            "Plan G3TXQ publicado de 20/17/15/12/10 m; el arnés común y el "
+            "transformador 4:1 ideal son aproximaciones de instalación."
         ),
     },
     "band.note.hexbeam": {
@@ -14638,6 +14802,109 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "es la alimentación."
         ),
     },
+    "cobweb.title": {
+        Language.ENGLISH: "Cobweb Generator",
+        Language.SPANISH: "Generador Cobweb",
+    },
+    "cobweb.bands": {
+        Language.ENGLISH: "Bands",
+        Language.SPANISH: "Bandas",
+    },
+    "cobweb.band": {
+        Language.ENGLISH: "Band",
+        Language.SPANISH: "Banda",
+    },
+    "cobweb.active_band": {
+        Language.ENGLISH: "Active band (simulation)",
+        Language.SPANISH: "Banda activa (simulación)",
+    },
+    "cobweb.half_length": {
+        Language.ENGLISH: "Half-length per side",
+        Language.SPANISH: "Media longitud por lado",
+    },
+    "cobweb.center_to_corner": {
+        Language.ENGLISH: "Center to corner",
+        Language.SPANISH: "Centro a esquina",
+    },
+    "cobweb.tip_gap": {
+        Language.ENGLISH: "Tip gap",
+        Language.SPANISH: "Separación de puntas",
+    },
+    "cobweb.feed_offset": {
+        Language.ENGLISH: "Feed offset from center",
+        Language.SPANISH: "Desplazamiento del feed desde el centro",
+    },
+    "cobweb.electrical_length_scale": {
+        Language.ENGLISH: "Electrical length scale",
+        Language.SPANISH: "Escala de longitud eléctrica",
+    },
+    "cobweb.per_side_lengths": {
+        Language.ENGLISH: "Per-side lengths",
+        Language.SPANISH: "Largos por lado",
+    },
+    "cobweb.load_g3txq": {
+        Language.ENGLISH: "Load G3TXQ five-band table",
+        Language.SPANISH: "Cargar tabla G3TXQ de cinco bandas",
+    },
+    "cobweb.geometry": {
+        Language.ENGLISH: (
+            "Physical element conductor {physical} {unit}; modeled conductor "
+            "{total} {unit}; feed harness {harness} {unit}"
+        ),
+        Language.SPANISH: (
+            "Conductor físico de elementos {physical} {unit}; conductor modelado "
+            "{total} {unit}; arnés de alimentación {harness} {unit}"
+        ),
+    },
+    "cobweb.band_geometry": {
+        Language.ENGLISH: "{band}: side {side} {unit}, corner {center} {unit}, tip gap {gap} {unit}",
+        Language.SPANISH: "{band}: lado {side} {unit}, esquina {center} {unit}, separación de puntas {gap} {unit}",
+    },
+    "cobweb.model_note": {
+        Language.ENGLISH: (
+            "The five nested dipoles share a compact feed harness at the balun. "
+            "The harness is an installation approximation; the G3TXQ element "
+            "lengths and corner dimensions remain the construction authority. "
+            "The electrical length scale is a solver calibration to the published "
+            "PVC-insulated wire; the 1:4 transformer is ideal and common-mode "
+            "current is not modeled."
+        ),
+        Language.SPANISH: (
+            "Los cinco dipolos anidados comparten un arnés de alimentación compacto "
+            "en el balún. El arnés es una aproximación de instalación; los largos "
+            "de elemento y dimensiones de esquina de G3TXQ siguen siendo la "
+            "autoridad de construcción. La escala de longitud eléctrica es una "
+            "calibración del solver para el hilo con aislamiento de PVC publicado; "
+            "el transformador 1:4 es ideal y no se modela la corriente de modo común."
+        ),
+    },
+    "cobweb.hint": {
+        Language.ENGLISH: (
+            "Start from the published G3TXQ table. Each band is a square dipole "
+            "open at the left center and fed at the right center; verify the "
+            "corner radius and tip gap before cutting wire."
+        ),
+        Language.SPANISH: (
+            "Empezá con la tabla publicada de G3TXQ. Cada banda es un dipolo "
+            "cuadrado abierto en el centro izquierdo y alimentado en el centro "
+            "derecho; verificá el radio de esquina y la separación de puntas antes "
+            "de cortar el hilo."
+        ),
+    },
+    "cobweb.evidence": {
+        Language.ENGLISH: (
+            "Evidence B: G3TXQ published the five-band wire and corner table at "
+            "25 ft, plus measured SWR bandwidths. Gain and inter-band coupling are "
+            "not independently validated; the 20 m pattern comparison is a model, "
+            "not a measurement."
+        ),
+        Language.SPANISH: (
+            "Evidencia B: G3TXQ publicó la tabla de hilo y esquina de cinco bandas "
+            "a 25 ft, además de los anchos de banda de ROE medidos. La ganancia y el "
+            "acoplamiento entre bandas no están validados independientemente; la "
+            "comparación de patrón de 20 m es un modelo, no una medición."
+        ),
+    },
     "flower_pot.title": {
         Language.ENGLISH: "Flower Pot Generator",
         Language.SPANISH: "Generador Flower Pot",
@@ -19124,6 +19391,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: (
             "Elegí una banda en el editor del HexBeam multibanda para optimizarla; "
             "la optimización de toda la pila no está disponible."
+        ),
+    },
+    "optimize.unavailable.cobweb_multiband": {
+        Language.ENGLISH: (
+            "The Cobweb is a fixed five-band family; a single-band target cannot "
+            "optimize all five elements without detuning the others. Tune the "
+            "published table with the solver instead."
+        ),
+        Language.SPANISH: (
+            "El Cobweb es una familia fija de cinco bandas; un objetivo de una sola "
+            "banda no puede optimizar los cinco elementos sin desintonizar los "
+            "demás. Ajustá la tabla publicada con el solver."
         ),
     },
     "optimize.unavailable.frequency_mismatch": {

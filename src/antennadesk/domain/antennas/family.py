@@ -9,6 +9,7 @@ from typing import assert_never
 
 from .beverage import BeverageParameters
 from .biquad import BiquadParameters
+from .cobweb import ANTENNA_TYPE_COBWEB, CobwebParameters
 from .custom import CustomAntennaParameters
 from .design import AntennaDesignParameters
 from .dipole import ANTENNA_TYPE_WIRE_DIPOLE, DipoleParameters
@@ -86,7 +87,7 @@ _GENERATOR_FAMILIES: dict[str, AntennaFamily] = {
 
 
 def antenna_family(parameters: AntennaDesignParameters) -> AntennaFamily:
-    if isinstance(parameters, (DipoleParameters, FoldedDipoleParameters)):
+    if isinstance(parameters, (DipoleParameters, FoldedDipoleParameters, CobwebParameters)):
         return AntennaFamily.DIPOLE
     if isinstance(parameters, LogPeriodicParameters):
         return AntennaFamily.LOG_PERIODIC
@@ -158,6 +159,8 @@ def antenna_template_id(parameters: AntennaDesignParameters) -> str:
         return ANTENNA_TYPE_WIRE_DIPOLE
     if isinstance(parameters, FoldedDipoleParameters):
         return ANTENNA_TYPE_FOLDED_DIPOLE
+    if isinstance(parameters, CobwebParameters):
+        return ANTENNA_TYPE_COBWEB
     if isinstance(parameters, LogPeriodicParameters):
         return "log_periodic"
     if isinstance(parameters, LoopParameters):

@@ -155,6 +155,34 @@ is applied by `SimulationSpec.feed_transformer_ratio`; it is not part of the NEC
 geometry. The default 4:1 matches the common equal-conductor folded-dipole balun
 and remains editable for a 6:1 or 1:1 feed.
 
+### CobwebParameters
+
+User-facing parameters for the G3TXQ five-band Cobweb:
+
+- `bands`: one `CobwebBand` per band with `name`, `frequency_hz`,
+  `half_length_m` (wire length on each side of the feedpoint), and
+  `center_to_corner_m`
+- `height_m`: height of the square center, default 25 ft (7.62 m)
+- `azimuth_deg`: rotates the vertical square plane around Z
+- `wire_radius_m`
+- `material`
+- `ground`
+- `transformer_ratio`: antenna-to-line impedance ratio, default `0.25`
+  (displayed as `1:4`)
+- `electrical_length_scale`: solver-only scale, default `1.04`
+- `feed_offset_m`: balun offset from the square center
+- `feed_harness_spread_m` and `minimum_tip_gap_m`: construction/model controls
+
+Each band is a dipole bent into a vertical square, open at the left center and
+fed at the right center. The upper and lower halves have three straight wires
+each. `to_antenna()` without a band selection generates all five bands plus the
+common feed harness used for the construction drawing; the feed marker is at
+the common balun node. The solver calls `to_antenna(active_band=...)`, which
+returns only that band's six element wires with no harness and places the feed
+at that band's element feedpoint. Joining all five bands at one NEC node would
+short the dipole mode. The physical table is the construction authority; the
+electrical scale is a documented calibration to the published 20 m SWR minimum.
+
 ### LoopParameters
 
 User-facing parameters for a regular-polygon loop:
@@ -761,7 +789,8 @@ reconstructs OCFD parameters from legacy custom designs.
 ### AntennaDesignParameters
 
 `AntennaDesignParameters` is the union of `DipoleParameters`,
-`FoldedDipoleParameters`, `LoopParameters`, `MagneticLoopParameters`,
+`FoldedDipoleParameters`, `CobwebParameters`, `LoopParameters`,
+`MagneticLoopParameters`,
 `OCFDParameters`, `VerticalParameters`, `InvertedVParameters`,
 `InvertedLParameters`, `YagiParameters`, `MoxonParameters`,
 `FanDipoleParameters`, `EndFedParameters`,
@@ -1023,7 +1052,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `79`; the application writes version 79 and
+trusted. The current schema is `80`; the application writes version 80 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1040,7 +1069,7 @@ predecessor of the dual-polarization Yagi family; a 75 container loads with the
 ideal dual-polarization feed default and no hybrid fields; a 76 container
 loads unchanged because the solver metadata basis, engine, and experimental
 fields are optional; a 77 container loads with its far-field patterns embedded
-in the run document, and saving rewrites it as schema 79 with separate pattern
+in the run document, and saving rewrites it as schema 80 with separate pattern
 entries; a 78 container loads with horizontal folded-dipole orientation.
 Container version 1 is read with the fully materialized layout and is
 rewritten as version 2 on save; there is no gzip/plain-JSON or schema-below-59
@@ -1078,7 +1107,7 @@ migration.
 
 ## Schema policy
 
-- Current version: `79`.
+- Current version: `80`.
 - Container versions 1 and 2 are accepted, with schema versions 59 through 78
   migrated to 79 on open. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
@@ -1253,6 +1282,11 @@ migration.
 - Version 73 adds the Flower Pot construction-only choke height and the
   physical-feed semantics for `base_height_m`.
 - Version 74 allows up to six HexBeam bands and adds the optional 6 m row.
+- Version 78 adds container-v2 sparse pattern entries.
+- Version 79 adds the folded-dipole horizontal/vertical orientation.
+- Version 80 adds the Cobweb payload: five physical band rows, height,
+  azimuth, material/ground, the 1:4 impedance ratio (`0.25`), the 1.04
+  electrical length scale, feed offset, harness spread, and minimum tip gap.
 - Folded dipole and loop parameters are additive in version 3; existing
   `wire_dipole` documents do not change.
 - Series RLC loads are an optional antenna list in version 3; missing loads
@@ -1262,7 +1296,7 @@ migration.
 - Unknown fields are rejected.
 - Unknown formats are rejected.
 - Future schema versions are rejected with a clear error.
-- Only the current schema and the listed 59→72 migration path are accepted.
+- Only the current schema and the listed 59→80 migration path are accepted.
 - Saves are atomic and deterministic, with per-entry and total size limits.
 
 ## Current limitations

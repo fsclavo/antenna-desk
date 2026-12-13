@@ -136,6 +136,7 @@ from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import (
     BiquadParameters,
 )
+from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
     AntennaDesignParameters,
@@ -376,6 +377,7 @@ from .theme import ThemeController
 from .units import DisplayUnits, UnitSystem, length_from_m, length_unit_key
 from .widgets.beverage_form import BeverageForm
 from .widgets.biquad_form import BiquadForm
+from .widgets.cobweb_form import CobwebForm
 from .widgets.dipole_form import DipoleForm
 from .widgets.discone_form import DisconeForm
 from .widgets.dual_polarization_yagi_form import DualPolarizationYagiForm
@@ -969,6 +971,15 @@ class MainWindow(QMainWindow):
         self._flower_pot_scroll.setMinimumWidth(340)
         self._flower_pot_scroll.setMaximumWidth(480)
 
+        self._cobweb_form = CobwebForm(self._translator, self._unit_system, parent=self)
+        self._cobweb_form.changed.connect(self._on_form_changed)
+        self._cobweb_form.active_band_changed.connect(self._on_cobweb_active_band_changed)
+        self._cobweb_scroll = QScrollArea(self)
+        self._cobweb_scroll.setWidgetResizable(True)
+        self._cobweb_scroll.setWidget(self._cobweb_form)
+        self._cobweb_scroll.setMinimumWidth(480)
+        self._cobweb_scroll.setMaximumWidth(680)
+
         self._scv_form = ScvForm(self._translator, self._unit_system, parent=self)
         self._scv_form.changed.connect(self._on_form_changed)
         self._scv_scroll = QScrollArea(self)
@@ -1125,6 +1136,7 @@ class MainWindow(QMainWindow):
             (self._j_pole_form, self._j_pole_scroll, 480),
             (self._ringo_form, self._ringo_scroll, 480),
             (self._flower_pot_form, self._flower_pot_scroll, 480),
+            (self._cobweb_form, self._cobweb_scroll, 640),
             (self._scv_form, self._scv_scroll, 480),
             (self._biquad_form, self._biquad_scroll, 480),
             (self._beverage_form, self._beverage_scroll, 480),
@@ -1325,6 +1337,7 @@ class MainWindow(QMainWindow):
         self._design_stack.addWidget(self._j_pole_scroll)
         self._design_stack.addWidget(self._ringo_scroll)
         self._design_stack.addWidget(self._flower_pot_scroll)
+        self._design_stack.addWidget(self._cobweb_scroll)
         self._design_stack.addWidget(self._scv_scroll)
         self._design_stack.addWidget(self._biquad_scroll)
         self._design_stack.addWidget(self._beverage_scroll)
@@ -2003,6 +2016,7 @@ class MainWindow(QMainWindow):
         self._j_pole_form.retranslate()
         self._ringo_form.retranslate()
         self._flower_pot_form.retranslate()
+        self._cobweb_form.retranslate()
         self._scv_form.retranslate()
         self._biquad_form.retranslate()
         self._beverage_form.retranslate()
@@ -2888,6 +2902,11 @@ class MainWindow(QMainWindow):
             self._geometry.set_active_band(band)
         self._update_actions()
 
+    def _on_cobweb_active_band_changed(self, band: str) -> None:
+        if isinstance(self._geometry, GeometryView):
+            self._geometry.set_active_band(band)
+        self._update_actions()
+
     def _optimizer_hexbeam_band(self, parameters: AntennaDesignParameters | None) -> str | None:
         """Return the band a multi-band HexBeam optimizer should target."""
 
@@ -2908,6 +2927,8 @@ class MainWindow(QMainWindow):
         active_band = (
             self._hexbeam_form.active_band()
             if isinstance(design.parameters, HexbeamParameters)
+            else self._cobweb_form.active_band()
+            if isinstance(design.parameters, CobwebParameters)
             else None
         )
         self._geometry.set_model(
@@ -2977,6 +2998,10 @@ class MainWindow(QMainWindow):
             FlowerPotParameters: form_binding(
                 self._flower_pot_scroll,
                 self._flower_pot_form,
+            ),
+            CobwebParameters: form_binding(
+                self._cobweb_scroll,
+                self._cobweb_form,
             ),
             ScvParameters: form_binding(self._scv_scroll, self._scv_form),
             BiquadParameters: form_binding(self._biquad_scroll, self._biquad_form),
@@ -3807,11 +3832,21 @@ class MainWindow(QMainWindow):
         label.setToolTip(f"{text}\n\n{self._translator.t('help.section.installation')}")
 
     def _base_simulation_spec(self, design: DesignVariant) -> SimulationSpec:
+        model = self._simulation_model(design)
         spec = replace(
             self._family_simulation_spec(design),
             timeout_s=float(self._solver_timeout.value()),
         )
-        return self._with_model_quality(design.antenna, spec)
+        return self._with_model_quality(model, spec)
+
+    def _simulation_model(self, design: DesignVariant) -> AntennaModel:
+        """Return the model the solver should use for the current UI state."""
+
+        if isinstance(design.parameters, CobwebParameters):
+            return design.parameters.to_antenna(
+                active_band=self._cobweb_form.active_band(),
+            )
+        return design.antenna
 
     def _supports_extended_thin_wire_kernel(self) -> bool:
         if self._solver is None:
@@ -3855,19 +3890,28 @@ class MainWindow(QMainWindow):
         parameters = design.parameters
         if isinstance(parameters, (DipoleParameters, FoldedDipoleParameters, LoopParameters)):
             return self._form.simulation_spec()
-        return self._typed_simulation_spec(parameters)
+        return self._typed_simulation_spec(
+            parameters,
+            active_cobweb_band=(
+                self._cobweb_form.active_band()
+                if isinstance(parameters, CobwebParameters)
+                else None
+            ),
+        )
 
     def _typed_simulation_spec(
         self,
         parameters: AntennaDesignParameters,
         *,
         active_hexbeam_band: str | None = None,
+        active_cobweb_band: str | None = None,
     ) -> SimulationSpec:
         return build_typed_family_simulation_spec(
             parameters,
             pattern_step_deg=self._custom_pattern_step_deg,
             custom_sweep=self._custom_sweep_options(),
             active_hexbeam_band=active_hexbeam_band,
+            active_cobweb_band=active_cobweb_band,
         )
 
     def _candidate_spec_builder(
@@ -4040,7 +4084,8 @@ class MainWindow(QMainWindow):
         self._last_result = None
         self._results.set_result(None)
         self._simulation_design_id = self._design_id
-        spec = self._fit_spec_to_budget(design.antenna, spec)
+        model = self._simulation_model(design)
+        spec = self._fit_spec_to_budget(model, spec)
         spec = self._with_project_chain(design.parameters, spec)
         self._cancel_token = EventCancelToken()
         self._simulating = True
@@ -4051,7 +4096,7 @@ class MainWindow(QMainWindow):
 
         worker = SimulationWorker(
             self._solver,
-            design.antenna,
+            model,
             spec,
             self._cancel_token,
         )
@@ -4082,7 +4127,7 @@ class MainWindow(QMainWindow):
         dialog = ConvergenceDialog(
             self._translator,
             self._solver,
-            design.antenna,
+            self._simulation_model(design),
             spec,
             self,
         )
@@ -4142,11 +4187,20 @@ class MainWindow(QMainWindow):
 
         requests: list[BandSimulationRequest] = []
         for selection in plan.selections:
-            spec = self._replanned_spec(
-                design,
-                self._base_simulation_spec(design),
-                selection.frequency_plan,
-            )
+            if isinstance(design.parameters, CobwebParameters):
+                spec = replace(
+                    self._typed_simulation_spec(
+                        design.parameters,
+                        active_cobweb_band=selection.band.name,
+                    ),
+                    timeout_s=float(self._solver_timeout.value()),
+                )
+            else:
+                spec = self._replanned_spec(
+                    design,
+                    self._base_simulation_spec(design),
+                    selection.frequency_plan,
+                )
             target_hz = (
                 design.parameters.frequency_hz
                 if selection.band.start_hz
@@ -4163,7 +4217,7 @@ class MainWindow(QMainWindow):
             )
             spec = self._with_project_chain(design.parameters, spec)
             model = design.antenna
-            if isinstance(design.parameters, HexbeamParameters):
+            if isinstance(design.parameters, (HexbeamParameters, CobwebParameters)):
                 model = design.parameters.to_antenna(active_band=selection.band.name)
             spec = resolve_model_quality(
                 model,
@@ -4177,7 +4231,7 @@ class MainWindow(QMainWindow):
             tuple(request.spec for request in requests),
         )
         requests = [
-            BandSimulationRequest(request.band, spec)
+            BandSimulationRequest(request.band, spec, model=request.model)
             for request, spec in zip(requests, fitted, strict=True)
         ]
         if budget is not None:
@@ -7140,13 +7194,14 @@ class MainWindow(QMainWindow):
                 frequency_plan=basis.frequency_plan,
                 pattern_frequencies_hz=(basis.reference_frequency_hz,),
             )
-            spec = self._fit_spec_to_budget(application.design.antenna, spec)
+            model = self._simulation_model(application.design)
+            spec = self._fit_spec_to_budget(model, spec)
             spec = self._with_project_chain(application.design.parameters, spec)
             runs.append(
                 ComparisonRun(
                     design_id=value,
                     name=design.name,
-                    model=application.design.antenna,
+                    model=model,
                     spec=spec,
                 )
             )
@@ -7419,7 +7474,14 @@ class MainWindow(QMainWindow):
         return (
             project,
             design,
-            self._nec_deck_exporter(project, design, spec, solver_metadata),
+            self._nec_deck_exporter(
+                project,
+                replace(design, antenna=self._simulation_model(design))
+                if isinstance(design.parameters, CobwebParameters)
+                else design,
+                spec,
+                solver_metadata,
+            ),
         )
 
     def copy_nec_deck(self) -> None:
@@ -7625,6 +7687,7 @@ class MainWindow(QMainWindow):
             self._j_pole_form,
             self._ringo_form,
             self._flower_pot_form,
+            self._cobweb_form,
             self._scv_form,
             self._biquad_form,
             self._beverage_form,

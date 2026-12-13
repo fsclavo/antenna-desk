@@ -282,7 +282,7 @@ The second slice adds two multi-wire templates:
 `AntennaDesignParameters` is the union of the supported parameter types.
 `DesignVariant` stores the union and validates that `antenna_type` matches the
 parameters. The canonical model remains the shared `AntennaModel`, so the
-solver adapter does not need geometry-specific branches. Schema version 79 is
+solver adapter does not need geometry-specific branches. Schema version 80 is
 current: parameter payloads are additive within the current container. A
 design may also store an optional analysis band plan; it is intent metadata
 and never changes the canonical geometry. Series RLC loads are
@@ -432,7 +432,7 @@ keeps schema concerns out of the domain while still rejecting malformed or
 untrusted files.
 
 Project files use the `antennadesk.project` ZIP container, currently container
-version 2 / schema 79. Saves are atomic: prepare a bounded temporary spool,
+version 2 / schema 80. Saves are atomic: prepare a bounded temporary spool,
 stream the container into a temporary file in the target directory, flush and
 `fsync`, then replace the destination with `os.replace`. Autosave uses the
 application-data recovery folder: it writes a design-only project container

@@ -14,6 +14,7 @@ from .biquad import (
     BiquadKind,
     BiquadParameters,
 )
+from .cobweb import ANTENNA_TYPE_COBWEB, CobwebParameters
 from .custom import ANTENNA_TYPE_CUSTOM, CustomAntennaParameters
 from .dipole import ANTENNA_TYPE_WIRE_DIPOLE, DipoleParameters
 from .discone import ANTENNA_TYPE_DISCONE, DisconeParameters
@@ -67,6 +68,7 @@ from .zepp import ANTENNA_TYPE_ZEPP, ZeppParameters
 AntennaDesignParameters = (
     DipoleParameters
     | FoldedDipoleParameters
+    | CobwebParameters
     | LogPeriodicParameters
     | LoopParameters
     | MagneticLoopParameters
@@ -125,6 +127,8 @@ def antenna_type_for(parameters: AntennaDesignParameters) -> str:
         return ANTENNA_TYPE_HEXBEAM
     if isinstance(parameters, FoldedDipoleParameters):
         return ANTENNA_TYPE_FOLDED_DIPOLE
+    if isinstance(parameters, CobwebParameters):
+        return ANTENNA_TYPE_COBWEB
     if isinstance(parameters, LogPeriodicParameters):
         return ANTENNA_TYPE_LOG_PERIODIC
     if isinstance(parameters, LoopParameters):
@@ -196,9 +200,9 @@ def primary_dimension_m(parameters: AntennaDesignParameters) -> float:
     """Return the family's primary editable dimension when it has one.
 
     Inverted L, magnetic loops, Yagi-style arrays (plain, stacked, and
-    dual-polarization), Moxon, fan dipoles, J-pole, Ringo, and custom geometry
-    have no single canonical dimension. Callers must use the family-specific
-    editor and must not synthesize a replacement dimension.
+    dual-polarization), Moxon, fan dipoles, Cobweb, J-pole, Ringo, and custom
+    geometry have no single canonical dimension. Callers must use the
+    family-specific editor and must not synthesize a replacement dimension.
     """
     if isinstance(parameters, DipoleParameters):
         return parameters.total_length_m
@@ -206,6 +210,8 @@ def primary_dimension_m(parameters: AntennaDesignParameters) -> float:
         return parameters.cone_height_m
     if isinstance(parameters, HexbeamParameters):
         return parameters.driver_half_length_m
+    if isinstance(parameters, CobwebParameters):
+        raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
     if isinstance(parameters, FoldedDipoleParameters):
         return parameters.total_length_m
     if isinstance(parameters, LogPeriodicParameters):

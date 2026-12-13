@@ -20,6 +20,17 @@ from ..domain.antennas.biquad import (
     BiquadKind,
     BiquadParameters,
 )
+from ..domain.antennas.cobweb import (
+    ANTENNA_TYPE_COBWEB,
+    COBWEB_DEFAULT_HARNESS_SPREAD_M,
+    COBWEB_DEFAULT_MIN_TIP_GAP_M,
+    COBWEB_REFERENCE_ELECTRICAL_LENGTH_SCALE,
+    COBWEB_REFERENCE_FEED_OFFSET_M,
+    COBWEB_REFERENCE_HEIGHT_M,
+    COBWEB_REFERENCE_TRANSFORMER_RATIO,
+    CobwebBand,
+    CobwebParameters,
+)
 from ..domain.antennas.common_mode import CommonModeChoke
 from ..domain.antennas.custom import ANTENNA_TYPE_CUSTOM, CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
@@ -380,6 +391,37 @@ class FoldedDipoleParametersPayload(StrictModel):
         gt=0.0,
     )
     orientation: DipoleOrientation = DipoleOrientation.HORIZONTAL
+
+
+class CobwebBandPayload(StrictModel):
+    name: str = Field(min_length=1)
+    frequency_hz: float = Field(gt=0.0)
+    half_length_m: float = Field(gt=0.0)
+    center_to_corner_m: float = Field(gt=0.0)
+
+
+class CobwebParametersPayload(StrictModel):
+    bands: list[CobwebBandPayload] = Field(min_length=1)
+    height_m: float = Field(default=COBWEB_REFERENCE_HEIGHT_M, ge=0.0)
+    azimuth_deg: float = Field(default=0.0, ge=0.0, lt=360.0)
+    wire_radius_m: float = Field(default=0.001, gt=0.0)
+    material: MaterialPayload
+    ground: GroundPayload
+    transformer_ratio: float = Field(
+        default=COBWEB_REFERENCE_TRANSFORMER_RATIO,
+        gt=0.0,
+    )
+    electrical_length_scale: float = Field(
+        default=COBWEB_REFERENCE_ELECTRICAL_LENGTH_SCALE,
+        ge=0.5,
+        le=1.5,
+    )
+    feed_offset_m: float = Field(default=COBWEB_REFERENCE_FEED_OFFSET_M, ge=0.0)
+    feed_harness_spread_m: float = Field(
+        default=COBWEB_DEFAULT_HARNESS_SPREAD_M,
+        ge=0.0,
+    )
+    minimum_tip_gap_m: float = Field(default=COBWEB_DEFAULT_MIN_TIP_GAP_M, gt=0.0)
 
 
 class LoopParametersPayload(StrictModel):
@@ -1268,6 +1310,7 @@ class SimulationRunPayload(StrictModel):
 ParameterPayload = (
     DipoleParametersPayload
     | FoldedDipoleParametersPayload
+    | CobwebParametersPayload
     | LoopParametersPayload
     | MagneticLoopParametersPayload
     | OCFDParametersPayload
@@ -1306,6 +1349,8 @@ def _payload_antenna_type(value: ParameterPayload) -> str:
         return ANTENNA_TYPE_WIRE_DIPOLE
     if isinstance(value, FoldedDipoleParametersPayload):
         return ANTENNA_TYPE_FOLDED_DIPOLE
+    if isinstance(value, CobwebParametersPayload):
+        return ANTENNA_TYPE_COBWEB
     if isinstance(value, LoopParametersPayload):
         return ANTENNA_TYPE_LOOP
     if isinstance(value, LogPeriodicParametersPayload):
@@ -1380,6 +1425,8 @@ def _parameters_payload_class(antenna_type: str) -> type[ParameterPayload] | Non
         return DipoleParametersPayload
     if antenna_type == ANTENNA_TYPE_FOLDED_DIPOLE:
         return FoldedDipoleParametersPayload
+    if antenna_type == ANTENNA_TYPE_COBWEB:
+        return CobwebParametersPayload
     if antenna_type == ANTENNA_TYPE_LOOP:
         return LoopParametersPayload
     if antenna_type == ANTENNA_TYPE_MAGNETIC_LOOP:
@@ -1806,6 +1853,32 @@ def _folded_parameters_from_domain(
     )
 
 
+def _cobweb_parameters_from_domain(
+    value: CobwebParameters,
+) -> CobwebParametersPayload:
+    return CobwebParametersPayload(
+        bands=[
+            CobwebBandPayload(
+                name=band.name,
+                frequency_hz=band.frequency_hz,
+                half_length_m=band.half_length_m,
+                center_to_corner_m=band.center_to_corner_m,
+            )
+            for band in value.bands
+        ],
+        height_m=value.height_m,
+        azimuth_deg=value.azimuth_deg,
+        wire_radius_m=value.wire_radius_m,
+        material=_material_from_domain(value.material),
+        ground=_ground_from_domain(value.ground),
+        transformer_ratio=value.transformer_ratio,
+        electrical_length_scale=value.electrical_length_scale,
+        feed_offset_m=value.feed_offset_m,
+        feed_harness_spread_m=value.feed_harness_spread_m,
+        minimum_tip_gap_m=value.minimum_tip_gap_m,
+    )
+
+
 def _log_periodic_parameters_from_domain(
     value: LogPeriodicParameters,
 ) -> LogPeriodicParametersPayload:
@@ -1865,6 +1938,8 @@ def _parameters_from_domain(value: AntennaDesignParameters) -> ParameterPayload:
         return _dipole_parameters_from_domain(value)
     if isinstance(value, FoldedDipoleParameters):
         return _folded_parameters_from_domain(value)
+    if isinstance(value, CobwebParameters):
+        return _cobweb_parameters_from_domain(value)
     if isinstance(value, LogPeriodicParameters):
         return _log_periodic_parameters_from_domain(value)
     if isinstance(value, LoopParameters):
@@ -3232,6 +3307,32 @@ def _folded_parameters_to_domain(
     )
 
 
+def _cobweb_parameters_to_domain(
+    value: CobwebParametersPayload,
+) -> CobwebParameters:
+    return CobwebParameters(
+        bands=tuple(
+            CobwebBand(
+                name=band.name,
+                frequency_hz=band.frequency_hz,
+                half_length_m=band.half_length_m,
+                center_to_corner_m=band.center_to_corner_m,
+            )
+            for band in value.bands
+        ),
+        height_m=value.height_m,
+        azimuth_deg=value.azimuth_deg,
+        wire_radius_m=value.wire_radius_m,
+        material=_material_to_domain(value.material),
+        ground=_ground_to_domain(value.ground),
+        transformer_ratio=value.transformer_ratio,
+        electrical_length_scale=value.electrical_length_scale,
+        feed_offset_m=value.feed_offset_m,
+        feed_harness_spread_m=value.feed_harness_spread_m,
+        minimum_tip_gap_m=value.minimum_tip_gap_m,
+    )
+
+
 def _log_periodic_parameters_to_domain(
     value: LogPeriodicParametersPayload,
 ) -> LogPeriodicParameters:
@@ -3277,6 +3378,10 @@ def _parameters_to_domain(value: DesignPayload) -> AntennaDesignParameters:
         if not isinstance(value.parameters, FoldedDipoleParametersPayload):
             raise ValueError("folded dipole parameters have the wrong shape")
         return _folded_parameters_to_domain(value.parameters)
+    if value.antenna_type == ANTENNA_TYPE_COBWEB:
+        if not isinstance(value.parameters, CobwebParametersPayload):
+            raise ValueError("Cobweb parameters have the wrong shape")
+        return _cobweb_parameters_to_domain(value.parameters)
     if value.antenna_type == ANTENNA_TYPE_LOG_PERIODIC:
         if not isinstance(value.parameters, LogPeriodicParametersPayload):
             raise ValueError("log-periodic parameters have the wrong shape")

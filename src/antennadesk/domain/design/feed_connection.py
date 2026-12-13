@@ -12,6 +12,7 @@ from __future__ import annotations
 from ..antennas.antenna import AntennaModel
 from ..antennas.balun import BalunLoss
 from ..antennas.biquad import BiquadParameters
+from ..antennas.cobweb import CobwebParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
 from ..antennas.discone import DisconeParameters
@@ -402,6 +403,16 @@ def _classify(
             (FeedInterface.TRANSFORMER if ratio is not None else FeedInterface.CURRENT_BALUN),
             _center_terminals(model),
             "Conductor B is continuous and connected at both ends; it is not a parasitic",
+            ratio,
+            None,
+        )
+
+    if isinstance(parameters, CobwebParameters):
+        return (
+            FeedTopology.FOLDED_DIPOLE,
+            FeedInterface.TRANSFORMER,
+            _center_terminals(model),
+            "Five band feedpoints share a short harness and one ideal 4:1 feed",
             ratio,
             None,
         )

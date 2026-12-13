@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ...domain.antennas.antenna import AntennaModel
+from ...domain.antennas.transformer import format_impedance_ratio
 from ...domain.environment.ground import GroundKind
 from ...domain.simulation.spec import SimulationSpec
 from .input_writer import write_nec2_input
@@ -115,7 +116,7 @@ def render_nec_deck(
             "SWR and currents unchanged"
         )
     if spec.feed_transformer_ratio != 1.0:
-        header.append(f"CM Feed transformer: {spec.feed_transformer_ratio:g}:1")
+        header.append(f"CM Feed transformer: {format_impedance_ratio(spec.feed_transformer_ratio)}")
     if spec.feed_line is not None:
         header.append(
             "CM Feed line: "

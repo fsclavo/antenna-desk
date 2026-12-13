@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **CW1 Cobweb family (2026-12-12).** Added the G3TXQ 20/17/15/12/10 m
+  single-wire Cobweb to the catalog. `CobwebParameters` stores the five
+  physical band rows, height, azimuth, material, ground, ideal 1:4 impedance
+  ratio (`0.25`), 1.04 electrical length scale, feed offset, harness spread,
+  and minimum tip gap; schema 80 adds the additive payload with 79->80
+  migration. The editor, catalog/Change Template routes, scene, dimensions,
+  summary, construction sheet, estimator, and EN/ES help are implemented. The
+  solver uses one active band at a time because the common feed harness shorts
+  the dipole mode; **Analyze Bands** runs each selected band with its own
+  six-wire model. `nec2c` QA checks the published resonance and pre-balun
+  resistance on all five bands. The family optimizer is explicitly unavailable
+  for the fixed multiband table; the ARRL/MFJ 20 m gain comparison is
+  documented but not a pass/fail target. Balun loss, common-mode current,
+  inter-band coupling, and the G3TPW twin-lead variant remain limitations.
 - **ResultsView Sources tab and folded reporting extraction (AQ9 closure,
   2026-12-11).** Added `SourcesTab` for the hidden per-frequency source table,
   headers, note, visibility, and accessibility; `ResultsView` dropped from 711
@@ -17,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   formatting in `reporting/formatting.py`. Added focused unit/UI tests and kept
   the report output unchanged. Other families follow the same extract-on-touch
   pattern; AQ9 is closed.
+- **Catalog freeze exit and CW0 Cobweb dossier (2026-12-12).** The owner
+  declared the ADR-0068 freeze closed after 0.21.0 and AQ1–AQ9. The bounded
+  post-freeze wave is active: CW0 reference dossier first, then CW1 Cobweb as
+  the AQ10 pilot. The Cobweb package records the G3TXQ geometry/SWR table and
+  the ARRL/MFJ 20 m model reference with conditions, tolerances, and explicit
+  limitations. No runtime, solver, schema, or numerical change.
 
 ## [0.21.0] - 2026-12-11
 

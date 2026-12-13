@@ -1,6 +1,7 @@
 # ADR-0068 — Family surface completeness and selective catalog freeze
 
-- **Status:** accepted 2026-12-10; AQ1–AQ2 implemented 2026-12-10
+- **Status:** accepted 2026-12-10; AQ1–AQ9 implemented 2026-12-11;
+  **freeze exit declared 2026-12-12**
 - **Date:** 2026-12-10
 - **Supersedes:** none
 - **Related:** [`ARCHITECTURE_REVIEW_2026-12-10.md`](../ARCHITECTURE_REVIEW_2026-12-10.md),
@@ -8,6 +9,14 @@
   [`ARCHITECTURE.md`](../ARCHITECTURE.md), [`DOMAIN_MODEL.md`](../DOMAIN_MODEL.md),
   ADR-0012, ADR-0013, ADR-0026
 - **Implements:** AQ1–AQ2; AQ3–AQ10 remain separate implementation milestones
+- **Amendment 2026-12-12:** AQ10 pilot approved: CW1 Cobweb. The bounded
+  post-freeze six-family catalog wave is registered in
+  [`AUTONOMOUS_BACKLOG.md`](../AUTONOMOUS_BACKLOG.md) §Post-freeze catalog wave;
+  it does not change this ADR's freeze or descriptor rules.
+- **Amendment 2026-12-12 (freeze exit):** the owner declared the freeze closed
+  after 0.21.0 and AQ1–AQ9. The post-freeze wave is active: CW0 reference
+  dossier first, then CW1 Cobweb as the AQ10 pilot. AQ10 still records the
+  measured touch points before deciding descriptor vs. per-layer registries.
 
 ## Context
 
@@ -141,6 +150,33 @@ more valuable than breadth.
   `ARCHITECTURE.md` and ADR-0005, so removal is a documented product decision,
   not a silent cleanup. The recommended decision is removal; keeping it as a
   legacy example is the explicit alternative.
+
+## AQ10 pilot measurement (2026-12-12)
+
+Cobweb was the pilot family. The implementation touched **60 files** with
+about **1,874 insertions and 86 deletions**, including nine new source/test
+files and the example container regeneration. The mechanical dispatch points
+were well above the pre-freeze baseline of seven:
+
+- domain union, type map, family, template identity, material default, band
+  plan, estimator map, optimizer availability, feed balance, and feed
+  connection;
+- schema payload, `ParameterPayload`, payload type, payload class, domain
+  conversion both ways, migration list, and schema constant;
+- catalog constant, entry, New and Change routes, dialog, form, main-window
+  panel/stack/binding/retranslate/unit lists, and template identity;
+- geometry type key, summary, dimensions, and active-band width;
+- reporting summary and construction sheet;
+- evidence, EN/ES strings/help, solver spec, and the integration test.
+
+The matrix and `assert_never` guards caught the missing surfaces early; the
+remaining work was still repetitive and spread across layers.
+
+**Decision:** **GO** for layer-specific registries, not a single cross-layer
+descriptor. The follow-up should add bounded local tables for domain metadata,
+schema payloads, UI form bindings, and reporting builders, preserving the
+domain/persistence/UI boundaries. CW1 itself is complete; the registry work is
+a separate AQ10 slice.
 
 ## Consequences
 

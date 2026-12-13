@@ -38,6 +38,7 @@ from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.preferences import UiPreferences
 from antennadesk.ui.units import UnitSystem
 from antennadesk.ui.widgets.biquad_form import BiquadForm
+from antennadesk.ui.widgets.cobweb_form import CobwebForm
 from antennadesk.ui.widgets.discone_form import DisconeForm
 from antennadesk.ui.widgets.dual_polarization_yagi_form import DualPolarizationYagiForm
 from antennadesk.ui.widgets.endfed_form import EndFedForm
@@ -67,6 +68,7 @@ from antennadesk.ui.widgets.zepp_form import ZeppForm
 
 FORM_TYPES: tuple[type[QWidget], ...] = (
     BiquadForm,
+    CobwebForm,
     DisconeForm,
     DualPolarizationYagiForm,
     EndFedForm,

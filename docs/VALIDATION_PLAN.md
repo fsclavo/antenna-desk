@@ -297,6 +297,7 @@ gain, nulls, or impedance.
 | `wire_dipole` | A | NEC-2 User's Guide examples 1 and 3; ARRL Antenna Book, 24th ed., Ch. 2, p. 2.12 | 0.05 Ω impedance; 0.15 dB gain | Free-space and the published ground cases only. Optional wire sag uses a nine-segment parabolic approximation and is not part of the published reference comparison. |
 | `folded_dipole` | B | ARRL Antenna Book, 24th ed., Ch. 2, pp. 2.12-2.13: an equal-conductor folded dipole has the same gain and four times the resistance | 0.2 dB gain; 0.5 on the resistance ratio | No independent absolute impedance reference. |
 | `folded_dipole_vertical` | C | Derived from the published horizontal folded-dipole geometry by turning it 90 degrees about its long axis; the long conductors stay horizontal, the loop plane becomes vertical, and the feed is on the lower conductor. Checked by free-space rotational invariance and perfect/finite-ground sanity tests. | No independent vertical-plane gain or impedance reference. | The vertical-plane variant inherits the horizontal folded-dipole model, remains horizontally polarized, and is not separately measured. |
+| `cobweb` | B | S. Hunt, G3TXQ, 'Cobweb Antenna' (2012): five-band per-side wire, center-to-corner, and measured SWR rows at 25 ft; ARRL/MFJ-1836H EZNEC 20 m pattern comparison at 14.15 MHz | ±2% on wire length and center-to-corner; ±5% on 2:1/3:1 SWR bandwidth; ±2 Ω on the ~12 Ω pre-transformer resistance; ±1 dB on the modeled 20 m peak gain | The common feed harness and ideal 1:4 transformer are installation approximations. Balun loss, common-mode current, insulation velocity factor, inter-band coupling, and absolute gain are not validated. |
 | `loop` | B | ARRL Antenna Book, 24th ed., Ch. 5, p. 5.4, for the quad case; the polygon correction is a calibrated starting rule | 15 Ω for the quad preset only | Delta and arbitrary polygon side counts are structural. |
 | `quad_loop` | A | ARRL Antenna Book, 24th ed., Ch. 5, p. 5.4: about 120 Ω at resonance | 15 Ω | Published quad geometry only. |
 | `delta_loop` | B | ON4UN, Low-Band DXing, Ch. 10: resonant delta-loop circumference is approximately 1.05-1.06 wavelengths | 1% on the resonant circumference | Circumference only; feedpoint impedance and polarization depend on the feed position and height. |
@@ -344,6 +345,11 @@ gain, nulls, or impedance.
 `src/antennadesk/domain/design/evidence.py` is the machine-readable source of
 this table. `scripts/render_evidence_table.py` regenerates it, and a test fails
 when the catalog adds a template without an entry or when the table drifts.
+
+The planned post-freeze six families (CW1–CW6, with the CW0 reference dossier)
+are not catalog templates and have no `evidence.py` entry; they are not in this
+generated table. Their expected evidence ceilings and reference packages are in
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
 
 The 2026-11-04 and 2026-11-05 [evidence audits](EVIDENCE_AUDIT.md) document the
 reviews of the experimental templates. The first promoted `delta_loop`,

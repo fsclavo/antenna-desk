@@ -18,6 +18,10 @@ from ...domain.antennas.biquad import (
     ANTENNA_TYPE_DOUBLE_BIQUAD,
     BiquadParameters,
 )
+from ...domain.antennas.cobweb import (
+    ANTENNA_TYPE_COBWEB,
+    CobwebParameters,
+)
 from ...domain.antennas.custom import ANTENNA_TYPE_CUSTOM, CustomAntennaParameters
 from ...domain.antennas.dipole import (
     ANTENNA_TYPE_WIRE_DIPOLE,
@@ -100,6 +104,7 @@ from ...domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ...domain.antennas.t2fd import ANTENNA_TYPE_T2FD, T2FDParameters
+from ...domain.antennas.transformer import format_impedance_ratio
 from ...domain.antennas.transmission_line_doublet import (
     ANTENNA_TYPE_G5RV,
     ANTENNA_TYPE_ZS6BKW,
@@ -147,6 +152,7 @@ _TYPE_KEYS: dict[str, str] = {
     ANTENNA_TYPE_HEXBEAM: "catalog.hexbeam",
     ANTENNA_TYPE_TRAP_YAGI: "catalog.trap_yagi",
     ANTENNA_TYPE_FOLDED_DIPOLE: "antenna_type.folded_dipole",
+    ANTENNA_TYPE_COBWEB: "catalog.cobweb",
     ANTENNA_TYPE_LOOP: "antenna_type.loop",
     ANTENNA_TYPE_OCFD: "catalog.ocfd",
     ANTENNA_TYPE_VERTICAL: "catalog.vertical",
@@ -760,6 +766,55 @@ def _add_folded_dimensions(
         )
         if element.length_m > 1e-9 and spacing / element.length_m < 0.02:
             _add_folded_spacing_inset(factory, spacing, translator, insets)
+
+
+def _add_cobweb_dimensions(
+    model: AntennaModel,
+    parameters: CobwebParameters,
+    factory: _Factory,
+    dimensions: list[Dimension],
+    notes: list[str],
+    translator: Translator,
+) -> None:
+    largest = max(
+        parameters.bands,
+        key=lambda band: band.side_m(parameters.minimum_tip_gap_m),
+    )
+    side = parameters.model_side_m(largest)
+    height = parameters.height_m
+    points = [point for wire in model.wires for point in (wire.start, wire.end)]
+    if not points:
+        return
+    projected = [factory.project(point) for point in points]
+    right_scene_x = max(point.x_m for point in projected)
+    dimensions.append(
+        factory.vertical_dimension(
+            right_scene_x,
+            height,
+            height + side,
+            side,
+            side="right",
+            priority=80,
+        )
+    )
+    top_wire = model.wire_by_id(f"cobweb-{largest.name}-upper-2")
+    if top_wire is not None:
+        dimensions.append(
+            factory.between_scene(
+                factory.project(top_wire.start),
+                factory.project(top_wire.end),
+                side,
+                side="above",
+                priority=70,
+            )
+        )
+    notes.append(
+        translator.t(
+            "geometry.cobweb_note",
+            band=largest.name,
+            side=f"{side:.4f}",
+        )
+    )
 
 
 def _add_loop_dimensions(
@@ -3489,7 +3544,22 @@ def _summary(
     plan_label = f"{label} {translator.t('geometry.top_view')}"
     parts: list[str] = []
     min_z, max_z = _model_z_extents(model)
-    if isinstance(parameters, LoopParameters) or antenna_type == ANTENNA_TYPE_LOOP:
+    if isinstance(parameters, CobwebParameters):
+        band_list = ", ".join(
+            f"{band.name} {_format_length(band.half_length_m, translator, display_units)}"
+            for band in parameters.bands
+        )
+        parts.extend(
+            [
+                f"{len(parameters.bands)} {translator.t('cobweb.bands').lower()}",
+                f"{translator.t('cobweb.per_side_lengths').lower()} {band_list}",
+                f"{translator.t('field.height').lower()} "
+                f"{_format_length(parameters.height_m, translator, display_units)}",
+                f"{translator.t('field.transformer_ratio').lower()} "
+                f"{format_impedance_ratio(parameters.transformer_ratio)}",
+            ]
+        )
+    elif isinstance(parameters, LoopParameters) or antenna_type == ANTENNA_TYPE_LOOP:
         if isinstance(parameters, LoopParameters):
             circumference_m = parameters.circumference_m
             diameter_m = parameters.diameter_m
@@ -4625,6 +4695,31 @@ def _hexbeam_wire_width(
     return 3.0 if _hexbeam_wire_band_index(wire_id) == active_index else 1.2
 
 
+def _cobweb_wire_width(
+    wire_id: str,
+    parameters: object | None,
+    active_band: str | None,
+) -> float:
+    if not isinstance(parameters, CobwebParameters) or active_band is None:
+        return 2.5
+    if len(parameters.bands) <= 1:
+        return 2.5
+    key = active_band.casefold()
+    for band in parameters.bands:
+        if band.name.casefold() == key:
+            return (
+                3.0
+                if wire_id.startswith(
+                    (
+                        f"cobweb-{band.name}-",
+                        f"cobweb-feed-{band.name}-",
+                    )
+                )
+                else 1.2
+            )
+    return 2.5
+
+
 def build_scene(
     model: AntennaModel,
     *,
@@ -4673,7 +4768,11 @@ def build_scene(
         ScenePolyline(
             (factory.project(wire.start), factory.project(wire.end)),
             role="wire",
-            width=_hexbeam_wire_width(wire.id, parameters, active_band),
+            width=(
+                _cobweb_wire_width(wire.id, parameters, active_band)
+                if isinstance(parameters, CobwebParameters)
+                else _hexbeam_wire_width(wire.id, parameters, active_band)
+            ),
         )
         for wire in model.wires
     ) + _transmission_line_polylines(model, factory)
@@ -4721,7 +4820,16 @@ def build_scene(
             )
         )
 
-    if effective_type == ANTENNA_TYPE_LOOP:
+    if effective_type == ANTENNA_TYPE_COBWEB and isinstance(parameters, CobwebParameters):
+        _add_cobweb_dimensions(
+            model,
+            parameters,
+            factory,
+            dimensions,
+            notes,
+            translator,
+        )
+    elif effective_type == ANTENNA_TYPE_LOOP:
         _add_loop_dimensions(
             model,
             parameters if isinstance(parameters, LoopParameters) else None,

@@ -31,6 +31,7 @@ FAMILY_ROLE = KEY_ROLE + 3
 CATALOG_TYPE_WIRE_DIPOLE = "wire_dipole"
 CATALOG_TYPE_FOLDED_DIPOLE = "folded_dipole"
 CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL = "folded_dipole_vertical"
+CATALOG_TYPE_COBWEB = "cobweb"
 CATALOG_TYPE_LOOP = "loop"
 CATALOG_TYPE_DELTA_LOOP = "delta_loop"
 CATALOG_TYPE_QUAD_LOOP = "quad_loop"
@@ -105,6 +106,13 @@ ENTRIES: tuple[CatalogEntry, ...] = (
         family_key="catalog.family.dipole",
         description_key="catalog.folded_dipole_vertical.description",
         evidence_key="catalog.evidence.experimental",
+    ),
+    CatalogEntry(
+        key=CATALOG_TYPE_COBWEB,
+        label_key="catalog.cobweb",
+        family_key="catalog.family.dipole",
+        description_key="catalog.cobweb.description",
+        evidence_key="catalog.evidence.published",
     ),
     CatalogEntry(
         key=CATALOG_TYPE_RINGO,

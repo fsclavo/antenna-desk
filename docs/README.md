@@ -33,6 +33,9 @@ of truth before adding another planning document.
   baseline.
 - [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) — evidence level, promotion history,
   and remaining experimental templates.
+- [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md) — post-freeze
+  family reference packages; Cobweb is accepted, CW2–CW6 follow before their
+  implementation.
 - [`CONVERGENCE_STUDY.md`](CONVERGENCE_STUDY.md) — segmentation-density ladder,
   self-consistency verdict thresholds, and CSV fields.
 - [`TOOL_DIALOG_LAYOUT.md`](TOOL_DIALOG_LAYOUT.md) — measured registry for every
@@ -83,6 +86,9 @@ of truth before adding another planning document.
 - [`spikes/fp1-flower-pot-length-representation.md`](spikes/fp1-flower-pot-length-representation.md)
   — FP1 physical-versus-electrical length spike, Option A selection, and the
   explicit 1.087 NEC electrical model scale.
+- [`spikes/cobweb-geometry.md`](spikes/cobweb-geometry.md) — CW1 Cobweb
+  square-loop topology, feed-harness Option A/B, 10 m length adjustment, and
+  proposed schema.
 - [`spikes/dp1-crossed-yagi-spike.md`](spikes/dp1-crossed-yagi-spike.md) — DP1
   crossed-Yagi geometry, port-semantics, and CP-spacing spike.
 - [`spikes/momwire-solver-evaluation.md`](spikes/momwire-solver-evaluation.md) —

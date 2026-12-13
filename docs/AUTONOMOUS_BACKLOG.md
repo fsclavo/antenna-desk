@@ -1,19 +1,26 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-11
+**Date:** 2026-12-12
 **Status:** active execution queue after the 0.21.0 release. PF3, PF4, UX73,
-and UX69–UX72 are closed; no P0 product slice is queued. **AQ1–AQ9 are
+and UX69–UX72 are closed; no P0 bugfix is queued. **AQ1–AQ9 are
 implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
 remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
-pattern for future families. AQ10 is pilot-ready after the 0.21.0 release and
-still needs an owner-approved pilot family. UX74–UX80 are implemented 2026-12-11; the
+pattern for future families. **The owner declared the ADR-0068 freeze closed on
+2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
+**CW0 and CW1 Cobweb are done; CW2 awaits its reference package.** AQ10
+recorded the measured touch points and chose bounded per-layer registries.
+UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
 UX81 is implemented 2026-12-11 and displays the Currents tab explicitly in
-milliamperes. New-family product work
-remains paused behind the selective catalog freeze. GM1–GM6 are registered
-2026-12-11 as a conditional Yagi gamma-match evaluation; the equivalent L/Pi/T
-network remains the product path and GM1 does not preempt AQ10.
+milliamperes. UX82 is registered 2026-12-12 as a P2 presentation-only layout
+item: collapse the Geometry pane to give the results charts the full editor
+height, with a View-menu toggle, a visible collapsed bar, and persisted state.
+The six-family wave is bounded and does not reopen open-ended catalog
+expansion. GM1–GM6 are
+registered 2026-12-11 as a conditional Yagi gamma-match evaluation; the
+equivalent L/Pi/T network remains the product path and GM1 does not preempt
+AQ10.
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.
@@ -188,6 +195,18 @@ prefixing so tiny currents cannot reintroduce the suffix. It changes no domain
 value, schema, solver, container, report, or numerical reference, and adds no
 dependency. See §UX81.
 
+UX82 is a presentation-only P2 layout item registered 2026-12-12 after the
+owner asked to hide the Geometry pane and use the full editor height for the
+Pattern and other result charts. The pane is the first item of the right
+vertical splitter and starts at 350 px with a 330 px minimum
+(`main_window.py`), so it consumes most of the chart height on a 768 px
+display; the splitter can be dragged, but the collapse is not discoverable and
+does not persist. The item adds a collapse chevron, a slim always-visible
+re-open bar, a checkable View-menu action with a shortcut, and QSettings
+persistence for visibility and height. It changes no geometry scene, solver,
+domain model, project schema, container, report format, export content, or
+numerical reference, and adds no dependency. See §UX82.
+
 FD1–FD5 are a P2 existing-family enhancement track opened 2026-12-11: add a
 horizontal/vertical orientation to the folded dipole, keep the domain and
 schema default horizontal for compatibility, and model the vertical two-wire
@@ -273,7 +292,8 @@ data-driven family-surface completeness matrix, single-sources the duplicated
 engineering formulas, and restores the current-state documentation. It changes
 no solver, domain value, schema, container, report format, numerical reference,
 or runtime dependency. AQ1–AQ6 were P1 and are done; AQ7–AQ9 are P2/P3 and done;
-AQ10 is P3 and blocked. Implemented order: AQ1 → AQ2 → AQ5 → AQ3 → AQ6 → AQ4 →
+AQ10 is P3, pilot confirmed (Cobweb), and blocked on the freeze exit.
+Implemented order: AQ1 → AQ2 → AQ5 → AQ3 → AQ6 → AQ4 →
 AQ7 → AQ8 → AQ9 (Raw, Smith, Measurements, Currents, Diagnostics, Bands,
 Pattern, Impedance/SWR, Sources, folded reporting) → AQ10.
 
@@ -298,7 +318,9 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | AQ7 | Geometry and reporting surface matrix | M | AQ3; AQ4 | **Done 2026-12-11; P2.** A union-derived geometry matrix covers all 32 types with canonical scenes, feed markers, finite points, and family labels; a reporting matrix covers summary, construction sheet, and primary dimension. No report-format change. See §AQ7. |
 | AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Done 2026-12-11; P2.** `EditDipoleLength` removed and its tests migrated to `UpdateDipoleDesign`; `OPTIMIZER_REASON_KEYS` is covered by a bilingual translation test; the custom-antenna radius no-op is simplified. Docs/tests updated. See §AQ8. |
 | AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Done 2026-12-11; P3.** All visible result tabs plus the hidden Sources tab are extracted into dedicated widgets; `ResultsView` dropped from 3,439 to 659 lines. The folded-dipole summary/construction builders moved to `reporting/folded_dipole_reporting.py` with shared formatting. Other families use the same extract-on-touch pattern; no standalone reporting rewrite remains. See §AQ9. |
-| AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ9 exit + pilot + release | **Pilot-ready 2026-12-11; P3/conditional.** 0.21.0 is published and AQ1–AQ9 are green; the release criterion is met. Needs an owner-approved pilot family before the decision. No speculative refactor. See §AQ10. |
+| AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ9 exit + pilot + release | **Done 2026-12-12; P3.** Cobweb pilot touched 60 files / ~1,874 insertions and >20 mechanical points; decision GO for bounded per-layer registries. See §AQ10. |
+| CW0 | Validation reference dossier | S–M | G1 | **Active 2026-12-12; P1.** One source-backed package per family: geometry, metric, reference value, tolerance, conditions, and unmodeled parts. Cobweb package is the pilot prerequisite; the other five are required before their families. |
+| CW1 | Cobweb | L | CW0; G2 | **Planned 2026-12-12; P1/AQ10 pilot.** G3TXQ 5-band single-wire primary, 4:1 ideal transformer, per-band lengths, height, azimuth, ground; schema, editor, catalog, geometry, reports, estimator, optimizer, tests, and QA. See §CW1. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
 | D2 | Other additional full-wave engines | L | engine choice | Deferred; MoMWire has its own gated MW1–MW8 track |
 | D3 | GPG/Authenticode signing | M | release credentials | Deferred; requires signing keys and a release decision |
@@ -307,6 +329,9 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | FD3 | Folded dipole editor, vertical preset, and frequency-first | M | FD1; FD2 | **Done 2026-12-11; P2.** Orientation is editable for the folded dipole, a vertical catalog route starts at 8 m base height, and the estimator uses base height for vertical. See §FD3. |
 | FD4 | Folded dipole geometry, pattern, reports, and optimizer presentation | M | FD1; FD3 | **Done 2026-12-11; P2.** Vertical elevation scene with a vertical spacing inset and orientation/base-height/top-height summary, horizontal wire-axis pattern marker, report/construction rows, and base-height optimizer label. See §FD4. |
 | FD5 | Folded dipole orientation solver QA, docs, and closure | S–M | FD1–FD4 | **Done 2026-12-11; P2.** Rotation-invariance and ground sanity solver tests, full gate, docs/status/changelog, and track closure; offscreen light/dark and EN/ES visual QA passed, desktop scaling smoke pending. See §FD5. |
+| UX82a | Collapsible geometry panel and View-menu toggle | S | none | **P2; registered 2026-12-12.** Geometry pane collapses to a slim always-visible bar; View action is checked when expanded; `Ctrl+Shift+G`; EN/ES help and manifest; scene and exports untouched. See §UX82. |
+| UX82b | Geometry panel visibility and height persistence | S | UX82a | **P2; registered 2026-12-12.** `UiPreferences` round-trips visibility and last height; defaults expanded/350; height clamped; toggle does not dirty the project or add undo history. See §UX82. |
+| UX82c | Hidden-state exports, QA, docs, and closure | S | UX82b | **P2; registered 2026-12-12.** PNG/SVG/PDF/DXF and construction-sheet exports remain valid while the pane is hidden or was never shown; manual matrix, full gate, user guide, and changelog. See §UX82. |
 | GM1 | Yagi gamma-match spike and ADR | S | MW1–MW8; owner approval for evaluation | **P2; planned 2026-12-11.** Product-builder Cebik case on `nec2c` and MoMWire `bs2` across segmentation densities; record Z/gain/AGT/convergence; decide MoMWire-only, both-with-warning, or equivalent-only; ADR records geometry, gating, evidence B/C, ADR-0036 amendment, and DP/stacked/trap exclusion. No production code. See §GM1. |
 | GM2 | Gamma domain geometry, feed/load, and schema | M | GM1 selects full-wave; owner approval | **P3/conditional.** Add `YagiMatchType.GAMMA`, rod/capacitor fields, split driven element, connectors, series capacitor load, feed on the connector, validation, next-schema migration and round-trip; beta/folded/none unchanged. See §GM2. |
 | GM4 | Gamma solver policy, gating, and result identity | S–M | GM1; GM2 soft | **P3/conditional.** Model/spec-level MoMWire-only or both-solver warning; explicit diagnostics, no silent fallback, solver/basis/experimental metadata in results/reports; tests for missing MoMWire, switching, comparison, optimizer, and default-path regression. See §GM4. |
@@ -314,14 +339,21 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | GM5 | Gamma optimizer descriptor and numerical QA | M | GM2–GM4 | **P3/conditional.** Bounded rod/capacitance/spacing variables and constraints, or an explicit unavailable reason; determinism, budget, Apply Best, convergence/sensitivity QA; no numerical-noise chasing. See §GM5. |
 | GM6 | Gamma evidence, docs, QA, and closure | S | GM2–GM5 | **P3/conditional.** Evidence B/C, no A/accuracy claim; update validation plan, evidence audit, user guide, domain model, roadmap, ADR cross-links, changelog, STATUS; offscreen EN/ES/light-dark/scaling QA; full gate. See §GM6. |
 
+The post-freeze six-family catalog wave (CW1-CW6, plus the CW0 reference
+dossier) is active in §Post-freeze catalog wave below. **CW0 and CW1 Cobweb are
+done; the next family starts only after its reference package and the owner
+selection.** No other family starts before its reference package. The main queue
+table above remains the active execution queue.
+
 ## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
 
-**Status:** **AQ1–AQ9 implemented 2026-12-11; AQ10 blocked.**
+**Status:** **AQ1–AQ9 implemented 2026-12-11; AQ10 pilot confirmed, blocked on
+the freeze exit.**
 **Priority:** AQ10 P3. AQ9 extracted the hidden Sources tab and the folded-dipole
 reporting builders; future per-family tabs/builders use the same extract-on-touch
 pattern and are not a separate queue item. AQ10 starts only after the freeze exit
-criteria and an owner-approved pilot family. Do not start AQ10 as a standalone
-big-bang refactor.
+criteria and the confirmed pilot family (Cobweb). Do not start AQ10 as a
+standalone big-bang refactor.
 
 **Trigger:** the 2026-12-10 architecture review
 ([`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md))
@@ -1135,14 +1167,15 @@ light/dark, EN/ES, and 125%/150% scaling passed. Full gate: 5,881 passed, 1
 skipped in 590.02 s. No report-format, domain, schema, numerical, or
 solver change.
 
-### AQ10 — FamilyDescriptor decision and pilot (P3, M–L, pilot-ready)
+### AQ10 — FamilyDescriptor decision and pilot (P3, M–L, pilot done)
 
-**Status:** **pilot-ready 2026-12-11.** AQ1–AQ9 are green and 0.21.0 is
-published, so the release criterion is met. The remaining blocker is an
-owner-approved pilot family. The measurement and go/no-go criteria below are
-ready; do not build the descriptor speculatively.
+**Status:** **pilot done 2026-12-12; decision recorded.** AQ1–AQ9 are green,
+0.21.0 is published, and the freeze is closed. Cobweb is implemented with the
+full family DoD. The measured touch points are recorded below; the decision is
+GO for bounded per-layer registries, not a cross-layer descriptor.
 **Depends on:** AQ1–AQ9 exit criteria; one release after the freeze (met by
-0.21.0); an owner-approved pilot family.
+0.21.0); the freeze exit declaration (met 2026-12-12); the CW0 Cobweb reference
+package and the CW1 pilot.
 **Goal:** decide with measured data whether a central descriptor or
 layer-specific registries are worth building.
 
@@ -1188,6 +1221,13 @@ layer-specific registries are worth building.
   refactor.
 - The freeze exits cleanly and the next product decision is explicit.
 
+**Measured pilot result (2026-12-12):** Cobweb touched 60 files and about
+1,874 insertions / 86 deletions, with more than 20 mechanical dispatch points
+across domain, schema, UI, geometry, reporting, estimator, optimizer, and
+evidence. **Decision: GO** for the bounded layer-specific registries. Do not
+build a cross-layer descriptor that imports Qt or Pydantic into the domain.
+The registry work is a separate AQ10 slice; the pilot family itself is done.
+
 ### Order and effort summary
 
 | Order | ID | Priority | Size | Depends on | Why now |
@@ -1201,7 +1241,7 @@ layer-specific registries are worth building.
 | 7 | AQ7 | P2 | M | AQ3; AQ4 | Extends the matrix to geometry/reporting |
 | 8 | AQ8 | P2 | S | AQ1 | Removes dead surface after the policy is set |
 | 9 | AQ9 | P3 | L | AQ4; AQ7; feature touch | **Done 2026-12-11:** all tabs, hidden Sources, and folded reporting extracted |
-| 10 | AQ10 | P3 | M–L | AQ1–AQ9 exit; pilot family | **Pilot-ready:** needs an owner-approved family |
+| 10 | AQ10 | P3 | M–L | AQ1–AQ9 exit; pilot family | **Pilot confirmed:** Cobweb; starts after the freeze |
 
 **Effort:** AQ1–AQ6 are roughly one working week for a solo maintainer with
 the tests; AQ7–AQ9 add another 2–3 days; AQ10 is a pilot plus a decision. Do
@@ -6909,6 +6949,220 @@ updated the ResultsView cursor assertion. Targeted tests: 154 passed. Full
 gate: 5,841 passed, 1 skipped in 589.65 s. Canonical amperes, schema, solver,
 reports, and exports are unchanged.
 
+## UX82 — Collapsible geometry panel for results focus (registered 2026-12-12)
+
+**Status:** registered, not started. **Priority:** P2 presentation-only
+usability. It blocks no simulation or project workflow, but it affects the
+daily Pattern/Smith workflow and the code is bounded, so it is P2 rather than
+P3. **Recommended order:** UX82a → UX82b → UX82c. It can run now, in parallel
+with the freeze-blocked AQ10 pilot, after UX81 and FD1–FD5. **Effort:** S–M
+(about 1–2 days including the offscreen and manual matrix). **Dependencies:**
+none. **Decision:** no ADR; this is a layout control, not an architecture or
+geometry-scene change. Do not modify
+[`GEOMETRY_PRESENTATION.md`](GEOMETRY_PRESENTATION.md), the scene contract, or
+the solver.
+
+**Trigger and measured baseline:** the owner asked to hide the Geometry
+section so the Pattern and other result charts can use the full editor height.
+The section is the first item of `_right_splitter` in
+`src/antennadesk/ui/main_window.py`; the splitter starts at `[350, 650]`, the
+`GeometryView` has `setMinimumHeight(300)`, and its container has
+`setMinimumHeight(330)`. On a 1366×768 desktop the geometry therefore
+consumes more than half of the usable editor height. Dragging the splitter is
+possible, but the minimum heights make a clean collapse awkward, and neither
+the collapsed state nor the chosen height survives a restart.
+
+**Goal:** make the Geometry pane collapsible in one click or keystroke, keep an
+always-visible way to restore it, persist the choice and the last expanded
+height, and leave every geometry scene, export, report, solver, and numerical
+value unchanged.
+
+**UX contract:**
+
+- Default state is expanded, preserving the current behavior for existing
+  users.
+- Expanded: a small chevron at the right end of the existing geometry controls
+  collapses the pane. The chevron has an accessible name, tooltip, and
+  What's This text.
+- Collapsed: the geometry body and its controls are hidden; a slim 24–28 px
+  **“Geometry”** bar with a down chevron remains at the top of the right pane.
+  Clicking the bar expands the pane. The bar is intentionally outside the
+  hidden widget so the restore affordance never disappears.
+- The View menu gets a checkable **“Show geometry panel”** action, checked when
+  the pane is expanded, with the shortcut `Ctrl+Shift+G`. The action, bar, and
+  chevron stay in sync.
+- The collapsed state and the last expanded height persist per user through
+  the existing QSettings preferences store.
+- Toggling does not touch the project, undo stack, dirty flag, design
+  selection, simulation state, geometry view mode, zoom, height exaggeration,
+  or 3D camera. Hiding is not destruction: the same `GeometryView` instance,
+  scene, and controls survive and restore.
+- The results area receives all reclaimed height; the collapsed bar is the only
+  residual cost.
+- Do not add the toggle to the Preferences dialog. This is a frequently used
+  layout control, not a configuration preference.
+
+**Slices and order:**
+
+1. **UX82a — collapse/expand mechanics and affordances (S).**
+   Keep the existing `GeometryView` and controls, but wrap them in a small
+   geometry region with a collapsed bar, or extract a dedicated
+   `GeometryPanel` widget if that keeps `main_window.py` readable. Add the
+   chevron to the controls row, the always-visible collapsed bar, the
+   checkable View action, and the shortcut. Route every new user-visible
+   string through `ui/i18n.py`, apply help through `ui/help.py`, and extend
+   the help-coverage manifest. Hidden widgets keep their last size, but do not
+   rely on that for exports (see UX82c). Manual smoke: collapse, expand,
+   switch to Pattern/Smith, and confirm the plots fill the reclaimed height.
+2. **UX82b — visibility and height persistence (S).**
+   Add `geometry_panel_visible: bool = True` and
+   `geometry_panel_height: int = 350` to `UiPreferences`. Add
+   `ui/geometry_panel_visible` and `ui/geometry_panel_height` to
+   `QSettingsPreferencesStore` with a tolerant integer loader and a documented
+   clamp (for example 200–2000 px, never more than the available splitter
+   height). Apply the saved state before or immediately after the window is
+   first shown so a user who hid the pane does not see it flash. Capture the
+   expanded height when collapsing and when the splitter is moved, persist on
+   collapse/close rather than on every drag pixel, and include both fields in
+   `MainWindow._current_preferences()`. Use the same state for every design,
+   project, tab, theme, and language; this is a window-layout preference, not
+   project data.
+3. **UX82c — hidden-state exports, QA, docs, and closure (S).**
+   Audit the geometry export paths used from the menu and the construction
+   sheet. `construction_image()`, `construction_svg()`, `three_d_image()`, and
+   the auxiliary methods take explicit sizes and should already be safe;
+   `GeometryView.save_svg()` and `save_pdf()` use `self.width()`/`self.height()`,
+   which can be unset if the pane was hidden before its first real layout.
+   Add a deterministic fallback size or reuse the last known size, and test
+   hidden-before-first-show. Run the QA matrix below, update `CHANGELOG.md`,
+   `docs/USER_GUIDE.md`, and `docs/STATUS.md` only if the test baseline
+   changes, and mark UX82 done.
+
+**Tests:**
+
+Automated:
+
+- New `tests/ui/test_main_window_geometry_panel.py` using the existing
+  `window` fixture:
+  - Default: geometry region not hidden, collapsed bar hidden, View action
+    checked, results below it.
+  - Collapse via the action: action unchecked, geometry body hidden, collapsed
+    bar visible, the splitter gives the reclaimed height to results (compare
+    `_results.height()` or splitter sizes after `show()` and a layout wait),
+    and the bar height stays at or below 40 px.
+  - Expand: geometry body visible again, bar hidden, height restored within a
+    small tolerance, action checked.
+  - The `Ctrl+Shift+G` shortcut and the chevron/bar buttons toggle the same
+    state; the action, bar, and controls never disagree.
+  - Retranslate to Spanish and assert the action text, tooltip, bar label, and
+    accessible names are Spanish and non-empty.
+  - While collapsed, `set_model`, `set_active_band`, `set_view_mode`,
+    `set_zoom`, `set_height_exaggeration`, and camera updates do not raise;
+    expanding restores the previous mode/zoom/camera. Switching to Pattern and
+    Smith tabs while collapsed renders without touching the hidden geometry.
+  - Toggling the “link 3D views” checkbox and receiving a pattern-camera signal
+    while collapsed does not raise and does not change a hidden geometry
+    camera unexpectedly.
+  - Construct a `MainWindow` with
+    `InMemoryPreferencesStore(UiPreferences(geometry_panel_visible=False))`:
+    after `show()`, the pane starts collapsed and the results are visible; the
+    View action is unchecked. A second window with the default preferences
+    starts expanded.
+  - Toggling visibility does not set `MainWindow._dirty`, does not add an undo
+    entry, and does not change the selected design or project revision.
+- `tests/ui/test_preferences.py`: round-trip both new fields through
+  `QSettings`; defaults are visible and 350 px; missing keys use defaults;
+  negative, zero, non-numeric, and huge heights clamp to the documented range
+  and never make the layout invalid.
+- Extend `tests/ui/test_main_window_exports.py`: collapse the pane, run every
+  geometry export (`export_geometry_png/svg/pdf/dxf`) and the construction
+  sheet, and assert non-empty files with valid dimensions. Repeat on a window
+  whose geometry pane was hidden before its first show. This is the regression
+  that catches `save_svg()`/`save_pdf()` using a zero widget size.
+- `tests/unit/ui/test_i18n.py`: add the new action/help/bar keys to
+  `HELP_MANIFEST`; assert every help entry is bilingual, non-empty, and at most
+  240 characters. `test_i18n_usage` must stay green (no hardcoded strings).
+- Keep `tests/ui/test_theme.py`, `tests/ui/test_font_scaling.py`,
+  `tests/ui/test_results_view.py`, and the pattern tests green; add the
+  collapsed state to the existing light/dark and 125 %/150 % offscreen smoke if
+  the layout test already owns that matrix.
+
+Manual QA:
+
+- Offscreen or real desktop, light and dark, English and Spanish, font presets
+  100 %/125 %/150 %, at 1366×768, 1920×965 (Windows taskbar), and 1920×1080:
+  collapse and expand via menu, shortcut, chevron, and collapsed bar; confirm
+  tooltips, What's This, keyboard tab order, and focus.
+- Restart with the pane hidden and with a custom expanded height: the state is
+  restored, the window does not flash the pane, and the results keep a usable
+  minimum height.
+- Collapse while a simulation is running, while on Pattern/Smith/Currents, and
+  with the 3D camera link enabled; no crash, no result change, no lost camera.
+- With the pane hidden, export geometry PNG/SVG/PDF/DXF and open the
+  construction sheet and a report; the images are complete and correctly
+  sized.
+- Drag the splitter while expanded, then collapse and expand; the stored height
+  is sane and the geometry minimum does not block the collapse.
+- Run the full gate: `uv run ruff check .`, `uv run ruff format --check .`,
+  `uv run mypy`, `uv run mypy --config-file mypy_ui.ini`, and the full
+  `uv run pytest`. No skips or xfails.
+
+**Acceptance:**
+
+- The Geometry pane can be collapsed and restored from the View menu, the
+  `Ctrl+Shift+G` shortcut, the expanded-state chevron, and the always-visible
+  collapsed bar; the four affordances stay in sync.
+- The results charts gain the reclaimed vertical space and the collapsed bar
+  costs no more than about 28 px.
+- The chosen visibility and expanded height persist across restart, language
+  and theme changes, project loads, and design switches.
+- Geometry scene, view mode, zoom, height exaggeration, camera, exports,
+  construction sheet, reports, solver, domain model, project schema,
+  container, and numerical values are unchanged.
+- Hidden-before-first-show exports are valid; no zero-size SVG/PDF.
+- No new dependency, no ADR, no Preferences-dialog control, no project/undo
+  side effect.
+- EN/ES strings, help coverage, and the manifest are complete; the full gate
+  is green and the QA record is linked.
+
+**Out of scope:** an F11 “maximize results” mode that also hides the left form
+panel; auto-hiding based on the active results tab; dock widgets or
+rearrangeable panels; changing the painted geometry header or title; moving
+the View/zoom controls; changing the `QSplitter` into a `QDockWidget`; and any
+scene, export-format, solver, schema, report, or numerical change.
+
+**Risks and mitigation:**
+
+- **The chevron disappears with the hidden pane:** the restore control must be
+  the slim bar outside the hidden widget, plus the View action; never only a
+  control inside the collapsed area.
+- **Zero-size exports:** `save_svg()`/`save_pdf()` depend on widget size; add a
+  fallback and the hidden-before-show regression rather than assuming Qt keeps
+  a useful size.
+- **Minimum heights block the collapse:** hide the widget instead of only
+  zeroing splitter sizes; keep the bar outside the `GeometryView` minimum.
+- **Startup flash:** apply the saved state before the first paint or in a
+  one-shot after layout, and test the initial-hidden path.
+- **Height persistence surprises:** clamp to the available height and keep a
+  results minimum; do not restore a 2000 px geometry on a 768 px screen.
+- **Preference churn:** update an in-memory height on `splitterMoved` and write
+  QSettings on collapse/close, not on every pixel.
+- **Scope creep:** do not turn this into a full-screen mode, a second Results
+  layout, or a geometry redesign; those are separate items.
+
+**Effort and order summary:** S–M, about 1–2 days. UX82a is the usable slice;
+UX82b makes it stick; UX82c closes the export and QA risk. Queue after UX81
+and FD1–FD5, independent of AQ10 and the catalog freeze.
+
+**Likely files:** `src/antennadesk/ui/main_window.py`,
+`src/antennadesk/ui/preferences.py`, `src/antennadesk/ui/i18n.py`,
+`src/antennadesk/ui/widgets/geometry_view.py` (export fallback only),
+optionally a new `src/antennadesk/ui/widgets/geometry_panel.py`,
+`tests/ui/test_main_window_geometry_panel.py`,
+`tests/ui/test_main_window_exports.py`, `tests/ui/test_preferences.py`,
+`tests/unit/ui/test_i18n.py`, `docs/USER_GUIDE.md`, `CHANGELOG.md`, and
+`docs/STATUS.md` only if the test baseline changes.
+
 ## Folded dipole vertical orientation (FD1–FD5, in progress 2026-12-11)
 
 **Status:** done 2026-12-11; the track is closed. **Priority:** P2.
@@ -9238,6 +9492,430 @@ quality bar; it is not a one-day change.
   `EVIDENCE_AUDIT`, `USER_GUIDE`, `DOMAIN_MODEL`, `ROADMAP`, `STATUS`,
   `CHANGELOG`, and this backlog.
 
+## Post-freeze catalog wave (CW0-CW6, registered 2026-12-11)
+
+**Status:** **Active 2026-12-12.** The owner declared the ADR-0068 freeze
+closed after 0.21.0 and AQ1–AQ9. The bounded six-family catalog wave
+(CW1-CW6) plus the CW0 reference dossier is active; CW0 comes first, then CW1
+Cobweb as the AQ10 pilot. No other family starts before its CW0 package and
+the G2 measurement. This is a bounded owner-approved exception to the "pause
+new antenna families" product rule; it does not reopen open-ended catalog
+expansion.
+
+**Priority:** Owner-directed product wave. CW0-CW2 are P1, CW3-CW4 are P2, and
+CW5-CW6 are P3. One family per milestone and release; do not bundle families in
+one change set.
+
+**Why these six:** they are mainstream, non-experimental families that close
+recognizable gaps and can be modeled with the existing canonical wire, load,
+ideal-transformer, and transmission-line primitives. The selection follows the
+2026-12-11 validation research: prefer families with published geometry and at
+least one numeric reference; reject exotic or unverifiable families. The wave
+does not change the solver, container format, or numerical-reference policy.
+
+**Gates:**
+
+1. **G1 freeze exit. Met 2026-12-12.** The owner declared the ADR-0068 freeze
+   closed. AQ1–AQ9 are green as of 0.21.0.
+2. **G2 AQ10 pilot. In progress 2026-12-12.** CW0 reference dossier first, then
+   **CW1 Cobweb**. The pilot passes the full DoD and the AQ3/AQ7 matrix. Record
+   the measured touch points and the descriptor decision (keep per-layer tables
+   or build registries) before the next family. CW2 Quagi follows as the second
+   family; the lower-risk alternative is recorded but not selected. If the
+   decision is "build registries", land them before CW3.
+3. **G3 evidence review.** CW0 accepts the family's geometry, references,
+   metrics, tolerances, and unmodeled parts. No new numerical reference
+   without a traceable source.
+4. **G4 release gate.** Each family lands in its own release with the full
+   gate, evidence, help, reports, and QA. The next family starts only after
+   the previous release is green.
+
+**Wave order:**
+
+| ID | Family | Variants | Size | Priority | Depends on | Evidence ceiling |
+|---|---|---|---|---|---|---|
+| CW0 | Validation reference dossier | six reference packages | S-M | P1 | G1 | n/a |
+| CW1 | Cobweb | G3TXQ 5-band primary; G3TPW twin-lead deferred; optional 6 m later | L | P1 | CW0; G2 | B for dimensions/SWR/pattern; C for absolute gain and inter-band coupling |
+| CW2 | Quagi | 2 m 7/8-element; 432 MHz 15-element | M | P1 | CW0; CW1 | A/B for measured gain; B for F/B/SWR/pattern |
+| CW3 | Phased 2-element beam | ZL Special primary; HB9CV variant with feed limitation | M-L | P2 | CW2; G2 | B for ZL Special; C for HB9CV feed |
+| CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | CW3 | B/A for pattern/RDF/null; C for absolute gain |
+| CW5 | Trapped multiband vertical | generic 2-4 band; ideal traps; radial screen | L-XL | P3 | CW4 | B/C for SWR/R/X; C for gain/pattern/trap loss |
+| CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M-L | P3 | CW5 | B/A for CP/AR/gain; C for harness |
+
+**Common family DoD.** Every CW1-CW6 family must include:
+
+- Domain parameter class, `antenna_type`, factory, and `assert_never`
+  dispatchers.
+- Family/template IDs and every declared variant.
+- Additive schema payload, migration from the previous schema, round-trip,
+  old-project load, and container compatibility.
+- Form binding, New Antenna and Change Template catalog routes, retranslate,
+  units, and layout tests.
+- Canonical geometry, scene contract, default view, dimension anchors, feed/
+  source/load markers, and wire schedule.
+- Design summary, construction sheet, BOM/wire schedule, PDF/HTML/CSV output,
+  and evidence/limitation rows.
+- Estimator with source, assumptions, confidence, tolerance, and warnings, or
+  an explicit unsupported reason.
+- Optimizer descriptor with registry entry, field coverage, budget,
+  constraints, determinism, Apply Best, and solver QA, or an explicit
+  unavailable reason.
+- EN/ES strings, help entries, help coverage manifest, tooltips, What's This,
+  and accessible descriptions.
+- Evidence entry and `EVIDENCE_AUDIT.md`/`VALIDATION_PLAN.md` updates. No A
+  claim without an independent numeric reference and a stated tolerance.
+- Tests: domain, schema, estimator, optimizer, geometry/scene, catalog routes,
+  form/retranslate/units, help coverage, reporting, solver integration/
+  regression, and docs truth.
+- QA: real `nec2c` reference cases, offscreen light/dark, EN/ES, 125%/150%
+  scaling, report sample, construction sheet, full gate, and release QA.
+- Docs: estimator, evidence audit, validation plan, user guide, domain model,
+  geometry presentation (when the scene pattern is new), roadmap, status, and
+  changelog.
+- A short ADR or design note if the family adds a new geometry convention,
+  variant semantics, or evidence limitation.
+
+### CW0 - Validation reference dossier (P1, S-M, no code)
+
+- Assemble one reference package per family: exact geometry table, source URL,
+  metric, reference value, tolerance, ground/height/feed conditions, and the
+  parts that are not modeled.
+- Record the intended evidence ceiling before implementation; do not add the
+  families to `evidence.py` until they land.
+- Use the package as the input for estimator constants, solver regression
+  cases, and report limitation text.
+- Acceptance: the owner accepts the dossier; every numeric value has a source
+  and a tolerance; no family starts without it.
+- Confirmed: CW0 starts after G1 and does not run during the freeze.
+
+**Status:** active 2026-12-12. The Cobweb package is complete in
+[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW2–CW6 packages
+are added before their family starts.
+
+**Result (Cobweb, 2026-12-12):** Recorded the G3TXQ per-side wire lengths and
+center-to-corner dimensions for 20/17/15/12/10 m, the 2:1 and 3:1 bandwidths,
+the 12 Ω pre-transformer resistance, the 4:1 Guanella reference, the 25 ft SWR
+height, the insulated-wire specification, and the ~4 dB free-space azimuth
+eccentricity. Added the ARRL/MFJ 14.15 MHz medium-ground EZNEC comparator
+(7.21 dBi at 28°, 1.6 dB below a straight dipole) with a model-only limitation.
+Tolerances: ±2% length, ±5% bandwidth, ±2 Ω resistance, ±1 dB modeled gain.
+Evidence ceiling B for dimensions/SWR/modeled pattern and C for absolute gain
+and inter-band coupling. No runtime, solver, schema, or numerical change.
+
+### CW1 - Cobweb (P1, L) — **Done 2026-12-12**
+
+- **Design note:** [`spikes/cobweb-geometry.md`](spikes/cobweb-geometry.md) —
+  square-loop topology, feed-harness Option A/B, 10 m length adjustment, and
+  proposed schema. The final active-band solver and electrical scale are
+  recorded in the CW1a resolution section.
+- **Goal/gap:** compact 20/17/15/12/10 m HF multiband; no trap family; popular
+  in Europe/UK for small spaces and portable use.
+- **Scope/variants:** G3TXQ single-wire 5-band primary with an ideal 1:4
+  transformer; per-band wire lengths and center-to-corner dimensions; height,
+  azimuth, ground, electrical length scale. The G3TPW twin-lead folded-dipole
+  variant is deferred because the twin-lead velocity factor is not modeled.
+  Confirmed: the 5-band G3TXQ design is first; 6 m is a later follow-up, with
+  MFJ-1836H as the candidate when that follow-up opens.
+- **Out of scope:** balun/choke loss, common-mode current, exact inter-band
+  coupling, absolute gain measurement, commercial frame, and the twin-lead
+  velocity factor.
+- **References:** G3TXQ Cobweb dimensions and SWR table (20 m 201"/72.25",
+  17 m 157.5"/56.75", 15 m 135"/48.25", 12 m 114"/40.25", 10 m
+  100.5"/34.75"; measured 1:1 minima, 1.2:1 on 10 m; 2:1 bandwidths
+  208/170/167/156/184 kHz; 3:1 bandwidths 362/299/293/271/337 kHz; 12 ohm
+  modeled feedpoint; 1:4 balun loss 0.1-0.14 dB); ARRL/MFJ EZNEC 20 m model
+  (7.21 dBi at 28 degrees, 1.6 dB below a straight dipole broadside); Cross
+  Country Wireless NEC at 14.1 MHz/9 m; SP3L 4NEC2 models and Gmin/SWR
+  simulations.
+- **Estimator:** reference-scaled from the G3TXQ table; not a universal
+  formula. Per-band wire length and center-to-corner; confidence
+  `reference_scaled` inside 14-29.7 MHz, heuristic outside with a warning.
+  Tolerance: +/-2% wire length, +/-5% SWR bandwidth, 12 ohm +/-2 ohm before
+  the ideal 1:4.
+- **Optimizer:** `optimize.unavailable.cobweb_multiband` is explicit. A
+  single-band target cannot optimize all five elements without detuning the
+  others; the published table is tuned with the solver instead. This satisfies
+  the ADR-0068 explicit-unavailable rule.
+- **Schema:** schema 80 adds `CobwebParameters` with `bands`, height, azimuth,
+  wire radius/material, ground, impedance `transformer_ratio` (0.25 = 1:4),
+  electrical length scale, feed offset, harness spread, and minimum tip gap.
+  Additive payload; 79->80 migration, round-trip, and example container.
+- **UI/help:** band table with per-band frequency, wire length, corner radius,
+  tip gap, height, transformer, electrical scale, wire/material, ground,
+  active-band selector; catalog entry and Change Template route; EN/ES help.
+- **Geometry/reporting:** vertical nested squares with a common feed harness;
+  elevation scene; per-band summary; construction rows; transformer and
+  limitation notes.
+- **Tests:** domain construction; estimator; schema round-trip/migration; scene
+  contract/default; catalog routes; form/units/retranslate/help; reporting;
+  `nec2c` single-band resonance and pre-balun resistance against G3TXQ. The
+  ARRL/MFJ gain comparison is documented but not a pass/fail target.
+- **QA:** real `nec2c` at five bands; SWR minimum <=1.5 and pre-balun
+  resistance 10-14 ohm; offscreen light/dark, EN/ES, 125%/150%; report sample;
+  evidence review.
+- **Risks/mitigations:** inter-band coupling (active-band solver and band
+  analysis, no full-stack claim); balun/choke (ideal transformer, limitation);
+  insulation/velocity factor (documented 1.04 electrical scale); height/ground
+  (state the reference height); gain (label modeled, do not assert the MFJ
+  value).
+
+### CW2 - Quagi (P1, M)
+
+- **Goal/gap:** classic VHF/UHF hybrid loop/Yagi; common in the VHF community;
+  no hybrid family.
+- **Scope/variants:** 2 m 7/8-element (Cebik/WB4WEN/ARRL) and 432 MHz
+  15-element (ARRL); quad-loop driver and reflector plus linear directors;
+  nonconductive boom; horizontal/vertical polarization; height; ground;
+  direct 50 ohm feed.
+- **Out of scope:** gamma match, boom-mounting correction, stacking,
+  commercial hardware, and absolute impedance measurement.
+- **References:** N6NB measured gain 12-13 dBd (8-element) and 14-15 dBd
+  (15-element), 13.56 dBd at 144.1 MHz (KA2LIM); ARRL Antenna Book 432 MHz
+  15-element dimensions (R 28", DE 26-5/8", directors 11-3/4" to 11-1/16",
+  boom 12 ft, 52 ohm); Cebik exact 2 m EZNEC models (7-element 11.58 ft boom,
+  loop 21.54"/21.2", directors, 1/4" variants with <1.9:1 SWR and F/B
+  >20 dB).
+- **Estimator:** reference-scaled from the published 2 m/432 MHz designs;
+  element lengths, loop side, director lengths/spacings, boom. Tolerance:
+  +/-1% dimensions, +/-1 dB gain, +/-3 dB F/B; confidence `reference_scaled`
+  inside the published bands, heuristic outside.
+- **Optimizer:** variables loop side, reflector spacing, director lengths/
+  spacings, and height; constraints boom length, element diameter, non-overlap,
+  and 50 ohm SWR; objectives gain, F/B, SWR. Descriptor with field coverage,
+  budget, determinism, Apply Best, and solver QA.
+- **Schema:** `QuagiParameters` with frequency, elements (loop driver, loop
+  reflector, directors), boom, element radii, polarization, height, ground,
+  and feed. Additive payload; migration and round-trip.
+- **UI/help:** element table, polarization, height, boom, feed; catalog routes
+  and Change Template; EN/ES help.
+- **Geometry/reporting:** loops plus straight directors; plan/elevation scene;
+  element schedule; construction sheet.
+- **Tests:** domain; estimator; schema; scene; catalog; form/units/retranslate/
+  help; reporting; `nec2c` gain/F/B/SWR vs Cebik/ARRL; measured-gain
+  regression with +/-1 dB tolerance.
+- **QA:** 2 m and 432 MHz real `nec2c`; pattern/gain; offscreen QA; report.
+- **Risks/mitigations:** boom/insulators and element diameter (use published
+  1/4" designs, document limits); construction tolerance (state the tolerance);
+  pattern measurement absent (label modeled).
+
+### CW3 - Phased 2-element beam (P2, M-L)
+
+- **Goal/gap:** compact two-element phased beam, common in Europe (HB9CV) and
+  the ZL Special tradition; no phased horizontal beam family.
+- **Scope/variants:** ZL Special primary (single phase line); confirmed HB9CV
+  variant with ideal sources/phase line and an explicit "gamma/Tee match not
+  modeled" limitation; 10 m/6 m/2 m presets; element lengths, spacing,
+  phase-line Z0/VF/length, feed, polarization, height, and ground.
+- **Out of scope:** gamma/Tee/capacitor match validation, exact HB9CV input
+  impedance, boom/hardware, and commercial balun.
+- **References:** Cebik ZL Special (6.1 dBi free space, F/B >15 dB, R/X,
+  2-source and transmission-line models, measured test antenna); Cebik HB9CV
+  (6.2-6.54 dBi practical, F/B 19.5-26.1 dB, 0.46 lambda/0.50 lambda elements,
+  0.125 lambda spacing); DK7ZB (4.15 dBd, F/B >20 dB, 69.2/141.8 degree
+  beamwidths); Rothammels (4.2 dBd, 20 dB, 50 ohm).
+- **Estimator:** reference-scaled from the Cebik 10 m and DK7ZB 2 m designs;
+  element lengths/spacing/phase-line VF; tolerance +/-2% element length,
+  +/-1 dB gain, +/-3 dB F/B; confidence `reference_scaled` in the published
+  ranges, heuristic outside.
+- **Optimizer:** variables element lengths, spacing, phase-line Z0/VF/length,
+  and height; constraints phase-line consistency and 50 ohm via the matching
+  network; objectives gain, F/B, SWR. HB9CV gamma optimization is explicitly
+  unavailable; the ZL Special optimizer is the supported path.
+- **Schema:** `PhasedBeamParameters` with variant, element lengths, spacing,
+  phase-line Z0/VF/length, feed, polarization, height, ground. Additive
+  payload; migration and round-trip.
+- **UI/help:** variant selector, element table, phase-line fields, feed;
+  catalog routes "ZL Special" and "HB9CV"; EN/ES help; HB9CV limitation note.
+- **Geometry/reporting:** two elements plus phase line as geometry; source/
+  feed markers; scene; construction sheet; limitation row.
+- **Tests:** domain; estimator; schema; scene; catalog; form/units/retranslate/
+  help; reporting; `nec2c` 2-source and transmission-line reference vs Cebik;
+  HB9CV ideal-source pattern/gain only; no gamma/Tee accuracy claim.
+- **QA:** 10 m and 2 m real `nec2c`; pattern/gain; offscreen QA; report.
+- **Risks/mitigations:** phase-line VF (editable, reference-scaled); gamma/Tee
+  (ZL Special primary, HB9CV limitation); ground effect on F/B (state height
+  and ground); no exact match claim.
+
+### CW4 - K9AY / Flag / Pennant (P2, M)
+
+- **Goal/gap:** compact terminated receiving loop for 160/80 m; a 40 m
+  variant is allowed only with a scaled loop and an accepted reference. No
+  terminated-loop RX family; complements Beverage.
+- **Scope/variants:** K9AY primary; Flag/Pennant variants; quasi-delta loop,
+  termination R/X, 9:1 transformer, ground rod, height, orientation; receive
+  pattern/RDF/null.
+- **Out of scope:** absolute gain, preamp/noise figure, transformer/choke
+  parasitics, on-air pattern, and control/relay box.
+- **References:** K9AY QST 1997 (85 ft wire, 25 ft apex, about 30 ft loop, 9:1
+  transformer, Rterm 390 ohm/160 m, 560 ohm/80 m, 470 ohm compromise; modeled
+  patterns; on-air F/B up to 40 dB; null 30-40 degrees); W8JI EZNEC
+  file/currents; K4IQJ RDF 7.5 dB, forward -25.4 dBi, average -32.9 dBi,
+  167 degree beamwidth, W/C F/B 9.5 dB; PA3A RDF 7.5/7.3 dB; termination sweep
+  420 ohm, 500 ohm + 9 uH, 350 ohm + 1000 pF, and 350 ohm + 750 pF with nulls
+  50/60/35/15 degrees.
+- **Estimator:** reference-scaled from the published K9AY/Flag/Pennant
+  dimensions; termination values per band; confidence `reference_scaled`;
+  tolerance +/-5% dimensions, +/-1-2 dB RDF, +/-5-10 degrees null angle.
+- **Optimizer:** loop size, height, termination R/X, and transformer ratio;
+  constraints loop circumference <1/4 lambda at the highest frequency and
+  termination power; objectives RDF, null depth, F/B. RX metrics in the
+  descriptor.
+- **Schema:** `TerminatedLoopParameters` with variant, loop geometry, height,
+  orientation, termination R/X, transformer ratio, and ground. Additive
+  payload; migration and round-trip.
+- **UI/help:** variant, loop dimensions, termination, transformer, ground;
+  catalog routes; EN/ES help; RX note.
+- **Geometry/reporting:** loop plus ground rod and feed/termination markers;
+  scene; RDF/null report; limitation rows.
+- **Tests:** domain; estimator; schema; scene; catalog; form/units/retranslate/
+  help; reporting; `nec2c` pattern/RDF/null vs QST/W8JI; termination sweep;
+  absolute gain not claimed.
+- **QA:** 160/80 m real `nec2c`; pattern/RDF; offscreen QA; report.
+- **Risks/mitigations:** ground sensitivity (state the ground model and
+  reference height); transformer/choke (ideal transformer, limitation);
+  noise/preamp (out of scope); absolute gain (C).
+
+### CW5 - Trapped multiband vertical (P3, L-XL)
+
+- **Goal/gap:** common commercial multiband vertical category; no trap
+  vertical family.
+- **Scope/variants:** confirmed generic 2-4 band vertical with ideal parallel
+  LC traps, radial screen, optional top hat/loading coil, base height/ground.
+  **Not a clone** of Butternut/Hustler/Cushcraft; no commercial base matching
+  network.
+- **Out of scope:** commercial base matching, trap core/dielectric loss,
+  coax/mast, gain/pattern claim, and exact commercial dimensions.
+- **References:** Butternut HF6V manual (26 ft, LC circuits 80/40/30, 1/4
+  lambda stub 15 m, 3/4 lambda 10 m, 50 ohm nominal, VSWR <=1.5); Hustler
+  6BTV (25 ft, four traps, 52 ohm nominal); Cushcraft R8 (28.5 ft, 3 dBi
+  manufacturer, 16 degrees); Antentop W3DZZ/W1LNQ modeled R/X/SWR; no
+  independent gain/pattern.
+- **Estimator:** reference-scaled from published commercial rows or a
+  documented heuristic; trap frequencies/positions; no universal formula.
+  Tolerance +/-5% dimensions, +/-5% trap frequency, +/-10% R/X; confidence
+  `heuristic`/`reference_scaled`; explicit warning that the base match is not
+  modeled.
+- **Optimizer:** trap positions/L/C, radiator length, radial count/length, and
+  top hat; constraints per-band resonance, trap ratings, radial geometry, and
+  base height; objectives band-center SWR and an efficiency proxy; gain/
+  pattern objectives explicitly unavailable.
+- **Schema:** `TrappedVerticalParameters` with radiator height, trap list
+  (position, L, C, R), radials, top hat, base height, ground, and feed.
+  Additive payload; migration and round-trip.
+- **UI/help:** trap table, radials, top hat, base height, ground; catalog
+  "Trapped vertical"; EN/ES help; evidence note.
+- **Geometry/reporting:** vertical, trap markers, radials; scene; trap table,
+  radial schedule, per-band SWR; limitation rows.
+- **Tests:** domain; estimator; schema; scene; catalog; form/units/retranslate/
+  help; reporting; `nec2c` R/X/SWR vs the published generic trap designs; trap
+  frequency; radial trends; no gain/pattern claim.
+- **QA:** 2-4 bands real `nec2c`; SWR/resonance; offscreen QA; report.
+- **Risks/mitigations:** commercial base matching (generic scope, limitation);
+  trap loss (ideal traps, C); ground/radials (state the radial model);
+  commercial clone claim (do not use brand names as presets).
+
+### CW6 - Eggbeater / Turnstile (P3, M-L)
+
+- **Goal/gap:** satellite circular-polarization family; no CP wire family
+  beyond the dual-polarization Yagi.
+- **Scope/variants:** Eggbeater primary (two full-wave loops, 90 degree ideal
+  feed, optional reflector/ground plane); Turnstile variant (crossed dipoles);
+  2 m/70 cm presets; height, orientation, reflector spacing; CP/AR reporting.
+- **Out of scope:** proprietary phasing harness/balun, exact commercial gain,
+  satellite link guarantee, and mounting/reflector hardware.
+- **References:** M2 EB-432/RK70CM manual (29-1/8" loops, 13.5" x 9.5",
+  50 ohm, 5.5 dBic overhead, 5.62 dBi peak, VSWR <2:1); Antenna Test Lab
+  anechoic (peak 3-5 dBi, skyward 1-2 dBi, AR 4-6 dB, horizon -1 to +3 dBi,
+  3D dataset); Cebik turnstile (4.7 dBi, phase-line/current data).
+- **Estimator:** reference-scaled from the M2 70 cm loop geometry; loop
+  length/circumference, spacing, height, reflector; confidence
+  `reference_scaled` at 70 cm, heuristic at 2 m/other bands; tolerance +/-2%
+  loop length, +/-1 dB gain, +/-1-2 dB AR.
+- **Optimizer:** loop size, spacing, height, reflector spacing, and phase/
+  amplitude (90 degree target); constraints AR and 50 ohm; objectives CP gain,
+  AR, horizon gain.
+- **Schema:** `EggbeaterParameters` with variant, loop geometry, phasing,
+  reflector, height, and ground. Additive payload; migration and round-trip.
+- **UI/help:** variant, loop dimensions, phasing, reflector, height; catalog
+  routes; EN/ES help; CP note.
+- **Geometry/reporting:** loops/crossed dipoles, feed/phase markers, reflector;
+  scene; CP/AR report; limitation rows.
+- **Tests:** domain; estimator; schema; scene; catalog; form/units/retranslate/
+  help; reporting; `nec2c` CP/AR/gain vs Antenna Test Lab/M2; ideal 90 degree
+  feed; no harness claim.
+- **QA:** 70 cm/2 m real `nec2c`; pattern/AR; offscreen QA; report.
+- **Risks/mitigations:** proprietary harness (ideal feed, C); mounting/
+  reflector (state configuration); absolute gain variance (use the measured
+  range, no exact claim); satellite performance (no guarantee).
+
+### Reference data and tolerances
+
+| Family | Primary references | Key metrics | Proposed tolerance | Evidence ceiling |
+|---|---|---|---|---|
+| Cobweb | G3TXQ; ARRL/MFJ; CCW; SP3L | SWR, bandwidth, 12 ohm, 4:1, pattern | +/-2% length; +/-5% BW; +/-1 dB modeled gain | B/C |
+| Quagi | N6NB; ARRL; Cebik; KA2LIM | gain, F/B, SWR | +/-1 dB gain; +/-3 dB F/B | A/B |
+| ZL Special/HB9CV | Cebik; DK7ZB; Rothammels | gain, F/B, R/X | +/-1 dB; +/-3 dB; +/-5% R/X (ZL) | B/C |
+| K9AY/Flag/Pennant | QST; W8JI; K4IQJ; PA3A | RDF, null, F/B | +/-1 dB RDF; +/-5-10 degrees null | B/A |
+| Trapped vertical | manuals; Antentop | R/X, SWR, trap frequency | +/-10% R/X; +/-5% trap f | B/C |
+| Eggbeater/Turnstile | M2; Antenna Test Lab; Cebik | CP gain, AR, pattern | +/-1 dB; +/-1-2 dB AR | B/A |
+
+The tolerances are regression targets, not accuracy claims. A solver
+difference inside the tolerance is acceptable only when the reference ground,
+height, feed, and segmentation are matched. For deep nulls, verify the null
+angle and trend first; do not demand the exact dB depth.
+
+### Cross-cutting tests and QA
+
+- Extend `tests/unit/domain/test_family_surface_matrix.py`,
+  `tests/unit/domain/test_dispatch_exhaustiveness.py`,
+  `tests/ui/test_catalog_routing.py`, `tests/ui/test_help_coverage.py`, the
+  geometry contract, the reporting matrix, and the optimizer registry for each
+  family.
+- Schema: round-trip, migration, container, old-project load, and example
+  container regeneration.
+- Solver: `NEC2C=...` integration, convergence/segmentation, reference cases,
+  and no solver change.
+- UI: offscreen layout, retranslate, units, help, catalog, and Change Template.
+- Reports: summary, construction sheet, PDF/HTML/CSV, BOM, and evidence rows.
+- Docs: estimator, evidence audit, validation plan, user guide, domain model,
+  geometry presentation, roadmap, status, and changelog.
+- Release: one family per release; full gate; release QA.
+
+### Risks and mitigations
+
+| Risk | Probability | Impact | Mitigation |
+|---|---|---|---|
+| The six-family wave sprawls into open-ended catalog expansion | Medium | High | Bound it to CW1-CW6 plus the CW0 dossier, one family per release, and close it after CW6 |
+| Evidence overreach on modeled gain/pattern | Medium | High | Record the ceiling, use B/C labels, and state the unmodeled parts |
+| AQ10 descriptor decision blocks the wave | Medium | High | Gate CW3 behind the recorded decision; land registries first if needed |
+| Trapped vertical has weak independent performance data | High | Medium | Keep it generic, ideal traps, no commercial clone, C for gain/pattern |
+| HB9CV gamma/Tee is not reliable in NEC-2 | High | Medium | ZL Special is the verified path; HB9CV is a variant with a limitation |
+| Eggbeater harness is proprietary | High | Medium | Model an ideal 90 degree feed and label the harness C |
+| Schema churn across six families | Medium | Medium | One additive bump per family, migration and round-trip tests |
+| Help/i18n burden | Medium | Medium | Include EN/ES help and the manifest in every family DoD |
+| Optimizer cost on five-band/loop geometries | Medium | Medium | Bounded variables, per-band passes, explicit unavailable reasons |
+| Loop/close-spacing segmentation errors | Medium | High | Convergence ladders and reference-case regressions |
+
+### Owner decisions (confirmed 2026-12-12)
+
+| Decision | Confirmed choice | Consequence |
+|---|---|---|
+| AQ10 pilot | CW1 Cobweb | Cobweb is the first family; Quagi follows as CW2. |
+| CW5 scope | Generic trapped vertical with ideal traps | No commercial clone, no base-matching network; C for gain/pattern. |
+| CW3 HB9CV | Include as a variant with the feed limitation | ZL Special is the verified path; HB9CV gamma/Tee is not claimed. |
+| CW1 6 m | 5-band G3TXQ first | 6 m is a later follow-up, not part of CW1. |
+| CW0 timing | After G1 | CW0 does not run during the freeze. |
+
+### Wave acceptance
+
+- Owner decisions confirmed 2026-12-12 and recorded in §Owner decisions.
+- CW0-CW6 completed in order (CW0 dossier plus CW1-CW6 families), each with
+  the full DoD, evidence, tests, QA, docs, and release notes.
+- G1-G4 passed; the AQ10 decision is recorded with measured touch points.
+- No family is merged without its evidence package and visible limitations.
+- The catalog wave is closed after CW6; no open-ended expansion follows.
+- The full gate is green after each family and release QA is green.
+
 ## Historical design notes
 
 Completed design notes, research, and historical sequencing are archived:
@@ -9263,6 +9941,7 @@ decision:
 
 | Item | Why it is not active | Tracked in |
 |---|---|---|
+| Post-freeze six-family catalog wave (CW1–CW6; CW0 dossier) | Deferred behind the ADR-0068 freeze and the AQ10 pilot (Cobweb); bounded owner-approved exception, not open-ended expansion | §Post-freeze catalog wave, [`ROADMAP.md`](ROADMAP.md) |
 | Near-field and RF exposure (DL4) | Canceled 2026-11-24; not relevant enough to the amateur design workflow for the required safety-claim work | [`ROADMAP.md`](ROADMAP.md) |
 | Fan-dipole angle optimization and an explicit per-element feed model | Needs a different antenna model, not another scalar correction | [`ROADMAP.md`](ROADMAP.md), [`FAN_DIPOLE_CALIBRATION.md`](FAN_DIPOLE_CALIBRATION.md) |
 | Measured or optimized 20/10 m fan-dipole preset | Needs a traceable source or measurement | [`ROADMAP.md`](ROADMAP.md) |
@@ -9280,8 +9959,9 @@ decision:
 
 ## Current baseline
 
-- Schema: **79**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,881 passed, 1 skipped** on 2026-12-11 after AQ1–AQ9, the
+- Schema: **80**; container version 2 (container v1 is read-compatible).
+- Full gate: **5,932 passed, 1 skipped** on 2026-12-12 after CW1 Cobweb,
+  AQ1–AQ9, the
   AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance/Sources
   tab slices, the folded reporting extraction, UX74–UX81, FD1–FD5 (including the
   offscreen visual QA fixes), and PF4 (the Windows-only console check is

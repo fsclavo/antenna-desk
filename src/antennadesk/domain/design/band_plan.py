@@ -9,6 +9,7 @@ from enum import StrEnum
 
 from ..antennas.beverage import BeverageParameters
 from ..antennas.biquad import BiquadParameters
+from ..antennas.cobweb import CobwebParameters
 from ..antennas.custom import CustomAntennaParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
@@ -264,6 +265,19 @@ def default_band_plan(
             _two_band_plan(parameters.frequency_hz, parameters.high_band_frequency_hz),
             BandEvidence.HEURISTIC,
             "band.note.trap_yagi",
+        )
+    if isinstance(parameters, CobwebParameters):
+        plan = _plan_from_ids(tuple(band.name for band in parameters.bands))
+        if plan:
+            return BandDefault(
+                plan,
+                BandEvidence.PUBLISHED,
+                "band.note.cobweb",
+            )
+        return BandDefault(
+            _current_band_plan(parameters.frequency_hz),
+            BandEvidence.CURRENT,
+            "band.note.current",
         )
     if isinstance(parameters, HexbeamParameters):
         if parameters.bands:

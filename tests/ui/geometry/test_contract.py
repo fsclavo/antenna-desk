@@ -19,6 +19,7 @@ from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.antennas.beverage import beverage_parameters
 from antennadesk.domain.antennas.biquad import BiquadKind, biquad_parameters
+from antennadesk.domain.antennas.cobweb import CobwebParameters
 from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
@@ -150,6 +151,14 @@ def _cases() -> tuple[FamilyCase, ...]:
             4,
             GeometryViewMode.PLAN,
             ("Folded dipole", "spacing 0.20 m"),
+        ),
+        FamilyCase(
+            "cobweb",
+            CobwebParameters(),
+            "cobweb",
+            40,
+            GeometryViewMode.ELEVATION,
+            ("Cobweb", "bands", "per-side lengths", "20m", "1:4"),
         ),
         FamilyCase(
             "delta",
@@ -901,6 +910,7 @@ def test_loop_shape_signature_tracks_the_side_count() -> None:
 
 def test_every_domain_antenna_type_has_a_presentation_family() -> None:
     from antennadesk.domain.antennas import (
+        cobweb,
         custom,
         dipole,
         endfed,
@@ -924,6 +934,7 @@ def test_every_domain_antenna_type_has_a_presentation_family() -> None:
     )
 
     modules = (
+        cobweb,
         custom,
         dipole,
         endfed,

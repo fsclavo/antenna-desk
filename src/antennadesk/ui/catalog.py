@@ -28,6 +28,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_BEVERAGE,
     CATALOG_TYPE_BIQUAD,
     CATALOG_TYPE_BOBTAIL_CURTAIN,
+    CATALOG_TYPE_COBWEB,
     CATALOG_TYPE_CUSTOM,
     CATALOG_TYPE_DELTA_LOOP,
     CATALOG_TYPE_DISCONE,
@@ -74,6 +75,7 @@ from .dialogs.antenna_catalog_dialog import (
 from .dialogs.basic_antenna_dialog import BasicAntennaDialog
 from .dialogs.beverage_dialog import BeverageDialog
 from .dialogs.biquad_dialog import BiquadDialog
+from .dialogs.cobweb_dialog import CobwebDialog
 from .dialogs.custom_antenna_dialog import CustomAntennaDialog
 from .dialogs.discone_dialog import DisconeDialog
 from .dialogs.doublet_dialog import DoubletDialog
@@ -153,6 +155,7 @@ def _dialog_class(name: str) -> Callable[..., QDialog]:
         "BasicAntennaDialog": BasicAntennaDialog,
         "BeverageDialog": BeverageDialog,
         "BiquadDialog": BiquadDialog,
+        "CobwebDialog": CobwebDialog,
         "CustomAntennaDialog": CustomAntennaDialog,
         "DisconeDialog": DisconeDialog,
         "DoubletDialog": DoubletDialog,
@@ -328,6 +331,7 @@ NEW_BUILDERS: dict[str, NewBuilder] = {
         title_key="catalog.folded_dipole_vertical",
         description_key="catalog.folded_dipole_vertical.description",
     ),
+    CATALOG_TYPE_COBWEB: _new_simple("CobwebDialog", "Cobweb"),
     CATALOG_TYPE_LOOP: _new_basic(CATALOG_TYPE_LOOP, "Loop"),
     CATALOG_TYPE_DELTA_LOOP: _new_basic(
         CATALOG_TYPE_LOOP,
@@ -545,6 +549,7 @@ CHANGE_BUILDERS: dict[str, ChangeBuilder] = {
         title_key="catalog.folded_dipole_vertical",
         description_key="catalog.folded_dipole_vertical.description",
     ),
+    CATALOG_TYPE_COBWEB: _change_simple("CobwebDialog"),
     CATALOG_TYPE_LOOP: _change_basic(CATALOG_TYPE_LOOP),
     CATALOG_TYPE_DELTA_LOOP: _change_basic(CATALOG_TYPE_LOOP, initial_sides=3),
     CATALOG_TYPE_QUAD_LOOP: _change_basic(CATALOG_TYPE_LOOP, initial_sides=4),

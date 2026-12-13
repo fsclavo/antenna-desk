@@ -76,6 +76,25 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "measured."
         ),
     ),
+    "cobweb": EvidenceEntry(
+        template="cobweb",
+        level=EvidenceLevel.PUBLISHED,
+        source=(
+            "S. Hunt, G3TXQ, 'Cobweb Antenna' (2012): five-band per-side wire, "
+            "center-to-corner, and measured SWR rows at 25 ft; ARRL/MFJ-1836H "
+            "EZNEC 20 m pattern comparison at 14.15 MHz"
+        ),
+        tolerance=(
+            "±2% on wire length and center-to-corner; ±5% on 2:1/3:1 SWR "
+            "bandwidth; ±2 Ω on the ~12 Ω pre-transformer resistance; ±1 dB on "
+            "the modeled 20 m peak gain"
+        ),
+        limitation=(
+            "The common feed harness and ideal 1:4 transformer are installation "
+            "approximations. Balun loss, common-mode current, insulation velocity "
+            "factor, inter-band coupling, and absolute gain are not validated."
+        ),
+    ),
     "loop": EvidenceEntry(
         template="loop",
         level=EvidenceLevel.PUBLISHED,

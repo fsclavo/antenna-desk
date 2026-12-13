@@ -49,6 +49,24 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
             "por separado."
         ),
     },
+    "cobweb": {
+        "source": (
+            "S. Hunt, G3TXQ, «Cobweb Antenna» (2012): tabla de cinco bandas de "
+            "hilo por lado, centro a esquina y ROE medida a 25 ft; comparación "
+            "de patrón de 20 m del modelo EZNEC ARRL/MFJ-1836H a 14,15 MHz"
+        ),
+        "tolerance": (
+            "±2 % en largo de hilo y centro a esquina; ±5 % en ancho de banda de "
+            "ROE 2:1/3:1; ±2 Ω en la resistencia de ~12 Ω antes del "
+            "transformador; ±1 dB en la ganancia máxima modelada de 20 m"
+        ),
+        "limitation": (
+            "El arnés de alimentación común y el transformador 4:1 ideal son "
+            "aproximaciones de instalación. No están validadas las pérdidas del "
+            "balún, la corriente de modo común, el factor de velocidad del "
+            "aislamiento, el acoplamiento entre bandas ni la ganancia absoluta."
+        ),
+    },
     "loop": {
         "source": (
             "ARRL Antenna Book, 24.ª ed., cap. 5, pág. 5.4, para el caso "
