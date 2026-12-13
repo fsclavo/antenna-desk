@@ -43,7 +43,8 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.21.0` (2026-12-11). The 1.0 Confidence and
+**Latest published release:** `0.21.0` (2026-12-11). `0.22.0` is prepared with
+CW1 Cobweb and schema 80. The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -721,10 +722,11 @@ Release track:
 1. `v0.1.0` through `v0.21.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.21.0` is the current release. PF4, FD1–FD5, UX81, AQ1–AQ9, and
-   UX74–UX80 are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10
-   decision are done (bounded per-layer registries). CW2 awaits its reference
-   package. There is no committed release date.
+2. `v0.21.0` is the latest published release. `0.22.0` is prepared with CW1
+   Cobweb and schema 80. PF4, FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80 are closed.
+   The freeze is closed; CW0, CW1 Cobweb, and the AQ10 decision are done
+   (bounded per-layer registries). CW2 awaits its reference package. There is
+   no committed date after 0.22.0.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

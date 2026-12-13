@@ -1,7 +1,8 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-12
-**Status:** active execution queue after the 0.21.0 release. PF3, PF4, UX73,
+**Status:** active execution queue after the 0.21.0 release; `0.22.0` is
+prepared with CW1 Cobweb. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 bugfix is queued. **AQ1–AQ9 are
 implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
 remain in release QA); AQ9 extracted the hidden sources table and the

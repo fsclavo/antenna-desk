@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-13
+
 ### Changed
 
 - **CW1 Cobweb family (2026-12-12).** Added the G3TXQ 20/17/15/12/10 m
@@ -3418,7 +3420,8 @@ metadata, the frozen worker in the desktop bundle, and the maintenance policy.
 - Project documentation: blueprint, ADR-0001, project decisions, and solver
   evaluation.
 
-[Unreleased]: https://github.com/fsclavo/antenna-desk/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/fsclavo/antenna-desk/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.22.0
 [0.21.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.21.0
 [0.20.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.20.0
 [0.11.1]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.11.1
