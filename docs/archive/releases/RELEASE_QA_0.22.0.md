@@ -2,11 +2,11 @@
 
 - **Version:** `0.22.0`
 - **Date prepared:** 2026-12-13
-- **Date published:** pending
+- **Date published:** 2026-12-13
 - **Tag:** `v0.22.0`
-- **Release:** pending
-- **Workflow:** pending
-- **Status:** prepared 2026-12-13
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.22.0>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/49107945666>
+- **Status:** published 2026-12-13
 - **Schema:** 80
 - **Container:** 2
 - **Previous release:** `0.21.0` (2026-12-11)
@@ -70,17 +70,34 @@
   (`303f0be9b1c4f817d689269d1f45a21cb0bfc4047df976c1a7df36018df0d043`);
   a clean-venv import and `--version` report `0.22.0`.
 - [x] `antennadesk-0.22.0.tar.gz`
-  (`74cf48458847d68f6907c341ab7c2fc9fbd6abac6c677ea265d60e792c2854bb`).
-- [ ] Native AppImage, Debian, and Windows packages: built by the tag workflow
-  with frozen/installer smoke tests. The local wheel/sdist are pre-tag checks;
-  the published assets are authoritative.
+  (`74cf48458847d68f6907c341ab7c2fc9fbd6abac6c677ea265d60e792c2854bb`);
+  the tag workflow rebuilt the authoritative sdist below.
+- [x] Native AppImage, Debian, and Windows packages: the tag workflow built
+  them and ran the frozen, installed, and checksum smoke tests.
 
-## Publication verification (pending)
+## Publication verification (2026-12-13)
 
-- [ ] Tag `v0.22.0` and run the release workflow.
-- [ ] Release is public with all expected assets.
-- [ ] Download and verify the published wheel and sdist checksums.
-- [ ] Install the published wheel in a clean venv; import and `--version`
+The release workflow
+[`49107945666`](https://github.com/fsclavo/antenna-desk/actions/runs/49107945666)
+completed green and published 12 assets (six packages plus six `.sha256`
+files). The wheel and sdist were downloaded from the release and their
+checksums verified; a clean-venv install reports `0.22.0` for both the import
+and the module entry point.
+
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.22.0-py3-none-any.whl` | `303f0be9b1c4f817d689269d1f45a21cb0bfc4047df976c1a7df36018df0d043` |
+| `antennadesk-0.22.0.tar.gz` | `ba8317063f598d8e8506fdb1c979925d85eefe49617f53ce389cefd678886fdd` |
+| `AntennaDesk-0.22.0-x86_64.AppImage` | `43c9d49f912d1b7408c95416d456b3b2a3666e652feb10cf2a3329274dac66fc` |
+| `antennadesk_0.22.0_amd64.deb` | `581875daae8bb2ad95c52b80f9a72e0cfa296edcba1e3676271fb53ec57f7903` |
+| `AntennaDesk-0.22.0-windows-x86_64.zip` | `5d0ce222dd6f333d6dcc6889b662208afe4650f62caf3f57acd19c4bd7cdffe6` |
+| `AntennaDesk-0.22.0-windows-x86_64-setup.exe` | `cc7135520b7262e94c44f3cc33ab7c43b814774b3cefe9cc46c0234474d79682` |
+
+- [x] Tag `v0.22.0` and run the release workflow.
+- [x] Release is public (`isDraft=false`, `isPrerelease=false`) with 12 assets.
+- [x] Download and verify the published wheel and sdist checksums.
+- [x] Install the published wheel in a clean venv; import and `--version`
   report `0.22.0`.
-- [ ] Workflow native launcher checks pass.
-- [ ] Record the published asset checksums in this file.
+- [x] The workflow's AppImage, Debian, and Windows frozen/installer smoke tests
+  passed.
+- [x] Record the published asset checksums in this file.

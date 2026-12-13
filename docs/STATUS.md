@@ -3,13 +3,12 @@
 **Updated:** 2026-12-13
 
 <!-- current-state:start -->
-**Latest published release:** `0.21.0` (2026-12-11)
-**`0.22.0` prepared** (2026-12-13)
+**Latest published release:** `0.22.0` (2026-12-13)
 **Development schema:** `80`
 **Container version:** `2`
 **Current test baseline:** 5,932 passed, 1 skipped (2026-12-12)
 **Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done and AQ10 decision recorded: bounded per-layer registries), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
-**Last QA:** 0.22.0 release prep: full gate, wheel/sdist smoke test, CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
+**Last QA:** 0.22.0 release workflow (green, 12 assets), published wheel/sdist checksum verification and clean-venv smoke test; CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
@@ -68,11 +67,12 @@
   finite-ground model can still report a negative resistance for this flat loop
   below about 1 m; the documentation recommends raising the base height for
   finite-ground simulations.
-- **0.22.0 is prepared 2026-12-13.** It publishes CW1 Cobweb: the G3TXQ
+- **0.22.0 is published 2026-12-13.** It publishes CW1 Cobweb: the G3TXQ
   20/17/15/12/10 m family, schema 80, active-band solver model, catalog/editor,
   scene, construction sheet, estimator, evidence, and EN/ES help. No solver
   default or numerical-reference change; the family optimizer is explicitly
-  unavailable and the MFJ gain comparison is not asserted.
+  unavailable and the MFJ gain comparison is not asserted. The tag workflow
+  completed green with 12 assets.
 - **0.21.0 is published 2026-12-11.** It publishes PF4 (sparse pattern save),
   FD1–FD5 (vertical-plane folded dipole, schema 79, 8 m preset), UX81 (Currents
   in mA), AQ1–AQ9 (architecture extraction), UX74–UX80 (contextual help), and

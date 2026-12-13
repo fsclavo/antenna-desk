@@ -43,8 +43,8 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.21.0` (2026-12-11). `0.22.0` is prepared with
-CW1 Cobweb and schema 80. The 1.0 Confidence and
+**Latest published release:** `0.22.0` (2026-12-13) with CW1 Cobweb and schema 80.
+The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -156,7 +156,7 @@ Completed:
   with feed-line presets, portable project bundles, editable BOM costs (schema
   45), and the Moxon/Yagi catalog starting frequencies. It is published with
   unsigned, checksum-verified artifacts.
-- Releases `v0.7.0` through `v0.21.0` added the remaining catalog families and
+- Releases `v0.7.0` through `v0.22.0` added the remaining catalog families and
   typed presets, family optimizers, measurement and matching workflows,
   multiband analysis, construction/reporting surfaces, the optional
   experimental MoMWire solver and parallel workers, the screen-fit tool-dialog
@@ -277,7 +277,7 @@ product path, and needs its own ADR and owner decision.
   Windows zip, and checksums (completed).
 - Optional GPG detached signatures and Windows Authenticode signing hooks
   (completed, deferred for the initial release).
-- Published `v0.1.0` through `v0.21.0` with unsigned, SHA-256-verified
+- Published `v0.1.0` through `v0.22.0` with unsigned, SHA-256-verified
   artifacts (completed).
 - Keep the wheel/sdist smoke test as the fallback distribution path
   (completed).
@@ -719,14 +719,14 @@ Modeling track:
 
 Release track:
 
-1. `v0.1.0` through `v0.21.0` are published with SHA-256-verified artifacts;
+1. `v0.1.0` through `v0.22.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.21.0` is the latest published release. `0.22.0` is prepared with CW1
-   Cobweb and schema 80. PF4, FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80 are closed.
-   The freeze is closed; CW0, CW1 Cobweb, and the AQ10 decision are done
-   (bounded per-layer registries). CW2 awaits its reference package. There is
-   no committed date after 0.22.0.
+2. `v0.22.0` is the latest published release with CW1 Cobweb and schema 80.
+   Gate: 5,932 passed, 1 skipped. PF4, FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80
+   are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10 decision are
+   done (bounded per-layer registries). CW2 awaits its reference package. There
+   is no committed date after 0.22.0.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:
