@@ -627,6 +627,7 @@ def test_hexbeam_evidence_rows_report_the_limitations(sample_project) -> None:
     rows = dict(design_evidence_rows(design))
 
     assert rows["Evidence level"] == "B (published)"
+    assert rows["Reference type"] == "analytical"
     assert "G3TXQ" in rows["Evidence source"]
     assert "frame" in rows["Limitation"]
 
@@ -638,6 +639,7 @@ def test_shortened_endfed_evidence_rows_report_model_confidence(sample_project) 
     rows = dict(design_evidence_rows(design))
 
     assert rows["Evidence level"] == "B (published)"
+    assert rows["Reference type"] == "analytical"
     assert "installation return" in rows["Model confidence"]
     assert "Absolute SWR is informational" in rows["Model confidence"]
 

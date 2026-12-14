@@ -29,7 +29,7 @@ class ConvergenceThresholds:
     resistance_fraction: float = 0.02
     reactance_fraction: float = 0.02
     magnitude_fraction: float = 0.02
-    swr_absolute: float = 0.05
+    swr_fraction: float = 0.02
     gain_db: float = 0.2
     takeoff_deg: float = 2.0
     marginal_factor: float = 2.5
@@ -39,7 +39,7 @@ class ConvergenceThresholds:
             ("resistance_fraction", self.resistance_fraction),
             ("reactance_fraction", self.reactance_fraction),
             ("magnitude_fraction", self.magnitude_fraction),
-            ("swr_absolute", self.swr_absolute),
+            ("swr_fraction", self.swr_fraction),
             ("gain_db", self.gain_db),
             ("takeoff_deg", self.takeoff_deg),
         ):
@@ -90,7 +90,7 @@ class ConvergenceDelta:
     resistance_fraction: float
     reactance_fraction: float
     magnitude_fraction: float
-    swr_absolute: float
+    swr_fraction: float
     gain_db: float | None
     takeoff_deg: float | None
 
@@ -194,7 +194,7 @@ def _delta(first: ConvergencePoint, second: ConvergencePoint) -> ConvergenceDelt
         resistance_fraction=resistance,
         reactance_fraction=reactance,
         magnitude_fraction=magnitude,
-        swr_absolute=abs(second.swr - first.swr),
+        swr_fraction=_relative_change(first.swr, second.swr),
         gain_db=gain,
         takeoff_deg=takeoff,
     )
@@ -220,7 +220,7 @@ def _within(
         delta.resistance_fraction <= thresholds.resistance_fraction * factor,
         delta.reactance_fraction <= thresholds.reactance_fraction * factor,
         delta.magnitude_fraction <= thresholds.magnitude_fraction * factor,
-        delta.swr_absolute <= thresholds.swr_absolute * factor,
+        delta.swr_fraction <= thresholds.swr_fraction * factor,
     ]
     if delta.gain_db is not None:
         checks.append(delta.gain_db <= thresholds.gain_db * factor)

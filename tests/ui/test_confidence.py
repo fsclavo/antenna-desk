@@ -22,6 +22,8 @@ def test_confidence_card_shows_evidence_and_limitations(
 
     text = view._confidence_evidence.text()
     assert "Evidence level" in text
+    assert "Reference type" in text
+    assert "published_model" in text
     assert "Modeled:" in text
     assert "Dominant uncertainties:" in text
     assert view._confidence_topic.isEnabled() is True
@@ -78,6 +80,8 @@ def test_confidence_card_retranslates(
     view.set_design(sample_project.designs[0])
 
     assert "Nivel de evidencia" in view._confidence_evidence.text()
+    assert "Tipo de referencia" in view._confidence_evidence.text()
+    assert "modelo publicado" in view._confidence_evidence.text()
     assert view._confidence_group.title() == "Confianza del resultado"
     assert view._confidence_topic.itemText(0) == "Impedancia"
 

@@ -1134,7 +1134,7 @@ def test_construction_sheet_reports_realized_gain_and_losses(sample_project: Pro
 
     assert "Max power gain (NEC)" in sheet
     assert "2.15 dBi" in sheet
-    assert "Max directivity" in sheet
+    assert "Max directivity (structure-corrected)" in sheet
     assert "2.20 dBi" in sheet
     assert "Max realized gain" in sheet
     assert "1.85 dBi" in sheet

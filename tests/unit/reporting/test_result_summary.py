@@ -64,7 +64,7 @@ def test_gain_metrics_report_power_directivity_and_realized_gain() -> None:
     rows = dict(gain_metric_rows(_result()))
 
     assert rows["Max power gain (NEC)"] == "2.15 dBi"
-    assert rows["Max directivity"] == "2.20 dBi"
+    assert rows["Max directivity (structure-corrected)"] == "2.20 dBi"
     assert rows["Max realized gain"] == "1.85 dBi"
     assert rows["Mismatch loss"] == "0.200 dB"
     assert rows["Feed-line loss"] == "0.100 dB"

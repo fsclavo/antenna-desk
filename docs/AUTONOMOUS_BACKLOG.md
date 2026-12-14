@@ -309,9 +309,9 @@ screen fit, bilingual validation errors, and pluralization), data robustness
 and recovery (autosave race, pattern-cache release, expanded-limit enforcement,
 and bundle case-insensitive duplicates), and scientific evidence/convergence
 (Cobweb claims, convergence verdicts, finite-ground directivity, and evidence
-taxonomy). **UX83 is done 2026-12-14; PF5 is next, followed by EV1.** They are
-independent of QG1–QG3. See §Visible product, data robustness, and scientific
-evidence track.
+taxonomy). **UX83, PF5, and EV1 are done 2026-12-14; the hardware-dependent
+measurement slice stays blocked.** They are independent of QG1–QG3. See
+§Visible product, data robustness, and scientific evidence track.
 
 AQ1–AQ10 are an architecture-quality track opened 2026-12-10 from
 [`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md) and
@@ -354,7 +354,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | QG3 | Core trust guard: solver, persistence, end-to-end | M | QG1 (soft) | **Done 2026-12-14; P0/P1.** `ANTENNADESK_REQUIRE_SOLVER=1` fails on invalid `NEC2C` or deselected/skipped solver tests; duplicate run frequencies with far-field snapshots are rejected before atomic save and on read; real `nec2c` create→save→reopen→HTML-report acceptance passes. No schema/container change. See §QG3. |
 | UX83 | Visible product correctness | M | none | **Done 2026-12-14; P1.** Remaining report rows and construction notes follow the display units, as-built/hardware/coil rows and BOM cost basis convert with the report, `MainWindow` supports 880×460 logical and is tested at 1366×768 with 100/125/150% scaling, family and parameter validation errors are Spanish at the UI boundary, and `1 wire`/`1 hilo` plural forms are fixed. No schema/solver/domain change. See §UX83. |
 | PF5 | Data robustness and recovery | M | QG3 (soft) | **Done 2026-12-14; P1.** Autosave now quiesces active writes with an epoch/generation before save/close; `release_cached_patterns` drops pattern-bearing summaries and the UI calls it on design switch/close; session open rejects the total expanded limit from the manifest before deferred runs; bundles reject case-insensitive duplicates; atomic project/recovery/bundle replaces best-effort fsync the parent directory. See §PF5. |
-| EV1 | Scientific evidence and convergence guard | M | QG1 (soft) | **P1/P2; registered 2026-12-14.** Correct the Cobweb evidence row, require meaningful convergence verdicts, clarify finite-ground directivity, justify ZS6BKW/LPDA provenance, and add a reference-type taxonomy plus a claims-to-tests guard. Measurement remains the P2 hardware-dependent step. See §EV1. |
+| EV1 | Scientific evidence and convergence guard | M | QG1 (soft) | **Done 2026-12-14; P1/P2, measurement blocked by hardware.** Cobweb claims now match the resonance/resistance tests; canonical convergence is a full-ladder gate with relative SWR and a refined high-Q case; finite-ground directivity is defined as structure-corrected total directivity and tested against the power budget; ZS6BKW is B/regression, LPDA impedance is a nec2c baseline; reference types and a claims-to-tests manifest are enforced. See §EV1. |
 | CW0 | Validation reference dossier | S–M | G1 | **Active 2026-12-12; P1.** One source-backed package per family: geometry, metric, reference value, tolerance, conditions, and unmodeled parts. Cobweb package is the pilot prerequisite; the other five are required before their families. |
 | CW1 | Cobweb | L | CW0; G2 | **Planned 2026-12-12; P1/AQ10 pilot.** G3TXQ 5-band single-wire primary, 4:1 ideal transformer, per-band lengths, height, azimuth, ground; schema, editor, catalog, geometry, reports, estimator, optimizer, tests, and QA. See §CW1. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
@@ -9679,9 +9679,10 @@ additive QG3 validation (or a separately owner-approved migration).
 
 ## Visible product, data robustness, and scientific evidence track (UX83, PF5, EV1, registered 2026-12-14)
 
-**Status:** UX83 and PF5 done 2026-12-14; EV1 not started.
-**Priority:** UX83 P1 (done), PF5 P1 (done), EV1 P1/P2.
-**Recommended order:** EV1 next.
+**Status:** UX83, PF5, and EV1 done 2026-12-14; the EV1 measurement slice
+remains explicitly blocked by hardware.
+**Priority:** UX83 P1 (done), PF5 P1 (done), EV1 P1/P2 (done; measurement P2
+blocked).
 **Trigger:** the 2026-12-14 audit found that, after the QG1–QG3 quality gates,
 the next highest-value work is not another broad refactor. It is three bounded
 packs: fix confirmed visible product defects, harden the remaining data-loss
@@ -9956,16 +9957,46 @@ directivity, and provenance explicit.
 and directivity may expose genuine model limitations. Record them honestly
 rather than tuning tolerances to keep the current claims.
 
+**Implementation record (2026-12-14):**
+
+- Cobweb tolerance now states only the tested claims: matched band-center
+  resonance ±2%, 20 m pre-balun resistance 12 ±2 Ω, and a SWR ≤1.5 regression
+  gate. The untested ±5% bandwidth and ±1 dB gain tolerances are removed; the
+  ARRL/MFJ comparison is background only. EVIDENCE_AUDIT/VALIDATION_PLAN and
+  both language catalogs were updated.
+- Convergence now uses a relative SWR change (2% converged, 5% marginal) rather
+  than an absolute 0.05 delta. The solver gate runs the full four-density
+  default ladder: dipole converges; radial vertical and Yagi are accepted
+  marginal exceptions at the two finest default points, and the refined
+  `0.025/0.0125/0.00625 λ` ladder converges all canonical cases.
+- Finite-ground directivity is defined and labelled as structure-corrected
+  total directivity: NEC power gain minus the structure-efficiency term,
+  excluding feed-chain/mismatch losses. NEC ground patterns are upper
+  hemisphere only; a power-budget/pattern test checks the budget, the formula,
+  and the hemisphere without renormalizing the truncated pattern.
+- ZS6BKW moved from A to B; its 0.3 SWR band is documented as a nec2c
+  regression gate, and the low-band source-stub warning is explicit. LPDA gain,
+  front-to-back, currents, and dimensions remain the published Cebik/NEC-4
+  oracle; impedance is a renamed nec2c regression baseline.
+- Added `ReferenceType` (`measurement`/`published_model`/`analytical`) to the
+  evidence registry and confidence/report rows, plus `evidence_claims.py` with
+  a test-reference manifest. A guard verifies every A/B row has a claim and
+  every referenced test function exists.
+- Measurement remains blocked: the protocol in
+  `EXPERIMENTAL_VALIDATION_PROTOCOL.md` is ready, but no hardware measurement
+  exists and no value was invented.
+
 ### Track order and acceptance
 
 | Item | Priority | Size | Depends on | Outcome |
 |---|---|---|---|---|
 | UX83 | P1 | M | none | Report units, 1366×768 screen fit, bilingual validation errors, plurals |
 | PF5 | P1 | M | QG3 (soft) | Autosave race, pattern-cache release, expanded limit, bundle casefold, bounded durability |
-| EV1 | P1/P2 | M | QG1 (soft) | Cobweb evidence correction, convergence gate, finite-ground directivity, provenance, claims guard |
+| EV1 | P1/P2 | M | QG1 (soft) | Cobweb evidence correction, convergence gate, finite-ground directivity, provenance, claims guard; measurement blocked by hardware |
 
-UX83 and PF5 are done. **EV1 is next**; it follows the quality gates so its
-convergence and evidence tests run in the solver-required gate.
+UX83, PF5, and EV1 are done. The only remaining EV1 slice is the hardware
+measurement, which stays blocked until a VNA/range and a documented installation
+exist.
 
 **Track acceptance:** no imperial report mixes units; `MainWindow` is usable at
 1366×768 or the minimum is documented and tested; Spanish validation errors are

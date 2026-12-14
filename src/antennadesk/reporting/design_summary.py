@@ -95,6 +95,7 @@ def design_evidence_rows(
 
     rows: list[tuple[str, str]] = [
         ("Evidence level", f"{entry.level.value} ({entry.level.name.lower()})"),
+        ("Reference type", entry.reference_type.value),
         ("Evidence source", evidence_text("source", entry.source)),
         ("Evidence tolerance", evidence_text("tolerance", entry.tolerance)),
         ("Limitation", evidence_text("limitation", entry.limitation)),

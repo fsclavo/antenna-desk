@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import ast
 from collections import Counter
 from pathlib import Path
 
@@ -12,9 +13,11 @@ import pytest
 from antennadesk.domain.design.evidence import (
     EVIDENCE,
     EvidenceLevel,
+    ReferenceType,
     evidence_for,
     render_markdown_table,
 )
+from antennadesk.domain.design.evidence_claims import EVIDENCE_CLAIMS
 from antennadesk.ui.dialogs.antenna_catalog_dialog import ENTRIES
 
 START = "<!-- evidence-table:start -->"
@@ -49,6 +52,64 @@ def test_reference_backed_entries_have_a_numeric_tolerance() -> None:
         if entry.level is not EvidenceLevel.REFERENCE:
             continue
         assert "Not applicable" not in entry.tolerance, entry.template
+
+
+def test_reference_type_is_declared_for_every_entry() -> None:
+    for entry in EVIDENCE.values():
+        assert entry.reference_type in ReferenceType, entry.template
+
+
+def test_every_ab_evidence_row_has_a_test_or_unverified_claim() -> None:
+    ab_templates = {
+        entry.template
+        for entry in EVIDENCE.values()
+        if entry.level in {EvidenceLevel.REFERENCE, EvidenceLevel.PUBLISHED}
+    }
+
+    assert set(EVIDENCE_CLAIMS) == ab_templates
+
+
+def _referenced_test_exists(reference: str) -> bool:
+    path_text, separator, function_name = reference.partition("::")
+    assert separator, reference
+    path = Path(__file__).resolve().parents[4] / path_text
+    if not path.is_file():
+        return False
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    return any(
+        isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == function_name
+        for node in tree.body
+    )
+
+
+def test_every_claim_test_reference_exists() -> None:
+    missing: list[tuple[str, str]] = []
+    for template, claim in EVIDENCE_CLAIMS.items():
+        for reference in claim.tests:
+            if not _referenced_test_exists(reference):
+                missing.append((template, reference))
+
+    assert not missing, missing
+
+
+def test_cobweb_claims_only_the_tested_tolerances() -> None:
+    cobweb = EVIDENCE["cobweb"]
+
+    assert "±2%" in cobweb.tolerance
+    assert "±2 Ω" in cobweb.tolerance
+    assert "bandwidth" not in cobweb.tolerance
+    assert "dB" not in cobweb.tolerance
+    assert cobweb.reference_type is ReferenceType.MEASUREMENT
+    assert "gain comparison is not a product tolerance" in cobweb.limitation
+
+
+def test_zs6bkw_swr_is_a_regression_claim_not_an_accuracy_claim() -> None:
+    entry = EVIDENCE["zs6bkw"]
+
+    assert entry.level is EvidenceLevel.PUBLISHED
+    assert "regression" in entry.tolerance
+    assert "not an accuracy" in entry.tolerance
+    assert entry.reference_type is ReferenceType.PUBLISHED_MODEL
 
 
 def test_validation_plan_table_matches_the_registry() -> None:

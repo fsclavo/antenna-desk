@@ -52,19 +52,21 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
     "cobweb": {
         "source": (
             "S. Hunt, G3TXQ, «Cobweb Antenna» (2012): tabla de cinco bandas de "
-            "hilo por lado, centro a esquina y ROE medida a 25 ft; comparación "
-            "de patrón de 20 m del modelo EZNEC ARRL/MFJ-1836H a 14,15 MHz"
+            "hilo por lado, centro a esquina y ROE medida a 25 ft; la comparación "
+            "de patrón de 20 m del modelo EZNEC ARRL/MFJ-1836H es solo contexto"
         ),
         "tolerance": (
-            "±2 % en largo de hilo y centro a esquina; ±5 % en ancho de banda de "
-            "ROE 2:1/3:1; ±2 Ω en la resistencia de ~12 Ω antes del "
-            "transformador; ±1 dB en la ganancia máxima modelada de 20 m"
+            "±2 % en la resonancia del centro de banda; ±2 Ω en la resistencia "
+            "de ~12 Ω de 20 m antes del transformador; ROE ≤1,5 como puerta de "
+            "regresión en el centro de banda ajustado"
         ),
         "limitation": (
             "El arnés de alimentación común y el transformador 4:1 ideal son "
             "aproximaciones de instalación. No están validadas las pérdidas del "
             "balún, la corriente de modo común, el factor de velocidad del "
-            "aislamiento, el acoplamiento entre bandas ni la ganancia absoluta."
+            "aislamiento, el acoplamiento entre bandas, el ancho de banda ni la "
+            "ganancia absoluta; la comparación de ganancia de 20 m no es una "
+            "tolerancia del producto."
         ),
     },
     "loop": {
@@ -298,11 +300,21 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
     },
     "zs6bkw": {
         "source": (
-            "Valores de ROE de Cebik/W4RNL: 1,15, 1,47 y 1,56 en 40/20/10 m; "
-            "variante comercial de 27,5 m"
+            "Valores de ROE en espacio libre de Cebik/W4RNL: 1,15, 1,47 y 1,56 "
+            "en 7,15/14,175/28,8 MHz; variante comercial de 27,5 m / 450 Ω"
         ),
-        "tolerance": "0,3 de ROE",
-        "limitation": "Modelo de línea sin pérdidas.",
+        "tolerance": (
+            "Banda de regresión de 0,3 de ROE para nec2c contra los valores "
+            "publicados del modelo en 40/20/10 m; no es una tolerancia de "
+            "exactitud ni de medición"
+        ),
+        "limitation": (
+            "Modelo de línea sin pérdidas. El stub de fuente de 0,1 m es más "
+            "corto que la longitud mínima de segmento recomendada por NEC, por "
+            "lo que las bandas bajas informan una advertencia de segmentación; "
+            "la banda de 0,3 de ROE es una puerta de regresión, no una "
+            "afirmación de exactitud publicada."
+        ),
     },
     "zepp": {
         "source": (
@@ -559,7 +571,9 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
             "modelo es sin pérdidas, no incluye balun ni pérdida de línea, y no "
             "incluye stub trasero ni interacción con boom o mástil. El diseño de "
             "hilo ARRL de 7 MHz es una agrupación en V con elementos inclinados y "
-            "no se reproduce con esta familia de elementos rectos."
+            "no se reproduce con esta familia de elementos rectos. La "
+            "comprobación de impedancia de 52 Ω es una línea base de regresión "
+            "de nec2c, no una tolerancia publicada."
         ),
     },
     "quad_beam": {

@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Scientific evidence and convergence guard, EV1 (2026-12-14).** Corrected
+  the Cobweb evidence row to remove the untested bandwidth and gain tolerances,
+  leaving only the resonance, pre-balun resistance, and SWR regression claims
+  covered by solver tests. Convergence now compares SWR by relative change;
+  the canonical solver gate uses the full four-density ladder (dipole
+  converged; radial vertical and Yagi accepted marginal with a refined ladder
+  verifying convergence). Defined finite-ground directivity as
+  structure-corrected total directivity from the NEC power budget and added a
+  finite-ground budget/pattern test. Lowered ZS6BKW to B with a documented
+  nec2c regression tolerance and source-stub warning, and renamed the LPDA
+  impedance check as a nec2c baseline while keeping published gain/F/B and
+  current checks. Added evidence reference types
+  (`measurement`/`published_model`/`analytical`) to confidence and report
+  rows, plus a claims-to-tests manifest and guard. The hardware measurement
+  remains explicitly blocked. No solver, schema, container, or numerical
+  reference change.
 - **Data robustness and recovery, PF5 (2026-12-14).** Autosave now uses an
   epoch/generation gate: an explicit save or close discards queued snapshots,
   ignores late worker callbacks, waits for the active write, and only then

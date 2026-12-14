@@ -443,7 +443,8 @@ documented in [`RESULT_METRICS.md`](RESULT_METRICS.md).
 The **Diagnostics** tab now begins with a **Result confidence** card for the
 current design. It shows:
 
-- the template evidence level, source, tolerance, and limitation;
+- the template evidence level, reference type (`measurement`,
+  `published_model`, or `analytical`), source, tolerance, and limitation;
 - what the model includes: canonical wires, feed, ground, loads, and the
   feed-line/matching post-processing chain;
 - the dominant uncertainties: ground model, installation height, feed-line
@@ -1763,10 +1764,13 @@ The Diagnostics tab summary and the reports show three different metrics:
   the antenna. It includes conductor and ground losses when those are enabled,
   but not the feed line, matching network, transformer, or transmitter
   mismatch.
-- **Directivity**: power gain divided by the structure radiation efficiency. It
-  describes the pattern alone and requires a power budget; if conductor losses
-  are disabled, the reported directivity is only meaningful for the modeled
-  lossless structure.
+- **Directivity**: structure-corrected total directivity, computed as power
+  gain divided by the structure radiation efficiency. It describes the pattern
+  alone and requires a power budget; if conductor losses are disabled, the
+  reported directivity is only meaningful for the modeled lossless structure.
+  For a grounded model NEC returns only the upper-hemisphere pattern; the
+  metric follows the NEC power budget and is not renormalized by integrating
+  that truncated pattern. Feed-chain and mismatch losses are excluded.
 - **Realized gain**: power gain plus the transducer gain of the feed line,
   matching network, and ideal transformer cascade. It includes transmitter
   mismatch, line loss, network loss, and residual load mismatch.

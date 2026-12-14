@@ -2590,12 +2590,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "help.pattern.metric.directivity": {
         Language.ENGLISH: (
-            "Directivity removes structure losses from power gain; feed-chain and "
-            "mismatch losses are excluded."
+            "Structure-corrected total directivity: NEC power gain divided by "
+            "structure efficiency, removing structure losses. Excludes feed-chain "
+            "and mismatch losses. Ground patterns are upper-hemisphere only."
         ),
         Language.SPANISH: (
-            "La directividad quita las pérdidas de estructura de la ganancia de "
-            "potencia; excluye pérdidas de cadena y desadaptación."
+            "Directividad total corregida por estructura: ganancia NEC dividida por "
+            "eficiencia de estructura, quitando pérdidas de estructura. Excluye "
+            "cadena y desadaptación. Los patrones de suelo son solo hemisferio superior."
         ),
     },
     "help.pattern.metric.realized": {
@@ -6449,12 +6451,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "help.results.metric.directivity": {
         Language.ENGLISH: (
-            "Directivity removes structure losses from power gain; feed-chain and "
-            "mismatch losses are excluded."
+            "Structure-corrected total directivity: NEC power gain divided by "
+            "structure efficiency, removing structure losses. Excludes feed-chain "
+            "and mismatch losses. Ground patterns are upper-hemisphere only."
         ),
         Language.SPANISH: (
-            "La directividad quita las pérdidas de estructura de la ganancia de "
-            "potencia; excluye pérdidas de cadena y desadaptación."
+            "Directividad total corregida por estructura: ganancia NEC dividida por "
+            "eficiencia de estructura, quitando pérdidas de estructura. Excluye "
+            "cadena y desadaptación. Los patrones de suelo son solo hemisferio superior."
         ),
     },
     "help.results.metric.realized": {

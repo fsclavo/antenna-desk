@@ -28,6 +28,14 @@ class EvidenceLevel(StrEnum):
     EXPERIMENTAL = "C"
 
 
+class ReferenceType(StrEnum):
+    """The kind of reference behind an evidence row."""
+
+    MEASUREMENT = "measurement"
+    PUBLISHED_MODEL = "published_model"
+    ANALYTICAL = "analytical"
+
+
 @dataclass(frozen=True, slots=True)
 class EvidenceEntry:
     template: str
@@ -35,6 +43,7 @@ class EvidenceEntry:
     source: str
     tolerance: str
     limitation: str
+    reference_type: ReferenceType = ReferenceType.ANALYTICAL
 
 
 EVIDENCE: dict[str, EvidenceEntry] = {
@@ -48,6 +57,7 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "uses a nine-segment parabolic approximation and is not part of the "
             "published reference comparison."
         ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
     "folded_dipole": EvidenceEntry(
         template="folded_dipole",
@@ -82,18 +92,20 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         source=(
             "S. Hunt, G3TXQ, 'Cobweb Antenna' (2012): five-band per-side wire, "
             "center-to-corner, and measured SWR rows at 25 ft; ARRL/MFJ-1836H "
-            "EZNEC 20 m pattern comparison at 14.15 MHz"
+            "EZNEC 20 m pattern comparison is background only"
         ),
         tolerance=(
-            "±2% on wire length and center-to-corner; ±5% on 2:1/3:1 SWR "
-            "bandwidth; ±2 Ω on the ~12 Ω pre-transformer resistance; ±1 dB on "
-            "the modeled 20 m peak gain"
+            "±2% on matched band-center resonance; ±2 Ω on the ~12 Ω 20 m "
+            "pre-transformer resistance; regression gate SWR ≤1.5 at the matched "
+            "band center"
         ),
         limitation=(
             "The common feed harness and ideal 1:4 transformer are installation "
             "approximations. Balun loss, common-mode current, insulation velocity "
-            "factor, inter-band coupling, and absolute gain are not validated."
+            "factor, inter-band coupling, bandwidth, and absolute gain are not "
+            "validated; the 20 m gain comparison is not a product tolerance."
         ),
+        reference_type=ReferenceType.MEASUREMENT,
     ),
     "loop": EvidenceEntry(
         template="loop",
@@ -111,6 +123,7 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         source="ARRL Antenna Book, 24th ed., Ch. 5, p. 5.4: about 120 Ω at resonance",
         tolerance="15 Ω",
         limitation="Published quad geometry only.",
+        reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
     "delta_loop": EvidenceEntry(
         template="delta_loop",
@@ -181,6 +194,7 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "Tapered tips are geometric only; boom-mounting correction is not "
             "modeled. Gamma matches are not modeled by NEC-2 here."
         ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
     "stacked_yagi": EvidenceEntry(
         template="stacked_yagi",
@@ -264,8 +278,10 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "is lossless, has no balun or feed-line loss, and does not include "
             "a rear stub or boom/mast interaction. The ARRL 7 MHz wire design "
             "is a swept-element V array and is not reproduced by this "
-            "straight-element family."
+            "straight-element family. The 52 Ω impedance check is a nec2c "
+            "regression baseline, not a published tolerance."
         ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
     "moxon": EvidenceEntry(
         template="moxon",
@@ -277,6 +293,7 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "dimensions scaled to another frequency or edited are a heuristic "
             "starting point."
         ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
     "ocfd": EvidenceEntry(
         template="ocfd",
@@ -284,6 +301,7 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         source="R. Sanders, VK2WB, 'Analysis of the Off Centre Fed (OCF) dipole', Table 1",
         tolerance="Published 200-350 Ω range, not a strict numeric tolerance",
         limitation="The source does not fully specify its EZNEC ground model.",
+        reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
     "inverted_v": EvidenceEntry(
         template="inverted_v",
@@ -451,12 +469,22 @@ EVIDENCE: dict[str, EvidenceEntry] = {
     ),
     "zs6bkw": EvidenceEntry(
         template="zs6bkw",
-        level=EvidenceLevel.REFERENCE,
+        level=EvidenceLevel.PUBLISHED,
         source=(
-            "Cebik/W4RNL SWR values 1.15, 1.47, and 1.56 at 40/20/10 m; commercial 27.5 m variant"
+            "Cebik/W4RNL free-space SWR values 1.15, 1.47, and 1.56 at "
+            "7.15/14.175/28.8 MHz; commercial 27.5 m / 450 Ω variant"
         ),
-        tolerance="0.3 SWR",
-        limitation="Lossless line model.",
+        tolerance=(
+            "0.3 SWR nec2c regression band against the published model values at "
+            "40/20/10 m; not an accuracy or measurement tolerance"
+        ),
+        limitation=(
+            "Lossless line model. The 0.1 m source stub is shorter than NEC's "
+            "recommended minimum segment length, so low bands report a "
+            "segmentation warning; the 0.3 SWR band is a regression gate, not a "
+            "published accuracy claim."
+        ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
     "zepp": EvidenceEntry(
         template="zepp",
@@ -757,12 +785,12 @@ def evidence_for(template: str) -> EvidenceEntry:
 
 def render_markdown_table() -> str:
     lines = [
-        "| Template | Level | Source | Tolerance | Limitation |",
-        "|---|---|---|---|---|",
+        "| Template | Level | Reference type | Source | Tolerance | Limitation |",
+        "|---|---|---|---|---|---|",
     ]
     for entry in EVIDENCE.values():
         lines.append(
-            f"| `{entry.template}` | {entry.level.value} | {entry.source} "
-            f"| {entry.tolerance} | {entry.limitation} |"
+            f"| `{entry.template}` | {entry.level.value} | {entry.reference_type.value} "
+            f"| {entry.source} | {entry.tolerance} | {entry.limitation} |"
         )
     return "\n".join(lines)

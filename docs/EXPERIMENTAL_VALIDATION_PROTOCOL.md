@@ -1,6 +1,7 @@
 # Experimental validation protocol
 
-**Status:** protocol defined; no measurement recorded yet
+**Status:** protocol defined; EV1 (2026-12-14) confirmed the measurement slice
+is blocked by hardware: no VNA/range measurement has been recorded yet
 **Date:** 2026-11-04
 **Scope:** level 3 validation for one reference antenna, following
 `VALIDATION_PLAN.md`.

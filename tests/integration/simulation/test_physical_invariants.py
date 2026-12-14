@@ -20,6 +20,7 @@ from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.environment.ground import GroundModel
 from antennadesk.domain.simulation.far_field import FarFieldRequest
 from antennadesk.domain.simulation.frequency import FrequencyPlan
+from antennadesk.domain.simulation.segmentation import SegmentationPolicy
 from antennadesk.domain.simulation.spec import SimulationSpec
 from antennadesk.simulation.nec2.solver import Nec2cSolver
 from support.solver_gate import requires_solver
@@ -47,14 +48,14 @@ def _spec(
     )
 
 
-def _dipole(*, azimuth_deg: float = 0.0):
+def _dipole(*, azimuth_deg: float = 0.0, ground=None):
     return DipoleParameters(
         frequency_hz=FREQUENCY_HZ,
         total_length_m=20.0,
-        height_m=0.0,
+        height_m=0.0 if ground is None else 8.0,
         azimuth_deg=azimuth_deg,
         wire_radius_m=0.001,
-        ground=GroundModel.free_space(),
+        ground=GroundModel.free_space() if ground is None else ground,
     ).to_antenna()
 
 
@@ -148,6 +149,58 @@ def test_pattern_integral_recovers_the_reported_directivity() -> None:
     assert integrated == pytest.approx(frequency.directivity_db, abs=0.1)
     # Lossless free space: directivity and power gain are the same.
     assert result.max_total_gain_db == pytest.approx(frequency.directivity_db, abs=0.01)
+
+
+@pytest.mark.solver
+@pytest.mark.science
+@requires_solver
+def test_finite_ground_directivity_is_structure_corrected_total_directivity() -> None:
+    ground = GroundModel.finite(
+        relative_permittivity=13.0,
+        conductivity_s_per_m=0.005,
+    )
+    result = _run(
+        _dipole(ground=ground),
+        SimulationSpec(
+            frequency_plan=FrequencyPlan.single(FREQUENCY_HZ),
+            segmentation=SegmentationPolicy(min_segments_per_wire=9),
+            include_conductor_losses=True,
+            far_field=FarFieldRequest(
+                enabled=True,
+                theta_start_deg=0.0,
+                theta_stop_deg=90.0,
+                theta_count=37,
+                phi_start_deg=0.0,
+                phi_stop_deg=360.0,
+                phi_count=73,
+            ),
+        ),
+    )
+    frequency = result.frequencies[0]
+    budget = frequency.power_budget
+
+    assert budget is not None
+    assert frequency.directivity_db is not None
+    assert budget.radiated_w + budget.structure_loss_w + budget.network_loss_w == pytest.approx(
+        budget.input_w,
+        rel=0.01,
+    )
+    assert 0.0 < budget.efficiency_percent < 100.0
+    gains = [
+        point.gain_total_db for point in frequency.far_field if point.gain_total_db is not None
+    ]
+    assert gains
+    expected = max(gains) - 10.0 * math.log10(budget.efficiency_percent / 100.0)
+    assert frequency.directivity_db == pytest.approx(expected)
+    # NEC ground far-field output is the upper hemisphere. The displayed value
+    # follows the power-budget definition above; it is not renormalized by
+    # integrating that truncated pattern.
+    assert frequency.far_field
+    assert all(0.0 <= point.theta_deg <= 90.0 for point in frequency.far_field)
+    integrated = _directivity_db(
+        (point.theta_deg, point.phi_deg, point.gain_total_db) for point in frequency.far_field
+    )
+    assert math.isfinite(integrated)
 
 
 @pytest.mark.solver

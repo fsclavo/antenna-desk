@@ -56,7 +56,7 @@ def gain_metric_rows(result: SimulationResult | None) -> tuple[tuple[str, str], 
     if max_gain is not None:
         rows.append(("Max power gain (NEC)", f"{max_gain:.2f} dBi"))
     if max_directivity is not None:
-        rows.append(("Max directivity", f"{max_directivity:.2f} dBi"))
+        rows.append(("Max directivity (structure-corrected)", f"{max_directivity:.2f} dBi"))
     if max_realized is not None:
         rows.append(("Max realized gain", f"{max_realized:.2f} dBi"))
 

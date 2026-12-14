@@ -27,8 +27,13 @@ The project needs explicit, testable conventions for three quantities:
    realized gain or directivity.
 2. Derive directivity per frequency as
    `D_dB = G_NEC_dB - 10 log10(eta_structure)`, where `eta_structure` is the
-   NEC power-budget efficiency. If the power budget is missing or non-positive,
-   directivity is unknown.
+   NEC power-budget efficiency. This is **structure-corrected total
+   directivity**: it removes conductor/ground structure loss from power gain
+   and excludes feed-line, matching, and mismatch losses. If the power budget
+   is missing or non-positive, directivity is unknown. For a grounded model,
+   NEC returns only the upper-hemisphere far-field pattern; the displayed value
+   follows the power-budget definition and is not renormalized by integrating
+   that truncated pattern.
 3. Model the feed line, matching network, and ideal transformer as a two-port
    cascade from the transmitter to the antenna:
    - feed line first, then matching network;
@@ -64,7 +69,9 @@ Positive:
 Limitations:
 
 - Directivity depends on NEC's reported efficiency; conductor and ground
-  losses must be enabled for a meaningful value.
+  losses must be enabled for a meaningful value. It is a total/structure-
+  corrected metric, not a re-integration of the upper-hemisphere ground
+  pattern.
 - The matching-network loss is evaluated with the feed-line characteristic
   impedance as its source; it is an engineering estimate, not a full
   transmitter/receiver model.

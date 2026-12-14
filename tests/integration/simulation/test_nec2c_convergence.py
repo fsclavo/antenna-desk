@@ -23,6 +23,7 @@ from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.wire import Wire
 from antennadesk.domain.antennas.yagi import nbs_five_element
+from antennadesk.domain.simulation.convergence import ConvergenceResult, ConvergenceVerdict
 from antennadesk.domain.simulation.far_field import FarFieldRequest
 from antennadesk.domain.simulation.frequency import FrequencyPlan
 from antennadesk.domain.simulation.segmentation import SegmentationPolicy
@@ -77,14 +78,10 @@ def _custom() -> AntennaModel:
     ).to_antenna()
 
 
-@pytest.mark.parametrize(
-    "factory",
-    [_dipole, _vertical, _yagi, _custom],
-    ids=["dipole", "vertical-radials", "yagi", "custom"],
-)
-def test_convergence_ladder_runs_real_nec2c(
+def _run_ladder(
     factory: Callable[[], AntennaModel],
-) -> None:
+    densities: tuple[float, ...],
+) -> ConvergenceResult:
     assert NEC2C is not None
     model = factory()
     spec = SimulationSpec(
@@ -93,17 +90,66 @@ def test_convergence_ladder_runs_real_nec2c(
         far_field=FarFieldRequest(enabled=False),
         include_conductor_losses=False,
     )
-
-    result = RunConvergenceStudy(Nec2cSolver(Path(NEC2C))).execute(
+    return RunConvergenceStudy(Nec2cSolver(Path(NEC2C))).execute(
         RunConvergenceStudyCommand(
             model=model,
             base_spec=spec,
-            densities=(0.1, 0.05, 0.025),
+            densities=densities,
         )
     )
+
+
+@pytest.mark.parametrize(
+    ("factory", "expected"),
+    [
+        (_dipole, ConvergenceVerdict.CONVERGED),
+        # The default four-density ladder is deliberately conservative for the
+        # radial vertical and the Yagi: R or X/|Z| drifts 2.1-2.2% between the
+        # two finest default points, just above the 2% converged band. The
+        # refined test below verifies that both converge with one finer step.
+        (_vertical, ConvergenceVerdict.MARGINAL),
+        (_yagi, ConvergenceVerdict.MARGINAL),
+    ],
+    ids=["dipole", "vertical-radials", "yagi"],
+)
+def test_canonical_convergence_gate_uses_the_full_default_ladder(
+    factory: Callable[[], AntennaModel],
+    expected: ConvergenceVerdict,
+) -> None:
+    result = _run_ladder(factory, (0.10, 0.05, 0.025, 0.0125))
+
+    assert result.error is None
+    assert len(result.points) == 4
+    assert len(result.valid_points) == 4
+    assert result.points[0].total_segments < result.points[-1].total_segments
+    assert result.verdict is expected
+    delta = result.delta
+    assert delta is not None
+    assert delta.resistance_fraction <= 0.05
+    assert delta.reactance_fraction <= 0.05
+    assert delta.magnitude_fraction <= 0.05
+    assert delta.swr_fraction <= 0.05
+
+
+@pytest.mark.parametrize(
+    "factory",
+    [_vertical, _yagi],
+    ids=["vertical-radials", "yagi"],
+)
+def test_refined_ladder_converges_the_high_q_canonical_cases(
+    factory: Callable[[], AntennaModel],
+) -> None:
+    result = _run_ladder(factory, (0.025, 0.0125, 0.00625))
+
+    assert result.error is None
+    assert len(result.valid_points) == 3
+    assert result.verdict is ConvergenceVerdict.CONVERGED
+
+
+def test_custom_wire_convergence_ladder_runs_real_nec2c() -> None:
+    result = _run_ladder(_custom, (0.025, 0.0125, 0.00625))
 
     assert result.error is None
     assert len(result.points) == 3
     assert len(result.valid_points) == 3
-    assert result.points[0].total_segments < result.points[-1].total_segments
-    assert result.verdict.value in {"converged", "marginal", "not_converged"}
+    assert result.verdict is not ConvergenceVerdict.INCOMPLETE

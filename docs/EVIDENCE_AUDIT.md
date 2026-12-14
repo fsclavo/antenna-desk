@@ -41,7 +41,7 @@ implemented geometry and the reference accepted in CW0.
 | `zepp` | C | B | ARRL Antenna Book, 24th ed., Ch. 20: a true Zepp is an end-fed half-wave radiator matched by a quarter-wave open-wire line; W8JI, “End-fed vertical J-pole and horizontal Zepp”: a 1/4 λ stub feeding a 1/2 λ element with a 1:1 current balun at the tuner | 5 % on the half-wave and quarter-wave starting lengths; spacing and radius set the stub impedance |
 | `biquad` | C | B | Martybugs, “Biquad Antenna Construction” (after Trevor Marshall), 2.44 GHz: quarter-wave sides (about 31 mm), 15 mm reflector spacing, and a 123 mm square solid reflector; measured 11–12 dBi | 2 % on loop side; 10 % on reflector spacing |
 | `beverage` | C | B | W. Silver, N0AX, and F. Donovan, W3LPL, “The Beverage Antenna, 100 Years Later”, *QST*, November 2021, pp. 55–57: one-wavelength starting length, 500 Ω termination, 6–10 ft typical height | 1 % on the one-wavelength starting length; 500 Ω nominal termination |
-| `cobweb` | — | B | S. Hunt, G3TXQ, “Cobweb Antenna” (2012): five-band per-side wire, center-to-corner, and measured SWR rows at 25 ft; ARRL/MFJ-1836H EZNEC 20 m pattern comparison at 14.15 MHz | ±2 % on wire length and center-to-corner; ±5 % on 2:1/3:1 SWR bandwidth; ±2 Ω on the ~12 Ω pre-transformer resistance; ±1 dB on the modeled 20 m peak gain |
+| `cobweb` | — | B | S. Hunt, G3TXQ, “Cobweb Antenna” (2012): five-band per-side wire, center-to-corner, and measured SWR rows at 25 ft; ARRL/MFJ-1836H EZNEC 20 m comparison is background only | ±2 % on matched band-center resonance; ±2 Ω on the ~12 Ω 20 m pre-transformer resistance; regression gate SWR ≤1.5 at the matched band center |
 
 The corresponding tests are:
 
@@ -61,7 +61,10 @@ The corresponding tests are:
 - `tests/unit/domain/test_zepp.py::test_zepp_has_an_open_second_stub_conductor`
 - `tests/unit/domain/test_biquad.py::test_biquad_starting_side_is_a_quarter_wave_and_spacing_is_half_the_side`
 - `tests/unit/domain/test_beverage.py::test_beverage_starting_length_is_one_wavelength`
-- `tests/integration/simulation/test_nec2c_log_periodic.py::test_cebik_10m_reference_matches_published_nec4_values`
+- `tests/integration/simulation/test_nec2c_log_periodic.py::test_cebik_10m_reference_matches_published_gain_and_currents`
+- `tests/integration/simulation/test_nec2c_log_periodic.py::test_lpda_impedance_is_a_nec2c_regression_baseline`
+- `tests/integration/simulation/test_cobweb_reference.py::test_cobweb_single_band_resonance_and_resistance`
+- `tests/integration/simulation/test_cobweb_reference.py::test_cobweb_20m_pre_balun_resistance_is_close_to_the_published_12_ohm`
 
 The first three rows were added on 2026-11-04; the J Pole, Slim Jim, end-fed,
 trap-dipole, sloper, doublet, and Zepp rows were added on 2026-11-05. The loaded
@@ -217,9 +220,15 @@ published reference supplies a traceable numeric metric or measured impedance.
 
 ## Current summary
 
-- **A, reference-backed:** 5 templates.
-- **B, published/heuristic:** 26 templates.
+- **A, reference-backed:** 4 templates.
+- **B, published/heuristic:** 27 templates.
 - **C, experimental:** 15 templates, all with a documented limitation.
+
+The ZS6BKW row moved from A to B on 2026-12-14. Its 0.3 SWR band is a
+`nec2c` regression gate against the published Cebik/W4RNL values, not a
+published accuracy or measurement tolerance. The tiny model-only source stub
+also produces a low-band segmentation warning that the evidence row now
+records explicitly.
 
 The `half_square` and `bobtail_curtain` templates entered the catalog at level B
 on 2026-11-07 from Cebik's published 7.15 MHz dimensions. They are new

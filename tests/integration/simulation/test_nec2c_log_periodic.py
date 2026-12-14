@@ -99,7 +99,7 @@ def _center_currents(result: SimulationResult) -> list[tuple[float, float]]:
     return values
 
 
-def test_cebik_10m_reference_matches_published_nec4_values(solver: Nec2cSolver) -> None:
+def test_lpda_impedance_is_a_nec2c_regression_baseline(solver: Nec2cSolver) -> None:
     parameters = cebik_10m_log_periodic_parameters()
     result = _run(solver, parameters, (43, 41, 39, 37))
 
@@ -107,6 +107,14 @@ def test_cebik_10m_reference_matches_published_nec4_values(solver: Nec2cSolver) 
     assert impedance.real > 0.0
     assert impedance.real == pytest.approx(52.38, abs=1.0)
     assert impedance.imag == pytest.approx(-1.39, abs=1.0)
+
+
+def test_cebik_10m_reference_matches_published_gain_and_currents(
+    solver: Nec2cSolver,
+) -> None:
+    parameters = cebik_10m_log_periodic_parameters()
+    result = _run(solver, parameters, (43, 41, 39, 37))
+
     assert result.max_total_gain_db == pytest.approx(7.36, abs=0.05)
     assert _front_to_back(result) == pytest.approx(22.01, abs=0.5)
 

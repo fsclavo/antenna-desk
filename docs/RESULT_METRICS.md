@@ -26,8 +26,13 @@ the visible range.
 - **Takeoff angle**: elevation above the horizon (`90 - theta`) at the
   maximum sampled power gain.
 - **Efficiency**: structure radiation efficiency from the power budget.
-- **Directivity and realized gain**: taken from the stored per-frequency values;
-  realized gain includes the transmitter-side feed-chain cascade.
+- **Directivity and realized gain**: taken from the stored per-frequency values.
+  Directivity is **structure-corrected total directivity**, computed as NEC
+  power gain minus the structure-efficiency term. It excludes feed-chain and
+  mismatch losses. For ground models, NEC returns only the upper-hemisphere
+  pattern; the metric follows the NEC power budget and is not renormalized by
+  integrating that truncated pattern. Realized gain includes the
+  transmitter-side feed-chain cascade.
 
 ## Circular polarization
 

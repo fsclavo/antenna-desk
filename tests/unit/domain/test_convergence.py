@@ -80,6 +80,19 @@ def test_large_change_is_not_converged_and_invalid_point_is_visible() -> None:
     assert invalid.verdict is ConvergenceVerdict.NOT_CONVERGED
 
 
+def test_high_swr_convergence_uses_relative_change() -> None:
+    result = ConvergenceResult(
+        points=(
+            _point(0.025, 50.0, 0.0, 40.0),
+            _point(0.0125, 50.0, 0.0, 39.8),
+        )
+    )
+
+    assert result.delta is not None
+    assert result.delta.swr_fraction == pytest.approx(0.005)
+    assert result.verdict is ConvergenceVerdict.CONVERGED
+
+
 def test_cancelled_study_is_incomplete_and_keeps_completed_points() -> None:
     result = ConvergenceResult(
         points=(
@@ -97,8 +110,8 @@ def test_cancelled_study_is_incomplete_and_keeps_completed_points() -> None:
 def test_thresholds_reject_invalid_values() -> None:
     with pytest.raises(ValueError, match="marginal_factor"):
         ConvergenceThresholds(marginal_factor=0.5)
-    with pytest.raises(ValueError, match="swr_absolute"):
-        ConvergenceThresholds(swr_absolute=-1.0)
+    with pytest.raises(ValueError, match="swr_fraction"):
+        ConvergenceThresholds(swr_fraction=-1.0)
 
 
 def test_csv_is_deterministic_and_contains_the_verdict_and_wire_metrics() -> None:

@@ -395,6 +395,10 @@ def test_zs6bkw_reference_swr(
     assert result.status is SimulationStatus.COMPLETED
     assert "TL " in result.raw_input
     assert result.frequencies[0].swr == pytest.approx(reference_swr, abs=0.3)
+    # The 0.1 m model-only source stub is below NEC's recommended minimum
+    # segment length on the low bands; that warning is expected. The 0.3 SWR
+    # band is a regression gate, not a measurement accuracy claim.
+    assert not any(diagnostic.severity.value == "error" for diagnostic in result.diagnostics)
 
 
 def test_ringo_estimate_is_near_a_match(solver: Nec2cSolver) -> None:
