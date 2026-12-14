@@ -12,7 +12,6 @@ from ..domain.antennas.branch_line_hybrid_tolerance import (
 )
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
-from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationMode,
     DualPolarizationYagiParameters,
@@ -20,7 +19,6 @@ from ..domain.antennas.dual_polarization_yagi import (
 from ..domain.antennas.endfed import EndFedParameters, EndFedPreset
 from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.load import LumpedLoad, ParallelLoad
-from ..domain.antennas.log_periodic import LogPeriodicParameters
 from ..domain.antennas.matching_network import (
     LNetwork,
     MatchingNetwork,
@@ -30,7 +28,6 @@ from ..domain.antennas.matching_network import (
     TransformerNetwork,
 )
 from ..domain.antennas.materials import ConductorMaterial
-from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.polarization import Polarization
 from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
@@ -436,72 +433,6 @@ def design_summary_rows(
     reporting = family_reporting(parameters)
     if reporting is not None and reporting.summary_rows is not None:
         rows.extend(reporting.summary_rows(parameters, labeler, display_units))
-        return tuple(rows)
-    if isinstance(parameters, DisconeParameters):
-        rows.extend(
-            [
-                ("Type", parameters.template_name),
-                ("Radial wires", str(parameters.wire_count)),
-                ("Cone height", _length(parameters.cone_height_m, display_units)),
-                ("Cone base radius", _length(parameters.cone_radius_m, display_units)),
-                ("Disc radius", _length(parameters.disc_radius_m, display_units)),
-                ("Base height", _length(parameters.base_height_m, display_units)),
-                ("Feed gap", _length(parameters.disc_gap_m, display_units)),
-                ("Top height", _length(parameters.top_height_m, display_units)),
-                ("Feed", "across the apex gap"),
-                ("Total conductor", _length(parameters.total_conductor_length_m, display_units)),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
-        return tuple(rows)
-    if isinstance(parameters, LogPeriodicParameters):
-        rows.extend(
-            [
-                ("Type", parameters.template_name),
-                ("Elements", str(parameters.element_count)),
-                (
-                    "Band",
-                    f"{parameters.frequency_low_hz / 1e6:.3f}-"
-                    f"{parameters.frequency_high_hz / 1e6:.3f} MHz",
-                ),
-                ("Longest element", _length(parameters.longest_element_length_m, display_units)),
-                ("Shortest element", _length(parameters.shortest_element_length_m, display_units)),
-                ("Tau", f"{parameters.tau:.4f}"),
-                ("Sigma", f"{parameters.sigma:.4f}"),
-                ("Boom length", _length(parameters.boom_length_m, display_units)),
-                ("Phase line Z0", f"{parameters.phase_line_impedance_ohm:.1f} Ω"),
-                (
-                    "Phase line velocity factor",
-                    f"{parameters.phase_line_velocity_factor:.3f}",
-                ),
-                ("Feed transformer", f"{parameters.feed_transformer_ratio:.1f}:1"),
-                ("Height", _length(parameters.height_m, display_units)),
-                ("Feed", "front element center"),
-                ("Total conductor", _length(parameters.total_conductor_length_m, display_units)),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
-        return tuple(rows)
-    if isinstance(parameters, PhasedVerticalParameters):
-        rows.extend(
-            [
-                ("Type", parameters.template_name),
-                ("Verticals", str(parameters.element_count)),
-                ("Element spacing", _length(parameters.spacing_m, display_units)),
-                ("Vertical element length", _length(parameters.height_m, display_units)),
-                ("Base height", _length(parameters.base_height_m, display_units)),
-                ("Phase step", f"{parameters.phase_step_deg:.1f}°"),
-                ("Amplitude taper", f"{parameters.amplitude_taper * 100.0:.0f}%"),
-                ("Radials per element", str(parameters.radial_count)),
-                ("Radial length", _length(parameters.radial_length_m, display_units)),
-                ("Total conductor", _length(parameters.total_conductor_length_m, display_units)),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-                ("Feed", "first vertical (primary)"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
         return tuple(rows)
     if isinstance(parameters, EndFedParameters):
         counterpoise = (

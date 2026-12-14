@@ -214,8 +214,13 @@ the first shared `if/elif` summary chain is gone.
 
 **Slice 7 (2026-12-14):** extracted the Hexbeam, trap Yagi, quad beam, and
 Moxon builders into `reporting/beam_reporting.py` and registered them.
-Twenty-five families now use the bounded reporting table. The remaining Yagi
-variants and shared families keep the shared report path until touched.
+Twenty-five families now use the bounded reporting table.
+
+**Slice 8 (2026-12-14):** extracted the discone, log-periodic, and
+phased-vertical builders into `reporting/array_family_reporting.py` and
+registered them. Twenty-eight families now use the bounded reporting table.
+The remaining EndFed and Yagi variants, plus custom geometry, keep the shared
+report path until touched.
 
 ## Consequences
 

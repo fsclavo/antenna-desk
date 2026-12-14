@@ -18,6 +18,7 @@ from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.dipole import DipoleParameters
+from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
 from ..domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -26,10 +27,12 @@ from ..domain.antennas.inverted_l import InvertedLParameters
 from ..domain.antennas.inverted_v import InvertedVParameters
 from ..domain.antennas.j_pole import JPoleParameters
 from ..domain.antennas.loaded_dipole import LoadedDipoleParameters
+from ..domain.antennas.log_periodic import LogPeriodicParameters
 from ..domain.antennas.loop import LoopParameters
 from ..domain.antennas.magnetic_loop import MagneticLoopParameters
 from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
+from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.scv import ScvParameters
@@ -42,6 +45,14 @@ from ..domain.antennas.trap_yagi import TrapYagiParameters
 from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.zepp import ZeppParameters
 from ..presentation.units import DisplayUnits
+from .array_family_reporting import (
+    discone_construction_section,
+    discone_summary_rows,
+    log_periodic_construction_section,
+    log_periodic_summary_rows,
+    phased_vertical_construction_section,
+    phased_vertical_summary_rows,
+)
 from .beam_reporting import (
     hexbeam_construction_section,
     hexbeam_summary_rows,
@@ -371,6 +382,33 @@ REPORTING_BUILDERS: dict[type[object], FamilyReporting] = {
         construction_section=_construction_builder(
             MoxonParameters,
             moxon_construction_section,
+        ),
+    ),
+    DisconeParameters: FamilyReporting(
+        summary_rows=_summary_builder(DisconeParameters, discone_summary_rows),
+        construction_section=_construction_builder(
+            DisconeParameters,
+            discone_construction_section,
+        ),
+    ),
+    LogPeriodicParameters: FamilyReporting(
+        summary_rows=_summary_builder(
+            LogPeriodicParameters,
+            log_periodic_summary_rows,
+        ),
+        construction_section=_construction_builder(
+            LogPeriodicParameters,
+            log_periodic_construction_section,
+        ),
+    ),
+    PhasedVerticalParameters: FamilyReporting(
+        summary_rows=_summary_builder(
+            PhasedVerticalParameters,
+            phased_vertical_summary_rows,
+        ),
+        construction_section=_construction_builder(
+            PhasedVerticalParameters,
+            phased_vertical_construction_section,
         ),
     ),
 }

@@ -318,7 +318,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | AQ7 | Geometry and reporting surface matrix | M | AQ3; AQ4 | **Done 2026-12-11; P2.** A union-derived geometry matrix covers all 32 types with canonical scenes, feed markers, finite points, and family labels; a reporting matrix covers summary, construction sheet, and primary dimension. No report-format change. See §AQ7. |
 | AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Done 2026-12-11; P2.** `EditDipoleLength` removed and its tests migrated to `UpdateDipoleDesign`; `OPTIMIZER_REASON_KEYS` is covered by a bilingual translation test; the custom-antenna radius no-op is simplified. Docs/tests updated. See §AQ8. |
 | AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Done 2026-12-11; P3.** All visible result tabs plus the hidden Sources tab are extracted into dedicated widgets; `ResultsView` dropped from 3,439 to 659 lines. The folded-dipole summary/construction builders moved to `reporting/folded_dipole_reporting.py` with shared formatting. Other families use the same extract-on-touch pattern; no standalone reporting rewrite remains. See §AQ9. |
-| AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ9 exit + pilot + release | **Slices 1–7 done 2026-12-14; P3.** Cobweb pilot measured 60 files / ~1,874 insertions and >20 mechanical points; decision GO for bounded per-layer registries. Domain metadata, schema payload, form-panel, and reporting tables are implemented; twenty-five families are registered and shared families stay extract-on-touch. See §AQ10. |
+| AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ9 exit + pilot + release | **Slices 1–8 done 2026-12-14; P3.** Cobweb pilot measured 60 files / ~1,874 insertions and >20 mechanical points; decision GO for bounded per-layer registries. Domain metadata, schema payload, form-panel, and reporting tables are implemented; twenty-eight families are registered and shared families stay extract-on-touch. See §AQ10. |
 | CW0 | Validation reference dossier | S–M | G1 | **Active 2026-12-12; P1.** One source-backed package per family: geometry, metric, reference value, tolerance, conditions, and unmodeled parts. Cobweb package is the pilot prerequisite; the other five are required before their families. |
 | CW1 | Cobweb | L | CW0; G2 | **Planned 2026-12-12; P1/AQ10 pilot.** G3TXQ 5-band single-wire primary, 4:1 ideal transformer, per-band lengths, height, azimuth, ground; schema, editor, catalog, geometry, reports, estimator, optimizer, tests, and QA. See §CW1. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
@@ -1169,7 +1169,7 @@ solver change.
 
 ### AQ10 — FamilyDescriptor decision and pilot (P3, M–L, pilot done)
 
-**Status:** **slice 7 done 2026-12-14; decision recorded.** AQ1–AQ9 are green,
+**Status:** **slice 8 done 2026-12-14; decision recorded.** AQ1–AQ9 are green,
 0.21.0 is published, the freeze is closed, and 0.22.0 ships the Cobweb pilot.
 The measured touch points are recorded below; the decision is GO for bounded
 per-layer registries, not a cross-layer descriptor. Slice 1 implements the
@@ -1180,7 +1180,8 @@ J-pole builders. Slice 4 registers the loaded dipole, fan dipole, doublet, and
 Zepp builders. Slice 5 registers the vertical, inverted-L, inverted-V, and
 Flower Pot builders. Slice 6 registers the dipole, trap dipole, T2FD, OCFD,
 magnetic loop, and loop builders. Slice 7 registers the Hexbeam, trap Yagi,
-quad beam, and Moxon builders; shared families remain extract-on-touch.
+quad beam, and Moxon builders. Slice 8 registers the discone, log-periodic, and
+phased-vertical builders; shared families remain extract-on-touch.
 **Depends on:** AQ1–AQ9 exit criteria; one release after the freeze (met by
 0.21.0); the freeze exit declaration (met 2026-12-12); the CW0 Cobweb reference
 package and the CW1 pilot.
@@ -1241,7 +1242,8 @@ SCV, Beverage, Biquad, Ringo, and J-pole builders. Slice 4 registers the loaded
 dipole, fan dipole, doublet, and Zepp builders. Slice 5 registers the vertical,
 inverted-L, inverted-V, and Flower Pot builders. Slice 6 registers the dipole,
 trap dipole, T2FD, OCFD, magnetic loop, and loop builders. Slice 7 registers
-the Hexbeam, trap Yagi, quad beam, and Moxon builders; the remaining reporting
+the Hexbeam, trap Yagi, quad beam, and Moxon builders. Slice 8 registers the
+discone, log-periodic, and phased-vertical builders; the remaining reporting
 families stay on the extract-on-touch path.
 
 ### Order and effort summary
@@ -9976,7 +9978,7 @@ decision:
 ## Current baseline
 
 - Schema: **80**; container version 2 (container v1 is read-compatible).
-- Full gate: **5,997 passed, 1 skipped** on 2026-12-14 after CW1 Cobweb,
+- Full gate: **6,000 passed, 1 skipped** on 2026-12-14 after CW1 Cobweb,
   AQ1–AQ9, the
   AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance/Sources
   tab slices, the folded reporting extraction, UX74–UX81, FD1–FD5 (including the

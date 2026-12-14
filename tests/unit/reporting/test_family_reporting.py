@@ -13,6 +13,7 @@ from antennadesk.domain.antennas.biquad import BiquadParameters
 from antennadesk.domain.antennas.cobweb import CobwebParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
+from antennadesk.domain.antennas.discone import DisconeParameters
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters
 from antennadesk.domain.antennas.flower_pot import FlowerPotParameters
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -21,10 +22,12 @@ from antennadesk.domain.antennas.inverted_l import InvertedLParameters
 from antennadesk.domain.antennas.inverted_v import InvertedVParameters
 from antennadesk.domain.antennas.j_pole import JPoleParameters
 from antennadesk.domain.antennas.loaded_dipole import LoadedDipoleParameters
+from antennadesk.domain.antennas.log_periodic import LogPeriodicParameters
 from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
 from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_vertical import PhasedVerticalParameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvParameters
@@ -70,6 +73,9 @@ REGISTERED_TYPES = (
     TrapYagiParameters,
     QuadBeamParameters,
     MoxonParameters,
+    DisconeParameters,
+    LogPeriodicParameters,
+    PhasedVerticalParameters,
 )
 
 

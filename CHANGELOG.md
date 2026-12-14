@@ -61,6 +61,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   builder. The remaining Yagi variants and shared families keep the shared
   report path until touched. Added the new types to the registry coverage test.
   No behavior, solver, schema, container, report-format, or numerical change.
+- **AQ10 reporting registry, slice 8 (2026-12-14).** Extracted the discone,
+  log-periodic, and phased-vertical summary and construction builders into
+  `reporting/array_family_reporting.py` and registered them. The reporting
+  registry now covers twenty-eight families. The remaining EndFed and Yagi
+  variants, plus custom geometry, keep the shared report path until touched.
+  Added the new types to the registry coverage test. No behavior, solver,
+  schema, container, report-format, or numerical change.
 
 ## [0.22.0] - 2026-12-13
 

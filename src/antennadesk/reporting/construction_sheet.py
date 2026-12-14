@@ -12,20 +12,17 @@ from ..domain.antennas.branch_line_hybrid_tolerance import (
     analyze_branch_line_hybrid_tolerances,
 )
 from ..domain.antennas.custom import CustomAntennaParameters
-from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationYagiParameters,
 )
 from ..domain.antennas.endfed import EndFedParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
-from ..domain.antennas.log_periodic import LogPeriodicParameters
 from ..domain.antennas.matching_network import (
     LNetwork,
     MatchingNetwork,
     PiNetwork,
     TNetwork,
 )
-from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
@@ -582,89 +579,6 @@ def render_construction_sheet(
         )
         feed_rows = section.feed_rows
         construction_note = section.construction_note
-    elif isinstance(parameters, DisconeParameters):
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Radial wires</th><td>{parameters.wire_count}</td></tr>
-<tr><th>Cone height</th><td>{_length(parameters.cone_height_m, display_units)}</td></tr>
-<tr><th>Cone base radius</th><td>{_length(parameters.cone_radius_m, display_units)}</td></tr>
-<tr><th>Disc radius</th><td>{_length(parameters.disc_radius_m, display_units)}</td></tr>
-<tr><th>Base height</th><td>{_length(parameters.base_height_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(parameters.feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Build {count} cone wires from the apex at {apex} m down to a base ring "
-            "of {radius} m radius at {base} m. Add {count} disc wires of {disc} m "
-            "above the apex with a {gap} m feed gap. Feed across that gap. The cone "
-            "and disc are wire approximations; the coax, mast, and solid surfaces "
-            "are not modeled.",
-            count=parameters.wire_count,
-            apex=f"{parameters.apex_height_m:.4f}",
-            radius=f"{parameters.cone_radius_m:.4f}",
-            base=f"{parameters.base_height_m:.4f}",
-            disc=f"{parameters.disc_radius_m:.4f}",
-            gap=f"{parameters.disc_gap_m:.4f}",
-        )
-    elif isinstance(parameters, LogPeriodicParameters):
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Elements</th><td>{parameters.element_count}</td></tr>
-<tr><th>Band</th><td>{parameters.frequency_low_hz / 1e6:.3f}-{parameters.frequency_high_hz / 1e6:.3f} MHz</td></tr>
-<tr><th>Longest element</th><td>{_length(parameters.longest_element_length_m, display_units)}</td></tr>
-<tr><th>Shortest element</th><td>{_length(parameters.shortest_element_length_m, display_units)}</td></tr>
-<tr><th>Tau</th><td>{parameters.tau:.4f}</td></tr>
-<tr><th>Sigma</th><td>{parameters.sigma:.4f}</td></tr>
-<tr><th>Boom length</th><td>{_length(parameters.boom_length_m, display_units)}</td></tr>
-<tr><th>Phase-line Z0</th><td>{parameters.phase_line_impedance_ohm:.1f} Ω</td></tr>
-<tr><th>Phase-line velocity factor</th><td>{parameters.phase_line_velocity_factor:.3f}</td></tr>
-<tr><th>Feed transformer</th><td>{parameters.feed_transformer_ratio:.1f}:1</td></tr>
-<tr><th>Height</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut {count} straight elements with the longest at {longest} m and "
-            "the shortest at {shortest} m. Space them along the boom using the "
-            "generated schedule, with the rear element at the back. Run the "
-            "transposed phase line between adjacent element centers with a "
-            "crossover between each pair; short the rear element center and feed "
-            "the front element center through the {ratio}:1 transformer. The "
-            "phase line is an ideal lossless two-port; the balun, feed-line loss, "
-            "rear stub, boom, mast, and construction tolerances are not modeled.",
-            count=parameters.element_count,
-            longest=f"{parameters.longest_element_length_m:.4f}",
-            shortest=f"{parameters.shortest_element_length_m:.4f}",
-            ratio=f"{parameters.feed_transformer_ratio:.1f}",
-        )
-    elif isinstance(parameters, PhasedVerticalParameters):
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Verticals</th><td>{parameters.element_count}</td></tr>
-<tr><th>Element spacing</th><td>{_length(parameters.spacing_m, display_units)}</td></tr>
-<tr><th>Vertical element length</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-<tr><th>Base height</th><td>{_length(parameters.base_height_m, display_units)}</td></tr>
-<tr><th>Phase step</th><td>{parameters.phase_step_deg:.1f}°</td></tr>
-<tr><th>Amplitude taper</th><td>{parameters.amplitude_taper * 100.0:.0f}%</td></tr>
-<tr><th>Radials per element</th><td>{parameters.radial_count}</td></tr>
-<tr><th>Radial length</th><td>{_length(parameters.radial_length_m, display_units)}</td></tr>
-<tr><th>Total conductor</th><td>{_length(parameters.total_conductor_length_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Build {count} vertical radiators of {length} m, spaced {spacing} m "
-            "along one line, with their bases at {base} m above ground. Fit "
-            "{radials} radials of {radial_length} m to each base. Drive the first "
-            "vertical as the primary feed and the remaining verticals with the "
-            "listed phase and amplitude steps. The combining network is ideal and "
-            "is not included; use an explicit feed network and verify the match.",
-            count=parameters.element_count,
-            length=f"{parameters.height_m:.4f}",
-            spacing=f"{parameters.spacing_m:.4f}",
-            base=f"{parameters.base_height_m:.4f}",
-            radials=parameters.radial_count,
-            radial_length=f"{parameters.radial_length_m:.4f}",
-        )
     elif isinstance(parameters, EndFedParameters):
         resolution = resolve_matching_network(parameters, project.matching_network)
         if resolution.project_active:
