@@ -8,8 +8,6 @@ import html
 import math
 from pathlib import Path
 
-from ..domain.antennas.beverage import BeverageParameters
-from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.branch_line_hybrid_tolerance import (
     analyze_branch_line_hybrid_tolerances,
 )
@@ -20,13 +18,10 @@ from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationYagiParameters,
 )
 from ..domain.antennas.endfed import EndFedParameters
-from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
 from ..domain.antennas.hexbeam import HexbeamParameters
 from ..domain.antennas.inverted_l import InvertedLParameters
 from ..domain.antennas.inverted_v import InvertedVParameters
-from ..domain.antennas.j_pole import JPoleParameters
-from ..domain.antennas.loaded_dipole import LoadedDipoleParameters
 from ..domain.antennas.log_periodic import LogPeriodicParameters
 from ..domain.antennas.loop import LoopOrientation, LoopParameters
 from ..domain.antennas.magnetic_loop import MagneticLoopParameters
@@ -40,14 +35,11 @@ from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
-from ..domain.antennas.ringo import RingoParameters
-from ..domain.antennas.scv import ScvKind, ScvParameters
 from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
 )
 from ..domain.antennas.t2fd import T2FDParameters
-from ..domain.antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
 from ..domain.antennas.vertical import VerticalParameters
@@ -57,7 +49,6 @@ from ..domain.antennas.zepp import (
     ZEPP_MATCHING_FEED_ID,
     ZEPP_MATCHING_OPEN_ID,
     ZEPP_RADIATOR_ID,
-    ZeppParameters,
     parallel_wire_impedance_ohm,
 )
 from ..domain.design.feed_balance import requires_current_balun
@@ -690,82 +681,6 @@ def render_construction_sheet(
             resistance=f"{parameters.termination_resistance_ohm:g}",
             total=f"{parameters.total_conductor_length_m:.4f}",
         )
-    elif isinstance(parameters, ScvParameters):
-        if parameters.kind is ScvKind.HALF_SQUARE:
-            feed_point = tr("the top corner of one outer vertical")
-            wire_note = tr(
-                "Cut two vertical wires of {height:.4f} m and one top wire of {horizontal:.4f} m.",
-                height=parameters.vertical_height_m,
-                horizontal=parameters.horizontal_length_m,
-            )
-        else:
-            feed_point = tr("the top junction of the center vertical and the top wires")
-            wire_note = tr(
-                "Cut three vertical wires of {height:.4f} m and two top wires of "
-                "{segment:.4f} m each.",
-                height=parameters.vertical_height_m,
-                segment=parameters.horizontal_segment_m,
-            )
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Horizontal length</th><td>{_length(parameters.horizontal_length_m, display_units)}</td></tr>
-<tr><th>Horizontal segment</th><td>{_escape(tr("{length} each", length=_length(parameters.horizontal_segment_m, display_units)))}</td></tr>
-<tr><th>Vertical length</th><td>{_length(parameters.vertical_height_m, display_units)}</td></tr>
-<tr><th>Vertical elements</th><td>{parameters.vertical_count}</td></tr>
-<tr><th>Base height</th><td>{_length(parameters.base_height_m, display_units)}</td></tr>
-<tr><th>Top height</th><td>{_length(parameters.top_height_m, display_units)}</td></tr>
-<tr><th>Feed offset below top</th><td>{_length(parameters.feed_offset_m, display_units)}</td></tr>
-<tr><th>Total conductor</th><td>{_length(parameters.total_conductor_length_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Build a {kind} with {count} vertical elements joined at the top. "
-            "{wire_note} Keep the bottom ends insulated from ground and feed "
-            "{feed_point}. The feed is {feed_offset} m below the top junction at "
-            "{feed_height} m above ground.",
-            kind=tr(parameters.template_name).lower(),
-            count=parameters.vertical_count,
-            wire_note=wire_note,
-            feed_point=feed_point,
-            feed_offset=f"{parameters.feed_offset_m:.4f}",
-            feed_height=f"{feed_height_m:.4f}",
-        )
-    elif isinstance(parameters, LoadedDipoleParameters):
-        coil_note = (
-            tr(
-                "Fit two {inductance:.3f} µH loading coils at {offset:.4f} m either "
-                "side of the feed; each coil has {resistance:.3f} Ω series "
-                "resistance.",
-                inductance=parameters.loading_coil_inductance_h * 1e6,
-                offset=parameters.link_offset_m,
-                resistance=parameters.loading_coil_resistance_ohm,
-            )
-            if parameters.coil_active
-            else (
-                tr("Leave the links open and use only the center section.")
-                if parameters.link_open
-                else tr("No loading coils are fitted.")
-            )
-        )
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Active length</th><td>{_length(parameters.active_length_m, display_units)}</td></tr>
-<tr><th>Full length</th><td>{_length(parameters.total_length_m, display_units)}</td></tr>
-<tr><th>Link offset</th><td>{_length(parameters.link_offset_m, display_units)}</td></tr>
-<tr><th>Height</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut the full {total} m wire and mark the link positions at {offset} m "
-            "either side of the center. Feed the center. {coil_note} The coil "
-            "model is an ideal series R-L load; tune it for the installed height "
-            "and ground.",
-            total=f"{parameters.total_length_m:.4f}",
-            offset=f"{parameters.link_offset_m:.4f}",
-            coil_note=coil_note,
-        )
     elif isinstance(parameters, HexbeamParameters):
         band_rows = ""
         if len(parameters.bands) > 1:
@@ -960,103 +875,6 @@ def render_construction_sheet(
             radials=parameters.radial_count,
             radial_length=f"{parameters.radial_length_m:.4f}",
         )
-    elif isinstance(parameters, BeverageParameters):
-        termination_note = (
-            tr(
-                "Fit a {resistance:.1f} Ω resistor from the far end to a ground rod.",
-                resistance=parameters.termination_resistance_ohm,
-            )
-            if parameters.termination_enabled
-            else tr("Leave the far end open for a bidirectional receiving pattern.")
-        )
-        termination_row = (
-            tr(
-                "{resistance:.1f} Ω to ground",
-                resistance=parameters.termination_resistance_ohm,
-            )
-            if parameters.termination_enabled
-            else tr("disabled")
-        )
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr("Beverage"))}</td></tr>
-<tr><th>Length</th><td>{_length(parameters.length_m, display_units)}</td></tr>
-<tr><th>Height</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-<tr><th>Termination</th><td>{termination_row}</td></tr>
-<tr><th>{_escape(tr("Feed transformer"))}</th><td>{parameters.transformer_ratio:.1f}:1</td></tr>
-<tr><th>Total conductor</th><td>{_length(parameters.total_conductor_length_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Run one horizontal wire of {length} m at {height} m above ground. "
-            "Connect a short vertical feed stub from the near end to ground and "
-            "feed it through a {ratio:.1f}:1 transformer. Keep the wire straight. "
-            "{termination_note} The one-wavelength starting length, termination "
-            "value, and transformer ratio are assumptions; the pattern and "
-            "receiving performance are not independently validated.",
-            length=f"{parameters.length_m:.4f}",
-            height=f"{parameters.height_m:.4f}",
-            ratio=parameters.transformer_ratio,
-            termination_note=termination_note,
-        )
-    elif isinstance(parameters, BiquadParameters):
-        reflector_note = (
-            tr(
-                "A wire reflector sits {spacing:.4f} m behind the driven plane.",
-                spacing=parameters.reflector_spacing_m,
-            )
-            if parameters.reflector_enabled
-            else tr("This variant has no reflector.")
-        )
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Loops</th><td>{parameters.loop_count}</td></tr>
-<tr><th>Loop side</th><td>{_length(parameters.loop_side_m, display_units)}</td></tr>
-<tr><th>Stack height</th><td>{_length(parameters.total_height_m, display_units)}</td></tr>
-<tr><th>Base height</th><td>{_length(parameters.base_height_m, display_units)}</td></tr>
-<tr><th>Feed height</th><td>{_length(parameters.feed_height_m, display_units)}</td></tr>
-<tr><th>Reflector</th><td>{_escape(tr("{spacing} behind", spacing=_length(parameters.reflector_spacing_m, display_units)))}</td></tr>
-<tr><th>Total conductor</th><td>{_length(parameters.total_conductor_length_m, display_units)}</td></tr>
-<tr><th>Feed transformer</th><td>{parameters.transformer_ratio:g}:1</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        transformer_note = (
-            tr(
-                " Feed the midpoint through a {ratio}:1 transformer.",
-                ratio=f"{parameters.transformer_ratio:g}",
-            )
-            if parameters.transformer_ratio != 1.0
-            else tr(" Feed the midpoint directly; no transformer is modeled.")
-        )
-        construction_note = _note(
-            tr,
-            "Build {count} square loops with {side} m sides. Join them at the "
-            "shared horizontal rails, starting at {base} m above ground, and feed "
-            "the midpoint of the central rail at {feed_height} m. {reflector_note} "
-            "The quarter-wave side and eighth-wave reflector spacing are starting "
-            "dimensions; tune them for the installation.{transformer_note}",
-            count=parameters.loop_count,
-            side=f"{parameters.loop_side_m:.4f}",
-            base=f"{parameters.base_height_m:.4f}",
-            feed_height=f"{feed_height_m:.4f}",
-            reflector_note=reflector_note,
-            transformer_note=transformer_note,
-        )
-    elif isinstance(parameters, RingoParameters):
-        feed_rows = f"""
-<tr><th>Radiator length</th><td>{_length(parameters.radiator_height_m, display_units)}</td></tr>
-<tr><th>Ring diameter</th><td>{_length(parameters.ring_diameter_m, display_units)}</td></tr>
-<tr><th>Ring height</th><td>{_length(parameters.ring_height_m, display_units)}</td></tr>
-<tr><th>Ring sides</th><td>{parameters.ring_sides}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Build a {length} m vertical radiator with a {diameter} m matching "
-            "ring at {ring_height} m above ground.",
-            length=f"{parameters.radiator_height_m:.4f}",
-            diameter=f"{parameters.ring_diameter_m:.4f}",
-            ring_height=f"{parameters.ring_height_m:.4f}",
-        )
     elif isinstance(parameters, FlowerPotParameters):
         feed_rows = f"""
 <tr><th>Physical feed height</th><td>{_length(parameters.physical_feed_height_m, display_units)}</td></tr>
@@ -1091,22 +909,6 @@ def render_construction_sheet(
             "Use the published coax and a non-conductive conduit. Leave a drain "
             "path at the lower end, seal the feedpoint, and do not add a separate "
             "balun; the choke is integrated.",
-        )
-    elif isinstance(parameters, JPoleParameters):
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Radiator length</th><td>{_length(parameters.radiator_height_m, display_units)}</td></tr>
-<tr><th>Stub length</th><td>{_length(parameters.stub_length_m, display_units)}</td></tr>
-<tr><th>Stub spacing</th><td>{_length(parameters.spacing_m, display_units)}</td></tr>
-<tr><th>Feed offset</th><td>{_length(parameters.feed_offset_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Build a {kind} with a {radiator} m radiator and a {stub} m stub spaced {spacing} m.",
-            kind=tr(parameters.template_name),
-            radiator=f"{parameters.radiator_height_m:.4f}",
-            stub=f"{parameters.stub_length_m:.4f}",
-            spacing=f"{parameters.spacing_m:.4f}",
         )
     elif isinstance(parameters, EndFedParameters):
         resolution = resolve_matching_network(parameters, project.matching_network)
@@ -1323,30 +1125,6 @@ def render_construction_sheet(
                     )
                     + "</p>"
                 )
-    elif isinstance(parameters, FanDipoleParameters):
-        lengths = ", ".join(f"{element.length_m:.4f} m" for element in parameters.elements)
-        angles = ", ".join(f"{element.included_angle_deg:.1f}°" for element in parameters.elements)
-        end_heights = ", ".join(
-            f"{parameters.element_end_height_m(element):.4f} m" for element in parameters.elements
-        )
-        feed_rows = f"""
-<tr><th>Pairs</th><td>{len(parameters.elements)}</td></tr>
-<tr><th>Element lengths</th><td>{_escape(lengths)}</td></tr>
-<tr><th>Included angles</th><td>{_escape(angles)}</td></tr>
-<tr><th>End heights</th><td>{_escape(end_heights)}</td></tr>
-<tr><th>Apex height</th><td>{_length(parameters.apex_height_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut {count} dipole pairs with lengths {lengths} at included angles "
-            "{angles}. Join all pairs at the common apex and feed there. The ends "
-            "sit at {end_heights} above ground.",
-            count=len(parameters.elements),
-            lengths=_escape(lengths),
-            angles=_escape(angles),
-            end_heights=_escape(end_heights),
-        )
     elif isinstance(parameters, MoxonParameters):
         feed_rows = f"""
 <tr><th>Element width</th><td>{_length(parameters.width_m, display_units)}</td></tr>
@@ -1912,53 +1690,6 @@ def render_construction_sheet(
                 plane=plane,
                 ratio=f"{parameters.transformer_ratio:g}",
             )
-    elif isinstance(parameters, TransmissionLineDoubletParameters):
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Dipole length</th><td>{_length(parameters.dipole_total_length_m, display_units)}</td></tr>
-<tr><th>Height</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-<tr><th>Matching line</th><td>{parameters.line_impedance_ohm:g} Ω, {_length(parameters.line_length_m, display_units)}, vf={parameters.line_velocity_factor:.3f}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut one dipole conductor to {length} m and install it at {height} m. "
-            "Add a short source stub at the center and a {line_length} m, "
-            "{impedance} Ω matching line. The line velocity factor is {velocity}; "
-            "the published dimensions are starting points.",
-            length=f"{parameters.dipole_total_length_m:.4f}",
-            height=f"{parameters.height_m:.4f}",
-            line_length=f"{parameters.line_length_m:.4f}",
-            impedance=f"{parameters.line_impedance_ohm:g}",
-            velocity=f"{parameters.line_velocity_factor:.3f}",
-        )
-    elif isinstance(parameters, ZeppParameters):
-        impedance = parallel_wire_impedance_ohm(
-            parameters.spacing_m,
-            parameters.wire_radius_m,
-        )
-        feed_rows = f"""
-<tr><th>Radiator length</th><td>{_length(parameters.radiator_length_m, display_units)}</td></tr>
-<tr><th>Matching section</th><td>{_length(parameters.matching_section_length_m, display_units)}</td></tr>
-<tr><th>Conductor spacing</th><td>{_length(parameters.spacing_m, display_units)}</td></tr>
-<tr><th>Estimated stub impedance</th><td>{impedance:.1f} Ω</td></tr>
-<tr><th>Base height</th><td>{_length(parameters.base_height_m, display_units)}</td></tr>
-<tr><th>Radiator height</th><td>{_length(parameters.base_height_m + parameters.matching_section_length_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut the radiator to {radiator} m and two matching-stub conductors "
-            "to {stub} m, spaced {spacing} m. Join the stub conductors at the "
-            "base and feed the center of that connector; leave the antenna end "
-            "of the second conductor open. The estimated stub impedance is "
-            "{impedance} Ω. The 1:1 common-mode choke is a construction "
-            "requirement and is not part of the NEC model.",
-            radiator=f"{parameters.radiator_length_m:.4f}",
-            stub=f"{parameters.matching_section_length_m:.4f}",
-            spacing=f"{parameters.spacing_m:.4f}",
-            impedance=f"{impedance:.1f}",
-        )
     elif isinstance(parameters, CustomAntennaParameters):
         radiator = next(
             (wire for wire in antenna.wires if wire.id == ZEPP_RADIATOR_ID),

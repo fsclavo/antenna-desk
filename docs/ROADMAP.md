@@ -723,7 +723,7 @@ Release track:
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
 2. `v0.22.0` is the latest published release with CW1 Cobweb and schema 80.
-   Gate: 5,974 passed, 1 skipped. PF4, FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80
+   Gate: 5,983 passed, 1 skipped. PF4, FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80
    are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10 decision are
    done (bounded per-layer registries). CW2 awaits its reference package. There
    is no committed date after 0.22.0.

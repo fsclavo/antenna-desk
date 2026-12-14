@@ -25,6 +25,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   extract-on-touch path. Moved the shared `ground_text` formatter into
   `reporting/formatting.py`. No behavior, solver, schema, container,
   report-format, or numerical change.
+- **AQ10 reporting registry, slice 3 (2026-12-14).** Extracted the SCV,
+  Beverage, Biquad, Ringo, and J-pole summary and construction builders into
+  `reporting/compact_family_reporting.py` and registered them alongside the
+  folded dipole and Cobweb. Shared report functions retain their output for all
+  other families, which stay on the documented extract-on-touch path. Added a
+  registry coverage test for the seven registered types. No behavior, solver,
+  schema, container, report-format, or numerical change.
+- **AQ10 reporting registry, slice 4 (2026-12-14).** Extracted the loaded/linked
+  dipole, fan dipole, transmission-line doublet (G5RV/ZS6BKW), and Zepp summary
+  and construction builders into `reporting/matched_wire_reporting.py` and
+  registered them. The reporting registry now covers eleven families; the
+  remaining families keep the shared report path and its output until their
+  surface is touched. Added the new types to the registry coverage test. No
+  behavior, solver, schema, container, report-format, or numerical change.
 
 ## [0.22.0] - 2026-12-13
 

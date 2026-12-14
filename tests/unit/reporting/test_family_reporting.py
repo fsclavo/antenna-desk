@@ -8,10 +8,21 @@ from typing import get_args
 
 import pytest
 
+from antennadesk.domain.antennas.beverage import BeverageParameters
+from antennadesk.domain.antennas.biquad import BiquadParameters
 from antennadesk.domain.antennas.cobweb import CobwebParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
+from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+from antennadesk.domain.antennas.j_pole import JPoleParameters
+from antennadesk.domain.antennas.loaded_dipole import LoadedDipoleParameters
+from antennadesk.domain.antennas.ringo import RingoParameters
+from antennadesk.domain.antennas.scv import ScvParameters
+from antennadesk.domain.antennas.transmission_line_doublet import (
+    TransmissionLineDoubletParameters,
+)
+from antennadesk.domain.antennas.zepp import ZeppParameters
 from antennadesk.reporting.family_reporting import (
     REPORTING_BUILDERS,
     family_reporting,
@@ -19,8 +30,23 @@ from antennadesk.reporting.family_reporting import (
 from antennadesk.reporting.localization import identity_labeler
 from support.family_factories import PARAMETER_FACTORIES
 
+REGISTERED_TYPES = (
+    FoldedDipoleParameters,
+    CobwebParameters,
+    ScvParameters,
+    BeverageParameters,
+    BiquadParameters,
+    RingoParameters,
+    JPoleParameters,
+    LoadedDipoleParameters,
+    FanDipoleParameters,
+    TransmissionLineDoubletParameters,
+    ZeppParameters,
+)
+
 
 def test_registered_reporting_types_are_parameter_types() -> None:
+    assert set(REPORTING_BUILDERS) == set(REGISTERED_TYPES)
     assert set(REPORTING_BUILDERS) <= set(get_args(AntennaDesignParameters))
 
 
@@ -31,21 +57,14 @@ def test_shared_path_family_has_no_registered_builder() -> None:
 
 
 @pytest.mark.parametrize(
-    "parameters",
-    [
-        FoldedDipoleParameters(
-            frequency_hz=7_100_000.0,
-            total_length_m=20.0,
-            height_m=8.0,
-            spacing_m=0.2,
-        ),
-        CobwebParameters(),
-    ],
-    ids=("folded", "cobweb"),
+    "parameter_type",
+    REGISTERED_TYPES,
+    ids=lambda parameter_type: parameter_type.__name__,
 )
 def test_registered_family_produces_summary_and_construction_section(
-    parameters: AntennaDesignParameters,
+    parameter_type: type[AntennaDesignParameters],
 ) -> None:
+    parameters = PARAMETER_FACTORIES[parameter_type]()
     reporting = family_reporting(parameters)
     assert reporting is not None
     assert reporting.summary_rows is not None

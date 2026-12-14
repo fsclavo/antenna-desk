@@ -190,6 +190,20 @@ registry. Families not yet extracted keep the shared report path and its
 output; no speculative bulk rewrite. The shared `ground_text` formatter moved
 to `reporting/formatting.py`.
 
+**Slice 3 (2026-12-14):** extracted the SCV, Beverage, Biquad, Ringo, and
+J-pole summary/construction builders into
+`reporting/compact_family_reporting.py` and registered them. Seven families now
+use the bounded reporting table; the remaining families stay on the shared
+path until their report surface is touched. The registry coverage test locks
+the registered set and verifies every builder produces rows and a construction
+section.
+
+**Slice 4 (2026-12-14):** extracted the loaded/linked dipole, fan dipole,
+transmission-line doublet, and Zepp builders into
+`reporting/matched_wire_reporting.py` and registered them. Eleven families now
+use the bounded reporting table. The shared report functions retain their
+output for the remaining families, which stay on the extract-on-touch path.
+
 ## Consequences
 
 **Positive:**
