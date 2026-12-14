@@ -1,8 +1,10 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-12
-**Status:** active execution queue after the 0.22.0 release. PF3, PF4, UX73,
-and UX69–UX72 are closed; no P0 bugfix is queued. **AQ1–AQ9 are
+**Date:** 2026-12-14
+**Status:** active execution queue after the 0.22.0 release and the 2026-12-14
+QA audit. PF3, PF4, UX73,
+and UX69–UX72 are closed; no P0 product bugfix is queued. QG1–QG3 are the
+registered P0/P1 quality work. **AQ1–AQ9 are
 implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
 remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
@@ -275,13 +277,38 @@ sleeve, and high-gain variants are deliberately excluded.
 
 QA1–QA3 are a cross-cutting test-strength track opened 2026-12-02 and planned
 after the active PIO/DP3P slices. The project already has Hypothesis property
-tests, a weekly report-only `mutmut` job on three domain files, and targeted
+tests, a weekly report-only `mutmut` job on four domain files, and targeted
 failure-path tests, but it does not have a fault-injection matrix or a mutation
 threshold. The track strengthens the existing evidence without changing the
 solver, domain, schema, container, report, or UI behavior. Recommended order:
 QA1 → QA2 → QA3. QA1 is test-only and can run alongside product work; QA2 adds
 deterministic boundary fault injection; QA3 widens mutation coverage and only
 then considers a threshold. No runtime dependency is added.
+
+QG1–QG3 are a **P0/P1 quality-gate and trust track registered 2026-12-14** from
+the tests/QA audit. QG1 makes CI and the release gate enforceable and removes
+the known Windows UI timeout blind spot; QG2 repairs the weekly mutation signal
+and closes the false “three stable runs” premise in QA3; QG3 adds a
+solver-required gate, the confirmed save/load frequency invariant, and one real
+end-to-end run through `nec2c`, persistence, and reporting. Recommended order:
+QG1 → QG2 → QG3. QG2 can run in parallel once QG1's per-test timeout and
+Windows isolation slice lands; QG3 follows QG1 so its real end-to-end test is
+covered by a required check. The track changes no solver, antenna family,
+schema, container, report format, or numerical reference unless the QG3 writer
+invariant requires an additive validation; no new runtime dependency is added.
+See §Quality-gate and trust track.
+
+UX83, PF5, and EV1 are registered 2026-12-14 as the next
+product/robustness/science follow-up track: visible product correctness
+(imperial report units, 1366×768 screen fit, bilingual validation errors, and
+pluralization), data robustness and recovery (autosave race, pattern-cache
+release, expanded-limit enforcement, and bundle case-insensitive duplicates),
+and scientific evidence/convergence (Cobweb claims, convergence verdicts,
+finite-ground directivity, and evidence taxonomy). Recommended order:
+UX83 → PF5 → EV1; PF5 can run first if data-loss risk is prioritized. They are
+independent of QG1–QG3 and should start after the quality gates land or in
+parallel where files do not overlap. See §Visible product, data robustness, and
+scientific evidence track.
 
 AQ1–AQ10 are an architecture-quality track opened 2026-12-10 from
 [`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md) and
@@ -319,6 +346,12 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Done 2026-12-11; P2.** `EditDipoleLength` removed and its tests migrated to `UpdateDipoleDesign`; `OPTIMIZER_REASON_KEYS` is covered by a bilingual translation test; the custom-antenna radius no-op is simplified. Docs/tests updated. See §AQ8. |
 | AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Done 2026-12-11; P3.** All visible result tabs plus the hidden Sources tab are extracted into dedicated widgets; `ResultsView` dropped from 3,439 to 659 lines. The folded-dipole summary/construction builders moved to `reporting/folded_dipole_reporting.py` with shared formatting. Other families use the same extract-on-touch pattern; no standalone reporting rewrite remains. See §AQ9. |
 | AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ9 exit + pilot + release | **Slices 1–8 done 2026-12-14; P3.** Cobweb pilot measured 60 files / ~1,874 insertions and >20 mechanical points; decision GO for bounded per-layer registries. Domain metadata, schema payload, form-panel, and reporting tables are implemented; twenty-eight families are registered and shared families stay extract-on-touch. See §AQ10. |
+| QG1 | Enforced release gate and CI reliability | M | none | **P0; registered 2026-12-14.** Required checks plus branch/tag protection; release waits for CI of the tag SHA; per-test timeout and a fixed/isolated Windows UI hang; coverage gate precision/ratchet and always-uploaded XML. A deliberately red tag must not publish. See §QG1. |
+| QG2 | Truthful mutation signal and threshold | S–M | QG1 timeout isolation (soft) | **P0; registered 2026-12-14.** Fix the Qt/copy configuration that makes `mutmut` fail, remove `continue-on-error`, validate the artifact, and run three consecutive jobs (weekly or dispatch) with zero “not checked” before setting a threshold. Closes QA3's false stability premise. See §QG2. |
+| QG3 | Core trust guard: solver, persistence, end-to-end | M | QG1 (soft) | **P0/P1; registered 2026-12-14.** Fail when `NEC2C` is missing/invalid instead of skipping 202 tests; enforce the save/load uniqueness invariant for simulation frequencies; add one real `nec2c` create→save→reopen→report acceptance. No schema/container change expected. See §QG3. |
+| UX83 | Visible product correctness | M | none | **P1; registered 2026-12-14.** Convert the remaining report rows to the presentation units, make `MainWindow` usable at 1366×768 or document and test the real minimum, translate validation errors instead of showing English domain messages, and fix singular/plural output. See §UX83. |
+| PF5 | Data robustness and recovery | M | QG3 (soft) | **P1; registered 2026-12-14.** Quiesce autosave before save/close, release pattern summaries on design switch, enforce the total expanded limit before opening a session, reject case-insensitive bundle duplicates, and add bounded durability tests. See §PF5. |
+| EV1 | Scientific evidence and convergence guard | M | QG1 (soft) | **P1/P2; registered 2026-12-14.** Correct the Cobweb evidence row, require meaningful convergence verdicts, clarify finite-ground directivity, justify ZS6BKW/LPDA provenance, and add a reference-type taxonomy plus a claims-to-tests guard. Measurement remains the P2 hardware-dependent step. See §EV1. |
 | CW0 | Validation reference dossier | S–M | G1 | **Active 2026-12-12; P1.** One source-backed package per family: geometry, metric, reference value, tolerance, conditions, and unmodeled parts. Cobweb package is the pilot prerequisite; the other five are required before their families. |
 | CW1 | Cobweb | L | CW0; G2 | **Planned 2026-12-12; P1/AQ10 pilot.** G3TXQ 5-band single-wire primary, 4:1 ideal transformer, per-band lengths, height, azimuth, ground; schema, editor, catalog, geometry, reports, estimator, optimizer, tests, and QA. See §CW1. |
 | D1 | Live VNA/hardware control | L | hardware | Blocked/deferred; do not start without a device |
@@ -8947,10 +8980,15 @@ and cleanup.
 
 ## Test-strength track (QA1–QA3, QA1–QA2 and the QA3 baseline implemented 2026-12-08)
 
-**Status:** QA1–QA2 implemented 2026-12-08; QA3 report-only baseline
-implemented 2026-12-08, threshold pending three stable weekly runs.
-**Priority:** QA1–QA2 P2; QA3 P3. **Recommended order:** QA1 → QA2 → QA3. The
-track is test-only and does not block product work.
+**Status:** QA1–QA2 implemented 2026-12-08. QA3's local baseline is
+implemented, but the CI signal is **not** stable: the 2026-12-14 audit found
+six of six mutation runs internally failed and the last artifact contained 401
+`not checked` entries, 0 killed, and 0 survived. The threshold remains unset;
+QG2 owns the repair and the three-run gate. Do not treat QA3 as implemented
+until QG2 passes.
+**Priority:** QA1–QA2 P2; QA3 P3 until QG2 closes. **Recommended order:**
+QA1 → QA2 → QA3, with QG2 as the prerequisite for QA3's threshold.
+The track is test-only and does not block product work.
 
 **Trigger:** a 2026-12-02 review found three different maturity levels in the
 current test strategy. Property-based testing is already part of the normal
@@ -9195,6 +9233,13 @@ solely to raise the score; changing runtime behavior for testability.
 equivalent mutants and runtime can grow quickly. Mitigate by widening one
 module at a time, documenting equivalents, and keeping the job weekly.
 
+**2026-12-14 correction:** the “three stable weekly runs” premise is false.
+The CI job failed internally in every available run (Qt import failure, then
+`mutmut` stats collection failure), and the artifact was 401 `not checked`.
+The 523/429/94 baseline was produced locally, not in CI. QG2 must fix the
+environment and copy configuration, remove `continue-on-error`, and produce
+three genuinely green weekly runs before QA3's threshold is enforced.
+
 ### Track order and acceptance
 
 | Item | Priority | Size | Depends on | Outcome |
@@ -9213,6 +9258,597 @@ schema, container, report, or UI behavior changes; no new runtime dependency;
 the fast lane remains fast; every discovered defect gets a deterministic
 regression test; and Windows/Linux behavior is not weakened with platform
 skips.
+
+## Quality-gate and trust track (QG1–QG3, registered 2026-12-14)
+
+**Status:** registered, not started.
+**Priority:** QG1 P0, QG2 P0, QG3 P0/P1.
+**Recommended order:** QG1 → QG2 → QG3. QG2 can run in parallel after the
+per-test timeout and Windows isolation slice of QG1 lands. QG3 follows QG1 so
+its real end-to-end test runs inside a required check.
+
+**Trigger:** the 2026-12-14 tests/QA audit found that the suite is broad and
+largely well designed, but the quality system is not yet self-correcting. The
+highest-value problems are: the release can publish with a red CI; the weekly
+mutation job reports success while testing zero mutants; `NEC2C` can be missing
+or invalid while 202 tests silently skip; the Windows UI suite can consume its
+whole batch timeout; and the audited commit would fail the persistence coverage
+gate outside CI.
+
+**Goal:** make the existing quality signals truthful, required, and ratcheted,
+and guard the two core trust paths that the current suite cannot fully protect:
+the real solver and the persisted project snapshot.
+
+**Non-goals:** no new antenna family; no solver default or numerical-reference
+change; no UI redesign; no schema/container change beyond additive validation
+if QG3 requires it; no weakening of the Windows 3.11 non-UI policy; no new
+runtime dependency. QG1 may add a dev-only timeout plugin; it must be justified
+as test-only, permissive-licensed, and absent from the runtime dependency set.
+
+**Audit evidence this track closes:**
+
+- Mutation: six weekly/dispatch runs show `BadTestExecutionCommandsException`
+  or a Qt import failure; the last artifact has 401 `not checked`, 0 killed,
+  and 0 survived. The local 523/429/94 baseline is not a CI baseline.
+- Release: 18 of 33 tags had red CI and all published; `v0.22.0` published
+  before CI finished. Branch protection, rulesets, tag protection, and
+  required checks are absent.
+- Solver: a full run with an invalid `NEC2C` path produced
+  `5,757 passed, 204 skipped`, including 202 solver tests; the suite stayed
+  green.
+- Timeout: Windows 3.13 run `48859455978` hung for ~8 minutes in
+  `test_compaction_with_a_lazy_session_does_not_materialize`; Windows 3.12 run
+  `48906730167` exhausted a 600-second batch.
+- Coverage: the audited snapshot is `91.39%` combined in `persistence` against
+  a `93` gate; the release artifact passed only because `precision=0` rounded
+  `92.61` to 93. The coverage XML is uploaded only when the gate passes.
+- Persistence: a run with duplicate `frequency_hz` and far-field data can save
+  successfully and then fail to load, or move the far-field to another
+  frequency. The writer/reader contract has no uniqueness guard.
+- End-to-end: the acceptance layer has 8 tests and no real solver/report/save
+  journey; UI simulation tests use `FakeSolver`, while solver tests bypass the
+  UI.
+
+**Cross-cutting acceptance:** the full gate is green; no runtime behavior
+changes except the QG3 save validation; no new numerical reference; every new
+guard has a failure test or a documented manual acceptance; documentation and
+the release checklist are updated; no commit or push without owner approval.
+
+### QG1 — Enforced release gate and CI reliability (P0, M)
+
+**Status:** not started.
+**Depends on:** none. This is the first item because every other gate is
+advisory until it lands.
+
+**Scope:**
+
+1. **Per-test timeout and stack dump.** Add a dev-only `pytest-timeout` (or an
+   equivalent, owner-approved mechanism) with a bounded default and explicit
+   overrides for solver/UI tests. Enable pytest's `faulthandler_timeout` so a
+   hung test prints a Python stack. Keep the existing shell timeouts as a
+   backstop; do not remove them.
+2. **Windows UI hang.** Reproduce or isolate
+   `test_compaction_with_a_lazy_session_does_not_materialize` on Windows. Fix
+   the worker/modal interaction if the cause is clear; otherwise quarantine the
+   test on Windows with a tracked issue and a visible skip reason, and replace
+   it with a smaller non-hanging parity test. Do not hide the whole Windows UI
+   suite.
+3. **Required checks.** Configure branch protection or a repository ruleset and
+   tag protection for `v*`. Required checks must include at least: Quality,
+   the Linux/Windows Python matrix, Coverage, Solver Linux, and Solver Windows.
+   Keep MoMWire jobs advisory only while the adapter is experimental; label
+   that explicitly.
+4. **Release preflight.** Add a `release-preflight` job or workflow that
+   resolves the tag SHA and fails unless every required check is `success`.
+   Make `release.yml`'s publish job depend on it. The release must not be able
+   to publish from a SHA whose CI is red, pending, or missing.
+5. **Coverage gate calibration.** Regenerate the baseline on the implementing
+   commit. Use `precision=2`; add an explicit branch/combined threshold; keep
+   per-package floors near the measured baseline; add per-file floors for
+   critical modules (`main_window.py`, `persistence/container.py`,
+   `ui/workers/*`). Do not lower the persistence `93` floor to hide the current
+   `91.39` regression: add the missing tests or record an owner-approved,
+   time-bounded exception. Upload `coverage.xml` with `if: always()`.
+6. **Gate documentation and local parity.** Add `docs/QUALITY_GATES.md` as the
+   source of truth for required checks, local gate commands, skip policy,
+   coverage thresholds, and the release preflight. Update `AGENTS.md`,
+   `docs/RELEASE.md`, `docs/STATUS.md`, and the docs index. The local gate must
+   include coverage and the solver requirement, not only ruff/mypy/pytest.
+7. **Meta-guards.** Add a test-only workflow contract test (text/AST) that
+   fails if `release.yml` loses the preflight dependency, if required job names
+   drift, if `continue-on-error` reappears on a non-advisory job, or if the
+   documented required checks do not match the workflow. The test must not
+   require network or GitHub credentials.
+
+**Tests and validation:**
+
+- `tests/unit/test_quality_gates.py` (new): parse the workflows and
+  `docs/QUALITY_GATES.md`; assert the release preflight, required check names,
+  timeout configuration, and advisory-job allowlist.
+- A deliberately hanging temporary test in a scratch branch proves the
+  per-test timeout emits a stack and fails the run; do not commit the hanging
+  test.
+- A synthetic coverage fixture or a small script verifies that
+  `--precision=2` and the branch threshold reject a 0.1-point regression.
+- A throwaway tag in a fork or a dry-run preflight with a deliberately failed
+  job proves the release does not publish.
+- 20 consecutive CI runs (or the documented stability window) without a UI
+  timeout before the required check is made blocking.
+- `NEC2C=... uv run pytest`, `ruff`, both `mypy` passes, and the new docs guard.
+
+**Acceptance:**
+
+- A tag with a deliberately failing required job cannot publish.
+- A red branch cannot be merged or tagged without an explicit owner override.
+- A hung UI test fails in bounded time with a stack, not at the batch timeout.
+- Coverage uses exact precision and an explicit branch floor; the XML is
+  available even when the gate fails.
+- Required checks and the release preflight are documented and match the
+  workflows.
+
+**Likely files:** `.github/workflows/ci.yml`, `.github/workflows/release.yml`,
+`pyproject.toml`, `AGENTS.md`, `docs/RELEASE.md`, `docs/STATUS.md`,
+`docs/QUALITY_GATES.md` (new), `docs/README.md`,
+`tests/unit/test_quality_gates.py` (new), and the Windows hang test.
+
+**Effort:** M (3–5 days, plus a stability window). **Risk:** medium; a required
+check is only useful if the suite is stable. Do not make a known-flaky job
+blocking before the timeout/isolation work lands.
+
+### QG2 — Truthful mutation signal and threshold (P0, S–M)
+
+**Status:** not started. This item repairs the gap that makes QA3's
+“three consecutive stable weekly runs” premise false.
+**Depends on:** QG1's timeout isolation (soft); the mutation job itself is
+independent.
+
+**Scope:**
+
+1. **Fix the job environment.** The current job does not install the Qt system
+   libraries; `pytest-qt` imports PySide6 and fails with `libEGL.so.1`. Either
+   install the same Qt runtime libraries as the test jobs, or disable the
+   pytest-qt plugin for the domain-only mutation selection. Prefer the
+   smallest, fastest option and document it.
+2. **Fix the mutation copy.** Replace the hand-maintained `also_copy` list with
+   a maintainable package copy (whole `src/antennadesk` except the mutated
+   files, or a generated list). The current list omits `cobweb.py`,
+   `family_manifest.py`, and `transformer.py`; even with Qt, stats collection
+   fails with `ModuleNotFoundError`.
+3. **Remove false green.** Remove `continue-on-error` from the mutation step and
+   the `|| true` from result collection. Add a post-run validator that fails
+   unless the artifact contains killed/survived counts and zero
+   `not checked` entries.
+4. **Run and record the baseline.** Run the current four-file subset three times
+   on the same environment. Record total, killed, survived, runtime, and every
+   survivor classification. The local 523/429/94 baseline may change after the
+   copy fix; record the new truth instead of forcing the old number.
+5. **Set the threshold.** Only after three consecutive runs (weekly or manual
+   dispatch) with zero `not checked`, stable totals, and no unexplained
+   survivor set, set a behavioral mutation threshold that excludes documented
+   equivalent/message mutants. Keep the weekly monitor and keep the job out of
+   the pull-request gate; it is a trend/gate signal, not a per-PR cost.
+6. **Do not expand yet.** Keep the four-file scope until the signal is stable.
+   Expansion to persistence/application/optimizer modules is a later slice
+   after the threshold is enforced and the runtime/score are understood.
+7. **Documentation and closure.** Update `docs/VALIDATION_PLAN.md` with the CI
+   baseline, `docs/AUTONOMOUS_BACKLOG.md` QA3 status, `docs/QUALITY_GATES.md`,
+   and `docs/STATUS.md`. Mark QA3 as genuinely closed only after QG2's
+   three-run window passes.
+
+**Tests and validation:**
+
+- `tests/unit/test_mutmut_config.py` (new): walk `src/antennadesk` and assert
+  every module is either a mutated source or reachable through `also_copy`;
+  assert the workflow has no `continue-on-error` for mutation; assert the
+  artifact validator rejects an empty/`not checked` file.
+- `scripts/check_mutation_results.py` (new): parse the result artifact, fail on
+  `not checked`, print killed/survived/total, and be exercised by the workflow
+  and a unit test with sample artifacts.
+- Three consecutive workflow runs with the new configuration (weekly or
+  manual dispatch); record run IDs in `docs/VALIDATION_PLAN.md`.
+- A local `uv run mutmut run --max-children 4` smoke, using the documented
+  environment; no production code change.
+- Full gate green; the mutation job is green because it ran, not because it
+  was allowed to fail.
+
+**Acceptance:**
+
+- The weekly job completes stats, scores mutants, and uploads a non-empty
+  artifact.
+- The artifact has zero `not checked`; a deliberately broken copy or missing
+  module fails the job.
+- Three consecutive runs (weekly or manual dispatch) are stable; the threshold
+  is documented and enforced only after that window, with the weekly monitor
+  continuing afterward.
+- QA3's status no longer claims a stable CI baseline that does not exist.
+
+**Likely files:** `.github/workflows/mutation.yml`, `pyproject.toml`
+(`[tool.mutmut]`), `scripts/check_mutation_results.py` (new),
+`tests/unit/test_mutmut_config.py` (new),
+`docs/VALIDATION_PLAN.md`, `docs/QUALITY_GATES.md`, `docs/STATUS.md`.
+
+**Effort:** S–M (1–3 days plus three validation runs). **Risk:** low–medium;
+equivalent mutants and runtime growth are the main risks. Keep the scope
+narrow until the signal is stable.
+
+### QG3 — Core trust guard: solver, persistence, and end-to-end (P0/P1, M)
+
+**Status:** not started. This is the smallest set of changes that protects the
+two core trust paths found by the audit.
+**Depends on:** QG1 (soft) so the real end-to-end test runs in a required gate.
+
+**Scope:**
+
+1. **Solver-required gate.** Change the solver test helpers so that a defined
+   but invalid `NEC2C` path is a failure, not a skip. Keep skipping only when
+   the variable is genuinely unset and the test is running outside the
+   solver-required gate. Add an explicit `ANTENNADESK_REQUIRE_SOLVER=1` (or an
+   equivalent documented flag) that fails if any solver-marked test is
+   deselected or skipped. Use it in `docs/RELEASE.md`, `AGENTS.md`, and the
+   release preflight. Preserve the Windows-only console-hiding skip with an
+   explicit reason.
+2. **Save/load frequency invariant.** Add an additive validation before writing
+   a run: `frequency_hz` must be unique within a run when far-field snapshots
+   are present, or patterns must be mapped by frequency index rather than
+   first-value match. Prefer rejecting the save with a structured
+   `ProjectFormatError` before the destination is replaced. A duplicate
+   frequency must never produce an unreadable file or silently move far-field
+   data. Do not add a schema or container version change unless the
+   implementation proves it is unavoidable; document the decision.
+3. **End-to-end acceptance.** Add one real journey: create a dipole project,
+   run `RunSimulation` through `Nec2cSolver` with a small one-frequency spec,
+   save and reopen through the repository, and render an HTML and/or PDF
+   report. Assert the solver status, finite impedance, project reload
+   equality, report fingerprint/design name/impedance, and no raw-key or
+   placeholder output. Keep the test small and deterministic; mark it
+   `solver`, `science`, and `slow` if needed. Run it in the solver-required
+   gate.
+4. **Documentation.** Update `docs/ARCHITECTURE.md` (writer invariant),
+   `docs/DOMAIN_MODEL.md` (frequency uniqueness or the chosen mapping),
+   `docs/VALIDATION_PLAN.md` (solver-required gate and the new end-to-end
+   case), `docs/RELEASE.md`/`AGENTS.md` (gate command), `docs/STATUS.md`, and
+   `CHANGELOG.md` if the save behavior changes. `docs/QUALITY_GATES.md` must
+   name the solver-required check.
+5. **Out of scope for this item.** The broader audit findings — report
+   imperial units, main-window 1366x768, bilingual error messages, autosave
+   race, `release_cached_patterns`, open-session expanded limit, bundle
+   case-insensitive duplicates, Cobweb evidence, and convergence — are
+   recorded in §Remaining audit follow-ups below, not folded into QG3. Keep
+   this slice bounded to solver trust, save/load integrity, and one end-to-end
+   journey.
+
+**Tests and validation:**
+
+- `tests/unit/test_solver_gate.py` (new) or an extension of the test-support
+  guard: unset `NEC2C` skips with a reason; set-but-invalid `NEC2C` fails;
+  `ANTENNADESK_REQUIRE_SOLVER=1` fails when solver tests are skipped.
+- `tests/integration/persistence/test_project_container.py`: duplicate
+  frequencies with far-field in both and only in the second; save fails before
+  replacing the destination, or the chosen mapping round-trips exactly.
+- `tests/unit/persistence/test_persistence_properties.py`: a property or
+  deterministic regression asserting `load(save(x)) == x` for valid unique
+  frequency runs, and a documented rejection for duplicates.
+- `tests/acceptance/test_end_to_end.py` (new): the real `nec2c` journey above,
+  with no `FakeSolver`.
+- Full gate with `NEC2C=...`; the solver-required check must run 202+ tests,
+  not skip them.
+- Docs truth, help/i18n guards, and `tests/unit/test_documentation_truth.py`.
+
+**Acceptance:**
+
+- A missing or invalid `NEC2C` cannot produce a green solver-required gate.
+- The solver-marked suite (currently 202 tests) is required in the release
+  gate.
+- A duplicate-frequency run cannot silently corrupt the project; the behavior
+  is documented and tested.
+- The real end-to-end create→simulate→save→reopen→report test is in CI and
+  asserts report content, not just file existence.
+- No schema/container change unless explicitly justified and migrated.
+
+**Likely files:** `tests/integration/simulation/test_nec2c_reference.py` and
+siblings, `tests/conftest.py`, `tests/integration/persistence/test_project_container.py`,
+`tests/unit/persistence/test_persistence_properties.py`,
+`src/antennadesk/persistence/container.py` (validation only),
+`tests/acceptance/test_end_to_end.py` (new), `AGENTS.md`,
+`docs/ARCHITECTURE.md`, `docs/DOMAIN_MODEL.md`, `docs/RELEASE.md`,
+`docs/VALIDATION_PLAN.md`, `docs/STATUS.md`, `CHANGELOG.md`.
+
+**Effort:** M (3–6 days). **Risk:** medium; the save invariant touches the
+persistence boundary, so preserve atomic-save and backward-read behavior.
+Do not add a schema version unless the implementation proves it is necessary.
+
+### Track order and acceptance
+
+| Item | Priority | Size | Depends on | Outcome |
+|---|---|---|---|---|
+| QG1 | P0 | M | none | CI/release gate required; per-test timeout; Windows hang fixed or isolated; coverage precision/ratchet; docs and meta-guards |
+| QG2 | P0 | S–M | QG1 timeout isolation (soft) | Mutation job runs, 0 `not checked`, three stable runs, threshold documented |
+| QG3 | P0/P1 | M | QG1 (soft) | Solver-required gate, save/load frequency invariant, real end-to-end acceptance |
+
+The recommended order is **QG1 → QG2 → QG3**. QG2 can run in parallel once QG1
+has removed the known timeout flake. QG3 must land after QG1 so the real
+`nec2c` end-to-end test is covered by a required check, not another advisory
+job.
+
+**Track acceptance:** a deliberately red tag cannot publish; a missing solver
+cannot produce a green gate; a duplicate-frequency run cannot silently corrupt
+a project; the mutation artifact is non-empty and stable for three runs; the
+required checks and the release preflight are documented and match the
+workflows; the full gate is green; and no runtime dependency, solver default,
+schema, container, report format, or numerical reference changes except the
+additive QG3 validation (or a separately owner-approved migration).
+
+## Visible product, data robustness, and scientific evidence track (UX83, PF5, EV1, registered 2026-12-14)
+
+**Status:** registered, not started.
+**Priority:** UX83 P1, PF5 P1, EV1 P1/P2.
+**Recommended order:** UX83 → PF5 → EV1. PF5 can run first if data-loss risk is
+prioritized; the three items are independent and may overlap where files do not
+conflict.
+**Trigger:** the 2026-12-14 audit found that, after the QG1–QG3 quality gates,
+the next highest-value work is not another broad refactor. It is three bounded
+packs: fix confirmed visible product defects, harden the remaining data-loss
+paths, and correct the scientific claims that currently exceed their tests.
+
+**Goal:** close the user-visible correctness gaps, make recovery/cache/limits
+behave as documented, and make the evidence table and convergence checks
+truthful enough to trust the product claims.
+
+**Non-goals:** no new antenna family; no solver default or numerical-reference
+change; no broad UI redesign; no schema/container migration expected; no new
+runtime dependency; no measurement invented to fill an evidence gap.
+
+**Cross-cutting acceptance:** every fix has a regression test that fails before
+the change; no canonical unit or domain value changes; no solver result changes;
+the full gate is green; docs and release notes are updated; the user-visible
+claims match the tested behavior.
+
+### UX83 — Visible product correctness (P1, M)
+
+**Status:** not started. **Depends on:** none.
+**Goal:** fix the confirmed user-visible defects that the current suite does
+not catch.
+
+**Scope:**
+
+1. **Report units.** Convert every remaining hard-coded metre value in
+   `reporting/design_summary.py` and `reporting/construction_sheet.py` through
+   the presentation units policy: trap sections/positions, OCFD feed offset,
+   loaded-dipole coil position, Yagi tapered tips, vertical coil offset,
+   end-fed return, counterpoise, top-hat radius, radial tips, and any other
+   row found by an audit. Keep canonical metres in the domain and exports.
+   Imperial/auto must be internally consistent; fixed units remain fixed.
+2. **Main-window screen fit.** Measure `MainWindow` against
+   `availableGeometry` at 1366×720/768 and 125/150% scaling. Choose one
+   explicit product behavior: lower the minimum plus internal scroll, or
+   document and test a 1080p minimum. Do not leave a window whose bottom
+   controls are unreachable on a common laptop.
+3. **Bilingual validation errors.** Replace raw English domain messages shown
+   by `_show_error`/`QMessageBox` with translatable diagnostic codes or a
+   boundary message map. Cover the family-dialog validation paths first; do not
+   attempt to translate arbitrary solver stderr. The Spanish body must not
+   contain English domain phrases or raw `error.*`/`help.*` keys.
+4. **Pluralization and Spanish quality.** Add a small plural API (`t_plural` or
+   explicit singular keys) and fix `1 wires` / `1 hilos` in the 3D and custom
+   summaries. Add an allowlist for legitimate EN==ES entries, a decimal
+   separator decision, and a lightweight Spanish style guard; do not attempt a
+   full linguistic rewrite in this slice.
+5. **Documentation.** Update `DISPLAY_UNITS_SPEC.md`, `USER_GUIDE.md`,
+   `UI_HELP_STYLE.md` if help text changes, `STATUS.md`, and `CHANGELOG.md`.
+   Record the chosen 1366×768 policy in the user guide.
+
+**Tests and validation:**
+
+- Reporting matrix in imperial and auto for TrapDipole, OCFD, LoadedDipole,
+  Yagi, end-fed, vertical, loop, and construction-sheet notes; assert no
+  unexpected `" m"` remains and that ft/in formatting is consistent.
+- `MainWindow` screen-fit at 1366×720/768, 100/125/150%, with a deterministic
+  available-geometry override; assert the bottom controls are reachable or the
+  documented scroll is present.
+- Parametrized invalid-input tests for family dialogs in Spanish; capture
+  `QMessageBox` text and reject English domain fragments and raw keys.
+- Plural tests with `count=1/2/0`; translation-allowlist test; Spanish decimal
+  and voseo/tuteo style checks limited to the changed strings.
+- Full help/i18n and docs-truth guards.
+
+**Acceptance:**
+
+- No imperial report mixes metres and feet; the affected rows use the selected
+  unit policy.
+- `MainWindow` is usable at 1366×768 or the minimum is explicitly documented
+  and enforced by a test.
+- A validation error in Spanish is fully Spanish and never shows a raw key.
+- `1 wire` / `1 hilo` and plural forms are correct in both languages.
+- Docs and help match the new behavior.
+
+**Likely files:** `src/antennadesk/reporting/design_summary.py`,
+`src/antennadesk/reporting/construction_sheet.py`,
+`src/antennadesk/presentation/units.py`, `src/antennadesk/ui/main_window.py`,
+family dialogs, `src/antennadesk/ui/i18n.py`, tests under
+`tests/unit/reporting`, `tests/ui`, and `tests/unit/ui`.
+
+**Effort:** M (3–5 days). **Risk:** medium; the bilingual error path can expand
+if it tries to translate arbitrary exception text. Keep it to structured
+validation messages.
+
+### PF5 — Data robustness and recovery (P1, M)
+
+**Status:** not started. **Depends on:** QG3 (soft) because QG3 touches the
+save/load frequency invariant.
+**Goal:** close the remaining paths that can lose work, retain memory, or
+accept a project/bundle beyond its documented limits.
+
+**Scope:**
+
+1. **Autosave race.** Before an explicit save or close clears recovery, quiesce
+   the active write, discard any pending write, and invalidate late completions
+   with a generation/epoch. Add a test with a deliberately slow recovery write
+   followed by save and by close; no recovery file may be recreated after the
+   clear. Consider per-window/per-project recovery or a lock if two instances
+   can write the same path.
+2. **Pattern-cache release.** Make `release_cached_patterns` clear the summary
+   cache (or replace the summary with a pattern-free one), and call it on
+   design switch/close. Test that `load_run_without_patterns` returns no
+   far-field after release and that memory does not grow across design switches.
+3. **Expanded limit at session open.** Sum the manifest entry sizes and pattern
+   sizes before creating a `ProjectSession`; reject a container whose total
+   expanded size exceeds the documented limit even when runs are deferred. Test
+   with a small monkeypatched limit and two deferred runs.
+4. **Bundle case-insensitive duplicates.** Reject asset paths that collide after
+   `casefold`, matching the native container’s behavior. Test `assets/Foo.jpg`
+   and `assets/foo.jpg`; skip only on a platform where the filesystem is
+   genuinely case-sensitive and document why.
+5. **Bounded durability.** Add parent-directory `fsync` after atomic project,
+   recovery, and bundle replace where practical, and a crash/truncation test
+   that does not require a real power loss. Keep this bounded; do not turn PF5
+   into a general fault-injection rewrite.
+6. **Documentation.** Update `ARCHITECTURE.md` (persistence/session),
+   `DOMAIN_MODEL.md` (recovery/cache/limits), `PROJECT_BUNDLE.md`
+   (case-insensitive rule), `STATUS.md`, and `CHANGELOG.md` if behavior
+   changes.
+
+**Tests and validation:**
+
+- Slow-recovery autosave against explicit save and close; no recovery file
+  remains and no late worker result is applied.
+- `load_run` → `release_cached_patterns` → `load_run_without_patterns` has no
+  far-field; repeated design switches do not grow retained summaries.
+- `open_session` rejects a container over the total expanded limit without
+  reading the deferred runs.
+- Bundle duplicate-acceptance test; native container parity test.
+- Atomic-save/truncation/durability test with the existing fault helpers.
+- Full gate and docs truth.
+
+**Acceptance:**
+
+- A pending/in-flight autosave cannot resurrect an obsolete recovery after
+  save or close.
+- Pattern summaries are actually released and the UI calls the release path.
+- A session cannot open beyond the documented expanded limit.
+- Case-insensitive bundle duplicates are rejected or explicitly documented.
+- Durability behavior is documented and tested within the bounded scope.
+
+**Likely files:** `src/antennadesk/ui/main_window.py`,
+`src/antennadesk/ui/recovery_actions.py`,
+`src/antennadesk/application/project_session.py`,
+`src/antennadesk/persistence/container.py`,
+`src/antennadesk/application/use_cases/project_bundle.py`,
+`src/antennadesk/ui/app.py`, tests under `tests/ui`,
+`tests/unit/persistence`, `tests/unit/application`, and
+`tests/integration/persistence`.
+
+**Effort:** M (3–5 days). **Risk:** medium; the autosave change touches a
+worker lifecycle and must preserve the no-hang/no-data-loss behavior under a
+slow filesystem.
+
+### EV1 — Scientific evidence and convergence guard (P1/P2, M)
+
+**Status:** not started. **Depends on:** QG1 (soft) for the solver-required
+gate; the evidence work itself is independent.
+**Goal:** make the scientific claims match the tests and make convergence,
+directivity, and provenance explicit.
+
+**Scope:**
+
+1. **Cobweb evidence.** The validation table declares ±5% 2:1/3:1 bandwidth
+   and ±1 dB modelled 20 m gain, but the test only checks frequency/R/SWR and
+   the 0.22.0 release QA says the model does not reproduce the gain. Remove the
+   untested tolerances, degrade the row to C, or add an equivalent-condition
+   test; do not keep a claim the product cannot verify. Update
+   `VALIDATION_PLAN.md`, `EVIDENCE_AUDIT.md`, and the CW1 release notes.
+2. **Convergence gate.** Make the convergence test require a meaningful verdict
+   for canonical dipole/vertical/Yagi cases, not just membership in the enum.
+   Run the full ladder, document any accepted exception, and review the 0.05λ
+   default; consider 0.025λ or automatic refinement for impedance/SWR. Add
+   Moxon/folded/Cobweb only after the canonical gate is stable.
+3. **Finite-ground directivity.** Define whether the displayed directivity is
+   structure-corrected or total; add a finite-ground power-budget/pattern test
+   over the hemisphere, or relabel the metric honestly. Align ADR-0015,
+   `RESULT_METRICS.md`, reports, and help text.
+4. **ZS6BKW and LPDA provenance.** Justify the ZS6BKW 0.3 SWR tolerance per
+   band and clean the segmentation warnings, or lower the evidence level. Rename
+   the LPDA impedance assertion as a `nec2c` regression baseline; keep gain/F/B
+   as the published Cebik/NEC-4 oracle. Add the commercial 450 Ω ZS6BKW variant
+   if it is cheap.
+5. **Evidence taxonomy and guard.** Add a `reference_type`
+   (`measurement` / `published_model` / `analytical`) to the evidence registry
+   and show it in the confidence card/report. Add a claims-to-tests manifest:
+   every A/B tolerance must have a test or an explicit “not verified” marker;
+   a row cannot claim a tolerance without one.
+6. **Measurement (P2, blocked by hardware).** Start the existing
+   experimental-validation protocol for one dipole (VNA S11 and, if possible,
+   gain). Do not invent a reference number; if no hardware exists, keep the
+   protocol ready and mark the item blocked.
+
+**Tests and validation:**
+
+- Evidence manifest test: every A/B row has a test reference or an explicit
+  unverified flag; the Cobweb row matches the actual assertions.
+- Convergence test that expects `converged` for the canonical cases or records
+  a documented exception; a non-converged canonical case fails.
+- Finite-ground budget/directivity test with a published invariant or an
+  integrated pattern; the label matches the computation.
+- ZS6BKW test with justified tolerance/segmentation and optional 450 Ω variant;
+  LPDA impedance test renamed as regression.
+- Evidence taxonomy test in the confidence card/report; docs truth.
+- Measurement record, if hardware becomes available; otherwise the blocked
+  status is explicit.
+
+**Acceptance:**
+
+- Cobweb no longer claims an untested bandwidth/gain tolerance.
+- Canonical convergence is a gate, not a free-form enum membership check.
+- Finite-ground directivity is defined and tested or relabelled.
+- ZS6BKW/LPDA evidence levels match their actual oracles.
+- Every A/B tolerance has a test or an explicit unverified marker.
+- Measurement remains explicitly blocked until data exists.
+
+**Likely files:** `src/antennadesk/domain/design/evidence.py`,
+`src/antennadesk/domain/design/estimators.py` if a reference type is added,
+`src/antennadesk/reporting/design_summary.py`,
+`src/antennadesk/ui/dialogs/design_from_frequency_dialog.py`,
+`tests/integration/simulation/*`, `tests/unit/domain/design/test_evidence.py`,
+`docs/VALIDATION_PLAN.md`, `docs/EVIDENCE_AUDIT.md`,
+`docs/CONVERGENCE_STUDY.md`, `docs/RESULT_METRICS.md`, `docs/STATUS.md`.
+
+**Effort:** M (4–6 days, excluding measurement). **Risk:** medium; convergence
+and directivity may expose genuine model limitations. Record them honestly
+rather than tuning tolerances to keep the current claims.
+
+### Track order and acceptance
+
+| Item | Priority | Size | Depends on | Outcome |
+|---|---|---|---|---|
+| UX83 | P1 | M | none | Report units, 1366×768 screen fit, bilingual validation errors, plurals |
+| PF5 | P1 | M | QG3 (soft) | Autosave race, pattern-cache release, expanded limit, bundle casefold, bounded durability |
+| EV1 | P1/P2 | M | QG1 (soft) | Cobweb evidence correction, convergence gate, finite-ground directivity, provenance, claims guard |
+
+The recommended order is **UX83 → PF5 → EV1**. PF5 can run first if the owner
+prioritizes data-loss risk over visible correctness. EV1 follows the quality
+gates so its convergence and evidence tests run in the solver-required gate.
+
+**Track acceptance:** no imperial report mixes units; `MainWindow` is usable at
+1366×768 or the minimum is documented and tested; Spanish validation errors are
+fully translated; plural forms are correct; autosave/cache/limits/bundles match
+their documented contracts; Cobweb/convergence/directivity claims match their
+tests; every A/B tolerance has a test or an explicit unverified marker; the
+full gate is green; no solver result, canonical unit, schema, container, or
+numerical reference changes without an explicit owner decision.
+
+### Remaining audit follow-ups (not in QG1–QG3 or UX83/PF5/EV1)
+
+These are recorded so they are not lost; schedule them after the three packs or
+fold one into a product slice when it becomes urgent.
+
+- **P2 UI/reporting:** real modal end-to-end interaction (today zero `exec()` /
+  mouse clicks); help/accessibility for menus, StartPage, polar canvases and
+  dynamic buttons; visual regression lane; PDF/HTML content beyond magic bytes;
+  Apply Best adapter coverage; catalog/help/layout matrices derived from the
+  family registry; 1366×768/DPI visual QA record.
+- **P2 process/supply chain:** native AppImage/deb/Windows build before the
+  tag; benchmark trend thresholds; SBOM/signing/secret scanning; docs drift
+  counts and migration ranges; test-suite duration/flaky ledger; critical
+  worker/error-path coverage beyond the QG1 floors.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

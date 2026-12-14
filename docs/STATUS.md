@@ -7,7 +7,7 @@
 **Development schema:** `80`
 **Container version:** `2`
 **Current test baseline:** 6,000 passed, 1 skipped (2026-12-14)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done; AQ10 slice 1 done: domain metadata, schema payload, and main-window form registries; slice 2 done: reporting builder registry with folded/Cobweb builders; slice 3 done: SCV/Beverage/Biquad/Ringo/J-pole builders; slice 4 done: loaded dipole/fan dipole/doublet/Zepp builders; slice 5 done: vertical/inverted-L/inverted-V/Flower Pot builders; slice 6 done: dipole/trap dipole/T2FD/OCFD/magnetic loop/loop builders; slice 7 done: Hexbeam/trap Yagi/quad beam/Moxon builders; slice 8 done: discone/log-periodic/phased-vertical builders; shared families remain on-touch), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done; AQ10 slice 1 done: domain metadata, schema payload, and main-window form registries; slice 2 done: reporting builder registry with folded/Cobweb builders; slice 3 done: SCV/Beverage/Biquad/Ringo/J-pole builders; slice 4 done: loaded dipole/fan dipole/doublet/Zepp builders; slice 5 done: vertical/inverted-L/inverted-V/Flower Pot builders; slice 6 done: dipole/trap dipole/T2FD/OCFD/magnetic loop/loop builders; slice 7 done: Hexbeam/trap Yagi/quad beam/Moxon builders; slice 8 done: discone/log-periodic/phased-vertical builders; shared families remain on-touch), quality-gate and trust track QG1–QG3 registered 2026-12-14 (release/CI gate, mutation signal repair, and core solver/persistence/end-to-end guard; not started), visible product/data robustness/scientific evidence track UX83, PF5, EV1 registered 2026-12-14 (next after QG; not started), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
 **Last QA:** AQ10 slice-8 array-family tests, slice-7 beam tests, slice-6 wire/loop tests, slice-5 vertical-family tests, slice-4 matched-wire tests, slice-3 compact-family tests, slice-2 registry tests, and slice-1 guards (union coverage, unique payload/antenna IDs, round-trip identity) and full gate (6,000 passed); 0.22.0 release workflow (green, 12 assets), published wheel/sdist checksum verification and clean-venv smoke test; CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
@@ -114,17 +114,23 @@
 
 ## Next
 
-1. Implement the AQ10 bounded per-layer registry slice (domain metadata, schema
-   payloads, UI form bindings, reporting builders), then start CW2 only after
-   its CW0 reference package is accepted. See
+1. Finish the remaining AQ10 extract-on-touch shared-family slices (domain
+   metadata, schema payloads, UI form bindings, reporting builders), then start
+   CW2 only after its CW0 reference package is accepted. See
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ10 and §Post-freeze
    catalog wave, and [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md).
 2. AQ9 is closed: all visible result tabs, the hidden Sources tab, and the
    folded-dipole reporting builders are extracted; future families follow the
    same extract-on-touch pattern. AQ4's manual light/dark and EN/ES visual smoke
    and AQ7's report visual sample remain in release QA.
-3. Monitor QA3 through three consecutive stable weekly mutation runs before
-   enforcing a behavioral threshold.
+3. Implement QG1–QG3 in order: enforce CI/release gates and per-test
+   timeouts, repair the mutation signal (the QA3 three-run premise is false:
+   the weekly job is internally broken), and add the solver-required,
+   save/load, and real end-to-end trust guard. Then implement UX83, PF5, and
+   EV1: visible product correctness, data robustness/recovery, and scientific
+   evidence/convergence. See
+   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Quality-gate and trust
+   track and §Visible product, data robustness, and scientific evidence track.
 4. Keep the optional solver track closed: MW3 remains waived and MoMWire stays
    experimental.
 5. Keep DP5, DL8, the measured broadband splitter, and the FP1 variants blocked
