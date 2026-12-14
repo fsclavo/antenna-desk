@@ -2,11 +2,11 @@
 
 - **Version:** `0.23.0`
 - **Date prepared:** 2026-12-14
-- **Date published:** pending
+- **Date published:** 2026-12-14
 - **Tag:** `v0.23.0`
-- **Release:** pending
-- **Workflow:** pending
-- **Status:** prepared 2026-12-14; remote CI/preflight pending
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.23.0>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/49395255541>
+- **Status:** published 2026-12-14
 - **Schema:** 80
 - **Container:** 2
 - **Previous release:** `0.22.0` (2026-12-13)
@@ -66,10 +66,9 @@
 - The EV1 hardware measurement remains blocked: no VNA/range measurement has
   been recorded, and no reference value was invented.
 - The QG1 20-run CI stability window is still accumulating; the tag workflow's
-  `release-preflight` enforces the required checks for the actual release
-  commit.
-- `0.23.0` is prepared but not tagged until the pushed release commit has green
-  required checks.
+  `release-preflight` enforced the required checks for the release commit
+  `b45ee70` in 8 s, and the post-QG1 main CI run `49392425982` passed all 14
+  jobs.
 
 ## Local pre-tag packaging
 
@@ -77,5 +76,33 @@
   (`7983759b06d78c65cdff04ac0f4b8f23489a2f14c329fc4a147fda139729b33f`);
   a clean-venv import and `--version` report `0.23.0`.
 - [x] `antennadesk-0.23.0.tar.gz`
-  (`24779f1bec84fe91a1cae974aeb31bf35915186bb83ce7516cf759aefde235e8`).
-- [ ] Native AppImage, Debian, and Windows packages from the tag workflow.
+  (`24779f1bec84fe91a1cae974aeb31bf35915186bb83ce7516cf759aefde235e8`);
+  the tag workflow rebuilt the authoritative sdist below.
+- [x] Native AppImage, Debian, and Windows packages: the tag workflow built
+  them and ran the frozen, installed, and checksum smoke tests.
+
+## Publication verification (2026-12-14)
+
+The release workflow [`49395255541`](https://github.com/fsclavo/antenna-desk/actions/runs/49395255541)
+completed green and published 12 assets (six packages plus six `.sha256`
+files). The release preflight passed for `b45ee70`, the wheel/sdist and all
+package checksums verified locally, and a clean-venv install reports `0.23.0`
+for both the import and the module entry point.
+
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.23.0-py3-none-any.whl` | `7983759b06d78c65cdff04ac0f4b8f23489a2f14c329fc4a147fda139729b33f` |
+| `antennadesk-0.23.0.tar.gz` | `94e712014d70c9ff16d1897b219bbe3e0014687cbcb60e277122ab8a71b84a71` |
+| `AntennaDesk-0.23.0-x86_64.AppImage` | `5ee68b14e7b8334d7f7f2662cc4e93250bbc16fd037e8de0bc0f3684fdd2ca77` |
+| `antennadesk_0.23.0_amd64.deb` | `0ef4ecbae26b40364d65de330f700d757a9b40a7c568872140e151bd13f5370f` |
+| `AntennaDesk-0.23.0-windows-x86_64.zip` | `2dbcb5b2f6c1b9841cf7a0424ed9ef8fedba7ce484a6d30c1b3b1f9189d4dd0c` |
+| `AntennaDesk-0.23.0-windows-x86_64-setup.exe` | `8037f9103f0bd5c03ff918188a6dd224d7b1df2dca5741bbbf69d3bc20a8f248` |
+
+- [x] Tag `v0.23.0` and run the release workflow.
+- [x] Release is public (`isDraft=false`, `isPrerelease=false`) with 12 assets.
+- [x] Download and verify the published wheel/sdist and package checksums.
+- [x] Install the published wheel in a clean venv; import and `--version`
+  report `0.23.0`.
+- [x] The workflow's AppImage, Debian, and Windows frozen/installer smoke tests
+  passed.
+- [x] Record the published asset checksums in this file.

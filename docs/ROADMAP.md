@@ -1,7 +1,7 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-12
-**Status:** active product roadmap after the 0.21.0 release. PF3 is closed; the
+**Updated:** 2026-12-14
+**Status:** active product roadmap after the 0.23.0 release. PF3 is closed; the
 trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
 behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
@@ -43,8 +43,8 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.22.0` (2026-12-13) with CW1 Cobweb and schema 80.
-`0.23.0` is prepared with QG1–QG3, UX83, PF5, and EV1. The 1.0 Confidence and
+**Latest published release:** `0.23.0` (2026-12-14) with QG1–QG3, UX83, PF5,
+and EV1 (schema 80; CW1 Cobweb shipped in 0.22.0). The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -156,13 +156,14 @@ Completed:
   with feed-line presets, portable project bundles, editable BOM costs (schema
   45), and the Moxon/Yagi catalog starting frequencies. It is published with
   unsigned, checksum-verified artifacts.
-- Releases `v0.7.0` through `v0.22.0` added the remaining catalog families and
+- Releases `v0.7.0` through `v0.23.0` added the remaining catalog families and
   typed presets, family optimizers, measurement and matching workflows,
   multiband analysis, construction/reporting surfaces, the optional
   experimental MoMWire solver and parallel workers, the screen-fit tool-dialog
   work, the QA1–QA3 test-strength baseline, PF3 lazy pattern loading, and the
-  UX73 desktop identity fix. The per-release detail lives in
-  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 78.
+  UX73 desktop identity fix, and the QG1–QG3/UX83/PF5/EV1 quality and
+  robustness work. The per-release detail lives in
+  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 80.
 
 Deferred:
 
@@ -719,15 +720,15 @@ Modeling track:
 
 Release track:
 
-1. `v0.1.0` through `v0.22.0` are published with SHA-256-verified artifacts;
+1. `v0.1.0` through `v0.23.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.22.0` is the latest published release with CW1 Cobweb and schema 80.
-   `0.23.0` is prepared with QG1–QG3, UX83, PF5, and EV1; local gate:
-   6,138 passed, 1 skipped. PF4, FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80 are
-   closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10 decision are
-   done (bounded per-layer registries). CW2 awaits its reference package.
-   There is no committed date after 0.23.0.
+2. `v0.23.0` is the latest published release with QG1–QG3, UX83, PF5, and EV1
+   and schema 80; gate: 6,141 passed, 1 skipped. `v0.22.0` shipped CW1 Cobweb.
+   PF4, FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80 are closed. The freeze is closed;
+   CW0, CW1 Cobweb, and the AQ10 decision are done (bounded per-layer
+   registries). The CW2 Quagi reference package is prepared pending owner
+   acceptance. There is no committed date after 0.23.0.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

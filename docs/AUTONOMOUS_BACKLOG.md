@@ -1,7 +1,7 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-14
-**Status:** active execution queue after the 0.22.0 release and the 2026-12-14
+**Status:** active execution queue after the 0.23.0 release and the 2026-12-14
 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
 2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0 and CW1 Cobweb are done; CW2 awaits its reference package.** AQ10
+**CW0 and CW1 Cobweb are done; the CW2 Quagi reference package is prepared pending owner acceptance.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
