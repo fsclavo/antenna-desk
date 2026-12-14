@@ -10011,11 +10011,13 @@ numerical reference changes without an explicit owner decision.
 These are recorded so they are not lost; schedule them after the three packs or
 fold one into a product slice when it becomes urgent.
 
-- **P2 UI/reporting:** real modal end-to-end interaction (today zero `exec()` /
-  mouse clicks); help/accessibility for menus, StartPage, polar canvases and
-  dynamic buttons; visual regression lane; PDF/HTML content beyond magic bytes;
-  Apply Best adapter coverage; catalog/help/layout matrices derived from the
-  family registry; 1366×768/DPI visual QA record.
+- **P2 UI/reporting:** real modal end-to-end interaction (partial 2026-12-14:
+  the catalog dialog and the construction-sheet dialog now run a real `exec()`
+  with timer-driven mouse clicks; the rest of the modal matrix is open);
+  help/accessibility for menus, StartPage, polar canvases and dynamic buttons;
+  visual regression lane; PDF/HTML content beyond magic bytes; Apply Best
+  adapter coverage; catalog/help/layout matrices derived from the family
+  registry; 1366×768/DPI visual QA record.
 - **P2 process/supply chain:** native AppImage/deb/Windows build before the
   tag; benchmark trend thresholds; SBOM/signing/secret scanning; docs drift
   counts and migration ranges; test-suite duration/flaky ledger; critical
