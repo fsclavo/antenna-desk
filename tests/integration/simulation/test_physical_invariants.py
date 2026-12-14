@@ -22,12 +22,9 @@ from antennadesk.domain.simulation.far_field import FarFieldRequest
 from antennadesk.domain.simulation.frequency import FrequencyPlan
 from antennadesk.domain.simulation.spec import SimulationSpec
 from antennadesk.simulation.nec2.solver import Nec2cSolver
+from support.solver_gate import requires_solver
 
 NEC2C = os.environ.get("NEC2C")
-requires_solver = pytest.mark.skipif(
-    not NEC2C or not Path(NEC2C).is_file(),
-    reason="NEC2C must point to a nec2c executable",
-)
 FREQUENCY_HZ = 7_100_000.0
 
 

@@ -10,6 +10,46 @@ permissions:
   contents: write
 
 jobs:
+  release-preflight:
+    name: Release preflight
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      checks: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Resolve tag commit
+        id: tag
+        run: echo "sha=$(git rev-list -n 1 "$GITHUB_REF")" >> "$GITHUB_OUTPUT"
+
+      - name: Require green CI checks for the tag commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/check_required_checks.py \
+            --sha "${{ steps.tag.outputs.sha }}" \
+            --checks-file .github/required_checks.json \
+            --wait-seconds 2400 \
+            --poll-seconds 30
+
+      - name: Verify the solver-required gate is configured
+        run: |
+          grep -q 'ANTENNADESK_REQUIRE_SOLVER: "1"' .github/workflows/ci.yml
+          grep -q 'Coverage (Linux, with solver)' .github/required_checks.json
+          grep -q 'Solver integration (Linux)' .github/required_checks.json
+          grep -q 'Solver integration (Windows)' .github/required_checks.json
+
   wheel:
     name: Build wheel and sdist
     runs-on: ubuntu-latest
@@ -251,6 +291,7 @@ jobs:
     name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
     needs:
+      - release-preflight
       - wheel
       - linux-packages
       - windows-bundle

@@ -55,7 +55,7 @@ class TrapYagiDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("trap_yagi.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

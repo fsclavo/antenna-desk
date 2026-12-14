@@ -48,6 +48,7 @@ from ..units import (
     radius_to_m,
     radius_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.form_units import LengthField, LengthFieldSpec
 from ..widgets.ground_presets import GroundPresetController
 
@@ -441,7 +442,11 @@ class CustomAntennaDialog(QDialog):
         try:
             parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("custom.title"), str(exc))
+            QMessageBox.critical(
+                self,
+                self._translator.t("custom.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return
         self._parameters = parameters
         self._warnings = geometry_warnings(parameters)

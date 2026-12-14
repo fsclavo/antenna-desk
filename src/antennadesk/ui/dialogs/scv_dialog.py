@@ -63,7 +63,7 @@ class ScvDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("scv.title"), str(exc))
+            QMessageBox.critical(self, self._translator.t("scv.title"), self._validation_text(exc))
             return
         self.accept()
 

@@ -45,6 +45,7 @@ from ..units import (
     LengthPolicy,
     UnitSystem,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.form_units import LengthField, LengthFieldSpec
 from ..widgets.task_progress import TaskProgressBar, TaskProgressState
 from ..widgets.tool_dialog import ToolDialogFrame
@@ -439,7 +440,11 @@ class SynthesisDialog(ToolDialogFrame):
             variables = self._variables()
             target = self._target()
         except ValueError as exc:
-            QMessageBox.critical(self, self._translator.t("synthesis.title"), str(exc))
+            QMessageBox.critical(
+                self,
+                self._translator.t("synthesis.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return
         self._result = None
         self._selected_parameters = None

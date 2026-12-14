@@ -58,7 +58,7 @@ class DualPolarizationYagiDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("dual_polarization_yagi.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

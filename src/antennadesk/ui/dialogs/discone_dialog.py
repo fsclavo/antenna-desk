@@ -55,7 +55,7 @@ class DisconeDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("discone.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

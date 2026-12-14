@@ -16,7 +16,8 @@ Use **File → Export Project Bundle...** to write a
   project is not modified;
 - records missing image references in the manifest and reports them after the
   export;
-- writes the ZIP atomically through a temporary file next to the destination.
+- writes the ZIP atomically through a temporary file next to the destination,
+  then flushes the parent directory on a best-effort basis.
 
 The project payload keeps the normal schema 80, simulation runs, the 64 MB
 container limit, and the 256 MB total expanded limit. The bundle adds no
@@ -83,8 +84,9 @@ destination folder. AntennaDesk:
 - validates the ZIP entry names, manifest format/version, file sizes, project
   payload, and each asset's SHA-256;
 - rejects path traversal, absolute paths, backslashes, symlinks, encrypted
-  entries, duplicate entries, unknown entries, unlisted assets, and size or
-  checksum mismatches;
+  entries, duplicate entries, case-insensitive duplicate entry or asset paths
+  (for example `assets/Foo.jpg` and `assets/foo.jpg`), unknown entries,
+  unlisted assets, and size or checksum mismatches;
 - creates a new folder named after the project (`Name (2)`, `Name (3)`, … if
   needed);
 - extracts the assets, rewrites the project's image references to the new local

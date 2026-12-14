@@ -4,16 +4,19 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import pytest
 
 from antennadesk.simulation.nec2.solver import Nec2cSolver
+from support.solver_gate import SOLVER_SKIP_REASON, solver_value
 
 
 @pytest.fixture
 def solver() -> Nec2cSolver:
-    nec2c = os.environ.get("NEC2C")
-    assert nec2c is not None
-    return Nec2cSolver(Path(nec2c))
+    nec2c = solver_value()
+    if nec2c is None:
+        pytest.skip(SOLVER_SKIP_REASON)
+    path = Path(nec2c)
+    assert path.is_file()
+    return Nec2cSolver(path)

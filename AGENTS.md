@@ -90,15 +90,25 @@ source of truth.
 
 Use `uv` for the environment and dependency management.
 
-Before declaring a task complete, run:
+Before declaring a task complete, run the local quality gate documented in
+[`docs/QUALITY_GATES.md`](docs/QUALITY_GATES.md):
 
 ```bash
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
 uv run mypy --config-file mypy_ui.ini
-uv run pytest
+NEC2C=/path/to/nec2c ANTENNADESK_REQUIRE_SOLVER=1 uv run pytest
 ```
+
+`ANTENNADESK_REQUIRE_SOLVER=1` makes a skipped or deselected solver-marked test
+fail the gate; omit it only when deliberately running a non-solver subset.
+The full local gate also runs the coverage gate from `docs/QUALITY_GATES.md`
+(with branch coverage and `--precision=2`). A real `nec2c` path is required for
+the solver tests; do not report a task complete from a run that skipped them.
+`docs/QUALITY_GATES.md` is the source of truth for the required CI checks,
+advisory jobs, timeouts, skip policy, coverage floors, and the release
+preflight.
 
 Add tests for every new domain rule and every persistence or adapter behavior.
 

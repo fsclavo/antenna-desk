@@ -53,6 +53,7 @@ from ..units import (
     radius_from_m,
     radius_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.task_progress import TaskProgressBar
 from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.robustness_worker import RobustnessWorker
@@ -275,7 +276,7 @@ class RobustnessDialog(ToolDialogFrame):
                 swr_limit=self._swr_limit.value(),
             )
         except ValueError as exc:
-            self._show_validation(str(exc))
+            self._show_validation(translate_validation_error(exc, self._translator))
             return None
         if spec.total_runs > MAX_ROBUSTNESS_RUNS:
             self._show_validation(

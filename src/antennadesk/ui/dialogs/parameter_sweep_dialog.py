@@ -55,6 +55,7 @@ from ..units import (
     radius_to_m,
     radius_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.task_progress import TaskProgressBar
 from ..widgets.tool_dialog import ToolDialogFrame
 from ..workers.parameter_sweep_worker import ParameterSweepWorker
@@ -464,7 +465,7 @@ class ParameterSweepDialog(ToolDialogFrame):
         try:
             values = axis_values(variable, low, high, count.value())
         except ValueError as exc:
-            self._show_validation(str(exc))
+            self._show_validation(translate_validation_error(exc, self._translator))
             return None
         return SweepAxis(
             name=variable.name,
@@ -504,7 +505,7 @@ class ParameterSweepDialog(ToolDialogFrame):
                 target_frequency_hz=self._target.value() * 1e6,
             )
         except ValueError as exc:
-            self._show_validation(str(exc))
+            self._show_validation(translate_validation_error(exc, self._translator))
             return None
         self._validation.hide()
         return plan

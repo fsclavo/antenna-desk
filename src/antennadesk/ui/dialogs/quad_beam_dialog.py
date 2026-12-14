@@ -55,7 +55,7 @@ class QuadBeamDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("quad_beam.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

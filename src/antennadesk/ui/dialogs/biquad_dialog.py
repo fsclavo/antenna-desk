@@ -64,7 +64,9 @@ class BiquadDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("biquad.title"), str(exc))
+            QMessageBox.critical(
+                self, self._translator.t("biquad.title"), self._validation_text(exc)
+            )
             return
         self.accept()
 

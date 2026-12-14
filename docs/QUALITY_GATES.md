@@ -1,0 +1,193 @@
+# Quality gates
+
+**Updated:** 2026-12-14
+**Scope:** source of truth for required CI checks, advisory jobs, timeouts,
+the local gate, skip policy, coverage floors, and the release preflight.
+Product scope lives in [`ROADMAP.md`](ROADMAP.md); execution status lives in
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+
+## Required checks
+
+`.github/required_checks.json` is the single list of required check names.
+The `main` branch protection rule requires a pull request before merging (zero
+approvals), requires these status checks, forbids force pushes and deletions,
+and keeps `enforce_admins: false` so the repository owner can make an explicit
+override. Release tags matching `refs/tags/v*` are protected by the
+`Protect release tags` repository ruleset (deletion, non-fast-forward, and tag
+update blocked, with the repository owner as the explicit bypass actor).
+
+| Required check | Workflow job | Protects |
+|---|---|---|
+| Quality (Linux, Python 3.12) | `quality` | lint, type checks, fast lane, UI batches |
+| Tests (ubuntu-latest, Python 3.11) | `tests` matrix | Linux Python 3.11 |
+| Tests (ubuntu-latest, Python 3.12) | `tests` matrix | Linux Python 3.12 |
+| Tests (ubuntu-latest, Python 3.13) | `tests` matrix | Linux Python 3.13 |
+| Tests (windows-latest, Python 3.12) | `tests` matrix | Windows 3.12 |
+| Tests (windows-latest, Python 3.13) | `tests` matrix | Windows 3.13 |
+| Tests (windows-latest, Python 3.11, non-UI) | `tests-windows-311-non-ui` | Windows 3.11 non-UI policy |
+| Coverage (Linux, with solver) | `coverage` | branch coverage gate and solver run |
+| Solver integration (Linux) | `solver-linux` | real `nec2c` on Linux |
+| Solver integration (Windows) | `solver-windows` | real `nec2c` on Windows |
+
+The meta-guard in `tests/unit/test_quality_gates.py` derives the CI check names
+from `.github/workflows/ci.yml` and fails when the manifest, workflow job
+names, or this document drift.
+
+### Solver-required gate
+
+`ANTENNADESK_REQUIRE_SOLVER=1` makes solver trust explicit:
+
+- a genuinely unset `NEC2C` outside the flag skips solver tests with the visible
+  reason `NEC2C is not set; point it at a real nec2c executable to run solver
+  tests`;
+- a defined-but-invalid `NEC2C` fails the session as a solver-gate
+  configuration error, never a skip;
+- under the flag, any solver-marked test that is deselected or skipped fails
+  the run (including `-m "not solver"`, `-k`, or a zero-solver selection).
+
+The Coverage (Linux, with solver) job and both Solver integration jobs set the
+flag. The release preflight verifies that the flag remains configured in CI and
+that the required solver/coverage checks are still in the manifest.
+
+### Advisory and non-required jobs
+
+- **Benchmarks (report only)** — performance data only; never blocks a merge.
+- **Cross-engine (Linux, nec2++)** — cross-engine verification, not in the
+  required release preflight.
+- **MoMWire experimental (Linux)** and **MoMWire experimental (Windows)** —
+  optional experimental solver, kept advisory with job-level
+  `continue-on-error: true` until a promotion decision.
+- **Mutation (Linux, mutmut)** — weekly trend signal outside the pull-request
+  gate. QG2 disabled pytest-qt for the domain-only selection, copies the whole
+  package with `also_copy = ["src/antennadesk"]`, removed `continue-on-error`
+  and `|| true`, and runs `scripts/check_mutation_results.py` so the job fails
+  on an empty, malformed, `not checked`, or zero-killed artifact. The
+  behavioral threshold and QA3 closure await three consecutive CI runs.
+
+No other job may use `continue-on-error`; the meta-guard enforces this exact
+allowlist. The Package workflow builds and smoke-tests wheel/sdist artifacts
+but is not part of the branch-protection required-check list.
+
+## Release preflight
+
+`.github/workflows/release.yml` starts with a `release-preflight` job on
+`v*` tags. It resolves the tag commit with `git rev-list -n 1 "$GITHUB_REF"`,
+then runs `scripts/check_required_checks.py` with the token's `checks: read`
+permission. The script reads `.github/required_checks.json`, polls the check
+runs for that commit (up to 40 minutes, every 30 seconds), fails fast on a
+failed check, and fails if any required check is still pending or missing when
+the wait expires. The `Publish GitHub release` job depends on
+`release-preflight` together with the wheel, Linux package, and Windows bundle
+jobs, so a red, pending, or missing required check can never publish a tag.
+Tests must not bypass this preflight for a normal release.
+
+## Timeouts and quarantine
+
+- `pytest-timeout` 2.4.0 (MIT) is a dev-only dependency.
+- `[tool.pytest.ini_options]` sets `timeout = 120`,
+  `timeout_method = "thread"`, and `faulthandler_timeout = 90`. A hung test
+  fails in bounded time and prints a Python stack.
+- `tests/conftest.py` adds explicit per-test overrides for marked tests:
+  solver tests get 300 seconds and UI tests get 180 seconds. An explicit
+  `@pytest.mark.timeout(...)` on a test still wins.
+- The shell `timeout` wrappers in CI remain the process-level backstop; do not
+  remove them.
+- `tests/ui/test_main_window_project.py::test_compaction_with_a_lazy_session_does_not_materialize`
+  is quarantined on Windows with a visible skip reason pointing at
+  [issue #11](https://github.com/fsclavo/antenna-desk/issues/11). The smaller
+  non-hanging parity test
+  `test_lazy_compaction_parity_without_project_io_workers` covers the
+  lazy-session compaction state transition and retained-run save without the
+  Windows offscreen nested-loop hang. Do not hide the rest of the Windows UI
+  suite.
+
+## Coverage gate
+
+Coverage is measured with `branch = true` (`--cov-branch`) and judged on the
+combined line+branch percentage with `--precision=2`. Floors live in
+`scripts/check_coverage_gates.py` and are one point below the measured
+baseline on the implementing commit; they ratchet up only with an explicit
+owner decision recorded in the backlog. The persistence floor never returns
+below 93.00; QG1 added the missing validator/error-path tests and raised the
+floor to 94.50. `coverage.xml` is uploaded with `if: always()` even when the
+gate fails.
+
+```bash
+uv run coverage report --format=total --precision=2 --fail-under=88.50
+```
+
+| Scope | Include | Floor |
+|---|---|---|
+| total | all source (combined line+branch) | 88.50 |
+| domain | `src/antennadesk/domain/*` | 90.50 |
+| simulation | `src/antennadesk/simulation/*` | 89.60 |
+| persistence | `src/antennadesk/persistence/*` | 94.50 |
+| application | `src/antennadesk/application/*` | 90.60 |
+| importers | `src/antennadesk/importers/*` | 91.60 |
+| reporting | `src/antennadesk/reporting/*` | 93.90 |
+| ui | `src/antennadesk/ui/*` | 86.70 |
+| critical main_window.py | `src/antennadesk/ui/main_window.py` | 76.20 |
+| critical container.py | `src/antennadesk/persistence/container.py` | 90.80 |
+| critical workers/comparison_worker.py | `src/antennadesk/ui/workers/comparison_worker.py` | 53.50 |
+| critical workers/convergence_worker.py | `src/antennadesk/ui/workers/convergence_worker.py` | 65.60 |
+| critical workers/element_optimization_worker.py | `src/antennadesk/ui/workers/element_optimization_worker.py` | 95.80 |
+| critical workers/family_optimization_worker.py | `src/antennadesk/ui/workers/family_optimization_worker.py` | 95.80 |
+| critical workers/optimization_worker.py | `src/antennadesk/ui/workers/optimization_worker.py` | 95.80 |
+| critical workers/parameter_sweep_worker.py | `src/antennadesk/ui/workers/parameter_sweep_worker.py` | 61.50 |
+| critical workers/pattern_load_worker.py | `src/antennadesk/ui/workers/pattern_load_worker.py` | 67.40 |
+| critical workers/project_bundle_worker.py | `src/antennadesk/ui/workers/project_bundle_worker.py` | 67.40 |
+| critical workers/project_read_worker.py | `src/antennadesk/ui/workers/project_read_worker.py` | 56.10 |
+| critical workers/project_write_worker.py | `src/antennadesk/ui/workers/project_write_worker.py` | 56.50 |
+| critical workers/recovery_write_worker.py | `src/antennadesk/ui/workers/recovery_write_worker.py` | 71.70 |
+| critical workers/robustness_worker.py | `src/antennadesk/ui/workers/robustness_worker.py` | 61.50 |
+| critical workers/save_project_worker.py | `src/antennadesk/ui/workers/save_project_worker.py` | 91.30 |
+| critical workers/synthesis_worker.py | `src/antennadesk/ui/workers/synthesis_worker.py` | 95.80 |
+| critical workers/task_runner.py | `src/antennadesk/ui/workers/task_runner.py` | 89.30 |
+| critical workers/tuning_worker.py | `src/antennadesk/ui/workers/tuning_worker.py` | 61.50 |
+| critical workers/band_analysis_worker.py | `src/antennadesk/ui/workers/band_analysis_worker.py` | 99.00 |
+| critical workers/endfed_convergence_worker.py | `src/antennadesk/ui/workers/endfed_convergence_worker.py` | 99.00 |
+| critical workers/open_project_worker.py | `src/antennadesk/ui/workers/open_project_worker.py` | 99.00 |
+| critical workers/simulation_worker.py | `src/antennadesk/ui/workers/simulation_worker.py` | 99.00 |
+| critical workers/__init__.py | `src/antennadesk/ui/workers/__init__.py` | 99.00 |
+
+`tests/unit/test_quality_gates.py` also runs a synthetic branch-coverage
+fixture that proves a 0.1-point regression fails at precision 2 while the same
+data rounded to integer precision would pass.
+
+## Local gate
+
+Run before declaring a task complete:
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run mypy --config-file mypy_ui.ini
+NEC2C=/path/to/nec2c ANTENNADESK_REQUIRE_SOLVER=1 uv run pytest
+```
+
+The full local gate also runs the branch-coverage suite and the floors:
+
+```bash
+NEC2C=/path/to/nec2c ANTENNADESK_REQUIRE_SOLVER=1 uv run pytest -q \
+  --cov=antennadesk --cov-branch --cov-report=term-missing --cov-report=xml
+uv run python scripts/check_coverage_gates.py
+```
+
+The solver requirement is explicit: a real `NEC2C` path must be provided and
+the flag makes a skipped or deselected solver-marked test fail the gate.
+
+## Skip policy
+
+- Solver-marked tests skip only when `NEC2C` is genuinely unset and
+  `ANTENNADESK_REQUIRE_SOLVER` is not set. A defined-but-invalid path is a
+  session error, not a skip. The local gate and the solver/coverage CI jobs set
+  the require flag, which turns deselected or skipped solver tests into a
+  failure (see §Solver-required gate).
+- The Windows-only console-hiding check keeps its explicit skip reason; the
+  Windows 3.11 job runs non-UI coverage by documented policy.
+- Platform-specific skips must state a reason; the Windows UI quarantine points
+  at issue #11 and keeps a parity test on Windows. Do not add broad platform
+  skips or hide an entire required suite.
+- Do not use `continue-on-error` to hide a required job; only the advisory
+  allowlist above is permitted.

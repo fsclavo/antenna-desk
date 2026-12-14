@@ -79,7 +79,9 @@ class VerticalDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("vertical.title"), str(exc))
+            QMessageBox.critical(
+                self, self._translator.t("vertical.title"), self._validation_text(exc)
+            )
             return
         self.accept()
 

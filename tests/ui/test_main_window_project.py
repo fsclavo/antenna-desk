@@ -4,11 +4,13 @@
 
 from __future__ import annotations
 
+import sys
 import time
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from helpers import wait_for_condition
+from helpers import make_completed_result, wait_for_condition
 from main_window_support import FakeSolver
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
@@ -17,6 +19,10 @@ from pytestqt.qtbot import QtBot
 from antennadesk.application.errors import ProjectPayloadTooLargeError
 from antennadesk.application.project_payload import PreparedProject, ProjectLimits
 from antennadesk.application.project_session import ProjectSession
+from antennadesk.application.use_cases.record_simulation_run import (
+    RecordSimulationRun,
+    RecordSimulationRunCommand,
+)
 from antennadesk.domain.environment.site_ground import EdgeShape, SiteGroundProfile
 from antennadesk.domain.projects.project import Project
 from antennadesk.domain.simulation.solver import SolverMetadata
@@ -977,6 +983,13 @@ def test_save_design_only_action_drops_runs_and_optimizations(
     window._dirty = False
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason=(
+        "Windows offscreen nested project-I/O loops hang in this scenario; "
+        "tracked in https://github.com/fsclavo/antenna-desk/issues/11"
+    ),
+)
 def test_compaction_with_a_lazy_session_does_not_materialize(
     window: MainWindow,
     qtbot: QtBot,
@@ -1025,6 +1038,72 @@ def test_compaction_with_a_lazy_session_does_not_materialize(
     assert ProjectContainerRepository().open_session(saved).run_count() == 1
     loaded._dirty = False
     loaded.close()
+
+
+def test_lazy_compaction_parity_without_project_io_workers(
+    window: MainWindow,
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    """Non-hanging Windows parity for the quarantined lazy-compaction test."""
+
+    del qtbot
+    project = sample_project
+    design_id = project.designs[0].id
+    for index in range(2):
+        project = RecordSimulationRun().execute(
+            RecordSimulationRunCommand(
+                project=project,
+                design_id=design_id,
+                result=make_completed_result(),
+                created_at=sample_project.updated_at + timedelta(minutes=index + 1),
+            )
+        )
+    source = tmp_path / "parity-lazy.antennadesk"
+    repository = ProjectContainerRepository()
+    repository.save(project, source)
+    session = repository.open_session(source)
+    assert session.run_count() == 2
+
+    window._project = session.project
+    window._session = session
+    window._design_id = design_id
+    window._retained_only_on_save = False
+    window._dirty = False
+    monkeypatch.setattr(
+        ProjectSession,
+        "materialize",
+        lambda self: (_ for _ in ()).throw(AssertionError("must not materialize runs")),
+    )
+    monkeypatch.setattr(
+        QMessageBox,
+        "question",
+        lambda *args, **kwargs: QMessageBox.StandardButton.Yes,
+    )
+
+    window.compact_simulation_history()
+
+    assert window._retained_only_on_save is True
+    assert window._dirty is True
+    assert window._session is not None
+    assert window._session.run_count() == 2
+    assert window._project is not None
+    assert window._project.simulation_runs == ()
+
+    prepared = repository.prepare_session_payload(
+        session,
+        session.project,
+        retained_only=True,
+    )
+    try:
+        compacted = tmp_path / "parity-compacted.antennadesk"
+        repository.write_payload(compacted, prepared)
+    finally:
+        prepared.close()
+    assert repository.open_session(compacted).run_count() == 1
+    window._dirty = False
 
 
 def test_site_ground_action_updates_the_project_and_undoes(

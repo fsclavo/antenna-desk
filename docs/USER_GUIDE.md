@@ -238,7 +238,8 @@ captions. The sheet also includes a title block and
 a bill of materials that totals conductor length by material and diameter,
 plus load, transmission-line, and source counts. The construction sheet, HTML
 report, and native PDF exports follow the UI language; technical identifiers,
-wire IDs, units, and project names remain canonical. The native PDF keeps the
+wire IDs, and project names remain canonical, while displayed lengths follow
+the selected unit policy. The native PDF keeps the
 construction and auxiliary views as vector figures when the SVG source is
 available and falls back to the raster preview otherwise; the simulation
 report charts are also drawn as vectors. Use **File → Export → Export
@@ -2841,6 +2842,16 @@ When BOM costs are entered, the sheet and PDF include unit-cost and line-total
 columns plus a BOM total; the conductor BOM CSV includes currency, unit-cost,
 and line-total columns; and the package's build notes include the BOM total.
 
+In a report, lengths in the design rows, construction notes, as-built record,
+hardware BOM, coil/trap table, and simulation report follow the selected display
+units. Construction notes choose one unit from their largest length so a single
+sentence does not mix metres and feet. Hardware BOM quantities share one unit in
+their Unit column. The conductor and hardware BOM unit-cost columns follow the
+same displayed length unit (for example, cost per metre becomes cost per foot in
+imperial reports); line totals and the stored per-metre cost are unchanged.
+Wire radius and diameter stay in mm/in. Reference units such as `dB/100 m` keep
+their canonical attenuation basis.
+
 Use **Design → BOM Costs...** to enter manual unit costs for the current design's
 conductor and hardware rows. Conductor rows are costed per metre; hardware rows
 use their displayed unit (pieces, wires, or set). Set a free-form currency label,
@@ -2907,7 +2918,10 @@ unopenable file.
 
 While a simulation runs, the interface stays responsive. Press **Cancel** to
 terminate the solver. The status bar and diagnostics tab explain failures.
-Invalid designs are rejected before the solver runs.
+Invalid designs are rejected before the solver runs. Parameter-validation
+messages are shown in the selected language; in Spanish they never show a raw
+`error.*` or `help.*` key or an English domain phrase. Solver stderr is kept as
+reported by the engine because it is not a structured validation message.
 
 ## Site ground
 
@@ -2998,8 +3012,26 @@ from the value; editable and report tables choose one unit per table and show it
 in the header; construction notes choose one unit from their largest length.
 Wire radius and diameter stay in mm/in. The policy applies to every family
 editor, generator dialog, optimization/synthesis/auxiliary dialog, geometry
-scene, construction sheet, and HTML/PDF report. CSV and project files stay in
-canonical meters/mm, and DXF keeps meter coordinates with `$INSUNITS=6`.
+scene, construction sheet, and HTML/PDF report, including trap positions,
+off-center feed offsets, coil positions, tapered tips, installation returns,
+counterpoises, top-hat radius, radiation tips, as-built rows, hardware BOM
+quantities, and coil/trap positions. CSV and project files stay in canonical
+meters/mm, and DXF keeps meter coordinates with `$INSUNITS=6`.
+
+Reports and form fields keep the dot as the decimal separator in both languages;
+localized prose may use the Spanish comma convention. Spanish singular/plural
+summaries use explicit one/other forms (`1 hilo`, `2 hilos`, `1 wire`,
+`2 wires`). Validation errors from the antenna families, loads, matching
+networks, feed lines, sweeps, and local calculators are translated in Spanish
+at the UI boundary; arbitrary solver stderr is shown unchanged.
+
+The editor window supports a minimum of 880×460 logical pixels and is tested at
+1366×768 with 100%, 125%, and 150% display scaling (about 1366×728, 1093×582,
+and 911×485 logical pixels after display chrome). The design and simulation
+side panels scroll internally, the main splitters shrink, and the geometry pane
+can be collapsed from the View menu when vertical space is tight, so the
+toolbar, Apply/provenance controls, and status bar remain reachable without a
+1080p display.
 
 Preferences are saved and applied at startup. **System** follows the
 operating-system palette detected at startup; **Light** and **Dark** apply a

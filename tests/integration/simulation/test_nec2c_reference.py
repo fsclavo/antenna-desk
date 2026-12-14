@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import math
 import os
-from pathlib import Path
 
 import pytest
 from nec2c_support import (
@@ -37,10 +36,6 @@ NEC2C = os.environ.get("NEC2C")
 pytestmark = [
     pytest.mark.solver,
     pytest.mark.science,
-    pytest.mark.skipif(
-        not NEC2C or not Path(NEC2C).is_file(),
-        reason="NEC2C must point to a nec2c executable",
-    ),
 ]
 
 

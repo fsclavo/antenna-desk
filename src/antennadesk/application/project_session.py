@@ -454,10 +454,18 @@ class ProjectSession:
         )
 
     def release_cached_patterns(self) -> None:
-        """Drop loaded patterns while keeping the run summaries and index."""
+        """Drop loaded patterns while keeping pattern-free run summaries."""
 
         self._cache.clear()
         self._pattern_cache.clear()
+        # Some paths also retain a full run in the summary cache: the
+        # embedded-pattern store returns the full payload through
+        # ``load_run_without_patterns``, and ``load_run``/``adopt_loaded_run``
+        # cache the composed run as a summary too. Drop those entries so a
+        # later pattern-free load cannot return far-field data.
+        for run_id, summary in tuple(self._summary_cache.items()):
+            if any(frequency.far_field for frequency in summary.result.frequencies):
+                self._summary_cache.pop(run_id, None)
         for run_id, state in tuple(self._pattern_state.items()):
             if state is PatternAvailability.AVAILABLE:
                 self._pattern_state.pop(run_id, None)

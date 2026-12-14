@@ -51,7 +51,7 @@ class LogPeriodicDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("log_periodic.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

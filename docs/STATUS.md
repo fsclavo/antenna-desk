@@ -6,14 +6,59 @@
 **Latest published release:** `0.22.0` (2026-12-13)
 **Development schema:** `80`
 **Container version:** `2`
-**Current test baseline:** 6,000 passed, 1 skipped (2026-12-14)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done; AQ10 slice 1 done: domain metadata, schema payload, and main-window form registries; slice 2 done: reporting builder registry with folded/Cobweb builders; slice 3 done: SCV/Beverage/Biquad/Ringo/J-pole builders; slice 4 done: loaded dipole/fan dipole/doublet/Zepp builders; slice 5 done: vertical/inverted-L/inverted-V/Flower Pot builders; slice 6 done: dipole/trap dipole/T2FD/OCFD/magnetic loop/loop builders; slice 7 done: Hexbeam/trap Yagi/quad beam/Moxon builders; slice 8 done: discone/log-periodic/phased-vertical builders; shared families remain on-touch), quality-gate and trust track QG1–QG3 registered 2026-12-14 (release/CI gate, mutation signal repair, and core solver/persistence/end-to-end guard; not started), visible product/data robustness/scientific evidence track UX83, PF5, EV1 registered 2026-12-14 (next after QG; not started), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
-**Last QA:** AQ10 slice-8 array-family tests, slice-7 beam tests, slice-6 wire/loop tests, slice-5 vertical-family tests, slice-4 matched-wire tests, slice-3 compact-family tests, slice-2 registry tests, and slice-1 guards (union coverage, unique payload/antenna IDs, round-trip identity) and full gate (6,000 passed); 0.22.0 release workflow (green, 12 assets), published wheel/sdist checksum verification and clean-venv smoke test; CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
+**Current test baseline:** 6,126 passed, 1 skipped (2026-12-14)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done; AQ10 slice 1 done: domain metadata, schema payload, and main-window form registries; slice 2 done: reporting builder registry with folded/Cobweb builders; slice 3 done: SCV/Beverage/Biquad/Ringo/J-pole builders; slice 4 done: loaded dipole/fan dipole/doublet/Zepp builders; slice 5 done: vertical/inverted-L/inverted-V/Flower Pot builders; slice 6 done: dipole/trap dipole/T2FD/OCFD/magnetic loop/loop builders; slice 7 done: Hexbeam/trap Yagi/quad beam/Moxon builders; slice 8 done: discone/log-periodic/phased-vertical builders; shared families remain on-touch), quality-gate and trust track QG1–QG3 registered 2026-12-14 (QG1 done: required checks/tag protection, release preflight, per-test timeout/faulthandler, Windows quarantine issue #11, combined coverage precision/floors, docs/meta-guards; QG2 repaired locally: whole-package mutation copy, pytest-qt disabled, truthful artifact validator, three local runs 523/429/94 with 0 not checked, CI window/threshold pending; QG3 done: solver-required gate, unique-frequency save/load invariant, and real nec2c end-to-end report journey; remote 20-run stability window/tag dry-run pending owner CI), visible product/data robustness/scientific evidence track (UX83 done 2026-12-14: report display units, 1366×768 screen fit, Spanish validation errors, and pluralization; PF5 done 2026-12-14: autosave quiesce/epoch, pattern-cache release, pre-session expanded limit, case-insensitive bundle duplicates, and bounded parent-directory durability; EV1 next, not started), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
+**Last QA:** PF5 full gate with `ANTENNADESK_REQUIRE_SOLVER=1` (6,126 passed, 1 skipped; ruff/format/both mypy clean; 31 coverage floors passed with total 89.67%, persistence 95.71%, reporting 95.06%, ui 87.85%, main_window 77.32%, and recovery_write_worker 100%); UX83 full gate (6,109 passed, 1 skipped; 31 coverage floors passed with total 89.65%, persistence 95.69%, reporting 94.92%, ui 87.84%, and main_window 77.31%); QG3 full gate (6,065 passed, 1 skipped; 31 coverage floors passed with total 89.62% and persistence 95.69%; 215 solver-marked tests passed with zero skips; real `nec2c` end-to-end report and duplicate-frequency save rejection); QG2 full gate (6,054 passed, 1 skipped; 31 coverage floors passed with total 89.61% and persistence 95.71%); three fresh local mutation runs (523 total, 429 killed, 94 survived, 0 not checked, 25-28 s, identical artifacts) and QG2 meta-guards; QG1 full gate (6,048 passed, 1 skipped; ruff/format/both mypy clean; 31 coverage floors passed with total 89.62% and persistence 95.71%); QG1 meta-guards and synthetic precision regression; real GitHub API check of `scripts/check_required_checks.py` against the v0.22.0 tag commit; branch/tag protection verified via API; temporary hanging-test probe timed out with a stack (not committed); AQ10 slice-8 array-family tests, slice-7 beam tests, slice-6 wire/loop tests, slice-5 vertical-family tests, slice-4 matched-wire tests, slice-3 compact-family tests, slice-2 registry tests, and slice-1 guards (union coverage, unique payload/antenna IDs, round-trip identity) and full gate (6,000 passed); 0.22.0 release workflow (green, 12 assets), published wheel/sdist checksum verification and clean-venv smoke test; CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
 
-- The architecture-quality track is the active queue. AQ1–AQ9 are done:
+- The quality-gate and trust track follows the closed AQ track. QG1 is
+  implemented 2026-12-14: `main` branch protection and the `Protect release
+  tags` ruleset require the checks in `.github/required_checks.json`;
+  `release.yml` has a `release-preflight` job backed by
+  `scripts/check_required_checks.py`; `pytest-timeout`/faulthandler enforce
+  bounded per-test timeouts with solver/UI overrides; the known Windows
+  lazy-compaction hang is quarantined under issue #11 with a parity test; the
+  combined line+branch coverage gate uses `--precision=2` and package plus
+  critical-file floors; and `docs/QUALITY_GATES.md` plus
+  `tests/unit/test_quality_gates.py` document and guard the gate. The 20-run
+  CI stability window and a throwaway-tag dry run remain owner CI
+  verification. QG2–QG3 are next.
+- QG2 is repaired locally 2026-12-14: `[tool.mutmut]` disables pytest-qt for
+  the domain-only selection, `also_copy = ["src/antennadesk"]` copies the whole
+  package, the mutation workflow has no `continue-on-error`/`|| true`, and
+  `scripts/check_mutation_results.py` fails on empty, malformed, `not checked`,
+  or zero-killed artifacts. Three fresh local runs reported 523 total, 429
+  killed, 94 survived, 0 `not checked` in 25-28 s with identical artifacts.
+  Three repaired CI workflow runs and the behavioral threshold remain pending;
+  QA3 is not closed yet.
+- QG3 is done 2026-12-14: `ANTENNADESK_REQUIRE_SOLVER=1` makes invalid
+  `NEC2C` paths and deselected/skipped solver tests fail; the shared solver
+  gate lives in `tests/support/solver_gate.py` and every solver module uses the
+  central marker. The container rejects duplicate run frequencies when
+  far-field snapshots are present, before atomic replacement, and the reader
+  rejects a matching corrupt file. A real `nec2c` create→simulate→save→reopen→
+  HTML-report journey runs in `tests/acceptance/test_end_to_end.py`. No schema
+  or container version change. See
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QG3.
+- PF5 is done 2026-12-14: autosave recovery writes are serialized by a lock
+  and epoch, explicit save/close invalidate queued and late work before
+  clearing the files, pattern-cache release drops pattern-bearing summaries
+  and runs on design switch/close, session open checks the manifest expanded
+  size before deferred runs, bundles reject case-insensitive duplicates, and
+  project/recovery/bundle atomic replaces best-effort flush the parent
+  directory. No schema or container-version change. EV1 is next. See
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §PF5.
+- UX83 is done 2026-12-14: remaining design-summary rows and construction
+  notes, as-built/hardware/coil tables, and BOM cost basis follow the display
+  units without changing canonical values; `render_note` preserves unrelated
+  reference units. `MainWindow` supports 880×460 logical pixels and is tested
+  at 1366×768 with 100/125/150% scaling. Family and parameter-editor validation
+  errors translate in Spanish at the UI boundary, and explicit one/other forms
+  fix `1 wire`/`1 hilo`. The full solver gate reported 6,109 passed, 1 skipped.
+  PF5 is next. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §UX83.
+- The architecture-quality track is closed. AQ1–AQ9 are done:
   ADR-0068 records the selective catalog freeze and the family-surface
   contract; the domain/schema dispatch guards, the union-derived surface matrix, the
   formula owners, the documentation guard, the main-window form registry, the
@@ -123,11 +168,10 @@
    folded-dipole reporting builders are extracted; future families follow the
    same extract-on-touch pattern. AQ4's manual light/dark and EN/ES visual smoke
    and AQ7's report visual sample remain in release QA.
-3. Implement QG1–QG3 in order: enforce CI/release gates and per-test
-   timeouts, repair the mutation signal (the QA3 three-run premise is false:
-   the weekly job is internally broken), and add the solver-required,
-   save/load, and real end-to-end trust guard. Then implement UX83, PF5, and
-   EV1: visible product correctness, data robustness/recovery, and scientific
+3. QG1 and QG3 are done and QG2 is repaired locally. Owner CI verification
+   still needs the QG1 20-run stability window/throwaway-tag dry run and the
+   QG2 three repaired workflow runs before the mutation threshold and QA3
+   closure. UX83 and PF5 are done; next implement EV1: scientific
    evidence/convergence. See
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Quality-gate and trust
    track and §Visible product, data robustness, and scientific evidence track.

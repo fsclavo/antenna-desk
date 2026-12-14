@@ -63,7 +63,9 @@ class InvertedVDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("inverted_v.title"), str(exc))
+            QMessageBox.critical(
+                self, self._translator.t("inverted_v.title"), self._validation_text(exc)
+            )
             return
         self.accept()
 

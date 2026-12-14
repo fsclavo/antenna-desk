@@ -149,14 +149,17 @@ def trap_dipole_summary_rows(
         ("Center section", format_length(parameters.inner_length_m, display_units)),
         (
             "Outer section",
-            tr("{length:.4f} m each", length=parameters.outer_length_m),
+            tr(
+                "{length} each",
+                length=format_length(parameters.outer_length_m, display_units),
+            ),
         ),
         (
             "Trap positions",
             tr(
-                "{left:.4f} m, {right:.4f} m from wire start",
-                left=left_position,
-                right=right_position,
+                "{left}, {right} from wire start",
+                left=format_length(left_position, display_units),
+                right=format_length(right_position, display_units),
             ),
         ),
         ("Trap frequency", f"{parameters.trap_frequency_hz / 1e6:.6f} MHz"),
@@ -339,7 +342,8 @@ def ocfd_summary_rows(
         ("Total wire length", format_length(parameters.total_length_m, display_units)),
         (
             "Feed offset",
-            f"{parameters.feed_offset_m:.4f} m ({parameters.feed_ratio * 100:.1f}%)",
+            f"{format_length(parameters.feed_offset_m, display_units)} "
+            f"({parameters.feed_ratio * 100:.1f}%)",
         ),
         ("Height", format_length(parameters.height_m, display_units)),
         ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),

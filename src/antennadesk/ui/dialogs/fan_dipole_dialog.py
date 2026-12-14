@@ -55,7 +55,7 @@ class FanDipoleDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("fan.title"), str(exc))
+            QMessageBox.critical(self, self._translator.t("fan.title"), self._validation_text(exc))
             return
         self.accept()
 

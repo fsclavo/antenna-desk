@@ -19,6 +19,7 @@ from ...domain.antennas.balun import BalunLoss
 from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
+from ..validation_i18n import translate_validation_error
 
 
 class BalunLossDialog(QDialog):
@@ -128,7 +129,7 @@ class BalunLossDialog(QDialog):
                     exponent=self._exponent.value(),
                 )
             except ValueError as exc:
-                self._preview.setText(str(exc))
+                self._preview.setText(translate_validation_error(exc, self._translator))
                 return
         self.accept()
 

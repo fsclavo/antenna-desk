@@ -59,7 +59,7 @@ def vertical_summary_rows(
             (
                 "Loading coil",
                 f"{parameters.loading_coil_inductance_h * 1e6:.4f} µH at "
-                f"{parameters.loading_coil_offset_m:.4f} m; "
+                f"{format_length(parameters.loading_coil_offset_m, display_units)}; "
                 f"R={parameters.loading_coil_resistance_ohm:g} Ω",
             )
         )
@@ -94,9 +94,9 @@ def vertical_construction_section(
             ),
         ]
         top_hat_note = tr(
-            " Add {count} horizontal top-hat wires of {radius:.4f} m at the radiator top.",
+            " Add {count} horizontal top-hat wires of {radius} at the radiator top.",
             count=parameters.top_hat_wire_count,
-            radius=parameters.top_hat_radius_m,
+            radius=format_length(parameters.top_hat_radius_m, display_units),
         )
     radial_droop_rows: list[str] = []
     radial_droop_note = ""
@@ -110,9 +110,9 @@ def vertical_construction_section(
         ]
         if parameters.radial_droop_deg > 0.0:
             radial_droop_note = tr(
-                " Slope them {droop}° downward; the tips are {tip} m above ground.",
+                " Slope them {droop}° downward; the tips are {tip} above ground.",
                 droop=f"{parameters.radial_droop_deg:.1f}",
-                tip=f"{parameters.radial_tip_height_m:.4f}",
+                tip=format_length(parameters.radial_tip_height_m, display_units),
             )
         else:
             radial_droop_note = tr(" Keep them horizontal at the base plane.")

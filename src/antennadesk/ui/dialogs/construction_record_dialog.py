@@ -35,6 +35,7 @@ from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
 from ..units import UnitSystem, length_from_m, length_to_m, length_unit_key
+from ..validation_i18n import translate_validation_error
 
 
 class ConstructionRecordDialog(QDialog):
@@ -253,7 +254,7 @@ class ConstructionRecordDialog(QDialog):
             QMessageBox.critical(
                 self,
                 self._translator.t("construction_record.title"),
-                str(exc),
+                translate_validation_error(exc, self._translator),
             )
             return
         super().accept()

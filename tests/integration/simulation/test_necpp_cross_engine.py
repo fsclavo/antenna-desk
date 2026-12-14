@@ -39,10 +39,6 @@ pytestmark = [
     pytest.mark.solver,
     pytest.mark.science,
     pytest.mark.cross_engine,
-    pytest.mark.skipif(
-        not NEC2C or not Path(NEC2C).is_file(),
-        reason="NEC2C must point to a nec2c executable",
-    ),
 ]
 
 FREQUENCY_HZ = 7_100_000.0

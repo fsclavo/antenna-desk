@@ -34,6 +34,7 @@ from ...domain.design.matching_design import (
 )
 from ..help import apply_form_help, apply_help
 from ..i18n import Translator
+from ..validation_i18n import translate_validation_error
 from ..widgets.tool_dialog import ToolDialogFrame
 
 
@@ -466,7 +467,11 @@ class MatchingNetworkDialog(ToolDialogFrame):
             self._network = self.network()
             self.result_design()
         except ValueError as exc:
-            QMessageBox.critical(self, self._translator.t("matching_network.title"), str(exc))
+            QMessageBox.critical(
+                self,
+                self._translator.t("matching_network.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return
         super().accept()
 

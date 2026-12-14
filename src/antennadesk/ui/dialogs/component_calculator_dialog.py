@@ -44,6 +44,7 @@ from ..units import (
     diameter_to_m,
     diameter_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 
 
 class CalculatorKind(StrEnum):
@@ -394,7 +395,7 @@ class ComponentCalculatorDialog(QDialog):
                 length_m=length,
             )
         except ValueError as exc:
-            self._coil_result.setText(str(exc))
+            self._coil_result.setText(translate_validation_error(exc, self._translator))
             return
         self._coil_target_l.setValue(inductance * 1e6)
         self._coil_result.setText(
@@ -415,7 +416,7 @@ class ComponentCalculatorDialog(QDialog):
                 length_m=length,
             )
         except ValueError as exc:
-            self._coil_result.setText(str(exc))
+            self._coil_result.setText(translate_validation_error(exc, self._translator))
             return
         self._coil_turns.setValue(turns)
         self._coil_result.setText(
@@ -439,7 +440,7 @@ class ComponentCalculatorDialog(QDialog):
                 frequency_hz=self._trap_frequency.value() * 1e6,
             )
         except ValueError as exc:
-            self._trap_result.setText(str(exc))
+            self._trap_result.setText(translate_validation_error(exc, self._translator))
             return
         self._trap_capacitance.setValue(capacitance * 1e12)
         self._trap_result.setText(
@@ -465,7 +466,7 @@ class ComponentCalculatorDialog(QDialog):
                 frequency_hz=self._trap_frequency.value() * 1e6,
             )
         except ValueError as exc:
-            self._trap_result.setText(str(exc))
+            self._trap_result.setText(translate_validation_error(exc, self._translator))
             return
         self._trap_inductance.setValue(inductance * 1e6)
         self._trap_result.setText(
@@ -499,7 +500,7 @@ class ComponentCalculatorDialog(QDialog):
                 frequency_hz=frequency,
             )
         except ValueError as exc:
-            self._trap_result.setText(str(exc))
+            self._trap_result.setText(translate_validation_error(exc, self._translator))
             return
         self._trap_frequency.setValue(frequency / 1e6)
         self._trap_result.setText(
@@ -555,7 +556,7 @@ class ComponentCalculatorDialog(QDialog):
                 material=material,
             )
         except ValueError as exc:
-            self._conductor_result.setText(str(exc))
+            self._conductor_result.setText(translate_validation_error(exc, self._translator))
             return
         self._conductor_result.setText(
             self._translator.t(

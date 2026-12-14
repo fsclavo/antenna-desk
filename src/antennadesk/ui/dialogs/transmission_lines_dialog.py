@@ -34,6 +34,7 @@ from ..units import (
     length_from_m,
     length_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.form_units import LengthField, LengthFieldSpec
 
 
@@ -263,7 +264,7 @@ class TransmissionLinesDialog(QDialog):
             QMessageBox.critical(
                 self,
                 self._translator.t("transmission_lines.title"),
-                str(exc),
+                translate_validation_error(exc, self._translator),
             )
             return
         self._transmission_lines.append(line)

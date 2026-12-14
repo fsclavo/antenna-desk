@@ -58,7 +58,7 @@ class StackedYagiDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("stacked_yagi.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

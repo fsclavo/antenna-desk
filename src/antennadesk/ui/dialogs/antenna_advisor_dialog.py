@@ -37,6 +37,7 @@ from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 from ..units import UnitSystem, length_from_m, length_to_m, length_unit_key
+from ..validation_i18n import translate_validation_error
 from .antenna_catalog_dialog import ENTRIES
 
 ADVISOR_BANDS: tuple[str, ...] = (
@@ -275,7 +276,7 @@ class AntennaAdvisorDialog(QDialog):
         try:
             request = self._request_from_form()
         except ValueError as exc:
-            self._details.setText(str(exc))
+            self._details.setText(translate_validation_error(exc, self._translator))
             return
         result = recommend(request)
         self._request = request

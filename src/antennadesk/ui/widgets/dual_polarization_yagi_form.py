@@ -50,6 +50,7 @@ from ..units import (
     length_from_m,
     length_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from .form_i18n import FormLabels
 from .form_layout import configure_form_layout
 from .form_units import LengthField, LengthFieldSpec
@@ -669,7 +670,7 @@ class DualPolarizationYagiForm(QWidget):
         try:
             parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            self._geometry.setText(str(exc))
+            self._geometry.setText(translate_validation_error(exc, self._translator))
             return
         unit_key = length_unit_key(self._unit_system)
         unit = self._translator.t(unit_key)

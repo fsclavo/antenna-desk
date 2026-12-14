@@ -107,7 +107,7 @@ class OCFDDialog(FormDialogFrame):
             parameters = self.parameters()
             default = default_band_plan(parameters)
         except (ValueError, TypeError) as exc:
-            QMessageBox.warning(self, self._translator.t("ocfd.title"), str(exc))
+            QMessageBox.warning(self, self._translator.t("ocfd.title"), self._validation_text(exc))
             return
         dialog = BandAnalysisDialog(
             self._translator,
@@ -136,7 +136,7 @@ class OCFDDialog(FormDialogFrame):
             if not self._band_plan_edited:
                 self._band_plan = default_band_plan(self._parameters).plan
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("ocfd.title"), str(exc))
+            QMessageBox.critical(self, self._translator.t("ocfd.title"), self._validation_text(exc))
             return
         self.accept()
 

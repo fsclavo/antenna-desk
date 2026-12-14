@@ -61,6 +61,7 @@ from ..units import (
     length_to_m,
     length_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.form_units import LengthField, LengthFieldSpec
 from ..widgets.ground_presets import SOIL_PRESETS
 from ..widgets.tool_dialog import ToolDialogFrame
@@ -358,7 +359,7 @@ class ComparisonDialog(ToolDialogFrame):
         try:
             basis = self._basis_from_form()
         except ValueError as exc:
-            self._set_note(str(exc), visible=True)
+            self._set_note(translate_validation_error(exc, self._translator), visible=True)
             return
         ids = self._selected_ids()
         if len(ids) < 2:

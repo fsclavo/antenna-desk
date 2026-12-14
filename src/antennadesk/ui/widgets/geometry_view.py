@@ -137,7 +137,7 @@ class GeometryView(QWidget):
         self._label_font_size = 8
         self._hidden_dimensions: tuple[str, ...] = ()
         self._colors = theme_colors(self.palette())
-        self.setMinimumHeight(280)
+        self.setMinimumHeight(100)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         app = QApplication.instance()
         if isinstance(app, QApplication):
@@ -1315,10 +1315,10 @@ class GeometryView(QWidget):
         max_z = max(zs)
         extent_m = max(max_x - min_x, max_y - min_y, max_z - min(zs))
         type_label_text = self._type_label()
-        summary = self._translator.t(
+        summary = self._translator.t_plural(
             "geometry.3d_summary",
+            len(self._model.wires),
             type=type_label_text or self._translator.t("antenna_type.wire_dipole"),
-            count=len(self._model.wires),
             height=self._format_length(max_z),
         )
         self._draw_header(painter, rect, summary)
@@ -1564,9 +1564,9 @@ class GeometryView(QWidget):
                 diameter=self._format_length(diameter_m),
                 sides=len(self._model.wires),
             )
-        return self._translator.t(
+        return self._translator.t_plural(
             "geometry.plan_summary_multi",
-            count=len(self._model.wires),
+            len(self._model.wires),
             width=self._format_length(width_m),
             depth=self._format_length(depth_m),
         )

@@ -24,6 +24,7 @@ class _PendingRecovery:
     original_path: Path | None
     dirty: bool
     on_finished: Callable[[bool], None] | None
+    generation: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +61,7 @@ class RecoveryController:
         self._active_write: _PendingRecovery | None = None
         self._pending_write: _PendingRecovery | None = None
         self._last_write_success = False
+        self._generation = 0
 
     def _recovery(self) -> AutosaveRecovery | None:
         return self._recovery_provider()
@@ -88,8 +90,17 @@ class RecoveryController:
         self._timer.stop()
         self._debounce.stop()
 
-    def clear(self) -> bool:
+    def clear(self, timeout_ms: int = 5_000) -> bool:
+        """Invalidate pending work, quiesce the active write, then clear files."""
+
         recovery = self._recovery()
+        self.stop_debounce()
+        self._pending_write = None
+        self._generation += 1
+        if self._write_runner.is_running:
+            self._write_runner.close(timeout_ms)
+        self._active_write = None
+        self._last_write_success = False
         if recovery is None:
             return False
         try:
@@ -126,7 +137,7 @@ class RecoveryController:
         recovery = self._recovery()
         if recovery is None:
             return False
-        request = _PendingRecovery(project, path, dirty, on_finished)
+        request = _PendingRecovery(project, path, dirty, on_finished, self._generation)
         if self._write_runner.is_running:
             self._pending_write = request
             return True
@@ -136,11 +147,13 @@ class RecoveryController:
     def _start_write(self, recovery: AutosaveRecovery, request: _PendingRecovery) -> None:
         self._active_write = request
         self._last_write_success = False
+        expected_epoch = recovery.epoch if isinstance(recovery, AutosaveRecovery) else None
         worker = RecoveryWriteWorker(
             recovery,
             request.project,
             request.original_path,
             request.dirty,
+            expected_epoch=expected_epoch,
         )
         self._write_runner.start(worker)
 
@@ -154,21 +167,27 @@ class RecoveryController:
     def _on_write_finished(self) -> None:
         active = self._active_write
         self._active_write = None
-        if active is not None and active.on_finished is not None:
+        if (
+            active is not None
+            and active.generation == self._generation
+            and active.on_finished is not None
+        ):
             active.on_finished(self._last_write_success)
         pending = self._pending_write
         self._pending_write = None
         recovery = self._recovery()
-        if pending is not None and recovery is not None:
+        if pending is not None and pending.generation == self._generation and recovery is not None:
             self._start_write(recovery, pending)
 
     def close(self, timeout_ms: int = 5_000) -> None:
-        """Stop timers and bound the in-flight recovery write."""
+        """Stop timers, invalidate callbacks, and bound the active write."""
 
         self.stop()
         self._pending_write = None
+        self._generation += 1
         self._write_runner.cancel()
         self._write_runner.close(timeout_ms)
+        self._active_write = None
 
     def save(self, project: Project, path: Path | None) -> bool:
         recovery = self._recovery()

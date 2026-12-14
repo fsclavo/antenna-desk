@@ -44,6 +44,7 @@ from ..units import (
     radius_from_m,
     radius_to_m,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.form_i18n import add_help_row
 from ..widgets.form_units import apply_radius_units
 from ..widgets.ground_presets import GroundPresetController
@@ -302,7 +303,11 @@ class ZeppDialog(QDialog):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("zepp.title"), str(exc))
+            QMessageBox.critical(
+                self,
+                self._translator.t("zepp.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return
         self.accept()
 

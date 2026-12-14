@@ -495,7 +495,8 @@ def design_summary_rows(
                 (
                     "Installation return",
                     (
-                        f"{parameters.installation_return_length_m:.4f} m (coax/mast proxy)"
+                        f"{_length(parameters.installation_return_length_m, display_units)} "
+                        "(coax/mast proxy)"
                         if parameters.installation_return_active
                         else "not used"
                     ),
@@ -578,8 +579,8 @@ def design_summary_rows(
                     (
                         "Coil position",
                         tr(
-                            "{offset:.4f} m from feed",
-                            offset=parameters.loading_coil_offset_m,
+                            "{offset} from feed",
+                            offset=_length(parameters.loading_coil_offset_m, display_units),
                         ),
                     ),
                     (
@@ -1003,7 +1004,7 @@ def design_summary_rows(
             rows.append(
                 (
                     "Tapered tips",
-                    f"{parameters.taper_tip_length_m:.4f} m at "
+                    f"{_length(parameters.taper_tip_length_m, display_units)} at "
                     f"{parameters.taper_tip_radius_m * 1000.0:.3f} mm radius",
                 )
             )

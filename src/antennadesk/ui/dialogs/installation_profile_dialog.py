@@ -37,6 +37,7 @@ from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 from ..units import UnitSystem, length_from_m, length_to_m, length_unit_key
+from ..validation_i18n import translate_validation_error
 from ..widgets.ground_presets import SOIL_PRESETS
 
 
@@ -325,7 +326,11 @@ class InstallationProfileDialog(QDialog):
         try:
             profile = self._form_profile()
         except ValueError as exc:
-            QMessageBox.warning(self, self._translator.t("installation.title"), str(exc))
+            QMessageBox.warning(
+                self,
+                self._translator.t("installation.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return False
         self._profiles[self._current_index] = profile
         item = self._list.item(self._current_index)

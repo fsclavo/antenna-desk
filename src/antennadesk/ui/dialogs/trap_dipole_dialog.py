@@ -68,7 +68,9 @@ class TrapDipoleDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("trap_dipole.title"), str(exc))
+            QMessageBox.critical(
+                self, self._translator.t("trap_dipole.title"), self._validation_text(exc)
+            )
             return
         self.accept()
 

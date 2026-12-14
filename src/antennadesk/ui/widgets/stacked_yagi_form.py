@@ -49,6 +49,7 @@ from ..units import (
     length_from_m,
     length_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from .form_i18n import FormLabels
 from .form_layout import configure_form_layout
 from .form_units import LengthField, LengthFieldSpec
@@ -607,7 +608,7 @@ class StackedYagiForm(QWidget):
                 match_spacing_m=current.match_spacing_m,
             )
         except ValueError as exc:
-            self._starting_note.setText(str(exc))
+            self._starting_note.setText(translate_validation_error(exc, self._translator))
             self._starting_note.setVisible(True)
             self._starting_state.mark_non_pristine()
             return

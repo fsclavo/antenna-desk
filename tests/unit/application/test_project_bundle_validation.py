@@ -95,6 +95,20 @@ def _import(
     return ImportProjectBundle(ProjectContainerRepository()).execute(bundle, destination)
 
 
+def test_export_flushes_the_parent_directory(
+    sample_project: Project,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[Path] = []
+    monkeypatch.setattr(bundle_module, "fsync_directory", calls.append)
+    bundle = tmp_path / "durable.antennadesk-bundle"
+
+    ExportProjectBundle(ProjectContainerRepository()).execute(sample_project, bundle)
+
+    assert calls == [tmp_path]
+
+
 def test_export_rejects_a_directory_path(sample_project: Project, tmp_path: Path) -> None:
     with pytest.raises(ProjectBundleError, match="directory"):
         ExportProjectBundle(ProjectContainerRepository()).execute(sample_project, tmp_path)
@@ -178,6 +192,61 @@ def test_export_rejects_a_bundle_size_limit(
         ExportProjectBundle(ProjectContainerRepository()).execute(sample_project, bundle)
 
     assert not bundle.exists()
+
+
+def test_import_rejects_case_insensitive_duplicate_entries(
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    entries = _base_entries(sample_project, tmp_path)
+    entries["assets/Foo.jpg"] = b"first"
+    entries["assets/foo.jpg"] = b"second"
+    bundle = tmp_path / "casefold-entries.antennadesk-bundle"
+    _write_zip(bundle, entries)
+    destination = tmp_path / "destination"
+    destination.mkdir()
+
+    with pytest.raises(ProjectBundleError, match="case-insensitive duplicate bundle entry"):
+        _import(bundle, destination)
+
+
+def test_import_rejects_case_insensitive_duplicate_manifest_assets(
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    project, _ = _project_with_images(sample_project, tmp_path)
+    source = tmp_path / "source.antennadesk-bundle"
+    ExportProjectBundle(ProjectContainerRepository()).execute(project, source)
+    entries = _read_zip(source)
+    manifest = _manifest(entries)
+    assets = manifest["assets"]
+    assert isinstance(assets, list)
+    assert assets
+    first = dict(assets[0])
+    first["asset_path"] = str(first["asset_path"]).upper().replace("ASSETS/", "assets/")
+    assets.append(first)
+    bundle = tmp_path / "casefold-manifest.antennadesk-bundle"
+    _write_modified(bundle, entries, manifest)
+    destination = tmp_path / "destination"
+    destination.mkdir()
+
+    with pytest.raises(ProjectBundleError, match="duplicate bundle asset path"):
+        _import(bundle, destination)
+
+
+def test_import_rejects_a_truncated_bundle(
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    bundle = tmp_path / "truncated.antennadesk-bundle"
+    ExportProjectBundle(ProjectContainerRepository()).execute(sample_project, bundle)
+    data = bundle.read_bytes()
+    bundle.write_bytes(data[: max(1, len(data) // 4)])
+    destination = tmp_path / "destination"
+    destination.mkdir()
+
+    with pytest.raises(ProjectBundleError, match="not a valid ZIP"):
+        _import(bundle, destination)
 
 
 def test_import_rejects_a_missing_bundle(tmp_path: Path) -> None:

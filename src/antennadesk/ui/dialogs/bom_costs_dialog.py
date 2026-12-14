@@ -35,6 +35,7 @@ from ...reporting.bom_costs import (
 from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
+from ..validation_i18n import translate_validation_error
 
 
 class BomCostsDialog(QDialog):
@@ -172,7 +173,11 @@ class BomCostsDialog(QDialog):
         try:
             record = BomCostRecord(currency=self._currency.text(), lines=tuple(lines))
         except ValueError as exc:
-            QMessageBox.critical(self, self._translator.t("bom_costs.title"), str(exc))
+            QMessageBox.critical(
+                self,
+                self._translator.t("bom_costs.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return
         self._record = None if record.is_empty else record
         super().accept()

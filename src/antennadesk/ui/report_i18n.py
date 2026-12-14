@@ -920,24 +920,43 @@ REPORT_SPANISH: dict[str, str] = {
         "{spacing:.4f} m del elemento alimentado y se cortocircuita a "
         "{length:.4f} m sobre el boom."
     ),
+    " A beta/hairpin stub is connected across the {spacing} driven-element gap and shorted {length} along the boom.": (  # noqa: E501
+        " Un stub beta/hairpin se conecta a través de la separación de {spacing} "
+        "del elemento alimentado y se cortocircuita a {length} sobre el boom."
+    ),
     " Add {count} horizontal top-hat wires of {radius:.4f} m at the radiator top.": (
         " Agregá {count} hilos horizontales de sombrero superior de "
         "{radius:.4f} m en la parte superior del radiador."
     ),
+    " Add {count} horizontal top-hat wires of {radius} at the radiator top.": (
+        " Agregá {count} hilos horizontales de sombrero superior de "
+        "{radius} en la parte superior del radiador."
+    ),
     " The director loop is {side} m per side at {spacing} m in front of the driven loop.": (
         " El lazo director tiene {side} m por lado y está a {spacing} m "
         "delante del lazo alimentado."
+    ),
+    " The director loop is {side} per side at {spacing} in front of the driven loop.": (
+        " El lazo director tiene {side} por lado y está a {spacing} delante del lazo alimentado."
     ),
     " The driven element is folded with {spacing:.4f} m spacing and two end connectors. Feed one conductor at its center; the second conductor remains passive.": (  # noqa: E501
         " El elemento alimentado está plegado con una separación de "
         "{spacing:.4f} m y dos conectores de extremo. Alimentá un conductor "
         "en su centro; el segundo conductor queda pasivo."
     ),
+    " The driven element is folded with {spacing} spacing and two end connectors. Feed one conductor at its center; the second conductor remains passive.": (  # noqa: E501
+        " El elemento alimentado está plegado con una separación de {spacing} "
+        "y dos conectores de extremo. Alimentá un conductor en su centro; el "
+        "segundo conductor queda pasivo."
+    ),
     " Feed the folded element through a {ratio}:1 transformer.": (
         " Alimentá el elemento plegado a través de un transformador {ratio}:1."
     ),
     "A wire reflector sits {spacing:.4f} m behind the driven plane.": (
         "Un reflector de hilo está a {spacing:.4f} m detrás del plano alimentado."
+    ),
+    "A wire reflector sits {spacing} behind the driven plane.": (
+        "Un reflector de hilo está a {spacing} detrás del plano alimentado."
     ),
     "AntennaDesk construction sheet · SI units (m, MHz, Ω)": (
         "Hoja de construcción de AntennaDesk · unidades SI (m, MHz, Ω)"
@@ -1223,6 +1242,9 @@ REPORT_SPANISH: dict[str, str] = {
         "Cortá tres hilos verticales de {height:.4f} m y dos hilos superiores de "
         "{segment:.4f} m cada uno."
     ),
+    "Cut three vertical wires of {height} and two top wires of {segment} each.": (
+        "Cortá tres hilos verticales de {height} y dos hilos superiores de {segment} cada uno."
+    ),
     "Cut two equal conductors of {length} m and two end connectors of {spacing} m. Join them at both ends to form a folded loop. Feed the midpoint of one conductor through a {ratio}:1 transformer. Install a {resistance} Ω non-inductive resistor at the midpoint of the other conductor, opposite the feed point. The total conductor length is {total} m.": (  # noqa: E501
         "Cortá dos conductores iguales de {length} m y dos conectores de extremo "
         "de {spacing} m. Unilos en ambos extremos para formar un lazo plegado. "
@@ -1254,6 +1276,9 @@ REPORT_SPANISH: dict[str, str] = {
     "Cut two vertical wires of {height:.4f} m and one top wire of {horizontal:.4f} m.": (
         "Cortá dos hilos verticales de {height:.4f} m y un hilo superior de {horizontal:.4f} m."
     ),
+    "Cut two vertical wires of {height} and one top wire of {horizontal}.": (
+        "Cortá dos hilos verticales de {height} y un hilo superior de {horizontal}."
+    ),
     "Cut {count} dipole pairs with lengths {lengths} at included angles {angles}. Join all pairs at the common apex and feed there. The ends sit at {end_heights} above ground.": (  # noqa: E501
         "Cortá {count} pares de dipolos con longitudes {lengths} en ángulos "
         "incluidos {angles}. Uní todos los pares en el vértice común y alimentá "
@@ -1265,6 +1290,11 @@ REPORT_SPANISH: dict[str, str] = {
     "Fit two {inductance:.3f} µH loading coils at {offset:.4f} m either side of the feed; each coil has {resistance:.3f} Ω series resistance.": (  # noqa: E501
         "Colocá dos bobinas de carga de {inductance:.3f} µH a {offset:.4f} m a "
         "cada lado de la alimentación; cada bobina tiene {resistance:.3f} Ω de "
+        "resistencia serie."
+    ),
+    "Fit two {inductance:.3f} µH loading coils at {offset} either side of the feed; each coil has {resistance:.3f} Ω series resistance.": (  # noqa: E501
+        "Colocá dos bobinas de carga de {inductance:.3f} µH a {offset} a cada "
+        "lado de la alimentación; cada bobina tiene {resistance:.3f} Ω de "
         "resistencia serie."
     ),
     "Form a {diameter} m loop with {sides} sides. Leave a {gap} m gap at the top and install a {capacitance} pF capacitor with about {esr} Ω ESR. Feed the midpoint of the bottom side. Conductor loss comes from the selected material and wire radius; a coupling loop and the capacitor voltage are not modeled.": (  # noqa: E501
@@ -1282,6 +1312,9 @@ REPORT_SPANISH: dict[str, str] = {
     ),
     " Slope them {droop}° downward; the tips are {tip} m above ground.": (
         " Inclinálos {droop}° hacia abajo; las puntas quedan a {tip} m sobre el suelo."
+    ),
+    " Slope them {droop}° downward; the tips are {tip} above ground.": (
+        " Inclinálos {droop}° hacia abajo; las puntas quedan a {tip} sobre el suelo."
     ),
     " Keep them horizontal at the base plane.": (" Mantenelos horizontales en el plano de base."),
     "Leave the far end open for a bidirectional receiving pattern.": (
@@ -1328,6 +1361,7 @@ REPORT_SPANISH: dict[str, str] = {
     "{length:.4f} m each": "{length:.4f} m cada uno",
     "{length} each": "{length} cada uno",
     "{offset:.4f} m from feed": "{offset:.4f} m desde la alimentación",
+    "{offset} from feed": "{offset} desde la alimentación",
     "{left:.4f} m, {right:.4f} m from wire start": (
         "{left:.4f} m, {right:.4f} m desde el inicio del hilo"
     ),

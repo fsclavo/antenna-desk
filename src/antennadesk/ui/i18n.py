@@ -3317,7 +3317,11 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Length {length} · Azimuth {azimuth}°",
         Language.SPANISH: "Longitud {length} · Azimut {azimuth}°",
     },
-    "geometry.plan_summary_multi": {
+    "geometry.plan_summary_multi.one": {
+        Language.ENGLISH: "{count} wire · {width} x {depth}",
+        Language.SPANISH: "{count} hilo · {width} x {depth}",
+    },
+    "geometry.plan_summary_multi.other": {
         Language.ENGLISH: "{count} wires · {width} x {depth}",
         Language.SPANISH: "{count} hilos · {width} x {depth}",
     },
@@ -3339,7 +3343,11 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Loop · circumference {circumference} · diameter {diameter} · {sides} sides",
         Language.SPANISH: "Lazo · circunferencia {circumference} · diámetro {diameter} · {sides} lados",
     },
-    "geometry.multi_wire_elevation": {
+    "geometry.multi_wire_elevation.one": {
+        Language.ENGLISH: "{count} wire · span {span} · height {height}",
+        Language.SPANISH: "{count} hilo · ancho {span} · altura {height}",
+    },
+    "geometry.multi_wire_elevation.other": {
         Language.ENGLISH: "{count} wires · span {span} · height {height}",
         Language.SPANISH: "{count} hilos · ancho {span} · altura {height}",
     },
@@ -3589,7 +3597,8 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: "desplazamiento de alimentación",
     },
     "geometry.radials": {Language.ENGLISH: "radials", Language.SPANISH: "radiales"},
-    "geometry.wires": {Language.ENGLISH: "wires", Language.SPANISH: "hilos"},
+    "geometry.wires.one": {Language.ENGLISH: "wire", Language.SPANISH: "hilo"},
+    "geometry.wires.other": {Language.ENGLISH: "wires", Language.SPANISH: "hilos"},
     "geometry.wire_length": {
         Language.ENGLISH: "wire length",
         Language.SPANISH: "longitud del hilo",
@@ -3672,7 +3681,11 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Link 3D",
         Language.SPANISH: "Vincular 3D",
     },
-    "geometry.3d_summary": {
+    "geometry.3d_summary.one": {
+        Language.ENGLISH: "{type} · {count} wire · max height {height}",
+        Language.SPANISH: "{type} · {count} hilo · altura máxima {height}",
+    },
+    "geometry.3d_summary.other": {
         Language.ENGLISH: "{type} · {count} wires · max height {height}",
         Language.SPANISH: "{type} · {count} hilos · altura máxima {height}",
     },
@@ -12690,6 +12703,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "No result yet.",
         Language.SPANISH: "Todavía no hay resultado.",
     },
+    "construction.conductor_row.one": {
+        Language.ENGLISH: "{count} wire · {length}",
+        Language.SPANISH: "{count} hilo · {length}",
+    },
+    "construction.conductor_row.other": {
+        Language.ENGLISH: "{count} wires · {length}",
+        Language.SPANISH: "{count} hilos · {length}",
+    },
     "construction.solver": {Language.ENGLISH: "Solver", Language.SPANISH: "Solver"},
     "construction.fingerprint": {
         Language.ENGLISH: "Fingerprint",
@@ -17595,7 +17616,11 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Custom wires",
         Language.SPANISH: "Hilos personalizados",
     },
-    "custom.summary": {
+    "custom.summary.one": {
+        Language.ENGLISH: "{count} wire · {length} total conductor",
+        Language.SPANISH: "{count} hilo · {length} de conductor total",
+    },
+    "custom.summary.other": {
         Language.ENGLISH: "{count} wires · {length} total conductor",
         Language.SPANISH: "{count} hilos · {length} de conductor total",
     },
@@ -21211,6 +21236,23 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Save changes before continuing?",
         Language.SPANISH: "¿Guardar los cambios antes de continuar?",
     },
+    "error.not_custom": {
+        Language.ENGLISH: "This design is not a custom-wire antenna.",
+        Language.SPANISH: "Este diseño no es una antena de hilos personalizada.",
+    },
+    "error.validation_field": {
+        Language.ENGLISH: "Check the value of {field}.",
+        Language.SPANISH: "Revisá el valor de {field}.",
+    },
+    "error.validation_generic": {
+        Language.ENGLISH: (
+            "The entered values are not valid for this antenna. Check the fields and the geometry."
+        ),
+        Language.SPANISH: (
+            "Los valores ingresados no son válidos para esta antena. "
+            "Revisá los campos y la geometría."
+        ),
+    },
     "error.invalid_design": {
         Language.ENGLISH: "Invalid design: {message}",
         Language.SPANISH: "Diseño inválido: {message}",
@@ -21287,6 +21329,23 @@ class Translator:
         if template is None:
             return key
         return template.format(**values)
+
+    def t_plural(self, key: str, count: int, **values: object) -> str:
+        """Translate a count-bearing string with singular/plural variants.
+
+        The catalog stores ``<key>.one`` for exactly one item and
+        ``<key>.other`` for zero or many. A missing variant falls back to the
+        unsuffixed key so an older catalog entry never becomes a raw key.
+        """
+
+        suffix = "one" if count == 1 else "other"
+        lookup = f"{key}.{suffix}"
+        template = _TRANSLATIONS.get(lookup, {}).get(self._language)
+        if template is None:
+            template = _TRANSLATIONS.get(key, {}).get(self._language)
+        if template is None:
+            return key
+        return template.format(count=count, **values)
 
     def optional(self, key: str) -> str | None:
         """Return the translated text for ``key``, or ``None`` when absent.

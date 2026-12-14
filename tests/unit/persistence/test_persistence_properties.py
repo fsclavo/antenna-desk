@@ -346,3 +346,78 @@ def test_invalid_entry_payload_raises_only_project_format_error(payload: bytes) 
     repository = ProjectContainerRepository()
     with contextlib.suppress(ProjectFormatError):
         repository._parse_document(ProjectDocument, payload, "project.json")
+
+
+def test_unique_frequency_run_with_far_field_round_trips(tmp_path: Path) -> None:
+    from antennadesk.application.use_cases.record_simulation_run import (
+        RecordSimulationRun,
+        RecordSimulationRunCommand,
+    )
+    from antennadesk.domain.simulation.far_field import FarFieldRequest
+    from antennadesk.domain.simulation.frequency import FrequencyPlan
+    from antennadesk.domain.simulation.result import (
+        FarFieldPoint,
+        FrequencyResult,
+        SimulationResult,
+        SimulationStatus,
+    )
+    from antennadesk.domain.simulation.solver import SolverMetadata
+    from antennadesk.domain.simulation.spec import SimulationSpec
+
+    project = _project(
+        project_name="Unique frequencies",
+        description="",
+        design_name="Initial",
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+        azimuth_deg=0.0,
+        wire_radius_m=0.001,
+        orientation=DipoleOrientation.HORIZONTAL,
+        ground=GroundModel.free_space(),
+    )
+    spec = SimulationSpec(
+        frequency_plan=FrequencyPlan.sweep(7_000_000.0, 7_100_000.0, 2),
+        far_field=FarFieldRequest(),
+    )
+    pattern = (
+        FarFieldPoint(0.0, 0.0, 2.14, None, 2.14, 0.0, 0.0, "LINEAR", None, None, None, None),
+    )
+    frequencies = tuple(
+        FrequencyResult(
+            frequency_hz=frequency_hz,
+            feed_tag=1,
+            feed_segment=11,
+            impedance_ohm=complex(50.0, 0.0),
+            swr=1.0,
+            input_power_w=0.001,
+            far_field=pattern,
+        )
+        for frequency_hz in spec.frequency_plan.frequencies_hz
+    )
+    result = SimulationResult(
+        status=SimulationStatus.COMPLETED,
+        spec=spec,
+        model_fingerprint="c" * 64,
+        solver=SolverMetadata(name="nec2c", version="test"),
+        frequencies=frequencies,
+    )
+    project = RecordSimulationRun().execute(
+        RecordSimulationRunCommand(
+            project=project,
+            design_id=project.designs[0].id,
+            result=result,
+            created_at=FIXED_NOW,
+        )
+    )
+    path = tmp_path / "unique-frequencies.antennadesk"
+
+    repository = ProjectContainerRepository()
+    repository.save(project, path)
+
+    loaded = repository.load(path)
+    assert loaded == project
+    assert [frequency.far_field for frequency in loaded.simulation_runs[0].result.frequencies] == [
+        pattern,
+        pattern,
+    ]

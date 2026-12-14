@@ -4,7 +4,9 @@
 - **Date:** 2026-11-17
 - **Decision:** [ADR-0044](ADR/0044-adaptive-length-display-units.md)
 - **Execution:** U0–U6 complete; the manual visual QA closed on 2026-11-24 in
-  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md)
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md). UX83 closed the remaining
+  report rows, construction notes, as-built/hardware/coil tables, and BOM cost
+  basis on 2026-12-14.
 
 ## Purpose
 
@@ -86,6 +88,9 @@ does not change the wire-radius/diameter units.
 - Editable table cells use fixed decimals; read-only report tables may trim.
 - Rounding is standard decimal formatting. Tests compare within a tolerance,
   not by exact binary representation.
+- Machine-readable files, report tables, and editable spin boxes keep the dot
+  as the decimal separator in both languages. Localized prose may use the
+  Spanish comma convention; no report value changes locale at render time.
 - The formatter must never display a rounded value that violates the
   geometry dimension-anchor contract. For values below 50 mm, the anchor test
   uses `max(0.5 mm, 1%)`, not the old 5 mm floor.
@@ -186,6 +191,24 @@ the radius/diameter units.
 
 - The construction sheet and the HTML/PDF simulation reports follow the
   display policy.
+- Construction notes use one unit chosen from the largest length in the note.
+  A note must not mix metres and feet. Nested notes (for example a coil note or
+  a top-hat note inside a longer paragraph) are formatted before insertion and
+  keep the same policy.
+- Design rows include trap sections and positions, OCFD feed offset, loaded
+  dipole link offset, Yagi tapered tips, end-fed feed section/return/coil
+  position/counterpoise, vertical coil offset, top-hat radius, and radial tip
+  height.
+- As-built design/actual/difference values, hardware BOM quantities and unit
+  column, and coil/trap positions follow the same displayed length unit. The
+  hardware BOM chooses one unit for all of its metre quantities.
+- Conductor and hardware BOM unit costs are converted to the displayed length
+  unit for human-readable reports (cost per metre becomes cost per foot in an
+  imperial report). Line totals and the stored per-metre cost are unchanged.
+  The BOM CSV keeps canonical per-metre costs.
+- Engineering reference rates such as `dB/100 m` keep their canonical
+  attenuation denominator and are not converted to `dB/100 ft` by the length
+  formatter.
 - The title block states the policy:
   - `Units: Metric auto (mm/cm/m, MHz, Ω)`
   - `Units: Metric fixed (m, MHz, Ω)`
@@ -220,6 +243,12 @@ the radius/diameter units.
 - Reporting functions accept a formatter. Their default remains canonical
   meters so machine-readable callers and old tests are explicit; the UI passes
   the current `DisplayUnits` for human-readable output.
+- `render_note` replaces only the units attached to its length placeholders;
+  it does not rewrite unrelated `m` text such as `dB/100 m`. Values may be raw
+  floats or preformatted numeric strings from family builders.
+- Report tests cover imperial automatic and fixed policies for trap dipoles,
+  OCFDs, loaded dipoles, Yagis, end-fed wires, verticals, loops, fan dipoles,
+  as-built/hardware/coil rows, and construction notes.
 - No schema, solver, or domain change is required.
 
 ## Implementation inventory

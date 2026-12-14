@@ -49,7 +49,9 @@ class CobwebDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("cobweb.title"), str(exc))
+            QMessageBox.critical(
+                self, self._translator.t("cobweb.title"), self._validation_text(exc)
+            )
             return
         self.accept()
 

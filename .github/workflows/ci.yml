@@ -265,6 +265,7 @@ jobs:
       - name: Solver integration tests
         env:
           NEC2C: ${{ github.workspace }}/spikes/phase0/build/nec2c
+          ANTENNADESK_REQUIRE_SOLVER: "1"
         run: uv run pytest tests/integration/simulation -q
 
   solver-windows:
@@ -305,6 +306,7 @@ jobs:
       - name: Solver integration tests
         env:
           NEC2C: ${{ github.workspace }}/spikes/phase0/build/nec2c.exe
+          ANTENNADESK_REQUIRE_SOLVER: "1"
         run: uv run pytest tests/integration/simulation -q
 
   momwire-experimental-linux:
@@ -450,24 +452,19 @@ jobs:
       - name: Full suite with coverage
         env:
           NEC2C: ${{ github.workspace }}/spikes/phase0/build/nec2c
+          ANTENNADESK_REQUIRE_SOLVER: "1"
         run: |
           uv run pytest -q \
             --cov=antennadesk --cov-branch \
             --cov-report=term-missing --cov-report=xml
 
-      # Thresholds are one point below the measured baseline and ratchet up.
+      # Floors are one point below the measured baseline and ratchet up; the
+      # script enforces combined line+branch coverage with --precision=2.
       - name: Coverage gate
-        run: |
-          uv run coverage report --format=total --fail-under=84
-          uv run coverage report --format=total --include='src/antennadesk/domain/*' --fail-under=90
-          uv run coverage report --format=total --include='src/antennadesk/simulation/*' --fail-under=90
-          uv run coverage report --format=total --include='src/antennadesk/persistence/*' --fail-under=93
-          uv run coverage report --format=total --include='src/antennadesk/application/*' --fail-under=91
-          uv run coverage report --format=total --include='src/antennadesk/importers/*' --fail-under=89
-          uv run coverage report --format=total --include='src/antennadesk/reporting/*' --fail-under=86
-          uv run coverage report --format=total --include='src/antennadesk/ui/*' --fail-under=81
+        run: uv run python scripts/check_coverage_gates.py
 
       - name: Upload coverage report
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage

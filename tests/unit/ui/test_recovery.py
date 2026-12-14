@@ -25,6 +25,7 @@ from antennadesk.domain.simulation.solver import SolverMetadata
 from antennadesk.domain.simulation.spec import SimulationSpec
 from antennadesk.persistence.container import ProjectContainerRepository
 from antennadesk.persistence.errors import ProjectFormatError
+from antennadesk.ui import recovery as recovery_module
 from antennadesk.ui.recovery import (
     MAX_RECOVERY_PAYLOAD_BYTES,
     AutosaveRecovery,
@@ -57,6 +58,21 @@ def test_recovery_round_trip_and_clear(
     assert recovery.load() is None
     assert not recovery.project_path.exists()
     assert not recovery.metadata_path.exists()
+
+
+def test_recovery_flushes_the_parent_directory(
+    sample_project: Project,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[Path] = []
+    monkeypatch.setattr(recovery_module, "fsync_directory", calls.append)
+    recovery = AutosaveRecovery(tmp_path / "recovery", ProjectContainerRepository())
+
+    recovery.save(sample_project, original_path=None, dirty=True)
+
+    assert calls
+    assert set(calls) == {tmp_path / "recovery"}
 
 
 def _run(sample_project: Project) -> SimulationRun:

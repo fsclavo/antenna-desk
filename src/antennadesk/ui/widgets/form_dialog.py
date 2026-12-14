@@ -98,5 +98,15 @@ class FormDialogFrame(QDialog):
     def notes(self) -> tuple[QWidget, ...]:
         return self._notes
 
+    def _validation_text(self, error: BaseException) -> str:
+        """Translate a domain validation error at the dialog boundary."""
+
+        from ..validation_i18n import translate_validation_error
+
+        translator = getattr(self, "_translator", None)
+        if translator is None:
+            return str(error)
+        return translate_validation_error(error, translator)
+
     def _accept(self) -> None:
         self.accept()

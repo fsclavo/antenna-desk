@@ -144,7 +144,7 @@ class BasicAntennaDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self.windowTitle(),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

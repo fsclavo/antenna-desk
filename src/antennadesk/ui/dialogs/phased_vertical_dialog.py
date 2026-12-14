@@ -55,7 +55,7 @@ class PhasedVerticalDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("phased_vertical.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

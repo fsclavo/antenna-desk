@@ -302,9 +302,9 @@ def quad_beam_construction_section(
 ) -> BeamConstructionSection:
     director_note = (
         tr(
-            " The director loop is {side} m per side at {spacing} m in front of the driven loop.",
-            side=f"{parameters.director_side_m:.4f}",
-            spacing=f"{parameters.director_spacing_m:.4f}",
+            " The director loop is {side} per side at {spacing} in front of the driven loop.",
+            side=format_length(parameters.director_side_m, display_units),
+            spacing=format_length(parameters.director_spacing_m, display_units),
         )
         if parameters.element_count == 3
         else ""

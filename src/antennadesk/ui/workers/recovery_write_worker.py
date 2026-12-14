@@ -23,21 +23,32 @@ class RecoveryWriteWorker(QObject):
         original_path: Path | None,
         dirty: bool,
         parent: QObject | None = None,
+        *,
+        expected_epoch: int | None = None,
     ) -> None:
         super().__init__(parent)
         self._recovery = recovery
         self._project = project
         self._original_path = original_path
         self._dirty = dirty
+        self._expected_epoch = expected_epoch
 
     @Slot()
     def run(self) -> None:
         try:
-            self._recovery.save(
-                self._project,
-                original_path=self._original_path,
-                dirty=self._dirty,
-            )
+            if self._expected_epoch is not None:
+                self._recovery.save(
+                    self._project,
+                    original_path=self._original_path,
+                    dirty=self._dirty,
+                    expected_epoch=self._expected_epoch,
+                )
+            else:
+                self._recovery.save(
+                    self._project,
+                    original_path=self._original_path,
+                    dirty=self._dirty,
+                )
         except Exception as exc:
             self.failed.emit(exc)
             return

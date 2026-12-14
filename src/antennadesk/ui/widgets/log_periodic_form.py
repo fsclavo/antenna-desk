@@ -52,6 +52,7 @@ from ..units import (
     radius_from_m,
     radius_to_m,
 )
+from ..validation_i18n import translate_validation_error
 from .form_i18n import FormLabels, retranslate_combo
 from .form_layout import configure_form_layout
 from .form_units import LengthField, LengthFieldSpec, apply_radius_units
@@ -469,7 +470,7 @@ class LogPeriodicForm(QWidget):
         try:
             parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            self._geometry.setText(str(exc))
+            self._geometry.setText(translate_validation_error(exc, self._translator))
             return
         unit = self._translator.t(length_unit_key(self._unit_system))
         self._geometry.setText(

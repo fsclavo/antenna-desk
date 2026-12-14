@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -291,6 +292,165 @@ def test_autosave_coalesces_to_the_newest_pending_snapshot(
     wait_for_condition(lambda: len(recovery.saved) == 2, timeout_ms=5_000)
     assert recovery.saved == ["first", "newest"]
     controller.close()
+
+
+def test_clear_quiesces_slow_write_discards_pending_and_ignores_callbacks(
+    window: MainWindow,
+    qtbot: QtBot,
+    tmp_path: Path,
+) -> None:
+    import time
+
+    from PySide6.QtWidgets import QWidget
+
+    from antennadesk.ui.recovery_actions import RecoveryController
+
+    class SlowFileRecovery:
+        def __init__(self, path: Path) -> None:
+            self.path = path
+            self.saved: list[str] = []
+
+        def save(self, project: Project, *, original_path: Path | None, dirty: bool) -> None:
+            del original_path, dirty
+            time.sleep(0.2)
+            self.path.write_text(project.name, encoding="utf-8")
+            self.saved.append(project.name)
+
+        def clear(self) -> None:
+            self.path.unlink(missing_ok=True)
+
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    recovery = SlowFileRecovery(tmp_path / "slow-recovery.txt")
+    callbacks: list[bool] = []
+    controller = RecoveryController(
+        parent,
+        Translator(Language.ENGLISH),
+        lambda: recovery,  # type: ignore[arg-type]
+        lambda: None,
+    )
+    assert window._project is not None
+
+    assert (
+        controller.save_async(
+            replace(window._project, name="first"),
+            None,
+            on_finished=callbacks.append,
+        )
+        is True
+    )
+    wait_for_condition(lambda: controller._write_runner.is_running, timeout_ms=5_000)
+    assert controller.save_async(replace(window._project, name="second"), None) is True
+
+    assert controller.clear() is True
+
+    assert not recovery.path.exists()
+    assert recovery.saved == ["first"]
+    assert callbacks == []
+    time.sleep(0.3)
+    assert not recovery.path.exists()
+    controller.close()
+
+
+def test_explicit_save_waits_for_a_slow_autosave_and_cannot_resurrect_it(
+    window: MainWindow,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import time
+
+    recovery = AutosaveRecovery(tmp_path / "recovery", ProjectContainerRepository())
+    original_save = recovery.save
+    started = {"value": False}
+
+    def slow_save(
+        project: Project,
+        *,
+        original_path: Path | None,
+        dirty: bool,
+        expected_epoch: int | None = None,
+    ) -> None:
+        started["value"] = True
+        time.sleep(0.2)
+        original_save(
+            project,
+            original_path=original_path,
+            dirty=dirty,
+            expected_epoch=expected_epoch,
+        )
+
+    monkeypatch.setattr(recovery, "save", slow_save)
+    window._recovery = recovery
+    window._autosave_enabled = True
+    window._dirty = True
+    window._design_dirty = True
+    window._autosave_pending = True
+    assert window._autosave_now() is True
+    wait_for_condition(lambda: started["value"], timeout_ms=5_000)
+
+    target = tmp_path / "saved-during-autosave.antennadesk"
+    monkeypatch.setattr(
+        QFileDialog,
+        "getSaveFileName",
+        lambda *args, **kwargs: (str(target), ""),
+    )
+
+    assert window.save_project_as() is True
+    assert target.is_file()
+    assert not recovery.project_path.exists()
+    assert not recovery.metadata_path.exists()
+    time.sleep(0.3)
+    assert not recovery.project_path.exists()
+    assert not recovery.metadata_path.exists()
+    window._dirty = False
+
+
+def test_close_waits_for_a_slow_autosave_before_clearing_recovery(
+    window: MainWindow,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import time
+
+    recovery = AutosaveRecovery(tmp_path / "recovery", ProjectContainerRepository())
+    original_save = recovery.save
+    started = {"value": False}
+
+    def slow_save(
+        project: Project,
+        *,
+        original_path: Path | None,
+        dirty: bool,
+        expected_epoch: int | None = None,
+    ) -> None:
+        started["value"] = True
+        time.sleep(0.2)
+        original_save(
+            project,
+            original_path=original_path,
+            dirty=dirty,
+            expected_epoch=expected_epoch,
+        )
+
+    monkeypatch.setattr(recovery, "save", slow_save)
+    window._recovery = recovery
+    window._autosave_enabled = True
+    window._dirty = True
+    window._design_dirty = True
+    window._autosave_pending = True
+    assert window._autosave_now() is True
+    wait_for_condition(lambda: started["value"], timeout_ms=5_000)
+
+    window._dirty = False
+    window._design_dirty = False
+    window._autosave_pending = False
+    window.close()
+
+    assert not recovery.project_path.exists()
+    assert not recovery.metadata_path.exists()
+    time.sleep(0.3)
+    assert not recovery.project_path.exists()
+    assert not recovery.metadata_path.exists()
 
 
 def test_autosave_skips_while_an_explicit_save_runs(window: MainWindow) -> None:

@@ -32,15 +32,20 @@ jobs:
       - name: Sync locked environment
         run: uv sync --locked --python 3.12
 
-      # Report-only for now. The baseline is classified, but a behavioral
-      # threshold is enforced only after three consecutive stable weekly runs.
+      # pytest-qt is installed with the dev group, but [tool.mutmut] disables
+      # its plugin for this domain-only selection, so no Qt runtime libraries
+      # are required here. QG2: the job fails on a broken run or stale artifact;
+      # a behavioral threshold is enforced only after three stable CI runs.
       - name: Run mutation testing
-        continue-on-error: true
         run: uv run mutmut run --max-children 4
 
       - name: Collect results
         if: always()
-        run: uv run mutmut results > mutation-results.txt || true
+        run: uv run mutmut results --all 1 > mutation-results.txt
+
+      - name: Validate mutation results
+        if: always()
+        run: uv run python scripts/check_mutation_results.py mutation-results.txt
 
       - name: Upload results
         if: always()
@@ -48,3 +53,4 @@ jobs:
         with:
           name: mutation-results
           path: mutation-results.txt
+          if-no-files-found: error

@@ -16,6 +16,24 @@ The package version is single-sourced from `src/antennadesk/__init__.py`
 through Hatchling. Update `__version__` before tagging. The release workflow is
 triggered by a `v*` tag and publishes the artifacts to the GitHub release.
 
+## Required checks and release preflight
+
+The source of truth for required checks, advisory jobs, timeouts, coverage
+floors, and the local gate is
+[`QUALITY_GATES.md`](QUALITY_GATES.md). The branch protection and tag ruleset
+settings are recorded there; the required check names live in
+`.github/required_checks.json` and must match the CI workflow.
+
+The release workflow starts with a `release-preflight` job. It resolves the tag
+commit, reads the check runs for that commit through
+`scripts/check_required_checks.py`, and fails unless every required check is
+present, complete, and `success`. It also verifies that the
+`ANTENNADESK_REQUIRE_SOLVER` gate remains configured in CI and that the solver
+and coverage checks remain in the required manifest. The publish job depends on
+`release-preflight`, so a tag whose required CI is red, pending beyond the
+preflight window, or missing cannot publish. Do not bypass that gate for a
+normal release.
+
 ## Desktop identity
 
 The canonical desktop ID and icon name are both `antennadesk`, matching
@@ -286,23 +304,29 @@ are absent.
 
 ## Release steps
 
-1. Run `uv run ruff check .`.
-2. Run `uv run ruff format --check .`.
-3. Run `uv run mypy`.
-4. Run `uv run mypy --config-file mypy_ui.ini`.
-5. Run `NEC2C=... uv run pytest`.
-6. Update the current-state block in `docs/STATUS.md` (release, schema,
+1. Run the local quality gate from [`QUALITY_GATES.md`](QUALITY_GATES.md):
+   `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`,
+   `uv run mypy --config-file mypy_ui.ini`, and
+   `NEC2C=... ANTENNADESK_REQUIRE_SOLVER=1 uv run pytest`.
+2. Run the coverage gate from [`QUALITY_GATES.md`](QUALITY_GATES.md) with
+   branch coverage and `--precision=2`; keep the package and critical-file
+   floors green and upload `coverage.xml` even on failure. The
+   `ANTENNADESK_REQUIRE_SOLVER=1` flag makes skipped or deselected solver tests
+   fail instead of producing a green gate; the tag preflight verifies that the
+   required solver checks are configured.
+3. Update the current-state block in `docs/STATUS.md` (release, schema,
    container, baseline) and `CHANGELOG.md`; update `__version__`; run
    `uv run pytest tests/unit/test_documentation_truth.py -q`.
-7. Build and test the wheel, AppImage, Debian package, Windows installer, and
+4. Build and test the wheel, AppImage, Debian package, Windows installer, and
    Windows zip.
-8. Tag `v<version>` and push the tag.
-9. Verify the release workflow attached all artifacts and checksums.
-10. Record the candidate gate, visual QA, artifact smoke tests, and checksums in
-    `docs/archive/releases/RELEASE_QA_<version>.md`, and record known limitations and
-    experimental templates in the release notes.
-11. For the initial release, signing may be skipped; keep the SHA-256 checksums
-    and note that signatures are deferred.
+5. Tag `v<version>` and push the tag. Wait for the tag's CI checks and the
+   `release-preflight` job to pass; publish depends on both.
+6. Verify the release workflow attached all artifacts and checksums.
+7. Record the candidate gate, visual QA, artifact smoke tests, and checksums in
+   `docs/archive/releases/RELEASE_QA_<version>.md`, and record known limitations and
+   experimental templates in the release notes.
+8. For the initial release, signing may be skipped; keep the SHA-256 checksums
+   and note that signatures are deferred.
 
 ## Current limitations
 

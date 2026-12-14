@@ -68,7 +68,7 @@ class T2FDDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("t2fd.title"), str(exc))
+            QMessageBox.critical(self, self._translator.t("t2fd.title"), self._validation_text(exc))
             return
         self.accept()
 

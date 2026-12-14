@@ -62,7 +62,9 @@ class BeverageDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("beverage.title"), str(exc))
+            QMessageBox.critical(
+                self, self._translator.t("beverage.title"), self._validation_text(exc)
+            )
             return
         self.accept()
 

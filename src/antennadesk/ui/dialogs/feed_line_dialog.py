@@ -31,6 +31,7 @@ from ..units import (
     length_from_m,
     length_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.form_units import LengthField, LengthFieldSpec
 
 
@@ -259,7 +260,11 @@ class FeedLineDialog(QDialog):
         try:
             self._feed_line = self.feed_line()
         except ValueError as exc:
-            QMessageBox.critical(self, self._translator.t("feed_line.title"), str(exc))
+            QMessageBox.critical(
+                self,
+                self._translator.t("feed_line.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return
         super().accept()
 

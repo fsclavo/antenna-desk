@@ -60,7 +60,7 @@ class LoadedDipoleDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("loaded_dipole.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

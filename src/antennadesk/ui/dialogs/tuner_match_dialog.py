@@ -36,6 +36,7 @@ from ...domain.simulation.result import FrequencyResult, SimulationResult
 from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
+from ..validation_i18n import translate_validation_error
 
 
 @dataclass(frozen=True, slots=True)
@@ -217,7 +218,7 @@ class TunerMatchDialog(QDialog):
                 inductance_max_h=self._l_max.value() * 1e-6,
             )
         except ValueError as exc:
-            self._error.setText(str(exc))
+            self._error.setText(translate_validation_error(exc, self._translator))
             self._table.setRowCount(0)
             return
         topology = self._topology.currentData() or MatchingPreviewTopology.L.value

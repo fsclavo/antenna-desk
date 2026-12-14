@@ -69,6 +69,7 @@ from ..units import (
     length_from_m,
     length_unit_key,
 )
+from ..validation_i18n import translate_validation_error
 from ..widgets.form_units import LengthField, LengthFieldSpec
 
 
@@ -537,7 +538,7 @@ class DesignFromFrequencyDialog(QDialog):
             QMessageBox.warning(
                 self,
                 self._translator.t("design_from_frequency.title"),
-                str(exc),
+                translate_validation_error(exc, self._translator),
             )
             return
         self._show_estimate(self._estimate)

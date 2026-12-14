@@ -811,7 +811,11 @@ class MainWindow(QMainWindow):
         self._locate_solver_action.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon))
 
     def _build_ui(self) -> None:
-        self.setMinimumSize(1_100, 800)
+        # UX83: 1366x768 is a common laptop panel, including 125-150% display
+        # scaling (about 911x512 logical pixels). Keep the splitter content
+        # shrinkable so the toolbar, apply/provenance controls, and status bar
+        # stay reachable without a required 1080p display.
+        self.setMinimumSize(880, 460)
 
         self._form = DipoleForm(self._translator, self._unit_system)
         self._form.changed.connect(self._on_form_changed)
@@ -1507,7 +1511,7 @@ class MainWindow(QMainWindow):
             self._unit_system,
             display_units=DisplayUnits(self._unit_system, self._length_policy),
         )
-        self._geometry.setMinimumHeight(300)
+        self._geometry.setMinimumHeight(100)
         self._hidden_dimension_texts: tuple[str, ...] = ()
         self._geometry_hidden_label = QLabel(self)
         self._geometry_hidden_label.setWordWrap(True)
@@ -1557,7 +1561,7 @@ class MainWindow(QMainWindow):
         geometry_layout.addLayout(geometry_controls)
         geometry_layout.addWidget(self._geometry, 1)
         geometry_layout.addWidget(self._geometry_hidden_label)
-        geometry_container.setMinimumHeight(330)
+        geometry_container.setMinimumHeight(130)
         self._view_combo.currentIndexChanged.connect(self._on_view_mode_changed)
         self._height_combo.currentIndexChanged.connect(self._on_height_scale_changed)
         self._zoom_combo.currentIndexChanged.connect(self._on_zoom_changed)
@@ -2628,6 +2632,17 @@ class MainWindow(QMainWindow):
             self._workflow_measurement_compared.add(self._design_id)
         self._update_workflow_ui()
 
+    def _release_pattern_caches(self) -> None:
+        """Drop pattern arrays when leaving a design or closing the window."""
+
+        self._pattern_pending_run_id = None
+        self._pattern_design_id = None
+        self._pattern_run_id = None
+        if self._pattern_runner.is_running:
+            self._pattern_runner.close(250)
+        if self._session is not None:
+            self._session.release_cached_patterns()
+
     def _pattern_target_for_current_design(self) -> tuple[UUID, UUID] | None:
         if self._session is None or self._design_id is None:
             return None
@@ -2905,11 +2920,13 @@ class MainWindow(QMainWindow):
             self._translator.t("custom.family", value=self._translator.t(f"family.{family.value}"))
         )
         self._custom_generator.setText(self._translator.t("custom.template", value=template))
+        display_units = DisplayUnits(self._unit_system, self._length_policy)
+        total_length = sum(wire.length_m for wire in design.antenna.wires)
         self._custom_summary.setText(
-            self._translator.t(
+            self._translator.t_plural(
                 "custom.summary",
-                count=len(design.antenna.wires),
-                length=f"{sum(wire.length_m for wire in design.antenna.wires):.3f} m",
+                len(design.antenna.wires),
+                length=display_units.format_length(total_length, trim=False),
             )
         )
         self._custom_generator_edit.setVisible(
@@ -3007,6 +3024,8 @@ class MainWindow(QMainWindow):
     def _select_design(self, design_id: UUID) -> None:
         if self._project is None:
             return
+        if self._design_id is not None and self._design_id != design_id:
+            self._release_pattern_caches()
         design = self._project.design_by_id(design_id)
         self._design_id = design_id
         self._form_dirty = False
@@ -3108,7 +3127,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 if previous_id is not None:
                     self._set_variant_combo(previous_id)
                 return
@@ -3171,6 +3192,8 @@ class MainWindow(QMainWindow):
         read_result: ProjectReadResult | None = None,
     ) -> None:
         self._recovery_controller.clear()
+        if self._session is not None:
+            self._release_pattern_caches()
         self._project = project
         self._session = session
         self._reported_run_errors.clear()
@@ -3355,7 +3378,9 @@ class MainWindow(QMainWindow):
         try:
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._last_status_key = "status.design_changed"
         self._update_status_text()
@@ -4044,7 +4069,9 @@ class MainWindow(QMainWindow):
                     return
             spec = self._apply_sweep_override(design, self._base_simulation_spec(design))
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
 
         self._last_result = None
@@ -4083,7 +4110,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         spec = self._with_project_chain(
@@ -4111,7 +4140,9 @@ class MainWindow(QMainWindow):
                 raise ValueError(self._translator.t("error.no_project"))
             design = project.design_by_id(self._design_id)
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
 
         default = self._default_band_default(design)
@@ -4616,7 +4647,9 @@ class MainWindow(QMainWindow):
                     updated_at=project.updated_at,
                 )
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return False
         self._set_project(project, project.designs[0].id, path=None, dirty=True)
         self._sidebar_tabs.setCurrentWidget(self._design_tab)
@@ -4743,7 +4776,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         availability = optimizer_availability(design.parameters)
@@ -4778,7 +4813,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         availability = optimizer_availability(design.parameters)
@@ -4810,7 +4847,9 @@ class MainWindow(QMainWindow):
             self._form_dirty = True
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._last_status_key = "status.parameter_sweep_applied"
         self._update_status_text()
@@ -4828,7 +4867,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         availability = optimizer_availability(design.parameters)
@@ -4860,7 +4901,9 @@ class MainWindow(QMainWindow):
             self._form_dirty = True
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._last_status_key = "status.guided_experiment_applied"
         self._update_status_text()
@@ -4890,7 +4933,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         adapter = adapter_for(design.parameters)
@@ -4920,7 +4965,9 @@ class MainWindow(QMainWindow):
             self._form_dirty = True
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._last_status_key = "status.tuning_applied"
         self._update_status_text()
@@ -5153,7 +5200,9 @@ class MainWindow(QMainWindow):
             updated_design = design.with_parameters(parameters)
             self._project = self._project.with_design(updated_design, updated_at=utc_now())
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._loads = updated_design.antenna.loads
         self._form_dirty = False
@@ -5235,7 +5284,9 @@ class MainWindow(QMainWindow):
             updated_design = design.with_parameters(dialog.result_parameters())
             self._project = self._project.with_design(updated_design, updated_at=utc_now())
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._loads = updated_design.antenna.loads
         self._form_dirty = False
@@ -5259,9 +5310,7 @@ class MainWindow(QMainWindow):
             return
         design = self._project.design_by_id(self._design_id)
         if not isinstance(design.parameters, CustomAntennaParameters):
-            self._show_error(
-                self._translator.t("error.invalid_design", message="not a custom antenna")
-            )
+            self._show_error(self._translator.t("error.not_custom"))
             return
         dialog = CustomAntennaDialog(
             self._translator,
@@ -5275,7 +5324,9 @@ class MainWindow(QMainWindow):
             updated_design = design.with_parameters(dialog.result_parameters())
             self._project = self._project.with_design(updated_design, updated_at=utc_now())
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._loads = updated_design.antenna.loads
         self._form_dirty = False
@@ -5309,7 +5360,9 @@ class MainWindow(QMainWindow):
         try:
             change = change_template_selection(self._catalog_context(), selected)
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         if change is None:
             return
@@ -5367,7 +5420,9 @@ class MainWindow(QMainWindow):
                 )
                 self._feed_line = feed_line
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._invalidate_design_result(self._design_id)
         self._mark_project_dirty()
@@ -5390,7 +5445,9 @@ class MainWindow(QMainWindow):
         try:
             band_default = default_band_plan(reference.parameters)
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         created = self._create_project_from_parameters(
             reference.parameters,
@@ -5446,7 +5503,9 @@ class MainWindow(QMainWindow):
         try:
             selection = new_antenna_selection(self._catalog_context(), key)
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         if selection is None:
             return
@@ -5747,7 +5806,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         filename, _ = QFileDialog.getSaveFileName(
             self,
@@ -6085,7 +6146,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         source = self._project.design_by_id(self._design_id)
         default_name = self._unique_variant_name(
@@ -6108,7 +6171,9 @@ class MainWindow(QMainWindow):
                 )
             )
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         new_id = updated.designs[-1].id
         self._project = updated
@@ -6141,7 +6206,9 @@ class MainWindow(QMainWindow):
                 )
             )
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._project = updated
         self._mark_project_dirty()
@@ -6175,7 +6242,9 @@ class MainWindow(QMainWindow):
                 )
             )
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._invalidate_design_result(design.id)
         self._project = updated
@@ -6195,7 +6264,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         if not supports_estimation(design.parameters):
@@ -6228,7 +6299,9 @@ class MainWindow(QMainWindow):
             updated_design = design.with_parameters(parameters, provenance=provenance)
             self._project = self._project.with_design(updated_design, updated_at=utc_now())
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._invalidate_design_result(self._design_id)
         self._mark_project_dirty()
@@ -6251,7 +6324,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         if not supports_frequency_scaling(design.parameters):
@@ -6272,7 +6347,9 @@ class MainWindow(QMainWindow):
             updated_design = design.with_parameters(parameters)
             self._project = self._project.with_design(updated_design, updated_at=utc_now())
         except (UnsupportedFrequencyScaleError, ValueError, TypeError) as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self._invalidate_design_result(self._design_id)
         self._mark_project_dirty()
@@ -6397,7 +6474,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return None
         return self._project.design_by_id(self._design_id), self._solver
 
@@ -6416,7 +6495,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         band_plan = self._current_band_plan(design)
@@ -6505,7 +6586,9 @@ class MainWindow(QMainWindow):
                     updated_at=utc_now(),
                 )
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         updated_design = self._project.design_by_id(self._design_id)
         summary = result.summary if result is not None else None
@@ -6569,7 +6652,9 @@ class MainWindow(QMainWindow):
             self._form_dirty = True
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self.simulate()
 
@@ -6604,7 +6689,9 @@ class MainWindow(QMainWindow):
             self._form_dirty = True
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self.simulate()
 
@@ -6635,7 +6722,9 @@ class MainWindow(QMainWindow):
             self._form_dirty = True
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self.simulate()
 
@@ -6666,7 +6755,9 @@ class MainWindow(QMainWindow):
             self._form_dirty = True
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self.simulate()
 
@@ -6696,7 +6787,9 @@ class MainWindow(QMainWindow):
             self._form_dirty = True
             self._apply_fields()
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return
         self.simulate()
 
@@ -6856,7 +6949,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         dialog = LoadsDialog(
@@ -6885,7 +6980,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         dialog = TransmissionLinesDialog(
@@ -6929,7 +7026,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         report = self._preflight_report_for_current_design()
         if report is None:
@@ -7005,7 +7104,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         dialog = BomCostsDialog(
@@ -7037,7 +7138,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         result = self._simulation_results.get(self._design_id)
@@ -7421,7 +7524,9 @@ class MainWindow(QMainWindow):
             spec = self._apply_sweep_override(design, self._base_simulation_spec(design))
             spec = self._with_project_chain(design.parameters, spec)
         except Exception as exc:
-            self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+            self._show_error(
+                self._translator.t("error.invalid_design", message=self._validation_text(exc))
+            )
             return None
         solver_metadata = None
         if self._solver is not None:
@@ -7797,7 +7902,9 @@ class MainWindow(QMainWindow):
             try:
                 self._apply_fields()
             except Exception as exc:
-                self._show_error(self._translator.t("error.invalid_design", message=str(exc)))
+                self._show_error(
+                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
+                )
                 return
         design = self._project.design_by_id(self._design_id)
         dimensions = managed_dimensions(design.parameters)
@@ -7848,6 +7955,11 @@ class MainWindow(QMainWindow):
             self._translator.t("app.title"),
             self._translator.t("app.about", version=__version__),
         )
+
+    def _validation_text(self, error: BaseException) -> str:
+        from .validation_i18n import translate_validation_error
+
+        return translate_validation_error(error, self._translator)
 
     def _show_error(self, message: str) -> None:
         QMessageBox.critical(
@@ -7902,6 +8014,7 @@ class MainWindow(QMainWindow):
             close = getattr(self._solver, "close", None)
             if callable(close):
                 close()
+            self._release_pattern_caches()
             self._recovery_controller.close()
             self._recovery_controller.clear()
             self._undo_stack.clear()

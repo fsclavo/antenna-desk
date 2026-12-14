@@ -17,7 +17,7 @@ from ..domain.antennas.zepp import (
     parallel_wire_impedance_ohm,
 )
 from ..presentation.units import DisplayUnits
-from .formatting import format_length, ground_text, render_note
+from .formatting import format_length, format_lengths, ground_text, render_note
 from .localization import Labeler
 
 
@@ -70,11 +70,11 @@ def loaded_dipole_construction_section(
 ) -> MatchedWireConstructionSection:
     coil_note = (
         tr(
-            "Fit two {inductance:.3f} µH loading coils at {offset:.4f} m either "
+            "Fit two {inductance:.3f} µH loading coils at {offset} either "
             "side of the feed; each coil has {resistance:.3f} Ω series "
             "resistance.",
             inductance=parameters.loading_coil_inductance_h * 1e6,
-            offset=parameters.link_offset_m,
+            offset=format_length(parameters.link_offset_m, display_units),
             resistance=parameters.loading_coil_resistance_ohm,
         )
         if parameters.coil_active
@@ -144,10 +144,14 @@ def fan_dipole_construction_section(
     display_units: DisplayUnits | None,
     tr: Labeler,
 ) -> MatchedWireConstructionSection:
-    lengths = ", ".join(f"{element.length_m:.4f} m" for element in parameters.elements)
+    lengths = format_lengths(
+        (element.length_m for element in parameters.elements),
+        display_units,
+    )
     angles = ", ".join(f"{element.included_angle_deg:.1f}°" for element in parameters.elements)
-    end_heights = ", ".join(
-        f"{parameters.element_end_height_m(element):.4f} m" for element in parameters.elements
+    end_heights = format_lengths(
+        (parameters.element_end_height_m(element) for element in parameters.elements),
+        display_units,
     )
     feed_rows = f"""
 <tr><th>Pairs</th><td>{len(parameters.elements)}</td></tr>
@@ -187,7 +191,7 @@ def transmission_line_doublet_summary_rows(
         (
             "Matching line",
             f"{parameters.line_impedance_ohm:g} Ω, "
-            f"{parameters.line_length_m:.4f} m, "
+            f"{format_length(parameters.line_length_m, display_units)}, "
             f"vf={parameters.line_velocity_factor:.3f}",
         ),
         ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),

@@ -24,6 +24,7 @@ from antennadesk.domain.simulation.segmentation import SegmentationPolicy
 from antennadesk.domain.simulation.spec import SimulationSpec
 from antennadesk.importers.mmana import parse_mmana_file
 from antennadesk.simulation.nec2.solver import Nec2cSolver
+from support.solver_gate import requires_solver
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = REPO_ROOT / "reference_data.manifest.json"
@@ -36,10 +37,6 @@ ENTRIES = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]
 CASES = [pytest.param(entry["path"], id=Path(entry["path"]).stem) for entry in ENTRIES]
 
 NEC2C = os.environ.get("NEC2C")
-requires_solver = pytest.mark.skipif(
-    not NEC2C or not Path(NEC2C).is_file(),
-    reason="NEC2C must point to a nec2c executable",
-)
 
 
 def _parameters(relative_path: str):

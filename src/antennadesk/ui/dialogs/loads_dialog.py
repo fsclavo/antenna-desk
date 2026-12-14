@@ -28,6 +28,7 @@ from ..fonts import scaled_dialog_size
 from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 from ..units import UnitSystem, length_from_m, length_to_m, length_unit_key
+from ..validation_i18n import translate_validation_error
 from .component_calculator_dialog import (
     CalculatorKind,
     CalculatorSeed,
@@ -240,7 +241,11 @@ class LoadsDialog(QDialog):
                 capacitance_f=self._capacitance.value() * 1e-12,
             )
         except ValueError as exc:
-            QMessageBox.critical(self, self._translator.t("loads.title"), str(exc))
+            QMessageBox.critical(
+                self,
+                self._translator.t("loads.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return
         self._loads.append(load)
         self._refresh()
@@ -272,7 +277,11 @@ class LoadsDialog(QDialog):
                 capacitance_f=capacitance_f,
             )
         except ValueError as exc:
-            QMessageBox.critical(self, self._translator.t("loads.title"), str(exc))
+            QMessageBox.critical(
+                self,
+                self._translator.t("loads.title"),
+                translate_validation_error(exc, self._translator),
+            )
             return
         self._loads.append(load)
         self._refresh()

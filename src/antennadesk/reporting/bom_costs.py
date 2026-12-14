@@ -5,11 +5,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 from ..domain.projects.project import DesignVariant, Project
+from ..presentation.units import DisplayUnits, LengthUnit
 from .construction_package import hardware_bom_items
 from .localization import Labeler, identity_labeler
 from .wire_schedule import conductor_bom_rows
+
+_LENGTH_UNITS = frozenset({"mm", "cm", "m", "in", "ft"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,3 +108,22 @@ def format_cost(amount: float | None, currency: str) -> str:
     if amount is None:
         return "—"
     return f"{amount:.2f} {currency}".strip()
+
+
+def convert_unit_cost(
+    amount: float | None,
+    source_unit: str,
+    target_unit: str,
+) -> float | None:
+    """Convert a per-metre cost to the report's displayed length unit.
+
+    Line totals stay unchanged because they describe the whole BOM line. The
+    project still stores manual costs per canonical metre.
+    """
+
+    if amount is None or source_unit == target_unit:
+        return amount
+    if source_unit != "m" or target_unit not in _LENGTH_UNITS:
+        return amount
+    unit = cast(LengthUnit, target_unit)
+    return amount * DisplayUnits.meters_per_unit(unit)

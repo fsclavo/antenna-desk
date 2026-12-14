@@ -55,7 +55,7 @@ class HexbeamDialog(FormDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("hexbeam.title"),
-                str(exc),
+                self._validation_text(exc),
             )
             return
         self.accept()

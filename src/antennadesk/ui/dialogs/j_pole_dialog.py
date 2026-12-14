@@ -57,7 +57,9 @@ class JPoleDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("j_pole.title"), str(exc))
+            QMessageBox.critical(
+                self, self._translator.t("j_pole.title"), self._validation_text(exc)
+            )
             return
         self.accept()
 

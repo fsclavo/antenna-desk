@@ -1,0 +1,14 @@
+{
+  "required_checks": [
+    "Quality (Linux, Python 3.12)",
+    "Tests (ubuntu-latest, Python 3.11)",
+    "Tests (ubuntu-latest, Python 3.12)",
+    "Tests (ubuntu-latest, Python 3.13)",
+    "Tests (windows-latest, Python 3.12)",
+    "Tests (windows-latest, Python 3.13)",
+    "Tests (windows-latest, Python 3.11, non-UI)",
+    "Coverage (Linux, with solver)",
+    "Solver integration (Linux)",
+    "Solver integration (Windows)"
+  ]
+}

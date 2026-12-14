@@ -18,6 +18,8 @@ from ..domain.projects.construction import (
     ConstructionRecord,
 )
 from ..domain.projects.project import DesignVariant, Project
+from ..presentation.units import DisplayUnits
+from .formatting import format_length
 from .localization import Labeler, identity_labeler
 
 BEAM_TYPES = frozenset(
@@ -58,9 +60,26 @@ class HardwareBomRow:
     note: str
 
 
+def _as_built_length(
+    value_m: float | None,
+    display_units: DisplayUnits | None,
+    *,
+    signed: bool = False,
+) -> str:
+    if value_m is None:
+        return "—"
+    if display_units is None:
+        return f"{value_m:+.3f} m" if signed else f"{value_m:.3f} m"
+    text = display_units.format_length(value_m, trim=False)
+    if signed and value_m > 0.0:
+        return f"+{text}"
+    return text
+
+
 def as_built_rows(
     record: ConstructionRecord | None,
     labeler: Labeler | None = None,
+    display_units: DisplayUnits | None = None,
 ) -> tuple[tuple[str, str, str, str, str], ...]:
     """Return measured dimension rows for the construction sheet."""
 
@@ -69,15 +88,15 @@ def as_built_rows(
     tr = labeler or identity_labeler
     rows: list[tuple[str, str, str, str, str]] = []
     for dimension in record.dimensions:
-        design = (
-            f"{dimension.design_value_m:.3f} m" if dimension.design_value_m is not None else "—"
-        )
-        actual = (
-            f"{dimension.actual_value_m:.3f} m" if dimension.actual_value_m is not None else "—"
-        )
+        design = _as_built_length(dimension.design_value_m, display_units)
+        actual = _as_built_length(dimension.actual_value_m, display_units)
         difference = "—"
         if dimension.design_value_m is not None and dimension.actual_value_m is not None:
-            difference = f"{dimension.actual_value_m - dimension.design_value_m:+.3f} m"
+            difference = _as_built_length(
+                dimension.actual_value_m - dimension.design_value_m,
+                display_units,
+                signed=True,
+            )
         rows.append(
             (
                 dimension.label,
@@ -278,23 +297,61 @@ def hardware_bom_items(
     return tuple(rows)
 
 
+def hardware_bom_display_items(
+    project: Project,
+    design: DesignVariant,
+    labeler: Labeler | None = None,
+    display_units: DisplayUnits | None = None,
+) -> tuple[tuple[str, str, str, str, str], ...]:
+    """Return key-preserving hardware BOM rows in the report length unit.
+
+    Quantities measured in metres share one table unit so the Unit column is
+    internally consistent. The canonical ``hardware_bom_items`` rows are left
+    untouched for cost calculations and machine-readable exports.
+    """
+
+    tr = labeler or identity_labeler
+    items = hardware_bom_items(project, design)
+    length_values = [float(row.quantity) for row in items if row.unit == "m"]
+    table_unit = display_units.table_unit(length_values) if display_units is not None else "m"
+    rows: list[tuple[str, str, str, str, str]] = []
+    for row in items:
+        quantity = row.quantity
+        unit = row.unit
+        if display_units is not None and unit == "m":
+            quantity = display_units.format_number(
+                float(quantity),
+                unit=table_unit,
+                trim=False,
+            )
+            unit = table_unit
+        rows.append((row.key, tr(row.label), quantity, unit, tr(row.note)))
+    return tuple(rows)
+
+
 def hardware_bom_rows(
     project: Project,
     design: DesignVariant,
     labeler: Labeler | None = None,
+    display_units: DisplayUnits | None = None,
 ) -> tuple[tuple[str, str, str, str], ...]:
     """Return the translated practical hardware BOM for the design."""
 
-    tr = labeler or identity_labeler
     return tuple(
-        (tr(row.label), row.quantity, row.unit, tr(row.note))
-        for row in hardware_bom_items(project, design)
+        (label, quantity, unit, note)
+        for _key, label, quantity, unit, note in hardware_bom_display_items(
+            project,
+            design,
+            labeler,
+            display_units,
+        )
     )
 
 
 def coil_trap_rows(
     design: DesignVariant,
     labeler: Labeler | None = None,
+    display_units: DisplayUnits | None = None,
 ) -> tuple[tuple[str, str, str, str, str, str, str], ...]:
     """Return target values for every loading coil and trap."""
 
@@ -313,7 +370,7 @@ def coil_trap_rows(
             (
                 kind,
                 load.wire_id,
-                f"{load.offset_m:.3f} m",
+                format_length(load.offset_m, display_units, decimals=3),
                 f"{load.inductance_h * 1e6:.3f} µH",
                 capacitance,
                 f"{load.resistance_ohm:.3f} Ω",

@@ -1006,6 +1006,58 @@ def test_round_trip_with_a_simulation_run(
     assert run.result.spec.pattern_frequencies_hz == (6_900_000.0,)
 
 
+def _duplicate_frequency_result(*, far_field_indices: tuple[int, ...]) -> SimulationResult:
+    base = _rich_result()
+    first, second = base.frequencies
+    duplicate_hz = 7_000_000.0
+    pattern = first.far_field
+    frequencies = tuple(
+        replace(
+            frequency,
+            frequency_hz=duplicate_hz,
+            far_field=pattern if index in far_field_indices else (),
+        )
+        for index, frequency in enumerate((first, second))
+    )
+    return replace(base, frequencies=frequencies)
+
+
+@pytest.mark.parametrize(
+    "far_field_indices",
+    [
+        pytest.param((0, 1), id="far-field-in-both"),
+        pytest.param((1,), id="far-field-in-second-only"),
+    ],
+)
+def test_duplicate_run_frequencies_with_far_field_are_rejected_before_save(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+    far_field_indices: tuple[int, ...],
+) -> None:
+    from antennadesk.application.use_cases.record_simulation_run import (
+        RecordSimulationRun,
+        RecordSimulationRunCommand,
+    )
+
+    path = tmp_path / "existing.antennadesk"
+    repository.save(sample_project, path)
+    original = path.read_bytes()
+    project = RecordSimulationRun().execute(
+        RecordSimulationRunCommand(
+            project=sample_project,
+            design_id=sample_project.designs[0].id,
+            result=_duplicate_frequency_result(far_field_indices=far_field_indices),
+            created_at=sample_project.updated_at + timedelta(minutes=1),
+        )
+    )
+
+    with pytest.raises(ProjectFormatError, match="duplicate frequency_hz"):
+        repository.save(project, path)
+
+    assert path.read_bytes() == original
+
+
 def test_serialized_size_matches_written_file(
     repository: ProjectContainerRepository,
     sample_project: Project,
@@ -1995,6 +2047,35 @@ def _project_with_runs(
     return project
 
 
+def test_open_session_rejects_the_total_expanded_limit_before_reading_runs(
+    repository: ProjectContainerRepository,
+    sample_project: Project,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = _project_with_runs(sample_project, count=2)
+    path = tmp_path / "expanded-limit.antennadesk"
+    repository.save(project, path)
+    with zipfile.ZipFile(path) as archive:
+        manifest_info = next(
+            info for info in archive.infolist() if info.filename == "manifest.json"
+        )
+        manifest_bytes = archive.read(manifest_info)
+    manifest = json.loads(manifest_bytes)
+    expanded = len(manifest_bytes) + sum(
+        entry["uncompressed_bytes"] for entry in manifest["entries"]
+    )
+    monkeypatch.setattr(container_module, "MAX_PROJECT_UNCOMPRESSED_BYTES", expanded - 1)
+
+    def fail_if_run_payloads_are_read(data: dict[str, bytes]) -> object:
+        raise AssertionError("open_session must reject before reading deferred runs")
+
+    monkeypatch.setattr(repository, "_read_runs", fail_if_run_payloads_are_read)
+
+    with pytest.raises(ProjectTooLargeError, match="when expanded"):
+        repository.open_session(path)
+
+
 def test_open_session_keeps_runs_lazy(
     repository: ProjectContainerRepository,
     sample_project: Project,
@@ -2197,6 +2278,9 @@ def test_session_release_cached_patterns_reloads_on_demand(
     session.release_cached_patterns()
     assert session.cached_runs() == {}
     assert session.pattern_state(run.id) is PatternAvailability.NOT_LOADED
+    summary = session.load_run_without_patterns(run.id)
+    assert summary != loaded
+    assert all(not frequency.far_field for frequency in summary.result.frequencies)
     assert session.load_run(run.id) == loaded
 
 

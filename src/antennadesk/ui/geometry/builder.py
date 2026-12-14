@@ -3721,7 +3721,7 @@ def _summary(
             )
         parts.extend(
             [
-                f"{len(model.wires)} {translator.t('geometry.wires')}",
+                f"{len(model.wires)} {translator.t_plural('geometry.wires', len(model.wires))}",
                 f"{translator.t('field.height').lower()} "
                 f"{_format_length(max_z, translator, display_units)}",
             ]
@@ -4380,13 +4380,17 @@ def _summary(
                 f"{translator.t('field.length').lower()} "
                 f"{_format_length(longest.length_m, translator, display_units)}"
                 if longest is not None
-                else f"{len(model.wires)} {translator.t('geometry.wires')}",
+                else (
+                    f"{len(model.wires)} {translator.t_plural('geometry.wires', len(model.wires))}"
+                ),
                 f"{translator.t('field.height').lower()} "
                 f"{_format_length(max_z, translator, display_units)}",
                 f"{translator.t('g5rv.line_impedance').lower()} "
                 f"{line.characteristic_impedance_ohm:g} Ω"
                 if line is not None
-                else f"{translator.t('geometry.wires')} {len(model.wires)}",
+                else (
+                    f"{translator.t_plural('geometry.wires', len(model.wires))} {len(model.wires)}"
+                ),
             ]
         )
     elif isinstance(parameters, EndFedParameters) or antenna_type == ANTENNA_TYPE_ENDFED:
@@ -4598,7 +4602,7 @@ def _summary(
     else:
         parts.extend(
             [
-                f"{len(model.wires)} {translator.t('geometry.wires')}",
+                f"{len(model.wires)} {translator.t_plural('geometry.wires', len(model.wires))}",
                 f"{translator.t('field.height').lower()} "
                 f"{_format_length(max_z, translator, display_units)}",
             ]

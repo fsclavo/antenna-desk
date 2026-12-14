@@ -53,6 +53,7 @@ def _notes_text(
     project: Project,
     design: DesignVariant,
     translator: Translator,
+    display_units: DisplayUnits | None = None,
 ) -> str:
     record = project.construction_record
     lines = [
@@ -65,17 +66,23 @@ def _notes_text(
     for label, design_value, actual_value, difference, notes in as_built_rows(
         record,
         translator.report,
+        display_units,
     ):
         lines.append(f"- {label}: {design_value} -> {actual_value} ({difference}) {notes}")
     lines.extend(("", translator.t("construction.hardware_bom")))
-    for item, quantity, unit, note in hardware_bom_rows(project, design, translator.report):
+    for item, quantity, unit, note in hardware_bom_rows(
+        project,
+        design,
+        translator.report,
+        display_units,
+    ):
         lines.append(f"- {item}: {quantity} {unit} · {note}")
     if project.bom_costs is not None:
         total = bom_cost_total(bom_cost_entries(project, design, translator.report))
         lines.append(
             f"- {translator.report('BOM total')}: {format_cost(total, project.bom_costs.currency)}"
         )
-    coil_rows = coil_trap_rows(design, translator.report)
+    coil_rows = coil_trap_rows(design, translator.report, display_units)
     if coil_rows:
         lines.extend(("", translator.t("construction.coils_traps")))
         for kind, wire_id, position, inductance, capacitance, resistance, note in coil_rows:
@@ -170,7 +177,7 @@ def write_construction_package(
         write_wire_schedule_csv(design, root / "wire-schedule.csv")
         write_bom_csv(design, root / "bom.csv", costs=project.bom_costs)
         notes_path.write_text(
-            _notes_text(project, design, translator),
+            _notes_text(project, design, translator, display_units),
             encoding="utf-8",
             newline="\n",
         )

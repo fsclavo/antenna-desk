@@ -17,6 +17,7 @@ from antennadesk.domain.design.preflight import (
     PreflightReport,
 )
 from antennadesk.domain.projects.project import Project
+from antennadesk.presentation.units import DisplayUnits, LengthPolicy, UnitSystem
 from antennadesk.ui.construction_package import write_construction_package
 from antennadesk.ui.i18n import Language, Translator
 
@@ -55,6 +56,34 @@ def test_construction_package_contains_html_pdf_csv_and_notes(
     assert "Hardware BOM" in notes
     assert "check_dimensions" not in notes
     assert "[x]" in notes or "[ ]" in notes
+
+
+def test_construction_package_human_files_follow_imperial_units(
+    qtbot: QtBot,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "package-imperial.zip"
+
+    write_construction_package(
+        Translator(Language.ENGLISH),
+        sample_project,
+        sample_project.designs[0],
+        None,
+        path,
+        display_units=DisplayUnits(UnitSystem.IMPERIAL, LengthPolicy.AUTO),
+    )
+
+    with ZipFile(path) as archive:
+        html = archive.read("construction-sheet.html").decode("utf-8")
+        notes = archive.read("build-notes.txt").decode("utf-8")
+        bom_csv = archive.read("bom.csv").decode("utf-8")
+    assert "Hardware BOM" in html
+    assert " ft" in html
+    assert " ft</td>" in html
+    assert " ft" in notes
+    assert "total_length_m" in bom_csv
+    assert "20.000000" in bom_csv
 
 
 def test_construction_package_adds_a_preflight_file(

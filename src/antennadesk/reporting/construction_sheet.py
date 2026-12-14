@@ -43,13 +43,19 @@ from ..domain.projects.project import DesignVariant, Project
 from ..domain.simulation.metrics import measure_swr_bandwidth
 from ..domain.simulation.resonance import find_resonances
 from ..domain.simulation.result import FrequencyResult, SimulationResult
-from ..presentation.units import DisplayUnits, LengthPolicy, UnitSystem
-from .bom_costs import bom_cost_entries, bom_cost_total, format_cost, hardware_cost_key
+from ..presentation.units import DisplayUnits, LengthPolicy, LengthUnit, UnitSystem
+from .bom_costs import (
+    bom_cost_entries,
+    bom_cost_total,
+    convert_unit_cost,
+    format_cost,
+    hardware_cost_key,
+)
 from .construction_package import (
     as_built_rows,
     checklist_rows,
     coil_trap_rows,
-    hardware_bom_items,
+    hardware_bom_display_items,
 )
 from .design_summary import (
     design_evidence_rows,
@@ -361,19 +367,31 @@ def render_construction_sheet(
     cost_entries = {entry.key: entry for entry in bom_cost_entries(project, design, tr)}
     costs = project.bom_costs
     currency = costs.currency if costs is not None else ""
+    conductor_rows = conductor_bom_rows(antenna)
+    conductor_unit: LengthUnit = (
+        display_units.table_unit(row.total_length_m for row in conductor_rows)
+        if display_units is not None
+        else "m"
+    )
     conductor_cost_headers = (
-        "<th>Unit cost / m</th><th>Line total</th>" if costs is not None else ""
+        f"<th>Unit cost / {conductor_unit}</th><th>Line total</th>" if costs is not None else ""
     )
     hardware_cost_headers = "<th>Unit cost</th><th>Line total</th>" if costs is not None else ""
 
-    def _cost_cells(entry_key: str) -> str:
+    def _table_length(value_m: float, unit: LengthUnit) -> str:
+        if display_units is None:
+            return _length(value_m, None)
+        return display_units.format_length(value_m, unit=unit, trim=False)
+
+    def _cost_cells(entry_key: str, source_unit: str, display_unit: str) -> str:
         if costs is None:
             return ""
         entry = cost_entries.get(entry_key)
         if entry is None:
             return '<td class="num">—</td><td class="num">—</td>'
+        unit_cost = convert_unit_cost(entry.unit_cost, source_unit, display_unit)
         return (
-            f'<td class="num">{_escape(format_cost(entry.unit_cost, currency))}</td>'
+            f'<td class="num">{_escape(format_cost(unit_cost, currency))}</td>'
             f'<td class="num">{_escape(format_cost(entry.line_total, currency))}</td>'
         )
 
@@ -382,10 +400,10 @@ def render_construction_sheet(
         f"<td>{_escape(tr(row.material))}</td>"
         f'<td class="num">Ø{row.diameter_mm:.3f} mm</td>'
         f'<td class="num">{row.wire_count}</td>'
-        f'<td class="num">{_length(row.total_length_m, display_units)}</td>'
-        f"{_cost_cells(row.cost_key)}"
+        f'<td class="num">{_table_length(row.total_length_m, conductor_unit)}</td>'
+        f"{_cost_cells(row.cost_key, 'm', conductor_unit)}"
         "</tr>"
-        for row in conductor_bom_rows(antenna)
+        for row in conductor_rows
     )
     bom_summary = "".join(
         f"<tr><th>{_escape(label)}</th><td>{_escape(value)}</td></tr>"
@@ -419,6 +437,7 @@ def render_construction_sheet(
             for label, design_value, actual_value, difference, notes in as_built_rows(
                 record,
                 tr,
+                display_units,
             )
         )
         notes = (
@@ -439,16 +458,25 @@ def render_construction_sheet(
 </tbody>
 </table>
 """
-    hardware_values = "".join(
-        "<tr>"
-        f"<td>{_escape(tr(row.label))}</td>"
-        f"<td>{_escape(row.quantity)}</td>"
-        f"<td>{_escape(row.unit)}</td>"
-        f"<td>{_escape(tr(row.note))}</td>"
-        f"{_cost_cells(hardware_cost_key(row.key))}"
-        "</tr>"
-        for row in hardware_bom_items(project, design)
-    )
+    hardware_parts: list[str] = []
+    for key, label, quantity, unit, note in hardware_bom_display_items(
+        project,
+        design,
+        tr,
+        display_units,
+    ):
+        cost_key = hardware_cost_key(key)
+        source_unit = cost_entries[cost_key].unit if cost_key in cost_entries else "pcs"
+        hardware_parts.append(
+            "<tr>"
+            f"<td>{_escape(label)}</td>"
+            f"<td>{_escape(quantity)}</td>"
+            f"<td>{_escape(unit)}</td>"
+            f"<td>{_escape(note)}</td>"
+            f"{_cost_cells(cost_key, source_unit, unit)}"
+            "</tr>"
+        )
+    hardware_values = "".join(hardware_parts)
     hardware_section = f"""
 <h2>Hardware BOM</h2>
 <table class="schedule">
@@ -480,6 +508,7 @@ def render_construction_sheet(
         for kind, wire_id, position, inductance, capacitance, resistance, note in coil_trap_rows(
             design,
             tr,
+            display_units,
         )
     )
     coil_section = (
@@ -591,8 +620,8 @@ def render_construction_sheet(
             tr("retained; project network overrides") if resolution.project_active else tr("active")
         )
         counterpoise = (
-            f"{parameters.counterpoise_length_m:.4f} m at "
-            f"{parameters.effective_return_height_m:.4f} m"
+            f"{_length(parameters.counterpoise_length_m, display_units)} at "
+            f"{_length(parameters.effective_return_height_m, display_units)}"
             if parameters.counterpoise_active
             else tr("none")
         )
@@ -725,41 +754,26 @@ def render_construction_sheet(
                 counterpoise=counterpoise,
             )
         if parameters.bend_active:
-            construction_note += (
-                "<p>"
-                + _escape(
-                    tr(
-                        "The bend is a 90° corner at {vertical} m from the feed. Use one "
-                        "continuous conductor and keep the corner mechanically supported; "
-                        "the model uses a sharp corner.",
-                        vertical=f"{parameters.bend_vertical_length_m:.4f}",
-                    )
-                )
-                + "</p>"
+            construction_note += _note(
+                tr,
+                "The bend is a 90° corner at {vertical} m from the feed. Use one "
+                "continuous conductor and keep the corner mechanically supported; "
+                "the model uses a sharp corner.",
+                vertical=f"{parameters.bend_vertical_length_m:.4f}",
             )
         if parameters.feed_section_active:
-            construction_note += (
-                "<p>"
-                + _escape(
-                    tr(
-                        "The first {length} m is a fixed feed section of the same wire; "
-                        "do not cut a separate conductor.",
-                        length=f"{parameters.feed_section_length_m:.4f}",
-                    )
-                )
-                + "</p>"
+            construction_note += _note(
+                tr,
+                "The first {length} m is a fixed feed section of the same wire; "
+                "do not cut a separate conductor.",
+                length=f"{parameters.feed_section_length_m:.4f}",
             )
         if parameters.installation_return_active:
-            construction_note += (
-                "<p>"
-                + _escape(
-                    tr(
-                        "The {length} m installation return is a model proxy for the "
-                        "coax/mast/earth path, not a physical radial.",
-                        length=f"{parameters.installation_return_length_m:.4f}",
-                    )
-                )
-                + "</p>"
+            construction_note += _note(
+                tr,
+                "The {length} m installation return is a model proxy for the "
+                "coax/mast/earth path, not a physical radial.",
+                length=f"{parameters.installation_return_length_m:.4f}",
             )
         if parameters.matching_network_active:
             if resolution.project_active:
@@ -1036,7 +1050,8 @@ def render_construction_sheet(
                     isolation=f"{parameters.feed.characteristic_impedance_ohm:.1f}",
                     design=f"{parameters.splitter_design_frequency_hz / 1_000_000.0:.4f}",
                     lengths=", ".join(
-                        f"L{index + 1} {parameters.feed.line_length_for_level(index):.4f} m"
+                        f"L{index + 1} "
+                        f"{_length(parameters.feed.line_length_for_level(index), display_units)}"
                         for index in range(parameters.count)
                     ),
                     velocity=f"{parameters.feed.velocity_factor:.3f}",
@@ -1131,10 +1146,10 @@ def render_construction_sheet(
                 f"<tr><th>Feed transformer</th><td>{parameters.transformer_ratio:g}:1</td></tr>"
             )
             folded_note = tr(
-                " The driven element is folded with {spacing:.4f} m spacing and "
+                " The driven element is folded with {spacing} spacing and "
                 "two end connectors. Feed one conductor at its center; the second "
                 "conductor remains passive.",
-                spacing=parameters.driven_fold_spacing_m,
+                spacing=_length(parameters.driven_fold_spacing_m, display_units),
             )
             if parameters.transformer_ratio != 1.0:
                 folded_note += tr(
@@ -1150,10 +1165,10 @@ def render_construction_sheet(
 <tr><th>Hairpin spacing</th><td>{_length(parameters.match_spacing_m, display_units)}</td></tr>
 """
             match_note = tr(
-                " A beta/hairpin stub is connected across the {spacing:.4f} m "
-                "driven-element gap and shorted {length:.4f} m along the boom.",
-                spacing=parameters.match_spacing_m,
-                length=parameters.match_length_m,
+                " A beta/hairpin stub is connected across the {spacing} "
+                "driven-element gap and shorted {length} along the boom.",
+                spacing=_length(parameters.match_spacing_m, display_units),
+                length=_length(parameters.match_length_m, display_units),
             )
         feed_rows = f"""
 <tr><th>Elements</th><td>{len(parameters.elements)}</td></tr>

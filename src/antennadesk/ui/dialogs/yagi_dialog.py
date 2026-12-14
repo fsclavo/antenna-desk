@@ -72,7 +72,7 @@ class YagiDialog(FormDialogFrame):
         try:
             self._parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("yagi.title"), str(exc))
+            QMessageBox.critical(self, self._translator.t("yagi.title"), self._validation_text(exc))
             return
         self.accept()
 

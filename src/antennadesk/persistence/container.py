@@ -47,6 +47,7 @@ from ..application.project_session import (
 )
 from ..domain.projects.project import Project
 from ..domain.simulation.run import SimulationRun
+from ..durability import fsync_directory
 from .constants import (
     CONTAINER_FORMAT,
     CONTAINER_VERSION,
@@ -338,6 +339,7 @@ class ProjectContainerRepository:
             prepared.close()
 
     def prepare_payload(self, project: Project) -> PreparedProject:
+        _validate_run_frequency_uniqueness(project)
         limits = self._limits()
         spool = ContainerSpool(limits)
         pattern_descriptors: list[PatternDescriptor] = []
@@ -380,6 +382,7 @@ class ProjectContainerRepository:
         materialization.
         """
 
+        _validate_run_frequency_uniqueness(project)
         store = session.run_store
         if (
             not isinstance(store, ContainerRunStore)
@@ -545,6 +548,8 @@ class ProjectContainerRepository:
                 infos = archive.infolist()
                 self._validate_archive_entries(infos)
                 manifest = self._require_manifest(archive, infos)
+                manifest_info = next(info for info in infos if info.filename == MANIFEST_NAME)
+                self._check_manifest_expanded_size(manifest, manifest_info.file_size)
                 listed = {entry.path: entry for entry in manifest.entries}
                 self._check_entry_set(infos, listed)
                 metadata_entries = {
@@ -1033,6 +1038,36 @@ class ProjectContainerRepository:
         except ValueError as exc:
             raise ProjectFormatError(f"invalid project manifest: {exc}") from exc
 
+    @staticmethod
+    def _check_manifest_expanded_size(
+        manifest: ProjectManifest,
+        manifest_bytes: int,
+    ) -> None:
+        """Enforce the total expanded limit before any deferred run is read.
+
+        ``open_session`` only reads metadata eagerly, so the per-read total in
+        ``_read_entries`` cannot see deferred runs. The manifest already
+        declares every entry size, including external pattern entries, so the
+        whole container can be rejected without reading a run payload.
+        """
+
+        listed = {entry.path: entry for entry in manifest.entries}
+        expanded = manifest_bytes + sum(entry.uncompressed_bytes for entry in manifest.entries)
+        expanded += sum(
+            pattern.uncompressed_bytes
+            for run in manifest.runs
+            for pattern in run.patterns
+            if pattern.path not in listed
+        )
+        if expanded > MAX_PROJECT_UNCOMPRESSED_BYTES:
+            raise ProjectTooLargeError(
+                "project entries are too large when expanded "
+                f"({expanded} bytes; limit is {MAX_PROJECT_UNCOMPRESSED_BYTES} bytes)",
+                size=expanded,
+                limit=MAX_PROJECT_UNCOMPRESSED_BYTES,
+                expanded=True,
+            )
+
     def _read_entries(
         self,
         archive: zipfile.ZipFile,
@@ -1187,18 +1222,19 @@ class ProjectContainerRepository:
                         )
                     if not pattern_document.points:
                         raise ProjectFormatError(f"pattern entry is empty: {item.path}")
-                    frequency = next(
-                        (
-                            value
-                            for value in frequencies
-                            if value["frequency_hz"] == item.frequency_hz
-                        ),
-                        None,
-                    )
-                    if frequency is None:
+                    matches = [
+                        value for value in frequencies if value["frequency_hz"] == item.frequency_hz
+                    ]
+                    if not matches:
                         raise ProjectFormatError(
                             f"pattern frequency is not in the run: {item.path}"
                         )
+                    if len(matches) > 1:
+                        raise ProjectFormatError(
+                            "run has duplicate frequency_hz values with far-field "
+                            f"snapshots: {item.frequency_hz:g} Hz"
+                        )
+                    frequency = matches[0]
                     if frequency.get("far_field"):
                         raise ProjectFormatError(
                             f"pattern frequency has duplicate far-field points: {item.path}"
@@ -1364,6 +1400,7 @@ class ProjectContainerRepository:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary, path)
+            fsync_directory(parent)
         except OSError as exc:
             temporary.unlink(missing_ok=True)
             raise ProjectFormatError(f"could not save project: {exc}") from exc
@@ -1588,6 +1625,31 @@ class ContainerRunStore:
 
 
 # -- helpers ------------------------------------------------------------------
+
+
+def _validate_run_frequency_uniqueness(project: Project) -> None:
+    """Reject duplicate run frequencies when far-field snapshots are present.
+
+    The container stores one pattern entry per snapshot and resolves patterns
+    by frequency_hz, so duplicate frequencies could otherwise make a saved
+    project unreadable or move a far-field snapshot to the wrong sweep point.
+    """
+
+    for run in project.simulation_runs:
+        if not any(frequency.far_field for frequency in run.result.frequencies):
+            continue
+        seen: set[float] = set()
+        duplicates: set[float] = set()
+        for frequency in run.result.frequencies:
+            if frequency.frequency_hz in seen:
+                duplicates.add(frequency.frequency_hz)
+            seen.add(frequency.frequency_hz)
+        if duplicates:
+            values = ", ".join(f"{value:g}" for value in sorted(duplicates))
+            raise ProjectFormatError(
+                f"simulation run {run.id} has duplicate frequency_hz values with "
+                f"far-field snapshots: {values} Hz"
+            )
 
 
 def _json_bytes(value: BaseModel) -> bytes:

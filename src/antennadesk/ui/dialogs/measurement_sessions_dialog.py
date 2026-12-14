@@ -28,6 +28,7 @@ from ...domain.measurement import Measurement, MeasurementSession
 from ...domain.projects.project import Project
 from ..help import apply_help
 from ..i18n import Translator
+from ..validation_i18n import translate_validation_error
 from ..widgets.tool_dialog import ToolDialogFrame
 from .measurement_comparison_dialog import MeasurementComparisonDialog
 from .measurement_details_dialog import MeasurementDetailsDialog
@@ -295,7 +296,7 @@ class MeasurementSessionsDialog(ToolDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("measurement.sessions_title"),
-                str(exc),
+                translate_validation_error(exc, self._translator),
             )
             return
         self._reload(select_session_id=session.id)
@@ -330,7 +331,7 @@ class MeasurementSessionsDialog(ToolDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("measurement.sessions_title"),
-                str(exc),
+                translate_validation_error(exc, self._translator),
             )
             return
         self._reload(select_session_id=session.id)
@@ -360,7 +361,7 @@ class MeasurementSessionsDialog(ToolDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("measurement.sessions_title"),
-                str(exc),
+                translate_validation_error(exc, self._translator),
             )
             return
         self._reload(select_session_id="unassigned")
@@ -396,7 +397,7 @@ class MeasurementSessionsDialog(ToolDialogFrame):
             QMessageBox.critical(
                 self,
                 self._translator.t("measurement.sessions_title"),
-                str(exc),
+                translate_validation_error(exc, self._translator),
             )
             return
         self._reload()

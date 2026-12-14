@@ -24,6 +24,7 @@ from ... import __version__
 from ...domain.common.time import utc_now
 from ...domain.common.validation import raise_if_errors
 from ...domain.projects.project import Project
+from ...durability import fsync_directory
 from ..ports.project_repository import ProjectRepository
 from ..project_payload import PreparedProject
 
@@ -375,6 +376,7 @@ def _write_bundle(
                 f"bundle is too large ({size} bytes; limit is {MAX_BUNDLE_BYTES} bytes)"
             )
         os.replace(temporary, path)
+        fsync_directory(path.parent)
     except OSError as exc:
         raise ProjectBundleError(f"could not write bundle: {exc}") from exc
     finally:
@@ -417,6 +419,9 @@ def _validate_entries(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
                 f"bundle exceeds the {MAX_UNCOMPRESSED_BYTES}-byte uncompressed limit"
             )
         entries[name] = info
+    folded = [name.casefold() for name in entries]
+    if len(folded) != len(set(folded)):
+        raise ProjectBundleError("case-insensitive duplicate bundle entry")
     if MANIFEST_NAME not in entries or PROJECT_NAME not in entries:
         raise ProjectBundleError("bundle is missing its manifest or project file")
     if sum(1 for name in entries if name.startswith(f"{ASSET_DIR}/")) > MAX_ASSETS:
@@ -466,6 +471,7 @@ def _read_manifest(
     assets: list[BundleAsset] = []
     missing: list[str] = []
     used_paths: set[str] = set()
+    used_folded_paths: set[str] = set()
     for item in raw_assets:
         if not isinstance(item, dict):
             raise ProjectBundleError("bundle manifest asset must be an object")
@@ -491,13 +497,15 @@ def _read_manifest(
         _validate_entry_name(asset_path)
         if not asset_path.startswith(f"{ASSET_DIR}/"):
             raise ProjectBundleError("bundle asset path must be under assets/")
-        if asset_path in used_paths:
+        folded_path = asset_path.casefold()
+        if asset_path in used_paths or folded_path in used_folded_paths:
             raise ProjectBundleError(f"duplicate bundle asset path: {asset_path}")
         if size < 0 or size > MAX_ASSET_BYTES:
             raise ProjectBundleError(f"bundle asset size is invalid: {asset_path}")
         if not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ProjectBundleError(f"bundle asset hash is invalid: {asset_path}")
         used_paths.add(asset_path)
+        used_folded_paths.add(folded_path)
         assets.append(
             BundleAsset(
                 original_reference=reference,

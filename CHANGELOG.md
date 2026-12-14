@@ -9,6 +9,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Data robustness and recovery, PF5 (2026-12-14).** Autosave now uses an
+  epoch/generation gate: an explicit save or close discards queued snapshots,
+  ignores late worker callbacks, waits for the active write, and only then
+  removes recovery files, so a slow writer cannot recreate an obsolete
+  recovery. `ProjectSession.release_cached_patterns()` drops pattern-bearing
+  summaries and the main window calls it on design switches and close.
+  `open_session()` enforces the total expanded limit from the manifest,
+  including patterns, before reading any deferred run. Portable bundles reject
+  case-insensitive duplicate ZIP entries and asset paths. Atomic project,
+  recovery, and bundle replaces flush the parent directory on a best-effort
+  basis after `os.replace`. No schema, container-version, solver, or
+  numerical-reference change.
+- **Visible product correctness, UX83 (2026-12-14).** Converted the remaining
+  human-readable report lengths to the display-unit policy: trap sections and
+  positions, OCFD feed offset, loaded-dipole/end-fed/vertical coil positions,
+  Yagi tapered tips, end-fed feed section/return/counterpoise, top-hat radius,
+  radial tips, as-built values, hardware BOM quantities/units, and coil/trap
+  positions. Construction notes now format nested and preformatted lengths
+  consistently without rewriting unrelated `dB/100 m` references; internal BOM
+  unit costs follow the report length unit while line totals and stored
+  per-metre costs stay canonical. Lowered the main-window minimum to 880×460
+  logical pixels and tested 1366×768 at 100/125/150% scaling so the toolbar,
+  design actions, and status bar remain reachable. Added Spanish boundary
+  translations for family and parameter-validation errors (no raw
+  `error.*`/`help.*` keys or English domain phrases) and explicit singular /
+  plural catalog forms (`1 wire`/`1 hilo`), plus an identical-EN/ES allowlist
+  and Spanish style guard. No canonical value, schema, container, solver, or
+  numerical-reference change.
+- **Quality-gate and trust track, QG3 (2026-12-14).** Added the central solver
+  gate: a defined-but-invalid `NEC2C` is a failure instead of a skip, a genuinely
+  unset value skips only outside `ANTENNADESK_REQUIRE_SOLVER=1`, and the flag
+  fails on deselected or skipped solver-marked tests. The solver mark now lives
+  in `tests/support/solver_gate.py` and all solver modules use it; the Coverage
+  and Solver integration CI jobs set the flag and the release preflight verifies
+  it. Added the additive run-frequency invariant: duplicate `frequency_hz`
+  values with far-field snapshots are rejected before atomic save and on read,
+  with no schema/container version change. Added a real `nec2c`
+  create→simulate→save→reopen→HTML-report acceptance test asserting finite
+  positive impedance, exact reload equality, fingerprint/design/R-X content,
+  and no raw keys or placeholders. Full gate with the strict solver flag:
+  6,065 passed, 1 skipped; all 31 coverage floors passed (total 89.62%,
+  persistence 95.69%); 215 solver-marked tests ran with zero skips. No solver
+  result, schema, container, report-format, or numerical-reference change.
+- **Quality-gate and trust track, QG2 (2026-12-14).** Repaired the weekly
+  mutation job: disabled pytest-qt for the domain-only selection so no Qt
+  runtime libraries are needed, replaced the hand-maintained `also_copy` list
+  with the whole `src/antennadesk` package copy, removed `continue-on-error`
+  and `|| true`, and added `scripts/check_mutation_results.py` plus
+  `tests/unit/test_mutmut_config.py` to reject empty, malformed, `not checked`,
+  or zero-killed artifacts. Three fresh local runs: 523 mutants, 429 killed,
+  94 survived, 0 `not checked`, 25-28 s, byte-identical results; full gate
+  6,054 passed, 1 skipped, all 31 coverage floors passed. The three repaired
+  CI workflow runs and behavioral threshold remain pending owner push/CI; QA3
+  is not closed yet. No solver, schema, container, report-format, or
+  numerical-reference change.
+- **Quality-gate and trust track, QG1 (2026-12-14).** Added dev-only
+  `pytest-timeout` with a bounded per-test timeout, thread method,
+  `faulthandler_timeout`, and explicit solver/UI overrides; quarantined the
+  known Windows offscreen lazy-compaction hang with issue #11 and added a
+  smaller non-hanging parity test. Added `release-preflight` and
+  `scripts/check_required_checks.py` so a tag cannot publish unless its
+  required CI checks are green, configured `main` branch protection and `v*`
+  tag protection, calibrated the combined line+branch coverage gate with
+  `--precision=2` and per-package/critical-file floors, and added
+  `docs/QUALITY_GATES.md` plus workflow/documentation meta-guards. Added the
+  missing persistence validator/error-path tests (persistence coverage
+  91.39% -> 95.71%; full gate 6,048 passed, 1 skipped; all 31 coverage
+  floors passed). No solver, schema, container, report-format, or
+  numerical-reference change.
 - **AQ10 per-layer registries, slice 1 (2026-12-13).** Added
   `domain/antennas/family_manifest.py` with one metadata record per parameter
   type for antenna type, family, and template identity; added a bounded

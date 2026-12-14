@@ -136,7 +136,7 @@ class EndFedDialog(FormDialogFrame):
         try:
             parameters = self.parameters()
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self.windowTitle(), str(exc))
+            QMessageBox.critical(self, self.windowTitle(), self._validation_text(exc))
             return
         resolution = resolve_matching_network(
             parameters,
@@ -261,7 +261,9 @@ class EndFedDialog(FormDialogFrame):
             parameters = self.parameters()
             default = default_band_plan(parameters)
         except (ValueError, TypeError) as exc:
-            QMessageBox.warning(self, self._translator.t("endfed.title"), str(exc))
+            QMessageBox.warning(
+                self, self._translator.t("endfed.title"), self._validation_text(exc)
+            )
             return
         dialog = BandAnalysisDialog(
             self._translator,
@@ -290,7 +292,9 @@ class EndFedDialog(FormDialogFrame):
             if not self._band_plan_edited:
                 self._band_plan = default_band_plan(self._parameters).plan
         except (ValueError, TypeError) as exc:
-            QMessageBox.critical(self, self._translator.t("endfed.title"), str(exc))
+            QMessageBox.critical(
+                self, self._translator.t("endfed.title"), self._validation_text(exc)
+            )
             return
         self.accept()
 

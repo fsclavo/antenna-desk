@@ -20,6 +20,7 @@ from ..presentation.units import DisplayUnits
 from ..reporting.bom_costs import (
     bom_cost_entries,
     bom_cost_total,
+    convert_unit_cost,
     format_cost,
     hardware_cost_key,
 )
@@ -27,7 +28,7 @@ from ..reporting.construction_package import (
     as_built_rows,
     checklist_rows,
     coil_trap_rows,
-    hardware_bom_items,
+    hardware_bom_display_items,
 )
 from ..reporting.design_summary import (
     design_evidence_rows,
@@ -423,6 +424,7 @@ def write_construction_pdf(
         for label, design_value, actual_value, difference, notes in as_built_rows(
             project.construction_record,
             translator.report,
+            display_units,
         ):
             row(label, f"{design_value} → {actual_value} ({difference}) · {notes}")
         y += 12.0
@@ -433,16 +435,36 @@ def write_construction_pdf(
     }
     costs = project.bom_costs
     currency = costs.currency if costs is not None else ""
-    for row_item in conductor_bom_rows(design.antenna):
-        value = translator.report(
-            "{count} wires · {length:.4f} m",
-            count=row_item.wire_count,
-            length=row_item.total_length_m,
+    conductor_rows = conductor_bom_rows(design.antenna)
+    conductor_unit = (
+        display_units.table_unit(row.total_length_m for row in conductor_rows)
+        if display_units is not None
+        else "m"
+    )
+    for row_item in conductor_rows:
+        length_text = (
+            f"{row_item.total_length_m:.4f} m"
+            if display_units is None
+            else display_units.format_length(
+                row_item.total_length_m,
+                unit=conductor_unit,
+                trim=False,
+            )
+        )
+        value = translator.t_plural(
+            "construction.conductor_row",
+            row_item.wire_count,
+            length=length_text,
         )
         if costs is not None:
             entry = cost_entries.get(row_item.cost_key)
+            unit_cost = convert_unit_cost(
+                entry.unit_cost if entry else None,
+                "m",
+                conductor_unit,
+            )
             value += (
-                f" · {format_cost(entry.unit_cost if entry else None, currency)} / m"
+                f" · {format_cost(unit_cost, currency)} / {conductor_unit}"
                 f" · {format_cost(entry.line_total if entry else None, currency)}"
             )
         row(
@@ -461,16 +483,26 @@ def write_construction_pdf(
     y += 12.0
 
     section(translator.t("construction.hardware_bom"))
-    for hardware in hardware_bom_items(project, design):
-        value = f"{hardware.quantity} {hardware.unit} · {translator.report(hardware.note)}"
+    for key, label, quantity, unit, note in hardware_bom_display_items(
+        project,
+        design,
+        translator.report,
+        display_units,
+    ):
+        value = f"{quantity} {unit} · {translator.report(note)}"
         if costs is not None:
-            entry = cost_entries.get(hardware_cost_key(hardware.key))
+            entry = cost_entries.get(hardware_cost_key(key))
+            unit_cost = convert_unit_cost(
+                entry.unit_cost if entry else None,
+                entry.unit if entry is not None else "pcs",
+                unit,
+            )
             value += (
-                f" · {format_cost(entry.unit_cost if entry else None, currency)}"
-                f" / {hardware.unit}"
+                f" · {format_cost(unit_cost, currency)}"
+                f" / {unit}"
                 f" · {format_cost(entry.line_total if entry else None, currency)}"
             )
-        row(translator.report(hardware.label), value)
+        row(translator.report(label), value)
     if costs is not None:
         row(
             translator.report("BOM total"),
@@ -478,7 +510,7 @@ def write_construction_pdf(
         )
     y += 12.0
 
-    coil_rows = coil_trap_rows(design, translator.report)
+    coil_rows = coil_trap_rows(design, translator.report, display_units)
     if coil_rows:
         section(translator.t("construction.coils_traps"))
         for kind, wire_id, position, inductance, capacitance, resistance, note in coil_rows:

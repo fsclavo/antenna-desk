@@ -1087,11 +1087,23 @@ references, and records a `pattern_count` so a missing pattern set is detected.
 A run without far-field points has no pattern entries. The application
 `ProjectSession` exposes `PatternAvailability` (`NO_PATTERN`, `NOT_LOADED`,
 `AVAILABLE`, `PRUNED`), loads a pattern-free run summary, and caches pattern
-snapshots only when `load_patterns()` is called. Initial project/design reads
-use the summary; the Pattern tab loads patterns in a worker and reports/exports
-hydrate them before use. Container version 1 projects
-still load through the embedded-run layout; saving them writes version 2
-entries.
+snapshots only when `load_patterns()` is called. `release_cached_patterns()`
+also drops any pattern-bearing summary cache entry, so a later
+`load_run_without_patterns()` cannot return retained far-field data; the main
+window calls it when switching designs and when closing. Initial project/design
+reads use the summary; the Pattern tab loads patterns in a worker and
+reports/exports hydrate them before use. Opening a session checks the total
+expanded size declared by the manifest, including pattern entries, before any
+deferred run is read. Container version 1 projects still load through the
+embedded-run layout; saving them writes version 2 entries.
+
+Autosave recovery is outside the project schema. The recovery writer holds a
+lock and an epoch: an explicit save or close stops the debounce, discards the
+queued snapshot, invalidates late Qt worker callbacks, waits for the active
+write, and only then unlinks the recovery payload and metadata. A queued writer
+whose epoch is stale exits without touching disk. Project, recovery, and bundle
+atomic replaces flush the parent directory on a best-effort basis after
+`os.replace`.
 
 ### Site ground profile
 
@@ -1419,7 +1431,13 @@ the summary and reports show all three metrics. See
 [ADR-0015](ADR/0015-realized-gain-and-directivity.md).
 
 Simulation results are immutable and carry a deterministic fingerprint of the
-model and spec. Completed and partial runs are stored in the project as
+model and spec. Within one run, `frequency_hz` is unique whenever far-field
+snapshots are present: patterns are stored per snapshot and resolved by
+frequency, so a duplicate would be ambiguous. The persistence writer rejects
+such a run with `ProjectFormatError` before the atomic replace, and the reader
+rejects a matching duplicate rather than moving a pattern to another sweep
+point. This is a writer/reader invariant, not a schema or container version
+change. Completed and partial runs are stored in the project as
 `SimulationRun` snapshots and reloaded by the GUI. When a project is opened,
 the GUI shows the newest single-band run or the newest band batch, whichever is
 later. A band batch stores one run per band with a shared `batch_id`; history

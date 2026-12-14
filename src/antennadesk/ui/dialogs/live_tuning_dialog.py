@@ -37,6 +37,7 @@ from ...presentation.units import DisplayUnits
 from ..fonts import scaled_dialog_size
 from ..help import apply_help
 from ..i18n import Translator
+from ..validation_i18n import translate_validation_error
 from ..widgets.polar_pattern_view import PolarPatternView
 from ..workers.simulation_worker import SimulationWorker
 from ..workers.task_runner import TaskRunner
@@ -260,7 +261,7 @@ class LiveTuningDialog(QDialog):
                 ),
             )
         except Exception as exc:
-            self._progress.setText(str(exc))
+            self._progress.setText(translate_validation_error(exc, self._translator))
             return
         self._request_id += 1
         request_id = self._request_id
@@ -357,7 +358,7 @@ class LiveTuningDialog(QDialog):
         try:
             self._on_apply(self._current_parameters())
         except Exception as exc:
-            self._progress.setText(str(exc))
+            self._progress.setText(translate_validation_error(exc, self._translator))
             return
         self._stop_preview()
         self.accept()

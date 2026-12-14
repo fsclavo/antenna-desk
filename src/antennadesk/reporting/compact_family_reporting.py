@@ -42,7 +42,10 @@ def scv_summary_rows(
         ("Vertical elements", str(parameters.vertical_count)),
         (
             "Horizontal segment",
-            tr("{length:.4f} m each", length=parameters.horizontal_segment_m),
+            tr(
+                "{length} each",
+                length=format_length(parameters.horizontal_segment_m, display_units),
+            ),
         ),
         ("Base height", format_length(parameters.base_height_m, display_units)),
         ("Top height", format_length(parameters.top_height_m, display_units)),
@@ -63,16 +66,16 @@ def scv_construction_section(
     if parameters.kind is ScvKind.HALF_SQUARE:
         feed_point = tr("the top corner of one outer vertical")
         wire_note = tr(
-            "Cut two vertical wires of {height:.4f} m and one top wire of {horizontal:.4f} m.",
-            height=parameters.vertical_height_m,
-            horizontal=parameters.horizontal_length_m,
+            "Cut two vertical wires of {height} and one top wire of {horizontal}.",
+            height=format_length(parameters.vertical_height_m, display_units),
+            horizontal=format_length(parameters.horizontal_length_m, display_units),
         )
     else:
         feed_point = tr("the top junction of the center vertical and the top wires")
         wire_note = tr(
-            "Cut three vertical wires of {height:.4f} m and two top wires of {segment:.4f} m each.",
-            height=parameters.vertical_height_m,
-            segment=parameters.horizontal_segment_m,
+            "Cut three vertical wires of {height} and two top wires of {segment} each.",
+            height=format_length(parameters.vertical_height_m, display_units),
+            segment=format_length(parameters.horizontal_segment_m, display_units),
         )
     feed_rows = "\n".join(
         (
@@ -231,7 +234,10 @@ def biquad_summary_rows(
 ) -> tuple[tuple[str, str], ...]:
     tr = labeler or identity_labeler
     reflector = (
-        tr("{spacing:.4f} m behind", spacing=parameters.reflector_spacing_m)
+        tr(
+            "{spacing} behind",
+            spacing=format_length(parameters.reflector_spacing_m, display_units),
+        )
         if parameters.reflector_enabled
         else "disabled"
     )
@@ -260,8 +266,8 @@ def biquad_construction_section(
 ) -> CompactConstructionSection:
     reflector_note = (
         tr(
-            "A wire reflector sits {spacing:.4f} m behind the driven plane.",
-            spacing=parameters.reflector_spacing_m,
+            "A wire reflector sits {spacing} behind the driven plane.",
+            spacing=format_length(parameters.reflector_spacing_m, display_units),
         )
         if parameters.reflector_enabled
         else tr("This variant has no reflector.")

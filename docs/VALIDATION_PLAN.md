@@ -165,6 +165,46 @@ A synthetic isotropic pattern integrates to 0 dBi within 0.01 dB as a check on
 the integration helper. Reciprocity is omitted because the canonical model has
 no two-port antenna representation.
 
+### Solver-required gate and end-to-end acceptance (QG3)
+
+`ANTENNADESK_REQUIRE_SOLVER=1` is the strict solver gate used by the Coverage
+and Solver integration CI jobs and by the local release gate. A genuinely unset
+`NEC2C` outside the flag skips solver tests with
+`NEC2C is not set; point it at a real nec2c executable to run solver tests`.
+A defined-but-invalid `NEC2C` is a session configuration error, never a skip.
+Under the flag, any solver-marked test that is deselected or skipped fails the
+run. The Windows-only console-hiding check keeps its explicit skip reason and
+is not solver-marked. The release preflight verifies that the flag and the
+solver/coverage checks remain configured. The local strict solver run on
+2026-12-14 executed **215 solver-marked tests with zero skips**.
+
+`tests/acceptance/test_end_to_end.py` is a real create→simulate→save→reopen→
+report journey with no `FakeSolver`: it creates a 40 m dipole, runs
+`RunSimulation` through `Nec2cSolver` with a one-frequency spec, records the
+immutable run, saves and reloads the project through the container repository,
+then renders and writes an HTML report. It asserts a completed status, finite
+positive impedance, exact project reload equality, the design/project names,
+the model fingerprint, and the formatted R/X values, and rejects raw
+translation keys or unresolved template placeholders in the report. It is
+marked `solver`, `science`, and `slow` and runs in the solver-required gate.
+
+### Run frequency uniqueness
+
+The container stores far-field snapshots per pattern entry and resolves them by
+`frequency_hz`. A run with duplicate frequencies and any far-field snapshot is
+therefore unsafe: the old reader could move the snapshot to the first matching
+sweep point and the old writer could produce a file that failed to load. QG3
+adds an additive invariant with no schema/container change:
+
+- `ProjectContainerRepository.prepare_payload()` and
+  `prepare_session_payload()` reject duplicate `frequency_hz` values when the
+  run has far-field snapshots, before the destination is replaced;
+- the reader rejects a duplicate frequency match instead of assigning the
+  pattern to an arbitrary matching point;
+- unique-frequency runs with far-field snapshots round-trip exactly, and the
+  rejection is covered for duplicates in both frequencies and only the second
+  frequency.
+
 ### Reference corpus
 
 `reference_data/` is copyrighted and gitignored. `reference_data.manifest.json`
@@ -640,8 +680,8 @@ and require `NEC2C`.
 
 ## Mutation testing
 
-The weekly `mutmut` job is a report-only signal until three consecutive stable
-runs exist. It mutates four high-value pure modules:
+The weekly `mutmut` job is a report-only trend/gate signal outside the
+pull-request gate. It mutates four high-value pure modules:
 
 | Module | Mutants | Killed | Survived |
 |---|---:|---:|---:|
@@ -655,7 +695,39 @@ Measured 2026-12-08 on Linux with `uv run mutmut run --max-children 4`: about
 27 s. The raw score is 82.0 %; that number is not a gate because it includes
 mutants that cannot change observable behavior.
 
-Survivor classification:
+**QG2 repair (2026-12-14).** The original CI job failed before scoring
+(`pytest-qt` imported PySide6 without Qt system libraries; the hand-maintained
+`also_copy` list omitted newer modules such as `cobweb.py`,
+`family_manifest.py`, and `transformer.py`), and `continue-on-error` plus
+`|| true` hid the failure into a green artifact with 401 `not checked`
+entries. The repaired configuration:
+
+- keeps the four-file scope unchanged;
+- disables the pytest-qt plugin for the domain-only selection with
+  `pytest_add_cli_args = ["--ignore=...test_evidence.py", "-p",
+  "no:pytest-qt"]`, so the mutation job needs no Qt runtime libraries;
+- copies the whole package with `also_copy = ["src/antennadesk"]`; mutmut's
+  package copy runs before mutant generation and the four mutated files are
+  regenerated after it, so no new module can be omitted. The
+  `tests/unit/test_mutmut_config.py` guard walks every module under
+  `src/antennadesk` and fails if it is not covered by `source_paths` or
+  `also_copy`;
+- removes `continue-on-error` and `|| true`, collects
+  `mutmut results --all 1 > mutation-results.txt`, runs
+  `scripts/check_mutation_results.py mutation-results.txt` (fails on an empty,
+  truncated, or malformed artifact, any `not checked` entry, or zero killed
+  mutants; prints total/killed/survived/not-checked), and uploads the artifact
+  with `if-no-files-found: error`.
+
+Fresh local baseline on 2026-12-14 (Linux, Python 3.12, `--max-children 4`,
+three consecutive clean runs with `rm -rf mutants .mutmut-cache`): **523
+mutants, 429 killed, 94 survived, 0 not checked**, runtimes 25 s, 27 s, and
+28 s; the three `mutmut results --all 1` artifacts were byte-identical. This
+matches the 2026-12-08 counts.
+
+Survivor classification (unchanged; the only source edit since 2026-12-08 in
+the mutated files is the `SOURCE_G3TXQ_COBWEB` constant in `formulas.py`,
+which adds no mutant):
 
 - **89 message/name/typing-only.** The mutant changes an exception message, a
   diagnostic `name`/label, or a runtime no-op `typing.cast` target. Tests
@@ -671,18 +743,20 @@ Survivor classification:
 - **0 behavioral survivors.** No surviving mutant changes a tested public
   contract, numerical result, or control-flow outcome.
 
-The `also_copy` list copies antenna modules individually rather than the whole
-`antennas` directory; a directory copy would overwrite the mutated
-`dipole.py`. For the same reason, `frequency_scale.py` is a mutation target and
-is not in `also_copy`.
-
 Reproduce with:
 
 ```bash
 rm -rf mutants .mutmut-cache
 uv run mutmut run --max-children 4
-uv run mutmut results
+uv run mutmut results --all 1 > mutation-results.txt
+uv run python scripts/check_mutation_results.py mutation-results.txt
 ```
+
+**Pending CI window (2026-12-14):** these three runs are local. Three
+consecutive repaired GitHub workflow runs (weekly or manual dispatch), their
+run IDs, and the behavioral mutation threshold remain pending owner
+push/CI because this change was not pushed from the local session. The
+threshold is not enforced yet and QA3 remains open until that window passes.
 
 ## Known limitations
 

@@ -432,11 +432,16 @@ def render_html_report(
     site = spec.site_ground
     site_ground_row = ""
     if site is not None:
+        edge_distance = (
+            f"{site.edge_distance_m:g} m"
+            if display_units is None
+            else display_units.format_length(site.edge_distance_m)
+        )
         site_ground_row = (
             "<tr><th>Site ground</th><td>"
             f"second medium epsilon_r={site.second_medium_relative_permittivity:g}, "
             f"sigma={site.second_medium_conductivity_s_per_m:g} S/m; "
-            f"{_escape(site.edge_shape.value)} edge at {site.edge_distance_m:g} m; "
+            f"{_escape(site.edge_shape.value)} edge at {_escape(edge_distance)}; "
             "far-field only; SWR and currents unchanged"
             "</td></tr>"
         )

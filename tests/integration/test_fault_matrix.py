@@ -22,6 +22,7 @@ from antennadesk.domain.simulation.solver import SolverMetadata
 from antennadesk.domain.simulation.spec import SimulationSpec
 from antennadesk.importers.touchstone import parse_touchstone_s1p
 from antennadesk.importers.vna_csv import parse_vna_csv
+from antennadesk.persistence import container as container_module
 from antennadesk.persistence.container import ProjectContainerRepository
 from antennadesk.persistence.errors import ProjectFormatError
 from antennadesk.simulation.nec2.solver import Nec2cSolver
@@ -98,6 +99,19 @@ def test_project_save_fsync_failure_preserves_previous_container(
 
     assert path.read_bytes() == original
     assert list(tmp_path.glob(".*.tmp")) == []
+
+
+def test_project_save_flushes_the_parent_directory(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls: list[Path] = []
+    monkeypatch.setattr(container_module, "fsync_directory", calls.append)
+    path = tmp_path / "durable.antennadesk"
+
+    ProjectContainerRepository().save(_project(), path)
+
+    assert calls == [tmp_path]
 
 
 def test_truncated_container_is_rejected_without_a_partial_project(tmp_path: Path) -> None:

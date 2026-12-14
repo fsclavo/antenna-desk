@@ -434,12 +434,16 @@ untrusted files.
 Project files use the `antennadesk.project` ZIP container, currently container
 version 2 / schema 80. Saves are atomic: prepare a bounded temporary spool,
 stream the container into a temporary file in the target directory, flush and
-`fsync`, then replace the destination with `os.replace`. Autosave uses the
-application-data recovery folder: it writes a design-only project container
-(without completed simulation runs or raw solver output) atomically, then a
-small JSON metadata sidecar, and never replaces the project file. It is
-debounced after design edits and skipped above 2 MB. A normal save or close
-removes both; startup offers recover or discard. Recording a simulation result
+`fsync`, replace the destination with `os.replace`, then best-effort `fsync`
+the parent directory. Autosave uses the application-data recovery folder: it
+writes a design-only project container (without completed simulation runs or
+raw solver output) atomically, then a small JSON metadata sidecar, and never
+replaces the project file. It is debounced after design edits and skipped above
+2 MB. A normal save or close first stops the debounce, discards any queued
+snapshot, invalidates late worker callbacks through a generation counter, and
+quiesces the active write before clearing both files. The recovery store also
+carries an epoch checked under its write lock, so a detached slow writer cannot
+recreate a cleared snapshot. Startup offers recover or discard. Recording a simulation result
 alone does not trigger autosave. The schema and container history is
 single-sourced in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md#schema-policy); container
 version 1 remains read-compatible, and schemas 59 through 78 migrate to 79 in
@@ -451,12 +455,16 @@ rewriting the normalized result. The current container has a manifest, project
 metadata, designs, runs, per-run pattern entries, raw text, and optimization
 summaries as separate validated entries. Saves are atomic and deterministic. The UI warns at 32 MB, blocks a
 container above 64 MB, blocks total expanded entries above 256 MB, and offers
-simulation-history compaction. Opening reads the manifest, metadata, and
-designs, then exposes runs through a `ProjectSession` that selects the newest
-single run or band batch from the run index and loads only that winner. Runs
-loaded through the pattern accessor report an explicit
-`NO_PATTERN`/`NOT_LOADED`/`AVAILABLE`/`PRUNED` state and cache far-field
-snapshots per run until released. Initial project/design reads hydrate a
+simulation-history compaction. Opening first sums the manifest entry and
+pattern sizes and rejects an over-limit container before any deferred run is
+read; it then reads the manifest, metadata, and designs, and exposes runs
+through a `ProjectSession` that selects the newest single run or band batch from
+the run index and loads only that winner. Runs loaded through the pattern
+accessor report an explicit `NO_PATTERN`/`NOT_LOADED`/`AVAILABLE`/`PRUNED` state
+and cache far-field snapshots per run until released. Releasing patterns drops
+loaded runs and any pattern-bearing summary so a later pattern-free load cannot
+return far-field data; the main window releases them on design switches and
+close. Initial project/design reads hydrate a
 pattern-free single-run summary; the Pattern tab/3D surface loads patterns in a
 worker and reports/exports ensure them before use. The reader verifies every loaded entry's
 size, CRC32, and SHA-256 against the manifest through a bounded stream, so a
@@ -479,7 +487,12 @@ saved file. Compaction uses the same path with the retained run ids. If a custom
 run store or new in-memory runs make the copy ambiguous, the repository falls
 back to materializing the run tuple. See
 [ADR-0050](ADR/0050-zip-project-container.md) and
-[ADR-0057](ADR/0057-streaming-container-write.md).
+[ADR-0057](ADR/0057-streaming-container-write.md). Before staging a save, the
+writer requires `frequency_hz` to be unique within each run that has far-field
+snapshots. Duplicate frequencies are rejected with `ProjectFormatError` before
+the destination is replaced, and the reader rejects a matching duplicate in an
+existing container instead of silently moving a pattern to another sweep point.
+The invariant is additive and does not change the schema or container version.
 
 Multiband analysis is an application-level batch over the existing single-band
 solver boundary. `AnalyzeBands` runs one `SimulationSpec` per selected band,
