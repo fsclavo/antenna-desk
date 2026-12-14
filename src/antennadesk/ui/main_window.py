@@ -261,7 +261,7 @@ from ..domain.simulation.spec import DEFAULT_TIMEOUT_S, MAX_TIMEOUT_S, Simulatio
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
 from .catalog import CatalogContext, change_template_selection, new_antenna_selection
-from .design_forms import FormBinding, form_binding
+from .design_forms import FormBinding, FormPanel, form_panel
 from .dialogs.antenna_advisor_dialog import AntennaAdvisorDialog
 from .dialogs.antenna_catalog_dialog import (
     AntennaCatalogDialog,
@@ -1114,42 +1114,153 @@ class MainWindow(QMainWindow):
         self._zepp_scroll.setMinimumWidth(340)
         self._zepp_scroll.setMaximumWidth(480)
 
-        self._form_panels = (
-            (self._form, self._form_scroll, 480),
-            (self._ocfd_form, self._ocfd_scroll, 480),
-            (self._vertical_form, self._vertical_scroll, 480),
-            (self._inverted_v_form, self._inverted_v_scroll, 480),
-            (self._inverted_l_form, self._inverted_l_scroll, 480),
-            (self._magnetic_loop_form, self._magnetic_loop_scroll, 480),
-            (self._yagi_form, self._yagi_scroll, 520),
-            (self._stacked_yagi_form, self._stacked_yagi_scroll, 560),
-            (
-                self._dual_polarization_yagi_form,
-                self._dual_polarization_yagi_scroll,
-                560,
-            ),
-            (self._moxon_form, self._moxon_scroll, 480),
-            (self._fan_dipole_form, self._fan_dipole_scroll, 480),
-            (self._trap_dipole_form, self._trap_dipole_scroll, 500),
-            (self._t2fd_form, self._t2fd_scroll, 500),
-            (self._endfed_form, self._endfed_scroll, 480),
-            (self._j_pole_form, self._j_pole_scroll, 480),
-            (self._ringo_form, self._ringo_scroll, 480),
-            (self._flower_pot_form, self._flower_pot_scroll, 480),
-            (self._cobweb_form, self._cobweb_scroll, 640),
-            (self._scv_form, self._scv_scroll, 480),
-            (self._biquad_form, self._biquad_scroll, 480),
-            (self._beverage_form, self._beverage_scroll, 480),
-            (self._loaded_dipole_form, self._loaded_dipole_scroll, 480),
-            (self._phased_vertical_form, self._phased_vertical_scroll, 480),
-            (self._quad_beam_form, self._quad_beam_scroll, 480),
-            (self._log_periodic_form, self._log_periodic_scroll, 520),
-            (self._discone_form, self._discone_scroll, 480),
-            (self._trap_yagi_form, self._trap_yagi_scroll, 520),
-            (self._hexbeam_form, self._hexbeam_scroll, 520),
-            (self._doublet_form, self._doublet_scroll, 480),
-            (self._zepp_form, self._zepp_scroll, 480),
+        dipole_panel = form_panel(
+            self._form_scroll,
+            self._form,
+            base_max_width=480,
+            reset_sweep=True,
+            refresh_attachments_on_apply=False,
+            clear_last_result_on_apply=True,
         )
+        panels = (
+            dipole_panel,
+            form_panel(self._ocfd_scroll, self._ocfd_form, base_max_width=480),
+            form_panel(
+                self._vertical_scroll,
+                self._vertical_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._inverted_v_scroll,
+                self._inverted_v_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._inverted_l_scroll,
+                self._inverted_l_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._magnetic_loop_scroll,
+                self._magnetic_loop_form,
+                base_max_width=480,
+            ),
+            form_panel(self._yagi_scroll, self._yagi_form, base_max_width=520),
+            form_panel(
+                self._stacked_yagi_scroll,
+                self._stacked_yagi_form,
+                base_max_width=560,
+            ),
+            form_panel(
+                self._dual_polarization_yagi_scroll,
+                self._dual_polarization_yagi_form,
+                base_max_width=560,
+            ),
+            form_panel(self._moxon_scroll, self._moxon_form, base_max_width=480),
+            form_panel(
+                self._fan_dipole_scroll,
+                self._fan_dipole_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._trap_dipole_scroll,
+                self._trap_dipole_form,
+                base_max_width=500,
+            ),
+            form_panel(self._t2fd_scroll, self._t2fd_form, base_max_width=500),
+            form_panel(self._endfed_scroll, self._endfed_form, base_max_width=480),
+            form_panel(self._j_pole_scroll, self._j_pole_form, base_max_width=480),
+            form_panel(self._ringo_scroll, self._ringo_form, base_max_width=480),
+            form_panel(
+                self._flower_pot_scroll,
+                self._flower_pot_form,
+                base_max_width=480,
+            ),
+            form_panel(self._cobweb_scroll, self._cobweb_form, base_max_width=640),
+            form_panel(self._scv_scroll, self._scv_form, base_max_width=480),
+            form_panel(self._biquad_scroll, self._biquad_form, base_max_width=480),
+            form_panel(
+                self._beverage_scroll,
+                self._beverage_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._loaded_dipole_scroll,
+                self._loaded_dipole_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._phased_vertical_scroll,
+                self._phased_vertical_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._quad_beam_scroll,
+                self._quad_beam_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._log_periodic_scroll,
+                self._log_periodic_form,
+                base_max_width=520,
+            ),
+            form_panel(
+                self._discone_scroll,
+                self._discone_form,
+                base_max_width=480,
+            ),
+            form_panel(
+                self._trap_yagi_scroll,
+                self._trap_yagi_form,
+                base_max_width=520,
+            ),
+            form_panel(
+                self._hexbeam_scroll,
+                self._hexbeam_form,
+                base_max_width=520,
+            ),
+            form_panel(
+                self._doublet_scroll,
+                self._doublet_form,
+                base_max_width=480,
+            ),
+            form_panel(self._zepp_scroll, self._zepp_form, base_max_width=480),
+        )
+        self._form_panels = panels
+        self._form_registry: dict[type[AntennaDesignParameters], FormPanel] = {
+            DipoleParameters: dipole_panel,
+            FoldedDipoleParameters: dipole_panel,
+            LoopParameters: dipole_panel,
+            OCFDParameters: panels[1],
+            VerticalParameters: panels[2],
+            InvertedVParameters: panels[3],
+            InvertedLParameters: panels[4],
+            MagneticLoopParameters: panels[5],
+            YagiParameters: panels[6],
+            StackedYagiParameters: panels[7],
+            DualPolarizationYagiParameters: panels[8],
+            MoxonParameters: panels[9],
+            FanDipoleParameters: panels[10],
+            TrapDipoleParameters: panels[11],
+            T2FDParameters: panels[12],
+            EndFedParameters: panels[13],
+            JPoleParameters: panels[14],
+            RingoParameters: panels[15],
+            FlowerPotParameters: panels[16],
+            CobwebParameters: panels[17],
+            ScvParameters: panels[18],
+            BiquadParameters: panels[19],
+            BeverageParameters: panels[20],
+            LoadedDipoleParameters: panels[21],
+            PhasedVerticalParameters: panels[22],
+            QuadBeamParameters: panels[23],
+            LogPeriodicParameters: panels[24],
+            DisconeParameters: panels[25],
+            TrapYagiParameters: panels[26],
+            HexbeamParameters: panels[27],
+            TransmissionLineDoubletParameters: panels[28],
+            ZeppParameters: panels[29],
+        }
         self._update_form_panel_widths()
         self._form_bindings = self._build_form_bindings()
 
@@ -1320,36 +1431,8 @@ class MainWindow(QMainWindow):
         custom_layout.addWidget(self._custom_sweep_group)
         custom_layout.addStretch(1)
         self._design_stack = QStackedWidget(self)
-        self._design_stack.addWidget(form_scroll)
-        self._design_stack.addWidget(self._ocfd_scroll)
-        self._design_stack.addWidget(self._vertical_scroll)
-        self._design_stack.addWidget(self._inverted_v_scroll)
-        self._design_stack.addWidget(self._inverted_l_scroll)
-        self._design_stack.addWidget(self._magnetic_loop_scroll)
-        self._design_stack.addWidget(self._yagi_scroll)
-        self._design_stack.addWidget(self._stacked_yagi_scroll)
-        self._design_stack.addWidget(self._dual_polarization_yagi_scroll)
-        self._design_stack.addWidget(self._moxon_scroll)
-        self._design_stack.addWidget(self._fan_dipole_scroll)
-        self._design_stack.addWidget(self._trap_dipole_scroll)
-        self._design_stack.addWidget(self._t2fd_scroll)
-        self._design_stack.addWidget(self._endfed_scroll)
-        self._design_stack.addWidget(self._j_pole_scroll)
-        self._design_stack.addWidget(self._ringo_scroll)
-        self._design_stack.addWidget(self._flower_pot_scroll)
-        self._design_stack.addWidget(self._cobweb_scroll)
-        self._design_stack.addWidget(self._scv_scroll)
-        self._design_stack.addWidget(self._biquad_scroll)
-        self._design_stack.addWidget(self._beverage_scroll)
-        self._design_stack.addWidget(self._loaded_dipole_scroll)
-        self._design_stack.addWidget(self._phased_vertical_scroll)
-        self._design_stack.addWidget(self._quad_beam_scroll)
-        self._design_stack.addWidget(self._log_periodic_scroll)
-        self._design_stack.addWidget(self._discone_scroll)
-        self._design_stack.addWidget(self._trap_yagi_scroll)
-        self._design_stack.addWidget(self._hexbeam_scroll)
-        self._design_stack.addWidget(self._doublet_scroll)
-        self._design_stack.addWidget(self._zepp_scroll)
+        for panel in self._form_panels:
+            self._design_stack.addWidget(panel.scroll)
         self._design_stack.addWidget(self._custom_panel)
         self._apply_button = QPushButton(self)
         self._apply_button.clicked.connect(lambda: self.apply_design())
@@ -1998,37 +2081,9 @@ class MainWindow(QMainWindow):
         apply_help(self._zoom_label, self._translator, "geometry.zoom")
         apply_help(self._zoom_combo, self._translator, "geometry.zoom")
         self._start_page.retranslate()
-        self._form.retranslate()
-        self._ocfd_form.retranslate()
-        self._vertical_form.retranslate()
-        self._inverted_v_form.retranslate()
-        self._inverted_l_form.retranslate()
-        self._magnetic_loop_form.retranslate()
-        self._yagi_form.retranslate()
-        self._stacked_yagi_form.retranslate()
-        self._dual_polarization_yagi_form.retranslate()
-        self._moxon_form.retranslate()
-        self._fan_dipole_form.retranslate()
-        self._trap_dipole_form.retranslate()
-        self._t2fd_form.retranslate()
-        self._endfed_form.retranslate()
+        for panel in self._form_panels:
+            panel.binding.form.retranslate()
         self._feed_matching_summary.retranslate()
-        self._j_pole_form.retranslate()
-        self._ringo_form.retranslate()
-        self._flower_pot_form.retranslate()
-        self._cobweb_form.retranslate()
-        self._scv_form.retranslate()
-        self._biquad_form.retranslate()
-        self._beverage_form.retranslate()
-        self._loaded_dipole_form.retranslate()
-        self._phased_vertical_form.retranslate()
-        self._quad_beam_form.retranslate()
-        self._log_periodic_form.retranslate()
-        self._discone_form.retranslate()
-        self._trap_yagi_form.retranslate()
-        self._hexbeam_form.retranslate()
-        self._doublet_form.retranslate()
-        self._zepp_form.retranslate()
         self._geometry.retranslate()
         self._update_hidden_label()
         self._results.retranslate()
@@ -2943,99 +2998,10 @@ class MainWindow(QMainWindow):
         self._height_combo.blockSignals(False)
 
     def _build_form_bindings(self) -> dict[type[AntennaDesignParameters], FormBinding]:
-        """Return the parameter-type to editor binding used by the main window."""
+        """Return the parameter-type to editor binding from the form registry."""
 
-        dipole = form_binding(
-            self._form_scroll,
-            self._form,
-            reset_sweep=True,
-            refresh_attachments_on_apply=False,
-            clear_last_result_on_apply=True,
-        )
         return {
-            DipoleParameters: dipole,
-            FoldedDipoleParameters: dipole,
-            LoopParameters: dipole,
-            OCFDParameters: form_binding(self._ocfd_scroll, self._ocfd_form),
-            VerticalParameters: form_binding(
-                self._vertical_scroll,
-                self._vertical_form,
-            ),
-            InvertedVParameters: form_binding(
-                self._inverted_v_scroll,
-                self._inverted_v_form,
-            ),
-            InvertedLParameters: form_binding(
-                self._inverted_l_scroll,
-                self._inverted_l_form,
-            ),
-            MagneticLoopParameters: form_binding(
-                self._magnetic_loop_scroll,
-                self._magnetic_loop_form,
-            ),
-            YagiParameters: form_binding(self._yagi_scroll, self._yagi_form),
-            StackedYagiParameters: form_binding(
-                self._stacked_yagi_scroll,
-                self._stacked_yagi_form,
-            ),
-            DualPolarizationYagiParameters: form_binding(
-                self._dual_polarization_yagi_scroll,
-                self._dual_polarization_yagi_form,
-            ),
-            MoxonParameters: form_binding(self._moxon_scroll, self._moxon_form),
-            FanDipoleParameters: form_binding(
-                self._fan_dipole_scroll,
-                self._fan_dipole_form,
-            ),
-            TrapDipoleParameters: form_binding(
-                self._trap_dipole_scroll,
-                self._trap_dipole_form,
-            ),
-            T2FDParameters: form_binding(self._t2fd_scroll, self._t2fd_form),
-            EndFedParameters: form_binding(self._endfed_scroll, self._endfed_form),
-            JPoleParameters: form_binding(self._j_pole_scroll, self._j_pole_form),
-            RingoParameters: form_binding(self._ringo_scroll, self._ringo_form),
-            FlowerPotParameters: form_binding(
-                self._flower_pot_scroll,
-                self._flower_pot_form,
-            ),
-            CobwebParameters: form_binding(
-                self._cobweb_scroll,
-                self._cobweb_form,
-            ),
-            ScvParameters: form_binding(self._scv_scroll, self._scv_form),
-            BiquadParameters: form_binding(self._biquad_scroll, self._biquad_form),
-            BeverageParameters: form_binding(
-                self._beverage_scroll,
-                self._beverage_form,
-            ),
-            LoadedDipoleParameters: form_binding(
-                self._loaded_dipole_scroll,
-                self._loaded_dipole_form,
-            ),
-            PhasedVerticalParameters: form_binding(
-                self._phased_vertical_scroll,
-                self._phased_vertical_form,
-            ),
-            QuadBeamParameters: form_binding(
-                self._quad_beam_scroll,
-                self._quad_beam_form,
-            ),
-            LogPeriodicParameters: form_binding(
-                self._log_periodic_scroll,
-                self._log_periodic_form,
-            ),
-            DisconeParameters: form_binding(self._discone_scroll, self._discone_form),
-            TrapYagiParameters: form_binding(
-                self._trap_yagi_scroll,
-                self._trap_yagi_form,
-            ),
-            HexbeamParameters: form_binding(self._hexbeam_scroll, self._hexbeam_form),
-            TransmissionLineDoubletParameters: form_binding(
-                self._doublet_scroll,
-                self._doublet_form,
-            ),
-            ZeppParameters: form_binding(self._zepp_scroll, self._zepp_form),
+            parameter_type: panel.binding for parameter_type, panel in self._form_registry.items()
         }
 
     def _select_design(self, design_id: UUID) -> None:
@@ -7593,19 +7559,17 @@ class MainWindow(QMainWindow):
         self._preferences.save(self._current_preferences())
 
     def _preferred_form_panel_width(self) -> int:
-        widest = max(
-            form.minimumSizeHint().width() for form, _scroll, _base_max_width in self._form_panels
-        )
+        widest = max(panel.form.minimumSizeHint().width() for panel in self._form_panels)
         # Font metrics differ across platforms. Let the panel grow to the
         # widest form instead of clipping large-font layouts; each form still
         # lives in a QScrollArea for narrow windows.
         return max(380, widest + 24)
 
     def _update_form_panel_widths(self) -> None:
-        for form, scroll, base_max_width in self._form_panels:
-            needed = form.minimumSizeHint().width() + 24
-            scroll.setMinimumWidth(340)
-            scroll.setMaximumWidth(max(base_max_width, needed))
+        for panel in self._form_panels:
+            needed = panel.form.minimumSizeHint().width() + 24
+            panel.scroll.setMinimumWidth(340)
+            panel.scroll.setMaximumWidth(max(panel.base_max_width, needed))
         design_panel = getattr(self, "_design_panel", None)
         if design_panel is not None:
             required = self._preferred_form_panel_width()
@@ -7669,39 +7633,8 @@ class MainWindow(QMainWindow):
         self._save_preferences()
 
     def _apply_unit_system_to_forms(self, unit_system: UnitSystem) -> None:
-        for form in (
-            self._form,
-            self._ocfd_form,
-            self._vertical_form,
-            self._inverted_v_form,
-            self._inverted_l_form,
-            self._magnetic_loop_form,
-            self._yagi_form,
-            self._stacked_yagi_form,
-            self._dual_polarization_yagi_form,
-            self._moxon_form,
-            self._fan_dipole_form,
-            self._trap_dipole_form,
-            self._t2fd_form,
-            self._endfed_form,
-            self._j_pole_form,
-            self._ringo_form,
-            self._flower_pot_form,
-            self._cobweb_form,
-            self._scv_form,
-            self._biquad_form,
-            self._beverage_form,
-            self._loaded_dipole_form,
-            self._phased_vertical_form,
-            self._quad_beam_form,
-            self._log_periodic_form,
-            self._discone_form,
-            self._trap_yagi_form,
-            self._hexbeam_form,
-            self._doublet_form,
-            self._zepp_form,
-        ):
-            form.set_unit_system(unit_system)
+        for panel in self._form_panels:
+            panel.binding.form.set_unit_system(unit_system)
         self._geometry.set_unit_system(unit_system)
         self._geometry.set_display_units(DisplayUnits(unit_system, self._length_policy))
         self._results.set_display_units(DisplayUnits(unit_system, self._length_policy))

@@ -6,8 +6,24 @@ from __future__ import annotations
 
 import re
 
+from ..domain.environment.ground import GroundModel
 from ..presentation.units import DisplayUnits
 from .localization import Labeler
+
+
+def ground_text(ground: GroundModel, labeler: Labeler | None = None) -> str:
+    """Return the shared ground description for a report row."""
+
+    tr = labeler or (lambda text, **values: text.format(**values) if values else text)
+    kind = tr(ground.kind.value)
+    if ground.relative_permittivity is not None and ground.conductivity_s_per_m is not None:
+        return tr(
+            "{kind} (eps_r={permittivity:g}, sigma={conductivity:g} S/m)",
+            kind=kind,
+            permittivity=ground.relative_permittivity,
+            conductivity=ground.conductivity_s_per_m,
+        )
+    return kind
 
 
 def format_length(

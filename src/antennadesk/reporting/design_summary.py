@@ -12,7 +12,6 @@ from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.branch_line_hybrid_tolerance import (
     analyze_branch_line_hybrid_tolerances,
 )
-from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
@@ -25,7 +24,6 @@ from ..domain.antennas.endfed import EndFedParameters, EndFedPreset
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.flower_pot import FlowerPotParameters
-from ..domain.antennas.folded_dipole import FoldedDipoleParameters
 from ..domain.antennas.hexbeam import (
     HexbeamBandSetKind,
     HexbeamParameters,
@@ -60,7 +58,6 @@ from ..domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ..domain.antennas.t2fd import T2FDParameters
-from ..domain.antennas.transformer import format_impedance_ratio
 from ..domain.antennas.transmission_line import TransmissionLine
 from ..domain.antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
@@ -71,12 +68,12 @@ from ..domain.antennas.yagi import YagiParameters
 from ..domain.antennas.zepp import ZeppParameters, parallel_wire_impedance_ohm
 from ..domain.design.evidence import EVIDENCE
 from ..domain.design.matching_resolution import resolve_matching_network
-from ..domain.environment.ground import GroundModel
 from ..domain.projects.installation import InstallationProfile
 from ..domain.projects.project import DesignVariant
 from ..presentation.units import DisplayUnits
-from .folded_dipole_reporting import folded_dipole_summary_rows
+from .family_reporting import family_reporting
 from .formatting import format_length as _length
+from .formatting import ground_text
 from .localization import Labeler, identity_labeler
 
 _HEXBEAM_BAND_SET_LABELS: dict[HexbeamBandSetKind, str] = {
@@ -91,19 +88,6 @@ def hexbeam_band_set_label(parameters: HexbeamParameters) -> str:
 
     kind = hexbeam_band_set_kind(parameters)
     return _HEXBEAM_BAND_SET_LABELS.get(kind, "custom")
-
-
-def ground_text(ground: GroundModel, labeler: Labeler | None = None) -> str:
-    tr = labeler or identity_labeler
-    kind = tr(ground.kind.value)
-    if ground.relative_permittivity is not None and ground.conductivity_s_per_m is not None:
-        return tr(
-            "{kind} (eps_r={permittivity:g}, sigma={conductivity:g} S/m)",
-            kind=kind,
-            permittivity=ground.relative_permittivity,
-            conductivity=ground.conductivity_s_per_m,
-        )
-    return kind
 
 
 def material_text(material: ConductorMaterial, labeler: Labeler | None = None) -> str:
@@ -489,6 +473,10 @@ def design_summary_rows(
             ]
         )
         return tuple(rows)
+    reporting = family_reporting(parameters)
+    if reporting is not None and reporting.summary_rows is not None:
+        rows.extend(reporting.summary_rows(parameters, labeler, display_units))
+        return tuple(rows)
     if isinstance(parameters, DipoleParameters):
         height_label = (
             "Base height" if parameters.orientation is DipoleOrientation.VERTICAL else "Wire height"
@@ -587,59 +575,6 @@ def design_summary_rows(
                 ),
             ]
         )
-    elif isinstance(parameters, FoldedDipoleParameters):
-        rows.extend(folded_dipole_summary_rows(parameters, display_units))
-    elif isinstance(parameters, CobwebParameters):
-        rows.extend(
-            [
-                ("Type", "Cobweb"),
-                ("Bands", ", ".join(cobweb_band.name for cobweb_band in parameters.bands)),
-                (
-                    "Conductor per band",
-                    " / ".join(
-                        _length(cobweb_band.total_length_m, display_units)
-                        for cobweb_band in parameters.bands
-                    ),
-                ),
-                (
-                    "Total element conductor",
-                    _length(parameters.element_conductor_length_m, display_units),
-                ),
-                (
-                    "Feed harness conductor",
-                    _length(parameters.feed_network_conductor_length_m, display_units),
-                ),
-                (
-                    "Total conductor",
-                    _length(parameters.total_conductor_length_m, display_units),
-                ),
-                ("Feed transformer", format_impedance_ratio(parameters.transformer_ratio)),
-                ("Electrical length scale", f"{parameters.electrical_length_scale:g}"),
-                ("Feed offset", _length(parameters.feed_offset_m, display_units)),
-                ("Wire height", _length(parameters.height_m, display_units)),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
-        for cobweb_band in parameters.bands:
-            rows.append(
-                (
-                    "Band side / corner / tip gap",
-                    tr(
-                        "{band}: {side} / {corner} / {gap}",
-                        band=cobweb_band.name,
-                        side=_length(
-                            cobweb_band.side_m(parameters.minimum_tip_gap_m),
-                            display_units,
-                        ),
-                        corner=_length(cobweb_band.center_to_corner_m, display_units),
-                        gap=_length(
-                            cobweb_band.tip_gap_m(parameters.minimum_tip_gap_m),
-                            display_units,
-                        ),
-                    ),
-                )
-            )
     elif isinstance(parameters, VerticalParameters):
         type_name = "loaded vertical" if parameters.loading_coil_enabled else "vertical"
         if parameters.top_hat_enabled:

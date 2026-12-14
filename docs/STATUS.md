@@ -1,14 +1,14 @@
 # Project status
 
-**Updated:** 2026-12-13
+**Updated:** 2026-12-14
 
 <!-- current-state:start -->
 **Latest published release:** `0.22.0` (2026-12-13)
 **Development schema:** `80`
 **Container version:** `2`
-**Current test baseline:** 5,932 passed, 1 skipped (2026-12-12)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done and AQ10 decision recorded: bounded per-layer registries), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
-**Last QA:** 0.22.0 release workflow (green, 12 assets), published wheel/sdist checksum verification and clean-venv smoke test; CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
+**Current test baseline:** 5,974 passed, 1 skipped (2026-12-14)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done; AQ10 slice 1 done: domain metadata, schema payload, and main-window form registries; slice 2 done: reporting builder registry with folded/Cobweb builders; shared families remain on-touch), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
+**Last QA:** AQ10 slice-2 reporting registry tests and slice-1 registry guards (union coverage, unique payload/antenna IDs, round-trip identity) and full gate; 0.22.0 release workflow (green, 12 assets), published wheel/sdist checksum verification and clean-venv smoke test; CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
@@ -22,7 +22,11 @@
   Future per-family tabs/builders follow the same extract-on-touch pattern.
   The owner declared the freeze closed on 2026-12-12; CW1 Cobweb is the AQ10
   pilot and is complete. AQ10's measured decision is GO for bounded per-layer
-  registries. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
+  registries. Slice 1 is done: the domain metadata manifest, the schema payload
+  table, and the main-window form-panel registry. Slice 2 is done: the reporting
+  builder registry, with folded and Cobweb extracted; shared families remain on
+  the extract-on-touch path. See
+  [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
 - UX74–UX80 are done and the track is closed: the help resolver accepts full
   and canonical keys, the CP overlay and axial-ratio tooltips are populated,
   Estimate Dimensions carries help in both enabled and disabled states, the

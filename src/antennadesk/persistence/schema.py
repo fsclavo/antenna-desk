@@ -5,8 +5,10 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal, Self, assert_never
+from typing import Literal, Self, TypeVar, cast
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -1344,150 +1346,31 @@ ParameterPayload = (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class _ParameterPayloadRegistration:
+    """One bounded parameter/payload mapping for the schema layer."""
+
+    parameter_type: type[object]
+    payload_type: type[object]
+    label: str
+    antenna_types: tuple[str, ...]
+    to_payload: Callable[[object], object]
+    from_payload: Callable[[object, str], object]
+    payload_antenna_type: Callable[[object], str]
+
+
 def _payload_antenna_type(value: ParameterPayload) -> str:
-    if isinstance(value, DipoleParametersPayload):
-        return ANTENNA_TYPE_WIRE_DIPOLE
-    if isinstance(value, FoldedDipoleParametersPayload):
-        return ANTENNA_TYPE_FOLDED_DIPOLE
-    if isinstance(value, CobwebParametersPayload):
-        return ANTENNA_TYPE_COBWEB
-    if isinstance(value, LoopParametersPayload):
-        return ANTENNA_TYPE_LOOP
-    if isinstance(value, LogPeriodicParametersPayload):
-        return ANTENNA_TYPE_LOG_PERIODIC
-    if isinstance(value, OCFDParametersPayload):
-        return ANTENNA_TYPE_OCFD
-    if isinstance(value, VerticalParametersPayload):
-        return ANTENNA_TYPE_VERTICAL
-    if isinstance(value, InvertedVParametersPayload):
-        return ANTENNA_TYPE_INVERTED_V
-    if isinstance(value, InvertedLParametersPayload):
-        return ANTENNA_TYPE_INVERTED_L
-    if isinstance(value, YagiParametersPayload):
-        return ANTENNA_TYPE_YAGI
-    if isinstance(value, StackedYagiParametersPayload):
-        return ANTENNA_TYPE_STACKED_YAGI
-    if isinstance(value, DualPolarizationYagiParametersPayload):
-        return ANTENNA_TYPE_DUAL_POLARIZATION_YAGI
-    if isinstance(value, MoxonParametersPayload):
-        return ANTENNA_TYPE_MOXON
-    if isinstance(value, FanDipoleParametersPayload):
-        return ANTENNA_TYPE_FAN_DIPOLE
-    if isinstance(value, DisconeParametersPayload):
-        return ANTENNA_TYPE_DISCONE
-    if isinstance(value, HexbeamParametersPayload):
-        return ANTENNA_TYPE_HEXBEAM
-    if isinstance(value, EndFedParametersPayload):
-        return ANTENNA_TYPE_ENDFED
-    if isinstance(value, LoadedDipoleParametersPayload):
-        return ANTENNA_TYPE_LOADED_DIPOLE
-    if isinstance(value, PhasedVerticalParametersPayload):
-        return ANTENNA_TYPE_PHASED_VERTICAL
-    if isinstance(value, QuadBeamParametersPayload):
-        return ANTENNA_TYPE_QUAD_BEAM
-    if isinstance(value, JPoleParametersPayload):
-        return ANTENNA_TYPE_J_POLE
-    if isinstance(value, RingoParametersPayload):
-        return ANTENNA_TYPE_RINGO
-    if isinstance(value, FlowerPotParametersPayload):
-        return ANTENNA_TYPE_FLOWER_POT
-    if isinstance(value, ScvParametersPayload):
-        return (
-            ANTENNA_TYPE_HALF_SQUARE
-            if value.kind is ScvKind.HALF_SQUARE
-            else ANTENNA_TYPE_BOBTAIL_CURTAIN
-        )
-    if isinstance(value, BiquadParametersPayload):
-        return (
-            ANTENNA_TYPE_BIQUAD if value.kind is BiquadKind.SINGLE else ANTENNA_TYPE_DOUBLE_BIQUAD
-        )
-    if isinstance(value, BeverageParametersPayload):
-        return ANTENNA_TYPE_BEVERAGE
-    if isinstance(value, TrapDipoleParametersPayload):
-        return ANTENNA_TYPE_TRAP_DIPOLE
-    if isinstance(value, TrapYagiParametersPayload):
-        return ANTENNA_TYPE_TRAP_YAGI
-    if isinstance(value, T2FDParametersPayload):
-        return ANTENNA_TYPE_T2FD
-    if isinstance(value, TransmissionLineDoubletParametersPayload):
-        return ANTENNA_TYPE_G5RV if value.preset is DoubletPreset.G5RV else ANTENNA_TYPE_ZS6BKW
-    if isinstance(value, ZeppParametersPayload):
-        return ANTENNA_TYPE_ZEPP
-    if isinstance(value, MagneticLoopParametersPayload):
-        return ANTENNA_TYPE_MAGNETIC_LOOP
-    if isinstance(value, CustomParametersPayload):
-        return ANTENNA_TYPE_CUSTOM
-    assert_never(value)
+    registration = _PAYLOAD_REGISTRATION_BY_PAYLOAD_TYPE.get(type(value))
+    if registration is None:
+        raise TypeError(f"no parameter payload registration for {type(value).__name__}")
+    return registration.payload_antenna_type(value)
 
 
 def _parameters_payload_class(antenna_type: str) -> type[ParameterPayload] | None:
-    if antenna_type == ANTENNA_TYPE_WIRE_DIPOLE:
-        return DipoleParametersPayload
-    if antenna_type == ANTENNA_TYPE_FOLDED_DIPOLE:
-        return FoldedDipoleParametersPayload
-    if antenna_type == ANTENNA_TYPE_COBWEB:
-        return CobwebParametersPayload
-    if antenna_type == ANTENNA_TYPE_LOOP:
-        return LoopParametersPayload
-    if antenna_type == ANTENNA_TYPE_MAGNETIC_LOOP:
-        return MagneticLoopParametersPayload
-    if antenna_type == ANTENNA_TYPE_OCFD:
-        return OCFDParametersPayload
-    if antenna_type == ANTENNA_TYPE_VERTICAL:
-        return VerticalParametersPayload
-    if antenna_type == ANTENNA_TYPE_INVERTED_V:
-        return InvertedVParametersPayload
-    if antenna_type == ANTENNA_TYPE_INVERTED_L:
-        return InvertedLParametersPayload
-    if antenna_type == ANTENNA_TYPE_YAGI:
-        return YagiParametersPayload
-    if antenna_type == ANTENNA_TYPE_STACKED_YAGI:
-        return StackedYagiParametersPayload
-    if antenna_type == ANTENNA_TYPE_DUAL_POLARIZATION_YAGI:
-        return DualPolarizationYagiParametersPayload
-    if antenna_type == ANTENNA_TYPE_MOXON:
-        return MoxonParametersPayload
-    if antenna_type == ANTENNA_TYPE_FAN_DIPOLE:
-        return FanDipoleParametersPayload
-    if antenna_type == ANTENNA_TYPE_DISCONE:
-        return DisconeParametersPayload
-    if antenna_type == ANTENNA_TYPE_HEXBEAM:
-        return HexbeamParametersPayload
-    if antenna_type == ANTENNA_TYPE_ENDFED:
-        return EndFedParametersPayload
-    if antenna_type == ANTENNA_TYPE_LOADED_DIPOLE:
-        return LoadedDipoleParametersPayload
-    if antenna_type == ANTENNA_TYPE_LOG_PERIODIC:
-        return LogPeriodicParametersPayload
-    if antenna_type == ANTENNA_TYPE_PHASED_VERTICAL:
-        return PhasedVerticalParametersPayload
-    if antenna_type == ANTENNA_TYPE_QUAD_BEAM:
-        return QuadBeamParametersPayload
-    if antenna_type == ANTENNA_TYPE_J_POLE:
-        return JPoleParametersPayload
-    if antenna_type == ANTENNA_TYPE_RINGO:
-        return RingoParametersPayload
-    if antenna_type == ANTENNA_TYPE_FLOWER_POT:
-        return FlowerPotParametersPayload
-    if antenna_type in {ANTENNA_TYPE_HALF_SQUARE, ANTENNA_TYPE_BOBTAIL_CURTAIN}:
-        return ScvParametersPayload
-    if antenna_type in {ANTENNA_TYPE_BIQUAD, ANTENNA_TYPE_DOUBLE_BIQUAD}:
-        return BiquadParametersPayload
-    if antenna_type == ANTENNA_TYPE_BEVERAGE:
-        return BeverageParametersPayload
-    if antenna_type == ANTENNA_TYPE_TRAP_DIPOLE:
-        return TrapDipoleParametersPayload
-    if antenna_type == ANTENNA_TYPE_TRAP_YAGI:
-        return TrapYagiParametersPayload
-    if antenna_type == ANTENNA_TYPE_T2FD:
-        return T2FDParametersPayload
-    if antenna_type in {ANTENNA_TYPE_G5RV, ANTENNA_TYPE_ZS6BKW}:
-        return TransmissionLineDoubletParametersPayload
-    if antenna_type == ANTENNA_TYPE_ZEPP:
-        return ZeppParametersPayload
-    if antenna_type == ANTENNA_TYPE_CUSTOM:
-        return CustomParametersPayload
-    return None
+    registration = _DESIGN_REGISTRATION_BY_ANTENNA_TYPE.get(antenna_type)
+    if registration is None:
+        return None
+    return cast(type[ParameterPayload], registration.payload_type)
 
 
 class DesignProvenancePayload(StrictModel):
@@ -1934,73 +1817,10 @@ def _magnetic_loop_parameters_from_domain(
 
 
 def _parameters_from_domain(value: AntennaDesignParameters) -> ParameterPayload:
-    if isinstance(value, DipoleParameters):
-        return _dipole_parameters_from_domain(value)
-    if isinstance(value, FoldedDipoleParameters):
-        return _folded_parameters_from_domain(value)
-    if isinstance(value, CobwebParameters):
-        return _cobweb_parameters_from_domain(value)
-    if isinstance(value, LogPeriodicParameters):
-        return _log_periodic_parameters_from_domain(value)
-    if isinstance(value, LoopParameters):
-        return _loop_parameters_from_domain(value)
-    if isinstance(value, MagneticLoopParameters):
-        return _magnetic_loop_parameters_from_domain(value)
-    if isinstance(value, OCFDParameters):
-        return _ocfd_parameters_from_domain(value)
-    if isinstance(value, VerticalParameters):
-        return _vertical_parameters_from_domain(value)
-    if isinstance(value, InvertedVParameters):
-        return _inverted_v_parameters_from_domain(value)
-    if isinstance(value, InvertedLParameters):
-        return _inverted_l_parameters_from_domain(value)
-    if isinstance(value, YagiParameters):
-        return _yagi_parameters_from_domain(value)
-    if isinstance(value, StackedYagiParameters):
-        return _stacked_yagi_parameters_from_domain(value)
-    if isinstance(value, DualPolarizationYagiParameters):
-        return _dual_polarization_yagi_parameters_from_domain(value)
-    if isinstance(value, MoxonParameters):
-        return _moxon_parameters_from_domain(value)
-    if isinstance(value, FanDipoleParameters):
-        return _fan_dipole_parameters_from_domain(value)
-    if isinstance(value, DisconeParameters):
-        return _discone_parameters_from_domain(value)
-    if isinstance(value, HexbeamParameters):
-        return _hexbeam_parameters_from_domain(value)
-    if isinstance(value, EndFedParameters):
-        return _endfed_parameters_from_domain(value)
-    if isinstance(value, LoadedDipoleParameters):
-        return _loaded_dipole_parameters_from_domain(value)
-    if isinstance(value, PhasedVerticalParameters):
-        return _phased_vertical_parameters_from_domain(value)
-    if isinstance(value, QuadBeamParameters):
-        return _quad_beam_parameters_from_domain(value)
-    if isinstance(value, JPoleParameters):
-        return _j_pole_parameters_from_domain(value)
-    if isinstance(value, RingoParameters):
-        return _ringo_parameters_from_domain(value)
-    if isinstance(value, FlowerPotParameters):
-        return _flower_pot_parameters_from_domain(value)
-    if isinstance(value, ScvParameters):
-        return _scv_parameters_from_domain(value)
-    if isinstance(value, BiquadParameters):
-        return _biquad_parameters_from_domain(value)
-    if isinstance(value, BeverageParameters):
-        return _beverage_parameters_from_domain(value)
-    if isinstance(value, TrapDipoleParameters):
-        return _trap_dipole_parameters_from_domain(value)
-    if isinstance(value, TrapYagiParameters):
-        return _trap_yagi_parameters_from_domain(value)
-    if isinstance(value, T2FDParameters):
-        return _t2fd_parameters_from_domain(value)
-    if isinstance(value, TransmissionLineDoubletParameters):
-        return _transmission_line_doublet_parameters_from_domain(value)
-    if isinstance(value, ZeppParameters):
-        return _zepp_parameters_from_domain(value)
-    if isinstance(value, CustomAntennaParameters):
-        return _custom_parameters_from_domain(value)
-    assert_never(value)
+    registration = _PAYLOAD_REGISTRATION_BY_TYPE.get(type(value))
+    if registration is None:
+        raise TypeError(f"no parameter payload registration for {type(value).__name__}")
+    return cast(ParameterPayload, registration.to_payload(value))
 
 
 def _ocfd_parameters_from_domain(value: OCFDParameters) -> OCFDParametersPayload:
@@ -3370,156 +3190,15 @@ def _loop_parameters_to_domain(value: LoopParametersPayload) -> LoopParameters:
 
 
 def _parameters_to_domain(value: DesignPayload) -> AntennaDesignParameters:
-    if value.antenna_type == ANTENNA_TYPE_WIRE_DIPOLE:
-        if not isinstance(value.parameters, DipoleParametersPayload):
-            raise ValueError("wire dipole parameters have the wrong shape")
-        return _dipole_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_FOLDED_DIPOLE:
-        if not isinstance(value.parameters, FoldedDipoleParametersPayload):
-            raise ValueError("folded dipole parameters have the wrong shape")
-        return _folded_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_COBWEB:
-        if not isinstance(value.parameters, CobwebParametersPayload):
-            raise ValueError("Cobweb parameters have the wrong shape")
-        return _cobweb_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_LOG_PERIODIC:
-        if not isinstance(value.parameters, LogPeriodicParametersPayload):
-            raise ValueError("log-periodic parameters have the wrong shape")
-        return _log_periodic_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_LOOP:
-        if not isinstance(value.parameters, LoopParametersPayload):
-            raise ValueError("loop parameters have the wrong shape")
-        return _loop_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_MAGNETIC_LOOP:
-        if not isinstance(value.parameters, MagneticLoopParametersPayload):
-            raise ValueError("magnetic-loop parameters have the wrong shape")
-        return _magnetic_loop_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_OCFD:
-        if not isinstance(value.parameters, OCFDParametersPayload):
-            raise ValueError("OCFD parameters have the wrong shape")
-        return _ocfd_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_VERTICAL:
-        if not isinstance(value.parameters, VerticalParametersPayload):
-            raise ValueError("vertical parameters have the wrong shape")
-        return _vertical_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_INVERTED_V:
-        if not isinstance(value.parameters, InvertedVParametersPayload):
-            raise ValueError("inverted-V parameters have the wrong shape")
-        return _inverted_v_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_INVERTED_L:
-        if not isinstance(value.parameters, InvertedLParametersPayload):
-            raise ValueError("inverted-L parameters have the wrong shape")
-        return _inverted_l_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_YAGI:
-        if not isinstance(value.parameters, YagiParametersPayload):
-            raise ValueError("Yagi parameters have the wrong shape")
-        return _yagi_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_STACKED_YAGI:
-        if not isinstance(value.parameters, StackedYagiParametersPayload):
-            raise ValueError("stacked Yagi parameters have the wrong shape")
-        return _stacked_yagi_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_DUAL_POLARIZATION_YAGI:
-        if not isinstance(value.parameters, DualPolarizationYagiParametersPayload):
-            raise ValueError("dual-polarization Yagi parameters have the wrong shape")
-        return _dual_polarization_yagi_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_MOXON:
-        if not isinstance(value.parameters, MoxonParametersPayload):
-            raise ValueError("Moxon parameters have the wrong shape")
-        return _moxon_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_FAN_DIPOLE:
-        if not isinstance(value.parameters, FanDipoleParametersPayload):
-            raise ValueError("fan dipole parameters have the wrong shape")
-        return _fan_dipole_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_ENDFED:
-        if not isinstance(value.parameters, EndFedParametersPayload):
-            raise ValueError("end-fed parameters have the wrong shape")
-        return _endfed_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_LOADED_DIPOLE:
-        if not isinstance(value.parameters, LoadedDipoleParametersPayload):
-            raise ValueError("loaded dipole parameters have the wrong shape")
-        return _loaded_dipole_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_DISCONE:
-        if not isinstance(value.parameters, DisconeParametersPayload):
-            raise ValueError("discone parameters have the wrong shape")
-        return _discone_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_HEXBEAM:
-        if not isinstance(value.parameters, HexbeamParametersPayload):
-            raise ValueError("hexbeam parameters have the wrong shape")
-        return _hexbeam_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_PHASED_VERTICAL:
-        if not isinstance(value.parameters, PhasedVerticalParametersPayload):
-            raise ValueError("phased vertical parameters have the wrong shape")
-        return _phased_vertical_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_QUAD_BEAM:
-        if not isinstance(value.parameters, QuadBeamParametersPayload):
-            raise ValueError("quad beam parameters have the wrong shape")
-        return _quad_beam_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_J_POLE:
-        if not isinstance(value.parameters, JPoleParametersPayload):
-            raise ValueError("J-pole parameters have the wrong shape")
-        return _j_pole_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_RINGO:
-        if not isinstance(value.parameters, RingoParametersPayload):
-            raise ValueError("Ringo parameters have the wrong shape")
-        return _ringo_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_FLOWER_POT:
-        if not isinstance(value.parameters, FlowerPotParametersPayload):
-            raise ValueError("Flower Pot parameters have the wrong shape")
-        return _flower_pot_parameters_to_domain(value.parameters)
-    if value.antenna_type in {ANTENNA_TYPE_HALF_SQUARE, ANTENNA_TYPE_BOBTAIL_CURTAIN}:
-        if not isinstance(value.parameters, ScvParametersPayload):
-            raise ValueError("self-contained vertical array parameters have the wrong shape")
-        expected_kind = (
-            ScvKind.HALF_SQUARE
-            if value.antenna_type == ANTENNA_TYPE_HALF_SQUARE
-            else ScvKind.BOBTAIL_CURTAIN
-        )
-        if value.parameters.kind is not expected_kind:
-            raise ValueError("antenna_type does not match the array variant")
-        return _scv_parameters_to_domain(value.parameters)
-    if value.antenna_type in {ANTENNA_TYPE_BIQUAD, ANTENNA_TYPE_DOUBLE_BIQUAD}:
-        if not isinstance(value.parameters, BiquadParametersPayload):
-            raise ValueError("biquad parameters have the wrong shape")
-        expected_biquad_kind = (
-            BiquadKind.SINGLE if value.antenna_type == ANTENNA_TYPE_BIQUAD else BiquadKind.DOUBLE
-        )
-        if value.parameters.kind is not expected_biquad_kind:
-            raise ValueError("antenna_type does not match the biquad variant")
-        return _biquad_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_BEVERAGE:
-        if not isinstance(value.parameters, BeverageParametersPayload):
-            raise ValueError("Beverage parameters have the wrong shape")
-        return _beverage_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_TRAP_DIPOLE:
-        if not isinstance(value.parameters, TrapDipoleParametersPayload):
-            raise ValueError("trap dipole parameters have the wrong shape")
-        return _trap_dipole_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_TRAP_YAGI:
-        if not isinstance(value.parameters, TrapYagiParametersPayload):
-            raise ValueError("trap Yagi parameters have the wrong shape")
-        return _trap_yagi_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_T2FD:
-        if not isinstance(value.parameters, T2FDParametersPayload):
-            raise ValueError("T2FD parameters have the wrong shape")
-        return _t2fd_parameters_to_domain(value.parameters)
-    if value.antenna_type in {ANTENNA_TYPE_G5RV, ANTENNA_TYPE_ZS6BKW}:
-        if not isinstance(value.parameters, TransmissionLineDoubletParametersPayload):
-            raise ValueError("transmission-line doublet parameters have the wrong shape")
-        expected = (
-            DoubletPreset.G5RV if value.antenna_type == ANTENNA_TYPE_G5RV else DoubletPreset.ZS6BKW
-        )
-        if value.parameters.preset is not expected:
-            raise ValueError("antenna_type does not match the doublet preset")
-        return _transmission_line_doublet_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_ZEPP:
-        if not isinstance(value.parameters, ZeppParametersPayload):
-            raise ValueError("Zepp parameters have the wrong shape")
-        return _zepp_parameters_to_domain(value.parameters)
-    if value.antenna_type == ANTENNA_TYPE_CUSTOM:
-        if not isinstance(value.parameters, CustomParametersPayload):
-            raise ValueError("custom parameters have the wrong shape")
-        return _custom_parameters_to_domain(value.parameters)
-    raise ValueError(f"unsupported antenna type: {value.antenna_type}")
+    registration = _DESIGN_REGISTRATION_BY_ANTENNA_TYPE.get(value.antenna_type)
+    if registration is None:
+        raise ValueError(f"unsupported antenna type: {value.antenna_type}")
+    if not isinstance(value.parameters, registration.payload_type):
+        raise ValueError(f"{registration.label} parameters have the wrong shape")
+    return cast(
+        AntennaDesignParameters,
+        registration.from_payload(value.parameters, value.antenna_type),
+    )
 
 
 def _ocfd_parameters_to_domain(value: OCFDParametersPayload) -> OCFDParameters:
@@ -4102,6 +3781,406 @@ def _custom_parameters_to_domain(value: CustomParametersPayload) -> CustomAntenn
         generator_name=value.generator_name,
         feed_transformer_ratio=value.feed_transformer_ratio,
     )
+
+
+_PayloadT = TypeVar("_PayloadT")
+_ParameterT = TypeVar("_ParameterT")
+
+
+def _constant_antenna_type(antenna_type: str) -> Callable[[object], str]:
+    def resolve(_payload: object) -> str:
+        return antenna_type
+
+    return resolve
+
+
+def _variant_registration(
+    parameter_type: type[_ParameterT],
+    payload_type: type[_PayloadT],
+    label: str,
+    antenna_types: tuple[str, ...],
+    to_payload: Callable[[_ParameterT], object],
+    from_payload: Callable[[_PayloadT, str], _ParameterT],
+    payload_antenna_type: Callable[[_PayloadT], str],
+) -> _ParameterPayloadRegistration:
+    return _ParameterPayloadRegistration(
+        parameter_type=cast(type[object], parameter_type),
+        payload_type=cast(type[object], payload_type),
+        label=label,
+        antenna_types=antenna_types,
+        to_payload=cast(Callable[[object], object], to_payload),
+        from_payload=lambda payload, antenna_type: from_payload(
+            cast(_PayloadT, payload),
+            antenna_type,
+        ),
+        payload_antenna_type=lambda payload: payload_antenna_type(cast(_PayloadT, payload)),
+    )
+
+
+def _scv_from_payload(
+    payload: ScvParametersPayload,
+    antenna_type: str,
+) -> ScvParameters:
+    expected_kind = (
+        ScvKind.HALF_SQUARE if antenna_type == ANTENNA_TYPE_HALF_SQUARE else ScvKind.BOBTAIL_CURTAIN
+    )
+    if payload.kind is not expected_kind:
+        raise ValueError("antenna_type does not match the array variant")
+    return _scv_parameters_to_domain(payload)
+
+
+def _scv_payload_antenna_type(payload: ScvParametersPayload) -> str:
+    return (
+        ANTENNA_TYPE_HALF_SQUARE
+        if payload.kind is ScvKind.HALF_SQUARE
+        else ANTENNA_TYPE_BOBTAIL_CURTAIN
+    )
+
+
+def _biquad_from_payload(
+    payload: BiquadParametersPayload,
+    antenna_type: str,
+) -> BiquadParameters:
+    expected_kind = BiquadKind.SINGLE if antenna_type == ANTENNA_TYPE_BIQUAD else BiquadKind.DOUBLE
+    if payload.kind is not expected_kind:
+        raise ValueError("antenna_type does not match the biquad variant")
+    return _biquad_parameters_to_domain(payload)
+
+
+def _biquad_payload_antenna_type(payload: BiquadParametersPayload) -> str:
+    return ANTENNA_TYPE_BIQUAD if payload.kind is BiquadKind.SINGLE else ANTENNA_TYPE_DOUBLE_BIQUAD
+
+
+def _doublet_from_payload(
+    payload: TransmissionLineDoubletParametersPayload,
+    antenna_type: str,
+) -> TransmissionLineDoubletParameters:
+    expected_preset = (
+        DoubletPreset.G5RV if antenna_type == ANTENNA_TYPE_G5RV else DoubletPreset.ZS6BKW
+    )
+    if payload.preset is not expected_preset:
+        raise ValueError("antenna_type does not match the doublet preset")
+    return _transmission_line_doublet_parameters_to_domain(payload)
+
+
+def _doublet_payload_antenna_type(
+    payload: TransmissionLineDoubletParametersPayload,
+) -> str:
+    return ANTENNA_TYPE_G5RV if payload.preset is DoubletPreset.G5RV else ANTENNA_TYPE_ZS6BKW
+
+
+_PARAMETER_PAYLOAD_REGISTRATIONS: tuple[_ParameterPayloadRegistration, ...] = (
+    _variant_registration(
+        DipoleParameters,
+        DipoleParametersPayload,
+        "wire dipole",
+        (ANTENNA_TYPE_WIRE_DIPOLE,),
+        _dipole_parameters_from_domain,
+        lambda payload, _antenna_type: _dipole_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_WIRE_DIPOLE),
+    ),
+    _variant_registration(
+        FoldedDipoleParameters,
+        FoldedDipoleParametersPayload,
+        "folded dipole",
+        (ANTENNA_TYPE_FOLDED_DIPOLE,),
+        _folded_parameters_from_domain,
+        lambda payload, _antenna_type: _folded_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_FOLDED_DIPOLE),
+    ),
+    _variant_registration(
+        CobwebParameters,
+        CobwebParametersPayload,
+        "Cobweb",
+        (ANTENNA_TYPE_COBWEB,),
+        _cobweb_parameters_from_domain,
+        lambda payload, _antenna_type: _cobweb_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_COBWEB),
+    ),
+    _variant_registration(
+        LogPeriodicParameters,
+        LogPeriodicParametersPayload,
+        "log-periodic",
+        (ANTENNA_TYPE_LOG_PERIODIC,),
+        _log_periodic_parameters_from_domain,
+        lambda payload, _antenna_type: _log_periodic_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_LOG_PERIODIC),
+    ),
+    _variant_registration(
+        LoopParameters,
+        LoopParametersPayload,
+        "loop",
+        (ANTENNA_TYPE_LOOP,),
+        _loop_parameters_from_domain,
+        lambda payload, _antenna_type: _loop_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_LOOP),
+    ),
+    _variant_registration(
+        MagneticLoopParameters,
+        MagneticLoopParametersPayload,
+        "magnetic loop",
+        (ANTENNA_TYPE_MAGNETIC_LOOP,),
+        _magnetic_loop_parameters_from_domain,
+        lambda payload, _antenna_type: _magnetic_loop_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_MAGNETIC_LOOP),
+    ),
+    _variant_registration(
+        OCFDParameters,
+        OCFDParametersPayload,
+        "OCFD",
+        (ANTENNA_TYPE_OCFD,),
+        _ocfd_parameters_from_domain,
+        lambda payload, _antenna_type: _ocfd_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_OCFD),
+    ),
+    _variant_registration(
+        VerticalParameters,
+        VerticalParametersPayload,
+        "vertical",
+        (ANTENNA_TYPE_VERTICAL,),
+        _vertical_parameters_from_domain,
+        lambda payload, _antenna_type: _vertical_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_VERTICAL),
+    ),
+    _variant_registration(
+        InvertedVParameters,
+        InvertedVParametersPayload,
+        "inverted V",
+        (ANTENNA_TYPE_INVERTED_V,),
+        _inverted_v_parameters_from_domain,
+        lambda payload, _antenna_type: _inverted_v_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_INVERTED_V),
+    ),
+    _variant_registration(
+        InvertedLParameters,
+        InvertedLParametersPayload,
+        "inverted L",
+        (ANTENNA_TYPE_INVERTED_L,),
+        _inverted_l_parameters_from_domain,
+        lambda payload, _antenna_type: _inverted_l_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_INVERTED_L),
+    ),
+    _variant_registration(
+        YagiParameters,
+        YagiParametersPayload,
+        "Yagi",
+        (ANTENNA_TYPE_YAGI,),
+        _yagi_parameters_from_domain,
+        lambda payload, _antenna_type: _yagi_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_YAGI),
+    ),
+    _variant_registration(
+        StackedYagiParameters,
+        StackedYagiParametersPayload,
+        "stacked Yagi",
+        (ANTENNA_TYPE_STACKED_YAGI,),
+        _stacked_yagi_parameters_from_domain,
+        lambda payload, _antenna_type: _stacked_yagi_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_STACKED_YAGI),
+    ),
+    _variant_registration(
+        DualPolarizationYagiParameters,
+        DualPolarizationYagiParametersPayload,
+        "dual-polarization Yagi",
+        (ANTENNA_TYPE_DUAL_POLARIZATION_YAGI,),
+        _dual_polarization_yagi_parameters_from_domain,
+        lambda payload, _antenna_type: _dual_polarization_yagi_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_DUAL_POLARIZATION_YAGI),
+    ),
+    _variant_registration(
+        MoxonParameters,
+        MoxonParametersPayload,
+        "Moxon",
+        (ANTENNA_TYPE_MOXON,),
+        _moxon_parameters_from_domain,
+        lambda payload, _antenna_type: _moxon_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_MOXON),
+    ),
+    _variant_registration(
+        FanDipoleParameters,
+        FanDipoleParametersPayload,
+        "fan dipole",
+        (ANTENNA_TYPE_FAN_DIPOLE,),
+        _fan_dipole_parameters_from_domain,
+        lambda payload, _antenna_type: _fan_dipole_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_FAN_DIPOLE),
+    ),
+    _variant_registration(
+        DisconeParameters,
+        DisconeParametersPayload,
+        "discone",
+        (ANTENNA_TYPE_DISCONE,),
+        _discone_parameters_from_domain,
+        lambda payload, _antenna_type: _discone_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_DISCONE),
+    ),
+    _variant_registration(
+        HexbeamParameters,
+        HexbeamParametersPayload,
+        "Hexbeam",
+        (ANTENNA_TYPE_HEXBEAM,),
+        _hexbeam_parameters_from_domain,
+        lambda payload, _antenna_type: _hexbeam_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_HEXBEAM),
+    ),
+    _variant_registration(
+        EndFedParameters,
+        EndFedParametersPayload,
+        "end-fed",
+        (ANTENNA_TYPE_ENDFED,),
+        _endfed_parameters_from_domain,
+        lambda payload, _antenna_type: _endfed_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_ENDFED),
+    ),
+    _variant_registration(
+        LoadedDipoleParameters,
+        LoadedDipoleParametersPayload,
+        "loaded dipole",
+        (ANTENNA_TYPE_LOADED_DIPOLE,),
+        _loaded_dipole_parameters_from_domain,
+        lambda payload, _antenna_type: _loaded_dipole_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_LOADED_DIPOLE),
+    ),
+    _variant_registration(
+        PhasedVerticalParameters,
+        PhasedVerticalParametersPayload,
+        "phased vertical",
+        (ANTENNA_TYPE_PHASED_VERTICAL,),
+        _phased_vertical_parameters_from_domain,
+        lambda payload, _antenna_type: _phased_vertical_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_PHASED_VERTICAL),
+    ),
+    _variant_registration(
+        QuadBeamParameters,
+        QuadBeamParametersPayload,
+        "quad beam",
+        (ANTENNA_TYPE_QUAD_BEAM,),
+        _quad_beam_parameters_from_domain,
+        lambda payload, _antenna_type: _quad_beam_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_QUAD_BEAM),
+    ),
+    _variant_registration(
+        JPoleParameters,
+        JPoleParametersPayload,
+        "J-pole",
+        (ANTENNA_TYPE_J_POLE,),
+        _j_pole_parameters_from_domain,
+        lambda payload, _antenna_type: _j_pole_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_J_POLE),
+    ),
+    _variant_registration(
+        RingoParameters,
+        RingoParametersPayload,
+        "Ringo",
+        (ANTENNA_TYPE_RINGO,),
+        _ringo_parameters_from_domain,
+        lambda payload, _antenna_type: _ringo_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_RINGO),
+    ),
+    _variant_registration(
+        FlowerPotParameters,
+        FlowerPotParametersPayload,
+        "Flower Pot",
+        (ANTENNA_TYPE_FLOWER_POT,),
+        _flower_pot_parameters_from_domain,
+        lambda payload, _antenna_type: _flower_pot_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_FLOWER_POT),
+    ),
+    _variant_registration(
+        ScvParameters,
+        ScvParametersPayload,
+        "self-contained vertical array",
+        (ANTENNA_TYPE_HALF_SQUARE, ANTENNA_TYPE_BOBTAIL_CURTAIN),
+        _scv_parameters_from_domain,
+        _scv_from_payload,
+        _scv_payload_antenna_type,
+    ),
+    _variant_registration(
+        BiquadParameters,
+        BiquadParametersPayload,
+        "biquad",
+        (ANTENNA_TYPE_BIQUAD, ANTENNA_TYPE_DOUBLE_BIQUAD),
+        _biquad_parameters_from_domain,
+        _biquad_from_payload,
+        _biquad_payload_antenna_type,
+    ),
+    _variant_registration(
+        BeverageParameters,
+        BeverageParametersPayload,
+        "Beverage",
+        (ANTENNA_TYPE_BEVERAGE,),
+        _beverage_parameters_from_domain,
+        lambda payload, _antenna_type: _beverage_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_BEVERAGE),
+    ),
+    _variant_registration(
+        TrapDipoleParameters,
+        TrapDipoleParametersPayload,
+        "trap dipole",
+        (ANTENNA_TYPE_TRAP_DIPOLE,),
+        _trap_dipole_parameters_from_domain,
+        lambda payload, _antenna_type: _trap_dipole_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_TRAP_DIPOLE),
+    ),
+    _variant_registration(
+        TrapYagiParameters,
+        TrapYagiParametersPayload,
+        "trap Yagi",
+        (ANTENNA_TYPE_TRAP_YAGI,),
+        _trap_yagi_parameters_from_domain,
+        lambda payload, _antenna_type: _trap_yagi_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_TRAP_YAGI),
+    ),
+    _variant_registration(
+        T2FDParameters,
+        T2FDParametersPayload,
+        "T2FD",
+        (ANTENNA_TYPE_T2FD,),
+        _t2fd_parameters_from_domain,
+        lambda payload, _antenna_type: _t2fd_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_T2FD),
+    ),
+    _variant_registration(
+        TransmissionLineDoubletParameters,
+        TransmissionLineDoubletParametersPayload,
+        "transmission-line doublet",
+        (ANTENNA_TYPE_G5RV, ANTENNA_TYPE_ZS6BKW),
+        _transmission_line_doublet_parameters_from_domain,
+        _doublet_from_payload,
+        _doublet_payload_antenna_type,
+    ),
+    _variant_registration(
+        ZeppParameters,
+        ZeppParametersPayload,
+        "Zepp",
+        (ANTENNA_TYPE_ZEPP,),
+        _zepp_parameters_from_domain,
+        lambda payload, _antenna_type: _zepp_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_ZEPP),
+    ),
+    _variant_registration(
+        CustomAntennaParameters,
+        CustomParametersPayload,
+        "custom",
+        (ANTENNA_TYPE_CUSTOM,),
+        _custom_parameters_from_domain,
+        lambda payload, _antenna_type: _custom_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_CUSTOM),
+    ),
+)
+
+
+_PAYLOAD_REGISTRATION_BY_TYPE: dict[type[object], _ParameterPayloadRegistration] = {
+    registration.parameter_type: registration for registration in _PARAMETER_PAYLOAD_REGISTRATIONS
+}
+_PAYLOAD_REGISTRATION_BY_PAYLOAD_TYPE: dict[type[object], _ParameterPayloadRegistration] = {
+    registration.payload_type: registration for registration in _PARAMETER_PAYLOAD_REGISTRATIONS
+}
+_DESIGN_REGISTRATION_BY_ANTENNA_TYPE: dict[str, _ParameterPayloadRegistration] = {
+    antenna_type: registration
+    for registration in _PARAMETER_PAYLOAD_REGISTRATIONS
+    for antenna_type in registration.antenna_types
+}
 
 
 def _frequency_plan_to_domain(value: FrequencyPlanPayload) -> FrequencyPlan:

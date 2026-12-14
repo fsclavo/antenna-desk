@@ -141,8 +141,8 @@ def test_main_window_renders_large_spanish(qtbot: QtBot) -> None:
     assert window.grab().isNull() is False
     assert window._form_scroll.horizontalScrollBar().isVisible() is False
 
-    for form, scroll, _base_max_width in window._form_panels:
-        assert scroll.maximumWidth() >= form.minimumSizeHint().width() + 24
+    for panel in window._form_panels:
+        assert panel.scroll.maximumWidth() >= panel.form.minimumSizeHint().width() + 24
 
     window.close()
     qtbot.wait(10)
@@ -161,8 +161,8 @@ def test_form_panels_widen_for_large_spanish_forms(qtbot: QtBot) -> None:
     )
     qtbot.addWidget(window)
 
-    for form, scroll, _base_max_width in window._form_panels:
-        assert scroll.maximumWidth() >= form.minimumSizeHint().width() + 24
+    for panel in window._form_panels:
+        assert panel.scroll.maximumWidth() >= panel.form.minimumSizeHint().width() + 24
 
     assert window._design_panel.minimumWidth() >= window._yagi_form.minimumSizeHint().width()
     assert window._yagi_scroll.maximumWidth() > 520

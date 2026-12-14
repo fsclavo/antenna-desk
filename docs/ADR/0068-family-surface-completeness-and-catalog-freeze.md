@@ -178,6 +178,18 @@ schema payloads, UI form bindings, and reporting builders, preserving the
 domain/persistence/UI boundaries. CW1 itself is complete; the registry work is
 a separate AQ10 slice.
 
+**Slice 1 (2026-12-13):** implemented the domain metadata manifest
+(`family_manifest.py`), the schema parameter/payload registration table, and the
+main-window `FormPanel` registry. The new guards cover union coverage, unique
+payload and antenna IDs, round-trip identity, and the existing 30 form panels.
+
+**Slice 2 (2026-12-14):** implemented the bounded reporting builder registry
+(`reporting/family_reporting.py`) and extracted the Cobweb summary/construction
+builders into `reporting/cobweb_reporting.py`. The folded dipole uses the same
+registry. Families not yet extracted keep the shared report path and its
+output; no speculative bulk rewrite. The shared `ground_text` formatter moved
+to `reporting/formatting.py`.
+
 ## Consequences
 
 **Positive:**

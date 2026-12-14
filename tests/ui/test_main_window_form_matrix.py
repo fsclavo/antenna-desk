@@ -39,7 +39,10 @@ def _family_project() -> Project:
 
 
 def test_form_bindings_cover_every_non_custom_type(window: MainWindow) -> None:
-    assert set(window._form_bindings) == set(PARAMETER_TYPES) - {CustomAntennaParameters}
+    expected = set(PARAMETER_TYPES) - {CustomAntennaParameters}
+    assert set(window._form_bindings) == expected
+    assert set(window._form_registry) == expected
+    assert len(window._form_panels) == 30
 
 
 def test_wire_form_is_shared_by_dipole_folded_dipole_and_loop(window: MainWindow) -> None:

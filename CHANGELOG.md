@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **AQ10 per-layer registries, slice 1 (2026-12-13).** Added
+  `domain/antennas/family_manifest.py` with one metadata record per parameter
+  type for antenna type, family, and template identity; added a bounded
+  parameter/payload registration table in `persistence/schema.py`; and replaced
+  the main window's parallel form-panel, binding, retranslate, and unit-system
+  lists with one `FormPanel` registry. The registry guards cover the full
+  parameter union, unique payload/antenna IDs, and round-trip identity. No
+  behavior, solver, schema, container, report-format, or numerical change.
+- **AQ10 reporting registry, slice 2 (2026-12-14).** Added a bounded
+  `reporting/family_reporting.py` registry and extracted the Cobweb summary and
+  construction builders into `reporting/cobweb_reporting.py`; the folded
+  dipole is registered through the same table. Shared report functions keep the
+  existing output and the remaining families stay on the documented
+  extract-on-touch path. Moved the shared `ground_text` formatter into
+  `reporting/formatting.py`. No behavior, solver, schema, container,
+  report-format, or numerical change.
+
 ## [0.22.0] - 2026-12-13
 
 ### Changed

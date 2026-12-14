@@ -5,65 +5,53 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import assert_never
 
-from .beverage import ANTENNA_TYPE_BEVERAGE, BeverageParameters
+from .beverage import BeverageParameters
 from .biquad import (
-    ANTENNA_TYPE_BIQUAD,
-    ANTENNA_TYPE_DOUBLE_BIQUAD,
-    BiquadKind,
     BiquadParameters,
 )
-from .cobweb import ANTENNA_TYPE_COBWEB, CobwebParameters
-from .custom import ANTENNA_TYPE_CUSTOM, CustomAntennaParameters
-from .dipole import ANTENNA_TYPE_WIRE_DIPOLE, DipoleParameters
-from .discone import ANTENNA_TYPE_DISCONE, DisconeParameters
+from .cobweb import CobwebParameters
+from .custom import CustomAntennaParameters
+from .dipole import DipoleParameters
+from .discone import DisconeParameters
 from .dual_polarization_yagi import (
-    ANTENNA_TYPE_DUAL_POLARIZATION_YAGI,
     DualPolarizationYagiParameters,
 )
-from .endfed import ANTENNA_TYPE_ENDFED, EndFedParameters
-from .fan_dipole import ANTENNA_TYPE_FAN_DIPOLE, FanDipoleParameters
-from .flower_pot import ANTENNA_TYPE_FLOWER_POT, FlowerPotParameters
-from .folded_dipole import ANTENNA_TYPE_FOLDED_DIPOLE, FoldedDipoleParameters
-from .hexbeam import ANTENNA_TYPE_HEXBEAM, HexbeamParameters
-from .inverted_l import ANTENNA_TYPE_INVERTED_L, InvertedLParameters
-from .inverted_v import ANTENNA_TYPE_INVERTED_V, InvertedVParameters
-from .j_pole import ANTENNA_TYPE_J_POLE, JPoleParameters
-from .loaded_dipole import ANTENNA_TYPE_LOADED_DIPOLE, LoadedDipoleParameters
-from .log_periodic import ANTENNA_TYPE_LOG_PERIODIC, LogPeriodicParameters
-from .loop import ANTENNA_TYPE_LOOP, LoopParameters
-from .magnetic_loop import ANTENNA_TYPE_MAGNETIC_LOOP, MagneticLoopParameters
-from .moxon import ANTENNA_TYPE_MOXON, MoxonParameters
-from .ocfd import ANTENNA_TYPE_OCFD, OCFDParameters
+from .endfed import EndFedParameters
+from .family_manifest import antenna_type_for_parameters
+from .fan_dipole import FanDipoleParameters
+from .flower_pot import FlowerPotParameters
+from .folded_dipole import FoldedDipoleParameters
+from .hexbeam import HexbeamParameters
+from .inverted_l import InvertedLParameters
+from .inverted_v import InvertedVParameters
+from .j_pole import JPoleParameters
+from .loaded_dipole import LoadedDipoleParameters
+from .log_periodic import LogPeriodicParameters
+from .loop import LoopParameters
+from .magnetic_loop import MagneticLoopParameters
+from .moxon import MoxonParameters
+from .ocfd import OCFDParameters
 from .phased_vertical import (
-    ANTENNA_TYPE_PHASED_VERTICAL,
     PhasedVerticalParameters,
 )
-from .quad_beam import ANTENNA_TYPE_QUAD_BEAM, QuadBeamParameters
-from .ringo import ANTENNA_TYPE_RINGO, RingoParameters
+from .quad_beam import QuadBeamParameters
+from .ringo import RingoParameters
 from .scv import (
-    ANTENNA_TYPE_BOBTAIL_CURTAIN,
-    ANTENNA_TYPE_HALF_SQUARE,
-    ScvKind,
     ScvParameters,
 )
 from .stacked_yagi import (
-    ANTENNA_TYPE_STACKED_YAGI,
     StackedYagiParameters,
 )
-from .t2fd import ANTENNA_TYPE_T2FD, T2FDParameters
+from .t2fd import T2FDParameters
 from .transmission_line_doublet import (
-    ANTENNA_TYPE_G5RV,
-    ANTENNA_TYPE_ZS6BKW,
-    DoubletPreset,
     TransmissionLineDoubletParameters,
 )
-from .trap_dipole import ANTENNA_TYPE_TRAP_DIPOLE, TrapDipoleParameters
-from .trap_yagi import ANTENNA_TYPE_TRAP_YAGI, TrapYagiParameters
-from .vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
-from .yagi import ANTENNA_TYPE_YAGI, YagiParameters
-from .zepp import ANTENNA_TYPE_ZEPP, ZeppParameters
+from .trap_dipole import TrapDipoleParameters
+from .trap_yagi import TrapYagiParameters
+from .vertical import VerticalParameters
+from .yagi import YagiParameters
+from .zepp import ZeppParameters
 
 AntennaDesignParameters = (
     DipoleParameters
@@ -119,81 +107,7 @@ def template_load_ids(parameters: AntennaDesignParameters) -> frozenset[str]:
 
 
 def antenna_type_for(parameters: AntennaDesignParameters) -> str:
-    if isinstance(parameters, DipoleParameters):
-        return ANTENNA_TYPE_WIRE_DIPOLE
-    if isinstance(parameters, DisconeParameters):
-        return ANTENNA_TYPE_DISCONE
-    if isinstance(parameters, HexbeamParameters):
-        return ANTENNA_TYPE_HEXBEAM
-    if isinstance(parameters, FoldedDipoleParameters):
-        return ANTENNA_TYPE_FOLDED_DIPOLE
-    if isinstance(parameters, CobwebParameters):
-        return ANTENNA_TYPE_COBWEB
-    if isinstance(parameters, LogPeriodicParameters):
-        return ANTENNA_TYPE_LOG_PERIODIC
-    if isinstance(parameters, LoopParameters):
-        return ANTENNA_TYPE_LOOP
-    if isinstance(parameters, MagneticLoopParameters):
-        return ANTENNA_TYPE_MAGNETIC_LOOP
-    if isinstance(parameters, OCFDParameters):
-        return ANTENNA_TYPE_OCFD
-    if isinstance(parameters, VerticalParameters):
-        return ANTENNA_TYPE_VERTICAL
-    if isinstance(parameters, InvertedVParameters):
-        return ANTENNA_TYPE_INVERTED_V
-    if isinstance(parameters, InvertedLParameters):
-        return ANTENNA_TYPE_INVERTED_L
-    if isinstance(parameters, YagiParameters):
-        return ANTENNA_TYPE_YAGI
-    if isinstance(parameters, StackedYagiParameters):
-        return ANTENNA_TYPE_STACKED_YAGI
-    if isinstance(parameters, DualPolarizationYagiParameters):
-        return ANTENNA_TYPE_DUAL_POLARIZATION_YAGI
-    if isinstance(parameters, MoxonParameters):
-        return ANTENNA_TYPE_MOXON
-    if isinstance(parameters, FanDipoleParameters):
-        return ANTENNA_TYPE_FAN_DIPOLE
-    if isinstance(parameters, EndFedParameters):
-        return ANTENNA_TYPE_ENDFED
-    if isinstance(parameters, JPoleParameters):
-        return ANTENNA_TYPE_J_POLE
-    if isinstance(parameters, RingoParameters):
-        return ANTENNA_TYPE_RINGO
-    if isinstance(parameters, FlowerPotParameters):
-        return ANTENNA_TYPE_FLOWER_POT
-    if isinstance(parameters, ScvParameters):
-        return (
-            ANTENNA_TYPE_HALF_SQUARE
-            if parameters.kind is ScvKind.HALF_SQUARE
-            else ANTENNA_TYPE_BOBTAIL_CURTAIN
-        )
-    if isinstance(parameters, BiquadParameters):
-        return (
-            ANTENNA_TYPE_BIQUAD
-            if parameters.kind is BiquadKind.SINGLE
-            else ANTENNA_TYPE_DOUBLE_BIQUAD
-        )
-    if isinstance(parameters, BeverageParameters):
-        return ANTENNA_TYPE_BEVERAGE
-    if isinstance(parameters, LoadedDipoleParameters):
-        return ANTENNA_TYPE_LOADED_DIPOLE
-    if isinstance(parameters, PhasedVerticalParameters):
-        return ANTENNA_TYPE_PHASED_VERTICAL
-    if isinstance(parameters, QuadBeamParameters):
-        return ANTENNA_TYPE_QUAD_BEAM
-    if isinstance(parameters, TrapDipoleParameters):
-        return ANTENNA_TYPE_TRAP_DIPOLE
-    if isinstance(parameters, TrapYagiParameters):
-        return ANTENNA_TYPE_TRAP_YAGI
-    if isinstance(parameters, T2FDParameters):
-        return ANTENNA_TYPE_T2FD
-    if isinstance(parameters, TransmissionLineDoubletParameters):
-        return ANTENNA_TYPE_G5RV if parameters.preset is DoubletPreset.G5RV else ANTENNA_TYPE_ZS6BKW
-    if isinstance(parameters, ZeppParameters):
-        return ANTENNA_TYPE_ZEPP
-    if isinstance(parameters, CustomAntennaParameters):
-        return ANTENNA_TYPE_CUSTOM
-    assert_never(parameters)
+    return antenna_type_for_parameters(parameters)
 
 
 def primary_dimension_m(parameters: AntennaDesignParameters) -> float:
