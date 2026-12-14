@@ -4,6 +4,7 @@
 
 <!-- current-state:start -->
 **Latest published release:** `0.22.0` (2026-12-13)
+**`0.23.0` prepared** (2026-12-14)
 **Development schema:** `80`
 **Container version:** `2`
 **Current test baseline:** 6,138 passed, 1 skipped (2026-12-14)
@@ -42,6 +43,15 @@
   HTML-report journey runs in `tests/acceptance/test_end_to_end.py`. No schema
   or container version change. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QG3.
+- **0.23.0 is prepared 2026-12-14.** It publishes QG1–QG3 (required-check
+  release preflight, solver-required gate, coverage floors, mutation artifact
+  guard), UX83 (report display units, 1366×768 screen fit, Spanish validation
+  errors, pluralization), PF5 (autosave quiesce/epoch, pattern-cache release,
+  expanded session limit, case-insensitive bundle duplicates, bounded
+  durability), and EV1 (evidence claims, convergence gate, structure-corrected
+  finite-ground directivity, ZS6BKW/LPDA provenance, reference types and
+  claims-to-tests guard). Measurement remains blocked by hardware. No schema or
+  container-version change.
 - PF5 is done 2026-12-14: autosave recovery writes are serialized by a lock
   and epoch, explicit save/close invalidate queued and late work before
   clearing the files, pattern-cache release drops pattern-bearing summaries
