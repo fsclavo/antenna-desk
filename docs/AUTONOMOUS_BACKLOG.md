@@ -5,9 +5,9 @@
 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
 2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
-coverage precision/ratchet, docs/meta-guards); **QG2 is repaired locally
-2026-12-14** (truthful mutation copy/job/artifact validator; three-run CI
-window and threshold pending owner push/CI); **QG3 is implemented 2026-12-14**
+coverage precision/ratchet, docs/meta-guards); **QG2 is done 2026-12-14**
+(truthful mutation copy/job/artifact validator, three green CI runs, and the
+enforced 100% behavioral threshold; QA3 closed); **QG3 is implemented 2026-12-14**
 (solver-required gate, unique-frequency save/load invariant, and real `nec2c`
 end-to-end report journey). **AQ1–AQ9 are
 implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
@@ -350,7 +350,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Done 2026-12-11; P3.** All visible result tabs plus the hidden Sources tab are extracted into dedicated widgets; `ResultsView` dropped from 3,439 to 659 lines. The folded-dipole summary/construction builders moved to `reporting/folded_dipole_reporting.py` with shared formatting. Other families use the same extract-on-touch pattern; no standalone reporting rewrite remains. See §AQ9. |
 | AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ9 exit + pilot + release | **Slices 1–8 done 2026-12-14; P3.** Cobweb pilot measured 60 files / ~1,874 insertions and >20 mechanical points; decision GO for bounded per-layer registries. Domain metadata, schema payload, form-panel, and reporting tables are implemented; twenty-eight families are registered and shared families stay extract-on-touch. See §AQ10. |
 | QG1 | Enforced release gate and CI reliability | M | none | **Done 2026-12-14; P0.** Required checks plus branch/tag protection configured; `release-preflight` waits for green checks on the tag SHA; `pytest-timeout`/faulthandler with solver/UI overrides; Windows lazy-compaction hang quarantined under issue #11 with a parity test; precision-2 combined coverage floors and always-uploaded XML; docs and meta-guards. Remote 20-run stability window/tag dry-run remain owner CI verification. See §QG1. |
-| QG2 | Truthful mutation signal and threshold | S–M | QG1 timeout isolation (soft) | **Implemented locally 2026-12-14; P0.** Disabled pytest-qt for the domain-only selection, replaced the hand-maintained `also_copy` with the whole `src/antennadesk` package copy, removed `continue-on-error`/`|| true`, added `scripts/check_mutation_results.py` and `tests/unit/test_mutmut_config.py`, and recorded three fresh local runs (523 total, 429 killed, 94 survived, 0 not checked). Three repaired CI workflow runs and threshold enforcement remain pending owner push/CI; QA3 stays open. See §QG2. |
+| QG2 | Truthful mutation signal and threshold | S–M | QG1 timeout isolation (soft) | **Done 2026-12-14; P0.** Disabled pytest-qt for the domain-only selection, replaced the hand-maintained `also_copy` with the whole `src/antennadesk` package copy, removed `continue-on-error`/`|| true`, added `scripts/check_mutation_results.py` and `tests/unit/test_mutmut_config.py`, and recorded three fresh local runs (523 total, 429 killed, 94 survived, 0 not checked). Three consecutive repaired CI runs (`49386926880`, `49386939731`, `49386952314`) passed with byte-identical artifacts; the 100% behavioral threshold is enforced against `scripts/mutation_excluded_mutants.txt` and QA3 is closed. See §QG2. |
 | QG3 | Core trust guard: solver, persistence, end-to-end | M | QG1 (soft) | **Done 2026-12-14; P0/P1.** `ANTENNADESK_REQUIRE_SOLVER=1` fails on invalid `NEC2C` or deselected/skipped solver tests; duplicate run frequencies with far-field snapshots are rejected before atomic save and on read; real `nec2c` create→save→reopen→HTML-report acceptance passes. No schema/container change. See §QG3. |
 | UX83 | Visible product correctness | M | none | **Done 2026-12-14; P1.** Remaining report rows and construction notes follow the display units, as-built/hardware/coil rows and BOM cost basis convert with the report, `MainWindow` supports 880×460 logical and is tested at 1366×768 with 100/125/150% scaling, family and parameter validation errors are Spanish at the UI boundary, and `1 wire`/`1 hilo` plural forms are fixed. No schema/solver/domain change. See §UX83. |
 | PF5 | Data robustness and recovery | M | QG3 (soft) | **Done 2026-12-14; P1.** Autosave now quiesces active writes with an epoch/generation before save/close; `release_cached_patterns` drops pattern-bearing summaries and the UI calls it on design switch/close; session open rejects the total expanded limit from the manifest before deferred runs; bundles reject case-insensitive duplicates; atomic project/recovery/bundle replaces best-effort fsync the parent directory. See §PF5. |
@@ -8981,17 +8981,14 @@ Windows/Linux bundles pass; the track is closed with docs and CI green.
 wall-time assertions out of CI; gate only correctness, concurrency bounds,
 and cleanup.
 
-## Test-strength track (QA1–QA3, QA1–QA2 and the QA3 baseline implemented 2026-12-08)
+## Test-strength track (QA1–QA3, QA1–QA2 implemented and QA3 closed 2026-12-14)
 
-**Status:** QA1–QA2 implemented 2026-12-08. QA3's local baseline is
-implemented. The 2026-12-14 audit found six of six mutation runs internally
-failed and the last artifact contained 401 `not checked` entries, 0 killed,
-and 0 survived. QG2 repaired the job configuration, package copy, and
-artifact validator locally on 2026-12-14 (three fresh local runs: 523 total,
-429 killed, 94 survived, 0 not checked), but three repaired CI workflow runs
-and the behavioral threshold are pending owner push/CI. QA3 remains open until
-that window passes.
-**Priority:** QA1–QA2 P2; QA3 P3 until QG2 closes. **Recommended order:**
+**Status:** QA1–QA2 implemented 2026-12-08. QA3 is **closed 2026-12-14**:
+QG2 repaired the mutation job configuration, package copy, and artifact
+validator, three consecutive repaired CI runs passed (523 total, 429 killed,
+94 survived, 0 not checked), and the 100% behavioral mutation-score threshold
+is enforced against the documented non-behavioral survivor allowlist.
+**Priority:** QA1–QA2 P2; QA3 closed. **Recommended order:**
 QA1 → QA2 → QA3, with QG2 as the prerequisite for QA3's threshold.
 The track is test-only and does not block product work.
 
@@ -9028,8 +9025,11 @@ a repeatable boundary matrix.
   survived, 0 not checked** in 25-28 s across three consecutive identical runs;
   every survivor is classified in
   [`VALIDATION_PLAN.md`](VALIDATION_PLAN.md#mutation-testing). No behavioral
-  survivor remains. It is not a pull-request gate; three repaired CI workflow
-  runs and the behavioral threshold remain pending, so QA3 is not closed yet.
+  survivor remains. `scripts/check_mutation_results.py` enforces a 100%
+  behavioral mutation-score floor against the exact 94-entry allowlist in
+  `scripts/mutation_excluded_mutants.txt`; three consecutive CI runs
+  (`49386926880`, `49386939731`, `49386952314`) produced byte-identical
+  523/429/94/0 artifacts. It is not a pull-request gate; QA3 is closed.
 - **Fault injection:** there is no reusable fault-injection helper or matrix.
   Targeted tests already simulate an atomic-save `os.replace` failure
   (`tests/integration/persistence/test_project_container.py`), a `nec2c`
@@ -9175,10 +9175,11 @@ boundary where practical.
 
 ### QA3 — Mutation scope and behavioral threshold (P3, S–M)
 
-**Status:** baseline and survivor classification implemented 2026-12-08;
-report-only. QG2 repaired the job, package copy, and artifact validator
-locally on 2026-12-14; a behavioral threshold is **not yet enforced** and QA3
-is **not closed** until three consecutive repaired CI workflow runs pass.
+**Status:** **closed 2026-12-14.** Baseline and survivor classification
+implemented 2026-12-08; QG2 repaired the job, package copy, and artifact
+validator; three consecutive repaired CI runs passed with 523/429/94 and zero
+`not checked`, and the 100% behavioral mutation-score threshold is enforced
+with the documented non-behavioral survivor allowlist.
 
 **Goal:** turn the weekly mutation run from a narrow report into a stable,
 documented signal that protects high-value pure logic without slowing pull
@@ -9244,15 +9245,17 @@ solely to raise the score; changing runtime behavior for testability.
 equivalent mutants and runtime can grow quickly. Mitigate by widening one
 module at a time, documenting equivalents, and keeping the job weekly.
 
-**2026-12-14 correction:** the “three stable weekly runs” premise is false.
-The CI job failed internally in every available run (Qt import failure, then
-`mutmut` stats collection failure), and the artifact was 401 `not checked`.
-The 523/429/94 baseline was produced locally, not in CI. QG2 fixed the Qt
-plugin selection, whole-package copy, false-green flags, artifact validator,
-and config meta-guard locally on 2026-12-14, and recorded three fresh local
+**2026-12-14 correction and closure:** the original “three stable weekly runs”
+premise was false. The CI job failed internally in every available run (Qt
+import failure, then `mutmut` stats collection failure), and the artifact was
+401 `not checked`. The 523/429/94 baseline was produced locally, not in CI.
+QG2 fixed the Qt plugin selection, whole-package copy, false-green flags,
+artifact validator, and config meta-guard, and recorded three fresh local
 runs with 523/429/94 and zero `not checked` (25-28 s). Three repaired CI
-workflow runs and their run IDs are still pending owner push/CI; the
-behavioral threshold is not enforced and QA3 remains open until then.
+workflow runs (`49386926880`, `49386939731`, `49386952314`) then all passed
+with the same counts and byte-identical artifacts. The 100% behavioral
+mutation-score threshold is enforced by `scripts/check_mutation_results.py`
+with `scripts/mutation_excluded_mutants.txt`; QA3 is closed.
 
 ### Track order and acceptance
 
@@ -9260,7 +9263,7 @@ behavioral threshold is not enforced and QA3 remains open until then.
 |---|---|---|---|---|
 | QA1 | P2 | S–M | none | Deterministic property coverage for persistence/migrations, geometry/units, optimization, and link math |
 | QA2 | P2 | M | QA1 (soft) | Repeatable fault matrix for save/load, `nec2c`, imports, and UI workers |
-| QA3 | P3 | S–M | QA1; QA2 (soft) | Wider mutation scope and a classified report-only baseline; threshold after three stable runs |
+| QA3 | P3 | S–M | QA1; QA2 (soft) | **Closed 2026-12-14.** 523 mutants, 429 killed, 94 documented non-behavioral survivors, 0 not checked across three consecutive CI runs; 100% behavioral threshold enforced. |
 
 The recommended order is **QA1 → QA2 → QA3**. QA1 is test-only and can run
 alongside product work. QA2 is independent of product code and follows QA1.
@@ -9440,9 +9443,10 @@ change.
 
 ### QG2 — Truthful mutation signal and threshold (P0, S–M)
 
-**Status:** **repaired locally 2026-12-14**; the three repaired CI workflow
-runs, recorded run IDs, and behavioral threshold remain pending owner
-push/CI, and QA3 stays open until that window passes.
+**Status:** **done 2026-12-14.** Three consecutive repaired CI workflow runs
+(`49386926880`, `49386939731`, `49386952314`) passed with identical
+523/429/94/0 artifacts; the 100% behavioral mutation-score threshold is
+enforced against `scripts/mutation_excluded_mutants.txt`; QA3 is closed.
 **Depends on:** QG1's timeout isolation (soft); the mutation job itself is
 independent.
 
@@ -9528,7 +9532,7 @@ regenerated afterwards, so no new module is omitted. Removed
 artifact with `if-no-files-found: error`. The validator fails on empty,
 malformed, `not checked`, or zero-killed artifacts and prints
 total/killed/survived/not-checked counts. Added
-`tests/unit/test_mutmut_config.py` (6 tests) covering every package module,
+`tests/unit/test_mutmut_config.py` (9 tests) covering every package module,
 the pytest-qt disable, workflow false-green guards, validator accept/reject
 samples, and the documented baseline. Three fresh local runs
 (`rm -rf mutants .mutmut-cache`, `uv run mutmut run --max-children 4`) each
@@ -9538,11 +9542,17 @@ Updated `docs/VALIDATION_PLAN.md`, `docs/QUALITY_GATES.md`, `docs/STATUS.md`,
 and the QA3 status. No production code changed. Final full gate: **6,054
 passed, 1 skipped**; ruff/format/both mypy clean; all 31 coverage floors
 passed (total 89.61%, persistence 95.71%). A temporary `also_copy` reduction
-failed the new module-coverage guard as expected (probe reverted). Three
-repaired GitHub workflow runs
-(weekly or manual dispatch) and their run IDs are pending because this change
-has not been pushed; the behavioral threshold is not enforced and QA3 is not
-closed until that window passes.
+failed the new module-coverage guard as expected (probe reverted). After the
+change was pushed, three consecutive manual-dispatch CI runs
+(`49386926880`, `49386939731`, `49386952314`) all passed with 523/429/94 and
+zero `not checked`, and their downloaded artifacts were byte-identical. The
+94 documented non-behavioral survivors are enumerated by exact mutmut
+identifier in `scripts/mutation_excluded_mutants.txt` (89
+message/name/typing-only, 2 equivalent, 3 defensive guards).
+`scripts/check_mutation_results.py` now enforces a 100% behavioral
+mutation-score floor and rejects unexplained survivors or stale allowlist
+entries; the updated tests cover acceptance, unexpected survivors, stale
+entries, and the allowlist classification. QA3 is closed.
 
 ### QG3 — Core trust guard: solver, persistence, and end-to-end (P0/P1, M)
 
@@ -10415,8 +10425,9 @@ does not change the solver, container format, or numerical-reference policy.
   and a tolerance; no family starts without it.
 - Confirmed: CW0 starts after G1 and does not run during the freeze.
 
-**Status:** active 2026-12-12. The Cobweb package is complete in
-[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW2–CW6 packages
+**Status:** active 2026-12-12. The Cobweb package is complete and the CW2
+Quagi package is prepared (pending owner acceptance) in
+[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3–CW6 packages
 are added before their family starts.
 
 **Result (Cobweb, 2026-12-12):** Recorded the G3TXQ per-side wire lengths and
@@ -10488,6 +10499,11 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
 
 ### CW2 - Quagi (P1, M)
 
+- **Reference package:** [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md)
+  §CW2 — Quagi (prepared 2026-12-14; owner acceptance pending before
+  implementation). It records the exact Cebik WB4WEN 7/8-element 2 m geometry,
+  the ARRL 432 MHz 15-element Table 19 geometry, the N6NB original 8-element
+  measured-gain geometry, and the source-attribution correction below.
 - **Goal/gap:** classic VHF/UHF hybrid loop/Yagi; common in the VHF community;
   no hybrid family.
 - **Scope/variants:** 2 m 7/8-element (Cebik/WB4WEN/ARRL) and 432 MHz
@@ -10497,11 +10513,13 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
 - **Out of scope:** gamma match, boom-mounting correction, stacking,
   commercial hardware, and absolute impedance measurement.
 - **References:** N6NB measured gain 12-13 dBd (8-element) and 14-15 dBd
-  (15-element), 13.56 dBd at 144.1 MHz (KA2LIM); ARRL Antenna Book 432 MHz
-  15-element dimensions (R 28", DE 26-5/8", directors 11-3/4" to 11-1/16",
-  boom 12 ft, 52 ohm); Cebik exact 2 m EZNEC models (7-element 11.58 ft boom,
-  loop 21.54"/21.2", directors, 1/4" variants with <1.9:1 SWR and F/B
-  >20 dB).
+  (15-element); ARRL Antenna Book 432 MHz 15-element dimensions (R 28", DE
+  26-5/8", directors 11-3/4" to 11-1/16", boom 12 ft, 52 ohm printed); Cebik
+  exact 2 m EZNEC models (7-element 11.58 ft boom, loop 21.54"/21.2", 1/4"
+  WB4WEN 7/8-element variants with <1.9:1 SWR and 8-element F/B >20 dB).
+  Attribution correction: the 13.56 dBd at 144.1 MHz figure is the W5UN
+  Quagi 97 free-space model presented by KA2LIM, never built or verified, and
+  is excluded from the canonical package; see the dossier.
 - **Estimator:** reference-scaled from the published 2 m/432 MHz designs;
   element lengths, loop side, director lengths/spacings, boom. Tolerance:
   +/-1% dimensions, +/-1 dB gain, +/-3 dB F/B; confidence `reference_scaled`

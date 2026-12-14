@@ -340,7 +340,7 @@ decide-build-measure workflow; the new track is below.
 | P1 | **PF3 pattern-level lazy loading** | n/a | **Implemented and closed 2026-12-09.** Container v2 per-run pattern entries, pattern-free summaries, worker-backed Pattern/3D loading, export hydration, v1 compatibility, and the memory benchmark. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#pf3--pattern-level-lazy-loading) |
 | P1 | Parallel solver workers (PW1–PW5) | B | done 2026-12-08; published in 0.17.0 |
 | P1 | Optimizer and tool-dialog layout (UX63–UX68) | n/a | done and QA-closed 2026-12-08; published in 0.18.0 |
-| P2 | Test-strength track (QA1–QA3) | n/a | QA1–QA2 done; QA3 report-only baseline done 2026-12-08; threshold after three stable weekly runs |
+| P2 | Test-strength track (QA1–QA3) | n/a | QA1–QA2 done; QA3 closed 2026-12-14 after three green repaired CI mutation runs and the enforced 100% behavioral threshold |
 | P1 | Independent references for remaining experimental templates | A/B | partial: `delta_loop`, `vertical`, `loaded_vertical` (published preset), `inverted_v`, `j_pole`, `slim_jim`, `endfed`, `trap_dipole`, `sloper`, `doublet`, `zepp`, `biquad`, and `beverage` promoted to B for starting dimensions. Inverted L, Ringo, double biquad, and loaded dipole remain C; see [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | P1 | Fan dipole V-angle calibration and angle optimization | B | investigated; lengths and angles are now searched jointly by the family optimizer, but the calibration warning remains |
 | P1 | Optional ideal transformer/4:1 balun for OCFD | B | done |

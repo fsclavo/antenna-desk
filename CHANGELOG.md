@@ -78,10 +78,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `tests/unit/test_mutmut_config.py` to reject empty, malformed, `not checked`,
   or zero-killed artifacts. Three fresh local runs: 523 mutants, 429 killed,
   94 survived, 0 `not checked`, 25-28 s, byte-identical results; full gate
-  6,054 passed, 1 skipped, all 31 coverage floors passed. The three repaired
-  CI workflow runs and behavioral threshold remain pending owner push/CI; QA3
-  is not closed yet. No solver, schema, container, report-format, or
-  numerical-reference change.
+  6,054 passed, 1 skipped, all 31 coverage floors passed. Three consecutive
+  repaired CI runs (`49386926880`, `49386939731`, `49386952314`) then scored
+  the same 523/429/94 with 0 `not checked` and byte-identical artifacts; the
+  script now enforces a 100% behavioral mutation-score floor after excluding
+  the 94 documented non-behavioral survivors in
+  `scripts/mutation_excluded_mutants.txt`, closing QA3. Final threshold gate:
+  6,141 passed, 1 skipped; all 31 coverage floors passed. No solver, schema,
+  container, report-format, or numerical-reference change.
 - **Quality-gate and trust track, QG1 (2026-12-14).** Added dev-only
   `pytest-timeout` with a bounded per-test timeout, thread method,
   `faulthandler_timeout`, and explicit solver/UI overrides; quarantined the

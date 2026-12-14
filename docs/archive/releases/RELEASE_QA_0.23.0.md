@@ -16,7 +16,11 @@
 - **QG1–QG3 quality gates:** required-check release preflight, branch/tag
   protection manifest, per-test timeout/faulthandler, combined precision-2
   coverage floors, solver-required gate, duplicate-frequency container
-  invariant, and a real `nec2c` create→save→reopen→HTML-report acceptance test.
+  invariant, a real `nec2c` create→save→reopen→HTML-report acceptance test,
+  and the repaired weekly mutation signal with three green CI runs
+  (`49386926880`, `49386939731`, `49386952314`) and an enforced 100%
+  behavioral threshold over the documented non-behavioral survivor allowlist
+  (QA3 closed).
 - **UX83 visible product correctness:** report display units for the remaining
   rows and construction notes, as-built/hardware/coil and BOM cost-unit
   conversion, 880×460 minimum window with 1366×768 100/125/150% fit tests,
@@ -33,7 +37,7 @@
 
 ## Validation
 
-- Full suite with `ANTENNADESK_REQUIRE_SOLVER=1`: **6,138 passed, 1 skipped**
+- Full suite with `ANTENNADESK_REQUIRE_SOLVER=1`: **6,141 passed, 1 skipped**
   (the Windows-only console-hiding check).
 - Coverage: **31/31 floors**, total **89.67%**, persistence **95.71%**,
   reporting **95.13%**, UI **87.86%**, `main_window.py` **77.32%**.
@@ -48,13 +52,22 @@
 - Catalog and construction-sheet real modal `exec()` smoke tests pass.
 - Docs truth, help/i18n coverage, evidence claims, and quality-gate guards
   pass.
+- Release preflight script exercised live: green commit `a0a3273` passed
+  10/10 required checks (full CI run `49386719087`: 14/14 jobs green); red
+  commit `fafadbf` failed the required Windows 3.12 check.
+- Mutation: three consecutive repaired CI runs (`49386926880`, `49386939731`,
+  `49386952314`) completed green with 523 total, 429 killed, 94 documented
+  non-behavioral survivors, 0 `not checked`, byte-identical artifacts, and a
+  100.00% enforced behavioral score; unexplained-survivor and stale-allowlist
+  rejection paths are covered by tests.
 
 ## Limitations
 
 - The EV1 hardware measurement remains blocked: no VNA/range measurement has
   been recorded, and no reference value was invented.
-- The QG1 20-run stability window and tag dry-run and the QG2 three-run CI
-  mutation threshold are still owner CI verification.
+- The QG1 20-run CI stability window is still accumulating; the tag workflow's
+  `release-preflight` enforces the required checks for the actual release
+  commit.
 - `0.23.0` is prepared but not tagged until the pushed release commit has green
   required checks.
 

@@ -752,11 +752,28 @@ uv run mutmut results --all 1 > mutation-results.txt
 uv run python scripts/check_mutation_results.py mutation-results.txt
 ```
 
-**Pending CI window (2026-12-14):** these three runs are local. Three
-consecutive repaired GitHub workflow runs (weekly or manual dispatch), their
-run IDs, and the behavioral mutation threshold remain pending owner
-push/CI because this change was not pushed from the local session. The
-threshold is not enforced yet and QA3 remains open until that window passes.
+**CI window and enforced threshold (2026-12-14):** after the QG2 repair was
+pushed to `main`, three consecutive manual `workflow_dispatch` runs completed
+green on commit `a0a3273`:
+
+| Run | Result | Total | Killed | Survived | Not checked |
+|---|---:|---:|---:|---:|---:|
+| [`49386926880`](https://github.com/fsclavo/antenna-desk/actions/runs/49386926880) | success | 523 | 429 | 94 | 0 |
+| [`49386939731`](https://github.com/fsclavo/antenna-desk/actions/runs/49386939731) | success | 523 | 429 | 94 | 0 |
+| [`49386952314`](https://github.com/fsclavo/antenna-desk/actions/runs/49386952314) | success | 523 | 429 | 94 | 0 |
+
+The downloaded `mutation-results` artifacts were byte-identical
+(`be1748b9a37c2dc5bfc2e6cab6807ca257936a84a9068b86fef27feb1f1b1221`). The same
+94 non-behavioral survivors are enumerated by exact mutmut identifier in
+`scripts/mutation_excluded_mutants.txt` (89 message/name/typing-only, 2
+equivalent, 3 defensive guards). The behavioral mutation score divides killed
+mutants by all mutants except the documented excluded entries. The weekly job
+now enforces a **100.00% behavioral mutation-score floor** in
+`scripts/check_mutation_results.py`: an unexplained survivor, a stale allowlist
+entry, a `not checked` mutant, or any score below the floor fails the job. The
+raw score remains 82.03% (429/523) and is reported for trend visibility only.
+QA3 is closed; the mutation job remains a weekly trend/gate signal outside the
+pull-request gate.
 
 ## Known limitations
 

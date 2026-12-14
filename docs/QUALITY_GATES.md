@@ -57,12 +57,17 @@ that the required solver/coverage checks are still in the manifest.
 - **MoMWire experimental (Linux)** and **MoMWire experimental (Windows)** —
   optional experimental solver, kept advisory with job-level
   `continue-on-error: true` until a promotion decision.
-- **Mutation (Linux, mutmut)** — weekly trend signal outside the pull-request
-  gate. QG2 disabled pytest-qt for the domain-only selection, copies the whole
-  package with `also_copy = ["src/antennadesk"]`, removed `continue-on-error`
-  and `|| true`, and runs `scripts/check_mutation_results.py` so the job fails
-  on an empty, malformed, `not checked`, or zero-killed artifact. The
-  behavioral threshold and QA3 closure await three consecutive CI runs.
+- **Mutation (Linux, mutmut)** — weekly trend/gate signal outside the
+  pull-request gate. QG2 disabled pytest-qt for the domain-only selection,
+  copies the whole package with `also_copy = ["src/antennadesk"]`, removed
+  `continue-on-error` and `|| true`, and runs
+  `scripts/check_mutation_results.py` so the job fails on an empty, malformed,
+  `not checked`, zero-killed, or stale-allowlist artifact. Three consecutive
+  repaired CI runs (`49386926880`, `49386939731`, `49386952314`) scored
+  523/429/94 with 0 `not checked` and byte-identical artifacts. The job now
+  enforces a 100% behavioral mutation-score floor after excluding the 94
+  documented non-behavioral survivors listed in
+  `scripts/mutation_excluded_mutants.txt`; QA3 is closed.
 
 No other job may use `continue-on-error`; the meta-guard enforces this exact
 allowlist. The Package workflow builds and smoke-tests wheel/sdist artifacts

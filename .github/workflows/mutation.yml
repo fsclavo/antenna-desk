@@ -34,8 +34,9 @@ jobs:
 
       # pytest-qt is installed with the dev group, but [tool.mutmut] disables
       # its plugin for this domain-only selection, so no Qt runtime libraries
-      # are required here. QG2: the job fails on a broken run or stale artifact;
-      # a behavioral threshold is enforced only after three stable CI runs.
+      # are required here. QG2: the job fails on a broken run or stale artifact
+      # and enforces the 100% behavioral mutation-score floor using the
+      # documented non-behavioral survivor allowlist.
       - name: Run mutation testing
         run: uv run mutmut run --max-children 4
 
