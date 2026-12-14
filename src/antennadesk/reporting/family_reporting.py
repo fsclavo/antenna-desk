@@ -17,17 +17,41 @@ from typing import Protocol
 from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.cobweb import CobwebParameters
+from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.fan_dipole import FanDipoleParameters
+from ..domain.antennas.flower_pot import FlowerPotParameters
 from ..domain.antennas.folded_dipole import FoldedDipoleParameters
+from ..domain.antennas.hexbeam import HexbeamParameters
+from ..domain.antennas.inverted_l import InvertedLParameters
+from ..domain.antennas.inverted_v import InvertedVParameters
 from ..domain.antennas.j_pole import JPoleParameters
 from ..domain.antennas.loaded_dipole import LoadedDipoleParameters
+from ..domain.antennas.loop import LoopParameters
+from ..domain.antennas.magnetic_loop import MagneticLoopParameters
+from ..domain.antennas.moxon import MoxonParameters
+from ..domain.antennas.ocfd import OCFDParameters
+from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.scv import ScvParameters
+from ..domain.antennas.t2fd import T2FDParameters
 from ..domain.antennas.transmission_line_doublet import (
     TransmissionLineDoubletParameters,
 )
+from ..domain.antennas.trap_dipole import TrapDipoleParameters
+from ..domain.antennas.trap_yagi import TrapYagiParameters
+from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.zepp import ZeppParameters
 from ..presentation.units import DisplayUnits
+from .beam_reporting import (
+    hexbeam_construction_section,
+    hexbeam_summary_rows,
+    moxon_construction_section,
+    moxon_summary_rows,
+    quad_beam_construction_section,
+    quad_beam_summary_rows,
+    trap_yagi_construction_section,
+    trap_yagi_summary_rows,
+)
 from .cobweb_reporting import cobweb_construction_section, cobweb_summary_rows
 from .compact_family_reporting import (
     beverage_construction_section,
@@ -55,6 +79,30 @@ from .matched_wire_reporting import (
     transmission_line_doublet_summary_rows,
     zepp_construction_section,
     zepp_summary_rows,
+)
+from .vertical_family_reporting import (
+    flower_pot_construction_section,
+    flower_pot_summary_rows,
+    inverted_l_construction_section,
+    inverted_l_summary_rows,
+    inverted_v_construction_section,
+    inverted_v_summary_rows,
+    vertical_construction_section,
+    vertical_summary_rows,
+)
+from .wire_loop_reporting import (
+    dipole_construction_section,
+    dipole_summary_rows,
+    loop_construction_section,
+    loop_summary_rows,
+    magnetic_loop_construction_section,
+    magnetic_loop_summary_rows,
+    ocfd_construction_section,
+    ocfd_summary_rows,
+    t2fd_construction_section,
+    t2fd_summary_rows,
+    trap_dipole_construction_section,
+    trap_dipole_summary_rows,
 )
 
 SummaryRows = tuple[tuple[str, str], ...]
@@ -216,6 +264,113 @@ REPORTING_BUILDERS: dict[type[object], FamilyReporting] = {
         construction_section=_construction_builder(
             ZeppParameters,
             zepp_construction_section,
+        ),
+    ),
+    VerticalParameters: FamilyReporting(
+        summary_rows=_summary_builder(VerticalParameters, vertical_summary_rows),
+        construction_section=_construction_builder(
+            VerticalParameters,
+            vertical_construction_section,
+        ),
+    ),
+    InvertedLParameters: FamilyReporting(
+        summary_rows=_summary_builder(InvertedLParameters, inverted_l_summary_rows),
+        construction_section=_construction_builder(
+            InvertedLParameters,
+            inverted_l_construction_section,
+        ),
+    ),
+    InvertedVParameters: FamilyReporting(
+        summary_rows=_summary_builder(InvertedVParameters, inverted_v_summary_rows),
+        construction_section=_construction_builder(
+            InvertedVParameters,
+            inverted_v_construction_section,
+        ),
+    ),
+    FlowerPotParameters: FamilyReporting(
+        summary_rows=_summary_builder(
+            FlowerPotParameters,
+            flower_pot_summary_rows,
+        ),
+        construction_section=_construction_builder(
+            FlowerPotParameters,
+            flower_pot_construction_section,
+        ),
+    ),
+    DipoleParameters: FamilyReporting(
+        summary_rows=_summary_builder(DipoleParameters, dipole_summary_rows),
+        construction_section=_construction_builder(
+            DipoleParameters,
+            dipole_construction_section,
+        ),
+    ),
+    TrapDipoleParameters: FamilyReporting(
+        summary_rows=_summary_builder(
+            TrapDipoleParameters,
+            trap_dipole_summary_rows,
+        ),
+        construction_section=_construction_builder(
+            TrapDipoleParameters,
+            trap_dipole_construction_section,
+        ),
+    ),
+    T2FDParameters: FamilyReporting(
+        summary_rows=_summary_builder(T2FDParameters, t2fd_summary_rows),
+        construction_section=_construction_builder(
+            T2FDParameters,
+            t2fd_construction_section,
+        ),
+    ),
+    OCFDParameters: FamilyReporting(
+        summary_rows=_summary_builder(OCFDParameters, ocfd_summary_rows),
+        construction_section=_construction_builder(
+            OCFDParameters,
+            ocfd_construction_section,
+        ),
+    ),
+    MagneticLoopParameters: FamilyReporting(
+        summary_rows=_summary_builder(
+            MagneticLoopParameters,
+            magnetic_loop_summary_rows,
+        ),
+        construction_section=_construction_builder(
+            MagneticLoopParameters,
+            magnetic_loop_construction_section,
+        ),
+    ),
+    LoopParameters: FamilyReporting(
+        summary_rows=_summary_builder(LoopParameters, loop_summary_rows),
+        construction_section=_construction_builder(
+            LoopParameters,
+            loop_construction_section,
+        ),
+    ),
+    HexbeamParameters: FamilyReporting(
+        summary_rows=_summary_builder(HexbeamParameters, hexbeam_summary_rows),
+        construction_section=_construction_builder(
+            HexbeamParameters,
+            hexbeam_construction_section,
+        ),
+    ),
+    TrapYagiParameters: FamilyReporting(
+        summary_rows=_summary_builder(TrapYagiParameters, trap_yagi_summary_rows),
+        construction_section=_construction_builder(
+            TrapYagiParameters,
+            trap_yagi_construction_section,
+        ),
+    ),
+    QuadBeamParameters: FamilyReporting(
+        summary_rows=_summary_builder(QuadBeamParameters, quad_beam_summary_rows),
+        construction_section=_construction_builder(
+            QuadBeamParameters,
+            quad_beam_construction_section,
+        ),
+    ),
+    MoxonParameters: FamilyReporting(
+        summary_rows=_summary_builder(MoxonParameters, moxon_summary_rows),
+        construction_section=_construction_builder(
+            MoxonParameters,
+            moxon_construction_section,
         ),
     ),
 }

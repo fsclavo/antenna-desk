@@ -131,8 +131,8 @@ def scv_construction_section(
         count=parameters.vertical_count,
         wire_note=wire_note,
         feed_point=feed_point,
-        feed_offset=parameters.feed_offset_m,
-        feed_height=feed_height_m,
+        feed_offset=f"{parameters.feed_offset_m:.4f}",
+        feed_height=f"{feed_height_m:.4f}",
     )
     return CompactConstructionSection(feed_rows, construction_note)
 
@@ -216,8 +216,8 @@ def beverage_construction_section(
         "value, and transformer ratio are assumptions; the pattern and "
         "receiving performance are not independently validated.",
         display_units=display_units,
-        length=parameters.length_m,
-        height=parameters.height_m,
+        length=f"{parameters.length_m:.4f}",
+        height=f"{parameters.height_m:.4f}",
         ratio=parameters.transformer_ratio,
         termination_note=termination_note,
     )
@@ -318,9 +318,9 @@ def biquad_construction_section(
         "dimensions; tune them for the installation.{transformer_note}",
         display_units=display_units,
         count=parameters.loop_count,
-        side=parameters.loop_side_m,
-        base=parameters.base_height_m,
-        feed_height=feed_height_m,
+        side=f"{parameters.loop_side_m:.4f}",
+        base=f"{parameters.base_height_m:.4f}",
+        feed_height=f"{feed_height_m:.4f}",
         reflector_note=reflector_note,
         transformer_note=transformer_note,
     )
@@ -371,9 +371,9 @@ def ringo_construction_section(
         "Build a {length} m vertical radiator with a {diameter} m matching "
         "ring at {ring_height} m above ground.",
         display_units=display_units,
-        length=parameters.radiator_height_m,
-        diameter=parameters.ring_diameter_m,
-        ring_height=parameters.ring_height_m,
+        length=f"{parameters.radiator_height_m:.4f}",
+        diameter=f"{parameters.ring_diameter_m:.4f}",
+        ring_height=f"{parameters.ring_height_m:.4f}",
     )
     return CompactConstructionSection(feed_rows, construction_note)
 
@@ -428,8 +428,8 @@ def j_pole_construction_section(
         "Build a {kind} with a {radiator} m radiator and a {stub} m stub spaced {spacing} m.",
         display_units=display_units,
         kind=tr(parameters.template_name),
-        radiator=parameters.radiator_height_m,
-        stub=parameters.stub_length_m,
-        spacing=parameters.spacing_m,
+        radiator=f"{parameters.radiator_height_m:.4f}",
+        stub=f"{parameters.stub_length_m:.4f}",
+        spacing=f"{parameters.spacing_m:.4f}",
     )
     return CompactConstructionSection(feed_rows, construction_note)

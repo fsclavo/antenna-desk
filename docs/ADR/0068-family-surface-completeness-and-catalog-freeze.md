@@ -201,8 +201,21 @@ section.
 **Slice 4 (2026-12-14):** extracted the loaded/linked dipole, fan dipole,
 transmission-line doublet, and Zepp builders into
 `reporting/matched_wire_reporting.py` and registered them. Eleven families now
-use the bounded reporting table. The shared report functions retain their
-output for the remaining families, which stay on the extract-on-touch path.
+use the bounded reporting table.
+
+**Slice 5 (2026-12-14):** extracted the vertical, inverted-L, inverted-V, and
+Flower Pot builders into `reporting/vertical_family_reporting.py` and
+registered them. Fifteen families now use the bounded reporting table.
+
+**Slice 6 (2026-12-14):** extracted the wire dipole, trap dipole, T2FD, OCFD,
+magnetic loop, and loop builders into `reporting/wire_loop_reporting.py` and
+registered them. Twenty-one families now use the bounded reporting table and
+the first shared `if/elif` summary chain is gone.
+
+**Slice 7 (2026-12-14):** extracted the Hexbeam, trap Yagi, quad beam, and
+Moxon builders into `reporting/beam_reporting.py` and registered them.
+Twenty-five families now use the bounded reporting table. The remaining Yagi
+variants and shared families keep the shared report path until touched.
 
 ## Consequences
 

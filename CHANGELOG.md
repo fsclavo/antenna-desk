@@ -39,6 +39,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   remaining families keep the shared report path and its output until their
   surface is touched. Added the new types to the registry coverage test. No
   behavior, solver, schema, container, report-format, or numerical change.
+- **AQ10 reporting registry, slice 5 (2026-12-14).** Extracted the vertical,
+  inverted-L, inverted-V, and Flower Pot summary and construction builders into
+  `reporting/vertical_family_reporting.py` and registered them. The reporting
+  registry now covers fifteen families. Shared report functions retain their
+  output for the remaining families, which stay on the documented
+  extract-on-touch path. Added the new types to the registry coverage test. No
+  behavior, solver, schema, container, report-format, or numerical change.
+- **AQ10 reporting registry, slice 6 (2026-12-14).** Extracted the wire dipole,
+  trap dipole, T2FD, OCFD, magnetic loop, and loop summary and construction
+  builders into `reporting/wire_loop_reporting.py` and registered them. The
+  reporting registry now covers twenty-one families; the first shared
+  `if/elif` summary chain is gone. The remaining array/family blocks keep the
+  shared report path until touched. Added the new types to the registry
+  coverage test. No behavior, solver, schema, container, report-format, or
+  numerical change.
+- **AQ10 reporting registry, slice 7 (2026-12-14).** Extracted the Hexbeam,
+  trap Yagi, quad beam, and Moxon summary and construction builders into
+  `reporting/beam_reporting.py` and registered them. The reporting registry now
+  covers twenty-five families. The HexBeam band-set label moved with its
+  builder. The remaining Yagi variants and shared families keep the shared
+  report path until touched. Added the new types to the registry coverage test.
+  No behavior, solver, schema, container, report-format, or numerical change.
 
 ## [0.22.0] - 2026-12-13
 

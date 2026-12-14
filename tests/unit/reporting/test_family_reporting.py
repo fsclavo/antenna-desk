@@ -14,14 +14,28 @@ from antennadesk.domain.antennas.cobweb import CobwebParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters
+from antennadesk.domain.antennas.flower_pot import FlowerPotParameters
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+from antennadesk.domain.antennas.hexbeam import HexbeamParameters
+from antennadesk.domain.antennas.inverted_l import InvertedLParameters
+from antennadesk.domain.antennas.inverted_v import InvertedVParameters
 from antennadesk.domain.antennas.j_pole import JPoleParameters
 from antennadesk.domain.antennas.loaded_dipole import LoadedDipoleParameters
+from antennadesk.domain.antennas.loop import LoopParameters
+from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
+from antennadesk.domain.antennas.moxon import MoxonParameters
+from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvParameters
+from antennadesk.domain.antennas.t2fd import T2FDParameters
 from antennadesk.domain.antennas.transmission_line_doublet import (
     TransmissionLineDoubletParameters,
 )
+from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
+from antennadesk.domain.antennas.trap_yagi import TrapYagiParameters
+from antennadesk.domain.antennas.vertical import VerticalParameters
+from antennadesk.domain.antennas.yagi import YagiParameters
 from antennadesk.domain.antennas.zepp import ZeppParameters
 from antennadesk.reporting.family_reporting import (
     REPORTING_BUILDERS,
@@ -31,6 +45,7 @@ from antennadesk.reporting.localization import identity_labeler
 from support.family_factories import PARAMETER_FACTORIES
 
 REGISTERED_TYPES = (
+    DipoleParameters,
     FoldedDipoleParameters,
     CobwebParameters,
     ScvParameters,
@@ -42,6 +57,19 @@ REGISTERED_TYPES = (
     FanDipoleParameters,
     TransmissionLineDoubletParameters,
     ZeppParameters,
+    VerticalParameters,
+    InvertedLParameters,
+    InvertedVParameters,
+    FlowerPotParameters,
+    TrapDipoleParameters,
+    T2FDParameters,
+    OCFDParameters,
+    MagneticLoopParameters,
+    LoopParameters,
+    HexbeamParameters,
+    TrapYagiParameters,
+    QuadBeamParameters,
+    MoxonParameters,
 )
 
 
@@ -51,7 +79,7 @@ def test_registered_reporting_types_are_parameter_types() -> None:
 
 
 def test_shared_path_family_has_no_registered_builder() -> None:
-    parameters = PARAMETER_FACTORIES[DipoleParameters]()
+    parameters = PARAMETER_FACTORIES[YagiParameters]()
 
     assert family_reporting(parameters) is None
 

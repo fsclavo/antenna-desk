@@ -99,8 +99,8 @@ def loaded_dipole_construction_section(
         "model is an ideal series R-L load; tune it for the installed height "
         "and ground.",
         display_units=display_units,
-        total=parameters.total_length_m,
-        offset=parameters.link_offset_m,
+        total=f"{parameters.total_length_m:.4f}",
+        offset=f"{parameters.link_offset_m:.4f}",
         coil_note=coil_note,
     )
     return MatchedWireConstructionSection(feed_rows, construction_note)
@@ -229,9 +229,9 @@ def transmission_line_doublet_construction_section(
         "{impedance} Ω matching line. The line velocity factor is {velocity}; "
         "the published dimensions are starting points.",
         display_units=display_units,
-        length=parameters.dipole_total_length_m,
-        height=parameters.height_m,
-        line_length=parameters.line_length_m,
+        length=f"{parameters.dipole_total_length_m:.4f}",
+        height=f"{parameters.height_m:.4f}",
+        line_length=f"{parameters.line_length_m:.4f}",
         impedance=parameters.line_impedance_ohm,
         velocity=parameters.line_velocity_factor,
     )
@@ -321,9 +321,9 @@ def zepp_construction_section(
         "{impedance} Ω. The 1:1 common-mode choke is a construction "
         "requirement and is not part of the NEC model.",
         display_units=display_units,
-        radiator=parameters.radiator_length_m,
-        stub=parameters.matching_section_length_m,
-        spacing=parameters.spacing_m,
-        impedance=impedance,
+        radiator=f"{parameters.radiator_length_m:.4f}",
+        stub=f"{parameters.matching_section_length_m:.4f}",
+        spacing=f"{parameters.spacing_m:.4f}",
+        impedance=f"{impedance:.1f}",
     )
     return MatchedWireConstructionSection(feed_rows, construction_note)

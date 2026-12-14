@@ -6,9 +6,9 @@
 **Latest published release:** `0.22.0` (2026-12-13)
 **Development schema:** `80`
 **Container version:** `2`
-**Current test baseline:** 5,983 passed, 1 skipped (2026-12-14)
-**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done; AQ10 slice 1 done: domain metadata, schema payload, and main-window form registries; slice 2 done: reporting builder registry with folded/Cobweb builders; slice 3 done: SCV/Beverage/Biquad/Ringo/J-pole builders; slice 4 done: loaded dipole/fan dipole/doublet/Zepp builders; shared families remain on-touch), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
-**Last QA:** AQ10 slice-4 matched-wire reporting tests, slice-3 compact-family tests, slice-2 registry tests, and slice-1 guards (union coverage, unique payload/antenna IDs, round-trip identity) and full gate (5,983 passed); 0.22.0 release workflow (green, 12 assets), published wheel/sdist checksum verification and clean-venv smoke test; CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
+**Current test baseline:** 5,997 passed, 1 skipped (2026-12-14)
+**Current track:** architecture quality AQ1–AQ10 (AQ1–AQ9 done; CW1 Cobweb pilot done; AQ10 slice 1 done: domain metadata, schema payload, and main-window form registries; slice 2 done: reporting builder registry with folded/Cobweb builders; slice 3 done: SCV/Beverage/Biquad/Ringo/J-pole builders; slice 4 done: loaded dipole/fan dipole/doublet/Zepp builders; slice 5 done: vertical/inverted-L/inverted-V/Flower Pot builders; slice 6 done: dipole/trap dipole/T2FD/OCFD/magnetic loop/loop builders; slice 7 done: Hexbeam/trap Yagi/quad beam/Moxon builders; shared families remain on-touch), contextual help UX74–UX80 (done and closed), UX81 Currents in mA (done), and folded-dipole vertical-plane orientation FD1–FD5 (done; offscreen light/dark, EN/ES, and 125%/150% scaling smoke passed; real desktop scaling optional).
+**Last QA:** AQ10 slice-7 beam reporting tests, slice-6 wire/loop tests, slice-5 vertical-family tests, slice-4 matched-wire tests, slice-3 compact-family tests, slice-2 registry tests, and slice-1 guards (union coverage, unique payload/antenna IDs, round-trip identity) and full gate (5,997 passed); 0.22.0 release workflow (green, 12 assets), published wheel/sdist checksum verification and clean-venv smoke test; CW1 Cobweb domain/schema/UI/scene/report checks, five-band `nec2c` resonance and resistance QA, and offscreen form/help checks; AQ9 Sources tab offscreen light/dark, EN/ES, and scaling check; 0.21.0 release workflow (green); FD5 folded-dipole offscreen visual and font-scaling matrix; 0.20.0 release QA; UX69–UX72 Smith-chart matrix.
 <!-- current-state:end -->
 
 ## Where we are
@@ -26,8 +26,12 @@
   table, and the main-window form-panel registry. Slice 2 is done: the reporting
   builder registry, with folded and Cobweb extracted. Slice 3 is done: SCV,
   Beverage, Biquad, Ringo, and J-pole builders are registered. Slice 4 is done:
-  loaded dipole, fan dipole, doublet, and Zepp builders are registered; shared
-  families remain on the extract-on-touch path. See
+  loaded dipole, fan dipole, doublet, and Zepp builders are registered. Slice 5
+  is done: vertical, inverted-L, inverted-V, and Flower Pot builders are
+  registered. Slice 6 is done: dipole, trap dipole, T2FD, OCFD, magnetic loop,
+  and loop builders are registered. Slice 7 is done: Hexbeam, trap Yagi, quad
+  beam, and Moxon builders are registered; shared families remain on the
+  extract-on-touch path. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §AQ1–AQ10.
 - UX74–UX80 are done and the track is closed: the help resolver accepts full
   and canonical keys, the CP overlay and axial-ratio tooltips are populated,

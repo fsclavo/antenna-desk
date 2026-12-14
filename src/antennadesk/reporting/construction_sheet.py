@@ -12,37 +12,24 @@ from ..domain.antennas.branch_line_hybrid_tolerance import (
     analyze_branch_line_hybrid_tolerances,
 )
 from ..domain.antennas.custom import CustomAntennaParameters
-from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationYagiParameters,
 )
 from ..domain.antennas.endfed import EndFedParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
-from ..domain.antennas.hexbeam import HexbeamParameters
-from ..domain.antennas.inverted_l import InvertedLParameters
-from ..domain.antennas.inverted_v import InvertedVParameters
 from ..domain.antennas.log_periodic import LogPeriodicParameters
-from ..domain.antennas.loop import LoopOrientation, LoopParameters
-from ..domain.antennas.magnetic_loop import MagneticLoopParameters
 from ..domain.antennas.matching_network import (
     LNetwork,
     MatchingNetwork,
     PiNetwork,
     TNetwork,
 )
-from ..domain.antennas.moxon import MoxonParameters
-from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
-from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
 )
-from ..domain.antennas.t2fd import T2FDParameters
-from ..domain.antennas.trap_dipole import TrapDipoleParameters
-from ..domain.antennas.trap_yagi import TrapYagiParameters
-from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.wilkinson_tolerance import analyze_stacked_yagi_tolerances
 from ..domain.antennas.yagi import YagiParameters
 from ..domain.antennas.zepp import (
@@ -72,7 +59,6 @@ from .design_summary import (
     design_provenance_rows,
     design_summary_rows,
     feed_matching_rows,
-    hexbeam_band_set_label,
     installation_profile_rows,
     load_summary_rows,
     matching_network_description,
@@ -596,156 +582,6 @@ def render_construction_sheet(
         )
         feed_rows = section.feed_rows
         construction_note = section.construction_note
-    elif isinstance(parameters, DipoleParameters):
-        if parameters.sag_m > 0.0:
-            feed_rows = f"""
-<tr><th>Span</th><td>{_length(parameters.total_length_m, display_units)}</td></tr>
-<tr><th>Conductor length</th><td>{_length(parameters.conductor_length_m, display_units)}</td></tr>
-<tr><th>Wire height at supports</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-<tr><th>Center sag</th><td>{_length(parameters.sag_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-            construction_note = _note(
-                tr,
-                "Cut one conductor to {conductor_length} m. Support the ends at "
-                "{height} m and let the center sag by {sag} m; the feed is at the "
-                "lowest point, {feed_height} m above ground. The sagged shape is "
-                "approximated by straight NEC segments between the sampled points.",
-                conductor_length=f"{parameters.conductor_length_m:.4f}",
-                height=f"{parameters.height_m:.4f}",
-                sag=f"{parameters.sag_m:.4f}",
-                feed_height=f"{feed_height_m:.4f}",
-            )
-        else:
-            other_leg_m = max(feed_wire.length_m - feed_offset_m, 0.0)
-            feed_rows = f"""
-<tr><th>First leg (from wire start)</th><td>{_length(feed_offset_m, display_units)}</td></tr>
-<tr><th>Second leg (from feed)</th><td>{_length(other_leg_m, display_units)}</td></tr>
-<tr><th>Wire height at start</th><td>{_length(feed_wire.start.z_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-            construction_note = _note(
-                tr,
-                "Cut the two legs to the dimensions above, leaving a small feed "
-                "gap at the center. The feed point is {feed_offset} m from the "
-                "start of the wire and {other_leg} m from the end.",
-                feed_offset=f"{feed_offset_m:.4f}",
-                other_leg=f"{other_leg_m:.4f}",
-            )
-    elif isinstance(parameters, TrapDipoleParameters):
-        left_position, right_position = parameters.trap_positions_m
-        feed_rows = f"""
-<tr><th>Total wire length</th><td>{_length(parameters.total_length_m, display_units)}</td></tr>
-<tr><th>Center section</th><td>{_length(parameters.inner_length_m, display_units)}</td></tr>
-<tr><th>Outer sections</th><td>{_escape(tr("{length} each", length=_length(parameters.outer_length_m, display_units)))}</td></tr>
-<tr><th>Trap positions</th><td>{_escape(tr("{left}, {right} from wire start", left=_length(left_position, display_units), right=_length(right_position, display_units)))}</td></tr>
-<tr><th>Trap frequency</th><td>{parameters.trap_frequency_hz / 1e6:.6f} MHz</td></tr>
-<tr><th>Trap inductance</th><td>{parameters.trap_inductance_h * 1e6:.4f} µH</td></tr>
-<tr><th>Trap capacitance</th><td>{parameters.trap_capacitance_f * 1e12:.4f} pF</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut one conductor to {total} m. Mark the trap positions at {left} m "
-            "and {right} m from the start, leaving a {inner} m center section. "
-            "Install parallel LC traps tuned to {frequency} MHz ({inductance} µH, "
-            "{capacitance} pF). Feed the center of the element.",
-            total=f"{parameters.total_length_m:.4f}",
-            left=f"{left_position:.4f}",
-            right=f"{right_position:.4f}",
-            inner=f"{parameters.inner_length_m:.4f}",
-            frequency=f"{parameters.trap_frequency_hz / 1e6:.6f}",
-            inductance=f"{parameters.trap_inductance_h * 1e6:.4f}",
-            capacitance=f"{parameters.trap_capacitance_f * 1e12:.4f}",
-        )
-    elif isinstance(parameters, T2FDParameters):
-        feed_rows = f"""
-<tr><th>Element length</th><td>{_escape(tr("{length} each", length=_length(parameters.length_m, display_units)))}</td></tr>
-<tr><th>Conductor spacing</th><td>{_length(parameters.spacing_m, display_units)}</td></tr>
-<tr><th>Design band</th><td>{parameters.frequency_hz / 1e6:.6f} MHz to {parameters.highest_frequency_hz / 1e6:.6f} MHz</td></tr>
-<tr><th>Termination resistor</th><td>{parameters.termination_resistance_ohm:g} Ω non-inductive</td></tr>
-<tr><th>Feed transformer</th><td>{parameters.transformer_ratio:g}:1</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut two equal conductors of {length} m and two end connectors of "
-            "{spacing} m. Join them at both ends to form a folded loop. Feed the "
-            "midpoint of one conductor through a {ratio}:1 transformer. Install a "
-            "{resistance} Ω non-inductive resistor at the midpoint of the other "
-            "conductor, opposite the feed point. The total conductor length is "
-            "{total} m.",
-            length=f"{parameters.length_m:.4f}",
-            spacing=f"{parameters.spacing_m:.4f}",
-            ratio=f"{parameters.transformer_ratio:g}",
-            resistance=f"{parameters.termination_resistance_ohm:g}",
-            total=f"{parameters.total_conductor_length_m:.4f}",
-        )
-    elif isinstance(parameters, HexbeamParameters):
-        band_rows = ""
-        if len(parameters.bands) > 1:
-            band_rows = (
-                f"<tr><th>Band set</th><td>{hexbeam_band_set_label(parameters)}</td></tr>"
-                f"<tr><th>Bands</th><td>{len(parameters.bands)}</td></tr>"
-                "<tr><th>Feed model</th><td>one driven band; other bands passive; "
-                "coax harness and balun not modeled</td></tr>"
-            ) + "".join(
-                f"<tr><th>Band</th><td>{band.label}: "
-                f"driver {_length(band.driver_half_length_m, display_units)}"
-                f" · reflector {_length(band.reflector_half_length_m, display_units)}"
-                f" · tip gap {_length(band.tip_gap_m, display_units)}"
-                f" · offset {_length(band.vertical_offset_m, display_units)}</td></tr>"
-                for band in parameters.bands
-            )
-        feed_rows = f"""
-<tr><th>Type</th><td>{parameters.template_name}</td></tr>
-<tr><th>Driver half-length</th><td>{_length(parameters.driver_half_length_m, display_units)}</td></tr>
-<tr><th>Reflector half-length</th><td>{_length(parameters.reflector_half_length_m, display_units)}</td></tr>
-<tr><th>Turning radius</th><td>{_length(parameters.turning_radius_m, display_units)}</td></tr>
-<tr><th>Tip gap</th><td>{_length(parameters.tip_gap_m, display_units)}</td></tr>
-<tr><th>Overall span</th><td>{_length(parameters.overall_span_m, display_units)}</td></tr>
-{band_rows}
-<tr><th>Feed height above ground</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Build an M-shaped driver with {driver} m half-lengths and a U-shaped "
-            "reflector with {reflector} m half-lengths on a six-spreader frame "
-            "with a {turning} m turning radius. Set the tip gap to {tip_gap} m and "
-            "feed the center of the M. The reflector wraps the rear three sides; "
-            "the frame, spreader sag, feed balun, and multi-band nesting are not "
-            "modeled.",
-            driver=f"{parameters.driver_half_length_m:.4f}",
-            reflector=f"{parameters.reflector_half_length_m:.4f}",
-            turning=f"{parameters.turning_radius_m:.4f}",
-            tip_gap=f"{parameters.tip_gap_m:.4f}",
-        )
-    elif isinstance(parameters, TrapYagiParameters):
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Elements</th><td>{parameters.element_count}</td></tr>
-<tr><th>Driven element</th><td>{_length(parameters.driven_length_m, display_units)}</td></tr>
-<tr><th>Reflector element</th><td>{_length(parameters.reflector_length_m, display_units)}</td></tr>
-<tr><th>Boom length</th><td>{_length(parameters.boom_length_m, display_units)}</td></tr>
-<tr><th>Trap inset</th><td>{_length(parameters.trap_inset_m, display_units)}</td></tr>
-<tr><th>Trap frequency</th><td>{parameters.trap_frequency_hz / 1e6:.3f} MHz</td></tr>
-<tr><th>Trap inductance</th><td>{parameters.trap_inductance_h * 1e6:.3f} µH</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Build {count} Yagi elements with the driven element at {driven} m and "
-            "the reflector at {reflector} m. Fit a parallel LC trap on each side "
-            "of every element at {inset} m from its center, using {inductance} µH "
-            "and the capacitance for {frequency} MHz. The trap model is ideal; boom "
-            "mounting, trap loss, feed line, and matching network are not modeled.",
-            count=parameters.element_count,
-            driven=f"{parameters.driven_length_m:.4f}",
-            reflector=f"{parameters.reflector_length_m:.4f}",
-            inset=f"{parameters.trap_inset_m:.4f}",
-            inductance=f"{parameters.trap_inductance_h * 1e6:.3f}",
-            frequency=f"{parameters.trap_frequency_hz / 1e6:.3f}",
-        )
     elif isinstance(parameters, DisconeParameters):
         feed_rows = f"""
 <tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
@@ -800,52 +636,6 @@ def render_construction_sheet(
             shortest=f"{parameters.shortest_element_length_m:.4f}",
             ratio=f"{parameters.feed_transformer_ratio:.1f}",
         )
-    elif isinstance(parameters, QuadBeamParameters):
-        director_note = (
-            tr(
-                " The director loop is {side} m per side at {spacing} m in front "
-                "of the driven loop.",
-                side=f"{parameters.director_side_m:.4f}",
-                spacing=f"{parameters.director_spacing_m:.4f}",
-            )
-            if parameters.element_count == 3
-            else ""
-        )
-        feed_rows = f"""
-<tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
-<tr><th>Loops</th><td>{parameters.element_count}</td></tr>
-<tr><th>Driven loop side</th><td>{_length(parameters.loop_side_m, display_units)}</td></tr>
-<tr><th>Reflector side</th><td>{_length(parameters.reflector_side_m, display_units)}</td></tr>
-<tr><th>Reflector spacing</th><td>{_length(parameters.reflector_spacing_m, display_units)}</td></tr>
-<tr><th>Boom length</th><td>{_length(parameters.boom_length_m, display_units)}</td></tr>
-<tr><th>Height</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-<tr><th>Feed transformer</th><td>{parameters.transformer_ratio:g}:1</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(parameters.feed_height_m, display_units)}</td></tr>
-"""
-        transformer_note = (
-            tr(
-                " Feed the midpoint through a {ratio}:1 transformer.",
-                ratio=f"{parameters.transformer_ratio:g}",
-            )
-            if parameters.transformer_ratio != 1.0
-            else tr(" Feed the midpoint directly; no transformer is modeled.")
-        )
-        construction_note = _note(
-            tr,
-            "Build {count} square loops with the driven loop at {side} m per side "
-            "and the reflector at {reflector} m per side. Set the reflector "
-            "{spacing} m behind the driven loop.{director_note} Feed the midpoint "
-            "of the driven loop's left vertical side and keep the loops square. "
-            "The boom, spreaders, mast, and any additional matching network are "
-            "not modeled; the feed transformer is ideal. Tune the match for the "
-            "installed antenna.{transformer_note}",
-            count=parameters.element_count,
-            side=f"{parameters.loop_side_m:.4f}",
-            reflector=f"{parameters.reflector_side_m:.4f}",
-            spacing=f"{parameters.reflector_spacing_m:.4f}",
-            director_note=director_note,
-            transformer_note=transformer_note,
-        )
     elif isinstance(parameters, PhasedVerticalParameters):
         feed_rows = f"""
 <tr><th>Type</th><td>{_escape(tr(parameters.template_name))}</td></tr>
@@ -874,41 +664,6 @@ def render_construction_sheet(
             base=f"{parameters.base_height_m:.4f}",
             radials=parameters.radial_count,
             radial_length=f"{parameters.radial_length_m:.4f}",
-        )
-    elif isinstance(parameters, FlowerPotParameters):
-        feed_rows = f"""
-<tr><th>Physical feed height</th><td>{_length(parameters.physical_feed_height_m, display_units)}</td></tr>
-<tr><th>Choke height</th><td>{_length(parameters.choke_height_m, display_units)}</td></tr>
-<tr><th>Lower cut height</th><td>{_length(parameters.lower_cut_height_m, display_units)}</td></tr>
-<tr><th>Physical bottom cut</th><td>{_length(parameters.bottom_length_m, display_units)}</td></tr>
-<tr><th>Physical top cut</th><td>{_length(parameters.top_length_m, display_units)}</td></tr>
-<tr><th>Physical total</th><td>{_length(parameters.physical_total_length_m, display_units)}</td></tr>
-<tr><th>Junction / NEC source height</th><td>{_length(parameters.physical_junction_height_m, display_units)}</td></tr>
-<tr><th>Electrical model total</th><td>{_length(parameters.electrical_total_length_m, display_units)}</td></tr>
-<tr><th>Electrical lower tip</th><td>{_length(parameters.electrical_lower_tip_m, display_units)}</td></tr>
-<tr><th>Wire schedule</th><td>{_escape(tr("scaled electrical model; use the cut list above"))}</td></tr>
-<tr><th>Choke</th><td>ideal, not modeled</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "The physical feed is at the bottom of the {choke} m choke. Above it, "
-            "cut {bottom} m of full coax for the lower arm and {top} m of "
-            "center-only conductor for the upper arm. The lower cut starts at "
-            "{lower_cut} m. The solver uses a 1.087-scaled center-fed equivalent "
-            "with its source at the junction, {junction} m above ground, not at "
-            "the physical feed; the extra electrical tail is model-only. The "
-            "choke is ideal and its impedance is not modeled.",
-            top=f"{parameters.top_length_m:.4f}",
-            bottom=f"{parameters.bottom_length_m:.4f}",
-            choke=f"{parameters.choke_height_m:.4f}",
-            lower_cut=f"{parameters.lower_cut_height_m:.4f}",
-            junction=f"{parameters.physical_junction_height_m:.4f}",
-        )
-        construction_note += _note(
-            tr,
-            "Use the published coax and a non-conductive conduit. Leave a drain "
-            "path at the lower end, seal the feedpoint, and do not add a separate "
-            "balun; the choke is integrated.",
         )
     elif isinstance(parameters, EndFedParameters):
         resolution = resolve_matching_network(parameters, project.matching_network)
@@ -1125,23 +880,6 @@ def render_construction_sheet(
                     )
                     + "</p>"
                 )
-    elif isinstance(parameters, MoxonParameters):
-        feed_rows = f"""
-<tr><th>Element width</th><td>{_length(parameters.width_m, display_units)}</td></tr>
-<tr><th>Element spacing</th><td>{_length(parameters.depth_m, display_units)}</td></tr>
-<tr><th>Reflector tip</th><td>{_length(parameters.reflector_tip_m, display_units)}</td></tr>
-<tr><th>Driven tip</th><td>{_length(parameters.driven_tip_m, display_units)}</td></tr>
-<tr><th>Tip gap</th><td>{_length(parameters.gap_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Build a Moxon rectangle with {width} m elements, {depth} m spacing, "
-            "and bent tips leaving a {gap} m gap.",
-            width=f"{parameters.width_m:.4f}",
-            depth=f"{parameters.depth_m:.4f}",
-            gap=f"{parameters.gap_m:.4f}",
-        )
     elif isinstance(parameters, DualPolarizationYagiParameters):
         yagi = parameters.yagi
         mode = parameters.mode.value.upper()
@@ -1523,173 +1261,6 @@ def render_construction_sheet(
             folded_note=folded_note,
             match_note=match_note,
         )
-    elif isinstance(parameters, InvertedLParameters):
-        feed_rows = f"""
-<tr><th>Vertical section</th><td>{_length(parameters.vertical_height_m, display_units)}</td></tr>
-<tr><th>Horizontal top run</th><td>{_length(parameters.horizontal_length_m, display_units)}</td></tr>
-<tr><th>Base height</th><td>{_length(parameters.base_height_m, display_units)}</td></tr>
-<tr><th>Top height</th><td>{_length(parameters.top_height_m, display_units)}</td></tr>
-<tr><th>Total wire length</th><td>{_length(parameters.total_length_m, display_units)}</td></tr>
-<tr><th>Azimuth</th><td>{parameters.azimuth_deg:.1f}°</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut one conductor to {total} m. Install {vertical} m vertically "
-            "with the base {base} m above ground, then run the remaining "
-            "{horizontal} m horizontally at {top} m. Feed the base of the "
-            "vertical section.",
-            total=f"{parameters.total_length_m:.4f}",
-            vertical=f"{parameters.vertical_height_m:.4f}",
-            base=f"{parameters.base_height_m:.4f}",
-            horizontal=f"{parameters.horizontal_length_m:.4f}",
-            top=f"{parameters.top_height_m:.4f}",
-        )
-    elif isinstance(parameters, InvertedVParameters):
-        feed_rows = f"""
-<tr><th>Leg length</th><td>{_length(parameters.leg_length_m, display_units)}</td></tr>
-<tr><th>Apex height</th><td>{_length(parameters.apex_height_m, display_units)}</td></tr>
-<tr><th>End height</th><td>{_length(parameters.end_height_m, display_units)}</td></tr>
-<tr><th>Included angle</th><td>{parameters.included_angle_deg:.1f}°</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut two legs of {leg} m and join them at the apex with an included "
-            "angle of {angle}°. The apex is {apex} m above ground.",
-            leg=f"{parameters.leg_length_m:.4f}",
-            angle=f"{parameters.included_angle_deg:.1f}",
-            apex=f"{parameters.apex_height_m:.4f}",
-        )
-    elif isinstance(parameters, VerticalParameters):
-        top_hat_rows = ""
-        top_hat_note = ""
-        if parameters.top_hat_enabled:
-            top_hat_rows = f"""
-<tr><th>Top hat wires</th><td>{parameters.top_hat_wire_count}</td></tr>
-<tr><th>Top hat radius</th><td>{_length(parameters.top_hat_radius_m, display_units)}</td></tr>
-"""
-            top_hat_note = tr(
-                " Add {count} horizontal top-hat wires of {radius:.4f} m at the radiator top.",
-                count=parameters.top_hat_wire_count,
-                radius=parameters.top_hat_radius_m,
-            )
-        radial_droop_rows = ""
-        radial_droop_note = ""
-        if parameters.radial_count > 0:
-            radial_droop_rows = f"""
-<tr><th>Radial droop</th><td>{parameters.radial_droop_deg:.1f}°</td></tr>
-<tr><th>Radial tip height</th><td>{_length(parameters.radial_tip_height_m, display_units)}</td></tr>
-"""
-            if parameters.radial_droop_deg > 0.0:
-                radial_droop_note = tr(
-                    " Slope them {droop}° downward; the tips are {tip} m above ground.",
-                    droop=f"{parameters.radial_droop_deg:.1f}",
-                    tip=f"{parameters.radial_tip_height_m:.4f}",
-                )
-            else:
-                radial_droop_note = tr(" Keep them horizontal at the base plane.")
-        feed_rows = f"""
-<tr><th>Radiator length</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-<tr><th>Base height</th><td>{_length(parameters.base_height_m, display_units)}</td></tr>
-<tr><th>Radials</th><td>{parameters.radial_count}</td></tr>
-<tr><th>Radial length</th><td>{_length(parameters.radial_length_m, display_units)}</td></tr>
-{radial_droop_rows}
-{top_hat_rows}
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Install a {length} m vertical radiator with its base {base} m above "
-            "ground. Add {radials} radials of {radial_length} m.{radial_droop_note}"
-            "{top_hat_note}",
-            length=f"{parameters.height_m:.4f}",
-            base=f"{parameters.base_height_m:.4f}",
-            radials=parameters.radial_count,
-            radial_length=f"{parameters.radial_length_m:.4f}",
-            radial_droop_note=radial_droop_note,
-            top_hat_note=top_hat_note,
-        )
-    elif isinstance(parameters, OCFDParameters):
-        other_leg_m = max(feed_wire.length_m - feed_offset_m, 0.0)
-        feed_rows = f"""
-<tr><th>Feed offset from start</th><td>{_length(feed_offset_m, display_units)}</td></tr>
-<tr><th>Remaining leg</th><td>{_length(other_leg_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Cut one conductor to {total} m. Feed it {offset} m from the start "
-            "({percent}% of its length).",
-            total=f"{parameters.total_length_m:.4f}",
-            offset=f"{feed_offset_m:.4f}",
-            percent=f"{parameters.feed_ratio * 100:.1f}",
-        )
-    elif isinstance(parameters, MagneticLoopParameters):
-        feed_rows = f"""
-<tr><th>Loop diameter</th><td>{_length(parameters.diameter_m, display_units)}</td></tr>
-<tr><th>Loop circumference</th><td>{_length(parameters.circumference_m, display_units)}</td></tr>
-<tr><th>Metal conductor length</th><td>{_length(parameters.loop_conductor_length_m, display_units)}</td></tr>
-<tr><th>Polygon sides</th><td>{parameters.sides}</td></tr>
-<tr><th>Tuning gap</th><td>{_length(parameters.gap_length_m, display_units)}</td></tr>
-<tr><th>Tuning capacitance</th><td>{parameters.tuning_capacitance_f * 1e12:.3f} pF</td></tr>
-<tr><th>Capacitor ESR</th><td>{parameters.capacitor_esr_ohm:.3f} Ω</td></tr>
-<tr><th>Bottom height</th><td>{_length(parameters.height_m, display_units)}</td></tr>
-<tr><th>Top height</th><td>{_length(parameters.top_height_m, display_units)}</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        construction_note = _note(
-            tr,
-            "Form a {diameter} m loop with {sides} sides. Leave a {gap} m gap at "
-            "the top and install a {capacitance} pF capacitor with about {esr} Ω "
-            "ESR. Feed the midpoint of the bottom side. Conductor loss comes from "
-            "the selected material and wire radius; a coupling loop and the "
-            "capacitor voltage are not modeled.",
-            diameter=f"{parameters.diameter_m:.4f}",
-            sides=parameters.sides,
-            gap=f"{parameters.gap_length_m:.4f}",
-            capacitance=f"{parameters.tuning_capacitance_f * 1e12:.3f}",
-            esr=f"{parameters.capacitor_esr_ohm:.3f}",
-        )
-    elif isinstance(parameters, LoopParameters):
-        horizontal = parameters.orientation is LoopOrientation.HORIZONTAL
-        height_row = (
-            f"<tr><th>Plane height</th><td>{_length(parameters.height_m, display_units)}</td></tr>"
-            if horizontal
-            else f"<tr><th>Base height</th><td>{_length(parameters.height_m, display_units)}</td></tr>"
-        )
-        feed_rows = f"""
-<tr><th>Orientation</th><td>{_escape(tr(parameters.orientation.value))}</td></tr>
-<tr><th>Side length</th><td>{_length(parameters.side_length_m, display_units)}</td></tr>
-{height_row}
-<tr><th>Feed side</th><td>{_escape(antenna.feed.wire_id)}</td></tr>
-<tr><th>Feed location</th><td>{_escape(tr("midpoint of the first side"))}</td></tr>
-<tr><th>Feed transformer</th><td>{parameters.transformer_ratio:g}:1</td></tr>
-<tr><th>Feed height above ground</th><td>{_length(feed_height_m, display_units)}</td></tr>
-"""
-        plane = tr("horizontal" if horizontal else "vertical")
-        if parameters.transformer_ratio == 1.0:
-            construction_note = _note(
-                tr,
-                "Cut one conductor to {circumference} m and close it into {sides} "
-                "equal sides of {side} m in a {plane} plane. Feed the midpoint of the "
-                "first side.",
-                circumference=f"{parameters.circumference_m:.4f}",
-                sides=parameters.sides,
-                side=f"{parameters.side_length_m:.4f}",
-                plane=plane,
-            )
-        else:
-            construction_note = _note(
-                tr,
-                "Cut one conductor to {circumference} m and close it into {sides} "
-                "equal sides of {side} m in a {plane} plane. Feed the midpoint of the "
-                "first side through a {ratio}:1 transformer.",
-                circumference=f"{parameters.circumference_m:.4f}",
-                sides=parameters.sides,
-                side=f"{parameters.side_length_m:.4f}",
-                plane=plane,
-                ratio=f"{parameters.transformer_ratio:g}",
-            )
     elif isinstance(parameters, CustomAntennaParameters):
         radiator = next(
             (wire for wire in antenna.wires if wire.id == ZEPP_RADIATOR_ID),

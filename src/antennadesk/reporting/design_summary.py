@@ -12,7 +12,6 @@ from ..domain.antennas.branch_line_hybrid_tolerance import (
 )
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
-from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationMode,
@@ -20,18 +19,8 @@ from ..domain.antennas.dual_polarization_yagi import (
 )
 from ..domain.antennas.endfed import EndFedParameters, EndFedPreset
 from ..domain.antennas.feed_line import FeedLine
-from ..domain.antennas.flower_pot import FlowerPotParameters
-from ..domain.antennas.hexbeam import (
-    HexbeamBandSetKind,
-    HexbeamParameters,
-    hexbeam_band_set_kind,
-)
-from ..domain.antennas.inverted_l import InvertedLParameters
-from ..domain.antennas.inverted_v import InvertedVParameters
 from ..domain.antennas.load import LumpedLoad, ParallelLoad
 from ..domain.antennas.log_periodic import LogPeriodicParameters
-from ..domain.antennas.loop import LoopOrientation, LoopParameters
-from ..domain.antennas.magnetic_loop import MagneticLoopParameters
 from ..domain.antennas.matching_network import (
     LNetwork,
     MatchingNetwork,
@@ -41,20 +30,13 @@ from ..domain.antennas.matching_network import (
     TransformerNetwork,
 )
 from ..domain.antennas.materials import ConductorMaterial
-from ..domain.antennas.moxon import MoxonParameters
-from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.polarization import Polarization
-from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
 )
-from ..domain.antennas.t2fd import T2FDParameters
 from ..domain.antennas.transmission_line import TransmissionLine
-from ..domain.antennas.trap_dipole import TrapDipoleParameters
-from ..domain.antennas.trap_yagi import TrapYagiParameters
-from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.wilkinson_tolerance import analyze_stacked_yagi_tolerances
 from ..domain.antennas.yagi import YagiParameters
 from ..domain.design.evidence import EVIDENCE
@@ -66,19 +48,6 @@ from .family_reporting import family_reporting
 from .formatting import format_length as _length
 from .formatting import ground_text
 from .localization import Labeler, identity_labeler
-
-_HEXBEAM_BAND_SET_LABELS: dict[HexbeamBandSetKind, str] = {
-    HexbeamBandSetKind.PUBLISHED: "published G3TXQ",
-    HexbeamBandSetKind.SCALED: "reference-scaled",
-    HexbeamBandSetKind.CUSTOM: "custom",
-}
-
-
-def hexbeam_band_set_label(parameters: HexbeamParameters) -> str:
-    """Return the report label for a multi-band HexBeam band set."""
-
-    kind = hexbeam_band_set_kind(parameters)
-    return _HEXBEAM_BAND_SET_LABELS.get(kind, "custom")
 
 
 def material_text(material: ConductorMaterial, labeler: Labeler | None = None) -> str:
@@ -468,285 +437,6 @@ def design_summary_rows(
     if reporting is not None and reporting.summary_rows is not None:
         rows.extend(reporting.summary_rows(parameters, labeler, display_units))
         return tuple(rows)
-    if isinstance(parameters, DipoleParameters):
-        height_label = (
-            "Base height" if parameters.orientation is DipoleOrientation.VERTICAL else "Wire height"
-        )
-        rows.extend(
-            [
-                ("Type", "wire dipole"),
-                ("Orientation", parameters.orientation.value),
-                ("Total wire length", _length(parameters.total_length_m, display_units)),
-                (height_label, _length(parameters.height_m, display_units)),
-                (
-                    "Azimuth",
-                    f"{parameters.azimuth_deg:.1f}°"
-                    if parameters.orientation is DipoleOrientation.HORIZONTAL
-                    else "—",
-                ),
-            ]
-        )
-        if parameters.sag_m > 0.0:
-            rows.extend(
-                [
-                    ("Sag", _length(parameters.sag_m, display_units)),
-                    (
-                        "Conductor length",
-                        _length(parameters.conductor_length_m, display_units),
-                    ),
-                ]
-            )
-    elif isinstance(parameters, TrapDipoleParameters):
-        height_label = (
-            "Base height" if parameters.orientation is DipoleOrientation.VERTICAL else "Wire height"
-        )
-        left_position, right_position = parameters.trap_positions_m
-        rows.extend(
-            [
-                ("Type", "trap dipole"),
-                ("Orientation", parameters.orientation.value),
-                ("Low band", f"{parameters.frequency_hz / 1e6:.6f} MHz"),
-                ("High band", f"{parameters.high_band_frequency_hz / 1e6:.6f} MHz"),
-                ("Total wire length", _length(parameters.total_length_m, display_units)),
-                ("Center section", _length(parameters.inner_length_m, display_units)),
-                ("Outer section", tr("{length:.4f} m each", length=parameters.outer_length_m)),
-                (
-                    "Trap positions",
-                    tr(
-                        "{left:.4f} m, {right:.4f} m from wire start",
-                        left=left_position,
-                        right=right_position,
-                    ),
-                ),
-                ("Trap frequency", f"{parameters.trap_frequency_hz / 1e6:.6f} MHz"),
-                ("Trap inductance", f"{parameters.trap_inductance_h * 1e6:.4f} µH"),
-                (
-                    "Trap capacitance",
-                    f"{parameters.trap_capacitance_f * 1e12:.4f} pF",
-                ),
-                (height_label, _length(parameters.height_m, display_units)),
-                (
-                    "Azimuth",
-                    f"{parameters.azimuth_deg:.1f}°"
-                    if parameters.orientation is DipoleOrientation.HORIZONTAL
-                    else "—",
-                ),
-            ]
-        )
-    elif isinstance(parameters, T2FDParameters):
-        height_label = (
-            "Base height" if parameters.orientation is DipoleOrientation.VERTICAL else "Wire height"
-        )
-        rows.extend(
-            [
-                ("Type", "terminated folded dipole (T2FD)"),
-                ("Orientation", parameters.orientation.value),
-                (
-                    "Design band",
-                    f"{parameters.frequency_hz / 1e6:.6f} MHz to "
-                    f"{parameters.highest_frequency_hz / 1e6:.6f} MHz",
-                ),
-                ("Element length", _length(parameters.length_m, display_units)),
-                ("Conductor spacing", _length(parameters.spacing_m, display_units)),
-                (
-                    "Total conductor length",
-                    _length(parameters.total_conductor_length_m, display_units),
-                ),
-                (
-                    "Termination resistor",
-                    f"{parameters.termination_resistance_ohm:g} Ω non-inductive",
-                ),
-                ("Feed transformer", f"{parameters.transformer_ratio:g}:1"),
-                (height_label, _length(parameters.height_m, display_units)),
-                (
-                    "Azimuth",
-                    f"{parameters.azimuth_deg:.1f}°"
-                    if parameters.orientation is DipoleOrientation.HORIZONTAL
-                    else "-",
-                ),
-            ]
-        )
-    elif isinstance(parameters, VerticalParameters):
-        type_name = "loaded vertical" if parameters.loading_coil_enabled else "vertical"
-        if parameters.top_hat_enabled:
-            type_name = "top-loaded vertical"
-        rows.extend(
-            [
-                ("Type", type_name),
-                ("Radiator length", _length(parameters.height_m, display_units)),
-                ("Base height", _length(parameters.base_height_m, display_units)),
-                ("Top height", _length(parameters.top_height_m, display_units)),
-                ("Radials", str(parameters.radial_count)),
-                ("Radial length", _length(parameters.radial_length_m, display_units)),
-            ]
-        )
-        if parameters.radial_count > 0:
-            rows.extend(
-                [
-                    ("Radial droop", f"{parameters.radial_droop_deg:.1f}°"),
-                    (
-                        "Radial tip height",
-                        _length(parameters.radial_tip_height_m, display_units),
-                    ),
-                ]
-            )
-        if parameters.loading_coil_enabled:
-            rows.append(
-                (
-                    "Loading coil",
-                    f"{parameters.loading_coil_inductance_h * 1e6:.4f} µH at "
-                    f"{parameters.loading_coil_offset_m:.4f} m; "
-                    f"R={parameters.loading_coil_resistance_ohm:g} Ω",
-                )
-            )
-        if parameters.top_hat_enabled:
-            rows.extend(
-                [
-                    ("Top hat wires", str(parameters.top_hat_wire_count)),
-                    ("Top hat radius", _length(parameters.top_hat_radius_m, display_units)),
-                ]
-            )
-    elif isinstance(parameters, InvertedLParameters):
-        rows.extend(
-            [
-                ("Type", "inverted L"),
-                ("Vertical length", _length(parameters.vertical_height_m, display_units)),
-                ("Horizontal length", _length(parameters.horizontal_length_m, display_units)),
-                ("Total wire length", _length(parameters.total_length_m, display_units)),
-                ("Base height", _length(parameters.base_height_m, display_units)),
-                ("Top height", _length(parameters.top_height_m, display_units)),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-            ]
-        )
-    elif isinstance(parameters, InvertedVParameters):
-        rows.extend(
-            [
-                ("Type", "inverted-V"),
-                ("Leg length", _length(parameters.leg_length_m, display_units)),
-                ("Apex height", _length(parameters.apex_height_m, display_units)),
-                ("End height", _length(parameters.end_height_m, display_units)),
-                ("Included angle", f"{parameters.included_angle_deg:.1f}°"),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-            ]
-        )
-    elif isinstance(parameters, OCFDParameters):
-        rows.extend(
-            [
-                ("Type", "off-center-fed dipole"),
-                ("Total wire length", _length(parameters.total_length_m, display_units)),
-                (
-                    "Feed offset",
-                    f"{parameters.feed_offset_m:.4f} m ({parameters.feed_ratio * 100:.1f}%)",
-                ),
-                ("Height", _length(parameters.height_m, display_units)),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-            ]
-        )
-    elif isinstance(parameters, MagneticLoopParameters):
-        rows.extend(
-            [
-                ("Type", "magnetic loop"),
-                ("Diameter", _length(parameters.diameter_m, display_units)),
-                ("Circumference", _length(parameters.circumference_m, display_units)),
-                ("Loop conductor", _length(parameters.loop_conductor_length_m, display_units)),
-                ("Sides", str(parameters.sides)),
-                ("Bottom height", _length(parameters.height_m, display_units)),
-                ("Top height", _length(parameters.top_height_m, display_units)),
-                ("Tuning gap", _length(parameters.gap_length_m, display_units)),
-                ("Tuning capacitance", f"{parameters.tuning_capacitance_f * 1e12:.3f} pF"),
-                ("Capacitor ESR", f"{parameters.capacitor_esr_ohm:.3f} Ω"),
-                ("Capacitor reactance", f"{parameters.capacitor_reactance_ohm:.2f} Ω"),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-            ]
-        )
-    elif isinstance(parameters, LoopParameters):
-        rows.extend(
-            [
-                ("Type", "loop"),
-                ("Orientation", parameters.orientation.value),
-                ("Circumference", _length(parameters.circumference_m, display_units)),
-                ("Sides", str(parameters.sides)),
-                ("Equivalent diameter", _length(parameters.diameter_m, display_units)),
-                ("Feed transformer", f"{parameters.transformer_ratio:g}:1"),
-            ]
-        )
-        if parameters.orientation is LoopOrientation.HORIZONTAL:
-            rows.append(("Height", _length(parameters.height_m, display_units)))
-        else:
-            rows.extend(
-                [
-                    ("Bottom height", _length(parameters.height_m, display_units)),
-                    ("Top height", _length(parameters.top_height_m, display_units)),
-                ]
-            )
-        rows.append(("Azimuth", f"{parameters.azimuth_deg:.1f}°"))
-    if isinstance(parameters, HexbeamParameters):
-        rows.extend(
-            [
-                ("Type", parameters.template_name),
-                ("Driver half-length", _length(parameters.driver_half_length_m, display_units)),
-                (
-                    "Reflector half-length",
-                    _length(parameters.reflector_half_length_m, display_units),
-                ),
-                ("Turning radius", _length(parameters.turning_radius_m, display_units)),
-                ("Tip gap", _length(parameters.tip_gap_m, display_units)),
-                ("Overall span", _length(parameters.overall_span_m, display_units)),
-                ("Height", _length(parameters.height_m, display_units)),
-                ("Feed", "center of the M driver"),
-                ("Total conductor", _length(parameters.total_conductor_length_m, display_units)),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
-        if len(parameters.bands) > 1:
-            rows.append(("Band set", hexbeam_band_set_label(parameters)))
-            rows.append(("Bands", str(len(parameters.bands))))
-            rows.append(
-                (
-                    "Feed model",
-                    "one driven band; other bands passive; coax harness and balun not modeled",
-                )
-            )
-            for band in parameters.bands:
-                rows.append(
-                    (
-                        "Band",
-                        f"{band.label}: driver {_length(band.driver_half_length_m, display_units)}"
-                        f" · reflector {_length(band.reflector_half_length_m, display_units)}"
-                        f" · tip gap {_length(band.tip_gap_m, display_units)}"
-                        f" · offset {_length(band.vertical_offset_m, display_units)}",
-                    )
-                )
-        return tuple(rows)
-    if isinstance(parameters, TrapYagiParameters):
-        rows.extend(
-            [
-                ("Type", parameters.template_name),
-                ("Elements", str(parameters.element_count)),
-                ("Driven element", _length(parameters.driven_length_m, display_units)),
-                ("Reflector element", _length(parameters.reflector_length_m, display_units)),
-                ("Reflector spacing", _length(parameters.reflector_spacing_m, display_units)),
-                ("Boom length", _length(parameters.boom_length_m, display_units)),
-                ("Trap inset", _length(parameters.trap_inset_m, display_units)),
-                ("Trap frequency", f"{parameters.trap_frequency_hz / 1e6:.3f} MHz"),
-                (
-                    "Trap inductance",
-                    f"{parameters.trap_inductance_h * 1e6:.3f} µH",
-                ),
-                ("Height", _length(parameters.height_m, display_units)),
-                ("Feed", "driven element center"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
-        if parameters.element_count == 3:
-            rows.insert(
-                4, ("Director element", _length(parameters.director_length_m, display_units))
-            )
-            rows.insert(
-                6, ("Director spacing", _length(parameters.director_spacing_m, display_units))
-            )
-        return tuple(rows)
     if isinstance(parameters, DisconeParameters):
         rows.extend(
             [
@@ -794,34 +484,6 @@ def design_summary_rows(
             ]
         )
         return tuple(rows)
-    if isinstance(parameters, QuadBeamParameters):
-        rows.extend(
-            [
-                ("Type", parameters.template_name),
-                ("Loops", str(parameters.element_count)),
-                ("Driven loop side", _length(parameters.loop_side_m, display_units)),
-                ("Reflector side", _length(parameters.reflector_side_m, display_units)),
-                ("Reflector spacing", _length(parameters.reflector_spacing_m, display_units)),
-                ("Boom length", _length(parameters.boom_length_m, display_units)),
-                ("Height", _length(parameters.height_m, display_units)),
-                ("Feed", "driven loop side midpoint"),
-                ("Polarization", "horizontal"),
-                ("Total conductor", _length(parameters.total_conductor_length_m, display_units)),
-                ("Feed transformer", f"{parameters.transformer_ratio:g}:1"),
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
-        if parameters.element_count == 3:
-            rows.insert(
-                4,
-                ("Director side", _length(parameters.director_side_m, display_units)),
-            )
-            rows.insert(
-                5,
-                ("Director spacing", _length(parameters.director_spacing_m, display_units)),
-            )
-        return tuple(rows)
     if isinstance(parameters, PhasedVerticalParameters):
         rows.extend(
             [
@@ -837,40 +499,6 @@ def design_summary_rows(
                 ("Total conductor", _length(parameters.total_conductor_length_m, display_units)),
                 ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
                 ("Feed", "first vertical (primary)"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
-        return tuple(rows)
-    if isinstance(parameters, FlowerPotParameters):
-        rows.extend(
-            [
-                ("Type", "Flower Pot"),
-                ("Physical top", _length(parameters.top_length_m, display_units)),
-                ("Physical bottom", _length(parameters.bottom_length_m, display_units)),
-                ("Physical total", _length(parameters.physical_total_length_m, display_units)),
-                ("Electrical top", _length(parameters.electrical_top_length_m, display_units)),
-                (
-                    "Electrical bottom",
-                    _length(parameters.electrical_bottom_length_m, display_units),
-                ),
-                (
-                    "Electrical total",
-                    _length(parameters.electrical_total_length_m, display_units),
-                ),
-                ("Construction factor", f"{parameters.construction_shortening_factor:g}"),
-                ("Electrical model scale", f"{parameters.electrical_length_scale:g}"),
-                ("Physical feed", _length(parameters.physical_feed_height_m, display_units)),
-                ("Choke height", _length(parameters.choke_height_m, display_units)),
-                ("Lower cut height", _length(parameters.lower_cut_height_m, display_units)),
-                (
-                    "Junction / NEC source height",
-                    _length(parameters.physical_junction_height_m, display_units),
-                ),
-                (
-                    "Electrical lower tip",
-                    _length(parameters.electrical_lower_tip_m, display_units),
-                ),
-                ("Choke", "ideal, not modeled"),
                 ("Ground", ground_text(parameters.ground, labeler)),
             ]
         )
@@ -1031,28 +659,6 @@ def design_summary_rows(
             )
             if parameters.loading_coil_q is not None:
                 rows.append(("Coil Q", f"{parameters.loading_coil_q:.1f}"))
-        return tuple(rows)
-    if isinstance(parameters, MoxonParameters):
-        rows.extend(
-            [
-                ("Type", "Moxon rectangle"),
-                ("Element width", _length(parameters.width_m, display_units)),
-                ("Element spacing", _length(parameters.depth_m, display_units)),
-                ("Reflector tip", _length(parameters.reflector_tip_m, display_units)),
-                ("Driven tip", _length(parameters.driven_tip_m, display_units)),
-                ("Tip gap", _length(parameters.gap_m, display_units)),
-                ("Polarization", parameters.polarization.value),
-                ("Boom height", _length(parameters.height_m, display_units)),
-            ]
-        )
-        if parameters.polarization is Polarization.VERTICAL:
-            rows.append(("Lowest edge", _length(parameters.lowest_edge_m, display_units)))
-        rows.extend(
-            [
-                ("Azimuth", f"{parameters.azimuth_deg:.1f}°"),
-                ("Ground", ground_text(parameters.ground, labeler)),
-            ]
-        )
         return tuple(rows)
     if isinstance(parameters, DualPolarizationYagiParameters):
         yagi = parameters.yagi
@@ -1500,9 +1106,12 @@ def design_summary_rows(
             ]
         )
         return tuple(rows)
+    wire_radius_m = getattr(parameters, "wire_radius_m", None)
+    if wire_radius_m is None:
+        raise TypeError(f"no wire radius for {type(parameters).__name__}")
     rows.extend(
         [
-            ("Wire diameter", f"{parameters.wire_radius_m * 2000.0:.3f} mm"),
+            ("Wire diameter", f"{wire_radius_m * 2000.0:.3f} mm"),
             (
                 "Material",
                 material_text(parameters.material, labeler),
