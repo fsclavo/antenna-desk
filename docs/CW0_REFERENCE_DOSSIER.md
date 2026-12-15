@@ -9,8 +9,8 @@
   and the CW4 K9AY/Flag/Pennant terminated loops are accepted and implemented
   below (CW2 implemented 2026-12-14; CW3 accepted and implemented 2026-12-15;
   CW4 accepted and implemented 2026-12-15). The CW5 trapped multiband vertical
-  package is accepted below (2026-12-15). The CW6 package is added before its
-  family starts.
+  package is accepted below (2026-12-15). The CW6 eggbeater/turnstile package
+  is prepared below (2026-12-15) pending owner acceptance before CW6 starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -1401,16 +1401,407 @@ pattern, or trap-loss claim is made.
   <https://www.antentop.org/w4rnl.001/trapg.html> (trap-Q and L/C-ratio
   context only; dipole models, not a vertical target).
 
-## CW6 package
+## CW6 — Eggbeater / Turnstile (satellite/omni CP loops and crossed dipoles) — prepared 2026-12-15
 
-The CW6 Eggbeater/Turnstile package is still required before that family
-starts. The primary references and tolerances are registered in the backlog;
-the exact geometry tables and source URLs are added here when the family
-enters preparation.
+### Identity and scope
 
-| Family | Primary references already registered | Evidence ceiling |
-|---|---|---|
-| CW6 Eggbeater / Turnstile | M2 manual, Antenna Test Lab, Cebik | B/A |
+Two related horizontal-wire families with a 90-degree quadrature feed:
 
-Do not implement a family from this shorthand row alone; its package must
-pass the same source/conditions/tolerance check as Cobweb.
+- **Eggbeater (primary):** two full-wave wire loops in orthogonal vertical
+  planes sharing a central support/feed axis, base-fed at the bottom of each
+  loop, with an optional radial reflector screen at 1/8 wavelength below the
+  base. The product references are the published M2 Antenna Systems
+  EB-432/RK70CM (70 cm) and EB-144/RK2M (2 m) eggbeaters. The product produces
+  horizontal polarization at the horizon and right-hand circular polarization
+  overhead on the skyward axis; the internal commercial balun/phasing harness
+  is not documented and is out of scope.
+- **Turnstile (variant):** two crossed horizontal half-wave dipoles at right
+  angles to each other at one center height, fed through a 90-degree phasing
+  line. This is a horizontally polarized omnidirectional low-angle antenna
+  over ground; its high-angle/satellite behavior is not a published
+  circular-polarization accuracy reference. The exact published model anchor
+  is L. B. Cebik's 50.5 MHz turnstile; the AntenneX height table gives a
+  second published set of model trends.
+
+The canonical model in this package is not a clone of any commercial product.
+Out of scope: the proprietary M2 balun/phasing harness schematic, internal
+phase/amplitude balance and loss, exact commercial gain claims, matching
+networks and feed-line losses, the reflector hub plate/thickness detail, mast
+or fiberglass support rod, mounting hardware, coaxial cable radiation, and any
+satellite link or exact real-world pattern guarantee. Both variants use an
+ideal 90-degree quadrature feed for pattern/gain/axial-ratio study.
+
+### Published geometry and data
+
+#### M2 EB-432/RK70CM 70 cm eggbeater (primary 70 cm anchor)
+
+Source: M2 Antenna Systems, Incorporated, “Model EB-432/RK70CM Eggbeater
+Satellite Antenna” assembly manual, Rev. 02, 28 May 2015. The product page and
+the independent Antenna Test Lab measurement below describe the same
+EB-432/RK70CM product.
+
+| Item | Published value | Notes / conditions |
+|---|---:|---|
+| Loop count and orientation | 2 full-wave loops in orthogonal vertical planes around the central support axis | Manual part layout and ATL photographs show the two loops crossing at the top tip and entering the balun case at the bottom; the manual warns that the crossover must not be shorted. The exact loop-plane angular tolerance is not printed. |
+| Loop element wire | 2 × #10 Copperweld, 29-1/8 in (29.125 in) wire length each | 29-1/8 in = 0.739775 m; each loop's wire midpoint is threaded through the crossed holes at the tip and the two ends enter the balun terminals. The loops are straightened to round circles. |
+| Derived circular loop diameter | 9.2708 in (0.235478 m) from circumference 29-1/8 in | `D = L / π`; manual overall width is 9.5 in (0.2413 m), 0.229 in (2.4 %) wider than the circumference-derived circle. The shape is approximate: the elements are bent/straightened round loops, not precision circles. |
+| Conductor size | #10 Copperweld (steel copper-clad wire) | #10 AWG nominal diameter 0.1019 in = 2.588 mm, radius 1.294 mm. Copper-clad steel composite conductivity and coating thickness are not modeled; use a uniform conductor radius. |
+| Loop top / base datum | Loop top is at the crossed tip; loop ends meet the balun terminals at the base | The vertical loop diameter from the 29-1/8 in circumference is 9.271 in, consistent with the 13.5 in overall height including the balun/support case. The exact feed gap and terminal geometry are not printed. |
+| Feed and phasing | 50 ohm N female connector into the balun case; internal balun/phasing cables drive the two loops in quadrature | No schematic, phase-balance, amplitude-balance, or loss data are published. The service note says the connector center and shield each reach two loop terminals with the loops disconnected and the connector is open; reconnecting the loops shorts the connector at DC. Model with an ideal 90-degree feed, not a copied harness. |
+| Product frequency and VSWR | 400–470 MHz usable; VSWR <2.0:1 over 400–470 MHz, 1.5:1 at 420–450 MHz | Circularity optimized at 420–450 MHz but still effective 400–470 MHz per the manual. The manual does not print a single design frequency; 432 MHz is the package evaluation anchor (also the ATL example title). |
+| Published gain and polarization | Gain, overhead 90°: 5.5 dBic typical; elevation chart annotation “Peak = 5.62 dBi Total Field”; RH circular overhead, horizontal at horizon | Manufacturer specifications/model annotations, not independent measurements. The narrative also says “will handle a Kilowatt in base station applications” while the specification table says 500 W max; retain both and do not use power handling as an accuracy target. |
+| Size and weight | 13.5 in H × 9.5 in W (0.3429 × 0.2413 m); 2 lb | Size includes the balun/support body; exact loop-only height is not separately dimensioned. |
+| Reflector kit RK-70CM | 8 radial rods, 1/4 in × 9 in (6.35 mm × 0.2286 m); radial plate 1/2 in × 2-1/2 in (M23AEB0010); U-bolts/cradles | 8 radials spaced around the plate at 45-degree azimuth. The manual does not print the radial azimuth relative to the two loop planes; the exact 8-sided hub geometry is not modeled as a conductor. |
+| Reflector / plane spacing | 1/8 wavelength above a metal surface or RK-70CM reflector; printed “1/8 wave (3.5 in)” | 3.5 in = 0.0889 m printed; exact 1/8 wavelength at 432 MHz is 3.415 in (0.08675 m). Alternative plane: solid or mesh metal 15 in square or larger. The manual does not separately dimension the assembled loop-feed-to-radial-plane gap; use the published 1/8-wave spacing as the canonical reflector offset and record the 2.5 % rounding difference. |
+| Reflector effect | Reflector reduces terrestrial horizontal performance by about 6 dB and raises the overhead lobe by about 6 dB | This is the manual's qualitative tradeoff; it is not a calculated absolute-gain tolerance. |
+
+The M2 service note “Testing M2 Eggbeater Baluns” (17 June 2021) confirms that
+the threaded loop ends terminate at four studs on the balun body and that the
+assembly contains “balun or phasing cables”; it provides only DC continuity
+checks, not the RF topology or phase/loss data. No harness accuracy or power
+specification is claimed from that note.
+
+#### M2 EB-144/RK2M 2 m eggbeater (2 m anchor; derived loop length)
+
+Source: M2 Antenna Systems, Incorporated, “Model EB-144/RK2M Eggbeater
+Satellite Antenna” assembly manual, Rev. 4, 6 April 2018.
+
+| Item | Published value | Notes / conditions |
+|---|---:|---|
+| Loop count and orientation | 2 full-wave loops mounted through crossed holes at the tip and into the balun case, orthogonal around the central support | Same construction as EB-432; the manual warns not to short the loops at the crossover. No angular tolerance is printed. |
+| Loop element wire | 2 × #10 Copperweld | The parts list does **not print** the loop wire length or circumference. |
+| Overall size and loop width | 34 in H × 28 in W (0.8636 m × 0.7112 m) | 28 in is the published overall width across the orthogonal round loops; treating it as the circular loop diameter gives circumference `π × 28 in = 87.9646 in = 2.23430 m`. This derived circumference is flagged as a derivation, not a printed cut length. A frequency ratio cross-check from the 70 cm wire length gives 29.125 in × 432/145 = 86.79 in (1.4 % smaller); both values are recorded rather than reconciled. |
+| Conductor size | #10 Copperweld | Same #10 AWG nominal 0.1019 in diameter (1.294 mm radius); composite conductivity not modeled. |
+| Feed and phasing | 50 ohm SO-239 connector into the balun case; internal balun/phasing cables in quadrature | No schematic, loss, or phase balance is published; model ideal 90-degree feed. |
+| Product frequency and VSWR | 135–150 MHz usable; VSWR <2.0:1 over 135–150 MHz, 1.2:1 at 144–148 MHz | Circularity optimized at 144–146 MHz but effective 135–150 MHz per the manual. The package evaluation anchor is 145 MHz. |
+| Published gain and polarization | Gain, overhead 90°: 5.5 dBic typical; elevation chart annotation “Peak = 5.62 dBi Total Field”; RH circular overhead, horizontal at horizon | Manufacturer specifications/model annotations; no independent 2 m measurement is available in this package. The narrative “full Kilowatt in base station applications” conflicts with the 500 W max specification table; retained as a discrepancy, not a QA target. |
+| Ground/plane guidance | No grounding or ground plane is required for operation; mounting 1/8 wave (~10 in) above a metal surface or the RK-2M reflector raises the overhead lobe by about 6 dB and reduces terrestrial performance by about 6 dB | The manual also suggests a 40 in × 40 in or larger mesh/solid plane alternative. |
+| Reflector kit RK-2M | 8 radial rods, 1/4 in × 20 in (6.35 mm × 0.508 m); radial plate 1/2 in × 2.5 in, 8-sided aluminum (M2AEB0010); 1/2 in × 6 in standoff mast (0.1524 m) | The reflector kit is standard on the EB-144/RK2M package. Radials are spaced around the plate; radial azimuth relative to the loop planes is not printed. |
+| Reflector / plane spacing | 1/8 wavelength above a metal surface or RK-2M reflector; printed “about 10 in” | 10 in = 0.254 m printed; exact 1/8 wavelength at 145 MHz is 10.175 in (0.25844 m). Use the printed 10 in anchor and record the 1.75 % rounding difference. |
+
+#### Antenna Test Lab independent measured dataset (70 cm EB-432/RK70CM)
+
+Source: Antenna Test Lab Company, “Example 10: Eggbeater LEO Satellite 432 MHz
+(70cm)”, page dated 17 July 2018, and the linked Excel workbook
+`2018-07-17-EB432-RK70CM-Eggbeater-Spherical.xlsx`. The laboratory measured the
+M2 EB-432/RK70CM product (the RK-70CM radial reflector kit is visible in the
+published chamber photographs) using 3D spherical vector-gain patterns at 10°
+resolution from 400 to 470 MHz in 1 MHz steps. The workbook's “skyward axis”
+is the antenna +Z boresight; “X/Y/-X/-Y Axis” are the four cardinal horizon
+cuts. The workbook reports realized total gain, axial ratio, and horizontal/
+vertical/RHCP/LHCP fields; it does **not** publish VSWR, port impedance, a
+measurement uncertainty budget, or the calibration/range details.
+
+| Metric (dataset column) | 420–450 MHz range | 400–470 MHz range | 432 MHz value |
+|---|---:|---:|---:|
+| Any-direction peak gain (dBi) | 3.03 to 4.51 | 3.03 to 5.04 | 3.53 |
+| Skyward +Z realized gain (dBi) | 1.15 to 2.04 | 0.74 to 2.20 | 1.46 |
+| Skyward +Z axial ratio (dB) | 4.20 to 6.36 | 4.20 to 10.43 | 4.31 |
+| X-axis horizon gain (dBi) | −1.59 to +0.83 | −4.01 to +1.06 | −0.52 |
+| Y-axis horizon gain (dBi) | 1.13 to 3.18 | 0.21 to 3.47 | +2.31 |
+| −X-axis horizon gain (dBi) | −1.61 to +0.87 | −3.75 to +1.15 | −0.63 |
+| −Y-axis horizon gain (dBi) | 0.78 to 3.05 | 0.01 to 3.35 | +2.06 |
+
+Selected frequency rows (dBi except AR dB):
+
+| Frequency (MHz) | Peak any dir. | Skyward +Z | +Z AR | X | Y | −X | −Y |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 400 | 4.04 | 1.31 | 9.58 | −3.51 | 2.01 | −3.23 | 1.87 |
+| 420 | 4.51 | 1.85 | 6.36 | −1.27 | 3.18 | −1.25 | 3.05 |
+| 430 | 4.03 | 1.90 | 4.52 | −0.29 | 2.82 | −0.38 | 2.61 |
+| 432 | 3.53 | 1.46 | 4.31 | −0.52 | 2.31 | −0.63 | 2.06 |
+| 435 | 3.36 | 1.39 | 4.20 | −0.25 | 2.14 | −0.39 | 1.82 |
+| 440 | 3.40 | 1.70 | 4.28 | +0.36 | 1.95 | +0.23 | 1.60 |
+| 450 | 3.29 | 1.52 | 5.57 | +0.77 | 1.13 | +0.84 | 0.78 |
+| 460 | 3.45 | 1.24 | 7.60 | +0.94 | 0.55 | +1.04 | 0.38 |
+| 470 | 3.35 | 0.83 | 10.43 | +0.60 | 0.21 | +0.67 | 0.01 |
+
+The laboratory page summarizes the result as: peak gain about 3–5 dBi over
+the operating range; skyward gain about 1–2 dBi with RHCP confirmed but modest
+axial ratio (4–6 dB on the Z axis); horizon gain varying about −1 to +3 dBi
+with the Y axis roughly 3 dB higher than X; and “it may be overly optimistic to
+consider this a ‘+6 dBi gain’ omnidirectional antenna.” The 420–450 MHz
+measured skyward AR is 4.2–6.36 dB and the full-band edge AR rises to 10.43 dB
+at 470 MHz; the page's rounded 4–6 dB statement should be read against these
+exact workbook ranges. The measured peak and skyward values are lower than the
+manufacturer's 5.5 dBic overhead / 5.62 dBi total-field annotations; do not
+treat the manufacturer annotations as validated by this measurement.
+
+#### Cebik W4RNL turnstile published model (50.5 MHz exact model anchor)
+
+Sources: L. B. Cebik, W4RNL, “Some Notes on Turnstile Antenna Properties,”
+*QEX*, March 2002, pp. 35–46; and L. B. Cebik, W4RNL, “The Turnstile: An
+Omni-Directional Horizontally Polarized Antenna,” *AntenneX*, January 2000
+(updated 6 March 2000), which supplies the height table.
+
+| Item | Published value | Notes / conditions |
+|---|---:|---|
+| Model frequency | 50.5 MHz | Exact model anchor frequency; `λ = 5.936484 m`. |
+| Dipole elements | 2 crossed horizontal dipoles, each 111.6 in long (0.4775 λ = 2.83464 m) | 0.44 in (11.176 mm) diameter aluminum effective element diameter, representing 1/2 in and 3/8 in tubing sections. Each dipole is split into two arms at its center feed. |
+| Crossed geometry | Dipoles at 90 degrees to each other, crossing in the center; they do not touch | The model vertically separates the elements by slightly over 1 in (0.005 λ = 1.169 in = 0.02968 m) to avoid modeled crossing-wire inaccuracies. The physical crossing/insulation spacing is not further dimensioned. |
+| Main feed and phasing | 50 ohm main feed with 1:1 balun to dipole 1; 70 ohm lossless transmission line, 0.25 λ electrical (1.48412 m), from dipole 1 feed to dipole 2 feed; modeled velocity factor 1.0 | Practical 72 ohm coax (RG-11/RG-59-like 70–75 ohm) has VF about 0.66 solid or 0.78 foam; physical line length is electrical quarter-wave × VF. Cebik notes 50 ohm and 93 ohm phase lines give wrong current ratios; see Table 3 below. |
+| Reference environment and height | 1 λ above “good ground” (ground constants not printed in the article); lowest lobe at 14 degrees; max gain about 4.7 dBi; azimuth peak-to-valley 1.03 dB | The QEX article says the model was made in EZNEC; exact ground constants are not stated. The AntenneX article's height table covers 0.25–1.5 λ above ground. |
+| Model feedpoint and currents | Feedpoint impedance 35.07 − j0.03 Ω; dipole 1 current 0.489 at −0.07°, dipole 2 current 0.501 at −90.05°; current ratio 0.976, phase difference 89.98° | Dipole 1 is the center-fed dipole at the main feed; dipole 2 is the far end of the 0.25 λ 70 ohm phase line. The overall system feedpoint is about half an individual dipole impedance (~35–36 Ω), so direct 50 Ω SWR is about 1.3–1.4:1 before matching. |
+| Frequency sensitivity | 49.5/50.5/51.5 MHz: current ratio 0.979/0.976/0.897; phase difference 102.95/89.98/78.76°; azimuth ripple 2.21/1.03/2.51 dB | Individual dipole impedance at 49.5/50.5/51.5 MHz: 68.7 − j18.0 / 71.8 + j0.0 / 75.1 + j18.4 Ω. SWR stays broad (~1.1:1 within ±2 %), but pattern omni-directionality degrades; do not use SWR alone as a pattern check. |
+| Phase-line length sensitivity | 0.20/0.25/0.30 λ: phase difference 71.64/89.98/108.30°; current ratio stays 0.978 | Full table in QEX Table 2 covers 0.20–0.30 λ in 0.01 λ steps; current ratio is essentially constant while phase changes about 18.3° per 0.01 λ. |
+| Phase-line impedance sensitivity | 50/70/93 Ω: current ratio 0.698/0.978/1.298; phase difference 89.98/89.98/91.09° | QEX Table 3; wrong line impedance makes the azimuth pattern oval without shifting phase much. A 5 Ω range around 70 Ω is insignificant in the article. |
+| Height table (AntenneX) | 0.25 λ: 3.9 dBi, 45°; 0.50 λ: 5.2 dBi, 28°; 0.75 λ: 4.5* dBi, 18°; 1.00 λ: 4.7* dBi, 14°; 1.25 λ: 5.6* dBi, 11°; 1.50 λ: 5.2* dBi, 9° | Table columns also give flattening 0/2.5/1.5/2.0/1.5/1.5 dB and feedpoint Z 35.7/37.0/36.0/36.0/36.1/36.0 Ω. Starred gains are the lowest elevation lobe; at 0.75–0.875 λ an upper lobe can be stronger (at 0.75 λ the upper lobe is strongest and the lower lobe 1.25 dB weaker). The turnstile's free-space broadside gain is higher by well over 3 dB than edgewise; ground reflection creates the usable low-angle omni pattern. |
+
+Cebik's QEX article also describes improved matching systems and a
+quad-turnstile/stacked-array evolution. Those feed schemes, 2 m/70 cm turnstile
+cut tables, and stacked arrays are not part of this package. The QEX article
+does not publish a circular-polarization axial-ratio reference for the
+turnstile; its reference is the horizontal omni pattern, gain, current phase,
+and feedpoint impedance above.
+
+### Performance references and regression tolerances
+
+| Metric / variant | Reference | Regression tolerance | Reference type / conditions |
+|---|---|---|---|
+| EGGBEATER 70 cm geometry | M2 EB-432/RK70CM: 2 × 29-1/8 in #10 Copperweld loops, orthogonal vertical planes; RK-70CM 8 × 9 in radials, 1/8 λ spacing | Exact printed loop wire length, radial length/count, and 90-degree orientation in preset; ±2 % on derived circular loop circumference/diameter and ±5 % on spacing and overall envelope | Published product manual Rev. 02 (2015); exact loop shape/gap, radial azimuth, and hub plate not printed |
+| EGGBEATER 2 m geometry | M2 EB-144/RK2M: 2 loops, 34 H × 28 W, #10 Copperweld; RK-2M 8 × 20 in radials, 1/8 λ spacing, 6 in standoff | Printed 28 in width, 34 in height, 8 × 20 in radials, and 6 in standoff exact in preset; ±2 % on derived circumference (28 in × π); record missing wire cut length as a visible assumption | Published product manual Rev. 4 (2018); loop wire length not printed; 70 cm frequency-ratio cross-check differs by 1.4 % |
+| M2 published 70 cm/2 m gain, VSWR, and pattern specs | Overhead 90° 5.5 dBic typical; peak annotation 5.62 dBi total field; VSWR 1.5:1 420–450 / 1.2:1 144–148; RHCP overhead, horizontal horizon | Report-only manufacturer reference at evidence ceiling B; do not require model to hit 5.62 dBi or use manufacturer specs as independent validation | Manufacturer specifications/model annotations; no independent 2 m measurement; ATL 70 cm measurement below differs |
+| EGGBEATER 70 cm measured gain/AR/horizon trend | ATL dataset 400–470 MHz, 10° spherical steps, 420–450 ranges above; 432 MHz peak 3.53, skyward 1.46, AR 4.31, X −0.52, Y +2.31, −X −0.63, −Y +2.06 dBi | ±1 dB on peak and skyward gain trends; ±2 dB on skyward AR and ±1 dB on horizon-cut trends over 420–450 MHz only when model conditions match the measured product (M2 loop/reflector geometry, ideal quadrature feed, free-space/anechoic equivalent); otherwise record condition deltas and do not call the difference an accuracy failure | Independent anechoic vector-gain measurement of M2 EB-432/RK70CM with RK-70CM reflector; includes product harness/balun/plate; dataset lacks VSWR, uncertainty, and calibration details; 10° resolution limits null detail |
+| TURNSTILE 50.5 MHz geometry/model | Cebik 111.6 in dipoles, 0.44 in Al, 0.005 λ vertical offset, 70 Ω 0.25 λ phase line, 1 λ above good ground | Exact published model dimensions/phase line in anchor preset; ±5 % on feedpoint R and element length; ±0.5 dB on max gain, ±0.5 dB on azimuth ripple, ±2° on TO angle, ±0.05 on current ratio and ±5° on current phase under matched ground model | Published NEC/EZNEC model in QEX March 2002; ground constants and engine details not fully printed; not an independent measurement |
+| TURNSTILE height table and phasing sensitivity | AntenneX height table 0.25–1.5 λ; QEX Tables 2–3 phase-line length/Z0 sensitivity | ±1 dB gain, ±5° TO angle, ±1 dB flattening, ±5 % feedpoint Z against height table; ±5° phase difference and ±0.05 current ratio against phase-line tables under exact model conditions | Published model trends; no independent measurements; Cebik notes SWR is not a sufficient pattern check |
+| TURNSTILE 2 m/70 cm starting dimensions | No published 2 m/70 cm turnstile cut table in the package sources; frequency-scaled from Cebik's 0.4775 λ dipoles and 0.25 λ 70 Ω phase line | `heuristic` confidence with visible warning; conductor diameter and height are application choices; ±1 dB gain/±2 dB AR are not claimed for this derived case | Derived from Cebik electrical fractions; must not be presented as a published 2 m/70 cm turnstile reference |
+| Absolute gain, AR, harness loss, and satellite performance | No independent exact harness or link reference | C/report-only outside matched conditions; never an accuracy claim; M2 ancestry/harness not cloned; no satellite link guarantee | Commercial harness loss/balance unpublished; turnstile reference is horizontal omni; ATL dataset includes commercial product, not bare ideal loops |
+
+The tolerances are regression windows, not universal accuracy claims. The
+EGGBEATER measured references are A-grade measurement context only when the
+model conditions are matched and the product harness/plate limitations are
+explicitly stated; geometry and turnstile references are B-grade published
+model/manual data. The ATL bottom line (skyward 1–2 dBi, AR 4–6 dB, peak 3–5
+dBi) is the measured product trend, not the manufacturer's 5.5 dBic/5.62 dBi
+claim.
+
+### Estimator
+
+- **Method:** a variant-aware estimator. For **Eggbeater**, use the published
+  M2 EB-432/RK70CM 70 cm geometry as the exact reference anchor at 432 MHz:
+  loop wire length 29-1/8 in (0.739775 m) each, derived circular loop diameter
+  0.235478 m, two orthogonal vertical loops, #10 Copperweld radius 1.294 mm,
+  optional RK-70CM 8 × 9 in radials at 1/8 λ spacing (3.5 in printed anchor).
+  Reference-scale loop length, derived diameter, reflector radial length, and
+  reflector spacing by `432 MHz / target frequency` within the 420–450 MHz
+  band neighborhood; keep the published 29-1/8 in exact at the 432 MHz
+  anchor; confidence `reference_scaled`. For other frequencies, including the
+  2 m band, use the nearest M2 published envelope as a **heuristic starting
+  point** with a visible warning: at 145 MHz the M2 EB-144/RK2M manual gives
+  34 H × 28 W, 8 × 20 in radials, 6 in standoff, and 1/8-wave (~10 in)
+  spacing, but omits the loop wire cut length; derive the 28 in diameter to
+  circumference `π × 28 = 87.9646 in (2.23430 m)` and flag it as derived, not
+  a printed cut length. Outside the published M2 bands, scale the nearest
+  anchor and mark `heuristic`; never claim a 2 m/70 cm gain or AR accuracy
+  from the scaled geometry. Requested frequency is preserved; printed
+  geometry is never rescaled at the exact 432 MHz anchor.
+- **Turnstile:** use the exact Cebik 50.5 MHz model anchor when the requested
+  frequency is 50.5 MHz (or within a documented 6 m neighborhood): two
+  111.6 in (0.4775 λ) horizontal crossed dipoles, 0.44 in effective aluminum
+  diameter, 0.005 λ vertical crossing offset, 70 Ω 0.25 λ phase line, 1 λ
+  height above the documented ground, confidence `reference_scaled` at the
+  exact anchor. At other frequencies, including 2 m/70 cm requests, derive
+  starting lengths as `0.4775 λ`, phase-line electrical length `0.25 λ`, and
+  default height `1 λ` (or the user’s height), mark confidence `heuristic`, and
+  warn that no published 2 m/70 cm turnstile cut table is in the package and
+  that conductor diameter, height, and ground strongly affect the pattern.
+- **Reference anchors:** M2 EB-432/RK70CM 70 cm: loop wire 29-1/8 in, #10
+  Copperweld, RK-70CM 8 × 9 in, 420–450 MHz VSWR region, 432 MHz ATL anchor;
+  M2 EB-144/RK2M 2 m: 34 H × 28 W, #10 Copperweld, RK-2M 8 × 20 in, 6 in
+  standoff, 144–148 MHz VSWR region, derived 28 in loop diameter (flagged);
+  Cebik 50.5 MHz turnstile: exact model geometry/currents/feed; AntenneX
+  height table 0.25–1.5 λ as model trend context.
+- **Confidence:** `reference_scaled` for the exact M2 70 cm anchor and
+  frequency-scaled values within its 420–450 MHz neighborhood; `heuristic` for
+  the M2 2 m derived envelope and all other eggbeater frequencies (visible
+  warnings for missing EB-144 cut length, ideal harness, and no gain/AR claim);
+  `reference_scaled` for the exact 50.5 MHz Cebik turnstile model; `heuristic`
+  for all other turnstile frequencies with visible warnings.
+- **Tolerance declaration:** ±2 % on published/derived loop circumference and
+  diameter, ±5 % on reflector spacing/envelope/height; exact printed M2
+  dimensions and Cebik model geometry in anchor presets; ±1 dB gain and ±2 dB
+  AR trend only for the matched 70 cm ATL condition; ±0.5 dB model gain/ripple
+  and ±5 % feedpoint R for the matched Cebik model; no absolute gain, AR,
+  harness-loss, or satellite-link accuracy claim from derived geometry.
+
+### Model implementation plan
+
+- **Parameters:** propose `EggbeaterParameters` (or the family name confirmed
+  at acceptance) with a `variant` enum `eggbeater` / `turnstile`; design
+  frequency; canonical metres; wire radius and material; height datum above
+  ground; loop/dipole azimuth orientation; ground; and variant-specific
+  fields:
+  - Eggbeater: two-loop geometry with per-loop wire length/circumference (or
+    diameter), orthogonal 90-degree loop planes around the vertical support
+    axis, top/base crossover insulation, feed-gap convention at the bottom,
+    optional reflector enabled, reflector radial count (default 8), radial
+    length, reflector spacing below base, and reflector radial azimuth offset
+    (default/assumption documented because the manual does not print it).
+  - Turnstile: two identical crossed horizontal dipole lengths, 90-degree
+    crossing azimuth, nominal vertical crossing separation (default Cebik
+    0.005 λ for the 50.5 MHz model), phase-line impedance/velocity factor/
+    electrical length or ideal source phase and amplitude ratio, and center
+    height. Presets carry generic source-neutral IDs such as
+    `eggbeater_70cm_m2`, `eggbeater_2m_m2`, and `turnstile_6m_cebik`; source
+    names stay in descriptions/evidence, not as brand-clone geometry.
+- **Geometry:** for Eggbeater, build two closed circular/polygonal loops in
+  orthogonal vertical planes, each with a bottom feed gap near the base and
+  top at the support-tip height; loop planes contain the vertical support
+  axis. Keep the two loops electrically separate at the top crossover (do not
+  share a node or short the loops); if coincident wire endpoints would merge
+  in the solver, offset the crossover/feed terminals by a documented small
+  gap/vertical separation and test that the modeled currents/pattern are not
+  sensitive to the offset. The fiberglass support rod/mast is not a conductor
+  in the canonical model. For an enabled reflector, build 8 radial wires
+  (default 45-degree spacing) in a horizontal plane 1/8 λ below the base
+  (using the published 3.5 in / 10 in anchor spacings or exact 1/8 λ for
+  scaled designs); omit or explicitly document the 8-sided hub plate and
+  radial azimuth assumption. The 15 in / 40 in square metal-plane
+  alternatives are approximated by the existing ground/reflector option and
+  must be labeled as an approximation, not a fabricated mesh.
+  For Turnstile, build two straight crossed horizontal dipoles in the same
+  horizontal plane with a small vertical separation at the crossing (Cebik
+  0.005 λ in the 50.5 MHz model) to avoid an accidental short; split each
+  dipole into two arms around its center feed. Do not model the phasing
+  harness as a clone: expose the ideal quadrature source/phase-line fields and
+  keep the proprietary harness limitation visible.
+- **Feed/matching:** use an ideal 90-degree quadrature feed for both variants.
+  For Eggbeater, place a primary feed at one loop bottom gap and an additional
+  ideal source at the other loop bottom gap with ±90-degree phase chosen so
+  the +Z skyward axis is RHCP for the canonical loop order; the exact sign
+  must be verified against the ATL RHCP sense and documented in the geometry
+  convention and tests. For Turnstile, use the same ideal-source pair or a
+  lossless 70 Ω quarter-wave phase-line representation; expose phase-line
+  impedance/VF/electrical length and the Cebik current-ratio/phase reference
+  as ideal-source study defaults, not as a physical harness claim. No
+  commercial balun/phasing harness, coax loss, 1:1 balun, matching section,
+  or feed-line loss is emitted automatically. The project feed-chain stage
+  remains the place for a user-supplied match (including the Cebik ~35 Ω
+  matching options if the user adds one separately).
+- **Simulation/analysis:** use the existing solver adapter and far-field
+  metrics; no new solver or electromagnetic model is needed. Sweep the design
+  band with enough points to sample the ATL/Cebik trends; request far-field
+  cuts with the antenna +Z axis skyward. Evaluate skyward (θ = 0) realized
+  total gain, RHCP/LHCP sense, axial ratio, CP gain (existing
+  `circular_metrics`/far-field metrics), any-direction peak gain, and the
+  four cardinal horizon cuts (θ = 90°, φ = 0/90/180/270) for X/Y/−X/−Y
+  reporting. For Eggbeater QA, model the M2 loop and 8-radial reflector
+  geometry in a free-space/anechoic equivalent condition first and record
+  ground/reflector assumptions; for Turnstile QA, reproduce Cebik's 1 λ
+  height and documented ground condition and compare height-table/phase-line
+  trends. The 10° ATL resolution and product harness/plate remain explicit
+  comparison limits; do not compare a 1 mm wire approximation to the measured
+  product without recording the geometry approximation.
+- **Scene/reporting:** elevation/plan scenes drawing two orthogonal vertical
+  wire loops (Eggbeater) or two crossed horizontal dipoles (Turnstile),
+  optional 8 radial reflector spokes, loop/dipole feed-gap markers, phase/
+  quadrature source markers, loop-plane/azimuth guides, and semantic
+  dimensions for loop circumference/diameter, dipole length, crossing
+  separation, height, reflector spacing/radial length, and phase-line
+  electrical length where modeled. Include edge-on/plan notes because the
+  orthogonal loops project to crossing circles/ellipses. Summary and
+  construction rows report variant, geometry, reflector, ideal-feed/phase
+  assumption, CP sense, skyward/horizon gain and AR where computed, and
+  limitation rows for proprietary harness, missing EB-144 cut length,
+  derived 2 m geometry, and no satellite-link guarantee. Add EN/ES strings,
+  help coverage manifest entries, validation messages, and Spanish report
+  text following the existing family contracts.
+- **Estimator/UI:** variant selector (Eggbeater/Turnstile), presets for M2
+  70 cm, M2 2 m, and Cebik 6 m; fields for loop/dipole length or diameter,
+  orientation/loop-plane azimuth, feed/phase source, reflector controls,
+  height, wire radius/material, and ground; band/frequency selector and
+  reference geometry loader. Warnings must explicitly state: 2 m EB-144 loop
+  cut length is derived; M2 harness/phasing is ideal in the model; turnstile
+  2 m/70 cm dimensions are heuristic; manufacturer gain/AR specs are not
+  independently validated; use a user matching network for 50 Ω systems.
+- **Optimizer:** descriptor variables: loop circumference/diameter or dipole
+  length, height above ground/reflector spacing, reflector radial length,
+  crossing separation (within non-short constraints), and phase/amplitude
+  quadrature controls (90-degree target; phase-line Z0/VF/length if exposed);
+  optional wire radius where bounded. Constraints: positive geometry,
+  crossover insulation/non-intersection, reflector clearance below base,
+  loop/dipole above ground or reflector, phase-line/feed consistency, and
+  explicit CP/AR behavior only when finite far-field values exist; if a
+  constraint cannot be evaluated it must report a visible limitation rather
+  than invent a value. Objectives: use existing `MAX_CP_GAIN` and
+  `MIN_AXIAL_RATIO` pattern metrics plus `MAX_GAIN`/`MIN_SWR` where
+  meaningful. The package proposes skyward-axis CP gain/AR and low-angle
+  horizon-gain objectives by evaluating explicit far-field pattern regions
+  from the existing result; if a dedicated skyward/horizon objective is not
+  implemented, it must be marked unavailable with a visible reason rather
+  than silently using a whole-pattern peak as “skyward” or “horizon”. Include
+  registry/field coverage, bounded budget, determinism, Apply Best, and real
+  `nec2c` smoke QA (70 cm/2 m eggbeater and 50.5 MHz turnstile) or an
+  explicit unavailable reason per ADR-0026.
+- **Persistence:** next additive schema bump (85 after CW5's 84) adds
+  `EggbeaterParametersPayload` (variant, loop/dipole geometry, orientation,
+  crossing separation, phase/feed fields, reflector fields, height, radius,
+  material, ground), 84->85 migration, round-trip, old-project load, and
+  regenerated example container; no existing family payload or solver default
+  changes.
+
+### Evidence ceiling and limitations
+
+- **A/B for measured CP/gain/AR trends:** the Antenna Test Lab 70 cm dataset
+  is an independent anechoic vector-gain measurement of the M2
+  EB-432/RK70CM with the RK-70CM reflector; its 420–450 MHz trend can
+  support ±1 dB gain and ±1–2 dB AR regression statements only when the
+  canonical M2 geometry, reflector screen, ideal 90° feed, and documented
+  free-space/anechoic condition are matched, with the product harness/plate
+  and 10° resolution limitations stated. **B** covers the published M2 product
+  geometry/specifications (including the 2 m EB-144 envelope with its
+  omitted loop cut length and the manufacturer-only 5.5 dBic/5.62 dBi/VSWR
+  figures) and Cebik's published turnstile model/height/current data. No
+  independent turnstile AR measurement exists; the turnstile is a horizontal
+  omni model reference, not a CP accuracy reference.
+- **C for harness, absolute claims, and unverified configurations:** the M2
+  balun/phasing harness schematic, phase/amplitude balance, loss, connector/
+  cable, hub plate, radial azimuth, and mounting are unpublished and not
+  faithfully modeled. Manufacturer claims are not validated by the ATL
+  measurement: at 432 MHz the measured peak is 3.53 dBi, skyward realized
+  gain 1.46 dBi, and skyward AR 4.31 dB, whereas the manufacturer annotation
+  is 5.62 dBi peak/5.5 dBic overhead. Derived 2 m/70 cm turnstile geometry,
+  the derived EB-144 loop circumference, and any scaled/optimized design are
+  starting points, not accuracy claims. No satellite link, full-sky
+  coverage, polarization purity, or exact real-world gain is guaranteed.
+- **Explicit limitations:** M2 manual loop shape is approximate round loops
+  straightened from shipping bends; exact feed gap, crossover spacing,
+  terminal geometry, loop-plane tolerance, and radial azimuth are unprinted;
+  the EB-144 parts list omits loop wire length; the M2 500 W specification vs
+  narrative kilowatt claim is retained as a discrepancy and power handling is
+  not modeled; ATL dataset lacks VSWR, return loss, uncertainty, and
+  calibration/range details and uses 10° spherical steps; ATL page's rounded
+  “AR 4–6 dB” excludes the higher band-edge AR (10.43 dB at 470 MHz) and its
+  “peak 3–5 dBi” full-band range includes points outside the 420–450 MHz
+  optimized region; Cebik's ground constants and exact EZNEC setup are not
+  printed, its model uses 0.44 in effective diameter and 70 Ω VF 1.0
+  transmission line in a 50.5 MHz model, and its improved matching/stacked
+  variants are out of scope; turnstile 2 m/70 cm presets are heuristic, not
+  published cut tables; no absolute gain, AR, or harness-loss accuracy claim
+  is made.
+
+### Source list
+
+- M2 Antenna Systems, Inc., “Model EB-432/RK70CM Eggbeater Satellite Antenna”
+  assembly manual, Rev. 02, 28 May 2015,
+  <https://www.m2inc.com/content/PDF%20MANUALS/EGGBEATERS/EB432RK70CMMAN02-W.pdf>;
+  product page <https://www.m2inc.com/FGEB432RK70CM>.
+- M2 Antenna Systems, Inc., “Model EB-144/RK2M Eggbeater Satellite Antenna”
+  assembly manual, Rev. 4, 6 April 2018,
+  <https://www.m2inc.com/content/PDF%20MANUALS/EGGBEATERS/EB144RK2MMAN04-W.pdf>;
+  product page <https://www.m2inc.com/FGEB144RK2M>.
+- M2 Antenna Systems, Inc., “Testing M2 Eggbeater Baluns,” M2 Support blog,
+  17 June 2021,
+  <https://www.m2inc.com/blog/testing-m2-eggbeater-baluns/> (DC continuity
+  service note only; no RF harness schematic).
+- Antenna Test Lab Company, “Example 10: Eggbeater LEO Satellite 432 MHz
+  (70cm),” 17 July 2018,
+  <https://antennatestlab.com/antenna-examples/example-10-eggbeater-leo-satellite-antenna-for-432-mhz-70cm>;
+  measured spherical workbook
+  <https://antennatestlab.com/wp-content/uploads/2025/02/2018-07-17-EB432-RK70CM-Eggbeater-Spherical.xlsx>.
+- L. B. Cebik, W4RNL, “Some Notes on Turnstile Antenna Properties,” *QEX*,
+  March 2002, pp. 35–46,
+  <https://antenna2.github.io/cebik/content/qex/turns.pdf>.
+- L. B. Cebik, W4RNL, “The Turnstile: An Omni-Directional Horizontally
+  Polarized Antenna,” *AntenneX*, January 2000 (updated 6 March 2000),
+  <https://www.antentop.org/w4rnl.001/turns.html>.

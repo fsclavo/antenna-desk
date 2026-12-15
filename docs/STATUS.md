@@ -271,8 +271,9 @@
 ## Next
 
 1. CW5 trapped multiband vertical is complete 2026-12-15 at schema 84 in the
-   development tree; CW3 remains the latest published release (0.25.0). CW6
-   follows after its accepted reference package. See
+   development tree; CW3 remains the latest published release (0.25.0). The
+   CW6 eggbeater/turnstile reference package is prepared 2026-12-15 and awaits
+   owner acceptance before implementation. See
    [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md) and
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Post-freeze catalog wave.
 2. AQ9 is closed: all visible result tabs, the hidden Sources tab, and the

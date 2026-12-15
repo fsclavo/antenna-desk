@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 K9AY/Flag/Pennant, and CW5 trapped multiband vertical are done; CW6 awaits its reference package.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 K9AY/Flag/Pennant, and CW5 trapped multiband vertical are done; the CW6 eggbeater/turnstile reference package is prepared 2026-12-15 pending owner acceptance.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10431,7 +10431,44 @@ packages are complete and accepted in
 HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
 accepted and implemented 2026-12-15 (schema 83); the CW5 trapped multiband
 vertical package is accepted and implemented 2026-12-15 (schema 84); the CW6
-package is added before its family starts.
+eggbeater/turnstile package is prepared 2026-12-15 pending owner acceptance;
+implementation has not started.
+
+**Result (CW6 package, 2026-12-15, prepared pending owner acceptance):**
+Recorded the M2 EB-432/RK70CM 70 cm eggbeater manual geometry (two #10
+Copperweld 29-1/8 in full-wave loops in orthogonal vertical planes, derived
+9.2708 in circular diameter, #10 radius 1.294 mm, 50 ohm N connector,
+400–470 MHz, VSWR 1.5:1 at 420–450 MHz, overhead 90° 5.5 dBic typical,
+5.62 dBi peak annotation, RK-70CM 8 × 9 in radial reflector at 1/8-wave
+3.5 in spacing), the M2 EB-144/RK2M 2 m manual envelope (34 H × 28 W,
+#10 Copperweld loops, RK-2M 8 × 20 in radial reflector, 6 in standoff,
+1/8-wave ~10 in spacing, 144–148 MHz VSWR 1.2:1, overhead 5.5 dBic typical,
+peak 5.62 dBi annotation) with the omitted EB-144 loop cut length flagged and
+derived from 28 in width as 87.9646 in circumference (1.4 % above the 70 cm
+frequency-ratio cross-check), and the M2 balun service note (DC continuity
+only; no harness schematic/loss). Recorded the independent Antenna Test Lab
+70 cm measured 3D vector-gain workbook for M2 EB-432/RK70CM with RK-70CM
+reflector (400–470 MHz, 1 MHz steps, 10° spherical resolution): 420–450 MHz
+peak 3.03–4.51 dBi, skyward +Z 1.15–2.04 dBi, skyward AR 4.20–6.36 dB,
+horizon cardinal X −1.59 to +0.83, Y 1.13–3.18, −X −1.61 to +0.87,
+−Y 0.78–3.05 dBi; 432 MHz peak 3.53, skyward 1.46, AR 4.31, X −0.52,
+Y +2.31, −X −0.63, −Y +2.06; full-band AR reaches 10.43 dB at 470 MHz.
+Recorded Cebik W4RNL 50.5 MHz turnstile model (two 111.6 in / 0.4775 λ
+horizontal crossed dipoles, 0.44 in effective aluminum diameter, 0.005 λ
+vertical crossing offset, 70 Ω 0.25 λ phase line, 1 λ above good ground;
+feedpoint 35.07 − j0.03 Ω, currents 0.489 at −0.07° and 0.501 at −90.05°,
+ratio 0.976/phase 89.98°, max gain 4.7 dBi at 14°, ripple 1.03 dB), QEX
+frequency/phase-line/Z0 sensitivity tables, and AntenneX 0.25–1.5 λ height
+table. Recorded manufacturer/measurement discrepancies (5.5 dBic/5.62 dBi
+manufacturer vs ATL skyward 1–2 dBi/peak 3–5 dBi; 500 W table vs narrative
+kilowatt; EB-144 omitted loop length), estimator plan (M2 70 cm
+reference-scaled anchor, 2 m derived envelope and other frequencies heuristic,
+Cebik 50.5 MHz turnstile anchor and other frequencies heuristic), ideal
+90-degree feed/model plan, tolerances (±2 % loop dimensions, ±5 %
+spacing/envelope, ±1 dB gain/±2 dB AR only under matched 70 cm ATL
+conditions, Cebik ±0.5 dB model gain/ripple and ±5 % feedpoint R), evidence
+ceiling B/A for CP/gain/AR measured trends with C for harness/absolute
+claims, and schema 85 additive plan. No implementation started.
 
 **Result (CW5 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the I3RKE two-band 40/20 m constructed/tuned vertical (lower 5.1 m,
@@ -10770,6 +10807,8 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
 
 ### CW6 - Eggbeater / Turnstile (P3, M-L)
 
+- **Status:** reference package prepared 2026-12-15 pending owner acceptance;
+  implementation has not started.
 - **Goal/gap:** satellite circular-polarization family; no CP wire family
   beyond the dual-polarization Yagi.
 - **Scope/variants:** Eggbeater primary (two full-wave loops, 90 degree ideal
