@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, and CW3 phased beam are done; the CW4 K9AY/Flag/Pennant reference package is prepared pending owner acceptance, and CW5–CW6 await their reference packages.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, and CW3 phased beam are done; the CW4 K9AY/Flag/Pennant reference package is accepted 2026-12-15 and CW5–CW6 await their reference packages.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10429,10 +10429,10 @@ does not change the solver, container format, or numerical-reference policy.
 packages are complete and accepted in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3 ZL Special /
 HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
-prepared 2026-12-15 pending owner acceptance; the CW5–CW6 packages are added
-before their family starts.
+accepted 2026-12-15; the CW5–CW6 packages are added before their family
+starts.
 
-**Result (CW4 package, 2026-12-15, prepared pending owner acceptance):**
+**Result (CW4 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the K9AY QST 1997 quasi-delta geometry (25 ft apex, ±15 ft side
 supports at 5 ft, 81.6228 ft corner path with 85 ft printed wire, 9:1
 transformer, 390/560/470 Ω termination, 3–4 ft ground rod), the K6SE/WA1ION

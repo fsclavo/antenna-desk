@@ -236,8 +236,8 @@
 ## Next
 
 1. CW3 phased beam is complete 2026-12-15 (schema 82) and published in
-   0.25.0. The CW4 K9AY/Flag/Pennant reference package is prepared 2026-12-15
-   and awaits owner acceptance before implementation. See
+   0.25.0. The CW4 K9AY/Flag/Pennant reference package is accepted 2026-12-15;
+   implementation is next. See
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Post-freeze catalog wave,
    and [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md).
 2. AQ9 is closed: all visible result tabs, the hidden Sources tab, and the

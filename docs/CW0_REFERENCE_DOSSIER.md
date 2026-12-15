@@ -7,9 +7,8 @@
   packages are regression targets, not accuracy claims.
 - **Current package:** CW1 Cobweb, CW2 Quagi, and CW3 phased 2-element beam are
   accepted and implemented below (CW2 implemented 2026-12-14; CW3 accepted and
-  implemented 2026-12-15). The CW4 K9AY/Flag/Pennant package is prepared below
-  (2026-12-15) pending owner acceptance before CW4 starts. CW5–CW6 packages are
-  added before their family starts.
+  implemented 2026-12-15). The CW4 K9AY/Flag/Pennant package is accepted below
+  (2026-12-15). CW5–CW6 packages are added before their family starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -715,7 +714,7 @@ solver conditions, and the test-antenna F/B is qualitative.
 - K. Rothammel, *Antennenbuch*, 10th ed. (Berlin, 1984), HB9CV dimensions as
   quoted by Cebik in the HB9CV article above (not independently accessed).
 
-## CW4 — K9AY / Flag / Pennant (K9AY primary; Flag and Pennant variants) — prepared 2026-12-15
+## CW4 — K9AY / Flag / Pennant (K9AY primary; Flag and Pennant variants) — accepted 2026-12-15
 
 ### Identity and scope
 
