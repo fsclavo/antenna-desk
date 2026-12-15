@@ -4,6 +4,7 @@
 
 <!-- current-state:start -->
 **Latest published release:** `0.23.0` (2026-12-14)
+**`0.24.0` prepared** (2026-12-15)
 **Development schema:** `81`
 **Container version:** `2`
 **Current test baseline:** 6,255 passed, 1 skipped (2026-12-15)
@@ -47,6 +48,13 @@
   HTML-report journey runs in `tests/acceptance/test_end_to_end.py`. No schema
   or container version change. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QG3.
+- **0.24.0 is prepared 2026-12-15.** It publishes CW2 Quagi: the square-loop
+  reflector/driven plus linear-director family with six published presets,
+  schema 81 additive payload and 80->81 migration, catalog/editor, scene,
+  reports, reference-scaled estimator, family optimizer, evidence/claims,
+  EN/ES help/validation, and real `nec2c` SWR/F/B and measured-gain QA. The
+  example container is regenerated at schema 81. No existing solver default or
+  numerical reference changed.
 - **0.23.0 is published 2026-12-14.** It publishes QG1–QG3 (required-check
   release preflight, solver-required gate, coverage floors, mutation artifact
   guard and enforced 100% behavioral threshold with QA3 closed), UX83 (report
