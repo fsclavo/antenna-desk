@@ -43,10 +43,10 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.24.0` (2026-12-15) with CW2 Quagi (schema 81),
-on top of 0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb shipped
-in 0.22.0). `0.25.0` is prepared with the CW3 phased two-element beam (schema
-82). The 1.0 Confidence and
+**Latest published release:** `0.25.0` (2026-12-15) with the CW3 phased
+two-element beam (schema 82), on top of 0.24.0's CW2 Quagi (schema 81) and
+0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb shipped in
+0.22.0). The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -722,22 +722,22 @@ Modeling track:
 
 Release track:
 
-1. `v0.1.0` through `v0.24.0` are published with SHA-256-verified artifacts;
+1. `v0.1.0` through `v0.25.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.24.0` is the latest published release with CW2 Quagi (schema 81): six
-   published presets, reference-scaled estimator, family optimizer,
-   catalog/editor, scene, reports, and real `nec2c` QA; gate: 6,255 passed,
-   1 skipped. `0.25.0` is prepared with the CW3 phased two-element beam
-   (schema 82): five published presets, reference-scaled estimator, ZL Special
-   family optimizer (HB9CV explicitly unavailable), catalog/editor, scene,
-   reports, and real `nec2c` QA; local gate: 6,365 passed, 1 skipped.
-   `v0.23.0` shipped QG1–QG3, UX83, PF5, and EV1 with schema 80; gate: 6,141
-   passed, 1 skipped. `v0.22.0` shipped CW1 Cobweb. PF4, FD1–FD5, UX81,
-   AQ1–AQ9, and UX74–UX80 are closed. The freeze is closed; CW0, CW1 Cobweb,
-   and the AQ10 decision are done (bounded per-layer registries). The CW4–CW6
-   reference packages are required before those families start. There is no
-   committed date after 0.24.0.
+2. `v0.25.0` is the latest published release with the CW3 phased two-element
+   beam (schema 82): five published presets, reference-scaled estimator,
+   ZL Special family optimizer (HB9CV explicitly unavailable), catalog/editor,
+   scene, reports, and real `nec2c` QA; gate: 6,365 passed, 1 skipped.
+   `v0.24.0` shipped CW2 Quagi (schema 81): six published presets,
+   reference-scaled estimator, family optimizer, catalog/editor, scene,
+   reports, and real `nec2c` QA; gate: 6,255 passed, 1 skipped. `v0.23.0`
+   shipped QG1–QG3, UX83, PF5, and EV1 with schema 80; gate: 6,141 passed,
+   1 skipped. `v0.22.0` shipped CW1 Cobweb. PF4, FD1–FD5, UX81, AQ1–AQ9, and
+   UX74–UX80 are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10
+   decision are done (bounded per-layer registries). The CW4–CW6 reference
+   packages are required before those families start. There is no committed
+   date after 0.25.0.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:
