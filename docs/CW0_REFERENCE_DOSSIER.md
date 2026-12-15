@@ -7,8 +7,9 @@
   packages are regression targets, not accuracy claims.
 - **Current package:** CW1 Cobweb, CW2 Quagi, and CW3 phased 2-element beam are
   accepted and implemented below (CW2 implemented 2026-12-14; CW3 accepted and
-  implemented 2026-12-15). CW4–CW6 packages are added before their family
-  starts.
+  implemented 2026-12-15). The CW4 K9AY/Flag/Pennant package is prepared below
+  (2026-12-15) pending owner acceptance before CW4 starts. CW5–CW6 packages are
+  added before their family starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -714,7 +715,290 @@ solver conditions, and the test-antenna F/B is qualitative.
 - K. Rothammel, *Antennenbuch*, 10th ed. (Berlin, 1984), HB9CV dimensions as
   quoted by Cebik in the HB9CV article above (not independently accessed).
 
-## CW4–CW6 packages
+## CW4 — K9AY / Flag / Pennant (K9AY primary; Flag and Pennant variants) — prepared 2026-12-15
+
+### Identity and scope
+
+Compact terminated receiving loops in a vertical plane. They are small phased
+arrays rather than conventional resonant loops: a termination resistance
+controls the rear null, and the pattern is used for receive directivity. The
+package covers:
+
+- **K9AY quasi-delta primary (160/80 m)** — Gary Breed's 1997 QST loop:
+  85 ft of wire on a 25 ft support, about 30 ft wide, 5 ft side supports,
+  9:1 matching transformer, ground rod, and 390 Ω/560 Ω/470 Ω termination
+  choices for 160 m, 80 m, and dual-band compromise. This is the primary
+  numerical solver regression.
+- **Flag variant** — K6SE/WA1ION rectangular 29 ft × 14 ft ground-independent
+  loop, fed at the midpoint of one vertical side through a 16:1 transformer
+  and terminated at the midpoint of the opposite vertical side (typically
+  about 900 Ω).
+- **Pennant variant** — K6SE/WA1ION triangular loop with a 14 ft vertical
+  feed side, two 29 ft 10 in sloping sides meeting at a point 29 ft from the
+  vertical side, fed at the vertical-side midpoint through a 16:1 transformer
+  and terminated at the apex (typically about 900 Ω, principal-axis optimum
+  about 700–1000 Ω).
+
+The canonical family model is one terminated wire loop with a feed, a
+termination resistance (with optional series reactance), an ideal feed
+transformer ratio, vertical-plane orientation/azimuth, bottom height, wire
+radius/material, and ground. K9AY is grounded at the base; Flag and Pennant
+are ground-independent and use a balanced feedpoint transformer. Out of scope:
+multi-loop end-fire arrays and four-squares, preamplifiers/noise figure,
+transformer/choke parasitics, common-mode choking, relay/control boxes,
+physical ground rod/radial conductors, mast/tree/fence coupling, on-air
+patterns, receive sensitivity, and absolute gain.
+
+### Published geometry
+
+#### K9AY quasi-delta (QST 1997)
+
+The QST Figure 2 loop is a four-segment closed polyline in the vertical plane:
+apex at the 25 ft support, left/right side supports at 15 ft either side and
+5 ft high, and the base feed/termination point at ground level. The same
+figure labels 85 ft total loop wire. The corner-to-corner geometric path sums
+to 81.6228 ft (24.8786 m), while the printed 85 ft (25.908 m) includes a
+construction allowance/pigtails; both are recorded rather than silently
+reconciled.
+
+| Item | Published value | Metres / feet |
+|---|---:|---:|
+| Apex support height | 25 ft | 7.620 m |
+| Side-support offset from base centreline | ±15 ft (30 ft span) | ±4.572 m (9.144 m span) |
+| Side-support height above ground | 5 ft | 1.524 m |
+| Base feed/termination height | ground level | 0 m |
+| Corner-path loop wire length (derived) | 81.6228 ft | 24.8786 m |
+| Printed loop wire length | 85 ft | 25.908 m |
+| Wire recommendation | #14 copper ("almost any wire size will do") | 1.628 mm diameter / 0.814 mm radius if #14 is used |
+| Matching transformer | 9:1 impedance ratio (3:1 turns ratio) | — |
+| Terminating resistor | 390 Ω optimum at 160 m; 560 Ω optimum at 80 m; 470 Ω compromise | — |
+| Ground rod | 3–4 ft copper pipe, 1/2–3/4 in diameter | 0.914–1.219 m |
+
+- **Source:** Gary Breed, K9AY, “The K9AY Terminated Loop—A Compact, Directional
+  Receiving Antenna,” *QST*, vol. 81, no. 9, pp. 43–46, September 1997; Figure 2
+  and construction text, mirrored at
+  <https://engineeringradio.us/blog/wp-content/uploads/2011/02/k9ay_orig.pdf>;
+  AY Technologies construction note,
+  <https://www.aytechnologies.com/TechData/LoopInstall.htm>, and FAQ,
+  <https://www.aytechnologies.com/TechData/LoopFAQ.htm>.
+- **Feed/orientation convention:** base grounded at the central ground rod;
+  one base end connects through the 9:1 transformer to the 50 Ω feed line and
+  the other through Rterm to ground. Exchanging feed and termination reverses
+  the pattern. The loop fires toward the feedpoint side, away from the
+  termination; the rear null is at a high elevation angle. The two-loop
+  crossed four-direction system is out of scope.
+- **Conditions and limits:** the QST modeling used EZNEC/NEC-2 over “real”
+  ground; the article does not print the exact ground constants and notes that
+  NEC-2 high-accuracy ground results vary with segmentation, while a
+  MININEC-type ground gives more consistent results but the deepest measured
+  null needed a lower termination than that model predicted. The QST plots
+  are a “best fit” between modeled and observed performance. QST states the
+  maximum loop circumference is a little over 1/4 λ at the highest operating
+  frequency; the K9AY FAQ states the upper limit is about 0.3 λ overall wire
+  length (about 0.1 λ diameter/longest diagonal) and that the published
+  25 ft × ±15 ft dimensions are right at the 80 m limit. Using the printed
+  85 ft wire, the derived electrical sizes are 0.1577 λ at 1.825 MHz,
+  0.3029 λ at 3.505 MHz, and 0.1069 λ for the 30 ft span at 3.505 MHz. This
+  0.30 λ value is above the backlog's provisional “<1/4 λ” optimizer
+  constraint; the optimizer constraint must be corrected to accommodate the
+  published 80 m geometry (use the documented 0.31 λ upper bound, or preserve
+  the exact preset). The corner-path value is 0.2909 λ at 3.505 MHz.
+- **Termination sweep:** QST gives 390 Ω at 160 m, 560 Ω at 80 m, and 470 Ω
+  as the dual-band compromise with average ground conductivity. The K9AY FAQ
+  describes an 8-step 340–680 Ω control range and says 390 Ω works for a wide
+  range of soils. The canonical preset model uses the exact 390/560/470 Ω
+  values; no exact F/B dB target is assigned because the ground conditions
+  are not fully specified, but the optimum-R trend (higher resistance at
+  80 m than 160 m, with 470 Ω between) is the regression target.
+
+#### Flag and Pennant (K6SE/WA1ION)
+
+The K6SE July 2000 QST article gives the ground-independent Flag and Pennant
+as 14 ft × 29 ft structures. WA1ION reproduces the Flag as a rectangle and
+gives the Pennant as a symmetric triangle with a 14 ft vertical feed side and
+two 29 ft 10 in sloping sides meeting 29 ft from the vertical side. WA1ION's
+rounded Pennant sketch (2.15 m + 2.15 m vertical, 9.15 m sloping sides) is
+the same geometry to its printed precision.
+
+| Variant/item | Published value | Metres / feet |
+|---|---:|---:|
+| Flag horizontal width | 29 ft | 8.8392 m |
+| Flag vertical side height | 14 ft | 4.2672 m |
+| Flag wire perimeter (derived) | 86 ft | 26.2128 m |
+| Pennant vertical feed side | 14 ft | 4.2672 m |
+| Pennant sloping sides (each) | 29 ft 10 in | 9.0932 m |
+| Pennant apex horizontal distance from vertical side | 29 ft | 8.8392 m |
+| Pennant perpendicular height (derived, symmetric apex) | 29 ft | 8.8392 m |
+| Pennant wire perimeter (derived) | 73.6667 ft | 22.4536 m |
+| Feed transformer | 16:1 impedance ratio (~800 Ω antenna to 50 Ω) | — |
+| Typical termination | about 900 Ω (Flag operating range ~700–1500 Ω; Pennant principal nulls 700–1000 Ω) | — |
+| Recommended minimum bottom height | about 2 m (6.6 ft); WA1ION Flag test also ran at 7 m bottom / 11.88 m top | — |
+
+- **Feed/termination convention:** Flag is fed at the midpoint of one vertical
+  side and terminated at the midpoint of the opposite vertical side; Pennant
+  is fed at the midpoint of the vertical side and terminated at the apex. The
+  termination is on the opposite side from the receiver feed; the null is off
+  the termination end and the forward lobe is on the feedpoint side, so the
+  pattern reverses by exchanging feed and termination. The feedpoint
+  transformer is 16:1 (WA1ION used Mini-Circuits T16-6T-X65 or a homebrew
+  equivalent). The loops are ground-independent and do not require a ground
+  rod; a balanced/twinlead feed is possible but the 50 Ω coax/16:1 reference
+  is the canonical preset.
+- **Source:** Earl W. Cunningham, K6SE, “Flags, Pennants, and Other
+  Ground-Independent Low Band Receiving Antennas,” *QST*, July 2000,
+  pp. 34–37 (original article not independently accessed during preparation;
+  dimensions and geometry are quoted/reproduced by WA1ION below); Mark
+  Connelly, WA1ION, “Flag Antenna Construction and
+  Test Results,” 18 July 2002,
+  <https://qsl.net/wa1ion/flag/flag_antenna.htm>; “Pennant Antenna with Remote
+  Termination Control,” 19 July 2000,
+  <https://qsl.net/wa1ion/doc1/pennant.pdf>; “New Termination Control Method
+  for Flag, Pennant, and similar Antennas,” 8 November 2002,
+  <https://qsl.net/wa1ion/flag/tg1.pdf>. K6SE's 29 ft × 14 ft geometry is the
+  canonical reference.
+- **Conditions:** WA1ION's Pennant measurements were made at a West Yarmouth,
+  MA site with the vertical supported from a 15 m / 50 ft pine, bottom
+  insulator about 3 m and top about 7.3 m; the Flag test started with the
+  bottom wire about 2 m above ground and raised it to 7 m to reduce local
+  electrical noise. The K6SE/WA1ION articles report null depths and bearing
+  adjustments, not absolute gain. Their measured null depths are field-test
+  baselines, not exact solver regression values.
+
+### Performance references and regression tolerances
+
+The tolerances below are solver regression windows, not measurement
+uncertainty claims. Geometry tolerances are ±5% on published loop dimensions
+and wire lengths; transformer ratios and printed termination values are
+exact. The K9AY reference frequencies use the K4IQJ band centres 1.825 MHz
+(160 m) and 3.505 MHz (80 m); QST/PA3A/WA1ION do not all print an exact test
+frequency, so exact-frequency matching is called out in each row.
+
+| Metric / variant | Reference | Regression tolerance | Reference type / conditions |
+|---|---|---|---|
+| K9AY geometry and construction | Corner path 81.6228 ft (printed 85 ft), 25 ft apex, ±15 ft side offsets at 5 ft, 9:1 transformer, 390/560/470 Ω | ±5% on dimensions/wire lengths; transformer ratio exact; printed Rterm values exact | QST 1997 Figure 2/construction text; #14 wire is a recommendation, not a strict diameter |
+| K9AY K4IQJ single-loop model | Forward gain −25.4 dBi, average −32.9 dBi, RDF 7.5 dB, beamwidth 167°, take-off 32°, W/C F/B 9.5 dB, down 0.8 dB at ±45° (30° elevation chart) | RDF ±1 dB; beamwidth ±10°; take-off ±10°; W/C F/B ±3 dB; absolute gains report-only with ±2 dB sanity band (C) | K4IQJ/KA4PKB Dayton 2012 slide 10; 160 m single loop; termination value and ground model are not printed on the slide, so apply the numeric targets only when the reference condition is matched, otherwise report trends |
+| K9AY PA3A modeled directivity | RDF 7.5 dB at 160 m; about 7.3 dB at 80 m | RDF ±1 dB | PA3A EZNEC page/model (loop size same as popular K9AY files; termination/ground values not stated in page text) |
+| K9AY W8JI comparison table | RDF 7.7 dB, 20° forward gain −26.23 dBi, average gain −33.93 dBi | RDF ±1 dB; gains report-only with ±2 dB sanity band (C) | W8JI comparison page; exact frequency/ground not stated; secondary trend cross-check only |
+| K9AY W8JI/Lewallen current and cross-fire phase | Feedpoint 1.0069 A ∠ −1.27°, load 1.1526 A ∠ −41.34°; outer-point phase difference ≈22°; 180° inversion gives ≈158° cross-fire; 160 m about 1.5 ft per electrical degree, 80 m about 40° along the loop | Current magnitude ±10%; phase/phase-difference ±10° when model frequency/termination match; otherwise qualitative report-only | W8JI page current table for the K9AY_Lewallen EZNEC file; model frequency/ground/termination are not printed on the page |
+| K9AY null elevation/depth | QST: null at 30–40° elevation typical (20–55° depending shape/ground); FAQ semi-delta: 35–45°; optimum null can reach 40 dB or more, and on-air 160 m F/B reached 40 dB at the right arrival angle | Elevation within ±10° of the published 35–45° semi-delta window; null depth and on-air F/B report-only (no exact dB target; verify direction and trend first) | QST 1997 and K9AY FAQ; ground/termination sensitivity is explicit; deep-null depth is not a hard solver gate |
+| K9AY termination values | 390 Ω optimum 160 m, 560 Ω optimum 80 m, 470 Ω compromise; FAQ 8-step range 340–680 Ω | Values exact in sweep; trend target: optimum resistance increases from 160 m to 80 m and 470 Ω lies between; no exact F/B dB target | QST 1997 and K9AY FAQ; average ground conductivity in QST, local soil adjustment in FAQ |
+| Flag geometry/feed | 29 ft × 14 ft (8.8392 × 4.2672 m), perimeter 26.2128 m, mid-side feed/termination, 16:1 transformer, typical 900 Ω, 700–1500 Ω operating range, bottom ≥2 m | ±5% on dimensions/perimeter; transformer ratio exact; 900 Ω preset exact and sweep range report-only; height is an installation condition | K6SE 2000 as reproduced by WA1ION; WA1ION Flag measurements and TG-1 notes |
+| Pennant geometry/feed | Vertical 14 ft (4.2672 m), sides 29 ft 10 in (9.0932 m), apex 29 ft (8.8392 m) from vertical side, mid-side feed/apex termination, 16:1 transformer, 900 Ω preset, principal null optimum 700–1000 Ω, bottom ≥2 m | ±5% on dimensions/perimeter; transformer ratio exact; 900 Ω preset exact and 700–1000 Ω principal-null range report-only; height is an installation condition | K6SE 2000 as reproduced by WA1ION; WA1ION Pennant tests and sketch |
+| Flag/Pennant modeled RDF/pattern | W8JI table: (Ewe Flag) Pennant RDF 7.39 dB, 20° forward gain −36.16 dBi, average −43.55 dBi | RDF ±2 dB; gains report-only with ±2 dB sanity band (C); forward/null directions qualitative | W8JI comparison page; exact frequency/ground not stated; secondary trend cross-check |
+| Flag measured null baseline | WA1ION 4.88 × 10.36 m Flag with bottom at 7 m: design-sector average null 18.8 dB (Mini-Circuits feed) and 22.6 dB (DIY feed); some nulls >30 dB; WORC-1310 null >30 dB at 808 Ω and degrades to 25 dB at 742/847 Ω, 20 dB at 694/911 Ω, 15 dB at 568/1104 Ω, 10 dB at 305/1740 Ω | Report-only / ±3 dB sanity band if the exact geometry, feed box, 7 m height, ground and 1310 kHz signal are reproduced; never a hard gate for the canonical 29 × 14 ft preset | WA1ION Flag field tests, Billerica MA, 2002; measured AM-broadcast nulls with remote Vactrol termination |
+| Pennant measured null baseline | WA1ION Pennant at bottom ~3 m/top ~7.3 m: up to 36 dB null (coax) and 39 dB (twinlead); ≥30 dB within 10° of optimum bearing for 700–1000 Ω; null slews up to ~45° off principal axis by changing termination (lower R clockwise, higher R counterclockwise) | Direction/elevation/trend verified first; report depth; no hard exact-dB gate (deep nulls are sensitive to termination/ground); ±3 dB report-only sanity if exact geometry/height/ground matched | WA1ION Pennant field tests, West Yarmouth MA, 2000; 16:1 coax feed and twinlead variant |
+| K9AY/Flag/Pennant absolute gain | Published modeled values above or none | C, report-only ±2 dB sanity band; never an accuracy claim | All sources are modeled or field-null measurements; no independent absolute-gain measurement |
+
+No A-grade absolute-gain or exact-null-depth claim is made. The strongest
+reference-backed metric is the K9AY single-loop RDF/directivity comparison
+(PA3A/K4IQJ/W8JI, ±1 dB when the reference condition is matched); geometry,
+beamwidth, null-angle trends, termination sensitivity and Flag/Pennant
+patterns are B; absolute gain, on-air/field null depths, preamplifier
+performance and unmodeled hardware are C.
+
+### Estimator
+
+- **Method:** reference-scaled from the published K9AY quasi-delta geometry
+  and the K6SE/WA1ION Flag and Pennant dimensions. Scale loop coordinates and
+  wire length inversely with frequency using the published anchors; keep the
+  transformer ratio fixed per variant (9:1 K9AY, 16:1 Flag/Pennant) and scale
+  or select termination resistance from the published per-band values where
+  available (K9AY 390 Ω at 160 m, 560 Ω at 80 m, 470 Ω compromise; Flag/Pennant
+  900 Ω default). Do not invent a frequency-scaled termination formula.
+- **Reference anchors:** K9AY QST 160/80 m (1.8/3.5 MHz regions; K4IQJ
+  reference centres 1.825/3.505 MHz); K6SE/WA1ION Flag and Pennant 14 × 29 ft
+  geometry with operational ranges centered on 160/80 m and medium-wave
+  reception. A 40 m scaled variant is outside the accepted reference package
+  and must carry a heuristic/experimental warning until an accepted reference
+  exists.
+- **Confidence:** `reference_scaled` inside the accepted 160/80 m K9AY and
+  Flag/Pennant anchors; `heuristic` outside with a visible warning and the
+  loop-size validity warning (keep loop wire length ≤ ~0.31 λ and longest
+  span ≤ ~0.11 λ at the highest frequency; do not silently emit an undersized
+  loop as a validated design).
+- **Tolerance declaration:** ±5% on published loop dimensions/wire lengths,
+  ±1 dB on RDF inside the matched reference conditions, ±5–10° on null
+  elevation/bearing; termination resistor values are exact presets (with
+  published operating ranges noted), and absolute gain is not an estimator
+  accuracy claim.
+
+### Model implementation
+
+- Store canonical geometry in metres: loop vertices/segments for the
+  vertical-plane K9AY, Flag, or Pennant; variant; feed and termination
+  positions; termination resistance and optional series reactance; ideal
+  feed-transformer ratio; polarization/orientation azimuth; bottom height;
+  wire radius/material; ground model; and whether the base is grounded.
+- Draw the loop wires, feed and termination markers, and (for K9AY) a ground
+  rod marker in the scene/construction geometry. K9AY is the grounded
+  quasi-delta with two base terminals; Flag is the 29 × 14 ft rectangle with
+  mid-side feed/termination; Pennant is the 14 ft feed side and 29 ft 10 in
+  sloping sides meeting at the apex. Keep the termination end opposite the
+  feed end and make the forward direction/azimuth convention explicit.
+- Solver model: split or attach the source and termination at the published
+  points; use the ideal transformer ratio at the feed and a series R (+
+  optional X) at the termination. For K9AY, model the grounded base return
+  and ground rod connection explicitly to the chosen ground; for Flag/Pennant,
+  keep the balanced feedpoint/termination ground-independent (no implicit
+  ground rod). Do not model relay boxes, common-mode chokes, transformer
+  loss/parasitics, or physical support/mast coupling. Reference solver QA
+  should use a documented finite-ground model and record its constants; use
+  the QST/K4IQJ/PA3A reference conditions where stated and report trends where
+  conditions are not fully specified.
+- Explicit limitations: termination R/X and transformer/hardware loss;
+  ground conductivity/height sensitivity for K9AY; local soil/moisture and
+  installation coupling; common-mode feed-line and choke effects; wire
+  insulation/construction pigtails; loop scaling validity (max ~0.3–0.31 λ
+  wire length); arrays, preamplifiers and noise figure; absolute gain/pattern
+  measurement; and the source conditions that are unstated (K4IQJ
+  termination/ground, W8JI frequency/ground, PA3A termination/ground).
+
+### Evidence ceiling and limitations
+
+- **A/B for K9AY pattern/RDF/null:** A for the single-loop RDF/directivity
+  comparison where the reference condition is matched (K4IQJ/PA3A/W8JI,
+  ±1 dB), B for geometry, beamwidth, null elevation/termination trends and
+  cross-fire phase, and B for Flag/Pennant geometry/pattern/RDF trends.
+- **C for absolute gain, on-air/field null depths, preamplifier/noise
+  performance, impedance/SWR, and all unmodeled hardware.** No A-grade
+  absolute-gain claim and no invented measurement value.
+- The PA3A model archive link was not reachable during package preparation;
+  the page-level 7.5 dB (160 m) / ~7.3 dB (80 m) directivity values are
+  recorded, while the backlog's PA3A reactive-termination sweep values are not
+  used as solver targets until the linked EZNEC archive is accessible.
+
+### Source list
+
+- Gary Breed, K9AY, “The K9AY Terminated Loop—A Compact, Directional
+  Receiving Antenna,” *QST*, vol. 81, no. 9, pp. 43–46, September 1997,
+  mirrored at
+  <https://engineeringradio.us/blog/wp-content/uploads/2011/02/k9ay_orig.pdf>.
+- AY Technologies (K9AY), “How to Build the K9AY Loop Receiving Antenna,”
+  <https://www.aytechnologies.com/TechData/LoopInstall.htm>; “K9AY Loop
+  Frequently Asked Questions,”
+  <https://www.aytechnologies.com/TechData/LoopFAQ.htm>.
+- Richard C. Jaeger, K4IQJ, and Robert L. Schafer, KA4PKB, “Improving
+  Performance of Arrays of K9AY Loops,” Dayton Hamvention, 18 May 2012,
+  <https://sp2ddx.pl/k9ay/K4IQJ_Dayton_2012_Slides.pdf>.
+- Arie Kleingeld, PA3A, “Antenna design with EZNEC,”
+  <https://pa3a.nl/antenna-design-with-eznec> (accessed via the 2024 Wayback
+  snapshot; linked K9AY model archive not accessible).
+- Tom Rauch, W8JI, “K9AY Flag Pennant Ewe Terminated Loops,”
+  <https://www.w8ji.com/k9ay_flag_pennant_ewe.htm>; “Low Noise Receiving
+  Antennas and Arrays,” <https://www.w8ji.com/receiving.htm>; Roy Lewallen
+  W7EL EZNEC file `k9ayloop_mod.EZ`,
+  <https://www.w8ji.com/Antennas/k9ayloop_mod.EZ>.
+- Mark Connelly, WA1ION, “Flag Antenna Construction and Test Results,”
+  18 July 2002, <https://qsl.net/wa1ion/flag/flag_antenna.htm>; “Pennant
+  Antenna with Remote Termination Control,” 19 July 2000,
+  <https://qsl.net/wa1ion/doc1/pennant.pdf>; “New Termination Control Method
+  for Flag, Pennant, and similar Antennas,” 8 November 2002,
+  <https://qsl.net/wa1ion/flag/tg1.pdf>.
+- Earl W. Cunningham, K6SE, “Flags, Pennants, and Other Ground-Independent
+  Low Band Receiving Antennas,” *QST*, July 2000, pp. 34–37 (dimensions as
+  quoted/reproduced by WA1ION; original QST not independently accessed).
+
+## CW5–CW6 packages
 
 These packages are required before their family starts. The primary references
 and tolerances are already registered in the backlog; the exact geometry
@@ -722,7 +1006,6 @@ tables and source URLs are added here when each family enters implementation.
 
 | Family | Primary references already registered | Evidence ceiling |
 |---|---|---|
-| CW4 K9AY / Flag / Pennant | K9AY QST 1997, W8JI, K4IQJ, PA3A | B/A |
 | CW5 trapped vertical | Butternut/Hustler/Cushcraft manuals, Antentop | B/C |
 | CW6 Eggbeater / Turnstile | M2 manual, Antenna Test Lab, Cebik | B/A |
 

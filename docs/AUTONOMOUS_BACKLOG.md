@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, and CW3 phased beam are done; CW4–CW6 await their reference packages.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, and CW3 phased beam are done; the CW4 K9AY/Flag/Pennant reference package is prepared pending owner acceptance, and CW5–CW6 await their reference packages.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10428,8 +10428,24 @@ does not change the solver, container format, or numerical-reference policy.
 **Status:** active 2026-12-12, updated 2026-12-15. The Cobweb and Quagi
 packages are complete and accepted in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3 ZL Special /
-HB9CV package is accepted 2026-12-15; the CW4–CW6 packages are added before
-their family starts.
+HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
+prepared 2026-12-15 pending owner acceptance; the CW5–CW6 packages are added
+before their family starts.
+
+**Result (CW4 package, 2026-12-15, prepared pending owner acceptance):**
+Recorded the K9AY QST 1997 quasi-delta geometry (25 ft apex, ±15 ft side
+supports at 5 ft, 81.6228 ft corner path with 85 ft printed wire, 9:1
+transformer, 390/560/470 Ω termination, 3–4 ft ground rod), the K6SE/WA1ION
+Flag 29 ft × 14 ft and Pennant 14 ft feed side / 29 ft 10 in sloping sides /
+29 ft apex distance, the 16:1 feed transformer and ~900 Ω termination, K4IQJ
+and PA3A modeled K9AY RDF/pattern baselines, W8JI comparison/current data, and
+WA1ION measured Flag/Pennant null baselines with their conditions called out.
+Recorded the QST ~1/4 λ vs FAQ ~0.3 λ loop-size wording and the fact that
+85 ft is 0.3029 λ at 3.505 MHz (so the provisional `<1/4 λ` optimizer
+constraint must be reconciled without rejecting the published 80 m geometry).
+Tolerances: ±5% loop dimensions, ±1 dB K9AY RDF when conditions match, ±2 dB
+Flag/Pennant patterned RDF trend, ±5–10° null angle, C and report-only for
+absolute gain/field null depths; no implementation started.
 
 **Result (CW3 package, 2026-12-15, accepted 2026-12-15):** Recorded the Cebik
 28.5 MHz ZL Special geometry (0.465 λ forward, 0.506 λ rear, 0.125 λ spacing,
