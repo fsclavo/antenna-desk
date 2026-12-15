@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, and CW4 K9AY/Flag/Pennant are done; CW5–CW6 await their reference packages.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, and CW4 K9AY/Flag/Pennant are done; the CW5 trapped multiband vertical reference package is prepared 2026-12-15 pending owner acceptance, and CW6 awaits its reference package.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10429,8 +10429,27 @@ does not change the solver, container format, or numerical-reference policy.
 packages are complete and accepted in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3 ZL Special /
 HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
-accepted and implemented 2026-12-15 (schema 83); the CW5–CW6 packages are added
-before their family starts.
+accepted and implemented 2026-12-15 (schema 83); the CW5 trapped multiband
+vertical package is prepared 2026-12-15 pending owner acceptance; the CW6
+package is added before its family starts.
+
+**Result (CW5 package, 2026-12-15, prepared pending owner acceptance):**
+Recorded the I3RKE two-band 40/20 m constructed/tuned vertical (lower 5.1 m,
+upper 2.0 m, 10.3 µH / 12 pF trap ~14.2 MHz, 2 x 5.1 m + 2 x 10.4 m radials
+elevated at least 2 m, expected 1.31/0.75 dBi and SWR ~1.3/1.2), the
+Antentop #006 4B-W3DZZ four-band 40/20/15/10 m one-trap vertical (A 5.1 m,
+B 3.2 m, 5.1 µH / 25 pF trap tuned 14.2 MHz, 4 x 10.5 m counterpoises at 45°,
+MMANA R/X tables for all four bands with 15/10 m poor-match warnings),
+auxiliary WA1LNQ 10/15 m geometry/tables, UL7GCC 5-band context, W0XI 2-band
+trap cross-check, and the Butternut HF6V, Hustler 6BTV, and Cushcraft R8
+commercial manuals as non-clone context. Recorded source discrepancies
+(WA1LNQ 62.9 vs 62.2 cm, UL7GCC text 10.1/16.47 m vs figure 10.16/6.37 m,
+I3RKE drawing stack vs tuned sections, 4B-W3DZZ printed L/C 14.10 MHz vs
+14.2 MHz tuning), unstated condition gaps, trap-Q/loss limitations, and
+Cebik trap-model context. Tolerances: ±5 % section/radial/trap-frequency,
+exact printed L/C presets, ±10 % R/X only under matched documented
+conditions, ±2 dB absolute-gain report-only sanity band (C), no gain/pattern
+or trap-loss accuracy claim; no implementation started.
 
 **Result (CW4 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the K9AY QST 1997 quasi-delta geometry (25 ft apex, ±15 ft side
@@ -10690,6 +10709,8 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
 
 ### CW5 - Trapped multiband vertical (P3, L-XL)
 
+- **Status:** reference package prepared 2026-12-15 pending owner acceptance;
+  implementation has not started.
 - **Goal/gap:** common commercial multiband vertical category; no trap
   vertical family.
 - **Scope/variants:** confirmed generic 2-4 band vertical with ideal parallel

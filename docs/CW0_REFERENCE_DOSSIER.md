@@ -8,8 +8,9 @@
 - **Current package:** CW1 Cobweb, CW2 Quagi, the CW3 phased 2-element beam,
   and the CW4 K9AY/Flag/Pennant terminated loops are accepted and implemented
   below (CW2 implemented 2026-12-14; CW3 accepted and implemented 2026-12-15;
-  CW4 accepted and implemented 2026-12-15). CW5–CW6 packages are added before
-  their family starts.
+  CW4 accepted and implemented 2026-12-15). The CW5 trapped multiband vertical
+  package is prepared below (2026-12-15) pending owner acceptance before CW5
+  starts. The CW6 package is added before its family starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -1018,16 +1019,391 @@ documented 0.31 λ wire-size upper bound (the printed 85 ft wire is 0.3029 λ at
   Low Band Receiving Antennas,” *QST*, July 2000, pp. 34–37 (dimensions as
   quoted/reproduced by WA1ION; original QST not independently accessed).
 
-## CW5–CW6 packages
+## CW5 — Trapped multiband vertical (generic 2–4 band; ideal traps) — prepared 2026-12-15
 
-These packages are required before their family starts. The primary references
-and tolerances are already registered in the backlog; the exact geometry
-tables and source URLs are added here when each family enters implementation.
+### Identity and scope
+
+A generic vertical HF antenna with one or more parallel LC traps along a
+single radiator, a radial screen, and optional top hat/loading coil. The
+family covers **2–4 amateur bands**; it is deliberately not a clone of any
+commercial trapped vertical and does not model a commercial base matching
+network. The primary constructive anchors are two published generic designs:
+
+- **Two-band 40/20 m trapped vertical (I3RKE/ARI Vittorio Veneto):** a
+  base-fed vertical with lower 5.1 m and upper 2.0 m tuned sections, one
+  10.3 µH / 12 pF parallel LC trap tuned near 14.2 MHz, and four elevated
+  radials (2 x 5.1 m for 20 m and 2 x 10.4 m for 40 m). This is the primary
+  two-band numeric and geometry reference.
+- **Four-band 40/20/15/10 m one-trap vertical (Antentop #006 Figure 5,
+  attributed to K2GU / ARRL Handbook 1970):** section A 5.1 m, section B
+  3.2 m, one 5.1 µH / 25 pF trap tuned near 14.2 MHz, and four 10.5 m
+  counterpoises labelled at 45 degrees to ground. It supplies the four-band
+  geometry/trap anchor and the MMANA R/X tables; its 15 m and 10 m SWR is
+  explicitly poor in the source and is a warning/trend reference, not a claim
+  that the ideal trap model matches a commercial multiband match.
+
+Auxiliary published references are recorded below: Antentop's WA1LNQ 10/15 m
+vertical (geometry and MMANA R/X tables, but no printed L/C values), the
+Antentop UL7GCC 5-band vertical (outside the 2–4 band scope), the W0XI 20/30
+or 20/40 m trap vertical (exact coaxial-trap L/C and wire lengths), and the
+Butternut HF6V, Hustler 6BTV, and Cushcraft R8 manuals (commercial context
+only; their matching networks, traps, and exact dimensions are not cloned or
+used as presets). The Cebik/W4RNL systematic trap study is context for trap-Q
+loss and L/C-ratio sensitivity only.
+
+The canonical family model is a vertical wire radiator from the base feed to
+the top (optionally with a top hat and/or base loading coil), a list of ideal
+parallel RLC traps at declared positions along the radiator, a radial screen
+(one or more radial groups), base height, ground, wire radius/material, and a
+direct 50 Ω base feed. Out of scope: commercial base matching networks
+(75 Ω quarter-wave matching lines, base matching coils, Cushcraft matching
+networks, etc.), trap core/dielectric loss and exact Q, relay/control boxes,
+coax/mast/support coupling, arrays, commercial-brand clone presets, and any
+validated absolute gain or pattern claim.
+
+### Published geometry and data
+
+#### I3RKE two-band 40/20 m trapped vertical (primary 2-band anchor)
+
+Source: Leo I3RKE/AC2OG, “Antenna verticale bi-banda (20/40m) trappolata,”
+ARI Vittorio Veneto, updated 25 July 2020, with drawings by IW3HNP and
+IK3BNO as beta tester. The article PDF and Versione A/B drawings are linked
+in the source list. The article describes a constructed and tuned sample,
+not a commercial product.
+
+| Item | Published value | Notes / conditions |
+|---|---:|---|
+| Lower section (below trap) | 5.1 m | After tuning in the IK3BNO sample |
+| Upper section (above trap) | 2.0 m | After tuning in the IK3BNO sample |
+| Trap inductor | 10.3 µH | 15 turns of 6 mm copper tube, winding 120 mm on a PVC Ø80 mm former (drawing) |
+| Trap capacitor | 12 pF, 5 kV | Door-knob RF capacitor |
+| Trap resonant frequency | ~14.2 MHz | Calculated L/C resonance 14.32 MHz; tuning target stated as ~14.2 MHz |
+| Drawing overall height | 7425 mm | Drawing includes telescoping tubes and 400 mm trap/flange assembly; do not silently equate the drawing stack with the tuned 5.1 + 2.0 m electrical sections |
+| Drawing upper / lower tube | 2078 mm / 5178 mm | Telescoping tube lengths before final tuning; aluminium Ø10/12 mm top, Ø25/30 mm lower |
+| Radials | 2 x 5.1 m for 20 m; 2 x 10.4 m for 40 m | Four radials, elevated at least 2 m above ground for safety; final length adjusted during tuning |
+| Feed | Direct 50 Ω coax at base | A 1:2 balun (25 Ω antenna side) is mentioned as optional; not modeled |
+| Expected performance | Gain 1.31 dBi at 14.240 MHz, 0.75 dBi at 7.100 MHz; SWR ~1.3:1 at 14.240 MHz, ~1.2:1 at 7.100 MHz; impedance 30–40 Ω | The page labels these “expected” values; installation/ground/radial placement changes them. Treat gain as C/report-only and R/X as a ±10 % modeled trend only under a matched environment. |
+
+The page notes that radial orientation relative to the vertical changes the
+radiation lobe and that the radials must be elevated at least 2 m for safety;
+it does not print a numerical base height beyond that safety statement, ground
+constants, or a fixed feed height. The drawing shows the radial plane near the
+lower end of the radiator; the tuning article’s 5.1 m + 2.0 m sections and the
+drawing’s 7425 mm stack are recorded separately rather than reconciled.
+
+#### Antentop 4B-W3DZZ four-band 40/20/15/10 m one-trap vertical
+
+Source: Igor Grigorov, RK3ZK, “Multirange Trap Antennas: history and
+fundamentals,” Antentop #006 (2004), pp. 47–61, Figure 5 and the 4B-W3DZZ
+model tables on pp. 57–60. Figure 5 attributes the four-band vertical to K2GU
+in *The Radio Amateur's Handbook* (ARRL, 1970), which was not independently
+accessed; the Antentop reproduction is the traceable source used here.
+
+| Item | Published value | Notes / conditions |
+|---|---:|---|
+| Section A (base to trap) | 5.1 m | Figure 5; tuned for minimum SWR on 20 m |
+| Section B (above trap) | 3.2 m | Figure 5; tuned for minimum SWR on 40 m |
+| Total radiator height | 8.3 m | Sum of A + B |
+| Trap inductor | 5.1 µH | Figure 5 label |
+| Trap capacitor | 25 pF (printed “25”) | Figure 5 label; treated as pF in this package |
+| Trap resonant frequency | Tuned to 14.2 MHz | Printed L/C gives 14.10 MHz; a 3 pF capacitor was bridged during tuning to simulate antenna stray capacitance. Record both the printed L/C and the 14.2 MHz tuning target. |
+| Trap physical construction | 10 turns of 2 mm copper wire, former Ø60 mm, 4 mm turn spacing | Antentop p. 60 |
+| Counterpoises | 4 x 10.5 m | Figure 5 caption: “placed at corner of 45 degree to ground”; base height, ground constants, and conductor radii are not printed |
+| Feed | 50 Ω coax with RF choke at base | Direct feed; ATU is noted as needed on 15 m/10 m in the source text |
+
+Antentop’s MMANA (MININEC-based) results are recorded as the published model
+baseline, with the source’s own caveats. The printed `Ga` column is the
+program’s relative gain display (the pattern charts show `0.1(dBi) = 0dB` on
+40 m, `-0.2(dBi) = 0dB` on 20 m, `0.7(dBi) = 0dB` on 15 m, and
+`3.8(dBi) = 0dB` on 10 m); it is not an absolute-gain claim.
+
+| Band | Frequency (MHz) | R (Ω) | X (Ω) | Ga (printed relative) | F/B (printed) |
+|---|---:|---:|---:|---:|---:|
+| 40 m | 6.950 | 27.3 | -14.0 | 0.1 | 0.0 |
+| 40 m | 7.000 | 28.3 | -7.4 | 0.1 | 0.0 |
+| 40 m | 7.050 | 29.3 | -0.6 | 0.0 | 0.0 |
+| 40 m | 7.100 | 30.4 | 6.3 | 0.0 | 0.0 |
+| 40 m | 7.150 | 31.6 | 13.5 | 0.0 | 0.0 |
+| 20 m | 14.000 | 38.9 | 4.7 | -0.2 | 0.0 |
+| 20 m | 14.100 | 40.9 | 10.5 | -0.2 | 0.0 |
+| 20 m | 14.200 | 42.9 | 16.2 | -0.2 | 0.0 |
+| 20 m | 14.300 | 45.1 | 21.9 | -0.2 | 0.0 |
+| 20 m | 14.400 | 47.3 | 27.6 | -0.2 | 0.0 |
+| 15 m | 21.000 | 637.9 | -156.0 | 0.6 | 0.0 |
+| 15 m | 21.100 | 628.2 | -181.1 | 0.6 | 0.0 |
+| 15 m | 21.200 | 616.5 | -204.8 | 0.6 | 0.0 |
+| 15 m | 21.300 | 603.1 | -227.0 | 0.7 | 0.0 |
+| 15 m | 21.400 | 588.2 | -247.4 | 0.7 | 0.0 |
+| 10 m | 27.500 | 80.5 | -138.6 | 2.7 | 0.0 |
+| 10 m | 28.000 | 79.3 | -115.1 | 2.6 | 0.0 |
+| 10 m | 28.500 | 81.2 | -91.5 | 3.0 | 0.0 |
+| 10 m | 29.000 | 86.5 | -68.1 | 3.4 | 0.0 |
+| 10 m | 29.500 | 95.7 | -44.9 | 3.8 | 0.0 |
+
+The source prints SWR curves on a 50 Ω reference (40 m about 1.65–2.0,
+20 m about 1.3–1.75, 15 m about 13.5–13.9, and 10 m strongly above 2:1) and
+states explicitly that the 15 m SWR is too high and an ATU is needed for
+15/10 m. The 40 m and 20 m R/X tables are useful trend references; 15/10 m
+are retained as warnings/negative checks, not as match targets. The
+conditions missing from the source (base height, ground model, conductor
+radii, exact radial elevation) must be documented explicitly in the solver QA
+before any ±10 % R/X comparison is treated as a match.
+
+#### Antentop WA1LNQ 10/15 m two-band vertical (auxiliary)
+
+Antentop #006 reproduces Jay Rusgrove, WA1LNQ, “The Cheapie GP,” *QST*,
+February 1976, p. 31 (original QST not independently accessed). The article
+gives a two-band 10/15 m vertical made of two insulated tubes with a 10 m
+trap: section A 2.407 m, section B **0.629 m in the text but 0.622 m in
+Figure 2** (record the 7 mm discrepancy), insulating section 0.058 m; tube
+OD 18–25 mm; MMANA model uses 24 mm for A and 18 mm for B. The trap is a
+2-turn copper-tube coil (3–5 mm tube, 55 mm average diameter, 25 mm winding
+step) with an adjustable 50 Ω coaxial capacitor starting at 0.80 m and
+shortened during 10 m tuning. **No L/C values are printed**, so the trap
+cannot be reconstructed as an exact L/C solver preset from this source.
+
+The modeled MMANA tables are recorded as secondary 10/15 m trends:
+
+| Band | Frequency (MHz) | R (Ω) | X (Ω) | Ga (printed relative) | F/B (printed) |
+|---|---:|---:|---:|---:|---:|
+| 10 m | 27.500 | 25.1 | -36.1 | -0.2 | 0.0 |
+| 10 m | 28.000 | 29.9 | -19.7 | -0.2 | 0.0 |
+| 10 m | 28.500 | 34.9 | -5.2 | -0.2 | 0.0 |
+| 10 m | 29.000 | 39.9 | 8.3 | -0.2 | 0.0 |
+| 10 m | 29.500 | 45.2 | 21.0 | -0.2 | 0.0 |
+| 15 m | 20.800 | 33.0 | -0.4 | -0.2 | 0.0 |
+| 15 m | 21.000 | 36.0 | 7.5 | -0.2 | 0.0 |
+| 15 m | 21.200 | 37.3 | 16.1 | -0.2 | 0.0 |
+| 15 m | 21.400 | 40.0 | 25.4 | -0.2 | 0.0 |
+| 15 m | 21.600 | 43.1 | 35.7 | -0.2 | 0.0 |
+
+The text says the 10 m input is close to 40 Ω and a 50 Ω feed is usable;
+a bare quarter-wave counterpoise per band is recommended (not less than two
+per band). The table/curves are kept as auxiliary geometry and trend
+evidence; no L/C preset or pass/fail R/X target is claimed from WA1LNQ.
+
+#### Auxiliary context: UL7GCC 5-band, W0XI 20/30/40 m, and commercial manuals
+
+- **M. Chirkov, UL7GCC, “A Five Bands Vertical Trap Antenna,” Antentop #005
+  (2004), p. 4:** a single-trap 80/40/20/15/10 m vertical. Figure 1 labels
+  section A 10.16 m, section B 6.37 m, trap C 60 pF and L 8.3 µH (calculated
+  resonance 7.13 MHz; trap for 40 m). The text instead says A = 10.1 m and
+  A + B = 16.47 m, a 60 mm discrepancy from the figure; both are recorded.
+  Sections are 40–50 mm diameter; four quarter-wave counterpoises per band;
+  50 Ω coax with RF choke. The text states the trap is resonant on 40 m,
+  inductive on 80 m (lengthening), and capacitive on 10/15/20 m (electrical
+  lengths 1.75/1.25/0.75 λ). This is **outside the 2–4 band scope** and is
+  recorded as context for single-trap multi-resonance, not as a preset.
+- **Phil Anderson, W0XI, “A 20- & 30- or 20- & 39-Meter Trap Antenna”
+  (4sqrp.com):** ground-mounted vertical with a 16.6 ft (5.06 m) 20 m base
+  wire, a coaxial trap of 4.5 turns on a 1.92 in x 3.5 in PVC form, C =
+  30.8 pF/ft coax, L = 1.457 µH and C = 88 pF (calculated resonance
+  14.05 MHz), and 16.6 ft ground radials. Tuned upper wire is about 3.4 ft
+  (1.04 m) for 30 m or 14 ft (4.27 m) for 40 m. This is a secondary 2-band
+  geometry/trap cross-check; no gain/pattern target is taken from its EZNEC
+  plots.
+- **Butternut HF6V manual (BUT-HF6V-INS Rev 1a, 2016), commercial context
+  only:** 26 ft (7.9 m), six bands (75/80, 40, 30, 20, 15, 10 m), 200 pF/67 pF
+  capacitors with 80/40 m coils, a 30 m coil/capacitor tapping the 40 m coil,
+  a 3/8 λ 20 m radiator with a 75 Ω quarter-wave matching coax (11 ft 4 in
+  solid or 13 ft 6 in foam), a 15 m quarter-wave stub decoupler, and a
+  3/4 λ 10 m radiator. Published VSWR at resonance ≤1.5; 2:1 bandwidth
+  25–30 kHz on 75/80 m, 140–150 kHz on 40 m, and the entire band on
+  30/20/15/10 m. Minimum radial guidance is 20 radials x 32 ft, with
+  32 radials x 65 ft preferred. The matching line, base matching coil,
+  commercial trap construction, and brand geometry are out of scope.
+- **Hustler 6-BTV installation instructions (New-Tronics 6748-1), commercial
+  context only:** approximately 25 ft six-band trap vertical covering
+  75/80, 40, 30, 20, 15, 10 m with 72 + 20 + 20 + 24 + 36 in tube sections,
+  10/15/20/30 m traps, a 40 m tube, and an RM-75S/RM-80S 75/80 m resonator
+  with a tip rod. The manual prints A–E dimension settings for elevated,
+  ground-with-radials, and ground-without-radials installations and radial
+  lengths 8 ft 4 in (10 m), 11 ft 4 in (15 m), 16 ft 4 in (20 m), 23 ft 4 in
+  (30 m), 32 ft 4 in (40 m), and 64 ft 4 in (75/80 m), with at least two
+  radials per band (trap loops or a base-matching network are not modeled).
+  The registered 52 Ω nominal rating is product background only; the manual
+  prints no measured R/X table.
+- **Cushcraft R8 manual, commercial context only:** 28.5 ft (8.7 m) maximum
+  height, eight bands (6, 10, 12, 15, 17, 20, 30, 40 m), BT1 17/20 m and BT2
+  30 m traps, X-hat rods, and a matching network (MN8). Manufacturer
+  specifications list 3 dBi gain, 16° vertical radiation angle, 1.3:1 typical
+  VSWR at resonance, and 2:1 bandwidths of 40 m 150 kHz, 30 m >50 kHz,
+  20 m >350 kHz, 17 m >100 kHz, 15 m >450 kHz, 12 m >100 kHz, 10 m >1500 kHz,
+  and 6 m >1500 kHz. These are manufacturer claims derived from numerical
+  analysis and range data, not independent validation; the matching network,
+  6/12/17 m extensions, and brand geometry are out of scope.
+
+### Performance references and regression tolerances
+
+| Metric / variant | Reference | Regression tolerance | Reference type / conditions |
+|---|---|---|---|
+| I3RKE two-band 40/20 geometry and trap | Lower 5.1 m, upper 2.0 m, L 10.3 µH, C 12 pF, trap ~14.2 MHz, 2 x 5.1 m + 2 x 10.4 m radials | ±5 % on section/radial lengths and trap resonant frequency; L/C presets kept exact; trap frequency derived from L/C within ±5 % of 14.2 MHz | Published constructed/tuned sample; radials elevated ≥2 m; base height/ground constants not printed |
+| I3RKE two-band 40/20 pattern/match trend | Expected 1.31 dBi at 14.240 MHz and 0.75 dBi at 7.100 MHz; SWR ~1.3/1.2; impedance 30–40 Ω | R/X ±10 % only under the documented matched installation/ground/radial model; SWR and gain trend report-only; absolute gain C/report-only ±2 dB sanity band | `PRESTAZIONI ATTESE`/expected values, not measurements; installation, ground, and radial orientation dominate |
+| 4B-W3DZZ four-band geometry and trap | A 5.1 m, B 3.2 m, L 5.1 µH, C 25 pF, tuned 14.2 MHz (printed L/C 14.10 MHz), 10 turns Ø2 mm on 60 mm former, 4 mm spacing, 4 x 10.5 m counterpoises | ±5 % on A/B/radial dimensions and trap resonant frequency; L/C presets kept exact; trap frequency derived from L/C within ±5 % of 14.1/14.2 MHz | Antentop #006 Figure 5/p. 60, attributed to K2GU/ARRL Handbook 1970; base height, ground constants, conductor radii, and exact radial elevation not printed |
+| 4B-W3DZZ four-band R/X trend | MMANA table: 40 m R 27.3–31.6 Ω, X −14.0 to +13.5 Ω; 20 m R 38.9–47.3 Ω, X 4.7–27.6 Ω; 15 m R 588–638 Ω and high SWR; 10 m R 79–96 Ω, X −139 to −45 Ω and >2:1 SWR | R/X ±10 % only if the documented solver condition reproduces the source condition; otherwise record deltas and treat 40/20 m as trend, 15/10 m as poor-match warning; no gain/pattern gate | MMANA/MININEC model, conditions partly unstated; 15/10 m explicitly noted as poorly matched and ATU-needed |
+| WA1LNQ two-band 10/15 geometry/R/X | A 2.407 m, B 0.629 m text / 0.622 m figure, insulator 0.058 m, MMANA tables above | ±5 % geometry; R/X ±10 % only if an equivalent trap L/C is documented; no L/C preset target because L/C is not printed | Antentop #006 Figure 2/pp. 48–49, after WA1LNQ QST Feb 1976; auxiliary trend only |
+| Trap frequency/L/C behavior | Printed trap L/C values above | Derived resonance `f0 = 1/(2π√(LC))` exact within ±5 % of printed tuning target; trap position/band ordering checked | Antentop/I3RKE sources; ideal parallel LC model only |
+| Absolute gain, pattern, and trap loss | No independent absolute-gain or pattern reference for a generic trapped vertical | C, report-only ±2 dB sanity band only when reproducing a stated source condition; never an accuracy claim | Commercial manual figures are manufacturer claims; Cebik trap study is dipole context, not a vertical target |
+
+The ±10 % R/X windows are regression windows only when the installation,
+ground, radial geometry, and segmentation are documented and matched; they are
+not universal accuracy claims. The commercial manuals and the 5-band UL7GCC
+design do not define solver pass/fail targets. No A-grade absolute-gain,
+pattern, or trap-loss claim is made.
+
+### Estimator
+
+- **Method:** reference-scaled from the two published generic anchors. The
+  **two-band 40/20 m** anchor selects the I3RKE 5.1 m / 2.0 m sections,
+  10.3 µH/12 pF trap, and 2 x 5.1 m + 2 x 10.4 m elevated radials, using a
+  2.0 m minimum elevated radial/base default and keeping the published
+  radial lengths. The **four-band 40/20/15/10 m** anchor selects the
+  Antentop/K2GU 5.1 m / 3.2 m radiator, 5.1 µH/25 pF trap, and four 10.5 m
+  45° counterpoises with the source's 15/10 m poor-match warning. When the
+  requested bands match an anchor's bands, keep the published geometry and
+  trap values; scaling longitudinal sections, radial lengths, and trap
+  frequency with `f_anchor/f_target` is reference-scaled only within the
+  published band neighborhood. For any other 2–4 band combination (including
+  three bands) use the nearest anchor as a documented heuristic: quarter-wave
+  base section for the highest band, trap at the transition edge between the
+  high and low groups, published anchor L/C ratio as the starting point, and
+  radial lengths at quarter-wave per band; confidence becomes `heuristic` and
+  a visible warning states that no exact reference exists for that band
+  combination and that the base match/trap loss are not modeled.
+- **Reference anchors:** I3RKE 20 m (14.0–14.4 MHz) and 40 m
+  (7.0–7.3 MHz) measured/expected design; Antentop/K2GU 40 m
+  (6.95–7.15 MHz), 20 m (14.0–14.4 MHz), 15 m (21.0–21.4 MHz), and 10 m
+  (27.5–29.5 MHz) MMANA rows; WA1LNQ 10/15 m tables as auxiliary context.
+- **Confidence:** `reference_scaled` for the exact published anchor band
+  combinations and their documented local scaling; `heuristic` for other
+  2–4 band combinations, with visible warnings for missing exact anchor,
+  unmodeled base match, and (for the four-band anchor) 15/10 m mismatch.
+- **Tolerance declaration:** ±5 % on published section/radial dimensions and
+  trap resonant frequency; printed L/C values exact in presets; ±10 % R/X
+  only under a matched documented solver condition; ±2 dB absolute gain
+  report-only sanity band only when reproducing a source condition; no
+  absolute-gain, pattern, or field-null accuracy claim.
+
+### Model implementation plan
+
+- **Parameters:** `TrappedVerticalParameters` stores 2–4 band design
+  frequencies, vertical radiator height/base node height, ordered trap list
+  (position along radiator, inductance, capacitance, optional resistance/ESR),
+  radial groups (count, length, azimuth/angle, droop, optional band label),
+  optional top hat and base loading coil fields, wire radius/material, ground,
+  and direct 50 Ω base feed. Preset IDs are generic (`two_band_40_20`,
+  `four_band_40_20_15_10`), not commercial brand names.
+- **Geometry:** build one vertical radiator from the base node to the top,
+  place each trap as an ideal `ParallelLoad` (parallel R/L/C; R defaults to
+  zero/ideal unless the user supplies a finite loss) at its declared offset,
+  build radial wires from the base node with the existing radial angle/droop
+  semantics and tip-height validation, and add optional top-hat conductors or
+  base series loading coil. Keep trap positions ordered and inside the
+  radiator; split/validate geometry so the solver places trap loads at
+  declared points and document segmentation convergence near trap resonance.
+  The ideal parallel LC can present a very high impedance near resonance;
+  solver QA must verify conditioning/segmentation and must not silently add a
+  physical trap loss or claim a Q value.
+- **Feed/matching:** direct 50 Ω delta-gap source at the base node; no
+  commercial base matching network, 75 Ω matching coax, base matching coil,
+  or balun is emitted. The existing project matching-network/feed-line stage
+  remains the place for a user-supplied match.
+- **Simulation:** expose per-band sweeps/band analysis for the declared 2–4
+  bands so SWR, R/X, currents, and band-edge behavior can be inspected; state
+  the finite-ground/perfect/free-space model used for any reference QA and
+  record the ground constants. No full-stack single-deck claim is required.
+- **Scene/reporting:** elevation scene with canonical radiator, radial wires,
+  optional top hat, trap markers/positions, feed marker, semantic height/trap
+  dimensions, and edge-on plan note; summary/construction rows include the
+  trap table, radial schedule, per-band SWR, and an explicit limitation note
+  for ideal traps, unmodeled base matching, and commercial-clone exclusion.
+- **Estimator/UI:** trap table, radial groups, top hat/loading coil controls,
+  base height/ground, material/radius, band selector; catalog "Trapped
+  vertical" with New Antenna and Change Template routes; EN/ES help and
+  validation including the base-match/trap-loss limitation.
+- **Optimizer:** variables radiator height, trap positions and L/C (R only if
+  exposed as loss), radial count/length, and optional top-hat/loading-coil
+  dimensions; constraints trap ordering/positivity, per-band resonance/SWR
+  targets, radial tip height, base height, and trap electrical ratings where
+  the result model exposes them (otherwise report-only with a visible
+  limitation, never an invented thermal rating); objectives band-center SWR
+  and efficiency proxy (multi-objective combination as supported); gain,
+  F/B, RDF, and pattern objectives explicitly unavailable. Include registry,
+  field-coverage, bounded budget, determinism, Apply Best, and real `nec2c`
+  smoke QA, or an explicit unavailable reason per ADR-0026.
+- **Persistence:** next additive schema bump (84 after CW4's 83) adds
+  `TrappedVerticalParametersPayload`, migration from 83->84, round-trip,
+  old-project load, and regenerated example container; no change to existing
+  family payloads or solver defaults.
+
+### Evidence ceiling and limitations
+
+- **B for geometry/trap values/band trends:** published section lengths,
+  trap L/C and frequencies, radial geometry, and modeled R/X/SWR trends from
+  the I3RKE two-band and Antentop/K2GU four-band references can support
+  ±5 % dimension/trap-frequency and ±10 % matched-condition R/X regression
+  statements. WA1LNQ and W0XI are auxiliary trend/geometry context; UL7GCC is
+  outside the 2–4 band scope; commercial manuals are manufacturer context
+  only and are not cloned.
+- **C for gain, pattern, trap loss, and absolute measurements:** no
+  independent absolute-gain, pattern, or field-measurement reference exists
+  for the generic family. The commercial gain/angle/VSWR figures and the
+  source “expected” gain values are report-only context, never accuracy
+  claims. Trap Q/loss and L/C ratio materially affect gain, bandwidth, and
+  feedpoint impedance (Cebik/W4RNL systematic trap modeling); the ideal
+  parallel LC omits core/dielectric/radiation loss and does not predict a
+  physical trap Q.
+- **Explicit limitations:** commercial base matching networks (Butternut
+  75 Ω/matching coil, Hustler traps/resonator, Cushcraft MN8) and brand
+  geometry are out of scope; ground/radial layout and radial orientation
+  strongly affect R/X/SWR and pattern; source conditions for the MMANA tables
+  are partly unstated (ground constants, conductor radii, base height, exact
+  radial elevation); 4B-W3DZZ 15/10 m is poorly matched in the source and
+  requires an ATU; the I3RKE drawing stack and tuned 5.1 + 2.0 m sample are
+  recorded separately; the UL7GCC and WA1LNQ text/figure discrepancies are
+  retained; no commercial clone or exact-brand claim is made.
+
+### Source list
+
+- Leo Gardin, I3RKE/AC2OG, “Antenna verticale bi-banda (20/40m) trappolata,”
+  ARI Vittorio Veneto, updated 25 July 2020,
+  <https://arivv.it/verticale-20-40m.html>; full article
+  <https://arivv.it/files/Antenna_verticale_bibanda_20-40m.pdf>; drawings
+  <https://arivv.it/files/Verticale_20-40m_rev01-Versione-A.pdf> and
+  <https://arivv.it/files/Verticale_20-40m_rev01-Versione-B.pdf>.
+- Igor Grigorov, RK3ZK, “Multirange Trap Antennas: history and fundamentals,”
+  *Antentop* #006 (2004), pp. 47–61,
+  <http://antentop.org/006/files/w3dzz006.pdf>; reproduces Jay Rusgrove,
+  WA1LNQ, “The Cheapie GP,” *QST*, February 1976, p. 31 (original QST not
+  independently accessed), and the K2GU four-band vertical from *The Radio
+  Amateur's Handbook* (ARRL, 1970; original not independently accessed).
+- M. Chirkov, UL7GCC, “A Five Bands Vertical Trap Antenna,” *Antentop* #005
+  (2004), p. 4, <http://antentop.org/005/files/dzz005.pdf>; citing *Radio*
+  #12 (1991), p. 21.
+- Butternut HF6V six-band vertical antenna manual, BUT-HF6V-INS Revision 1a,
+  Butternut/PDS Electronics (2016),
+  <https://qsl.net/on4ww/diverse/Butternut_HF6V/butternut-hf6v.pdf>.
+- Hustler 6-BTV Trap Vertical installation instructions, New-Tronics Antenna
+  Corp. 6748-1, <https://www.qsl.net/w8rid/Manuals/Antennas/hustler6btvinst.pdf>.
+- Cushcraft R8 vertical antenna assembly and installation instructions,
+  Cushcraft Corporation,
+  <https://www.qsl.net/4/4x6on/RADIO%20MANUALS/ANTENNAS/CUSHCRAFT--R-8-User-manual.pdf>.
+- Phil Anderson, W0XI, “A 20- & 30- or 20- & 39-Meter Trap Antenna,”
+  <http://www.4sqrp.com/resource/w0xi_20_30m_Vertical/A%2020-30%20or%2020-40%20Meter%20%20Trap%20Antenna%20-%20120510.html>.
+- L. B. Cebik, W4RNL, “Systematic Trap Modeling,”
+  <https://www.antentop.org/w4rnl.001/trapg.html> (trap-Q and L/C-ratio
+  context only; dipole models, not a vertical target).
+
+## CW6 package
+
+The CW6 Eggbeater/Turnstile package is still required before that family
+starts. The primary references and tolerances are registered in the backlog;
+the exact geometry tables and source URLs are added here when the family
+enters preparation.
 
 | Family | Primary references already registered | Evidence ceiling |
 |---|---|---|
-| CW5 trapped vertical | Butternut/Hustler/Cushcraft manuals, Antentop | B/C |
 | CW6 Eggbeater / Turnstile | M2 manual, Antenna Test Lab, Cebik | B/A |
 
-Do not implement a family from these shorthand rows alone; its package must
+Do not implement a family from this shorthand row alone; its package must
 pass the same source/conditions/tolerance check as Cobweb.
