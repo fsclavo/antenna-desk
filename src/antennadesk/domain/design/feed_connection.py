@@ -55,6 +55,7 @@ from ..antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ..antennas.t2fd import T2FDParameters
+from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
@@ -254,6 +255,11 @@ def _facts(
             not_modeled.append(
                 "The reference 0.13 λ RG-83 matching section is not in the solver model"
             )
+    if isinstance(parameters, TerminatedLoopParameters):
+        not_modeled.append(
+            "The termination resistor/reactance is an ideal series load; "
+            "transformer, choke, relay, feed line, and ground rod are idealized"
+        )
     if topology is FeedTopology.UNKNOWN:
         not_modeled.append("The physical center/shield assignment is not classified")
     return tuple(modeled), tuple(recorded), tuple(recommended), tuple(not_modeled)
@@ -454,6 +460,27 @@ def _classify(
             "Phase line to the rear element; 0.13 λ RG-83 matching section and "
             "feed line not modeled",
             None,
+            None,
+        )
+
+    if isinstance(parameters, TerminatedLoopParameters):
+        if parameters.is_k9ay:
+            return (
+                FeedTopology.BASE_FED_VERTICAL,
+                FeedInterface.TRANSFORMER,
+                _base_terminals(model),
+                "Grounded base feed through an ideal 9:1 transformer; the "
+                "opposite base leg is terminated with the modeled R/X load",
+                ratio,
+                None,
+            )
+        return (
+            FeedTopology.LOOP_GAP,
+            FeedInterface.TRANSFORMER,
+            _center_terminals(model),
+            "Mid-side loop feed through an ideal 16:1 transformer; the opposite "
+            "side or apex is terminated with the modeled R/X load",
+            ratio,
             None,
         )
 

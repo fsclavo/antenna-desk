@@ -117,6 +117,17 @@ from ...domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ...domain.antennas.t2fd import ANTENNA_TYPE_T2FD, T2FDParameters
+from ...domain.antennas.terminated_loop import (
+    ANTENNA_TYPE_TERMINATED_LOOP,
+    FLAG_BOTTOM_WIRE_ID,
+    FLAG_FEED_WIRE_ID,
+    K9AY_FEED_LOWER_WIRE_ID,
+    K9AY_FEED_UPPER_WIRE_ID,
+    K9AY_TERMINATION_UPPER_WIRE_ID,
+    PENNANT_FEED_WIRE_ID,
+    PENNANT_UPPER_WIRE_ID,
+    TerminatedLoopParameters,
+)
 from ...domain.antennas.transformer import format_impedance_ratio
 from ...domain.antennas.transmission_line_doublet import (
     ANTENNA_TYPE_G5RV,
@@ -192,6 +203,7 @@ _TYPE_KEYS: dict[str, str] = {
     ANTENNA_TYPE_QUAD_BEAM: "catalog.quad_beam",
     ANTENNA_TYPE_QUAGI: "catalog.quagi",
     ANTENNA_TYPE_PHASED_BEAM: "catalog.zl_special",
+    ANTENNA_TYPE_TERMINATED_LOOP: "catalog.k9ay",
     ANTENNA_TYPE_TRAP_DIPOLE: "catalog.trap_dipole",
     ANTENNA_TYPE_T2FD: "catalog.t2fd",
     ANTENNA_TYPE_G5RV: "catalog.g5rv",
@@ -269,6 +281,10 @@ def _type_key(
             return "catalog.quad_loop"
     if antenna_type == ANTENNA_TYPE_PHASED_BEAM and isinstance(parameters, PhasedBeamParameters):
         return "catalog.zl_special" if parameters.is_zl_special else "catalog.hb9cv"
+    if antenna_type == ANTENNA_TYPE_TERMINATED_LOOP and isinstance(
+        parameters, TerminatedLoopParameters
+    ):
+        return f"catalog.{parameters.variant.value}"
     return _TYPE_KEYS.get(antenna_type or "", "catalog.custom")
 
 
@@ -305,6 +321,16 @@ def _format_length(
     _translator: Translator,
     display_units: LengthFormatter,
 ) -> str:
+    return display_units.format_length(value_m)
+
+
+def _precise_length_text(value_m: float, display_units: LengthFormatter) -> str:
+    """Return a three-decimal label for small installation dimensions."""
+
+    if isinstance(display_units, _LegacyLengthFormatter):
+        display = length_from_m(value_m, display_units.unit_system)
+        unit = "m" if display_units.unit_system is UnitSystem.METRIC else "ft"
+        return f"{display:.3f} {unit}"
     return display_units.format_length(value_m)
 
 
@@ -2551,6 +2577,152 @@ def _add_phased_beam_dimensions(
     notes.append(translator.t("phased_beam.geometry_note"))
 
 
+def _add_terminated_loop_dimensions(
+    model: AntennaModel,
+    parameters: TerminatedLoopParameters | None,
+    factory: _Factory,
+    dimensions: list[Dimension],
+    notes: list[str],
+    translator: Translator,
+) -> None:
+    if parameters is None:
+        return
+    notes.append(translator.t("terminated_loop.geometry_note"))
+    if parameters.is_k9ay:
+        feed_upper = model.wire_by_id(K9AY_FEED_UPPER_WIRE_ID)
+        term_upper = model.wire_by_id(K9AY_TERMINATION_UPPER_WIRE_ID)
+        feed_lower = model.wire_by_id(K9AY_FEED_LOWER_WIRE_ID)
+        feed_corner = feed_upper.start
+        term_corner = term_upper.end
+        base = feed_lower.start
+    elif parameters.is_flag:
+        feed = model.wire_by_id(FLAG_FEED_WIRE_ID)
+        feed_corner = feed.start
+        base = feed.start
+        # Obtain the opposite side from the bottom wire.
+        bottom_wire = next(
+            wire
+            for wire in model.wires
+            if abs(min(wire.start.z_m, wire.end.z_m) - parameters.bottom_height_m) < 1e-6
+            and wire.id == FLAG_BOTTOM_WIRE_ID
+        )
+        term_corner = bottom_wire.start
+    else:
+        feed = model.wire_by_id(PENNANT_FEED_WIRE_ID)
+        upper = model.wire_by_id(PENNANT_UPPER_WIRE_ID)
+        feed_corner = feed.start
+        base = feed.start
+        term_corner = upper.end
+
+    if factory.projection.vertical:
+        width_start = factory.project(feed_corner)
+        width_end = factory.project(term_corner)
+        # Use the two horizontal extremes of the loop footprint for the width
+        # dimension so the label is not lost on the sloping sides.
+        width_points = [
+            factory.project(point) for wire in model.wires for point in (wire.start, wire.end)
+        ]
+        min_x = min(point.x_m for point in width_points)
+        max_x = max(point.x_m for point in width_points)
+        if max_x - min_x > 1e-6:
+            dimensions.append(
+                factory.horizontal_dimension(
+                    factory.project(base).y_m,
+                    min_x,
+                    max_x,
+                    parameters.width_m,
+                    side="below",
+                    priority=90,
+                    label=translator.t("terminated_loop.width"),
+                )
+            )
+        elif math.hypot(width_start.x_m - width_end.x_m, width_start.y_m - width_end.y_m) > 1e-6:
+            dimensions.append(
+                factory.between_scene(
+                    width_start,
+                    width_end,
+                    parameters.width_m,
+                    side="below",
+                    priority=90,
+                    label=translator.t("terminated_loop.width"),
+                )
+            )
+        base_scene = factory.project(base)
+        dimensions.append(
+            factory.vertical_dimension(
+                max_x,
+                0.0,
+                parameters.height_m,
+                parameters.height_m,
+                side="right",
+                priority=85,
+                label=translator.t("terminated_loop.top_height"),
+            )
+        )
+        if parameters.bottom_height_m > 1e-6:
+            bottom_dimension = factory.vertical_dimension(
+                min_x,
+                0.0,
+                parameters.bottom_height_m,
+                parameters.bottom_height_m,
+                side="left",
+                priority=70,
+                label=translator.t("terminated_loop.bottom_height"),
+            )
+            dimensions.append(
+                replace(
+                    bottom_dimension,
+                    text=_precise_length_text(
+                        parameters.bottom_height_m,
+                        factory.display_units,
+                    ),
+                )
+            )
+        if parameters.is_k9ay and parameters.side_corner_height_m is not None:
+            dimensions.append(
+                factory.vertical_dimension(
+                    min_x,
+                    0.0,
+                    parameters.side_corner_height_m,
+                    parameters.side_corner_height_m,
+                    side="left",
+                    priority=60,
+                    label=translator.t("terminated_loop.side_height"),
+                )
+            )
+        dimensions.append(
+            factory.vertical_dimension(
+                base_scene.x_m,
+                parameters.bottom_height_m,
+                parameters.height_m,
+                parameters.vertical_height_m,
+                side="right",
+                priority=55,
+                label=translator.t("terminated_loop.vertical_height"),
+            )
+        )
+    else:
+        projected = [
+            factory.project(point) for wire in model.wires for point in (wire.start, wire.end)
+        ]
+        min_x = min(point.x_m for point in projected)
+        max_x = max(point.x_m for point in projected)
+        if max_x - min_x > 1e-6:
+            y = max(point.y_m for point in projected)
+            dimensions.append(
+                factory.horizontal_dimension(
+                    y,
+                    min_x,
+                    max_x,
+                    parameters.width_m,
+                    side="above",
+                    priority=85,
+                    label=translator.t("terminated_loop.width"),
+                )
+            )
+        notes.append(translator.t("geometry.vertical_plane_edge_on"))
+
+
 def _add_log_periodic_dimensions(
     model: AntennaModel,
     parameters: LogPeriodicParameters | None,
@@ -4403,6 +4575,39 @@ def _summary(
                 f"{_format_length(top_height, translator, display_units)}",
             ]
         )
+    elif isinstance(parameters, TerminatedLoopParameters) or (
+        antenna_type == ANTENNA_TYPE_TERMINATED_LOOP
+    ):
+        if isinstance(parameters, TerminatedLoopParameters):
+            variant_name = parameters.variant.value
+            width = parameters.width_m
+            bottom = parameters.bottom_height_m
+            top = parameters.height_m
+            termination = f"{parameters.termination_resistance_ohm:g} Ω"
+            if parameters.termination_reactance_ohm:
+                termination += f" {parameters.termination_reactance_ohm:+g} jΩ"
+            transformer = format_impedance_ratio(parameters.transformer_ratio)
+        else:
+            variant_name = "terminated_loop"
+            xs = [point.x_m for wire in model.wires for point in (wire.start, wire.end)]
+            width = max(xs) - min(xs)
+            bottom = min_z
+            top = max_z
+            termination = "—"
+            transformer = "—"
+        parts.extend(
+            [
+                f"{translator.t('terminated_loop.variant').lower()} {variant_name}",
+                f"{translator.t('terminated_loop.width').lower()} "
+                f"{_format_length(width, translator, display_units)}",
+                f"{translator.t('terminated_loop.bottom_height').lower()} "
+                f"{_format_length(bottom, translator, display_units)}",
+                f"{translator.t('terminated_loop.top_height').lower()} "
+                f"{_format_length(top, translator, display_units)}",
+                f"{translator.t('terminated_loop.termination').lower()} {termination}",
+                f"{translator.t('field.transformer_ratio').lower()} {transformer}",
+            ]
+        )
     elif isinstance(parameters, PhasedBeamParameters) or (antenna_type == ANTENNA_TYPE_PHASED_BEAM):
         if isinstance(parameters, PhasedBeamParameters):
             variant_name = parameters.variant.value
@@ -5292,6 +5497,15 @@ def build_scene(
         _add_phased_vertical_dimensions(
             model,
             parameters if isinstance(parameters, PhasedVerticalParameters) else None,
+            factory,
+            dimensions,
+            notes,
+            translator,
+        )
+    elif effective_type == ANTENNA_TYPE_TERMINATED_LOOP:
+        _add_terminated_loop_dimensions(
+            model,
+            parameters if isinstance(parameters, TerminatedLoopParameters) else None,
             factory,
             dimensions,
             notes,

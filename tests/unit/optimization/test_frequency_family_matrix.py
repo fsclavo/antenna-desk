@@ -45,6 +45,10 @@ from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.transmission_line_doublet import (
     DoubletPreset,
     doublet_starting_parameters,
@@ -461,6 +465,14 @@ def _zepp(frequency_hz: float) -> AntennaDesignParameters:
     )
 
 
+def _terminated_loop(frequency_hz: float) -> AntennaDesignParameters:
+    return terminated_loop_parameters(
+        TerminatedLoopPreset.K9AY_160M,
+        frequency_hz=frequency_hz,
+        wire_radius_m=min(0.001, max(0.00005, _radius(frequency_hz))),
+    )
+
+
 def _phased_beam(frequency_hz: float) -> AntennaDesignParameters:
     wavelength = _wavelength(frequency_hz)
     return phased_beam_parameters(
@@ -516,6 +528,7 @@ CASES = (
     _MatrixCase("t2fd", _t2fd, LOW_VHF_FREQUENCIES),
     _MatrixCase("zepp", _zepp, ALL_FREQUENCIES),
     _MatrixCase("phased-beam", _phased_beam, ALL_FREQUENCIES),
+    _MatrixCase("terminated-loop", _terminated_loop, ALL_FREQUENCIES),
     _MatrixCase("phased-vertical", _phased_vertical, FREQUENCIES_HZ[:8]),
     _MatrixCase("stacked-yagi", _stacked_yagi, ALL_FREQUENCIES),
     _MatrixCase("dual-polarization-yagi", _dual_polarization, ALL_FREQUENCIES),

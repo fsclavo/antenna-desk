@@ -38,6 +38,12 @@ from antennadesk.domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
 )
+from antennadesk.domain.antennas.terminated_loop import (
+    K9AY_FEED_LOWER_WIRE_ID,
+    K9AY_GROUND_WIRE_ID,
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
 from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiParameters
 from antennadesk.ui.geometry.builder import build_scene, effective_antenna_type
@@ -1580,3 +1586,51 @@ def test_hb9cv_scene_has_no_phase_line_overlay_and_reports_source() -> None:
         if polyline.role == "wire"
     ]
     assert all(length > 0.1 for length in projected_lengths)
+
+
+def test_k9ay_scene_draws_ground_return_feed_and_termination_markers() -> None:
+    parameters = terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+    scene = _scene(parameters, "terminated_loop", GeometryViewMode.ELEVATION)
+
+    assert len([polyline for polyline in scene.polylines if polyline.role == "wire"]) == 5
+    assert "K9AY" in scene.summary
+    assert "variant k9ay" in scene.summary
+    assert "termination 390" in scene.summary
+    assert "feed transformer ratio 9:1" in scene.summary
+    labels = {dimension.label for dimension in scene.dimensions}
+    assert "Loop width / apex distance" in labels
+    assert "Bottom height" in labels
+    assert "Top height" in labels
+    assert "Side support height" in labels
+    assert any(marker.kind == "feed" for marker in scene.markers)
+    assert any(marker.kind == "load" for marker in scene.markers)
+    assert any("ideal series load" not in note for note in scene.notes)
+    # The physical base is at z=0.3048 m and the ground-return wire reaches z=0.
+    ground_wire = parameters.to_antenna().wire_by_id(K9AY_GROUND_WIRE_ID)
+    assert ground_wire.end.z_m == pytest.approx(0.0)
+    assert parameters.to_antenna().wire_by_id(K9AY_FEED_LOWER_WIRE_ID).start.z_m == pytest.approx(
+        0.3048
+    )
+
+
+def test_flag_and_pennant_scenes_have_no_ground_return_wire() -> None:
+    for preset, name in (
+        (TerminatedLoopPreset.FLAG_160M, "Flag"),
+        (TerminatedLoopPreset.PENNANT_160M, "Pennant"),
+    ):
+        parameters = terminated_loop_parameters(preset)
+        scene = _scene(parameters, "terminated_loop", GeometryViewMode.ELEVATION)
+        assert len(scene.polylines) == (4 if name == "Flag" else 3)
+        assert name in scene.summary
+        assert "Vertical-plane terminated loop" in scene.summary
+        assert "Ground lead" not in " ".join(
+            dimension.label or "" for dimension in scene.dimensions
+        )
+        assert (
+            "top view: vertical plane is edge-on"
+            in _scene(
+                parameters,
+                "terminated_loop",
+                GeometryViewMode.PLAN,
+            ).summary
+        )

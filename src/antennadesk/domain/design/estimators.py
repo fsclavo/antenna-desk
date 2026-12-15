@@ -80,6 +80,13 @@ from ..antennas.quagi import (
 )
 from ..antennas.ringo import ANTENNA_TYPE_RINGO, RingoParameters
 from ..antennas.t2fd import ANTENNA_TYPE_T2FD, T2FDParameters, t2fd_starting_dimensions
+from ..antennas.terminated_loop import (
+    ANTENNA_TYPE_TERMINATED_LOOP,
+    K9AY_REFERENCE_FREQUENCY_160M_HZ,
+    TerminatedLoopPreset,
+    TerminatedLoopVariant,
+    terminated_loop_parameters,
+)
 from ..antennas.vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
 from ..antennas.yagi import ANTENNA_TYPE_YAGI, YagiElement, YagiParameters
 from .estimate import Confidence, DimensionEstimate, DimensionRow, DimensionUnit
@@ -100,7 +107,10 @@ from .formulas import (
     SOURCE_DL6WU_YAGI,
     SOURCE_G3TXQ_COBWEB,
     SOURCE_G3TXQ_HEXBEAM,
+    SOURCE_K6SE_FLAG_PENNANT,
+    SOURCE_K9AY_QST_1997,
     SOURCE_M0UKD_J_POLE,
+    SOURCE_PA3A_K9AY,
     SOURCE_PA9X_EFHW,
     SOURCE_VK2ZOI_FLOWER_POT,
     SOURCE_VK4PK_6M_FLOWER_POT,
@@ -999,6 +1009,88 @@ def estimate_phased_beam(intent: DesignIntent) -> DimensionEstimate:
     )
 
 
+def estimate_terminated_loop(intent: DesignIntent) -> DimensionEstimate:
+    try:
+        variant = TerminatedLoopVariant(intent.terminated_loop_variant)
+    except ValueError:
+        variant = TerminatedLoopVariant.K9AY
+    frequency_hz = intent.frequency_hz
+    if variant is TerminatedLoopVariant.K9AY:
+        if 1_500_000.0 <= frequency_hz <= 2_200_000.0:
+            preset = TerminatedLoopPreset.K9AY_160M
+            reference_scaled = True
+        elif 3_000_000.0 <= frequency_hz <= 4_100_000.0:
+            preset = TerminatedLoopPreset.K9AY_80M
+            reference_scaled = True
+        else:
+            preset = (
+                TerminatedLoopPreset.K9AY_160M
+                if frequency_hz < K9AY_REFERENCE_FREQUENCY_160M_HZ
+                else TerminatedLoopPreset.K9AY_80M
+            )
+            reference_scaled = False
+        source_ids: tuple[str, ...] = (SOURCE_K9AY_QST_1997, SOURCE_PA3A_K9AY)
+        parameters = terminated_loop_parameters(
+            preset,
+            frequency_hz=frequency_hz,
+            azimuth_deg=intent.azimuth_deg,
+            material=intent.material,
+            ground=intent.ground,
+        )
+    else:
+        preset = (
+            TerminatedLoopPreset.FLAG_160M
+            if variant is TerminatedLoopVariant.FLAG
+            else TerminatedLoopPreset.PENNANT_160M
+        )
+        reference_scaled = 1_800_000.0 <= frequency_hz <= 4_000_000.0
+        reference = terminated_loop_parameters(preset)
+        vertical_height = reference.vertical_height_m
+        bottom_height = max(
+            reference.bottom_height_m,
+            intent.height_m - vertical_height,
+        )
+        parameters = terminated_loop_parameters(
+            preset,
+            frequency_hz=frequency_hz,
+            bottom_height_m=bottom_height,
+            azimuth_deg=intent.azimuth_deg,
+            material=intent.material,
+            ground=intent.ground,
+        )
+        source_ids = (SOURCE_K6SE_FLAG_PENNANT,)
+    warnings = ["estimator.warning.starting_point"]
+    if not reference_scaled:
+        warnings.append("estimator.warning.terminated_loop_out_of_range")
+    rows: list[DimensionRow] = [
+        _length_row("terminated_loop.width", parameters.width_m),
+        _length_row("terminated_loop.bottom_height", parameters.bottom_height_m),
+        _length_row("terminated_loop.top_height", parameters.height_m),
+    ]
+    if parameters.is_k9ay and parameters.side_corner_height_m is not None:
+        rows.append(
+            _length_row(
+                "terminated_loop.side_height",
+                parameters.side_corner_height_m,
+            )
+        )
+    return DimensionEstimate(
+        parameters=parameters,
+        method_id="terminated_loop.published_reference_scaled",
+        confidence=(Confidence.REFERENCE_SCALED if reference_scaled else Confidence.HEURISTIC),
+        tolerance_m=parameters.width_m * (0.05 if reference_scaled else 0.10),
+        source_ids=source_ids,
+        assumptions=(
+            "estimator.assumption.terminated_loop_broadband"
+            if reference_scaled
+            else "estimator.assumption.height_and_ground",
+            "estimator.assumption.terminated_loop_published_radius",
+        ),
+        warnings=tuple(warnings),
+        rows=tuple(rows),
+    )
+
+
 def estimate_hexbeam(intent: DesignIntent) -> DimensionEstimate:
     parameters = published_hexbeam_parameters(
         frequency_hz=intent.frequency_hz,
@@ -1045,6 +1137,7 @@ ESTIMATORS = {
     ANTENNA_TYPE_QUAD_BEAM: estimate_quad_beam,
     ANTENNA_TYPE_QUAGI: estimate_quagi,
     ANTENNA_TYPE_PHASED_BEAM: estimate_phased_beam,
+    ANTENNA_TYPE_TERMINATED_LOOP: estimate_terminated_loop,
     ANTENNA_TYPE_YAGI: estimate_yagi,
     ANTENNA_TYPE_MOXON: estimate_moxon,
     ANTENNA_TYPE_HEXBEAM: estimate_hexbeam,

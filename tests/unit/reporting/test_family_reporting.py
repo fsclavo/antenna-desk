@@ -37,6 +37,7 @@ from antennadesk.domain.antennas.quagi import QuagiParameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvParameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import TerminatedLoopParameters
 from antennadesk.domain.antennas.transmission_line_doublet import (
     TransmissionLineDoubletParameters,
 )
@@ -83,6 +84,7 @@ REGISTERED_TYPES = (
     DisconeParameters,
     LogPeriodicParameters,
     PhasedVerticalParameters,
+    TerminatedLoopParameters,
 )
 
 
@@ -152,3 +154,31 @@ def test_phased_beam_reporting_distinguishes_zl_special_and_hb9cv() -> None:
     )
     assert "gamma/Tee" in section.construction_note
     assert "not modeled" in section.construction_note
+
+
+def test_terminated_loop_reporting_distinguishes_k9ay_flag_and_pennant() -> None:
+    from antennadesk.domain.antennas.terminated_loop import (
+        TerminatedLoopPreset,
+        terminated_loop_parameters,
+    )
+
+    k9ay = terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+    reporting = family_reporting(k9ay)
+    assert reporting is not None
+    assert reporting.summary_rows is not None
+    rows = dict(reporting.summary_rows(k9ay, identity_labeler, None))
+    assert rows["Type"] == "K9AY"
+    assert "390 Ω" in rows["Termination"]
+    assert "9:1" in rows["Feed transformer"]
+    assert "Ground lead" in rows
+
+    for preset, template in (
+        (TerminatedLoopPreset.FLAG_160M, "Flag"),
+        (TerminatedLoopPreset.PENNANT_160M, "Pennant"),
+    ):
+        parameters = terminated_loop_parameters(preset)
+        rows = dict(family_reporting(parameters).summary_rows(parameters, identity_labeler, None))
+        assert rows["Type"] == template
+        assert "900 Ω" in rows["Termination"]
+        assert "16:1" in rows["Feed transformer"]
+        assert "Ground lead" not in rows

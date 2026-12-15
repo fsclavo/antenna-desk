@@ -2,7 +2,8 @@
 
 This document describes the current domain. It covers the generated antenna
 families (dipoles, loops, verticals, Yagi, Moxon, fan dipole, inverted-V,
-inverted-L, end-fed, OCFD, J Pole/Slim Jim, and Ringo), custom wires, one
+inverted-L, end-fed, OCFD, J Pole/Slim Jim, Ringo, and terminated K9AY/Flag/
+Pennant receiving loops), custom wires, one
 primary feed point with optional additional sources, basic ground models, loads,
 matching networks, feed lines, imported measurements, and persisted simulation
 runs.
@@ -730,6 +731,36 @@ modeled. The family optimizer is available for the ZL Special variant and
 explicitly unavailable for HB9CV. See the accepted CW3 package in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md).
 
+### TerminatedLoopParameters
+
+`TerminatedLoopParameters` models the vertical-plane grounded K9AY quasi-delta,
+the ground-independent Flag rectangle, and the ground-independent Pennant
+triangle. `TerminatedLoopVariant` selects `k9ay`, `flag`, or `pennant`; the
+parameters store design frequency, width, top height, bottom height, optional
+K9AY side-support height, azimuth, termination resistance and series reactance,
+ideal feed-transformer ratio, wire radius, material, and ground. The series
+reactance is realized as an ideal series inductor (positive) or capacitor
+(negative) at the design frequency.
+
+`to_antenna()` builds the closed loop wires plus one `SeriesLoad` named
+`terminated-loop-termination-load` at the termination end opposite the feed.
+K9AY is fed at the base on one lower leg and terminated at the base on the
+other; when its bottom height is positive it also creates a short vertical
+ground-return wire to `z = 0`. Flag is fed at the midpoint of one vertical side
+and terminated at the midpoint of the opposite side; Pennant is fed at the
+midpoint of its vertical side and terminated at the apex. The default published
+presets place the K9AY base node about 1 ft above ground per the QST
+construction text, giving an 81.048 ft modeled corner path against the 81.6228
+ft ground-level Figure 2 path; this is recorded so the ground-return stub stays
+numerically stable with the current finite-ground solver. Flag and Pennant do
+not create a ground wire. The forward direction is along local +x (the
+feedpoint side), opposite the termination; exchanging feed and termination
+reverses the pattern. The finite-ground GN 0 reflection-coefficient model
+differs from the reference EZNEC/QST Sommerfeld model for the near-ground K9AY,
+so null elevation and absolute gain are not claimed. Relay switching, chokes,
+transformer loss, and supports are not modeled. See the accepted CW4 package in
+[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md).
+
 ### QuadBeamParameters
 
 `QuadBeamParameters` stores the design frequency, element count (2–3), driven
@@ -831,7 +862,8 @@ reconstructs OCFD parameters from legacy custom designs.
 `FanDipoleParameters`, `EndFedParameters`,
 `JPoleParameters`, `RingoParameters`, `FlowerPotParameters`, `ScvParameters`,
 `BiquadParameters`,
-`BeverageParameters`, `LoadedDipoleParameters`, `PhasedVerticalParameters`,
+`BeverageParameters`, `LoadedDipoleParameters`, `PhasedBeamParameters`,
+`TerminatedLoopParameters`, `PhasedVerticalParameters`,
 `QuadBeamParameters`, `LogPeriodicParameters`, `DisconeParameters`,
 `TrapYagiParameters`, `HexbeamParameters`,
 `TransmissionLineDoubletParameters`, `TrapDipoleParameters`,
@@ -1087,7 +1119,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `82`; the application writes version 82 and
+trusted. The current schema is `83`; the application writes version 83 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1108,7 +1140,8 @@ in the run document, and saving rewrites it with separate pattern
 entries; a 78 container loads with horizontal folded-dipole orientation; a 79
 container adds the folded-dipole orientation and saves with the current schema;
 an 80 container loads unchanged because the Quagi payload is additive and saves
-as schema 82.
+at the current schema; an 82 container adds the terminated-loop payload and
+saves at schema 83.
 Container version 1 is read with the fully materialized layout and is
 rewritten as version 2 on save; there is no gzip/plain-JSON or schema-below-59
 reader. The complete
@@ -1157,9 +1190,9 @@ migration.
 
 ## Schema policy
 
-- Current version: `82`.
-- Container versions 1 and 2 are accepted, with schema versions 59 through 81
-  migrated to 82 on open. A 59
+- Current version: `83`.
+- Container versions 1 and 2 are accepted, with schema versions 59 through 82
+  migrated to 83 on open. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the
@@ -1344,6 +1377,10 @@ migration.
   frequency, forward/rear lengths, spacing, wire radius, height, azimuth,
   polarization, ZL Special phase-line Z0/VF/length, HB9CV ideal-source ratio
   and phase, material, and ground.
+- Version 83 adds the TerminatedLoop payload: K9AY/Flag/Pennant variant,
+  width, top/bottom heights, optional K9AY side-corner height, azimuth,
+  termination resistance and series reactance, ideal transformer ratio, wire
+  radius, material, and ground.
 - Folded dipole and loop parameters are additive in version 3; existing
   `wire_dipole` documents do not change.
 - Series RLC loads are an optional antenna list in version 3; missing loads
@@ -1353,7 +1390,7 @@ migration.
 - Unknown fields are rejected.
 - Unknown formats are rejected.
 - Future schema versions are rejected with a clear error.
-- Only the current schema and the listed 59→82 migration path are accepted.
+- Only the current schema and the listed 59→83 migration path are accepted.
 - Saves are atomic and deterministic, with per-entry and total size limits.
 
 ## Current limitations
@@ -1369,8 +1406,8 @@ migration.
   radial screens are not modeled.
 - Optimization operates on typed generated parameters, including typed G5RV,
   ZS6BKW, Zepp, biquad, double biquad, Beverage, loaded/linked dipole,
-  phased vertical arrays, quad beams, Quagis, discones, trapped Yagis, and
-  hexbeams.
+  phased vertical arrays, quad beams, Quagis, terminated loops, discones,
+  trapped Yagis, and hexbeams.
   Magnetic loops, random wires, log-periodic arrays, and arbitrary
   custom/imported geometry have explicit unavailable reasons. Band-aware and
   robust modes

@@ -70,6 +70,9 @@ CATALOG_TYPE_LOADED_DIPOLE = "loaded_dipole"
 CATALOG_TYPE_PHASED_VERTICAL = "phased_vertical"
 CATALOG_TYPE_QUAD_BEAM = "quad_beam"
 CATALOG_TYPE_QUAGI = "quagi"
+CATALOG_TYPE_K9AY = "k9ay"
+CATALOG_TYPE_FLAG = "flag"
+CATALOG_TYPE_PENNANT = "pennant"
 CATALOG_TYPE_ZL_SPECIAL = "zl_special"
 CATALOG_TYPE_HB9CV = "hb9cv"
 CATALOG_TYPE_SLIM_JIM = "slim_jim"
@@ -424,6 +427,27 @@ ENTRIES: tuple[CatalogEntry, ...] = (
         family_key="catalog.family.yagi",
         description_key="catalog.hb9cv.description",
         evidence_key="catalog.evidence.phased_beam",
+    ),
+    CatalogEntry(
+        key=CATALOG_TYPE_K9AY,
+        label_key="catalog.k9ay",
+        family_key="catalog.family.loop",
+        description_key="catalog.k9ay.description",
+        evidence_key="catalog.evidence.terminated_loop",
+    ),
+    CatalogEntry(
+        key=CATALOG_TYPE_FLAG,
+        label_key="catalog.flag",
+        family_key="catalog.family.loop",
+        description_key="catalog.flag.description",
+        evidence_key="catalog.evidence.terminated_loop",
+    ),
+    CatalogEntry(
+        key=CATALOG_TYPE_PENNANT,
+        label_key="catalog.pennant",
+        family_key="catalog.family.loop",
+        description_key="catalog.pennant.description",
+        evidence_key="catalog.evidence.terminated_loop",
     ),
     CatalogEntry(
         key=CATALOG_TYPE_CUSTOM,

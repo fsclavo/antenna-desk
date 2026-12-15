@@ -46,7 +46,12 @@ from ...domain.optimization.variables import (
 from ...domain.simulation.far_field import FarFieldRequest
 from ...domain.simulation.frequency import FrequencyPlan
 from ...domain.simulation.metrics import circular_metrics
-from ...domain.simulation.pattern import front_to_back_db, max_power_gain_db
+from ...domain.simulation.pattern import (
+    front_to_back_db,
+    max_power_gain_db,
+    rear_null_depth_db,
+    receiving_directivity_db,
+)
 from ...domain.simulation.result import SimulationResult, SimulationStatus
 from ...domain.simulation.segmentation import SegmentationPolicy, aligned_policy_for_model
 from ...domain.simulation.spec import SimulationSpec
@@ -268,6 +273,8 @@ class OptimizeAntenna:
             OptimizationMetric.CP_GAIN_DB,
             OptimizationMetric.AXIAL_RATIO_DB,
             OptimizationMetric.FRONT_TO_BACK_DB,
+            OptimizationMetric.RDF_DB,
+            OptimizationMetric.NULL_DEPTH_DB,
         }
         needs_pattern = (
             command.objective
@@ -276,6 +283,8 @@ class OptimizeAntenna:
                 FamilyOptimizationObjective.MAX_CP_GAIN,
                 FamilyOptimizationObjective.MIN_AXIAL_RATIO,
                 FamilyOptimizationObjective.MAX_FRONT_TO_BACK,
+                FamilyOptimizationObjective.MAX_RDF,
+                FamilyOptimizationObjective.MAX_NULL_DEPTH,
             }
             or (
                 command.objective is FamilyOptimizationObjective.MULTI_OBJECTIVE
@@ -942,6 +951,8 @@ def _multi_metrics(
         ("cp_gain_db", min),
         ("axial_ratio_db", max),
         ("front_to_back_db", min),
+        ("rdf_db", min),
+        ("null_depth_db", min),
         ("efficiency_percent", min),
     ):
         values = [metrics[name] for metrics in scenario_metrics if name in metrics]
@@ -978,6 +989,8 @@ def _aggregate_metrics(
         ("cp_gain_db", min),
         ("axial_ratio_db", max),
         ("front_to_back_db", min),
+        ("rdf_db", min),
+        ("null_depth_db", min),
         ("efficiency_percent", min),
     ):
         values = [item[1][name] for item in points if name in item[1]]
@@ -1112,10 +1125,16 @@ def _metrics(
     if needs_gain:
         gain = max_power_gain_db(point.far_field)
         front_to_back = front_to_back_db(point.far_field)
+        rdf = receiving_directivity_db(point.far_field)
+        null_depth = rear_null_depth_db(point.far_field)
         if gain is not None:
             metrics["max_gain_db"] = gain
         if front_to_back is not None:
             metrics["front_to_back_db"] = front_to_back
+        if rdf is not None:
+            metrics["rdf_db"] = rdf
+        if null_depth is not None:
+            metrics["null_depth_db"] = null_depth
         circular = circular_metrics(point)
         if circular.axial_ratio_db is not None:
             metrics["axial_ratio_db"] = circular.axial_ratio_db
@@ -1155,6 +1174,10 @@ def _score(
         score = _required(metrics, "axial_ratio_db")
     elif objective is FamilyOptimizationObjective.MAX_FRONT_TO_BACK:
         score = -_required(metrics, "front_to_back_db")
+    elif objective is FamilyOptimizationObjective.MAX_RDF:
+        score = -_required(metrics, "rdf_db")
+    elif objective is FamilyOptimizationObjective.MAX_NULL_DEPTH:
+        score = -_required(metrics, "null_depth_db")
     elif objective is FamilyOptimizationObjective.MAX_EFFICIENCY:
         score = -_required(metrics, "efficiency_percent")
     elif objective is FamilyOptimizationObjective.MAX_BANDWIDTH:

@@ -58,6 +58,10 @@ from antennadesk.domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.transmission_line_doublet import (
     DoubletPreset,
     doublet_starting_parameters,
@@ -68,6 +72,7 @@ from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.wire import Wire
 from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiParameters
 from antennadesk.domain.antennas.zepp import zepp_starting_parameters
+from antennadesk.domain.optimization.descriptor import FamilyOptimizationObjective
 from antennadesk.domain.optimization.registry import (
     KNOWN_PARAMETER_TYPES,
     OPTIMIZER_REASON_KEYS,
@@ -401,6 +406,7 @@ def _typed_samples() -> list[AntennaDesignParameters]:
         quad_beam_parameters(element_count=3),
         quagi_parameters(),
         phased_beam_parameters(),
+        terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M),
         OCFDParameters(frequency_hz=7_100_000.0, total_length_m=40.0),
         EndFedParameters(
             frequency_hz=7_100_000.0,
@@ -548,6 +554,7 @@ _CONTEXT_FIELDS = {
     "variant",
     "ideal_source_amplitude_ratio",
     "ideal_source_phase_deg",
+    "side_corner_height_m",
 }
 
 
@@ -594,8 +601,6 @@ def test_moxon_optimizer_exposes_the_gap_and_rejects_non_moxon_geometry() -> Non
 
 
 def test_moxon_defaults_to_target_impedance_and_reports_bound_hits() -> None:
-    from antennadesk.domain.optimization.descriptor import FamilyOptimizationObjective
-
     availability = optimizer_availability(
         MoxonParameters(
             frequency_hz=14_170_000.0,
@@ -1011,6 +1016,89 @@ def test_phased_beam_optimizer_is_deterministic_with_a_bounded_budget() -> None:
     def evaluate(values: dict[str, float]) -> CandidateEvaluation:
         score = (values["forward_length_m"] - target_forward) ** 2 + (
             values["spacing_m"] - target_spacing
+        ) ** 2
+        return CandidateEvaluation(0, dict(values), score, True)
+
+    budget = OptimizationBudget(12, 12, patience=4)
+    first = optimize_design(
+        descriptor.variables,
+        descriptor.initial_values,
+        evaluate,
+        budget=budget,
+        seed=13,
+    )
+    second = optimize_design(
+        descriptor.variables,
+        descriptor.initial_values,
+        evaluate,
+        budget=budget,
+        seed=13,
+    )
+    assert first.best_values == second.best_values
+    assert first.best_score == second.best_score
+    assert [item.values for item in first.evaluations] == [
+        item.values for item in second.evaluations
+    ]
+    assert first.status is not OptimizationStatus.ERROR
+    assert first.best_values is not None
+    assert set(first.best_values) == {variable.name for variable in descriptor.variables}
+
+
+def test_terminated_loop_optimizer_covers_geometry_loads_and_size_limit() -> None:
+    parameters = terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+    availability = optimizer_availability(parameters)
+    descriptor = availability.descriptor
+    assert descriptor is not None
+    assert descriptor.key == "terminated_loop"
+    assert descriptor.supports_boom_constraint is False
+    assert descriptor.default_objective is FamilyOptimizationObjective.MAX_RDF
+    assert FamilyOptimizationObjective.MAX_RDF in descriptor.objectives
+    assert FamilyOptimizationObjective.MAX_NULL_DEPTH in descriptor.objectives
+    assert {variable.name for variable in descriptor.variables} == {
+        "width_m",
+        "height_m",
+        "bottom_height_m",
+        "side_corner_height_m",
+        "termination_resistance_ohm",
+        "termination_reactance_ohm",
+        "transformer_ratio",
+        "wire_radius_m",
+    }
+    rebuilt = descriptor.build_parameters(descriptor.initial_values)
+    assert rebuilt == parameters
+    assert descriptor.validate(descriptor.initial_values) == ()
+
+    oversize = dict(descriptor.initial_values)
+    oversize["width_m"] = 20.0
+    oversize["height_m"] = 15.0
+    assert any(
+        item.message_key == "optimize.constraint.terminated_loop_size"
+        for item in descriptor.validate(oversize)
+    )
+    flag = terminated_loop_parameters(TerminatedLoopPreset.FLAG_160M)
+    flag_descriptor = optimizer_availability(flag).descriptor
+    assert flag_descriptor is not None
+    assert "side_corner_height_m" not in {variable.name for variable in flag_descriptor.variables}
+    assert flag_descriptor.validate(flag_descriptor.initial_values) == ()
+
+
+def test_terminated_loop_optimizer_is_deterministic_with_a_bounded_budget() -> None:
+    from antennadesk.domain.optimization.engine import (
+        CandidateEvaluation,
+        OptimizationBudget,
+        OptimizationStatus,
+        optimize_design,
+    )
+
+    parameters = terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+    descriptor = optimizer_availability(parameters).descriptor
+    assert descriptor is not None
+    target_width = parameters.width_m
+    target_r = parameters.termination_resistance_ohm
+
+    def evaluate(values: dict[str, float]) -> CandidateEvaluation:
+        score = (values["width_m"] - target_width) ** 2 + (
+            values["termination_resistance_ohm"] - target_r
         ) ** 2
         return CandidateEvaluation(0, dict(values), score, True)
 

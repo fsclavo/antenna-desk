@@ -1587,4 +1587,25 @@ REPORT_SPANISH: dict[str, str] = {
         "exacta de entrada y la adaptación a 50 Ω no están modelados. No se "
         "modelan boom, soportes, balún/choke ni línea de alimentación."
     ),
+    "Loop width": "Ancho del lazo",
+    "Side support height": "Altura de soportes laterales",
+    "Loop wire": "Hilo del lazo",
+    "Ground lead": "Cable de tierra",
+    "grounded base feed through ideal 9:1 transformer": "alimentación de base con tierra mediante transformador ideal 9:1",  # noqa: E501
+    "midpoint of one vertical side through ideal 16:1 transformer": "punto medio de un lado vertical mediante transformador ideal 16:1",  # noqa: E501
+    "midpoint of the vertical side through ideal 16:1 transformer": "punto medio del lado vertical mediante transformador ideal 16:1",  # noqa: E501
+    "K9AY quasi-delta loop: width {width} m, base {bottom} m above ground, side supports {side} m above ground, apex {top} m above ground. Feed one base leg through an ideal {ratio} transformer to ground and terminate the other base leg with {termination} to ground; the short ground lead ({ground_lead} m) is a solver return connection, not a physical ground rod. Ground rod, supports, relay switching, transformer loss, common-mode choke, and feed line are not modeled.": (  # noqa: E501
+        "Lazo cuasi-delta K9AY: ancho {width} m, base {bottom} m sobre el suelo, soportes laterales {side} m sobre el suelo, vértice {top} m sobre el suelo. Alimentá una pata de la base a tierra mediante un transformador ideal {ratio} y terminá la otra pata de la base con {termination} a tierra; el cable de tierra corto ({ground_lead} m) es una conexión de retorno del solver, no una jabalina física. No se modelan jabalina, soportes, conmutación por relés, pérdida del transformador, choke de modo común ni línea de alimentación."  # noqa: E501
+    ),
+    "Flag rectangular loop: width {width} m, vertical sides {vertical} m, bottom {bottom} m above ground. Feed the midpoint of one vertical side through an ideal {ratio} transformer, and terminate the midpoint of the opposite vertical side with {termination}. The loop is ground-independent; supports, balun/transformer loss, common-mode choke, and feed line are not modeled.": (  # noqa: E501
+        "Lazo rectangular Flag: ancho {width} m, lados verticales {vertical} m, base {bottom} m sobre el suelo. Alimentá el punto medio de un lado vertical mediante un transformador ideal {ratio} y terminá el punto medio del lado vertical opuesto con {termination}. El lazo es independiente de tierra; no se modelan soportes, pérdida de balún/transformador, choke de modo común ni línea de alimentación."  # noqa: E501
+    ),
+    "Pennant triangular loop: vertical feed side {vertical} m, apex {width} m from the vertical side, bottom {bottom} m above ground. Feed the midpoint of the vertical side through an ideal {ratio} transformer and terminate the apex with {termination}. The loop is ground-independent; supports, balun/transformer loss, common-mode choke, and feed line are not modeled.": (  # noqa: E501
+        "Lazo triangular Pennant: lado vertical de alimentación {vertical} m, vértice a {width} m del lado vertical, base {bottom} m sobre el suelo. Alimentá el punto medio del lado vertical mediante un transformador ideal {ratio} y terminá el vértice con {termination}. El lazo es independiente de tierra; no se modelan soportes, pérdida de balún/transformador, choke de modo común ni línea de alimentación."  # noqa: E501
+    ),
+    "K9AY": "K9AY",
+    "Flag": "Flag",
+    "Pennant": "Pennant",
+    "inductive": "inductiva",
+    "capacitive": "capacitiva",
 }

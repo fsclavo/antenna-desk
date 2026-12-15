@@ -74,6 +74,7 @@ warnings, and a dimension tolerance.
 | Quad beam | quarter-wave side, fifth-wave spacing; 4:1 ideal transformer for 2 elements and 2:1 for 3 | heuristic | Starting geometry; tune the loop side to resonance; feedpoint impedance is not independently validated |
 | Quagi | published WB4WEN/Cebik 7-element 2 m reference scaled by `146/f` in 144–148 MHz; ARRL Table 19 15-element 70 cm reference scaled by `432/f` in 420–450 MHz | reference scaled inside those anchors; heuristic outside | Longitudinal dimensions scale and published conductor radii stay fixed; outside 2 m/70 cm the estimate carries the visible heuristic warning. The model uses a direct 50 Ω delta-gap feed; gamma/Tee match, balun, boom, spreaders, and insulation are not modeled. |
 | Phased 2-element beam | Cebik ZL Special 10 m reference in 28–29.7 MHz; DK7ZB HB9CV 6 m and 2 m construction tables in 50–54 and 144–148 MHz | reference scaled inside those anchors; heuristic outside | Longitudinal dimensions, spacing, and ZL Special phase-line length scale with frequency; published radius stays fixed. HB9CV estimates carry the gamma/Tee match limitation; outside the anchors the ZL Special is scaled heuristically. |
+| K9AY / Flag / Pennant | published K9AY QST 1997 30 × 25 ft quasi-delta; K6SE/WA1ION Flag 29 × 14 ft and Pennant 14 ft / 29 ft 10 in / 29 ft; 390/560 Ω K9AY, 900 Ω Flag/Pennant, 9:1/16:1 transformers | reference scaled inside 1.8–4.0 MHz with fixed published geometry; heuristic outside | Receiving loops are broadband: layout dimensions do not rescale between 160/80 m. Outside 1.8–4.0 MHz geometry scales around the preset anchor with a heuristic warning. The K9AY modeled base node is about 1 ft above ground for the ground-return stub; transformer, termination, ground, and null depth are ideal/documented limitations. |
 | Biquad / double biquad | loop side `0.25λ × 0.95`; reflector `0.5 × side` | heuristic | No independent numerical reference; the wire reflector and shared-rail current distribution are experimental |
 | Beverage | length `1.0λ`; height, termination, and 9:1 feed transformer from the editor | heuristic | Receiving antenna; the termination, matching transformer, and low gain are not independently validated |
 | T2FD | span `300/F(MHz)` ft, spacing `10/F(MHz)` ft | heuristic | Broadband starting geometry; highest design frequency is required; not a resonance calculation |
@@ -148,6 +149,27 @@ element/spacing/phase-line dimensions, ±1 dB on gain, and ±3 dB on F/B; these
 are regression windows, not measurement uncertainties. The DK7ZB 2 m table's
 printed 1020/945 mm dimensions correspond to about 147 MHz despite the
 144–146 MHz label, and the 2 m SS value is 180 mm.
+
+### Terminated receiving-loop estimator
+
+`estimate_terminated_loop` selects the K9AY preset by band (K9AY 160 m at
+1.825 MHz and 390 Ω, K9AY 80 m at 3.505 MHz and 560 Ω) or the Flag/Pennant
+preset by variant (900 Ω termination, 16:1 transformer), and keeps the
+published geometry fixed across the accepted 1.8–4.0 MHz receiving-loop range.
+The published 30 × 25 ft K9AY and 29 × 14 ft Flag/Pennant dimensions are not
+rescaled between the 160 m and 80 m anchors. Outside 1.8–4.0 MHz the loop
+dimensions scale around the selected preset anchor frequency, confidence drops
+to `heuristic`, and `estimator.warning.terminated_loop_out_of_range` is added;
+the loop-size limit is about 0.31 λ of wire at the highest frequency (the
+printed QST 85 ft wire is 0.3029 λ at 3.505 MHz). The estimator carries the
+published preset wire radius, material, ground, and azimuth, and declares the
+source ids `k9ay.terminated_loop.qst_1997`/`pa3a.k9ay.eznec` for K9AY and
+`k6se.flag_pennant.qst_2000` for Flag/Pennant. Tolerance is ±5% on published
+loop dimensions inside the range and 10% on scaled heuristic geometry; the
+estimator does not claim absolute gain or exact null depth. The K9AY model
+treats the base node as about 1 ft above ground per the QST construction text
+and adds a short ground return; the accepted QST Figure 2 ground-level corner
+path is 81.6228 ft versus 81.048 ft at the modeled base height.
 
 ### Cobweb electrical model and feed
 
@@ -726,6 +748,12 @@ Reference sources currently used:
   Special and HB9CV reference geometry and model limits.
 - M. Steyer, DK7ZB, “HB9CV-Antennen für 2 m, 6 m und 10 m,” *Funkamateur*
   12/97, pp. 1446–1447: 2 m/6 m/10 m construction tables.
+- G. Breed, K9AY, “The K9AY Terminated Loop—A Compact, Directional Receiving
+  Antenna,” *QST* 81(9), September 1997: K9AY geometry, 9:1 transformer, and
+  390/560/470 Ω termination; AY Technologies K9AY construction/FAQ.
+- E. W. Cunningham, K6SE, “Flags, Pennants, and Other Ground-Independent Low
+  Band Receiving Antennas,” *QST* July 2000, as reproduced by WA1ION: Flag and
+  Pennant geometry, 16:1 transformer, and ~900 Ω termination.
 - DL6WU/Cebik: 2–32 element trimming Yagi starting design.
 - L. B. Cebik, W4RNL, “The Moxon Rectangle: A Review”, Table 1: 20 m wire Moxon.
 - Carr, *Practical Antenna Handbook* (via the Wikipedia G5RV article): 102 ft
@@ -760,6 +788,9 @@ Reference sources currently used:
   tests.
 - Quagi estimator reference scaling, out-of-range warning, domain geometry,
   schema round-trip, and real `nec2c` SWR/F/B/measured-gain QA.
+- Terminated-loop estimator reference anchors, language-variant propagation,
+  out-of-range heuristic warning, and real `nec2c` K9AY/Flag/Pennant RDF and
+  termination-sweep QA.
 - UI tests for estimate, invalidation, and apply.
 - Snapshot tests for estimator outputs.
 
@@ -777,9 +808,10 @@ Reference sources currently used:
 ## Planned post-freeze estimators
 
 The registered post-freeze catalog wave (CW1–CW6, with the CW0 reference
-dossier) has shipped estimators for Cobweb (CW1), Quagi (CW2), and the phased 2-element
-beam (CW3). The remaining
-CW3–CW6 families are not implemented and have no rows in this document. Their
+dossier) has shipped estimators for Cobweb (CW1), Quagi (CW2), the phased
+2-element beam (CW3), and the K9AY/Flag/Pennant terminated receiving loops
+(CW4). The remaining CW5–CW6 families are not implemented and have no rows in
+this document. Their
 proposed estimator sources, scaling rules, assumptions, and tolerances are
 recorded in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
@@ -798,6 +830,11 @@ as shipped formulas.
 - Quagi reference scaling keeps the published conductor radii and is validated
   only at the published 2 m and 70 cm anchors; gamma/Tee match, balun, boom
   coupling, insulation, and absolute impedance are not modeled.
+- Terminated receiving-loop presets keep published broadband dimensions; the
+  K9AY base is modeled about 1 ft above ground for the ground-return stub, the
+  finite-ground GN 0 approximation differs from EZNEC/QST Sommerfeld for null
+  elevation/depth, and transformer, choke, relay, preamplifier, absolute gain,
+  and field null depths are not modeled.
 - End-fed matching, counterpoise, and feed-line effects are installation
   specific.
 - Loaded-vertical coil values are starting points; a mobile vehicle body is not

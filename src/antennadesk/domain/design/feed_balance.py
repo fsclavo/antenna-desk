@@ -31,6 +31,7 @@ from ..antennas.quad_beam import QuadBeamParameters
 from ..antennas.quagi import QuagiParameters
 from ..antennas.scv import ScvParameters
 from ..antennas.t2fd import T2FDParameters
+from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
@@ -67,6 +68,8 @@ def feed_balance(parameters: AntennaDesignParameters) -> FeedBalance:
 
     if isinstance(parameters, PhasedBeamParameters):
         return FeedBalance.UNBALANCED if parameters.is_hb9cv else FeedBalance.BALANCED
+    if isinstance(parameters, TerminatedLoopParameters):
+        return FeedBalance.UNBALANCED if parameters.is_k9ay else FeedBalance.BALANCED
     if isinstance(parameters, _BALANCED_TYPES):
         return FeedBalance.BALANCED
     if isinstance(parameters, (CustomAntennaParameters, MagneticLoopParameters)):

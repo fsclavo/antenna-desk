@@ -790,6 +790,83 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         ),
         reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
+    "k9ay": EvidenceEntry(
+        template="k9ay",
+        level=EvidenceLevel.REFERENCE,
+        source=(
+            "G. Breed, K9AY, 'The K9AY Terminated Loop—A Compact, Directional "
+            "Receiving Antenna', QST vol. 81 no. 9, pp. 43-46 (Sept 1997): "
+            "QST 1997 geometry, 9:1 transformer, 390/560/470 Ω termination, and "
+            "ground-rod construction; K4IQJ/KA4PKB Dayton 2012 modeled single-loop "
+            "RDF; PA3A EZNEC 160/80 m directivity; W8JI/Lewallen current and RDF "
+            "cross-check"
+        ),
+        tolerance=(
+            "±5% on published loop dimensions; modeled single-loop RDF 7.5 dB at "
+            "160 m and ~7.3 dB at 80 m ±1 dB when the reference ground condition "
+            "is matched; null depth and on-air F/B are report-only (no exact dB "
+            "target)"
+        ),
+        limitation=(
+            "K9AY is a small grounded receiving antenna; ground conductivity, "
+            "height, installation, and the termination resistance strongly affect "
+            "the null. The app's finite-ground GN 0 reflection-coefficient model "
+            "differs from the Sommerfeld EZNEC/QST reference for this near-ground "
+            "loop, so absolute null elevation and depth are not claimed; the base "
+            "is modeled at the ~1 ft ground-rod attachment with a short ground lead. "
+            "Transformer loss, choke/relay hardware, preamp/noise figure, arrays, "
+            "and absolute gain are not modeled or claimed."
+        ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
+    ),
+    "flag": EvidenceEntry(
+        template="flag",
+        level=EvidenceLevel.PUBLISHED,
+        source=(
+            "E. W. Cunningham, K6SE, 'Flags, Pennants, and Other Ground-Independent "
+            "Low Band Receiving Antennas', QST July 2000, pp. 34-37, as reproduced "
+            "with WA1ION construction/test results: Flag 29 ft x 14 ft, 16:1 feed "
+            "transformer, ~900 Ω termination; W8JI receiving-antenna comparison"
+        ),
+        tolerance=(
+            "±5% on published 29 ft x 14 ft geometry; 16:1 transformer ratio exact; "
+            "900 Ω termination preset exact; modeled RDF 7.39 dB ±2 dB for the "
+            "secondary W8JI comparison; measured null depths are report-only"
+        ),
+        limitation=(
+            "Ground-independent Flag is a broadband receive antenna with no "
+            "published absolute gain; the 16:1 transformer and termination are "
+            "ideal, and common-mode choking, feed line, supports, transformer loss, "
+            "preamp/noise figure, and measured null depth are not modeled. WA1ION "
+            "field nulls depend on geometry, height, feed box, and termination."
+        ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
+    ),
+    "pennant": EvidenceEntry(
+        template="pennant",
+        level=EvidenceLevel.PUBLISHED,
+        source=(
+            "E. W. Cunningham, K6SE, 'Flags, Pennants, and Other Ground-Independent "
+            "Low Band Receiving Antennas', QST July 2000, pp. 34-37, as reproduced "
+            "with WA1ION construction/test results: Pennant 14 ft vertical side, "
+            "29 ft 10 in sloping sides, 29 ft apex distance, 16:1 feed transformer, "
+            "~900 Ω termination; W8JI receiving-antenna comparison"
+        ),
+        tolerance=(
+            "±5% on published 14 ft/29 ft 10 in/29 ft geometry; 16:1 transformer "
+            "ratio exact; 900 Ω termination preset exact; modeled RDF 7.39 dB ±2 dB "
+            "for the secondary W8JI comparison; measured null depths are report-only"
+        ),
+        limitation=(
+            "Ground-independent Pennant is a broadband receive antenna with no "
+            "published absolute gain; the 16:1 transformer and termination are "
+            "ideal, and common-mode choking, feed line, supports, transformer loss, "
+            "preamp/noise figure, local ground/obstacle coupling, and measured null "
+            "depth are not modeled. WA1ION field nulls depend on height, feed line, "
+            "and termination."
+        ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
+    ),
     "discone": EvidenceEntry(
         template="discone",
         level=EvidenceLevel.EXPERIMENTAL,

@@ -35,6 +35,7 @@ from ..antennas.quad_beam import QuadBeamParameters
 from ..antennas.quagi import QuagiParameters
 from ..antennas.stacked_yagi import StackedYagiParameters
 from ..antennas.t2fd import T2FDParameters
+from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
@@ -87,6 +88,7 @@ _DIRECT_HEIGHT_TYPES = (
     QuadBeamParameters,
     QuagiParameters,
     PhasedBeamParameters,
+    TerminatedLoopParameters,
     TransmissionLineDoubletParameters,
     T2FDParameters,
     LoadedDipoleParameters,

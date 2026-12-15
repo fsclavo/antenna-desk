@@ -211,6 +211,32 @@ EVIDENCE_CLAIMS: dict[str, EvidenceClaim] = {
             "test_hb9cv_ideal_source_pattern_limits_match_cebik",
         )
     ),
+    "k9ay": EvidenceClaim(
+        tests=(
+            "tests/unit/domain/test_terminated_loop.py::"
+            "test_terminated_loop_presets_match_the_dossier",
+            "tests/integration/simulation/test_terminated_loop_reference.py::"
+            "test_k9ay_160_and_80_rdf_matches_reference_window",
+            "tests/integration/simulation/test_terminated_loop_reference.py::"
+            "test_k9ay_termination_sweep_preserves_presets_and_null_sensitivity",
+        )
+    ),
+    "flag": EvidenceClaim(
+        tests=(
+            "tests/unit/domain/test_terminated_loop.py::"
+            "test_terminated_loop_presets_match_the_dossier",
+            "tests/integration/simulation/test_terminated_loop_reference.py::"
+            "test_flag_and_pennant_rdf_matches_w8ji_comparison",
+        )
+    ),
+    "pennant": EvidenceClaim(
+        tests=(
+            "tests/unit/domain/test_terminated_loop.py::"
+            "test_terminated_loop_presets_match_the_dossier",
+            "tests/integration/simulation/test_terminated_loop_reference.py::"
+            "test_flag_and_pennant_rdf_matches_w8ji_comparison",
+        )
+    ),
     "quagi": EvidenceClaim(
         tests=(
             "tests/unit/domain/test_quagi.py::test_quagi_cebik_wb4wen_presets_match_the_dossier",

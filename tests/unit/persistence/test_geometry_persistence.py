@@ -24,6 +24,11 @@ from antennadesk.domain.antennas.phased_beam import (
     phased_beam_parameters,
 )
 from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopParameters,
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.projects.project import Project
 from antennadesk.persistence.constants import SCHEMA_VERSION
 from antennadesk.persistence.container import ProjectContainerRepository
@@ -37,6 +42,7 @@ from antennadesk.persistence.schema import (
     ProjectDocument,
     QuadBeamParametersPayload,
     QuagiParametersPayload,
+    TerminatedLoopParametersPayload,
     document_from_project,
     project_from_document,
 )
@@ -1907,7 +1913,7 @@ def test_schema_78_folded_payload_without_orientation_loads_horizontal() -> None
 
     restored_payload = restored.project.designs[0].parameters
     assert isinstance(restored_payload, FoldedDipoleParametersPayload)
-    assert restored.schema_version == SCHEMA_VERSION == 82
+    assert restored.schema_version == SCHEMA_VERSION == 83
     assert restored_payload.orientation is DipoleOrientation.HORIZONTAL
     assert project_from_document(restored).designs[0].parameters == parameters
 
@@ -1983,7 +1989,7 @@ def test_phased_beam_round_trips_with_both_variants() -> None:
         assert isinstance(restored.designs[0].parameters, PhasedBeamParameters)
 
 
-def test_schema_81_project_loads_at_schema_82() -> None:
+def test_schema_81_project_loads_at_current_schema() -> None:
     parameters = phased_beam_parameters(
         PhasedBeamPreset.HB9CV_2M,
         height_m=8.0,
@@ -1997,7 +2003,38 @@ def test_schema_81_project_loads_at_schema_82() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 82
+    assert restored.schema_version == SCHEMA_VERSION == 83
+    assert project_from_document(restored).designs[0].parameters == parameters
+
+
+def test_terminated_loop_round_trips_all_variants() -> None:
+    for preset in TerminatedLoopPreset:
+        parameters = terminated_loop_parameters(preset)
+        original = _project(parameters, "Terminated loop")
+
+        document = document_from_project(original)
+        restored = project_from_document(document)
+
+        payload = document.project.designs[0].parameters
+        assert isinstance(payload, TerminatedLoopParametersPayload)
+        assert restored.designs[0].parameters == parameters
+        assert restored.designs[0].antenna == original.designs[0].antenna
+        assert restored.designs[0].antenna_type == "terminated_loop"
+        assert isinstance(restored.designs[0].parameters, TerminatedLoopParameters)
+
+
+def test_schema_82_project_loads_at_current_schema() -> None:
+    parameters = terminated_loop_parameters(TerminatedLoopPreset.K9AY_80M)
+    document = document_from_project(_project(parameters, "Schema 82"))
+    data = document.model_dump(mode="json")
+    data["schema_version"] = 82
+
+    migrated = ProjectContainerRepository._migrate_payload(
+        json.dumps(data, separators=(",", ":")).encode("utf-8")
+    )
+    restored = ProjectDocument.model_validate_json(migrated)
+
+    assert restored.schema_version == SCHEMA_VERSION == 83
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2012,11 +2049,11 @@ def test_schema_80_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 82
+    assert restored.schema_version == SCHEMA_VERSION == 83
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
-def test_schema_79_project_loads_at_schema_80() -> None:
+def test_schema_79_project_loads_at_current_schema() -> None:
     parameters = CobwebParameters(
         bands=(
             CobwebBand(
@@ -2036,7 +2073,7 @@ def test_schema_79_project_loads_at_schema_80() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 82
+    assert restored.schema_version == SCHEMA_VERSION == 83
     assert project_from_document(restored).designs[0].parameters == parameters
 
 

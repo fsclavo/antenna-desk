@@ -1024,6 +1024,42 @@ def test_phased_beam_presets_use_the_inline_editor(window: MainWindow) -> None:
     window._dirty = False
 
 
+def test_terminated_loop_presets_use_the_inline_editor(window: MainWindow) -> None:
+    from main_window_support import use_parameters
+
+    from antennadesk.domain.antennas.terminated_loop import (
+        TerminatedLoopPreset,
+        terminated_loop_parameters,
+    )
+
+    parameters = terminated_loop_parameters(
+        TerminatedLoopPreset.K9AY_160M,
+        azimuth_deg=45.0,
+    )
+    use_parameters(window, parameters)
+    assert window._project is not None
+    assert window._project.designs[0].antenna_type == "terminated_loop"
+    assert window._design_stack.currentWidget() is window._terminated_loop_scroll
+    restored = window._terminated_loop_form.parameters()
+    assert restored.variant.value == "k9ay"
+    assert restored.frequency_hz == pytest.approx(1_825_000.0)
+    assert restored.termination_resistance_ohm == pytest.approx(390.0)
+    assert restored.azimuth_deg == pytest.approx(45.0)
+    assert len(window._project.designs[0].antenna.wires) == 5
+    assert len(window._project.designs[0].antenna.loads) == 1
+    assert window._optimize_action.isEnabled() is True
+
+    flag = terminated_loop_parameters(TerminatedLoopPreset.FLAG_160M)
+    use_parameters(window, flag)
+    assert window._project.designs[0].antenna_type == "terminated_loop"
+    assert window._design_stack.currentWidget() is window._terminated_loop_scroll
+    restored_flag = window._terminated_loop_form.parameters()
+    assert restored_flag.variant.value == "flag"
+    assert len(window._project.designs[0].antenna.wires) == 4
+    assert window._optimize_action.isEnabled() is True
+    window._dirty = False
+
+
 def test_discone_preset_uses_the_inline_editor(window: MainWindow) -> None:
     from main_window_support import use_parameters
 

@@ -53,6 +53,8 @@ pytestmark = [
         ("quagi", 432_000_000.0, {}),
         ("phased_beam", 28_500_000.0, {}),
         ("phased_beam", 146_000_000.0, {}),
+        ("terminated_loop", 1_825_000.0, {}),
+        ("terminated_loop", 3_505_000.0, {}),
         ("moxon", 14_170_000.0, {}),
     ],
 )

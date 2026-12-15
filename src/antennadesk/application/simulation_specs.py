@@ -56,6 +56,10 @@ from ..domain.antennas.t2fd import (
     T2FD_TERMINATED_WIRE_ID,
     T2FDParameters,
 )
+from ..domain.antennas.terminated_loop import (
+    K9AY_GROUND_WIRE_ID,
+    TerminatedLoopParameters,
+)
 from ..domain.antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
@@ -706,6 +710,41 @@ def _phased_beam_spec(
     )
 
 
+def _terminated_loop_spec(
+    parameters: TerminatedLoopParameters,
+    context: SimulationSpecContext,
+) -> SimulationSpec:
+    model = parameters.to_antenna()
+    frequency_hz = parameters.frequency_hz
+    stop_hz = frequency_hz * 1.05
+    base = aligned_policy_for_model(
+        model,
+        stop_hz,
+        SegmentationPolicy(min_segments_per_wire=3),
+    )
+    wire_segments = tuple(
+        (
+            wire.id,
+            1 if wire.id == K9AY_GROUND_WIRE_ID else base.segments_for(wire, stop_hz),
+        )
+        for wire in model.wires
+    )
+    segmentation = SegmentationPolicy(
+        min_segments_per_wire=1,
+        wire_segments=wire_segments,
+    )
+    return SimulationSpec(
+        frequency_plan=FrequencyPlan.sweep(
+            frequency_hz * 0.95,
+            frequency_hz * 1.05,
+            DEFAULT_GENERATED_SWEEP_POINTS,
+        ),
+        segmentation=segmentation,
+        far_field=far_field_request(context.pattern_step_deg, parameters.ground),
+        feed_transformer_ratio=parameters.transformer_ratio,
+    )
+
+
 def _log_periodic_spec(
     parameters: LogPeriodicParameters,
     context: SimulationSpecContext,
@@ -902,6 +941,7 @@ _BUILDERS: dict[type[object], Builder] = {
     QuadBeamParameters: _quad_beam_spec,
     QuagiParameters: _quagi_spec,
     PhasedBeamParameters: _phased_beam_spec,
+    TerminatedLoopParameters: _terminated_loop_spec,
     LogPeriodicParameters: _log_periodic_spec,
     DisconeParameters: _discone_spec,
     TrapYagiParameters: _trap_yagi_spec,

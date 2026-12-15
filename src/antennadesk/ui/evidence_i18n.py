@@ -758,4 +758,78 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
         "tolerance": "No aplicable",
         "limitation": "No se declara precisión; solo importación y diagnósticos.",
     },
+    "k9ay": {
+        "source": (
+            "G. Breed, K9AY, «The K9AY Terminated Loop—A Compact, Directional "
+            "Receiving Antenna», QST vol. 81 n.º 9, págs. 43-46 (septiembre de 1997): "
+            "geometría QST 1997, transformador 9:1, terminación de 390/560/470 Ω y "
+            "construcción con jabalina; RDF modelada de lazo simple K4IQJ/KA4PKB "
+            "Dayton 2012; directividad EZNEC de PA3A en 160/80 m; cruce de corriente "
+            "y RDF de W8JI/Lewallen"
+        ),
+        "tolerance": (
+            "±5 % en las dimensiones publicadas del lazo; RDF modelada de lazo simple "
+            "7,5 dB en 160 m y ~7,3 dB en 80 m ±1 dB cuando se iguala la condición "
+            "de suelo de referencia; profundidad de nulo y F/B en el aire son solo de "
+            "informe (sin objetivo exacto en dB)"
+        ),
+        "limitation": (
+            "El K9AY es una antena receptora pequeña con tierra; la conductividad del "
+            "suelo, la altura, la instalación y la resistencia de terminación afectan "
+            "fuertemente el nulo. El modelo de suelo finito GN 0 del analizador "
+            "(aproximación por coeficiente de reflexión) difiere de la referencia "
+            "Sommerfeld EZNEC/QST para este lazo cercano al suelo, así que no se "
+            "declaran la elevación ni la profundidad absolutas del nulo; la base se "
+            "modela a la altura de unión de la jabalina (~1 ft) con un cable corto de "
+            "tierra. No se modelan ni declaran pérdida del transformador, herraje de "
+            "choke/relés, preamplificador/figura de ruido, arreglos ni ganancia absoluta."
+        ),
+    },
+    "flag": {
+        "source": (
+            "E. W. Cunningham, K6SE, «Flags, Pennants, and Other Ground-Independent "
+            "Low Band Receiving Antennas», QST julio de 2000, págs. 34-37, reproducido "
+            "con resultados de construcción/prueba de WA1ION: Flag de 29 ft x 14 ft, "
+            "transformador de alimentación 16:1, terminación de ~900 Ω; comparación de "
+            "antenas receptoras de W8JI"
+        ),
+        "tolerance": (
+            "±5 % en la geometría publicada de 29 ft x 14 ft; relación de transformador "
+            "16:1 exacta; terminación preseteada de 900 Ω exacta; RDF modelada 7,39 dB "
+            "±2 dB para la comparación secundaria de W8JI; las profundidades de nulo "
+            "medidas son solo de informe"
+        ),
+        "limitation": (
+            "La Flag independiente de tierra es una antena receptora de banda ancha sin "
+            "ganancia absoluta publicada; el transformador 16:1 y la terminación son "
+            "ideales, y no se modelan choke de modo común, línea de alimentación, "
+            "soportes, pérdida del transformador, preamplificador/figura de ruido ni "
+            "profundidad de nulo medida. Los nulos de campo de WA1ION dependen de "
+            "geometría, altura, caja de alimentación y terminación."
+        ),
+    },
+    "pennant": {
+        "source": (
+            "E. W. Cunningham, K6SE, «Flags, Pennants, and Other Ground-Independent "
+            "Low Band Receiving Antennas», QST julio de 2000, págs. 34-37, reproducido "
+            "con resultados de construcción/prueba de WA1ION: Pennant de lado vertical "
+            "de 14 ft, lados inclinados de 29 ft 10 in, distancia al vértice de 29 ft, "
+            "transformador de alimentación 16:1, terminación de ~900 Ω; comparación de "
+            "antenas receptoras de W8JI"
+        ),
+        "tolerance": (
+            "±5 % en la geometría publicada de 14 ft/29 ft 10 in/29 ft; relación de "
+            "transformador 16:1 exacta; terminación preseteada de 900 Ω exacta; RDF "
+            "modelada 7,39 dB ±2 dB para la comparación secundaria de W8JI; las "
+            "profundidades de nulo medidas son solo de informe"
+        ),
+        "limitation": (
+            "El Pennant independiente de tierra es una antena receptora de banda ancha "
+            "sin ganancia absoluta publicada; el transformador 16:1 y la terminación "
+            "son ideales, y no se modelan choke de modo común, línea de alimentación, "
+            "soportes, pérdida del transformador, preamplificador/figura de ruido ni "
+            "profundidad de nulo medida. Los nulos de campo de WA1ION dependen de "
+            "geometría, altura, caja de alimentación y terminación."
+        ),
+    },
 }

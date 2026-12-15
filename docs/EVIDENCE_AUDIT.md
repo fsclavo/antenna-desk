@@ -16,8 +16,9 @@ A missing reference keeps the template at level C with a visible limitation.
 
 The six families in the registered post-freeze catalog wave (CW1–CW6, with the
 CW0 reference dossier) enter the catalog one at a time. Cobweb (CW1), Quagi
-(CW2) and the CW3 ZL Special/HB9CV phased beam are now implemented and have
-`evidence.py` entries; the remaining CW4–CW6 packages are recorded in
+(CW2), the CW3 ZL Special/HB9CV phased beam and the CW4 K9AY/Flag/Pennant
+terminated loops are now implemented and have `evidence.py` entries; the
+remaining CW5–CW6 packages are recorded in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
 Do not add a family here until it lands; the entry must use the actual
 implemented geometry and the reference accepted in CW0.
@@ -44,6 +45,9 @@ implemented geometry and the reference accepted in CW0.
 | `cobweb` | — | B | S. Hunt, G3TXQ, “Cobweb Antenna” (2012): five-band per-side wire, center-to-corner, and measured SWR rows at 25 ft; ARRL/MFJ-1836H EZNEC 20 m comparison is background only | ±2 % on matched band-center resonance; ±2 Ω on the ~12 Ω 20 m pre-transformer resistance; regression gate SWR ≤1.5 at the matched band center |
 | `quagi` | — | B | N6NB, “The VHF Quagi” (QST 1977) and “The Long-Boom Quagi” (QST 1978): measured 12–13 dBd (2 m 8-element) and 14–15 dBd (432 MHz 15-element) gain ranges; Cebik, “Quagi and Yagi on 2 Meters” (2001): WB4WEN 7/8-element and ARRL Handbook 7-element geometry plus modeled 2 m SWR/F/B; ARRL Antenna Book 18th ed. Table 19: 432 MHz 15-element geometry | 1 % on published dimensions; 2 m WB4WEN/Cebik direct-50 Ω SWR ≤1.9:1 across 144–148 MHz (regression accepts ≤2.0:1); 8-element F/B ≥20 dB across 144–148 MHz (accept ≥17 dB); N6NB 2 m 8-element measured gain 12–13 dBd (accept 11–14 dBd); 70 cm 15-element F/B and SWR are model baselines only |
 | `zl_special` | — | B | L. B. Cebik, “Some Notes on Two-Element Horizontal Phased Arrays” Parts 3/4 (2002) and “The HB9CV Phased Array and Gain Comparisons”: 28.5 MHz ZL Special geometry and modeled 6.34 dBi / 30.15 dB F/B; M. Steyer, DK7ZB, “HB9CV-Antennen für 2 m, 6 m und 10 m”, *Funkamateur* 12/97: construction tables | ±2 % on element lengths, spacing, and phase-line physical length; 28.5 MHz free-space gain 6.34 dBi ±1 dB and F/B 30.15 dB ±3 dB; feedpoint 20.76 + j5.70 Ω (R ±2 Ω, X ±3 Ω); HB9CV ideal-source limits only; gamma/Tee/capacitor match is not a solver accuracy claim |
+| `k9ay` | — | A (pattern/RDF) | G. Breed, K9AY, “The K9AY Terminated Loop”, *QST* 81(9), Sept 1997: 25 ft apex, ±15 ft side supports at 5 ft, 9:1 transformer, 390/560/470 Ω termination; K4IQJ/KA4PKB Dayton 2012 single-loop RDF 7.5 dB; PA3A EZNEC 160/80 m RDF; W8JI/Lewallen current/RDF cross-check | ±5 % published loop dimensions; modeled single-loop RDF 7.5 dB at 160 m and ~7.3 dB at 80 m ±1 dB when the reference ground condition is matched; null depth/F-B report-only; GN 0 finite-ground limitation documented |
+| `flag` | — | B | E. W. Cunningham, K6SE, “Flags, Pennants, and Other Ground-Independent Low Band Receiving Antennas”, *QST* July 2000, reproduced by WA1ION: 29 × 14 ft rectangle, 16:1 transformer, ~900 Ω termination; W8JI comparison | ±5 % published geometry; 16:1 ratio and 900 Ω preset exact; modeled RDF 7.39 dB ±2 dB for the secondary W8JI comparison; measured null depths report-only |
+| `pennant` | — | B | K6SE *QST* July 2000 / WA1ION: 14 ft vertical feed side, 29 ft 10 in sloping sides, 29 ft apex distance, 16:1 transformer, ~900 Ω termination; W8JI comparison | ±5 % published geometry; 16:1 ratio and 900 Ω preset exact; modeled RDF 7.39 dB ±2 dB for the secondary W8JI comparison; measured null depths report-only |
 | `hb9cv` | — | B (C feed) | Cebik/Rothammels 10 m geometry and ideal-source limits; DK7ZB 2 m/6 m/10 m construction tables | ±2 % geometry; ideal-source gain ±1 dB and F/B ±3 dB; gamma/Tee/capacitor matching and exact input impedance are explicitly not modeled or claimed |
 
 The corresponding tests are:
@@ -75,6 +79,10 @@ The corresponding tests are:
 - `tests/unit/domain/test_phased_beam.py::test_phased_beam_presets_match_the_dossier`
 - `tests/unit/domain/test_phased_beam.py::test_zl_special_transmission_line_and_matching_section_reference`
 - `tests/integration/simulation/test_phased_beam_reference.py::test_zl_special_two_source_and_transmission_line_match_cebik`
+- `tests/unit/domain/test_terminated_loop.py::test_terminated_loop_presets_match_the_dossier`
+- `tests/integration/simulation/test_terminated_loop_reference.py::test_k9ay_160_and_80_rdf_matches_reference_window`
+- `tests/integration/simulation/test_terminated_loop_reference.py::test_k9ay_termination_sweep_preserves_presets_and_null_sensitivity`
+- `tests/integration/simulation/test_terminated_loop_reference.py::test_flag_and_pennant_rdf_matches_w8ji_comparison`
 - `tests/integration/simulation/test_phased_beam_reference.py::test_hb9cv_ideal_source_pattern_limits_match_cebik`
 
 The first three rows were added on 2026-11-04; the J Pole, Slim Jim, end-fed,
@@ -231,8 +239,8 @@ published reference supplies a traceable numeric metric or measured impedance.
 
 ## Current summary
 
-- **A, reference-backed:** 4 templates.
-- **B, published/heuristic:** 30 templates.
+- **A, reference-backed:** 5 templates.
+- **B, published/heuristic:** 32 templates.
 - **C, experimental:** 15 templates, all with a documented limitation.
 
 The ZS6BKW row moved from A to B on 2026-12-14. Its 0.3 SWR band is a

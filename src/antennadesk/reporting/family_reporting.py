@@ -39,6 +39,7 @@ from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.scv import ScvParameters
 from ..domain.antennas.t2fd import T2FDParameters
+from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.transmission_line_doublet import (
     TransmissionLineDoubletParameters,
 )
@@ -98,6 +99,10 @@ from .phased_beam_reporting import (
     phased_beam_summary_rows,
 )
 from .quagi_reporting import quagi_construction_section, quagi_summary_rows
+from .terminated_loop_reporting import (
+    terminated_loop_construction_section,
+    terminated_loop_summary_rows,
+)
 from .vertical_family_reporting import (
     flower_pot_construction_section,
     flower_pot_summary_rows,
@@ -396,6 +401,16 @@ REPORTING_BUILDERS: dict[type[object], FamilyReporting] = {
         construction_section=_construction_builder(
             PhasedBeamParameters,
             phased_beam_construction_section,
+        ),
+    ),
+    TerminatedLoopParameters: FamilyReporting(
+        summary_rows=_summary_builder(
+            TerminatedLoopParameters,
+            terminated_loop_summary_rows,
+        ),
+        construction_section=_construction_builder(
+            TerminatedLoopParameters,
+            terminated_loop_construction_section,
         ),
     ),
     MoxonParameters: FamilyReporting(

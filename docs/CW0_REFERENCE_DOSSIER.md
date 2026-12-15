@@ -5,10 +5,11 @@
 - **Rule:** one source-backed package per family before that family starts.
   Every numeric value must have a source, conditions, and a tolerance. The
   packages are regression targets, not accuracy claims.
-- **Current package:** CW1 Cobweb, CW2 Quagi, and CW3 phased 2-element beam are
-  accepted and implemented below (CW2 implemented 2026-12-14; CW3 accepted and
-  implemented 2026-12-15). The CW4 K9AY/Flag/Pennant package is accepted below
-  (2026-12-15). CW5–CW6 packages are added before their family starts.
+- **Current package:** CW1 Cobweb, CW2 Quagi, the CW3 phased 2-element beam,
+  and the CW4 K9AY/Flag/Pennant terminated loops are accepted and implemented
+  below (CW2 implemented 2026-12-14; CW3 accepted and implemented 2026-12-15;
+  CW4 accepted and implemented 2026-12-15). CW5–CW6 packages are added before
+  their family starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -894,6 +895,26 @@ reference-backed metric is the K9AY single-loop RDF/directivity comparison
 beamwidth, null-angle trends, termination sensitivity and Flag/Pennant
 patterns are B; absolute gain, on-air/field null depths, preamplifier
 performance and unmodeled hardware are C.
+
+### Implementation note (2026-12-15)
+
+Implemented at schema 83 with `TerminatedLoopParameters`, `TerminatedLoopVariant`
+(`k9ay`, `flag`, `pennant`), and four published presets. The K9AY base node is
+placed 1 ft (0.3048 m) above ground per the QST construction text ("leaving a
+foot or so above ground") and a short `terminated-loop-ground` wire returns to
+z=0; the modeled corner path is therefore 81.048 ft versus the ground-level
+Figure 2 path of 81.6228 ft recorded above, and the apex/side-support heights
+remain the published 25 ft/5 ft ground-referenced values. The 1 ft base avoids
+negative-resistance failures at 1.825 MHz under the application's finite-ground
+GN 0 reflection-coefficient approximation. That GN 0 model differs from the
+EZNEC/QST Sommerfeld (`GN 2`) reference for this near-ground loop: the K9AY RDF
+regression matches the 7.5 dB/7.3 dB windows within ±1 dB, but null elevation
+and depth are report-only rather than hard gates. Flag/Pennant use canonical
+mid-side feed and opposite-side/apex termination at the published 16:1 ratio
+and 900 Ω preset; the forward direction is local +x (feedpoint side). The
+family optimizer exposes RDF, rear null depth, and F/B objectives with the
+documented 0.31 λ wire-size upper bound (the printed 85 ft wire is 0.3029 λ at
+3.505 MHz). No absolute-gain or exact-null-depth claim is made.
 
 ### Estimator
 

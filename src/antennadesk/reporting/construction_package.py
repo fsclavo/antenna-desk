@@ -13,6 +13,7 @@ from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
 )
+from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.environment.ground import GroundKind
 from ..domain.projects.construction import (
     CONSTRUCTION_CHECKLIST_KEYS,
@@ -126,7 +127,12 @@ def hardware_bom_items(
     coil_count = sum(isinstance(load, SeriesLoad) and load.inductance_h > 0.0 for load in loads)
     radial_count = int(getattr(parameters, "radial_count", 0) or 0)
     ground = getattr(parameters, "ground", None)
-    ground_rod = "1" if ground is not None and ground.kind is GroundKind.FINITE else "0"
+    ground_rod = (
+        "1"
+        if (ground is not None and ground.kind is GroundKind.FINITE)
+        or (isinstance(parameters, TerminatedLoopParameters) and parameters.is_k9ay)
+        else "0"
+    )
     phase_line_length_m = (
         sum(parameters.feed.line_length_for_level(index) for index in range(parameters.count))
         if isinstance(parameters, StackedYagiParameters)
@@ -173,6 +179,26 @@ def hardware_bom_items(
                 ),
             ]
             if isinstance(parameters, PhasedBeamParameters) and parameters.is_zl_special
+            else []
+        ),
+        *(
+            [
+                HardwareBomRow(
+                    key="termination_resistor",
+                    label="Termination resistor",
+                    quantity="1",
+                    unit="pcs",
+                    note=(
+                        f"{parameters.termination_resistance_ohm:g} Ω"
+                        + (
+                            f", X {parameters.termination_reactance_ohm:+g} Ω"
+                            if parameters.termination_reactance_ohm
+                            else ""
+                        )
+                    ),
+                ),
+            ]
+            if isinstance(parameters, TerminatedLoopParameters)
             else []
         ),
         *(

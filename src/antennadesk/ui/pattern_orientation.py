@@ -14,6 +14,7 @@ from ..domain.antennas.phased_beam import PhasedBeamParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.stacked_yagi import StackedYagiParameters
+from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
 from ..domain.antennas.yagi import YagiParameters
 
@@ -23,6 +24,7 @@ _FORWARD_AXIS_TYPES = (
     QuadBeamParameters,
     QuagiParameters,
     PhasedBeamParameters,
+    TerminatedLoopParameters,
     HexbeamParameters,
     LogPeriodicParameters,
     StackedYagiParameters,

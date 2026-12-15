@@ -49,6 +49,10 @@ from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
 from antennadesk.domain.antennas.vertical import VerticalParameters
@@ -289,6 +293,9 @@ def _parameters_for(key: str) -> object:
         "quad_beam": quad_beam_parameters(),
         "quagi": quagi_parameters(),
         "zl_special": phased_beam_parameters(PhasedBeamPreset.ZL_SPECIAL_10M),
+        "k9ay": terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M),
+        "flag": terminated_loop_parameters(TerminatedLoopPreset.FLAG_160M),
+        "pennant": terminated_loop_parameters(TerminatedLoopPreset.PENNANT_160M),
         "hb9cv": phased_beam_parameters(PhasedBeamPreset.HB9CV_10M),
         "custom": CustomAntennaParameters(
             frequency_hz=7_100_000.0,

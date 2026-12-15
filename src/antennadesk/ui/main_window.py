@@ -195,6 +195,7 @@ from ..domain.antennas.t2fd import (
     T2FD_TERMINATED_WIRE_ID,
     T2FDParameters,
 )
+from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.transmission_line import TransmissionLine
 from ..domain.antennas.transmission_line_doublet import (
     DoubletPreset,
@@ -408,6 +409,7 @@ from .widgets.stacked_yagi_form import StackedYagiForm
 from .widgets.start_page import StartPage
 from .widgets.t2fd_form import T2FDForm
 from .widgets.task_progress import TaskProgressBar, TaskProgressState
+from .widgets.terminated_loop_form import TerminatedLoopForm
 from .widgets.transmission_line_doublet_form import TransmissionLineDoubletForm
 from .widgets.trap_dipole_form import TrapDipoleForm
 from .widgets.trap_yagi_form import TrapYagiForm
@@ -1076,6 +1078,18 @@ class MainWindow(QMainWindow):
         self._phased_beam_scroll.setMinimumWidth(340)
         self._phased_beam_scroll.setMaximumWidth(520)
 
+        self._terminated_loop_form = TerminatedLoopForm(
+            self._translator,
+            self._unit_system,
+            parent=self,
+        )
+        self._terminated_loop_form.changed.connect(self._on_form_changed)
+        self._terminated_loop_scroll = QScrollArea(self)
+        self._terminated_loop_scroll.setWidgetResizable(True)
+        self._terminated_loop_scroll.setWidget(self._terminated_loop_form)
+        self._terminated_loop_scroll.setMinimumWidth(340)
+        self._terminated_loop_scroll.setMaximumWidth(520)
+
         self._log_periodic_form = LogPeriodicForm(
             self._translator,
             self._unit_system,
@@ -1263,6 +1277,11 @@ class MainWindow(QMainWindow):
                 self._phased_beam_form,
                 base_max_width=520,
             ),
+            form_panel(
+                self._terminated_loop_scroll,
+                self._terminated_loop_form,
+                base_max_width=520,
+            ),
         )
         self._form_panels = panels
         self._form_registry: dict[type[AntennaDesignParameters], FormPanel] = {
@@ -1300,6 +1319,7 @@ class MainWindow(QMainWindow):
             ZeppParameters: panels[29],
             QuagiParameters: panels[30],
             PhasedBeamParameters: panels[31],
+            TerminatedLoopParameters: panels[32],
         }
         self._update_form_panel_widths()
         self._form_bindings = self._build_form_bindings()
@@ -4704,6 +4724,8 @@ class MainWindow(QMainWindow):
             self._quagi_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, PhasedBeamParameters):
             self._phased_beam_form.mark_starting_dimensions_pristine()
+        elif isinstance(parameters, TerminatedLoopParameters):
+            self._terminated_loop_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, HexbeamParameters):
             self._hexbeam_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, DisconeParameters):
@@ -6505,6 +6527,14 @@ class MainWindow(QMainWindow):
                         phase_line_impedance_ohm=previous.phase_line_impedance_ohm,
                         phase_line_velocity_factor=previous.phase_line_velocity_factor,
                     )
+        elif isinstance(previous, TerminatedLoopParameters) and isinstance(
+            estimated, TerminatedLoopParameters
+        ):
+            if previous.variant is estimated.variant:
+                updates.update(
+                    termination_reactance_ohm=previous.termination_reactance_ohm,
+                    transformer_ratio=previous.transformer_ratio,
+                )
         elif isinstance(previous, YagiParameters) and isinstance(estimated, YagiParameters):
             updates["driven_index"] = previous.driven_index
             updates["driven_folded"] = previous.driven_folded

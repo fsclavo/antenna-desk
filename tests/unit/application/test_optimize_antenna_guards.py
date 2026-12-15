@@ -233,6 +233,8 @@ def test_bandwidth_objective_requires_a_sweep() -> None:
         (FamilyOptimizationObjective.MIN_SWR_OPERATING, {"operating_swr_rms": 1.5}),
         (FamilyOptimizationObjective.MAX_GAIN, {"max_gain_db": 8.0}),
         (FamilyOptimizationObjective.MAX_FRONT_TO_BACK, {"front_to_back_db": 20.0}),
+        (FamilyOptimizationObjective.MAX_RDF, {"rdf_db": 6.5}),
+        (FamilyOptimizationObjective.MAX_NULL_DEPTH, {"null_depth_db": 22.0}),
         (FamilyOptimizationObjective.MAX_EFFICIENCY, {"efficiency_percent": 80.0}),
         (FamilyOptimizationObjective.MAX_BANDWIDTH, {"bandwidth_hz": 100_000.0}),
     ],
@@ -455,6 +457,8 @@ def test_metrics_include_gain_front_to_back_and_efficiency() -> None:
 
     assert metrics["max_gain_db"] == pytest.approx(8.0)
     assert metrics["front_to_back_db"] == pytest.approx(22.0)
+    assert "rdf_db" in metrics
+    assert "null_depth_db" in metrics
     assert metrics["efficiency_percent"] == pytest.approx(80.0)
 
 
@@ -496,4 +500,6 @@ def test_metrics_skip_missing_gain_and_power_data() -> None:
 
     assert "max_gain_db" not in metrics
     assert "front_to_back_db" not in metrics
+    assert "rdf_db" not in metrics
+    assert "null_depth_db" not in metrics
     assert "efficiency_percent" not in metrics

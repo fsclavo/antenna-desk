@@ -21812,6 +21812,230 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "ZL Special optimizer: the reference 0.13 λ, 35 Ω RG-83 matching section is not in the solver model; feed-point SWR is direct 50 Ω SWR unless you add a project matching network.",
         Language.SPANISH: "Optimizador ZL Special: la sección de adaptación de referencia de 0,13 λ y 35 Ω RG-83 no está en el solver; la ROE del punto de alimentación es directa a 50 Ω salvo que agregues una red de adaptación al proyecto.",
     },
+    "catalog.k9ay": {
+        Language.ENGLISH: "K9AY",
+        Language.SPANISH: "K9AY",
+    },
+    "catalog.k9ay.description": {
+        Language.ENGLISH: "Grounded terminated receiving loop with a 9:1 transformer and 390/560/470 \u03a9 termination; QST 1997 geometry.",
+        Language.SPANISH: "Lazo receptor terminado con tierra, transformador 9:1 y terminaci\u00f3n de 390/560/470 \u03a9; geometr\u00eda QST 1997.",
+    },
+    "catalog.flag": {
+        Language.ENGLISH: "Flag",
+        Language.SPANISH: "Flag",
+    },
+    "catalog.flag.description": {
+        Language.ENGLISH: "Ground-independent rectangular 29 x 14 ft receiving loop with a 16:1 transformer and ~900 \u03a9 termination.",
+        Language.SPANISH: "Lazo receptor rectangular independiente de tierra de 29 x 14 ft con transformador 16:1 y terminaci\u00f3n de ~900 \u03a9.",
+    },
+    "catalog.pennant": {
+        Language.ENGLISH: "Pennant",
+        Language.SPANISH: "Pennant",
+    },
+    "catalog.pennant.description": {
+        Language.ENGLISH: "Ground-independent triangular receiving loop with a 14 ft vertical side, 29 ft 10 in sloping sides, and apex termination.",
+        Language.SPANISH: "Lazo receptor triangular independiente de tierra con lado vertical de 14 ft, lados inclinados de 29 ft 10 in y terminaci\u00f3n en el v\u00e9rtice.",
+    },
+    "catalog.evidence.terminated_loop": {
+        Language.ENGLISH: "QST 1997 K9AY geometry and modeled RDF; K6SE/WA1ION Flag/Pennant geometry and field nulls; ground/hardware limitations are explicit",
+        Language.SPANISH: "Geometr\u00eda K9AY QST 1997 y RDF modelada; geometr\u00eda y nulos de campo Flag/Pennant de K6SE/WA1ION; las limitaciones de suelo y herrajes son expl\u00edcitas",
+    },
+    "band.note.terminated_loop": {
+        Language.ENGLISH: "Receive loop; verify the termination and ground model for the current band.",
+        Language.SPANISH: "Lazo receptor; verific\u00e1 la terminaci\u00f3n y el modelo de suelo para la banda actual.",
+    },
+    "terminated_loop.title": {
+        Language.ENGLISH: "Terminated Loop Generator",
+        Language.SPANISH: "Generador de lazo terminado",
+    },
+    "terminated_loop.variant": {
+        Language.ENGLISH: "Variant",
+        Language.SPANISH: "Variante",
+    },
+    "terminated_loop.variant.k9ay": {
+        Language.ENGLISH: "K9AY (grounded quasi-delta)",
+        Language.SPANISH: "K9AY (cuasi-delta con tierra)",
+    },
+    "terminated_loop.variant.flag": {
+        Language.ENGLISH: "Flag (rectangular, ground-independent)",
+        Language.SPANISH: "Flag (rectangular, independiente de tierra)",
+    },
+    "terminated_loop.variant.pennant": {
+        Language.ENGLISH: "Pennant (triangular, ground-independent)",
+        Language.SPANISH: "Pennant (triangular, independiente de tierra)",
+    },
+    "terminated_loop.preset": {
+        Language.ENGLISH: "Reference geometry",
+        Language.SPANISH: "Geometr\u00eda de referencia",
+    },
+    "terminated_loop.preset.k9ay_160m": {
+        Language.ENGLISH: "K9AY 160 m (QST 1997, 390 \u03a9)",
+        Language.SPANISH: "K9AY 160 m (QST 1997, 390 \u03a9)",
+    },
+    "terminated_loop.preset.k9ay_80m": {
+        Language.ENGLISH: "K9AY 80 m (QST 1997, 560 \u03a9)",
+        Language.SPANISH: "K9AY 80 m (QST 1997, 560 \u03a9)",
+    },
+    "terminated_loop.preset.flag_160m": {
+        Language.ENGLISH: "Flag 160 m (K6SE 29 x 14 ft)",
+        Language.SPANISH: "Flag 160 m (geometr\u00eda K6SE 29 x 14 ft)",
+    },
+    "terminated_loop.preset.pennant_160m": {
+        Language.ENGLISH: "Pennant 160 m (K6SE 14 ft / 29 ft 10 in)",
+        Language.SPANISH: "Pennant 160 m (geometr\u00eda K6SE 14 ft / 29 ft 10 in)",
+    },
+    "terminated_loop.width": {
+        Language.ENGLISH: "Loop width / apex distance",
+        Language.SPANISH: "Ancho del lazo / distancia al v\u00e9rtice",
+    },
+    "terminated_loop.bottom_height": {
+        Language.ENGLISH: "Bottom height",
+        Language.SPANISH: "Altura inferior",
+    },
+    "terminated_loop.top_height": {
+        Language.ENGLISH: "Top height",
+        Language.SPANISH: "Altura superior",
+    },
+    "terminated_loop.side_height": {
+        Language.ENGLISH: "Side support height",
+        Language.SPANISH: "Altura de soportes laterales",
+    },
+    "terminated_loop.termination_resistance": {
+        Language.ENGLISH: "Termination resistance",
+        Language.SPANISH: "Resistencia de terminaci\u00f3n",
+    },
+    "terminated_loop.termination_reactance": {
+        Language.ENGLISH: "Termination reactance (series)",
+        Language.SPANISH: "Reactancia de terminaci\u00f3n (serie)",
+    },
+    "terminated_loop.transformer_ratio": {
+        Language.ENGLISH: "Feed transformer",
+        Language.SPANISH: "Transformador de alimentaci\u00f3n",
+    },
+    "terminated_loop.load_reference": {
+        Language.ENGLISH: "Load reference geometry",
+        Language.SPANISH: "Cargar geometr\u00eda de referencia",
+    },
+    "terminated_loop.termination": {
+        Language.ENGLISH: "Termination",
+        Language.SPANISH: "Terminaci\u00f3n",
+    },
+    "terminated_loop.vertical_height": {
+        Language.ENGLISH: "Vertical height",
+        Language.SPANISH: "Altura vertical",
+    },
+    "terminated_loop.geometry": {
+        Language.ENGLISH: "{variant} \u00b7 width {width} {unit} \u00b7 bottom {bottom} {unit} \u00b7 top {top} {unit} \u00b7 termination {termination} \u00b7 transformer {transformer}",
+        Language.SPANISH: "{variant} \u00b7 ancho {width} {unit} \u00b7 inferior {bottom} {unit} \u00b7 superior {top} {unit} \u00b7 terminaci\u00f3n {termination} \u00b7 transformador {transformer}",
+    },
+    "terminated_loop.hint": {
+        Language.ENGLISH: "Start from the QST 1997 K9AY or the K6SE/WA1ION Flag or Pennant. K9AY is grounded at the base with a 9:1 transformer; Flag and Pennant are ground-independent with a 16:1 transformer. The termination R/X, transformer, and supports are ideal; common-mode chokes, relay hardware, and feed line are not modeled.",
+        Language.SPANISH: "Empez\u00e1 con el K9AY de QST 1997 o el Flag/Pennant de K6SE/WA1ION. El K9AY est\u00e1 conectado a tierra en la base con transformador 9:1; Flag y Pennant son independientes de tierra con transformador 16:1. La terminaci\u00f3n R/X, el transformador y los soportes son ideales; los chokes de modo com\u00fan, el herraje de rel\u00e9s y la l\u00ednea de alimentaci\u00f3n no se modelan.",
+    },
+    "terminated_loop.evidence": {
+        Language.ENGLISH: "Evidence A/B: QST 1997 and independent models give K9AY RDF 7.3-7.5 dB and geometry; K6SE/WA1ION give Flag/Pennant geometry and field nulls. Absolute gain and exact null depth are not claimed; finite-ground behavior is a documented limitation.",
+        Language.SPANISH: "Evidencia A/B: QST 1997 y modelos independientes dan RDF K9AY de 7,3-7,5 dB y geometr\u00eda; K6SE/WA1ION dan geometr\u00eda y nulos de campo Flag/Pennant. No se declara ganancia absoluta ni profundidad exacta de nulo; el comportamiento sobre suelo finito es una limitaci\u00f3n documentada.",
+    },
+    "terminated_loop.geometry_note": {
+        Language.ENGLISH: "Vertical-plane terminated loop; the feed and termination are marked, the transformer/load are ideal, and ground/hardware coupling is not modeled.",
+        Language.SPANISH: "Lazo terminado en plano vertical; se marcan alimentaci\u00f3n y terminaci\u00f3n, el transformador/carga son ideales y el acoplamiento con suelo/herrajes no est\u00e1 modelado.",
+    },
+    "help.terminated_loop.variant": {
+        Language.ENGLISH: "Choose the grounded K9AY quasi-delta, the ground-independent Flag rectangle, or the Pennant triangle.",
+        Language.SPANISH: "Eleg\u00ed el cuasi-delta K9AY con tierra, el rect\u00e1ngulo Flag independiente de tierra o el tri\u00e1ngulo Pennant.",
+    },
+    "help.terminated_loop.preset": {
+        Language.ENGLISH: "Select a published QST/K6SE reference geometry and load it at its anchor frequency.",
+        Language.SPANISH: "Eleg\u00ed una geometr\u00eda de referencia publicada QST/K6SE y cargala en su frecuencia de referencia.",
+    },
+    "help.terminated_loop.load_reference": {
+        Language.ENGLISH: "Reload the selected reference geometry at the current frequency; keep installation fields.",
+        Language.SPANISH: "Recarg\u00e1 la geometr\u00eda de referencia elegida en la frecuencia actual; conserv\u00e1 los campos de instalaci\u00f3n.",
+    },
+    "help.terminated_loop.width": {
+        Language.ENGLISH: "K9AY side-to-side span, Flag width, or Pennant apex distance from the vertical feed side.",
+        Language.SPANISH: "Luz entre soportes laterales K9AY, ancho Flag o distancia del v\u00e9rtice Pennant al lado vertical de alimentaci\u00f3n.",
+    },
+    "help.terminated_loop.bottom_height": {
+        Language.ENGLISH: "Height of the loop base or bottom wire above ground.",
+        Language.SPANISH: "Altura de la base o del hilo inferior del lazo sobre el suelo.",
+    },
+    "help.terminated_loop.top_height": {
+        Language.ENGLISH: "Height of the K9AY apex or Flag/Pennant top wire above ground.",
+        Language.SPANISH: "Altura del v\u00e9rtice K9AY o del hilo superior Flag/Pennant sobre el suelo.",
+    },
+    "help.terminated_loop.side_height": {
+        Language.ENGLISH: "K9AY side-support corner height above ground; only used by the K9AY variant.",
+        Language.SPANISH: "Altura de los soportes laterales K9AY sobre el suelo; solo se usa en la variante K9AY.",
+    },
+    "help.terminated_loop.termination_resistance": {
+        Language.ENGLISH: "Series termination resistance at the opposite loop end; QST values are 390 \u03a9 for 160 m, 560 \u03a9 for 80 m, and 470 \u03a9 compromise; Flag/Pennant typically use about 900 \u03a9.",
+        Language.SPANISH: "Resistencia serie de terminaci\u00f3n en el extremo opuesto del lazo; los valores QST son 390 \u03a9 para 160 m, 560 \u03a9 para 80 m y 470 \u03a9 de compromiso; Flag/Pennant suelen usar unos 900 \u03a9.",
+    },
+    "help.terminated_loop.termination_reactance": {
+        Language.ENGLISH: "Optional series termination reactance, positive inductive or negative capacitive, realized as an ideal L or C at the design frequency.",
+        Language.SPANISH: "Reactancia serie opcional de terminaci\u00f3n, positiva inductiva o negativa capacitiva, realizada como L o C ideal en la frecuencia de dise\u00f1o.",
+    },
+    "help.terminated_loop.transformer_ratio": {
+        Language.ENGLISH: "Ideal antenna-to-line impedance ratio at the feed: 9:1 for K9AY and 16:1 for Flag/Pennant; transformer loss is not modeled.",
+        Language.SPANISH: "Relaci\u00f3n ideal de impedancia antena-l\u00ednea en la alimentaci\u00f3n: 9:1 para K9AY y 16:1 para Flag/Pennant; la p\u00e9rdida del transformador no est\u00e1 modelada.",
+    },
+    "source.k9ay.terminated_loop.qst_1997": {
+        Language.ENGLISH: "K9AY \u2014 The K9AY Terminated Loop (QST, September 1997)",
+        Language.SPANISH: "K9AY \u2014 El lazo terminado K9AY (QST, septiembre de 1997)",
+    },
+    "source.pa3a.k9ay.eznec": {
+        Language.ENGLISH: "PA3A \u2014 Antenna design with EZNEC (K9AY model)",
+        Language.SPANISH: "PA3A \u2014 Dise\u00f1o de antenas con EZNEC (modelo K9AY)",
+    },
+    "source.k6se.flag_pennant.qst_2000": {
+        Language.ENGLISH: "K6SE \u2014 Flags, Pennants, and Other Ground-Independent Low Band Receiving Antennas (QST, July 2000)",
+        Language.SPANISH: "K6SE \u2014 Banderas, gallardetes y otras antenas receptoras de banda baja independientes de tierra (QST, julio de 2000)",
+    },
+    "estimator.assumption.terminated_loop_broadband": {
+        Language.ENGLISH: "published K9AY/Flag/Pennant dimensions are retained across 1.8-4.0 MHz; receiving loops are broadband",
+        Language.SPANISH: "las dimensiones publicadas K9AY/Flag/Pennant se retienen entre 1,8 y 4,0 MHz; los lazos receptores son de banda ancha",
+    },
+    "estimator.assumption.terminated_loop_published_radius": {
+        Language.ENGLISH: "conductor radius stays at the published or standard wire default; transformer and termination are ideal",
+        Language.SPANISH: "el radio del conductor mantiene el valor publicado o est\u00e1ndar; el transformador y la terminaci\u00f3n son ideales",
+    },
+    "estimator.warning.terminated_loop_out_of_range": {
+        Language.ENGLISH: "outside the published 1.8-4.0 MHz receiving-loop reference range; scaled geometry is heuristic",
+        Language.SPANISH: "fuera del rango de referencia publicado de 1,8-4,0 MHz para lazos receptores; la geometr\u00eda escalada es heur\u00edstica",
+    },
+    "optimize.max_rdf_objective": {
+        Language.ENGLISH: "Maximize receiving directivity (RDF)",
+        Language.SPANISH: "Maximizar directividad de recepci\u00f3n (RDF)",
+    },
+    "optimize.max_null_depth_objective": {
+        Language.ENGLISH: "Maximize rear null depth",
+        Language.SPANISH: "Maximizar profundidad del nulo trasero",
+    },
+    "optimize.context.terminated_loop": {
+        Language.ENGLISH: "Terminated-loop optimizer: the transformer and series termination are ideal; the loop wire length is constrained to the documented 0.31 \u03bb size limit and termination power/choke hardware are not modeled.",
+        Language.SPANISH: "Optimizador de lazo terminado: el transformador y la terminaci\u00f3n serie son ideales; el largo del hilo se limita al criterio documentado de 0,31 \u03bb y la potencia de terminaci\u00f3n y los chokes no est\u00e1n modelados.",
+    },
+    "optimize.constraint.terminated_loop_height": {
+        Language.ENGLISH: "The terminated loop top height must exceed its bottom height.",
+        Language.SPANISH: "La altura superior del lazo terminado debe superar la altura inferior.",
+    },
+    "optimize.constraint.terminated_loop_side_height": {
+        Language.ENGLISH: "The K9AY side support height must lie between the base and top heights.",
+        Language.SPANISH: "La altura de los soportes laterales K9AY debe quedar entre las alturas de base y superior.",
+    },
+    "optimize.constraint.terminated_loop_size": {
+        Language.ENGLISH: "The loop wire length exceeds the documented 0.31 lambda receiving-loop size limit.",
+        Language.SPANISH: "El largo del hilo del lazo supera el l\u00edmite documentado de 0,31 lambda para lazos receptores.",
+    },
+    "optimize.rdf": {
+        Language.ENGLISH: "RDF",
+        Language.SPANISH: "RDF",
+    },
+    "optimize.null_depth": {
+        Language.ENGLISH: "Rear null depth",
+        Language.SPANISH: "Profundidad del nulo trasero",
+    },
 }
 
 

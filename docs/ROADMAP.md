@@ -6,8 +6,8 @@ trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
 behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
 track lands; see [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md).
-A bounded post-freeze six-family wave is registered in the backlog; it is not
-active.
+A bounded post-freeze six-family wave is active in the backlog: CW1–CW4 are
+done and CW5–CW6 await their accepted reference packages.
 **Scope:** product direction, milestones, the ordered antenna expansion
 backlog, and the 1.0 trust/1.1 station/1.2 site tracks. The active execution
 queue is
@@ -44,7 +44,8 @@ tolerance.
 ## Current state
 
 **Latest published release:** `0.25.0` (2026-12-15) with the CW3 phased
-two-element beam (schema 82), on top of 0.24.0's CW2 Quagi (schema 81) and
+two-element beam (schema 82); the development tree adds CW4 K9AY/Flag/Pennant
+terminated loops at schema 83, on top of 0.24.0's CW2 Quagi (schema 81) and
 0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb shipped in
 0.22.0). The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
@@ -73,8 +74,9 @@ Completed:
   loop polygon correction calibrated with NEC-2. The trap dipole and T2FD use
   starting-dimension helpers in their editors instead.
 - Family-specific optimization descriptors with a joint deterministic hybrid
-  engine, target impedance, gain, front-to-back, efficiency, bandwidth, and
-  weighted multi-objective scores, all typed geometry/feed/load variables,
+  engine, target impedance, gain, front-to-back, receiving directivity (RDF),
+  rear null depth, efficiency, bandwidth, and weighted multi-objective scores,
+  all typed geometry/feed/load variables,
   explicit unavailable reasons, and no generic fallback.
 - Yagi element optimization: every element length, every inter-element gap,
   height, folded spacing when enabled, and beta/hairpin dimensions when
@@ -165,7 +167,7 @@ Completed:
   work, the QA1–QA3 test-strength baseline, PF3 lazy pattern loading, and the
   UX73 desktop identity fix, and the QG1–QG3/UX83/PF5/EV1 quality and
   robustness work. The per-release detail lives in
-  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 82.
+  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 83.
 
 Deferred:
 
@@ -416,7 +418,7 @@ is a variant with the feed limitation; the Cobweb is 5-band first.
 | CW1 | Cobweb | G3TXQ 5-band primary; G3TPW deferred; optional 6 m later | L | P1 | B for dimensions/SWR/pattern; C for absolute gain and inter-band coupling | done 2026-12-12 |
 | CW2 | Quagi | 2 m 7/8-element; 432 MHz 15-element | M | P1 | A/B for measured gain; B for F/B/SWR/pattern | done 2026-12-14 |
 | CW3 | Phased 2-element beam | ZL Special primary; HB9CV variant with feed limitation | M–L | P2 | B for ZL Special; C for HB9CV feed | done 2026-12-15 |
-| CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | B/A for pattern/RDF/null; C for absolute gain | pending |
+| CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | B/A for pattern/RDF/null; C for absolute gain | done 2026-12-15 |
 | CW5 | Trapped multiband vertical | generic 2–4 band; ideal traps; radial screen | L–XL | P3 | B/C for SWR/R/X; C for gain/pattern/trap loss | pending |
 | CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M–L | P3 | B/A for CP/AR/gain; C for harness | pending |
 
@@ -735,9 +737,11 @@ Release track:
    shipped QG1–QG3, UX83, PF5, and EV1 with schema 80; gate: 6,141 passed,
    1 skipped. `v0.22.0` shipped CW1 Cobweb. PF4, FD1–FD5, UX81, AQ1–AQ9, and
    UX74–UX80 are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10
-   decision are done (bounded per-layer registries). The CW4–CW6 reference
-   packages are required before those families start. There is no committed
-   date after 0.25.0.
+   decision are done (bounded per-layer registries). CW4 K9AY/Flag/Pennant is
+   implemented in the development tree at schema 83 (full gate: 6,482 passed,
+   1 skipped; all 31 coverage floors passed at 89.75% total; 236 solver-marked
+   tests passed); the CW5–CW6 reference packages are required before those
+   families start. There is no committed date after 0.25.0.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

@@ -41,6 +41,7 @@ from antennadesk.domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
 )
+from antennadesk.domain.antennas.terminated_loop import terminated_loop_parameters
 from antennadesk.domain.antennas.transmission_line_doublet import (
     DoubletPreset,
     doublet_starting_parameters,
@@ -161,6 +162,7 @@ def _samples() -> list[object]:
         ),
         quagi_parameters(frequency_hz=146_000_000.0, height_m=4.0),
         phased_beam_parameters(frequency_hz=28_500_000.0, height_m=10.0),
+        terminated_loop_parameters(),
         YagiParameters(
             frequency_hz=14_100_000.0,
             elements=(

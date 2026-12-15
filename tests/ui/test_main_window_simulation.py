@@ -1043,6 +1043,25 @@ def test_phased_beam_simulation_spec_covers_the_band_sweep(
     assert spec.segmentation.wire_segments is not None
 
 
+def test_terminated_loop_simulation_spec_covers_the_band_sweep(
+    window: MainWindow,
+) -> None:
+    from antennadesk.domain.antennas.terminated_loop import (
+        TerminatedLoopPreset,
+        terminated_loop_parameters,
+    )
+
+    parameters = terminated_loop_parameters(TerminatedLoopPreset.FLAG_160M)
+
+    spec = window._typed_simulation_spec(parameters)
+
+    assert spec.frequency_plan.start_hz == pytest.approx(1_825_000.0 * 0.95)
+    assert spec.frequency_plan.stop_hz == pytest.approx(1_825_000.0 * 1.05)
+    assert spec.feed_transformer_ratio == pytest.approx(16.0)
+    assert spec.far_field.enabled is True
+    assert spec.segmentation.wire_segments is not None
+
+
 def test_yagi_specs_include_the_folded_transformer(window: MainWindow) -> None:
     from antennadesk.domain.antennas.yagi import nbs_five_element
 

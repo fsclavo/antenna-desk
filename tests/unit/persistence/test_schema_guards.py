@@ -43,6 +43,7 @@ from antennadesk.domain.antennas.scv import (
 )
 from antennadesk.domain.antennas.stacked_yagi import ANTENNA_TYPE_STACKED_YAGI
 from antennadesk.domain.antennas.t2fd import ANTENNA_TYPE_T2FD
+from antennadesk.domain.antennas.terminated_loop import ANTENNA_TYPE_TERMINATED_LOOP
 from antennadesk.domain.antennas.transmission_line_doublet import (
     ANTENNA_TYPE_G5RV,
     ANTENNA_TYPE_ZS6BKW,
@@ -95,6 +96,7 @@ DECLARED_TYPES = (
     ANTENNA_TYPE_G5RV,
     ANTENNA_TYPE_ZS6BKW,
     ANTENNA_TYPE_ZEPP,
+    ANTENNA_TYPE_TERMINATED_LOOP,
     ANTENNA_TYPE_CUSTOM,
 )
 

@@ -27,6 +27,12 @@ from antennadesk.domain.antennas.quagi import (
     QuagiPreset,
     quagi_parameters,
 )
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopParameters,
+    TerminatedLoopPreset,
+    TerminatedLoopVariant,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiParameters
 from antennadesk.domain.design import (
@@ -161,6 +167,67 @@ def test_phased_beam_estimate_is_heuristic_outside_published_anchors() -> None:
     assert estimate.parameters.variant is PhasedBeamVariant.ZL_SPECIAL
     assert estimate.confidence is Confidence.HEURISTIC
     assert "estimator.warning.phased_beam_out_of_range" in estimate.warnings
+
+
+def test_terminated_loop_estimate_uses_published_anchors_and_variants() -> None:
+    k9ay = estimate_intent(_intent("terminated_loop", 1_825_000.0, terminated_loop_variant="k9ay"))
+    assert isinstance(k9ay.parameters, TerminatedLoopParameters)
+    reference = terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+    assert k9ay.parameters.variant is TerminatedLoopVariant.K9AY
+    assert k9ay.parameters.width_m == pytest.approx(reference.width_m)
+    assert k9ay.parameters.height_m == pytest.approx(reference.height_m)
+    assert k9ay.parameters.termination_resistance_ohm == pytest.approx(390.0)
+    assert k9ay.parameters.transformer_ratio == pytest.approx(9.0)
+    assert k9ay.confidence is Confidence.REFERENCE_SCALED
+    assert k9ay.method_id == "terminated_loop.published_reference_scaled"
+    assert "k9ay.terminated_loop.qst_1997" in k9ay.source_ids
+    assert "pa3a.k9ay.eznec" in k9ay.source_ids
+    assert "estimator.assumption.terminated_loop_broadband" in k9ay.assumptions
+    assert "estimator.assumption.terminated_loop_published_radius" in k9ay.assumptions
+    assert "estimator.warning.terminated_loop_out_of_range" not in k9ay.warnings
+
+    k9ay80 = estimate_intent(_intent("terminated_loop", 3_505_000.0))
+    assert isinstance(k9ay80.parameters, TerminatedLoopParameters)
+    assert k9ay80.parameters.width_m == pytest.approx(reference.width_m)
+    assert k9ay80.parameters.termination_resistance_ohm == pytest.approx(560.0)
+    assert k9ay80.confidence is Confidence.REFERENCE_SCALED
+
+    flag = estimate_intent(_intent("terminated_loop", 1_825_000.0, terminated_loop_variant="flag"))
+    assert isinstance(flag.parameters, TerminatedLoopParameters)
+    assert flag.parameters.variant is TerminatedLoopVariant.FLAG
+    assert flag.parameters.width_m == pytest.approx(29.0 * 0.3048)
+    assert flag.parameters.termination_resistance_ohm == pytest.approx(900.0)
+    assert flag.parameters.transformer_ratio == pytest.approx(16.0)
+    assert flag.source_ids == ("k6se.flag_pennant.qst_2000",)
+    assert flag.confidence is Confidence.REFERENCE_SCALED
+
+    pennant = estimate_intent(
+        _intent("terminated_loop", 3_505_000.0, terminated_loop_variant="pennant")
+    )
+    assert isinstance(pennant.parameters, TerminatedLoopParameters)
+    assert pennant.parameters.variant is TerminatedLoopVariant.PENNANT
+    assert pennant.parameters.loop_wire_length_m == pytest.approx(
+        terminated_loop_parameters(TerminatedLoopPreset.PENNANT_160M).loop_wire_length_m
+    )
+    assert pennant.parameters.bottom_height_m >= 2.0
+
+
+def test_terminated_loop_estimate_is_heuristic_outside_the_reference_band() -> None:
+    estimate = estimate_intent(
+        _intent(
+            "terminated_loop",
+            7_100_000.0,
+            terminated_loop_variant="k9ay",
+            height_m=12.0,
+        )
+    )
+    assert isinstance(estimate.parameters, TerminatedLoopParameters)
+    assert estimate.confidence is Confidence.HEURISTIC
+    assert "estimator.warning.terminated_loop_out_of_range" in estimate.warnings
+    assert "estimator.assumption.height_and_ground" in estimate.assumptions
+    assert estimate.tolerance_m == pytest.approx(estimate.parameters.width_m * 0.10)
+    reference = terminated_loop_parameters(TerminatedLoopPreset.K9AY_80M)
+    assert estimate.parameters.width_m == pytest.approx(reference.width_m * 3.505 / 7.1)
 
 
 def test_quagi_estimate_scales_the_published_2m_and_70cm_references() -> None:
@@ -604,6 +671,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         quad_beam,
         quagi,
         ringo,
+        terminated_loop,
         vertical,
         yagi,
     )
@@ -622,6 +690,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         quad_beam,
         quagi,
         ringo,
+        terminated_loop,
         vertical,
         yagi,
     )
@@ -660,6 +729,9 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         ("moxon", 14_170_000.0, {}),
         ("hexbeam", 14_184_000.0, {}),
         ("t2fd", 7_100_000.0, {"highest_frequency_hz": 30_000_000.0}),
+        ("terminated_loop", 1_825_000.0, {}),
+        ("terminated_loop", 3_505_000.0, {"terminated_loop_variant": "flag"}),
+        ("terminated_loop", 1_825_000.0, {"terminated_loop_variant": "pennant"}),
     ],
 )
 def test_every_supported_estimator_produces_a_valid_antenna(
@@ -868,6 +940,7 @@ def test_estimator_type_for_the_current_template() -> None:
     quagi = estimate_intent(_intent("quagi")).parameters
     phased_beam = estimate_intent(_intent("phased_beam", 28_500_000.0)).parameters
     hexbeam = estimate_intent(_intent("hexbeam")).parameters
+    terminated_loop = estimate_intent(_intent("terminated_loop", 1_825_000.0)).parameters
 
     assert estimator_type_for(ringo) == "ringo"
     assert estimator_type_for(flower_pot) == "flower_pot"
@@ -876,11 +949,13 @@ def test_estimator_type_for_the_current_template() -> None:
     assert estimator_type_for(quagi) == "quagi"
     assert estimator_type_for(phased_beam) == "phased_beam"
     assert estimator_type_for(hexbeam) == "hexbeam"
+    assert estimator_type_for(terminated_loop) == "terminated_loop"
     assert supports_estimation(ringo) is True
     assert supports_estimation(quad_beam) is True
     assert supports_estimation(quagi) is True
     assert supports_estimation(phased_beam) is True
     assert supports_estimation(hexbeam) is True
+    assert supports_estimation(terminated_loop) is True
 
 
 def test_loaded_vertical_has_no_frequency_first_estimator() -> None:

@@ -144,6 +144,11 @@ from ..domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ..domain.antennas.t2fd import ANTENNA_TYPE_T2FD, T2FDParameters
+from ..domain.antennas.terminated_loop import (
+    ANTENNA_TYPE_TERMINATED_LOOP,
+    TerminatedLoopParameters,
+    TerminatedLoopVariant,
+)
 from ..domain.antennas.transmission_line import TransmissionLine
 from ..domain.antennas.transmission_line_doublet import (
     ANTENNA_TYPE_G5RV,
@@ -727,6 +732,22 @@ class PhasedBeamParametersPayload(StrictModel):
     phase_line_length_m: float | None = Field(default=None, gt=0.0)
     ideal_source_amplitude_ratio: float = Field(default=0.92, gt=0.0)
     ideal_source_phase_deg: float = -44.0
+    material: MaterialPayload
+    ground: GroundPayload
+
+
+class TerminatedLoopParametersPayload(StrictModel):
+    variant: TerminatedLoopVariant
+    frequency_hz: float = Field(gt=0.0)
+    width_m: float = Field(gt=0.0)
+    height_m: float = Field(gt=0.0)
+    bottom_height_m: float = Field(default=0.3048, ge=0.0)
+    side_corner_height_m: float | None = Field(default=None, gt=0.0)
+    azimuth_deg: float = Field(default=0.0, ge=0.0, lt=360.0)
+    termination_resistance_ohm: float = Field(default=470.0, gt=0.0)
+    termination_reactance_ohm: float = 0.0
+    transformer_ratio: float = Field(default=9.0, gt=0.0)
+    wire_radius_m: float = Field(default=0.001, gt=0.0)
     material: MaterialPayload
     ground: GroundPayload
 
@@ -1382,6 +1403,7 @@ ParameterPayload = (
     | QuadBeamParametersPayload
     | QuagiParametersPayload
     | PhasedBeamParametersPayload
+    | TerminatedLoopParametersPayload
     | JPoleParametersPayload
     | RingoParametersPayload
     | FlowerPotParametersPayload
@@ -2193,6 +2215,26 @@ def _phased_beam_parameters_from_domain(
         phase_line_length_m=value.phase_line_length_m,
         ideal_source_amplitude_ratio=value.ideal_source_amplitude_ratio,
         ideal_source_phase_deg=value.ideal_source_phase_deg,
+        material=_material_from_domain(value.material),
+        ground=_ground_from_domain(value.ground),
+    )
+
+
+def _terminated_loop_parameters_from_domain(
+    value: TerminatedLoopParameters,
+) -> TerminatedLoopParametersPayload:
+    return TerminatedLoopParametersPayload(
+        variant=value.variant,
+        frequency_hz=value.frequency_hz,
+        width_m=value.width_m,
+        height_m=value.height_m,
+        bottom_height_m=value.bottom_height_m,
+        side_corner_height_m=value.side_corner_height_m,
+        azimuth_deg=value.azimuth_deg,
+        termination_resistance_ohm=value.termination_resistance_ohm,
+        termination_reactance_ohm=value.termination_reactance_ohm,
+        transformer_ratio=value.transformer_ratio,
+        wire_radius_m=value.wire_radius_m,
         material=_material_from_domain(value.material),
         ground=_ground_from_domain(value.ground),
     )
@@ -3637,6 +3679,26 @@ def _phased_beam_parameters_to_domain(
     )
 
 
+def _terminated_loop_parameters_to_domain(
+    value: TerminatedLoopParametersPayload,
+) -> TerminatedLoopParameters:
+    return TerminatedLoopParameters(
+        variant=value.variant,
+        frequency_hz=value.frequency_hz,
+        width_m=value.width_m,
+        height_m=value.height_m,
+        bottom_height_m=value.bottom_height_m,
+        side_corner_height_m=value.side_corner_height_m,
+        azimuth_deg=value.azimuth_deg,
+        termination_resistance_ohm=value.termination_resistance_ohm,
+        termination_reactance_ohm=value.termination_reactance_ohm,
+        transformer_ratio=value.transformer_ratio,
+        wire_radius_m=value.wire_radius_m,
+        material=_material_to_domain(value.material),
+        ground=_ground_to_domain(value.ground),
+    )
+
+
 def _hexbeam_parameters_to_domain(
     value: HexbeamParametersPayload,
 ) -> HexbeamParameters:
@@ -4217,6 +4279,15 @@ _PARAMETER_PAYLOAD_REGISTRATIONS: tuple[_ParameterPayloadRegistration, ...] = (
         _phased_beam_parameters_from_domain,
         lambda payload, _antenna_type: _phased_beam_parameters_to_domain(payload),
         _constant_antenna_type(ANTENNA_TYPE_PHASED_BEAM),
+    ),
+    _variant_registration(
+        TerminatedLoopParameters,
+        TerminatedLoopParametersPayload,
+        "terminated loop",
+        (ANTENNA_TYPE_TERMINATED_LOOP,),
+        _terminated_loop_parameters_from_domain,
+        lambda payload, _antenna_type: _terminated_loop_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_TERMINATED_LOOP),
     ),
     _variant_registration(
         JPoleParameters,

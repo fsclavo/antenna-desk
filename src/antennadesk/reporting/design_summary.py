@@ -34,6 +34,7 @@ from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
 )
+from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.transmission_line import TransmissionLine
 from ..domain.antennas.wilkinson_tolerance import analyze_stacked_yagi_tolerances
 from ..domain.antennas.yagi import YagiParameters
@@ -81,6 +82,8 @@ def design_evidence_rows(
     entry_key = design.antenna_type
     if isinstance(design.parameters, PhasedBeamParameters):
         entry_key = "zl_special" if design.parameters.is_zl_special else "hb9cv"
+    if isinstance(design.parameters, TerminatedLoopParameters):
+        entry_key = design.parameters.variant.value
     if isinstance(design.parameters, EndFedParameters):
         entry_key = {
             EndFedPreset.SHORTENED_80_10: "shortened_endfed_80_10",

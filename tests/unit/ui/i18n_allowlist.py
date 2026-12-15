@@ -148,5 +148,11 @@ SAME_TRANSLATION_ALLOWLIST = frozenset(
         "φ={phi}°",
         "—",
         "≤ -{floor} dB",
+        "K9AY",
+        "Flag",
+        "Pennant",
+        "RDF",
+        "K9AY 160 m (QST 1997, 390 Ω)",
+        "K9AY 80 m (QST 1997, 560 Ω)",
     }
 )

@@ -59,6 +59,7 @@ from antennadesk.ui.widgets.ringo_form import RingoForm
 from antennadesk.ui.widgets.scv_form import ScvForm
 from antennadesk.ui.widgets.stacked_yagi_form import StackedYagiForm
 from antennadesk.ui.widgets.t2fd_form import T2FDForm
+from antennadesk.ui.widgets.terminated_loop_form import TerminatedLoopForm
 from antennadesk.ui.widgets.transmission_line_doublet_form import (
     TransmissionLineDoubletForm,
 )
@@ -86,6 +87,7 @@ FORM_TYPES: tuple[type[QWidget], ...] = (
     QuadBeamForm,
     QuagiForm,
     PhasedBeamForm,
+    TerminatedLoopForm,
     RingoForm,
     ScvForm,
     StackedYagiForm,

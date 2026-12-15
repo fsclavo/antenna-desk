@@ -57,6 +57,10 @@ from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
 from antennadesk.domain.antennas.vertical import VerticalParameters
@@ -696,6 +700,54 @@ def _cases() -> tuple[FamilyCase, ...]:
             ),
         ),
         FamilyCase(
+            "k9ay",
+            terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M),
+            "terminated_loop",
+            5,
+            GeometryViewMode.ELEVATION,
+            (
+                "K9AY",
+                "variant k9ay",
+                "loop width / apex distance 9.14 m",
+                "bottom height 0.30 m",
+                "top height 7.62 m",
+                "termination 390",
+                "feed transformer ratio 9:1",
+            ),
+        ),
+        FamilyCase(
+            "flag",
+            terminated_loop_parameters(TerminatedLoopPreset.FLAG_160M),
+            "terminated_loop",
+            4,
+            GeometryViewMode.ELEVATION,
+            (
+                "Flag",
+                "variant flag",
+                "loop width / apex distance 8.84 m",
+                "bottom height 2.00 m",
+                "top height 6.27 m",
+                "termination 900",
+                "feed transformer ratio 16:1",
+            ),
+        ),
+        FamilyCase(
+            "pennant",
+            terminated_loop_parameters(TerminatedLoopPreset.PENNANT_160M),
+            "terminated_loop",
+            3,
+            GeometryViewMode.ELEVATION,
+            (
+                "Pennant",
+                "variant pennant",
+                "loop width / apex distance 8.84 m",
+                "bottom height 2.00 m",
+                "top height 6.27 m",
+                "termination 900",
+                "feed transformer ratio 16:1",
+            ),
+        ),
+        FamilyCase(
             "beverage",
             beverage_parameters(frequency_hz=7_100_000.0, length_m=42.0),
             "beverage",
@@ -984,6 +1036,7 @@ def test_every_domain_antenna_type_has_a_presentation_family() -> None:
         scv,
         stacked_yagi,
         t2fd,
+        terminated_loop,
         vertical,
         yagi,
     )
@@ -1008,6 +1061,7 @@ def test_every_domain_antenna_type_has_a_presentation_family() -> None:
         scv,
         stacked_yagi,
         t2fd,
+        terminated_loop,
         vertical,
         yagi,
     )

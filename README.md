@@ -13,14 +13,15 @@ electromagnetic engine.
 schema 82) with the CW3 phased two-element beam, on top of 0.24.0's CW2 Quagi
 and the quality gates QG1–QG3, report/units and screen-fit fixes UX83,
 recovery hardening PF5, and evidence/convergence alignment EV1. The current
-development schema is `82`; release status is tracked in
+development schema is `83` with the CW4 K9AY/Flag/Pennant terminated
+receiving loops implemented for the next release; release status is tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
 Native AppImage, Debian, and Windows packages include `nec2c` and the optional
 experimental MoMWire worker. `nec2c` remains the default. Signing is optional
 and deferred for later releases. Center-fed
 dipoles, folded dipoles, Cobwebs, trap dipoles, T2FDs, vertical and horizontal loops,
-magnetic loops, custom wires, Yagis, Moxon, Quagis, ZL Special/HB9CV phased beams, log-periodic arrays, fan dipoles,
+magnetic loops, custom wires, Yagis, Moxon, Quagis, ZL Special/HB9CV phased beams, K9AY/Flag/Pennant terminated receiving loops, log-periodic arrays, fan dipoles,
 inverted-Vs, inverted-Ls, OCFDs, end-fed wires, slopers, random wires, doublets,
 J Poles, Slim Jims, Ringos, Flower Pots, half squares, bobtail curtains,
 biquads, double biquads, Beverage receiving wires, loaded/linked dipoles,
@@ -29,7 +30,7 @@ Yagi and Moxon arrays support horizontal or vertical polarization with a
 horizontal boom, plus optional folded driven elements and beta/hairpin
 matching stubs. The log-periodic array uses a straight-element τ/σ geometry and
 a transposed phase-line feed; its starting design is the published Cebik 10 m
-reference. Projects use a versioned ZIP container with schema 82, per-entry
+reference. Projects use a versioned ZIP container with schema 83, per-entry
 validation, deterministic writes, and no legacy reader. VNA CSV import
 and measured/simulated comparison are available. A source-backed materials
 reference covers wire, coax, ferrite, and insulators, and coax presets can
@@ -166,7 +167,7 @@ truth for each topic, every ADR, and the archived plans.
   10°, 5°, 2°, or 1°.
 - Save/open of versioned `.antennadesk` ZIP containers with multiple design
   variants, lazy run loading, design-only recovery, and a save-design-only
-  action. The current development schema is `82`; gzip, plain JSON, and older
+  action. The current development schema is `83`; gzip, plain JSON, and older
   schemas are rejected. The format and its limits are in
   [`docs/DOMAIN_MODEL.md`](docs/DOMAIN_MODEL.md#schema-policy).
 - A/B variant comparison with metrics, SWR charts, and pattern overlays.

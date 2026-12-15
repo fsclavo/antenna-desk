@@ -56,6 +56,11 @@ from antennadesk.domain.antennas.stacked_yagi import (
     stacked_yagi_parameters,
 )
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import (
+    K9AY_GROUND_WIRE_ID,
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.transmission_line_doublet import (
     DoubletPreset,
     doublet_starting_parameters,
@@ -201,6 +206,24 @@ def test_phased_beam_spec_sweeps_around_the_design_frequency() -> None:
     assert model.transmission_lines[0].phase_reversal is True
 
 
+def test_terminated_loop_spec_sweeps_band_uses_transformer_and_ground_segment() -> None:
+    parameters = terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+
+    spec = build_typed_family_simulation_spec(parameters)
+
+    assert spec.frequency_plan.start_hz == pytest.approx(1_825_000.0 * 0.95)
+    assert spec.frequency_plan.stop_hz == pytest.approx(1_825_000.0 * 1.05)
+    assert spec.feed_transformer_ratio == pytest.approx(9.0)
+    assert spec.far_field.enabled is True
+    assert spec.segmentation.wire_segments is not None
+    segments = dict(spec.segmentation.wire_segments)
+    assert segments[K9AY_GROUND_WIRE_ID] == 1
+    assert all(count >= 3 for wire_id, count in segments.items() if wire_id != K9AY_GROUND_WIRE_ID)
+    flag = terminated_loop_parameters(TerminatedLoopPreset.FLAG_160M)
+    flag_spec = build_typed_family_simulation_spec(flag)
+    assert flag_spec.feed_transformer_ratio == pytest.approx(16.0)
+
+
 def test_hexbeam_active_band_selects_the_band_center() -> None:
     parameters = published_hexbeam_multiband_parameters()
     active = parameters.resolved_bands[-1]
@@ -300,6 +323,7 @@ def _every_typed_family_parameters() -> list[AntennaDesignParameters]:
         quad_beam_parameters(),
         quagi_parameters(),
         phased_beam_parameters(),
+        terminated_loop_parameters(),
         cebik_10m_log_periodic_parameters(),
         discone_parameters(),
         trap_yagi_parameters(),

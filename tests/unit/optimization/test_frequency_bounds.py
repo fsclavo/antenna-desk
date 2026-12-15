@@ -29,6 +29,10 @@ from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.transmission_line_doublet import (
     DoubletPreset,
     TransmissionLineDoubletParameters,
@@ -250,6 +254,14 @@ def _loaded_dipole(frequency_hz: float) -> object:
     )
 
 
+def _terminated_loop(frequency_hz: float) -> object:
+    return terminated_loop_parameters(
+        TerminatedLoopPreset.K9AY_160M,
+        frequency_hz=frequency_hz,
+        wire_radius_m=min(0.001, max(0.00005, _WIRE_RADIUS_M)),
+    )
+
+
 def _phased_beam(frequency_hz: float) -> object:
     wavelength = _wavelength(frequency_hz)
     return phased_beam_parameters(
@@ -398,6 +410,7 @@ _BUILDERS: tuple[tuple[str, Callable[[float], object]], ...] = (
     ("beverage", _beverage),
     ("loaded_dipole", _loaded_dipole),
     ("phased_beam", _phased_beam),
+    ("terminated_loop", _terminated_loop),
     ("phased_vertical", _phased_vertical),
     ("endfed", _endfed),
     ("fan_dipole", _fan_dipole),

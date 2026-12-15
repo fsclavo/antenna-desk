@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Terminated receiving-loop family, CW4 (2026-12-15).** Added
+  `TerminatedLoopParameters` with the grounded K9AY quasi-delta and the
+  ground-independent Flag rectangle and Pennant triangle variants, published
+  QST 1997 and K6SE/WA1ION presets (390/560/470 Ω K9AY termination, ~900 Ω and
+  16:1 transformer for Flag/Pennant, 9:1 K9AY transformer), exact geometry in
+  metres, ideal series termination reactance, azimuth, material, and ground.
+  Schema 83 adds the additive payload with an 82->83 migration, round-trip, and
+  regenerated example container. Added catalog and Change Template routes,
+  inline editor/dialog, elevation scene with canonical loop and K9AY
+  ground-return wires, feed/termination markers and semantic dimensions,
+  summary/construction report builders and BOM rows, reference-scaled
+  estimator with out-of-range heuristic warning, family optimizer with
+  receiving-directivity and rear-null-depth objectives and the documented
+  0.31 λ wire-size constraint, EN/ES help and validation translations,
+  evidence rows/claims, and real `nec2c` K9AY 160/80 m RDF and
+  termination-sweep plus Flag/Pennant RDF QA. The K9AY base node is modeled
+  about 1 ft above ground per QST construction text with a short ground-return
+  wire; the GN 0 finite-ground approximation is documented as a limitation
+  versus the reference Sommerfeld model, and absolute gain or exact
+  null-depth is not claimed. No existing solver default or numerical
+  reference changed.
+
 ## [0.25.0] - 2026-12-15
 
 ### Added

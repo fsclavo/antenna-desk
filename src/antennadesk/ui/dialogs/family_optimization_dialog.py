@@ -85,6 +85,8 @@ _OBJECTIVE_KEYS = {
     FamilyOptimizationObjective.MAX_CP_GAIN: "optimize.max_cp_gain_objective",
     FamilyOptimizationObjective.MIN_AXIAL_RATIO: "optimize.min_axial_ratio_objective",
     FamilyOptimizationObjective.MAX_FRONT_TO_BACK: "element_optimize.objective.max_front_to_back",
+    FamilyOptimizationObjective.MAX_RDF: "optimize.max_rdf_objective",
+    FamilyOptimizationObjective.MAX_NULL_DEPTH: "optimize.max_null_depth_objective",
     FamilyOptimizationObjective.MAX_EFFICIENCY: "optimize.max_efficiency_objective",
     FamilyOptimizationObjective.MAX_BANDWIDTH: "optimize.max_bandwidth_objective",
     FamilyOptimizationObjective.MULTI_OBJECTIVE: "optimize.balanced_objective",
@@ -110,6 +112,8 @@ _DETAIL_METRIC_LABELS = {
     "swr": "table.swr",
     "max_gain_db": "optimize.gain",
     "front_to_back_db": "yagi_optimize.front_to_back",
+    "rdf_db": "optimize.rdf",
+    "null_depth_db": "optimize.null_depth",
     "efficiency_percent": "optimize.efficiency",
 }
 

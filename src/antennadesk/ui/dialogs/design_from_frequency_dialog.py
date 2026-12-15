@@ -42,6 +42,7 @@ from ...domain.antennas.polarization import Polarization
 from ...domain.antennas.quad_beam import QuadBeamParameters
 from ...domain.antennas.quagi import QuagiParameters
 from ...domain.antennas.t2fd import T2FDParameters
+from ...domain.antennas.terminated_loop import TerminatedLoopParameters
 from ...domain.antennas.vertical import VerticalParameters
 from ...domain.antennas.yagi import YagiParameters
 from ...domain.design import (
@@ -133,6 +134,7 @@ class DesignFromFrequencyDialog(QDialog):
         wire_radius_m = 0.001
         material = COPPER
         ground: GroundModel = FREE_SPACE
+        terminated_loop_variant = "k9ay"
 
         if isinstance(parameters := initial_parameters, DipoleParameters) or isinstance(
             parameters, FoldedDipoleParameters
@@ -188,6 +190,10 @@ class DesignFromFrequencyDialog(QDialog):
         elif isinstance(parameters, (QuagiParameters, PhasedBeamParameters)):
             height_m = parameters.height_m
             polarization = parameters.polarization
+        elif isinstance(parameters, TerminatedLoopParameters):
+            height_m = parameters.height_m
+            base_height_m = parameters.bottom_height_m
+            terminated_loop_variant = parameters.variant.value
         if hasattr(initial_parameters, "azimuth_deg"):
             azimuth_deg = initial_parameters.azimuth_deg
         if hasattr(initial_parameters, "wire_radius_m"):
@@ -206,6 +212,7 @@ class DesignFromFrequencyDialog(QDialog):
         self._radial_length_m = radial_length_m
         self._feed_offset_m = feed_offset_m
         self._gap_m = gap_m
+        self._terminated_loop_variant = terminated_loop_variant
 
         self._template_value = QLabel(self)
         self._template_value.setStyleSheet("font-weight: bold;")
@@ -433,6 +440,7 @@ class DesignFromFrequencyDialog(QDialog):
             "moxon",
             "quad_beam",
             "quagi",
+            "terminated_loop",
         }:
             visible.add("height")
         if family == "wire_dipole":
@@ -525,6 +533,7 @@ class DesignFromFrequencyDialog(QDialog):
             fan_bands_hz=fan_bands,
             yagi_elements=self._yagi_elements.value(),
             quad_beam_elements=self._quad_beam_elements.value(),
+            terminated_loop_variant=self._terminated_loop_variant,
             highest_frequency_hz=(
                 self._highest_frequency.value() * 1_000_000.0 if family == "t2fd" else None
             ),

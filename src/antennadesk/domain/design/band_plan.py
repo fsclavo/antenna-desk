@@ -24,6 +24,7 @@ from ..antennas.phased_vertical import PhasedVerticalParameters
 from ..antennas.quad_beam import QuadBeamParameters
 from ..antennas.quagi import QuagiParameters
 from ..antennas.t2fd import T2FDParameters
+from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import (
     DoubletPreset,
     TransmissionLineDoubletParameters,
@@ -210,6 +211,12 @@ def default_band_plan(
             _current_band_plan(parameters.frequency_hz),
             BandEvidence.CURRENT,
             "band.note.phased_beam",
+        )
+    if isinstance(parameters, TerminatedLoopParameters):
+        return BandDefault(
+            _current_band_plan(parameters.frequency_hz),
+            BandEvidence.CURRENT,
+            "band.note.terminated_loop",
         )
     if isinstance(parameters, CustomAntennaParameters) and parameters.generator_id == "g5rv":
         return BandDefault(

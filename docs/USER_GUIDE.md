@@ -116,7 +116,8 @@ The frequency field is the **design frequency**. It seeds the starting
 dimensions and defines the default simulation band; it is not an
 analysis-frequency override. To evaluate the same geometry at another
 frequency, use **Simulation sweep** or **Band analysis**. For the quad beam,
-Quagi, phased beam, hexbeam, discone, trapped Yagi, phased vertical, Moxon, and Yagi,
+Quagi, phased beam, terminated receiving loop, hexbeam, discone, trapped Yagi,
+phased vertical, Moxon, and Yagi,
 changing the design frequency regenerates the starting dimensions only while
 the managed geometry is still the generated default. After a managed dimension is edited,
 the geometry is preserved and the editor shows a message; use the family's
@@ -1333,6 +1334,41 @@ unavailable for HB9CV with a visible gamma/Tee limitation. Cebik's modeled
 28.5 MHz ZL Special is 6.34 dBi free space with 30.15 dB F/B; edited or scaled
 designs are starting points. Boom, supports, balun/choke, feed line, and
 absolute measurements are not modeled.
+
+## Create a K9AY, Flag, or Pennant receiving loop
+
+Choose **File → New Antenna... → K9AY**, **Flag**, or **Pennant** for a compact
+vertical-plane terminated receiving loop for the low bands. The reference
+selector offers the QST 1997 K9AY 160 m (1.825 MHz, 390 Ω) and 80 m (3.505 MHz,
+560 Ω) geometries and the K6SE/WA1ION Flag 29 × 14 ft and Pennant 14 ft /
+29 ft 10 in / 29 ft geometries with a 16:1 transformer and 900 Ω termination.
+**Load reference geometry** reloads the selected reference at the current
+frequency while keeping installation fields. The editor exposes the variant,
+preset, loop width/apex distance, bottom and top heights, K9AY side-support
+height, termination resistance and optional series reactance, feed transformer,
+azimuth, wire radius, material, and ground.
+
+K9AY is grounded at the base through a 9:1 ideal transformer and a modeled
+short ground-return wire; the base node is placed about 1 ft above ground per
+the QST construction text, while the 25 ft apex and 5 ft side supports keep
+their published ground-referenced heights. Flag is fed at the midpoint of one
+vertical side and terminated at the opposite side midpoint; Pennant is fed at
+the midpoint of its vertical side and terminated at the apex. The termination is
+an ideal series R/X load, the transformer is ideal, and ground rod, supports,
+relay switching, chokes, feed line, and preamplifier are not modeled. The loop
+fires toward the feedpoint side (+x at 0° azimuth), opposite the termination.
+
+**Estimate Dimensions...** keeps the published broadband geometry fixed across
+1.8–4.0 MHz (K9AY selects the 160 m/80 m termination preset by band) and scales
+it around the anchor outside that range with a visible heuristic warning. The
+loop-size guideline is about 0.31 λ of wire at the highest frequency. **Optimize...**
+searches width, heights, optional K9AY side-support height, termination R/X,
+transformer ratio, and wire radius with the documented 0.31 λ size constraint;
+the default objective is receiving directivity (RDF) and null depth is also
+available. Absolute gain, field null depths, ground conductivity, and the
+Sommerfeld-versus-GN 0 finite-ground difference are explicit limitations; the
+K9AY RDF regression targets the modeled 7.5/7.3 dB windows within ±1 dB, and
+Flag/Pennant RDF targets the secondary 7.39 dB ±2 dB comparison only.
 
 ## Create a stacked Yagi
 
@@ -2814,6 +2850,7 @@ The following typed families have a complete joint optimizer:
 - quad beam;
 - Quagi;
 - ZL Special (HB9CV optimizer is explicitly unavailable);
+- K9AY, Flag, and Pennant terminated loops (RDF/null-depth objectives);
 - discone;
 - trapped Yagi;
 - hexbeam;

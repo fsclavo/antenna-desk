@@ -47,6 +47,11 @@ from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, ScvParameters
 from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopParameters,
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.transmission_line_doublet import (
     DoubletPreset,
     TransmissionLineDoubletParameters,
@@ -271,6 +276,10 @@ def _phased_beam() -> PhasedBeamParameters:
     return phased_beam_parameters()
 
 
+def _terminated_loop() -> TerminatedLoopParameters:
+    return terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+
+
 def _quagi() -> QuagiParameters:
     return quagi_parameters()
 
@@ -373,6 +382,7 @@ PARAMETER_FACTORIES: dict[
     QuadBeamParameters: _quad_beam,
     QuagiParameters: _quagi,
     PhasedBeamParameters: _phased_beam,
+    TerminatedLoopParameters: _terminated_loop,
     T2FDParameters: _t2fd,
     TransmissionLineDoubletParameters: _transmission_line_doublet,
     TrapDipoleParameters: _trap_dipole,
@@ -393,6 +403,7 @@ UNSUPPORTED_PRIMARY_DIMENSION_TYPES: frozenset[type[AntennaDesignParameters]] = 
         MoxonParameters,
         QuagiParameters,
         PhasedBeamParameters,
+        TerminatedLoopParameters,
         FanDipoleParameters,
         JPoleParameters,
         RingoParameters,

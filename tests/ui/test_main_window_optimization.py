@@ -535,6 +535,67 @@ def test_optimize_phased_beam_applies_to_the_phased_beam_form(
     window._dirty = False
 
 
+def test_optimize_terminated_loop_applies_to_the_terminated_loop_form(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from antennadesk.domain.antennas.terminated_loop import (
+        TerminatedLoopParameters,
+        TerminatedLoopPreset,
+        terminated_loop_parameters,
+    )
+
+    parameters = terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+    use_parameters(window, parameters)
+    optimized = replace(
+        parameters,
+        width_m=parameters.width_m * 1.02,
+        termination_resistance_ohm=450.0,
+    )
+
+    class FakeFamilyOptimizationDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def selected_parameters(self) -> object:
+            return optimized
+
+    errors: list[str] = []
+    monkeypatch.setattr(
+        "antennadesk.ui.main_window.QMessageBox.critical",
+        lambda _parent, _title, text: errors.append(str(text)),
+    )
+    monkeypatch.setattr(
+        optimization_actions_module,
+        "FamilyOptimizationDialog",
+        FakeFamilyOptimizationDialog,
+    )
+    monkeypatch.setattr(window, "simulate", lambda: None)
+
+    assert window._optimize_action.isEnabled() is True
+    window.optimize_current_design()
+    assert errors == []
+
+    assert window._terminated_loop_form.parameters().width_m == pytest.approx(
+        optimized.width_m,
+        abs=0.002,
+    )
+    assert window._terminated_loop_form.parameters().termination_resistance_ohm == pytest.approx(
+        450.0,
+    )
+    assert window._project is not None
+    stored = window._project.designs[0].parameters
+    assert isinstance(stored, TerminatedLoopParameters)
+    assert stored.width_m == pytest.approx(optimized.width_m, abs=0.002)
+    assert stored.termination_resistance_ohm == pytest.approx(450.0)
+    window._dirty = False
+
+
 def test_every_supported_optimizer_has_a_ui_adapter() -> None:
     from antennadesk.domain.optimization.registry import SUPPORTED_OPTIMIZER_TYPES
     from antennadesk.ui.optimization_adapters import ADAPTERS

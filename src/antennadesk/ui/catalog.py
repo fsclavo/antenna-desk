@@ -24,6 +24,7 @@ from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.matching_network import MatchingNetwork
 from ..domain.antennas.phased_beam import PhasedBeamPreset
 from ..domain.antennas.scv import ScvKind
+from ..domain.antennas.terminated_loop import TerminatedLoopPreset
 from ..domain.design.band_plan import BandPlan
 from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_BEVERAGE,
@@ -38,6 +39,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_DUAL_POLARIZATION_YAGI,
     CATALOG_TYPE_ENDFED,
     CATALOG_TYPE_FAN_DIPOLE,
+    CATALOG_TYPE_FLAG,
     CATALOG_TYPE_FLOWER_POT,
     CATALOG_TYPE_FOLDED_DIPOLE,
     CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL,
@@ -48,6 +50,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_INVERTED_L,
     CATALOG_TYPE_INVERTED_V,
     CATALOG_TYPE_J_POLE,
+    CATALOG_TYPE_K9AY,
     CATALOG_TYPE_LOADED_DIPOLE,
     CATALOG_TYPE_LOADED_VERTICAL,
     CATALOG_TYPE_LOG_PERIODIC,
@@ -55,6 +58,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_MAGNETIC_LOOP,
     CATALOG_TYPE_MOXON,
     CATALOG_TYPE_OCFD,
+    CATALOG_TYPE_PENNANT,
     CATALOG_TYPE_PHASED_VERTICAL,
     CATALOG_TYPE_QUAD_BEAM,
     CATALOG_TYPE_QUAD_LOOP,
@@ -105,6 +109,7 @@ from .dialogs.ringo_dialog import RingoDialog
 from .dialogs.scv_dialog import ScvDialog
 from .dialogs.stacked_yagi_dialog import StackedYagiDialog
 from .dialogs.t2fd_dialog import T2FDDialog
+from .dialogs.terminated_loop_dialog import TerminatedLoopDialog
 from .dialogs.trap_dipole_dialog import TrapDipoleDialog
 from .dialogs.trap_yagi_dialog import TrapYagiDialog
 from .dialogs.vertical_dialog import VerticalDialog
@@ -180,6 +185,7 @@ def _dialog_class(name: str) -> Callable[..., QDialog]:
         "MoxonDialog": MoxonDialog,
         "OCFDDialog": OCFDDialog,
         "PhasedBeamDialog": PhasedBeamDialog,
+        "TerminatedLoopDialog": TerminatedLoopDialog,
         "PhasedVerticalDialog": PhasedVerticalDialog,
         "QuadBeamDialog": QuadBeamDialog,
         "QuagiDialog": QuagiDialog,
@@ -326,6 +332,12 @@ def _new_j_pole(*, folded: bool) -> NewBuilder:
     return build
 
 
+def _k9ay_preset(frequency_hz: float | None) -> TerminatedLoopPreset:
+    if frequency_hz is not None and frequency_hz > 2_500_000.0:
+        return TerminatedLoopPreset.K9AY_80M
+    return TerminatedLoopPreset.K9AY_160M
+
+
 def _hb9cv_preset(frequency_hz: float | None) -> PhasedBeamPreset:
     if frequency_hz is not None and 50_000_000.0 <= frequency_hz <= 54_000_000.0:
         return PhasedBeamPreset.HB9CV_6M
@@ -470,6 +482,30 @@ NEW_BUILDERS: dict[str, NewBuilder] = {
         context_kwargs=lambda context: {
             "frequency_hz": context.current_frequency_hz,
             "preset": _hb9cv_preset(context.current_frequency_hz),
+        },
+    ),
+    CATALOG_TYPE_K9AY: _new_simple(
+        "TerminatedLoopDialog",
+        "K9AY",
+        context_kwargs=lambda context: {
+            "frequency_hz": context.current_frequency_hz,
+            "preset": _k9ay_preset(context.current_frequency_hz),
+        },
+    ),
+    CATALOG_TYPE_FLAG: _new_simple(
+        "TerminatedLoopDialog",
+        "Flag",
+        context_kwargs=lambda context: {
+            "frequency_hz": context.current_frequency_hz,
+            "preset": TerminatedLoopPreset.FLAG_160M,
+        },
+    ),
+    CATALOG_TYPE_PENNANT: _new_simple(
+        "TerminatedLoopDialog",
+        "Pennant",
+        context_kwargs=lambda context: {
+            "frequency_hz": context.current_frequency_hz,
+            "preset": TerminatedLoopPreset.PENNANT_160M,
         },
     ),
     CATALOG_TYPE_LOG_PERIODIC: _new_simple("LogPeriodicDialog", None),
@@ -675,6 +711,20 @@ CHANGE_BUILDERS: dict[str, ChangeBuilder] = {
         context_kwargs=lambda context: {
             "preset": _hb9cv_preset(context.current_frequency_hz),
         },
+    ),
+    CATALOG_TYPE_K9AY: _change_simple(
+        "TerminatedLoopDialog",
+        context_kwargs=lambda context: {
+            "preset": _k9ay_preset(context.current_frequency_hz),
+        },
+    ),
+    CATALOG_TYPE_FLAG: _change_simple(
+        "TerminatedLoopDialog",
+        kwargs={"preset": TerminatedLoopPreset.FLAG_160M},
+    ),
+    CATALOG_TYPE_PENNANT: _change_simple(
+        "TerminatedLoopDialog",
+        kwargs={"preset": TerminatedLoopPreset.PENNANT_160M},
     ),
     CATALOG_TYPE_LOG_PERIODIC: _change_simple("LogPeriodicDialog"),
     CATALOG_TYPE_DISCONE: _change_simple("DisconeDialog"),

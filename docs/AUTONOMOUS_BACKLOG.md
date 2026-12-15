@@ -1,7 +1,7 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-15
-**Status:** active execution queue after the 0.23.0 release and the 2026-12-14
+**Status:** active execution queue after the 0.25.0 release and the 2026-12-14
 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
 2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, and CW3 phased beam are done; the CW4 K9AY/Flag/Pennant reference package is accepted 2026-12-15 and CW5–CW6 await their reference packages.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, and CW4 K9AY/Flag/Pennant are done; CW5–CW6 await their reference packages.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10375,7 +10375,7 @@ does not change the solver, container format, or numerical-reference policy.
 | CW1 | Cobweb | G3TXQ 5-band primary; G3TPW twin-lead deferred; optional 6 m later | L | P1 | CW0; G2 | B for dimensions/SWR/pattern; C for absolute gain and inter-band coupling |
 | CW2 | Quagi | 2 m 7/8-element; 432 MHz 15-element | M | P1 | CW0; CW1 | A/B for measured gain; B for F/B/SWR/pattern |
 | CW3 | Phased 2-element beam | ZL Special primary; HB9CV variant with feed limitation | M-L | P2 | CW2; G2 | B for ZL Special; C for HB9CV feed |
-| CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | CW3 | B/A for pattern/RDF/null; C for absolute gain |
+| CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | CW3 | B/A for pattern/RDF/null; C for absolute gain | done 2026-12-15 |
 | CW5 | Trapped multiband vertical | generic 2-4 band; ideal traps; radial screen | L-XL | P3 | CW4 | B/C for SWR/R/X; C for gain/pattern/trap loss |
 | CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M-L | P3 | CW5 | B/A for CP/AR/gain; C for harness |
 
@@ -10429,8 +10429,8 @@ does not change the solver, container format, or numerical-reference policy.
 packages are complete and accepted in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3 ZL Special /
 HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
-accepted 2026-12-15; the CW5–CW6 packages are added before their family
-starts.
+accepted and implemented 2026-12-15 (schema 83); the CW5–CW6 packages are added
+before their family starts.
 
 **Result (CW4 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the K9AY QST 1997 quasi-delta geometry (25 ft apex, ±15 ft side
@@ -10631,8 +10631,26 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
   (ZL Special primary, HB9CV limitation); ground effect on F/B (state height
   and ground); no exact match claim.
 
-### CW4 - K9AY / Flag / Pennant (P2, M)
+### CW4 - K9AY / Flag / Pennant (P2, M) — done 2026-12-15
 
+- **Implementation:** schema 83 adds the additive `TerminatedLoopParameters`
+  payload with an 82->83 migration, round-trip, and regenerated example
+  container. The K9AY, Flag, and Pennant variants use the accepted QST 1997
+  and K6SE/WA1ION presets with exact published 390/560/470 Ω and 900 Ω
+  termination values and 9:1/16:1 ideal transformer ratios; the catalog and
+  Change Template routes, inline editor/dialog, elevation scene with canonical
+  loop/ground-return wires and semantic dimensions, report/construction
+  builders, BOM termination-resistor/ground-rod rows, reference-scaled
+  estimator, family optimizer with RDF/rear-null objectives and documented
+  0.31 λ wire-size constraint, EN/ES help/validation, evidence rows/claims,
+  and real `nec2c` K9AY 160/80 m RDF and termination-sweep plus Flag/Pennant
+  RDF QA are implemented. The K9AY base node sits about 1 ft above ground per
+  the QST construction text with a short ground-return wire, and the GN 0
+  finite-ground reflection approximation is documented as a limitation versus
+  the EZNEC/QST Sommerfeld reference; no absolute gain or exact null-depth
+  claim is made. No solver default or existing-family numerical reference
+  changed. See
+  [`spikes/terminated-loop-geometry.md`](spikes/terminated-loop-geometry.md).
 - **Goal/gap:** compact terminated receiving loop for 160/80 m; a 40 m
   variant is allowed only with a scaled loop and an accepted reference. No
   terminated-loop RX family; complements Beverage.
@@ -10854,19 +10872,19 @@ decision:
 
 ## Current baseline
 
-- Schema: **82**; container version 2 (container v1 is read-compatible).
-- Full gate: **6,365 passed, 1 skipped** on 2026-12-15 after CW3 phased beam
-  (schema 82 additive payload and 81->82 migration, five published presets,
-  catalog/editor/scene/reports/EN-ES help, reference-scaled estimator,
-  ZL Special family optimizer with HB9CV explicitly unavailable,
-  evidence/claims, and real `nec2c` Cebik ZL Special two-source/
-  transmission-line and HB9CV ideal-source QA), plus 0.24.0's CW2 Quagi and
-  the accumulated QG1–QG3, UX83, PF5, EV1, AQ1–AQ10, CW1 Cobweb, UX74–UX81,
-  FD1–FD5, PF4, and earlier family work. The Windows-only console check is
-  skipped; all 31 coverage floors passed (total 89.74%, domain 91.70%,
-  persistence 95.76%, reporting 95.09%, ui 87.92%, main_window 77.28%,
-  application 91.74%, simulation 90.61%, importers 92.44%, container
-  92.30%); the strict solver run executed 230 solver-marked tests.
+- Schema: **83**; container version 2 (container v1 is read-compatible).
+- Full gate: **6,482 passed, 1 skipped** on 2026-12-15 after CW4 terminated
+  loops at schema 83 (additive `TerminatedLoopParameters` payload and 82->83
+  migration, K9AY/Flag/Pennant presets, catalog/editor/scene/reports/EN-ES
+  help, reference-scaled estimator, family optimizer with RDF/rear-null
+  objectives and 0.31 λ constraint, evidence/claims, and real `nec2c`
+  K9AY/Flag/Pennant QA), plus the accumulated QG1–QG3, UX83, PF5, EV1,
+  AQ1–AQ10, CW1 Cobweb, CW2 Quagi, CW3 phased beam, UX74–UX81, FD1–FD5, PF4,
+  and earlier family work. The Windows-only console check is skipped; all 31
+  coverage floors passed (total 89.75%, domain 91.67%, persistence 95.79%,
+  reporting 94.84%, ui 87.95%, main_window 77.24%, application 91.78%,
+  simulation 90.61%, importers 92.68%, container 92.30%); the strict solver
+  run executed 236 solver-marked tests.
 
 ## Historical baseline (2026-12-02)
 

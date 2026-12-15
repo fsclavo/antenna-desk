@@ -47,6 +47,7 @@ from antennadesk.domain.antennas.quagi import QuagiParameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, ScvParameters, scv_parameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.terminated_loop import TerminatedLoopParameters
 from antennadesk.domain.antennas.transmission_line_doublet import (
     TransmissionLineDoubletParameters,
 )
@@ -111,6 +112,7 @@ _COPPER_CLASSES = (
     ZeppParameters,
     TransmissionLineDoubletParameters,
     ScvParameters,
+    TerminatedLoopParameters,
 )
 
 
@@ -146,7 +148,7 @@ def test_template_mapping_covers_every_catalog_entry() -> None:
     catalog_keys = {entry.key for entry in ENTRIES}
 
     assert set(TEMPLATE_MATERIAL_DEFAULTS) == catalog_keys
-    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 49
+    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 52
     assert default_material_for_template("unknown") is COPPER
 
 

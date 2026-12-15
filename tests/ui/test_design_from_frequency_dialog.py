@@ -21,6 +21,12 @@ from antennadesk.domain.antennas.quad_beam import (
 )
 from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopParameters,
+    TerminatedLoopPreset,
+    TerminatedLoopVariant,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiParameters
 from antennadesk.domain.design import DesignIntent, VerticalForm
@@ -248,6 +254,25 @@ def test_dialog_preloads_and_applies_quagi_parameters(qtbot: QtBot) -> None:
     assert parameters.element_count == 7
 
 
+def test_dialog_preloads_and_applies_terminated_loop_variant(qtbot: QtBot) -> None:
+    initial = terminated_loop_parameters(TerminatedLoopPreset.FLAG_160M)
+    dialog = _dialog(qtbot, initial)
+
+    assert dialog._estimator_type == "terminated_loop"
+    assert dialog._template_value.text() == "Flag"
+    assert dialog._terminated_loop_variant == "flag"
+    assert not dialog._rows["height"][1].isHidden()
+    dialog._run_estimate()
+
+    parameters = dialog.estimated_parameters()
+    assert isinstance(parameters, TerminatedLoopParameters)
+    assert parameters.variant is TerminatedLoopVariant.FLAG
+    assert parameters.frequency_hz == pytest.approx(1_825_000.0)
+    assert parameters.width_m == pytest.approx(29.0 * 0.3048, abs=0.002)
+    assert parameters.termination_resistance_ohm == pytest.approx(900.0)
+    assert parameters.transformer_ratio == pytest.approx(16.0)
+
+
 def test_dialog_preloads_and_applies_yagi_polarization(qtbot: QtBot) -> None:
     from antennadesk.domain.antennas.polarization import Polarization
 
@@ -350,6 +375,7 @@ def test_changing_an_input_invalidates_the_estimate(qtbot: QtBot) -> None:
         "moxon",
         "hexbeam",
         "t2fd",
+        "terminated_loop",
     ],
 )
 def test_dialog_estimates_every_supported_family(

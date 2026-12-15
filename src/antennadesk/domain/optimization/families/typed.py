@@ -52,6 +52,10 @@ from ...antennas.quad_beam import QuadBeamParameters
 from ...antennas.quagi import QuagiDirector, QuagiParameters
 from ...antennas.ringo import RingoParameters
 from ...antennas.t2fd import T2FDParameters
+from ...antennas.terminated_loop import (
+    TERMINATED_LOOP_MAX_WIRE_LENGTH_LAMBDA,
+    TerminatedLoopParameters,
+)
 from ...antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ...antennas.trap_dipole import TrapDipoleParameters
 from ...antennas.trap_yagi import TrapYagiParameters
@@ -243,6 +247,7 @@ def _descriptor(
     context_note_key: str | None = None,
     structural_segmentation: StructuralSegmentation | None = None,
     recommends_bound_hits: bool = True,
+    objectives: frozenset[FamilyOptimizationObjective] = COMMON_OBJECTIVES,
 ) -> AntennaOptimizerDescriptor:
     return AntennaOptimizerDescriptor(
         key=key,
@@ -250,7 +255,7 @@ def _descriptor(
         initial_values=initial,
         build_parameters=build_parameters,
         validate=validate,
-        objectives=COMMON_OBJECTIVES,
+        objectives=objectives,
         default_objective=default_objective,
         supports_boom_constraint=supports_boom_constraint,
         context_note_key=context_note_key,
@@ -3268,4 +3273,231 @@ def moxon_descriptor(parameters: MoxonParameters) -> AntennaOptimizerDescriptor:
         validate,
         default_objective=FamilyOptimizationObjective.TARGET_IMPEDANCE,
         supports_boom_constraint=True,
+    )
+
+
+_RX_OBJECTIVES = COMMON_OBJECTIVES | frozenset(
+    {
+        FamilyOptimizationObjective.MAX_RDF,
+        FamilyOptimizationObjective.MAX_NULL_DEPTH,
+    }
+)
+
+
+def terminated_loop_descriptor(
+    parameters: TerminatedLoopParameters,
+) -> AntennaOptimizerDescriptor:
+    variables: list[OptimizationVariable] = [
+        _length(
+            "width_m",
+            "terminated_loop.width",
+            "optimize.group.geometry",
+            parameters.width_m,
+            0.2,
+            2.0 * parameters.wire_radius_m + 1e-6,
+        ),
+        _length(
+            "height_m",
+            "terminated_loop.top_height",
+            "optimize.group.geometry",
+            parameters.height_m,
+            0.2,
+            2.0 * parameters.wire_radius_m + 1e-6,
+        ),
+        _length(
+            "bottom_height_m",
+            "terminated_loop.bottom_height",
+            "optimize.group.geometry",
+            parameters.bottom_height_m,
+            0.5,
+            0.0,
+            (
+                parameters.side_corner_height_m
+                if parameters.is_k9ay and parameters.side_corner_height_m is not None
+                else parameters.height_m
+            ),
+        ),
+    ]
+    if parameters.is_k9ay and parameters.side_corner_height_m is not None:
+        variables.append(
+            _length(
+                "side_corner_height_m",
+                "terminated_loop.side_height",
+                "optimize.group.geometry",
+                parameters.side_corner_height_m,
+                0.2,
+                0.0,
+                parameters.height_m,
+            )
+        )
+    low_r, high_r = around(
+        parameters.termination_resistance_ohm,
+        0.5,
+        minimum=1.0,
+    )
+    variables.extend(
+        [
+            OptimizationVariable(
+                "termination_resistance_ohm",
+                "terminated_loop.termination_resistance",
+                "optimize.group.loads",
+                low_r,
+                high_r,
+                unit="ohm",
+                step=1.0,
+            ),
+        ]
+    )
+    if parameters.termination_reactance_ohm == 0.0:
+        reactance_low, reactance_high = -500.0, 500.0
+    else:
+        reactance_low, reactance_high = around(
+            parameters.termination_reactance_ohm,
+            0.5,
+        )
+        reactance_low = max(reactance_low, -500.0)
+        reactance_high = min(reactance_high, 500.0)
+    variables.append(
+        OptimizationVariable(
+            "termination_reactance_ohm",
+            "terminated_loop.termination_reactance",
+            "optimize.group.loads",
+            reactance_low,
+            reactance_high,
+            unit="ohm",
+            step=5.0,
+        )
+    )
+    ratio_choices = tuple(
+        sorted({parameters.transformer_ratio, 1.0, 4.0, 9.0, 16.0}),
+    )
+    variables.append(
+        OptimizationVariable(
+            "transformer_ratio",
+            "field.transformer_ratio",
+            "optimize.group.feed",
+            ratio_choices[0],
+            ratio_choices[-1],
+            kind=VariableKind.CHOICE,
+            unit="ratio",
+            choices=ratio_choices,
+        )
+    )
+    variables.append(_radius(parameters.wire_radius_m))
+    initial: dict[str, float] = {
+        "width_m": parameters.width_m,
+        "height_m": parameters.height_m,
+        "bottom_height_m": parameters.bottom_height_m,
+        "termination_resistance_ohm": parameters.termination_resistance_ohm,
+        "termination_reactance_ohm": parameters.termination_reactance_ohm,
+        "transformer_ratio": parameters.transformer_ratio,
+        "wire_radius_m": parameters.wire_radius_m,
+    }
+    if parameters.is_k9ay and parameters.side_corner_height_m is not None:
+        initial["side_corner_height_m"] = parameters.side_corner_height_m
+
+    def build(values: Mapping[str, float]) -> TerminatedLoopParameters:
+        return replace(
+            parameters,
+            width_m=values["width_m"],
+            height_m=values["height_m"],
+            bottom_height_m=values["bottom_height_m"],
+            side_corner_height_m=(values["side_corner_height_m"] if parameters.is_k9ay else None),
+            termination_resistance_ohm=values["termination_resistance_ohm"],
+            termination_reactance_ohm=values["termination_reactance_ohm"],
+            transformer_ratio=values["transformer_ratio"],
+            wire_radius_m=values["wire_radius_m"],
+        )
+
+    def validate(values: Mapping[str, float]) -> tuple[ConstraintViolation, ...]:
+        issues: list[ConstraintViolation | None] = [
+            positive_violation("width_m", values["width_m"]),
+            positive_violation("height_m", values["height_m"]),
+            non_negative_violation("bottom_height_m", values["bottom_height_m"]),
+            positive_violation(
+                "termination_resistance_ohm",
+                values["termination_resistance_ohm"],
+            ),
+            positive_violation("transformer_ratio", values["transformer_ratio"]),
+            positive_violation("wire_radius_m", values["wire_radius_m"]),
+        ]
+        if values["height_m"] <= values["bottom_height_m"]:
+            issues.append(
+                violation(
+                    "height_m",
+                    values["bottom_height_m"] - values["height_m"],
+                    "optimize.constraint.terminated_loop_height",
+                )
+            )
+        if values["width_m"] <= 2.0 * values["wire_radius_m"]:
+            issues.append(
+                violation(
+                    "width_m",
+                    2.0 * values["wire_radius_m"] - values["width_m"],
+                    "optimize.constraint.conductor_spacing",
+                )
+            )
+        if parameters.is_k9ay:
+            side = values.get(
+                "side_corner_height_m",
+                parameters.side_corner_height_m or 0.0,
+            )
+            if not values["bottom_height_m"] < side < values["height_m"]:
+                issues.append(
+                    violation(
+                        "side_corner_height_m",
+                        max(
+                            values["bottom_height_m"] - side,
+                            side - values["height_m"],
+                        ),
+                        "optimize.constraint.terminated_loop_side_height",
+                    )
+                )
+        vertical = values["height_m"] - values["bottom_height_m"]
+        if vertical > 0.0:
+            if parameters.is_flag:
+                wire_length = 2.0 * (values["width_m"] + vertical)
+            elif parameters.is_pennant:
+                wire_length = vertical + 2.0 * math.hypot(
+                    values["width_m"],
+                    vertical / 2.0,
+                )
+            else:
+                side = values.get(
+                    "side_corner_height_m",
+                    parameters.side_corner_height_m or values["bottom_height_m"],
+                )
+                wire_length = 2.0 * (
+                    math.hypot(
+                        values["width_m"] / 2.0,
+                        side - values["bottom_height_m"],
+                    )
+                    + math.hypot(
+                        values["width_m"] / 2.0,
+                        values["height_m"] - side,
+                    )
+                )
+            limit = TERMINATED_LOOP_MAX_WIRE_LENGTH_LAMBDA * units.wavelength_m(
+                parameters.frequency_hz
+            )
+            if wire_length > limit:
+                issues.append(
+                    violation(
+                        "width_m",
+                        wire_length - limit,
+                        "optimize.constraint.terminated_loop_size",
+                    )
+                )
+        return collect(*issues)
+
+    return _descriptor(
+        "terminated_loop",
+        tuple(variables),
+        initial,
+        build,
+        validate,
+        default_objective=FamilyOptimizationObjective.MAX_RDF,
+        context_note_key="optimize.context.terminated_loop",
+        objectives=_RX_OBJECTIVES,
+        recommends_bound_hits=True,
     )

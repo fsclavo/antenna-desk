@@ -46,6 +46,7 @@ from .stacked_yagi import (
     StackedYagiParameters,
 )
 from .t2fd import T2FDParameters
+from .terminated_loop import TerminatedLoopParameters
 from .transmission_line_doublet import (
     TransmissionLineDoubletParameters,
 )
@@ -89,6 +90,7 @@ AntennaDesignParameters = (
     | TransmissionLineDoubletParameters
     | TrapDipoleParameters
     | TrapYagiParameters
+    | TerminatedLoopParameters
     | ZeppParameters
     | CustomAntennaParameters
 )
@@ -103,7 +105,9 @@ def template_load_ids(parameters: AntennaDesignParameters) -> frozenset[str]:
         return parameters.managed_load_ids
     if isinstance(parameters, TrapYagiParameters):
         return parameters.managed_load_ids
-    if isinstance(parameters, (BeverageParameters, LoadedDipoleParameters)):
+    if isinstance(
+        parameters, (BeverageParameters, LoadedDipoleParameters, TerminatedLoopParameters)
+    ):
         return parameters.managed_load_ids
     if isinstance(parameters, EndFedParameters):
         return parameters.managed_load_ids
@@ -132,7 +136,7 @@ def primary_dimension_m(parameters: AntennaDesignParameters) -> float:
         raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
     if isinstance(parameters, QuagiParameters):
         raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
-    if isinstance(parameters, PhasedBeamParameters):
+    if isinstance(parameters, (PhasedBeamParameters, TerminatedLoopParameters)):
         raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
     if isinstance(parameters, FoldedDipoleParameters):
         return parameters.total_length_m

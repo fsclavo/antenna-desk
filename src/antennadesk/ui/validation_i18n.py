@@ -102,6 +102,11 @@ FIELD_LABELS_ES: dict[str, str] = {
     "vertical_height_m": "la altura vertical",
     "wire_count": "la cantidad de hilos",
     "wire_radius_m": "el radio del hilo",
+    "side_corner_height_m": "la altura de los soportes laterales",
+    "termination_resistance_ohm": "la resistencia de terminación",
+    "termination_reactance_ohm": "la reactancia de terminación",
+    "transformer_ratio": "la relación del transformador",
+    "bottom_height_m": "la altura inferior",
 }
 
 EXACT_SPANISH: dict[str, str] = {
@@ -203,6 +208,32 @@ EXACT_SPANISH: dict[str, str] = {
     "the height difference between the feed and the end must not exceed the wire length": (
         "La diferencia de altura entre la alimentación y el extremo no debe superar "
         "la longitud del hilo."
+    ),
+    "termination_reactance_ohm must be finite": (
+        "La reactancia de terminación debe ser un número finito."
+    ),
+    "height_m must exceed bottom_height_m": (
+        "La altura superior debe ser mayor que la altura inferior del lazo."
+    ),
+    "width_m must exceed the conductor diameter": (
+        "El ancho del lazo debe ser mayor que el diámetro del conductor."
+    ),
+    "K9AY requires side_corner_height_m": ("El K9AY requiere la altura de los soportes laterales."),
+    "K9AY side_corner_height_m must lie between bottom_height_m and height_m": (
+        "La altura de los soportes laterales K9AY debe quedar entre la altura "
+        "inferior y la altura superior."
+    ),
+    "K9AY loop segments must exceed the conductor diameter": (
+        "Los segmentos del lazo K9AY deben ser mayores que el diámetro del conductor."
+    ),
+    "side_corner_height_m is only used by the K9AY variant": (
+        "La altura de los soportes laterales solo se usa en la variante K9AY."
+    ),
+    "vertical loop height must exceed the conductor diameter": (
+        "La altura vertical del lazo debe ser mayor que el diámetro del conductor."
+    ),
+    "Pennant sloping sides must exceed the conductor diameter": (
+        "Los lados inclinados del Pennant deben ser mayores que el diámetro del conductor."
     ),
     "the Squash Practice measured transformer model requires a 49:1 ratio": (
         "El modelo medido de transformador Squash Practice requiere una relación 49:1."

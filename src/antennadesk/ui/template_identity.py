@@ -34,6 +34,7 @@ from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.scv import ScvKind, ScvParameters
 from ..domain.antennas.stacked_yagi import StackedYagiParameters
 from ..domain.antennas.t2fd import T2FDParameters
+from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.transmission_line_doublet import (
     TransmissionLineDoubletParameters,
 )
@@ -230,6 +231,8 @@ def catalog_key_for(parameters: AntennaDesignParameters) -> str:
         if parameters.is_hb9cv:
             return CATALOG_TYPE_HB9CV
         return CATALOG_TYPE_ZL_SPECIAL
+    if isinstance(parameters, TerminatedLoopParameters):
+        return parameters.variant.value
     if isinstance(parameters, HexbeamParameters):
         return CATALOG_TYPE_HEXBEAM
     if isinstance(parameters, TransmissionLineDoubletParameters):

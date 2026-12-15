@@ -42,6 +42,7 @@ from ..antennas.ringo import RingoParameters
 from ..antennas.scv import ScvParameters
 from ..antennas.stacked_yagi import StackedYagiParameters
 from ..antennas.t2fd import T2FDParameters
+from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
@@ -76,6 +77,7 @@ from .families.typed import (
     quagi_descriptor,
     ringo_descriptor,
     t2fd_descriptor,
+    terminated_loop_descriptor,
     transmission_line_doublet_descriptor,
     trap_dipole_descriptor,
     trap_yagi_descriptor,
@@ -178,6 +180,8 @@ def _optimizer_availability(
         if parameters.is_hb9cv:
             return OptimizerAvailability(reason_key=_REASON_HB9CV_MATCH)
         return OptimizerAvailability(descriptor=phased_beam_descriptor(parameters))
+    if isinstance(parameters, TerminatedLoopParameters):
+        return OptimizerAvailability(descriptor=terminated_loop_descriptor(parameters))
     if isinstance(parameters, FoldedDipoleParameters):
         return OptimizerAvailability(descriptor=folded_dipole_descriptor(parameters))
     if isinstance(parameters, LoopParameters):
@@ -258,6 +262,7 @@ SUPPORTED_OPTIMIZER_TYPES = frozenset(
         QuadBeamParameters,
         QuagiParameters,
         PhasedBeamParameters,
+        TerminatedLoopParameters,
         OCFDParameters,
         EndFedParameters,
         FanDipoleParameters,

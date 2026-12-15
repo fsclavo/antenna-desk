@@ -67,6 +67,11 @@ from .stacked_yagi import (
     StackedYagiParameters,
 )
 from .t2fd import ANTENNA_TYPE_T2FD, T2FDParameters
+from .terminated_loop import (
+    ANTENNA_TYPE_TERMINATED_LOOP,
+    TerminatedLoopParameters,
+    TerminatedLoopVariant,
+)
 from .transmission_line_doublet import (
     TransmissionLineDoubletParameters,
 )
@@ -180,6 +185,12 @@ def _phased_beam_template_id(parameters: object) -> str:
     if not isinstance(parameters, PhasedBeamParameters):
         raise TypeError("PhasedBeamParameters expected")
     return PhasedBeamVariant(parameters.variant).value
+
+
+def _terminated_loop_template_id(parameters: object) -> str:
+    if not isinstance(parameters, TerminatedLoopParameters):
+        raise TypeError("TerminatedLoopParameters expected")
+    return TerminatedLoopVariant(parameters.variant).value
 
 
 def _custom_family(parameters: object) -> AntennaFamily:
@@ -367,6 +378,11 @@ FAMILY_METADATA: dict[type[object], FamilyMetadata] = {
         ANTENNA_TYPE_ZEPP,
         AntennaFamily.DIPOLE,
         "zepp",
+    ),
+    TerminatedLoopParameters: FamilyMetadata(
+        ANTENNA_TYPE_TERMINATED_LOOP,
+        AntennaFamily.LOOP,
+        _terminated_loop_template_id,
     ),
     CustomAntennaParameters: FamilyMetadata(
         ANTENNA_TYPE_CUSTOM,

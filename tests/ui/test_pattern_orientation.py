@@ -11,6 +11,10 @@ from antennadesk.domain.antennas.phased_beam import (
 )
 from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.stacked_yagi import stacked_yagi_parameters
+from antennadesk.domain.antennas.terminated_loop import (
+    TerminatedLoopPreset,
+    terminated_loop_parameters,
+)
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
 from antennadesk.domain.antennas.yagi import nbs_five_element
 from antennadesk.ui.pattern_orientation import (
@@ -93,3 +97,18 @@ def test_phased_beam_has_a_forward_axis_and_vertical_orientation() -> None:
     assert antenna_orientation(zl) == (120.0, False)
     assert forward_axis_azimuth(hb) == 45.0
     assert antenna_orientation(hb) == (45.0, False)
+
+
+def test_terminated_loop_has_explicit_forward_axis_azimuth() -> None:
+    k9ay = terminated_loop_parameters(
+        TerminatedLoopPreset.K9AY_160M,
+        azimuth_deg=135.0,
+    )
+    flag = terminated_loop_parameters(
+        TerminatedLoopPreset.FLAG_160M,
+        azimuth_deg=45.0,
+    )
+    assert forward_axis_azimuth(k9ay) == 135.0
+    assert antenna_orientation(k9ay) == (135.0, False)
+    assert forward_axis_azimuth(flag) == 45.0
+    assert antenna_orientation(flag) == (45.0, False)
