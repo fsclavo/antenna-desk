@@ -11,6 +11,7 @@ from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
 from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.pattern_overlay import (
@@ -46,6 +47,29 @@ def test_overlay_uses_one_uniform_scale_from_its_center() -> None:
 
     assert max(distances) == pytest.approx(OVERLAY_EXTENT_FRACTION)
     assert all(distance <= OVERLAY_EXTENT_FRACTION + 1e-12 for distance in distances)
+
+
+@pytest.mark.parametrize("azimuth_deg", [0.0, 90.0])
+def test_quagi_overlay_centers_on_the_boom_plane(azimuth_deg: float) -> None:
+    from antennadesk.ui.pattern_orientation import (
+        antenna_orientation,
+        forward_axis_azimuth,
+    )
+
+    parameters = quagi_parameters(
+        frequency_hz=146_000_000.0,
+        height_m=10.0,
+        azimuth_deg=azimuth_deg,
+    )
+    overlay = overlay_from_model(
+        parameters.to_antenna(),
+        forward_azimuth=azimuth_deg,
+    )
+    assert overlay is not None
+    assert overlay.center is not None
+    assert forward_axis_azimuth(parameters) == pytest.approx(azimuth_deg)
+    assert antenna_orientation(parameters)[0] == pytest.approx(azimuth_deg)
+    assert overlay.wire_count == len(parameters.to_antenna().wires)
 
 
 @pytest.mark.parametrize("azimuth_deg", [0.0, 90.0])

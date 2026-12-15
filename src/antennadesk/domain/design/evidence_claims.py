@@ -189,6 +189,17 @@ EVIDENCE_CLAIMS: dict[str, EvidenceClaim] = {
             "tests/unit/domain/test_hexbeam.py::test_hexbeam_tip_gap_matches_the_published_spacer",
         )
     ),
+    "quagi": EvidenceClaim(
+        tests=(
+            "tests/unit/domain/test_quagi.py::test_quagi_cebik_wb4wen_presets_match_the_dossier",
+            "tests/unit/domain/test_quagi.py::"
+            "test_quagi_arrl_handbook_n6nb_and_432_presets_match_the_dossier",
+            "tests/integration/simulation/test_quagi_reference.py::"
+            "test_wb4wen_7_and_8_element_swr_and_pattern_match_the_cebik_reference",
+            "tests/integration/simulation/test_quagi_reference.py::"
+            "test_n6nb_8_element_gain_matches_the_measured_range",
+        )
+    ),
     "doublet": EvidenceClaim(
         tests=(
             "tests/unit/domain/test_doublet.py::test_doublet_reference_matches_the_published_94_foot_design",

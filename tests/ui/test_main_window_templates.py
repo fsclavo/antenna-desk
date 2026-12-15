@@ -691,6 +691,49 @@ def test_new_quad_beam_reuses_the_active_design_frequency(
     window._dirty = False
 
 
+def test_new_quagi_marks_starting_dimensions_pristine(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
+
+    window._dirty = False
+    parameters = quagi_parameters(frequency_hz=146_000_000.0, height_m=10.0)
+
+    class FakeQuagiDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def result_parameters(self) -> QuagiParameters:
+            return parameters
+
+    monkeypatch.setattr(catalog_module, "QuagiDialog", FakeQuagiDialog)
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Quagi", True))
+
+    try:
+        window.new_antenna_from_key("quagi")
+
+        assert window._project is not None
+        assert window._project.designs[0].antenna_type == "quagi"
+        assert window._quagi_form._starting_state.pristine is True
+
+        window._quagi_form._frequency.setValue(292.0)
+
+        scaled = window._quagi_form.parameters()
+        assert scaled.frequency_hz == pytest.approx(292_000_000.0)
+        assert scaled.reflector_side_m == pytest.approx(
+            parameters.reflector_side_m * 0.5,
+            abs=0.002,
+        )
+        assert scaled.element_count == parameters.element_count
+        assert window._quagi_form._starting_state.pristine is True
+    finally:
+        window._dirty = False
+
+
 def test_creation_selects_the_design_tab_in_advanced_mode(
     window: MainWindow,
     monkeypatch: pytest.MonkeyPatch,

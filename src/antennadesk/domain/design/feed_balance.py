@@ -27,6 +27,7 @@ from ..antennas.magnetic_loop import MagneticLoopParameters
 from ..antennas.moxon import MoxonParameters
 from ..antennas.ocfd import OCFDParameters
 from ..antennas.quad_beam import QuadBeamParameters
+from ..antennas.quagi import QuagiParameters
 from ..antennas.scv import ScvParameters
 from ..antennas.t2fd import T2FDParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
@@ -49,6 +50,7 @@ _BALANCED_TYPES = (
     MoxonParameters,
     OCFDParameters,
     QuadBeamParameters,
+    QuagiParameters,
     ScvParameters,
     T2FDParameters,
     TransmissionLineDoubletParameters,

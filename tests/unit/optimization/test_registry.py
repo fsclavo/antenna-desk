@@ -48,6 +48,7 @@ from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters, quad_beam_parameters
+from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.stacked_yagi import (
@@ -397,6 +398,7 @@ def _typed_samples() -> list[AntennaDesignParameters]:
             ),
         ),
         quad_beam_parameters(element_count=3),
+        quagi_parameters(),
         OCFDParameters(frequency_hz=7_100_000.0, total_length_m=40.0),
         EndFedParameters(
             frequency_hz=7_100_000.0,
@@ -540,6 +542,7 @@ _CONTEXT_FIELDS = {
     "mode",
     "custom_amplitude",
     "custom_phase_deg",
+    "directors",
 }
 
 
@@ -952,6 +955,92 @@ def test_quad_beam_optimizes_geometry_and_optional_director() -> None:
     assert "reflector_scale" in two_names
     assert "transformer_ratio" in two_names
     assert "transformer_ratio" in three_names
+
+
+def test_quagi_optimizer_covers_loops_directors_radii_and_boom_constraint() -> None:
+    parameters = quagi_parameters()
+    availability = optimizer_availability(parameters)
+    descriptor = availability.descriptor
+    assert descriptor is not None
+    assert descriptor.key == "quagi"
+    assert descriptor.supports_boom_constraint is True
+
+    names = {variable.name for variable in descriptor.variables}
+    expected = {
+        "reflector_side_m",
+        "driven_side_m",
+        "driven_position_m",
+        "height_m",
+        "loop_radius_m",
+        "director_radius_m",
+    }
+    for index in range(len(parameters.directors)):
+        expected.add(f"director_length_{index}")
+        expected.add(f"director_gap_{index}")
+    assert names == expected
+
+    rebuilt = descriptor.build_parameters(descriptor.initial_values)
+    assert isinstance(rebuilt, QuagiParameters)
+    assert rebuilt == parameters
+    assert descriptor.validate(descriptor.initial_values) == ()
+
+    tight_ground = dict(descriptor.initial_values)
+    tight_ground["height_m"] = 0.01
+    violations = descriptor.validate(tight_ground)
+    assert any(
+        item.name == "height_m" and item.message_key == "optimize.constraint.quagi_ground_clearance"
+        for item in violations
+    )
+
+
+def test_quagi_optimizer_is_deterministic_with_a_bounded_budget() -> None:
+    from antennadesk.domain.optimization.engine import (
+        CandidateEvaluation,
+        OptimizationBudget,
+        optimize_design,
+    )
+
+    parameters = quagi_parameters()
+    availability = optimizer_availability(parameters)
+    descriptor = availability.descriptor
+    assert descriptor is not None
+    target_side = parameters.reflector_side_m
+    target_director = parameters.directors[0].length_m
+
+    def evaluate(values: dict[str, float]) -> CandidateEvaluation:
+        score = (values["reflector_side_m"] - target_side) ** 2 + (
+            values["director_length_0"] - target_director
+        ) ** 2
+        return CandidateEvaluation(0, dict(values), score, True)
+
+    budget = OptimizationBudget(12, 12, patience=4)
+    first = optimize_design(
+        descriptor.variables,
+        descriptor.initial_values,
+        evaluate,
+        budget=budget,
+        seed=13,
+    )
+    second = optimize_design(
+        descriptor.variables,
+        descriptor.initial_values,
+        evaluate,
+        budget=budget,
+        seed=13,
+    )
+
+    from antennadesk.domain.optimization.engine import OptimizationStatus
+
+    assert first.best_values == second.best_values
+    assert first.best_score == second.best_score
+    assert [item.values for item in first.evaluations] == [
+        item.values for item in second.evaluations
+    ]
+    assert first.status is not OptimizationStatus.ERROR
+    assert first.evaluations
+    assert len(first.evaluations) == len(second.evaluations)
+    assert first.best_values is not None
+    assert set(first.best_values) == {variable.name for variable in descriptor.variables}
 
 
 def test_quad_beam_descriptor_exposes_the_transformer_choice() -> None:

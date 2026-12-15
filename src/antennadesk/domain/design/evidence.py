@@ -699,6 +699,39 @@ EVIDENCE: dict[str, EvidenceEntry] = {
             "not independently validated."
         ),
     ),
+    "quagi": EvidenceEntry(
+        template="quagi",
+        level=EvidenceLevel.PUBLISHED,
+        source=(
+            "N6NB (W. Overbeck), 'The VHF Quagi', QST April 1977, and 'The "
+            "Long-Boom Quagi', QST February 1978: 2 m 8-element and 432 MHz "
+            "15-element measured gain ranges of 12-13 dBd and 14-15 dBd; "
+            "Cebik, W4RNL, 'Quagi and Yagi on 2 Meters' (2001): WB4WEN-derived "
+            "7/8-element and ARRL Handbook 7-element geometry and modeled 2 m "
+            "SWR/F/B; ARRL Antenna Book, 18th ed., Table 19: 432 MHz "
+            "15-element geometry"
+        ),
+        tolerance=(
+            "1% on published dimensions; 2 m WB4WEN/Cebik direct 50 Ω SWR "
+            "≤1.9:1 across 144-148 MHz (regression accepts ≤2.0:1); 8-element "
+            "F/B ≥20 dB across 144-148 MHz (accept ≥17 dB); N6NB 2 m 8-element "
+            "measured gain 12-13 dBd (accept 11-14 dBd); 70 cm 15-element F/B "
+            "and SWR are model baselines only"
+        ),
+        limitation=(
+            "Measured gain ranges apply only to the N6NB 8-element 2 m and "
+            "15-element 432 MHz geometries, not the differently dimensioned "
+            "Cebik 8-element or the ARRL Table 19 70 cm Quagi. The model uses "
+            "a direct delta-gap feed on the closed driven loop; gamma/Tee "
+            "matches, balun/choke, feed line, metal-boom correction, spreaders, "
+            "TW/THHN insulation and the published ~1% loop-length shift, "
+            "element taper, stacking/phasing, and absolute impedance are not "
+            "modeled. Edited or frequency-scaled geometry is a starting point; "
+            "the ARRL Table 19 70 cm geometry has no published F/B or SWR "
+            "numeric target."
+        ),
+        reference_type=ReferenceType.MEASUREMENT,
+    ),
     "discone": EvidenceEntry(
         template="discone",
         level=EvidenceLevel.EXPERIMENTAL,

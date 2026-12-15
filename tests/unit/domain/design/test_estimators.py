@@ -17,6 +17,11 @@ from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.moxon import MoxonParameters, moxon_20m_wire
 from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
+from antennadesk.domain.antennas.quagi import (
+    QuagiParameters,
+    QuagiPreset,
+    quagi_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiParameters
 from antennadesk.domain.design import (
@@ -115,6 +120,78 @@ def test_quad_beam_estimate_uses_quarter_wave_side_and_fifth_wave_spacing() -> N
     assert isinstance(three, QuadBeamParameters)
     assert three.element_count == 3
     assert three.transformer_ratio == pytest.approx(2.0)
+
+
+def test_quagi_estimate_scales_the_published_2m_and_70cm_references() -> None:
+    two_m = estimate_intent(
+        _intent(
+            "quagi",
+            frequency_hz=146_000_000.0,
+            height_m=8.0,
+            polarization=Polarization.VERTICAL,
+        )
+    )
+    seventy_cm = estimate_intent(
+        _intent(
+            "quagi",
+            frequency_hz=432_000_000.0,
+            height_m=6.0,
+        )
+    )
+
+    assert isinstance(two_m.parameters, QuagiParameters)
+    reference = quagi_parameters(QuagiPreset.WB4WEN_7_2M, height_m=8.0)
+    assert two_m.parameters.element_count == 7
+    assert two_m.parameters.reflector_side_m == pytest.approx(reference.reflector_side_m)
+    assert two_m.parameters.driven_side_m == pytest.approx(reference.driven_side_m)
+    assert two_m.parameters.directors == reference.directors
+    assert two_m.parameters.height_m == pytest.approx(8.0)
+    assert two_m.parameters.polarization is Polarization.VERTICAL
+    assert two_m.confidence is Confidence.REFERENCE_SCALED
+    assert "cebik.quagi_vs_yagi_2m" in two_m.source_ids
+    assert "estimator.assumption.quagi_published_radii" in two_m.assumptions
+    assert "estimator.warning.starting_point" in two_m.warnings
+    assert "estimator.warning.quagi_out_of_range" not in two_m.warnings
+    assert two_m.tolerance_m == pytest.approx(two_m.parameters.driven_side_m * 0.01)
+
+    assert isinstance(seventy_cm.parameters, QuagiParameters)
+    arrl = quagi_parameters(QuagiPreset.ARRL_15_70CM, height_m=6.0)
+    assert seventy_cm.parameters.element_count == 15
+    assert seventy_cm.parameters.reflector_side_m == pytest.approx(arrl.reflector_side_m)
+    assert seventy_cm.parameters.driven_position_m == pytest.approx(arrl.driven_position_m)
+    assert seventy_cm.confidence is Confidence.REFERENCE_SCALED
+    assert "arrl.antenna_book.quagi_432_table19" in seventy_cm.source_ids
+
+
+def test_quagi_estimate_raises_a_low_height_above_ground() -> None:
+    estimate = estimate_intent(
+        _intent(
+            "quagi",
+            frequency_hz=1_800_000.0,
+            height_m=0.0,
+        )
+    )
+
+    assert isinstance(estimate.parameters, QuagiParameters)
+    assert estimate.parameters.lowest_point_m > 0.0
+    assert estimate.parameters.height_m > estimate.parameters.reflector_side_m / 2.0
+    assert estimate.confidence is Confidence.HEURISTIC
+    assert "estimator.warning.quagi_out_of_range" in estimate.warnings
+
+
+def test_quagi_estimate_is_heuristic_outside_the_published_anchor_ranges() -> None:
+    estimate = estimate_intent(
+        _intent(
+            "quagi",
+            frequency_hz=220_000_000.0,
+            height_m=10.0,
+        )
+    )
+
+    assert isinstance(estimate.parameters, QuagiParameters)
+    assert estimate.confidence is Confidence.HEURISTIC
+    assert "estimator.warning.quagi_out_of_range" in estimate.warnings
+    assert estimate.tolerance_m == pytest.approx(estimate.parameters.driven_side_m * 0.05)
 
 
 def test_vertical_estimate_supports_quarter_half_and_five_eighth() -> None:
@@ -483,6 +560,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         moxon,
         ocfd,
         quad_beam,
+        quagi,
         ringo,
         vertical,
         yagi,
@@ -499,6 +577,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         moxon,
         ocfd,
         quad_beam,
+        quagi,
         ringo,
         vertical,
         yagi,
@@ -529,6 +608,8 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         ("j_pole", 146_000_000.0, {"folded": True}),
         ("ringo", 146_000_000.0, {}),
         ("quad_beam", 144_000_000.0, {"quad_beam_elements": 3}),
+        ("quagi", 146_000_000.0, {}),
+        ("quagi", 432_000_000.0, {}),
         ("yagi", 146_000_000.0, {"yagi_elements": 5}),
         ("moxon", 14_170_000.0, {}),
         ("hexbeam", 14_184_000.0, {}),
@@ -738,15 +819,18 @@ def test_estimator_type_for_the_current_template() -> None:
     flower_pot = estimate_intent(_intent("flower_pot", frequency_hz=146_000_000.0)).parameters
     dipole = estimate_intent(_intent("wire_dipole")).parameters
     quad_beam = estimate_intent(_intent("quad_beam")).parameters
+    quagi = estimate_intent(_intent("quagi")).parameters
     hexbeam = estimate_intent(_intent("hexbeam")).parameters
 
     assert estimator_type_for(ringo) == "ringo"
     assert estimator_type_for(flower_pot) == "flower_pot"
     assert estimator_type_for(dipole) == "wire_dipole"
     assert estimator_type_for(quad_beam) == "quad_beam"
+    assert estimator_type_for(quagi) == "quagi"
     assert estimator_type_for(hexbeam) == "hexbeam"
     assert supports_estimation(ringo) is True
     assert supports_estimation(quad_beam) is True
+    assert supports_estimation(quagi) is True
     assert supports_estimation(hexbeam) is True
 
 

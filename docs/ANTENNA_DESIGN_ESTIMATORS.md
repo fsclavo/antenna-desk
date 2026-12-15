@@ -72,6 +72,7 @@ warnings, and a dimension tolerance.
 | Stacked Yagi | — | n/a | Composed from an existing Yagi design; there is no validated stacking estimator or gain claim. Optimize the base Yagi first, then verify spacing and phase with the solver. |
 | Moxon | Cebik 20 m wire reference scaled by frequency | reference scaled only in the 20 m band; heuristic outside | The 14.17 MHz dimensions are exact and the 14.0–14.35 MHz band is reference-scaled. Outside it the estimate is heuristic with tolerance `max(5% width, gap)` and a high-frequency warning; the wire radius is not scaled. A scaled gap below two conductor diameters is unsupported. The 28.5 MHz editor default is heuristic; horizontal or vertical polarization is kept. |
 | Quad beam | quarter-wave side, fifth-wave spacing; 4:1 ideal transformer for 2 elements and 2:1 for 3 | heuristic | Starting geometry; tune the loop side to resonance; feedpoint impedance is not independently validated |
+| Quagi | published WB4WEN/Cebik 7-element 2 m reference scaled by `146/f` in 144–148 MHz; ARRL Table 19 15-element 70 cm reference scaled by `432/f` in 420–450 MHz | reference scaled inside those anchors; heuristic outside | Longitudinal dimensions scale and published conductor radii stay fixed; outside 2 m/70 cm the estimate carries the visible heuristic warning. The model uses a direct 50 Ω delta-gap feed; gamma/Tee match, balun, boom, spreaders, and insulation are not modeled. |
 | Biquad / double biquad | loop side `0.25λ × 0.95`; reflector `0.5 × side` | heuristic | No independent numerical reference; the wire reflector and shared-rail current distribution are experimental |
 | Beverage | length `1.0λ`; height, termination, and 9:1 feed transformer from the editor | heuristic | Receiving antenna; the termination, matching transformer, and low gain are not independently validated |
 | T2FD | span `300/F(MHz)` ft, spacing `10/F(MHz)` ft | heuristic | Broadband starting geometry; highest design frequency is required; not a resonance calculation |
@@ -109,6 +110,27 @@ finite-ground solver can report a negative resistance for this flat loop at very
 low base heights; raise the base height to about 1 m or use a perfect ground for
 a numerical sanity check. This is the same low-height limitation documented for
 radial planes.
+
+### Quagi electrical model and feed
+
+The Quagi estimator chooses the 2 m WB4WEN/Cebik 7-element reference in
+144–148 MHz and the ARRL Table 19 15-element reference in 420–450 MHz. It
+scales every longitudinal dimension by `f_reference / f_target`, keeps the
+published loop and director radii, and carries a 1% dimension tolerance.
+Outside those anchors it falls back to the nearer 2 m or 70 cm reference with
+the `estimator.warning.quagi_out_of_range` warning, heuristic confidence, and a
+5% tolerance.
+
+The canonical model is a square loop reflector, a square driven loop, and
+linear directors on a nonconductive boom. `height_m` is the boom and loop-center
+height; horizontal polarization feeds the driven-loop bottom-side midpoint and
+vertical polarization feeds the right-side midpoint while rotating the
+directors vertical. The feed is a direct 50 Ω delta-gap source. Gamma/Tee
+matching, balun/choke loss, feed line, metal-boom correction, spreaders, and
+TW/THHN insulation shift are not modeled. The geometry is backed by published
+construction tables; the measured-gain solver window applies only to the N6NB
+8-element 2 m geometry, and the 70 cm Table 19 F/B and SWR values are engine
+baselines only.
 
 ### Cobweb electrical model and feed
 
@@ -677,6 +699,11 @@ Reference sources currently used:
 - ON4UN, *Low-Band DXing*, Ch. 10: resonant delta-loop circumference of
   approximately 1.05–1.06 λ.
 - NBS TN-688: five-element Yagi preset in the editor.
+- W. Overbeck, K6YNB/N6NB, “The VHF Quagi” (QST April 1977) and “The Long-Boom
+  Quagi” (QST February 1978): N6NB measured-gain reference.
+- L. B. Cebik, W4RNL, “Quagi and Yagi on 2 Meters” (2001): published 2 m
+  WB4WEN 7/8-element and ARRL Handbook 7-element geometry and modeled trends.
+- ARRL Antenna Book, 18th ed., Table 19: 432 MHz 15-element Quagi dimensions.
 - DL6WU/Cebik: 2–32 element trimming Yagi starting design.
 - L. B. Cebik, W4RNL, “The Moxon Rectangle: A Review”, Table 1: 20 m wire Moxon.
 - Carr, *Practical Antenna Handbook* (via the Wikipedia G5RV article): 102 ft
@@ -709,6 +736,8 @@ Reference sources currently used:
   discone, dipole, and vertical designs.
 - Quad beam element-count preload, heuristic geometry, and apply-preservation
   tests.
+- Quagi estimator reference scaling, out-of-range warning, domain geometry,
+  schema round-trip, and real `nec2c` SWR/F/B/measured-gain QA.
 - UI tests for estimate, invalidation, and apply.
 - Snapshot tests for estimator outputs.
 
@@ -725,9 +754,11 @@ Reference sources currently used:
 
 ## Planned post-freeze estimators
 
-The six families in the registered post-freeze catalog wave (CW1–CW6, with the
-CW0 reference dossier) are not implemented and have no rows in this document. Their proposed estimator
-sources, scaling rules, assumptions, and tolerances are recorded in
+The registered post-freeze catalog wave (CW1–CW6, with the CW0 reference
+dossier) has shipped estimators for Cobweb (CW1) and Quagi (CW2). The remaining
+CW3–CW6 families are not implemented and have no rows in this document. Their
+proposed estimator sources, scaling rules, assumptions, and tolerances are
+recorded in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
 Add a row here only when the estimator lands; do not treat the planned values
 as shipped formulas.
@@ -741,6 +772,9 @@ as shipped formulas.
 - Moxon and Ringo are scaled presets, not universal synthesis.
 - Quad beam dimensions are starting heuristics; gain, front-to-back ratio, and
   feedpoint impedance are not independently validated.
+- Quagi reference scaling keeps the published conductor radii and is validated
+  only at the published 2 m and 70 cm anchors; gamma/Tee match, balun, boom
+  coupling, insulation, and absolute impedance are not modeled.
 - End-fed matching, counterpoise, and feed-line effects are installation
   specific.
 - Loaded-vertical coil values are starting points; a mobile vehicle body is not

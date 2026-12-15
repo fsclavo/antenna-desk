@@ -12,14 +12,14 @@ electromagnetic engine.
 **Status:** pre-1.0. Latest published release: `0.23.0` (2026-12-14,
 schema 80) with the quality gates QG1–QG3, report/units and screen-fit fixes
 UX83, recovery hardening PF5, and evidence/convergence alignment EV1. The
-current development schema is `80`; release status is tracked in
+current development schema is `81`; release status is tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
 Native AppImage, Debian, and Windows packages include `nec2c` and the optional
 experimental MoMWire worker. `nec2c` remains the default. `0.23.0` is
 published. Signing is optional and deferred for later releases. Center-fed
 dipoles, folded dipoles, Cobwebs, trap dipoles, T2FDs, vertical and horizontal loops,
-magnetic loops, custom wires, Yagis, Moxon, log-periodic arrays, fan dipoles,
+magnetic loops, custom wires, Yagis, Moxon, Quagis, log-periodic arrays, fan dipoles,
 inverted-Vs, inverted-Ls, OCFDs, end-fed wires, slopers, random wires, doublets,
 J Poles, Slim Jims, Ringos, Flower Pots, half squares, bobtail curtains,
 biquads, double biquads, Beverage receiving wires, loaded/linked dipoles,
@@ -28,7 +28,7 @@ Yagi and Moxon arrays support horizontal or vertical polarization with a
 horizontal boom, plus optional folded driven elements and beta/hairpin
 matching stubs. The log-periodic array uses a straight-element τ/σ geometry and
 a transposed phase-line feed; its starting design is the published Cebik 10 m
-reference. Projects use a versioned ZIP container with schema 80, per-entry
+reference. Projects use a versioned ZIP container with schema 81, per-entry
 validation, deterministic writes, and no legacy reader. VNA CSV import
 and measured/simulated comparison are available. A source-backed materials
 reference covers wire, coax, ferrite, and insulators, and coax presets can

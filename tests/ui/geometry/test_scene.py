@@ -27,6 +27,7 @@ from antennadesk.domain.antennas.magnetic_loop import (
 from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.stacked_yagi import (
     StackedYagiFeed,
@@ -1273,6 +1274,44 @@ def test_quad_beam_plan_labels_loops_and_spacings() -> None:
     assert ("driven", "5.00 m") in dimensions
     assert ("director", "4.75 m") in dimensions
     assert ("director spacing", "3.00 m") in dimensions
+
+
+def test_quagi_plan_and_elevation_show_loops_directors_and_boom() -> None:
+    parameters = quagi_parameters(frequency_hz=146_000_000.0, height_m=10.0)
+
+    plan = _scene(parameters, "quagi", GeometryViewMode.PLAN)
+    elevation = _scene(parameters, "quagi", GeometryViewMode.ELEVATION)
+
+    assert len(plan.polylines) == 13
+    assert len(elevation.polylines) == 13
+    assert "elements 7" in plan.summary
+    assert "directors 5" in plan.summary
+    assert "driven spacing" in plan.summary
+    labels = {dimension.label for dimension in plan.dimensions}
+    assert "Driven spacing" in labels
+    assert "boom length" in labels
+    assert "Reflector loop side" in labels
+    assert "Driven loop side" in labels
+    assert "Element length" in labels
+    assert any(inset.label.startswith("driven loop front detail") for inset in plan.insets)
+    assert any("not modeled" in note for note in plan.notes)
+
+
+def test_vertical_quagi_directors_rotate_and_feed_side_changes() -> None:
+    from antennadesk.domain.antennas.polarization import Polarization
+
+    parameters = quagi_parameters(
+        frequency_hz=146_000_000.0,
+        height_m=10.0,
+        polarization=Polarization.VERTICAL,
+    )
+
+    model = parameters.to_antenna()
+    scene = _scene(parameters, "quagi", GeometryViewMode.ELEVATION)
+
+    assert model.feed.wire_id == "quagi-driven-side-1"
+    assert "polarization vertical" in scene.summary
+    assert len(scene.polylines) == 13
 
 
 def test_j_pole_construction_view_labels_the_feed_and_repeated_values() -> None:

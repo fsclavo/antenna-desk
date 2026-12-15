@@ -593,6 +593,40 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
             "la impedancia de alimentación no están validadas independientemente."
         ),
     },
+    "quagi": {
+        "source": (
+            "N6NB (W. Overbeck), «The VHF Quagi», QST de abril de 1977, y «The "
+            "Long-Boom Quagi», QST de febrero de 1978: rangos de ganancia medida "
+            "de 12-13 dBd para 8 elementos en 2 m y de 14-15 dBd para 15 "
+            "elementos en 432 MHz; Cebik, W4RNL, «Quagi and Yagi on 2 Meters» "
+            "(2001): geometría de 7/8 elementos derivada de WB4WEN y del ARRL "
+            "Handbook con ROE/relación frente-espalda modeladas en 2 m; ARRL "
+            "Antenna Book, 18.ª ed., tabla 19: geometría de 15 elementos para "
+            "432 MHz"
+        ),
+        "tolerance": (
+            "1 % en las dimensiones publicadas; ROE directa a 50 Ω ≤1,9:1 en "
+            "144-148 MHz para el WB4WEN/Cebik de 2 m (la regresión acepta "
+            "≤2,0:1); relación frente-espalda ≥20 dB en 144-148 MHz para 8 "
+            "elementos (se acepta ≥17 dB); ganancia medida de 12-13 dBd para "
+            "el N6NB de 8 elementos en 2 m (se acepta 11-14 dBd); en 70 cm la "
+            "relación frente-espalda y la ROE de 15 elementos son solo líneas "
+            "base del modelo"
+        ),
+        "limitation": (
+            "Los rangos de ganancia medida corresponden solo a las geometrías "
+            "N6NB de 8 elementos en 2 m y de 15 elementos en 432 MHz, no al "
+            "Cebik de 8 elementos ni al Quagi de 70 cm de la tabla 19 de ARRL. "
+            "El modelo usa alimentación directa de rendija en el lazo excitado "
+            "cerrado; no se modelan adaptación gamma/T, balun/choke, línea de "
+            "alimentación, corrección por boom metálico, separadores, "
+            "aislamiento TW/THHN y su corrimiento publicado de ~1 % en el lazo, "
+            "conicidad de elementos, apilamiento/desfase ni impedancia absoluta. "
+            "La geometría editada o escalada en frecuencia es un punto de "
+            "partida; la geometría de 432 MHz de la tabla 19 de ARRL no tiene "
+            "objetivo numérico publicado de relación frente-espalda ni de ROE."
+        ),
+    },
     "discone": {
         "source": (
             "Cono de hilos radiales inclinados un cuarto de onda con disco "

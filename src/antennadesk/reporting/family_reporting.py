@@ -34,6 +34,7 @@ from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
+from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.scv import ScvParameters
 from ..domain.antennas.t2fd import T2FDParameters
@@ -91,6 +92,7 @@ from .matched_wire_reporting import (
     zepp_construction_section,
     zepp_summary_rows,
 )
+from .quagi_reporting import quagi_construction_section, quagi_summary_rows
 from .vertical_family_reporting import (
     flower_pot_construction_section,
     flower_pot_summary_rows,
@@ -375,6 +377,13 @@ REPORTING_BUILDERS: dict[type[object], FamilyReporting] = {
         construction_section=_construction_builder(
             QuadBeamParameters,
             quad_beam_construction_section,
+        ),
+    ),
+    QuagiParameters: FamilyReporting(
+        summary_rows=_summary_builder(QuagiParameters, quagi_summary_rows),
+        construction_section=_construction_builder(
+            QuagiParameters,
+            quagi_construction_section,
         ),
     ),
     MoxonParameters: FamilyReporting(

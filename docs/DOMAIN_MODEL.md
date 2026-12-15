@@ -1052,7 +1052,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `80`; the application writes version 80 and
+trusted. The current schema is `81`; the application writes version 81 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1069,8 +1069,11 @@ predecessor of the dual-polarization Yagi family; a 75 container loads with the
 ideal dual-polarization feed default and no hybrid fields; a 76 container
 loads unchanged because the solver metadata basis, engine, and experimental
 fields are optional; a 77 container loads with its far-field patterns embedded
-in the run document, and saving rewrites it as schema 80 with separate pattern
-entries; a 78 container loads with horizontal folded-dipole orientation.
+in the run document, and saving rewrites it with separate pattern
+entries; a 78 container loads with horizontal folded-dipole orientation; a 79
+container adds the folded-dipole orientation and saves with the current schema;
+an 80 container loads unchanged because the Quagi payload is additive and saves
+as schema 81.
 Container version 1 is read with the fully materialized layout and is
 rewritten as version 2 on save; there is no gzip/plain-JSON or schema-below-59
 reader. The complete
@@ -1119,9 +1122,9 @@ migration.
 
 ## Schema policy
 
-- Current version: `80`.
-- Container versions 1 and 2 are accepted, with schema versions 59 through 78
-  migrated to 79 on open. A 59
+- Current version: `81`.
+- Container versions 1 and 2 are accepted, with schema versions 59 through 80
+  migrated to 81 on open. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the
@@ -1299,6 +1302,9 @@ migration.
 - Version 80 adds the Cobweb payload: five physical band rows, height,
   azimuth, material/ground, the 1:4 impedance ratio (`0.25`), the 1.04
   electrical length scale, feed offset, harness spread, and minimum tip gap.
+- Version 81 adds the Quagi payload: frequency, square loop reflector and
+  driven sides, driven spacing, director positions and lengths, boom height and
+  azimuth, polarization, separate loop/director radii, material, and ground.
 - Folded dipole and loop parameters are additive in version 3; existing
   `wire_dipole` documents do not change.
 - Series RLC loads are an optional antenna list in version 3; missing loads
@@ -1308,7 +1314,7 @@ migration.
 - Unknown fields are rejected.
 - Unknown formats are rejected.
 - Future schema versions are rejected with a clear error.
-- Only the current schema and the listed 59→80 migration path are accepted.
+- Only the current schema and the listed 59→81 migration path are accepted.
 - Saves are atomic and deterministic, with per-entry and total size limits.
 
 ## Current limitations
@@ -1324,7 +1330,8 @@ migration.
   radial screens are not modeled.
 - Optimization operates on typed generated parameters, including typed G5RV,
   ZS6BKW, Zepp, biquad, double biquad, Beverage, loaded/linked dipole,
-  phased vertical arrays, quad beams, discones, trapped Yagis, and hexbeams.
+  phased vertical arrays, quad beams, Quagis, discones, trapped Yagis, and
+  hexbeams.
   Magnetic loops, random wires, log-periodic arrays, and arbitrary
   custom/imported geometry have explicit unavailable reasons. Band-aware and
   robust modes

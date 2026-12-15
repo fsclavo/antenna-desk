@@ -123,8 +123,12 @@ def test_yagi_and_moxon_have_no_primary_dimension() -> None:
     yagi = nbs_five_element(frequency_hz=14_100_000.0, height_m=10.0)
     moxon = moxon_20m_wire(frequency_hz=14_100_000.0, height_m=10.0)
 
+    from antennadesk.domain.antennas.quagi import quagi_parameters
+
+    quagi = quagi_parameters()
     assert managed_dimensions(yagi) == ()
     assert managed_dimensions(moxon) == ()
+    assert managed_dimensions(quagi) == ()
 
 
 def test_non_length_values_report_their_kind_and_write_back() -> None:

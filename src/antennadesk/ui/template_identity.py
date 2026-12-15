@@ -28,6 +28,7 @@ from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
+from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.scv import ScvKind, ScvParameters
 from ..domain.antennas.stacked_yagi import StackedYagiParameters
@@ -72,6 +73,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_PHASED_VERTICAL,
     CATALOG_TYPE_QUAD_BEAM,
     CATALOG_TYPE_QUAD_LOOP,
+    CATALOG_TYPE_QUAGI,
     CATALOG_TYPE_RANDOM_WIRE,
     CATALOG_TYPE_RINGO,
     CATALOG_TYPE_SHORTENED_ENDFED_40_10,
@@ -219,6 +221,8 @@ def catalog_key_for(parameters: AntennaDesignParameters) -> str:
         return CATALOG_TYPE_PHASED_VERTICAL
     if isinstance(parameters, QuadBeamParameters):
         return CATALOG_TYPE_QUAD_BEAM
+    if isinstance(parameters, QuagiParameters):
+        return CATALOG_TYPE_QUAGI
     if isinstance(parameters, HexbeamParameters):
         return CATALOG_TYPE_HEXBEAM
     if isinstance(parameters, TransmissionLineDoubletParameters):

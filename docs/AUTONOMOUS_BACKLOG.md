@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0 and CW1 Cobweb are done; the CW2 Quagi reference package is prepared pending owner acceptance.** AQ10
+**CW0, CW1 Cobweb, and CW2 Quagi are done; CW3–CW6 await their reference packages.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10425,8 +10425,8 @@ does not change the solver, container format, or numerical-reference policy.
   and a tolerance; no family starts without it.
 - Confirmed: CW0 starts after G1 and does not run during the freeze.
 
-**Status:** active 2026-12-12. The Cobweb package is complete and the CW2
-Quagi package is prepared (pending owner acceptance) in
+**Status:** active 2026-12-12, updated 2026-12-14. The Cobweb and Quagi
+packages are complete and accepted in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3–CW6 packages
 are added before their family starts.
 
@@ -10497,11 +10497,17 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
   (state the reference height); gain (label modeled, do not assert the MFJ
   value).
 
-### CW2 - Quagi (P1, M)
+### CW2 - Quagi (P1, M) — done 2026-12-14
 
+- **Implementation:** schema 81 adds the additive `QuagiParameters` payload;
+  six published presets, catalog/Change Template routes, inline editor with
+  director table, reference-scaled estimator, available family optimizer,
+  plan/elevation scene with driven-loop detail, report builders, bilingual
+  help/validation, evidence row/claims, and real `nec2c` QA are implemented.
+  No solver default or existing-family numerical reference changed.
 - **Reference package:** [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md)
-  §CW2 — Quagi (prepared 2026-12-14; owner acceptance pending before
-  implementation). It records the exact Cebik WB4WEN 7/8-element 2 m geometry,
+  §CW2 — Quagi (accepted and implemented 2026-12-14). It records the exact
+  Cebik WB4WEN 7/8-element 2 m geometry,
   the ARRL 432 MHz 15-element Table 19 geometry, the N6NB original 8-element
   measured-gain geometry, and the source-attribution correction below.
 - **Goal/gap:** classic VHF/UHF hybrid loop/Yagi; common in the VHF community;
@@ -10804,20 +10810,19 @@ decision:
 
 ## Current baseline
 
-- Schema: **80**; container version 2 (container v1 is read-compatible).
-- Full gate: **6,065 passed, 1 skipped** on 2026-12-14 after CW1 Cobweb,
-  AQ1–AQ9, the
-  AQ9 Raw/Smith/Measurements/Currents/Diagnostics/Bands/Pattern/Impedance/Sources
-  tab slices, the folded reporting extraction, UX74–UX81, FD1–FD5 (including the
-  offscreen visual QA fixes), PF4, QG1 (required-check/release-preflight
-  guards, per-test timeouts, the tracked Windows lazy-compaction quarantine
-  with a parity test, and the precision-2 combined coverage gate), QG2
-  (whole-package mutation copy, pytest-qt disabled for the domain selection,
-  truthful mutation-artifact validator, and three fresh local runs of
-  523/429/94 with zero not checked), and QG3 (solver-required gate, unique
-  frequency save/load invariant, and real `nec2c` end-to-end report journey).
+- Schema: **81**; container version 2 (container v1 is read-compatible).
+- Full gate: **6,251 passed, 1 skipped** on 2026-12-15 after CW2 Quagi
+  (schema 81 additive payload and 80->81 migration, six published presets,
+  catalog/editor/scene/reports/EN-ES help, reference-scaled estimator,
+  family optimizer with boom/ground-clearance constraints, evidence/claims,
+  and real `nec2c` SWR/F/B/measured-gain QA), plus 0.23.0's QG1–QG3, UX83,
+  PF5, EV1 and the accumulated AQ1–AQ10, CW1 Cobweb, UX74–UX81, FD1–FD5,
+  PF4, and earlier family work. Four follow-up targeted Quagi optimizer
+  Apply Best/determinism and reporting tests also passed (6,255 total).
   The Windows-only console check is skipped; all 31 coverage floors passed
-  (total 89.62%, persistence 95.69%); the strict solver run executed 215
+  (total 89.71%, domain 91.65%, persistence 95.73%, reporting 95.11%,
+  ui 87.89%, main_window 77.38%, application 91.73%, simulation 90.61%,
+  importers 92.68%, container 92.30%); the strict solver run executed 225
   solver-marked tests.
 
 ## Historical baseline (2026-12-02)

@@ -282,7 +282,7 @@ The second slice adds two multi-wire templates:
 `AntennaDesignParameters` is the union of the supported parameter types.
 `DesignVariant` stores the union and validates that `antenna_type` matches the
 parameters. The canonical model remains the shared `AntennaModel`, so the
-solver adapter does not need geometry-specific branches. Schema version 80 is
+solver adapter does not need geometry-specific branches. Schema version 81 is
 current: parameter payloads are additive within the current container. A
 design may also store an optional analysis band plan; it is intent metadata
 and never changes the canonical geometry. Series RLC loads are
@@ -320,7 +320,10 @@ analyzer evaluates the four
 hybrid arms over deterministic length/impedance corners. The Wilkinson results
 are exposed in schema 64 and the hybrid feed in schema 76.
 The quad beam uses a reflector loop, a driven loop,
-and an optional director loop on a single feed. The log-periodic family uses
+and an optional director loop on a single feed. The Quagi family uses square
+loop reflector and driven elements followed by linear directors on a
+nonconductive boom, with a direct delta-gap feed at the driven-loop bottom or
+side midpoint. The log-periodic family uses
 one `TransmissionLine` between adjacent element centers with the generic
 `phase_reversal` flag; the rear element terminates the line and the front
 element is fed. The NEC adapter maps that flag to a negative TL characteristic
@@ -432,7 +435,7 @@ keeps schema concerns out of the domain while still rejecting malformed or
 untrusted files.
 
 Project files use the `antennadesk.project` ZIP container, currently container
-version 2 / schema 80. Saves are atomic: prepare a bounded temporary spool,
+version 2 / schema 81. Saves are atomic: prepare a bounded temporary spool,
 stream the container into a temporary file in the target directory, flush and
 `fsync`, replace the destination with `os.replace`, then best-effort `fsync`
 the parent directory. Autosave uses the application-data recovery folder: it
@@ -446,7 +449,7 @@ carries an epoch checked under its write lock, so a detached slow writer cannot
 recreate a cleared snapshot. Startup offers recover or discard. Recording a simulation result
 alone does not trigger autosave. The schema and container history is
 single-sourced in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md#schema-policy); container
-version 1 remains read-compatible, and schemas 59 through 78 migrate to 79 in
+version 1 remains read-compatible, and schemas 59 through 80 migrate to 81 in
 place on open. Schema 58 and older, gzip, and plain JSON are rejected.
 
 Simulation runs are persisted as immutable runs (introduced in schema 30). Raw

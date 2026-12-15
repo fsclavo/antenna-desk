@@ -39,6 +39,7 @@ from ...domain.antennas.moxon import MoxonParameters
 from ...domain.antennas.ocfd import OCFDParameters
 from ...domain.antennas.polarization import Polarization
 from ...domain.antennas.quad_beam import QuadBeamParameters
+from ...domain.antennas.quagi import QuagiParameters
 from ...domain.antennas.t2fd import T2FDParameters
 from ...domain.antennas.vertical import VerticalParameters
 from ...domain.antennas.yagi import YagiParameters
@@ -183,6 +184,9 @@ class DesignFromFrequencyDialog(QDialog):
         elif isinstance(parameters, QuadBeamParameters):
             height_m = parameters.height_m
             quad_beam_elements = parameters.element_count
+        elif isinstance(parameters, QuagiParameters):
+            height_m = parameters.height_m
+            polarization = parameters.polarization
         if hasattr(initial_parameters, "azimuth_deg"):
             azimuth_deg = initial_parameters.azimuth_deg
         if hasattr(initial_parameters, "wire_radius_m"):
@@ -427,6 +431,7 @@ class DesignFromFrequencyDialog(QDialog):
             "yagi",
             "moxon",
             "quad_beam",
+            "quagi",
         }:
             visible.add("height")
         if family == "wire_dipole":
@@ -449,7 +454,7 @@ class DesignFromFrequencyDialog(QDialog):
             visible.add("orientation")
         if family == "t2fd":
             visible.update({"highest_frequency", "height", "orientation"})
-        if family in {"yagi", "moxon"}:
+        if family in {"yagi", "moxon", "quagi"}:
             visible.add("polarization")
         if family == "yagi":
             visible.add("yagi_elements")

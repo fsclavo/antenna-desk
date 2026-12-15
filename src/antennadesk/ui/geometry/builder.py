@@ -93,6 +93,13 @@ from ...domain.antennas.quad_beam import (
     DRIVEN_ELEMENT_INDEX,
     QuadBeamParameters,
 )
+from ...domain.antennas.quagi import (
+    ANTENNA_TYPE_QUAGI,
+    QUAGI_DIRECTOR_ID_PREFIX,
+    QUAGI_DRIVEN_ID_PREFIX,
+    QUAGI_REFLECTOR_ID_PREFIX,
+    QuagiParameters,
+)
 from ...domain.antennas.ringo import ANTENNA_TYPE_RINGO, RingoParameters
 from ...domain.antennas.scv import (
     ANTENNA_TYPE_BOBTAIL_CURTAIN,
@@ -177,6 +184,7 @@ _TYPE_KEYS: dict[str, str] = {
     ANTENNA_TYPE_LOADED_DIPOLE: "catalog.loaded_dipole",
     ANTENNA_TYPE_PHASED_VERTICAL: "catalog.phased_vertical",
     ANTENNA_TYPE_QUAD_BEAM: "catalog.quad_beam",
+    ANTENNA_TYPE_QUAGI: "catalog.quagi",
     ANTENNA_TYPE_TRAP_DIPOLE: "catalog.trap_dipole",
     ANTENNA_TYPE_T2FD: "catalog.t2fd",
     ANTENNA_TYPE_G5RV: "catalog.g5rv",
@@ -2256,6 +2264,206 @@ def _add_quad_beam_dimensions(
     notes.append(translator.t("quad_beam.geometry_note"))
 
 
+def _add_quagi_dimensions(
+    model: AntennaModel,
+    parameters: QuagiParameters | None,
+    factory: _Factory,
+    dimensions: list[Dimension],
+    insets: list[SceneInset],
+    notes: list[str],
+    translator: Translator,
+) -> None:
+    if parameters is None:
+        return
+    reflector_wire = model.wire_by_id(f"{QUAGI_REFLECTOR_ID_PREFIX}0")
+    driven_wire = model.wire_by_id(f"{QUAGI_DRIVEN_ID_PREFIX}0")
+    reflector_center = Point3D(0.0, 0.0, parameters.height_m)
+    driven_center = Point3D(parameters.driven_position_m, 0.0, parameters.height_m)
+    boom_end = Point3D(parameters.boom_length_m, 0.0, parameters.height_m)
+    dimensions.append(
+        factory.dimension(
+            reflector_center,
+            driven_center,
+            parameters.driven_position_m,
+            side="below",
+            priority=85,
+            label=translator.t("quagi.driven_position"),
+        )
+    )
+    dimensions.append(
+        factory.dimension(
+            reflector_center,
+            boom_end,
+            parameters.boom_length_m,
+            side="below",
+            priority=55,
+            label=translator.t("geometry.boom_length"),
+        )
+    )
+    if factory.projection.vertical:
+        reflector_x = factory.project(reflector_wire.start).x_m
+        driven_x = factory.project(driven_wire.start).x_m
+        dimensions.append(
+            factory.vertical_dimension(
+                driven_x,
+                parameters.height_m - parameters.driven_side_m / 2.0,
+                parameters.height_m + parameters.driven_side_m / 2.0,
+                parameters.driven_side_m,
+                side="right",
+                priority=95,
+                label=translator.t("quagi.driven_side"),
+            )
+        )
+        dimensions.append(
+            factory.vertical_dimension(
+                reflector_x,
+                parameters.height_m - parameters.reflector_side_m / 2.0,
+                parameters.height_m + parameters.reflector_side_m / 2.0,
+                parameters.reflector_side_m,
+                side="left",
+                priority=90,
+                label=translator.t("quagi.reflector_side"),
+            )
+        )
+        dimensions.append(
+            factory.vertical_dimension(
+                reflector_x,
+                0.0,
+                parameters.height_m,
+                parameters.height_m,
+                side="left",
+                priority=50,
+                label=translator.t("field.height"),
+            )
+        )
+        for index, director in enumerate(parameters.directors, start=1):
+            wire = model.wire_by_id(f"{QUAGI_DIRECTOR_ID_PREFIX}{index}")
+            start = factory.project(wire.start)
+            end = factory.project(wire.end)
+            if math.hypot(end.x_m - start.x_m, end.y_m - start.y_m) <= 1e-6:
+                continue
+            dimensions.append(
+                factory.between_scene(
+                    start,
+                    end,
+                    director.length_m,
+                    side="above",
+                    priority=70,
+                    label=translator.t("geometry.element_length"),
+                )
+            )
+            break
+    else:
+        for wire, side_m, label_key, priority, side in (
+            (
+                reflector_wire,
+                parameters.reflector_side_m,
+                "quagi.reflector_side",
+                90,
+                "left",
+            ),
+            (
+                driven_wire,
+                parameters.driven_side_m,
+                "quagi.driven_side",
+                95,
+                "right",
+            ),
+        ):
+            start = factory.project(wire.start)
+            end = factory.project(wire.end)
+            if math.hypot(end.x_m - start.x_m, end.y_m - start.y_m) <= 1e-6:
+                continue
+            dimensions.append(
+                factory.between_scene(
+                    start,
+                    end,
+                    side_m,
+                    side=side,
+                    priority=priority,
+                    label=translator.t(label_key),
+                )
+            )
+        for index, director in enumerate(parameters.directors, start=1):
+            wire = model.wire_by_id(f"{QUAGI_DIRECTOR_ID_PREFIX}{index}")
+            start = factory.project(wire.start)
+            end = factory.project(wire.end)
+            if math.hypot(end.x_m - start.x_m, end.y_m - start.y_m) <= 1e-6:
+                continue
+            dimensions.append(
+                factory.between_scene(
+                    start,
+                    end,
+                    director.length_m,
+                    side="above",
+                    priority=70,
+                    label=translator.t("geometry.element_length"),
+                )
+            )
+            break
+        driven_sides = tuple(
+            model.wire_by_id(f"{QUAGI_DRIVEN_ID_PREFIX}{side_index}") for side_index in range(4)
+        )
+        center_y = sum(point.y_m for wire in driven_sides for point in (wire.start, wire.end)) / (
+            2.0 * len(driven_sides)
+        )
+        center_z = sum(point.z_m for wire in driven_sides for point in (wire.start, wire.end)) / (
+            2.0 * len(driven_sides)
+        )
+
+        def inset_point(point: Point3D) -> ScenePoint:
+            return ScenePoint(point.y_m - center_y, point.z_m - center_z)
+
+        bottom = driven_sides[0]
+        right_side = driven_sides[1]
+        insets.append(
+            SceneInset(
+                label=translator.t(
+                    "geometry.detail_loop",
+                    side=_format_length(
+                        parameters.driven_side_m,
+                        translator,
+                        factory.display_units,
+                    ),
+                ),
+                polylines=tuple(
+                    ScenePolyline(
+                        (inset_point(wire.start), inset_point(wire.end)),
+                        role="wire",
+                    )
+                    for wire in driven_sides
+                ),
+                dimensions=(
+                    Dimension(
+                        start=inset_point(bottom.start),
+                        end=inset_point(bottom.end),
+                        text=_format_length(
+                            parameters.driven_side_m,
+                            translator,
+                            factory.display_units,
+                        ),
+                        side="below",
+                        priority=95,
+                        label=translator.t("quagi.driven_side"),
+                    ),
+                    Dimension(
+                        start=inset_point(right_side.start),
+                        end=inset_point(right_side.end),
+                        text=_format_length(
+                            parameters.driven_side_m,
+                            translator,
+                            factory.display_units,
+                        ),
+                        side="right",
+                        priority=95,
+                        label=translator.t("quagi.driven_side"),
+                    ),
+                ),
+            )
+        )
+    notes.append(translator.t("quagi.geometry_note"))
+
+
 def _add_log_periodic_dimensions(
     model: AntennaModel,
     parameters: LogPeriodicParameters | None,
@@ -4108,6 +4316,48 @@ def _summary(
                 f"{_format_length(top_height, translator, display_units)}",
             ]
         )
+    elif isinstance(parameters, QuagiParameters) or antenna_type == ANTENNA_TYPE_QUAGI:
+        if isinstance(parameters, QuagiParameters):
+            element_count = parameters.element_count
+            director_count = parameters.director_count
+            reflector_side = parameters.reflector_side_m
+            driven_side = parameters.driven_side_m
+            spacing = parameters.driven_position_m
+            height = parameters.height_m
+            boom = parameters.boom_length_m
+            polarization = parameters.polarization.value
+        else:
+            element_count = len(model.wires)
+            director_count = max(element_count - 2, 0)
+            reflector_side = max(
+                (
+                    math.hypot(wire.end.y_m - wire.start.y_m, wire.end.z_m - wire.start.z_m)
+                    for wire in model.wires
+                ),
+                default=0.0,
+            )
+            driven_side = reflector_side
+            spacing = 0.0
+            height = min_z
+            boom = 0.0
+            polarization = "—"
+        parts.extend(
+            [
+                f"{translator.t('geometry.elements').lower()} {element_count}",
+                f"{translator.t('quagi.directors').lower()} {director_count}",
+                f"{translator.t('quagi.reflector_side').lower()} "
+                f"{_format_length(reflector_side, translator, display_units)}",
+                f"{translator.t('quagi.driven_side').lower()} "
+                f"{_format_length(driven_side, translator, display_units)}",
+                f"{translator.t('quagi.driven_position').lower()} "
+                f"{_format_length(spacing, translator, display_units)}",
+                f"{translator.t('geometry.boom_length').lower()} "
+                f"{_format_length(boom, translator, display_units)}",
+                f"{translator.t('field.height').lower()} "
+                f"{_format_length(height, translator, display_units)}",
+                f"{translator.t('field.polarization').lower()} {polarization}",
+            ]
+        )
     elif isinstance(parameters, QuadBeamParameters) or antenna_type == ANTENNA_TYPE_QUAD_BEAM:
         if isinstance(parameters, QuadBeamParameters):
             element_count = parameters.element_count
@@ -4933,6 +5183,16 @@ def build_scene(
         _add_quad_beam_dimensions(
             model,
             parameters if isinstance(parameters, QuadBeamParameters) else None,
+            factory,
+            dimensions,
+            insets,
+            notes,
+            translator,
+        )
+    elif effective_type == ANTENNA_TYPE_QUAGI:
+        _add_quagi_dimensions(
+            model,
+            parameters if isinstance(parameters, QuagiParameters) else None,
             factory,
             dimensions,
             insets,

@@ -36,6 +36,7 @@ from .phased_vertical import (
     PhasedVerticalParameters,
 )
 from .quad_beam import QuadBeamParameters
+from .quagi import QuagiParameters
 from .ringo import RingoParameters
 from .scv import (
     ScvParameters,
@@ -81,6 +82,7 @@ AntennaDesignParameters = (
     | LoadedDipoleParameters
     | PhasedVerticalParameters
     | QuadBeamParameters
+    | QuagiParameters
     | T2FDParameters
     | TransmissionLineDoubletParameters
     | TrapDipoleParameters
@@ -125,6 +127,8 @@ def primary_dimension_m(parameters: AntennaDesignParameters) -> float:
     if isinstance(parameters, HexbeamParameters):
         return parameters.driver_half_length_m
     if isinstance(parameters, CobwebParameters):
+        raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
+    if isinstance(parameters, QuagiParameters):
         raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
     if isinstance(parameters, FoldedDipoleParameters):
         return parameters.total_length_m

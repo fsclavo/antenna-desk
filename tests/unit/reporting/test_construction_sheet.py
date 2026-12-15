@@ -774,6 +774,51 @@ def test_quad_beam_construction_sheet_lists_the_loops(
     assert "driven loop's left vertical" in sheet
 
 
+def test_quagi_construction_sheet_lists_the_loops_directors_and_feed(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.quagi import QuagiPreset, quagi_parameters
+
+    design = sample_project.designs[0]
+    quagi = design.with_parameters(
+        quagi_parameters(QuagiPreset.ARRL_15_70CM, frequency_hz=432_000_000.0, height_m=5.0)
+    )
+    sheet = render_construction_sheet(sample_project, quagi, None)
+
+    assert "Quagi" in sheet
+    assert "Reflector loop side" in sheet
+    assert "Driven loop side" in sheet
+    assert "Driven spacing" in sheet
+    assert "Director 1" in sheet
+    assert "Director 13" in sheet
+    assert "Build a square reflector loop" in sheet
+    assert "0.2810" in sheet
+    assert "gamma/Tee match" in sheet
+    assert "not modeled" in sheet
+
+
+def test_spanish_quagi_construction_sheet_translates_the_note_and_feed(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.quagi import quagi_parameters
+    from antennadesk.ui.i18n import Language, Translator
+
+    design = sample_project.designs[0]
+    quagi = design.with_parameters(quagi_parameters())
+    sheet = render_construction_sheet(
+        sample_project,
+        quagi,
+        None,
+        labeler=Translator(Language.SPANISH).report,
+        language="es",
+    )
+
+    assert "Armá un lazo reflector cuadrado" in sheet
+    assert "punto medio inferior del lazo excitado" in sheet
+    assert "posición 0.9238 m · largo 0.8922 m" in sheet
+    assert "No se modelan el montaje en el boom" in sheet
+
+
 def test_phased_vertical_construction_sheet_lists_the_array(
     sample_project: Project,
 ) -> None:

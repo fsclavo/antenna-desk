@@ -432,6 +432,53 @@ def test_optimize_current_design_persists_the_run_summary(
     window._dirty = False
 
 
+def test_optimize_quagi_applies_to_the_quagi_form(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
+
+    parameters = quagi_parameters()
+    use_parameters(window, parameters)
+    optimized = replace(
+        parameters,
+        reflector_side_m=0.580,
+        driven_side_m=0.550,
+        height_m=8.0,
+    )
+
+    class FakeFamilyOptimizationDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def selected_parameters(self) -> object:
+            return optimized
+
+    monkeypatch.setattr(
+        optimization_actions_module,
+        "FamilyOptimizationDialog",
+        FakeFamilyOptimizationDialog,
+    )
+    monkeypatch.setattr(window, "simulate", lambda: None)
+
+    assert window._optimize_action.isEnabled() is True
+    window.optimize_current_design()
+
+    assert window._quagi_form.parameters().reflector_side_m == pytest.approx(0.580, abs=0.002)
+    assert window._project is not None
+    stored = window._project.designs[0].parameters
+    assert isinstance(stored, QuagiParameters)
+    assert stored.reflector_side_m == pytest.approx(0.580, abs=0.002)
+    assert stored.driven_side_m == pytest.approx(0.550, abs=0.002)
+    assert stored.height_m == pytest.approx(8.0, abs=0.002)
+    window._dirty = False
+
+
 def test_every_supported_optimizer_has_a_ui_adapter() -> None:
     from antennadesk.domain.optimization.registry import SUPPORTED_OPTIMIZER_TYPES
     from antennadesk.ui.optimization_adapters import ADAPTERS

@@ -42,6 +42,7 @@ from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.phased_vertical import PhasedVerticalParameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
+from antennadesk.domain.antennas.quagi import QuagiParameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, ScvParameters, scv_parameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
@@ -65,6 +66,7 @@ from antennadesk.ui.dialogs.log_periodic_dialog import LogPeriodicDialog
 from antennadesk.ui.dialogs.moxon_dialog import MoxonDialog
 from antennadesk.ui.dialogs.phased_vertical_dialog import PhasedVerticalDialog
 from antennadesk.ui.dialogs.quad_beam_dialog import QuadBeamDialog
+from antennadesk.ui.dialogs.quagi_dialog import QuagiDialog
 from antennadesk.ui.dialogs.ringo_dialog import RingoDialog
 from antennadesk.ui.dialogs.scv_dialog import ScvDialog
 from antennadesk.ui.dialogs.trap_yagi_dialog import TrapYagiDialog
@@ -85,6 +87,7 @@ _ALUMINUM_CLASSES = (
     MoxonParameters,
     HexbeamParameters,
     QuadBeamParameters,
+    QuagiParameters,
     BiquadParameters,
     LogPeriodicParameters,
 )
@@ -141,7 +144,7 @@ def test_template_mapping_covers_every_catalog_entry() -> None:
     catalog_keys = {entry.key for entry in ENTRIES}
 
     assert set(TEMPLATE_MATERIAL_DEFAULTS) == catalog_keys
-    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 46
+    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 47
     assert default_material_for_template("unknown") is COPPER
 
 
@@ -171,6 +174,7 @@ _ALUMINUM_DIALOGS = (
     ("moxon", lambda t, u: MoxonDialog(t, u)),
     ("hexbeam", lambda t, u: HexbeamDialog(t, u)),
     ("quad_beam", lambda t, u: QuadBeamDialog(t, u)),
+    ("quagi", lambda t, u: QuagiDialog(t, u)),
     ("biquad", lambda t, u: BiquadDialog(t, u)),
     ("double_biquad", lambda t, u: BiquadDialog(t, u, kind=BiquadKind.DOUBLE)),
     ("half_square", lambda t, u: ScvDialog(t, u, kind=ScvKind.HALF_SQUARE)),

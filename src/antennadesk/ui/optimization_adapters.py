@@ -32,6 +32,7 @@ from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
+from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.scv import ScvParameters
 from ..domain.antennas.stacked_yagi import StackedYagiParameters
@@ -121,6 +122,10 @@ ADAPTERS: dict[type[AntennaDesignParameters], OptimizationUiAdapter] = {
     QuadBeamParameters: OptimizationUiAdapter(
         lambda window, parameters: window._typed_simulation_spec(parameters),
         lambda window, parameters: window._quad_beam_form.set_parameters(parameters),
+    ),
+    QuagiParameters: OptimizationUiAdapter(
+        lambda window, parameters: window._typed_simulation_spec(parameters),
+        lambda window, parameters: window._quagi_form.set_parameters(parameters),
     ),
     OCFDParameters: OptimizationUiAdapter(
         lambda window, parameters: window._typed_simulation_spec(parameters),

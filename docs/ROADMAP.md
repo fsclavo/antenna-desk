@@ -44,7 +44,8 @@ tolerance.
 ## Current state
 
 **Latest published release:** `0.23.0` (2026-12-14) with QG1–QG3, UX83, PF5,
-and EV1 (schema 80; CW1 Cobweb shipped in 0.22.0). The 1.0 Confidence and
+and EV1 (schema 80; CW1 Cobweb shipped in 0.22.0). Development is at schema
+81 with CW2 Quagi implemented. The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -163,7 +164,7 @@ Completed:
   work, the QA1–QA3 test-strength baseline, PF3 lazy pattern loading, and the
   UX73 desktop identity fix, and the QG1–QG3/UX83/PF5/EV1 quality and
   robustness work. The per-release detail lives in
-  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 80.
+  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 81.
 
 Deferred:
 
@@ -412,7 +413,7 @@ is a variant with the feed limitation; the Cobweb is 5-band first.
 |---:|---|---|---|---|---|---|
 | CW0 | Validation reference dossier | six reference packages | S–M | P1 | n/a | done 2026-12-12 |
 | CW1 | Cobweb | G3TXQ 5-band primary; G3TPW deferred; optional 6 m later | L | P1 | B for dimensions/SWR/pattern; C for absolute gain and inter-band coupling | done 2026-12-12 |
-| CW2 | Quagi | 2 m 7/8-element; 432 MHz 15-element | M | P1 | A/B for measured gain; B for F/B/SWR/pattern | pending |
+| CW2 | Quagi | 2 m 7/8-element; 432 MHz 15-element | M | P1 | A/B for measured gain; B for F/B/SWR/pattern | done 2026-12-14 |
 | CW3 | Phased 2-element beam | ZL Special primary; HB9CV variant with feed limitation | M–L | P2 | B for ZL Special; C for HB9CV feed | pending |
 | CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | B/A for pattern/RDF/null; C for absolute gain | pending |
 | CW5 | Trapped multiband vertical | generic 2–4 band; ideal traps; radial screen | L–XL | P3 | B/C for SWR/R/X; C for gain/pattern/trap loss | pending |
@@ -727,8 +728,11 @@ Release track:
    and schema 80; gate: 6,141 passed, 1 skipped. `v0.22.0` shipped CW1 Cobweb.
    PF4, FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80 are closed. The freeze is closed;
    CW0, CW1 Cobweb, and the AQ10 decision are done (bounded per-layer
-   registries). The CW2 Quagi reference package is prepared pending owner
-   acceptance. There is no committed date after 0.23.0.
+   registries). CW2 Quagi is implemented in schema 81 with published 2 m and
+   70 cm presets, reference-scaled estimator, family optimizer, catalog/editor,
+   scene, reports, and real `nec2c` QA. The CW3–CW6 reference packages are
+   required before those families start. There is no committed date after
+   0.23.0.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

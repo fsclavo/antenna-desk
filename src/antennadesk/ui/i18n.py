@@ -3647,6 +3647,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "top height",
         Language.SPANISH: "altura superior",
     },
+    "geometry.element_length": {
+        Language.ENGLISH: "Element length",
+        Language.SPANISH: "Largo del elemento",
+    },
     "geometry.sides_note": {
         Language.ENGLISH: "{sides}-sided polygon shown to scale",
         Language.SPANISH: "polígono de {sides} lados a escala",
@@ -21314,6 +21318,245 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "unit.mm": {Language.ENGLISH: "mm", Language.SPANISH: "mm"},
     "unit.cm": {Language.ENGLISH: "cm", Language.SPANISH: "cm"},
     "unit.in": {Language.ENGLISH: "in", Language.SPANISH: "in"},
+    "catalog.quagi": {
+        Language.ENGLISH: "Quagi",
+        Language.SPANISH: "Quagi",
+    },
+    "catalog.quagi.description": {
+        Language.ENGLISH: (
+            "Hybrid VHF/UHF beam with square loop reflector and driven elements "
+            "plus linear directors on a nonconductive boom."
+        ),
+        Language.SPANISH: (
+            "Haz híbrido de VHF/UHF con lazos cuadrados de reflector y excitado, "
+            "más directores lineales sobre un boom no conductor."
+        ),
+    },
+    "catalog.evidence.quagi": {
+        Language.ENGLISH: (
+            "N6NB measured 8/15-element gain references and published Cebik/ARRL "
+            "geometries; edited or scaled geometry is a starting point"
+        ),
+        Language.SPANISH: (
+            "Referencias medidas de ganancia de 8/15 elementos de N6NB y geometrías "
+            "publicadas de Cebik/ARRL; la geometría editada o escalada es un punto de partida"
+        ),
+    },
+    "band.note.quagi": {
+        Language.ENGLISH: (
+            "Current band only; the published reference geometry is scaled to the "
+            "design frequency and matching is not modeled."
+        ),
+        Language.SPANISH: (
+            "Solo la banda actual; la geometría de referencia publicada se escala a "
+            "la frecuencia de diseño y la adaptación no está modelada."
+        ),
+    },
+    "quagi.title": {
+        Language.ENGLISH: "Quagi Generator",
+        Language.SPANISH: "Generador de Quagi",
+    },
+    "quagi.preset": {
+        Language.ENGLISH: "Reference geometry",
+        Language.SPANISH: "Geometría de referencia",
+    },
+    "quagi.preset.wb4wen_7_2m": {
+        Language.ENGLISH: "2 m WB4WEN 7-element (146 MHz)",
+        Language.SPANISH: "2 m WB4WEN 7 elementos (146 MHz)",
+    },
+    "quagi.preset.wb4wen_8_2m": {
+        Language.ENGLISH: "2 m WB4WEN 8-element (146 MHz)",
+        Language.SPANISH: "2 m WB4WEN 8 elementos (146 MHz)",
+    },
+    "quagi.preset.arrl_7_2m": {
+        Language.ENGLISH: "2 m ARRL Handbook 7-element (146 MHz)",
+        Language.SPANISH: "2 m ARRL Handbook 7 elementos (146 MHz)",
+    },
+    "quagi.preset.n6nb_8_2m_144_5": {
+        Language.ENGLISH: "2 m N6NB 8-element (144.5 MHz)",
+        Language.SPANISH: "2 m N6NB 8 elementos (144,5 MHz)",
+    },
+    "quagi.preset.n6nb_8_2m_147": {
+        Language.ENGLISH: "2 m N6NB 8-element (147 MHz)",
+        Language.SPANISH: "2 m N6NB 8 elementos (147 MHz)",
+    },
+    "quagi.preset.arrl_15_70cm": {
+        Language.ENGLISH: "70 cm ARRL 15-element (432 MHz)",
+        Language.SPANISH: "70 cm ARRL 15 elementos (432 MHz)",
+    },
+    "quagi.reflector_side": {
+        Language.ENGLISH: "Reflector loop side",
+        Language.SPANISH: "Lado del lazo reflector",
+    },
+    "quagi.driven_side": {
+        Language.ENGLISH: "Driven loop side",
+        Language.SPANISH: "Lado del lazo excitado",
+    },
+    "quagi.driven_position": {
+        Language.ENGLISH: "Driven spacing",
+        Language.SPANISH: "Separación del lazo excitado",
+    },
+    "quagi.loop_radius": {
+        Language.ENGLISH: "Loop wire radius",
+        Language.SPANISH: "Radio del hilo del lazo",
+    },
+    "quagi.director_radius": {
+        Language.ENGLISH: "Director radius",
+        Language.SPANISH: "Radio del director",
+    },
+    "quagi.directors": {
+        Language.ENGLISH: "Directors",
+        Language.SPANISH: "Directores",
+    },
+    "quagi.director": {
+        Language.ENGLISH: "Director",
+        Language.SPANISH: "Director",
+    },
+    "quagi.position": {
+        Language.ENGLISH: "Boom position",
+        Language.SPANISH: "Posición en el boom",
+    },
+    "quagi.length": {
+        Language.ENGLISH: "Length",
+        Language.SPANISH: "Largo",
+    },
+    "quagi.add_director": {
+        Language.ENGLISH: "Add director",
+        Language.SPANISH: "Agregar director",
+    },
+    "quagi.remove_director": {
+        Language.ENGLISH: "Remove director",
+        Language.SPANISH: "Quitar director",
+    },
+    "quagi.load_reference": {
+        Language.ENGLISH: "Load reference geometry",
+        Language.SPANISH: "Cargar geometría de referencia",
+    },
+    "quagi.geometry": {
+        Language.ENGLISH: (
+            "{elements} elements · driven loop {driven} {unit} · boom {boom} {unit} · "
+            "height {height} {unit}"
+        ),
+        Language.SPANISH: (
+            "{elements} elementos · lazo excitado {driven} {unit} · boom {boom} {unit} · "
+            "altura {height} {unit}"
+        ),
+    },
+    "quagi.hint": {
+        Language.ENGLISH: (
+            "Start from a published WB4WEN/Cebik or N6NB Quagi reference on a "
+            "nonconductive boom. The driven square loop is fed directly at its "
+            "bottom center for horizontal polarization or side center for vertical "
+            "polarization; boom, spreaders, gamma/Tee match, balun, and feed line "
+            "are not modeled."
+        ),
+        Language.SPANISH: (
+            "Empezá con una referencia publicada WB4WEN/Cebik o N6NB sobre un boom "
+            "no conductor. El lazo excitado cuadrado se alimenta directamente en el "
+            "centro inferior para polarización horizontal o en el centro lateral para "
+            "vertical; no se modelan el boom, los separadores, la adaptación gamma/T, "
+            "el balun ni la línea de alimentación."
+        ),
+    },
+    "quagi.evidence": {
+        Language.ENGLISH: (
+            "Evidence A/B: N6NB reports measured 12-13 dBd for the 8-element model and "
+            "14-15 dBd for the 15-element model; Cebik/ARRL publish the exact 2 m and "
+            "70 cm geometries and modeled SWR/F/B trends. The applied geometry must "
+            "match those conditions; edited or scaled geometry is a starting point."
+        ),
+        Language.SPANISH: (
+            "Evidencia A/B: N6NB informa 12-13 dBd medidos para el modelo de 8 "
+            "elementos y 14-15 dBd para el de 15; Cebik/ARRL publican las geometrías "
+            "exactas de 2 m y 70 cm y tendencias modeladas de ROE/relación frente-espalda. "
+            "La geometría aplicada debe coincidir con esas condiciones; la editada o "
+            "escalada es un punto de partida."
+        ),
+    },
+    "quagi.geometry_note": {
+        Language.ENGLISH: (
+            "Square loop reflector and driven element with linear directors on a "
+            "nonconductive boom. Feed at the driven-loop bottom or side midpoint; "
+            "boom, spreaders, gamma/Tee match, balun, and feed line are not modeled."
+        ),
+        Language.SPANISH: (
+            "Lazo cuadrado reflector y excitado con directores lineales sobre un boom "
+            "no conductor. Alimentación en el centro inferior o lateral del lazo "
+            "excitado; no se modelan boom, separadores, adaptación gamma/T, balun ni línea."
+        ),
+    },
+    "help.quagi.preset": {
+        Language.ENGLISH: "Select a published Quagi reference geometry and load it at its anchor frequency.",
+        Language.SPANISH: "Elegí una geometría Quagi publicada y cargala en su frecuencia de referencia.",
+    },
+    "help.quagi.reflector_side": {
+        Language.ENGLISH: "Square loop side length of the reflector element.",
+        Language.SPANISH: "Largo del lado del lazo cuadrado reflector.",
+    },
+    "help.quagi.driven_side": {
+        Language.ENGLISH: "Square loop side length of the driven element.",
+        Language.SPANISH: "Largo del lado del lazo cuadrado excitado.",
+    },
+    "help.quagi.driven_position": {
+        Language.ENGLISH: "Boom-axis spacing from the reflector plane to the driven loop plane.",
+        Language.SPANISH: "Separación sobre el boom desde el plano reflector hasta el lazo excitado.",
+    },
+    "help.quagi.loop_radius": {
+        Language.ENGLISH: "Conductor radius of the reflector and driven square loops.",
+        Language.SPANISH: "Radio del conductor de los lazos cuadrados reflector y excitado.",
+    },
+    "help.quagi.director_radius": {
+        Language.ENGLISH: "Radius of the linear director rods.",
+        Language.SPANISH: "Radio de las varillas lineales de los directores.",
+    },
+    "help.quagi.directors": {
+        Language.ENGLISH: "Linear directors ahead of the driven loop; edit position and length in the table.",
+        Language.SPANISH: "Directores lineales delante del lazo excitado; editá posición y largo en la tabla.",
+    },
+    "help.quagi.add_director": {
+        Language.ENGLISH: "Add a linear director after the current front director.",
+        Language.SPANISH: "Agregá un director lineal después del director frontal actual.",
+    },
+    "help.quagi.remove_director": {
+        Language.ENGLISH: "Remove the selected director; the family needs at least one director.",
+        Language.SPANISH: "Quitá el director seleccionado; la familia necesita al menos un director.",
+    },
+    "help.quagi.load_reference": {
+        Language.ENGLISH: "Reload the selected reference geometry at the current frequency; keep installation fields.",
+        Language.SPANISH: "Recargá la geometría de referencia elegida en la frecuencia actual; conservá los campos de instalación.",
+    },
+    "help.quagi.field.height": {
+        Language.ENGLISH: "Height of the boom and loop centers above ground; each loop extends half a side above and below.",
+        Language.SPANISH: "Altura del boom y del centro de los lazos sobre el suelo; cada lazo se extiende medio lado arriba y abajo.",
+    },
+    "help.quagi.field.polarization": {
+        Language.ENGLISH: "Horizontal feeds the bottom-center of the driven loop; vertical feeds a side center and rotates the directors vertical.",
+        Language.SPANISH: "La horizontal alimenta el centro inferior del lazo excitado; la vertical alimenta el centro lateral y gira los directores a vertical.",
+    },
+    "source.n6nb.quagi.qst_1977_1978": {
+        Language.ENGLISH: "N6NB — The VHF Quagi (QST 1977) and The Long-Boom Quagi (QST 1978)",
+        Language.SPANISH: "N6NB — The VHF Quagi (QST 1977) y The Long-Boom Quagi (QST 1978)",
+    },
+    "source.cebik.quagi_vs_yagi_2m": {
+        Language.ENGLISH: "Cebik, W4RNL — Quagi and Yagi on 2 Meters",
+        Language.SPANISH: "Cebik, W4RNL — Quagi and Yagi on 2 Meters",
+    },
+    "source.arrl.antenna_book.quagi_432_table19": {
+        Language.ENGLISH: "ARRL Antenna Book — 432 MHz 15-element Quagi Table 19",
+        Language.SPANISH: "ARRL Antenna Book — tabla 19 del Quagi de 15 elementos para 432 MHz",
+    },
+    "estimator.assumption.quagi_published_radii": {
+        Language.ENGLISH: "conductor radii stay at the published reference values; longitudinal dimensions scale with frequency",
+        Language.SPANISH: "los radios de los conductores mantienen los valores publicados; las dimensiones longitudinales escalan con la frecuencia",
+    },
+    "estimator.warning.quagi_out_of_range": {
+        Language.ENGLISH: "outside the published 2 m and 70 cm anchors; scaled geometry is heuristic",
+        Language.SPANISH: "fuera de las referencias publicadas de 2 m y 70 cm; la geometría escalada es heurística",
+    },
+    "optimize.constraint.quagi_ground_clearance": {
+        Language.ENGLISH: "The Quagi loops or vertical directors would extend below ground; increase the boom height.",
+        Language.SPANISH: "Los lazos o directores verticales del Quagi quedarían bajo el suelo; aumentá la altura del boom.",
+    },
 }
 
 

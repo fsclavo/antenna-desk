@@ -38,6 +38,7 @@ from antennadesk.ui.dialogs.moxon_dialog import MoxonDialog
 from antennadesk.ui.dialogs.ocfd_dialog import OCFDDialog
 from antennadesk.ui.dialogs.phased_vertical_dialog import PhasedVerticalDialog
 from antennadesk.ui.dialogs.quad_beam_dialog import QuadBeamDialog
+from antennadesk.ui.dialogs.quagi_dialog import QuagiDialog
 from antennadesk.ui.dialogs.ringo_dialog import RingoDialog
 from antennadesk.ui.dialogs.scv_dialog import ScvDialog
 from antennadesk.ui.dialogs.stacked_yagi_dialog import StackedYagiDialog
@@ -85,6 +86,7 @@ REGISTRY: tuple[DialogCase, ...] = (
     DialogCase("trap_yagi", TrapYagiDialog),
     DialogCase("phased_vertical", PhasedVerticalDialog),
     DialogCase("quad_beam", QuadBeamDialog),
+    DialogCase("quagi", QuagiDialog),
     DialogCase("trap_dipole", TrapDipoleDialog),
     DialogCase("t2fd", T2FDDialog),
     DialogCase("discone", DisconeDialog),
@@ -119,6 +121,7 @@ INITIAL_SIZES: dict[str, tuple[int, int]] = {
     "trap_yagi": (580, 860),
     "phased_vertical": (560, 820),
     "quad_beam": (560, 780),
+    "quagi": (760, 880),
     "trap_dipole": (600, 760),
     "t2fd": (620, 780),
     "discone": (560, 780),
@@ -278,7 +281,7 @@ def test_ux61_initial_sizes_cover_every_registry_dialog() -> None:
 def test_registry_covers_every_family_generator_dialog() -> None:
     names = [case.name for case in REGISTRY]
 
-    assert len(names) == len(set(names)) == 27
+    assert len(names) == len(set(names)) == 28
 
 
 def test_guard_rejects_a_deliberately_tall_form_without_scroll(qtbot: QtBot) -> None:

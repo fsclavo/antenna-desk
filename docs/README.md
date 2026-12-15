@@ -35,8 +35,8 @@ of truth before adding another planning document.
 - [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) — evidence level, promotion history,
   and remaining experimental templates.
 - [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md) — post-freeze
-  family reference packages; Cobweb is accepted, CW2–CW6 follow before their
-  implementation.
+  family reference packages; Cobweb and Quagi are accepted and implemented;
+  CW3–CW6 follow before their implementation.
 - [`CONVERGENCE_STUDY.md`](CONVERGENCE_STUDY.md) — segmentation-density ladder,
   self-consistency verdict thresholds, and CSV fields.
 - [`TOOL_DIALOG_LAYOUT.md`](TOOL_DIALOG_LAYOUT.md) — measured registry for every

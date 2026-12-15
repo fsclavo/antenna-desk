@@ -49,6 +49,7 @@ from .phased_vertical import (
     PhasedVerticalParameters,
 )
 from .quad_beam import ANTENNA_TYPE_QUAD_BEAM, QuadBeamParameters
+from .quagi import ANTENNA_TYPE_QUAGI, QuagiParameters
 from .ringo import ANTENNA_TYPE_RINGO, RingoParameters
 from .scv import (
     ANTENNA_TYPE_BOBTAIL_CURTAIN,
@@ -320,6 +321,11 @@ FAMILY_METADATA: dict[type[object], FamilyMetadata] = {
         ANTENNA_TYPE_QUAD_BEAM,
         AntennaFamily.LOOP,
         "quad_beam",
+    ),
+    QuagiParameters: FamilyMetadata(
+        ANTENNA_TYPE_QUAGI,
+        AntennaFamily.YAGI,
+        "quagi",
     ),
     T2FDParameters: FamilyMetadata(
         ANTENNA_TYPE_T2FD,

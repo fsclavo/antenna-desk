@@ -5,9 +5,9 @@
 - **Rule:** one source-backed package per family before that family starts.
   Every numeric value must have a source, conditions, and a tolerance. The
   packages are regression targets, not accuracy claims.
-- **Current package:** CW1 Cobweb is complete below. The CW2 Quagi package is
-  prepared below (2026-12-14) pending owner acceptance before CW2 starts.
-  CW3–CW6 packages are added before their family starts.
+- **Current package:** CW1 Cobweb and CW2 Quagi are accepted and implemented
+  below (CW2 accepted and implemented 2026-12-14). CW3–CW6 packages are added
+  before their family starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -102,7 +102,7 @@ the tolerance is acceptable only under those conditions.
   insulation velocity factor, and a direct absolute-gain measurement.
 - The G3TPW twin-lead variant is deferred until its velocity factor is modeled.
 
-## CW2 — Quagi (2 m and 70 cm)
+## CW2 — Quagi (2 m and 70 cm) — accepted and implemented 2026-12-14
 
 ### Identity and scope
 

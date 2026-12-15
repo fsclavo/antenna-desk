@@ -603,6 +603,58 @@ def test_design_from_frequency_preserves_quad_beam_fields(
     window._dirty = False
 
 
+def test_design_from_frequency_preserves_quagi_fields(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.domain.antennas.polarization import Polarization
+    from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
+    from antennadesk.domain.design import Confidence, DimensionEstimate
+
+    current = quagi_parameters(
+        frequency_hz=146_000_000.0,
+        height_m=8.0,
+        azimuth_deg=25.0,
+        polarization=Polarization.VERTICAL,
+    )
+    use_parameters(window, current)
+    estimated = quagi_parameters(
+        frequency_hz=146_000_000.0,
+        height_m=10.0,
+    )
+
+    class FakeDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def estimated_estimate(self) -> DimensionEstimate:
+            return DimensionEstimate(
+                parameters=estimated,
+                method_id="test.quagi",
+                confidence=Confidence.REFERENCE_SCALED,
+                tolerance_m=0.006,
+            )
+
+    monkeypatch.setattr(main_window_module, "DesignFromFrequencyDialog", FakeDialog)
+    window._dirty = False
+
+    window.design_from_frequency()
+
+    assert window._project is not None
+    design = window._project.designs[0]
+    assert isinstance(design.parameters, QuagiParameters)
+    assert design.parameters.height_m == pytest.approx(10.0)
+    assert design.parameters.polarization is Polarization.VERTICAL
+    assert design.parameters.azimuth_deg == pytest.approx(25.0)
+    assert design.parameters.loop_radius_m == pytest.approx(current.loop_radius_m)
+    assert design.parameters.director_radius_m == pytest.approx(current.director_radius_m)
+    assert design.parameters.reflector_side_m == pytest.approx(estimated.reflector_side_m)
+    window._dirty = False
+
+
 def test_design_from_frequency_preserves_yagi_folded_transformer(
     window: MainWindow,
     monkeypatch: pytest.MonkeyPatch,

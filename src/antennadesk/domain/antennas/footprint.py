@@ -9,12 +9,13 @@ import math
 from .antenna import AntennaModel
 from .design import AntennaDesignParameters
 from .moxon import MoxonParameters
+from .quagi import QuagiParameters
 from .yagi import YagiParameters
 
 # The mast is at the boom midpoint for arrays and at the feed's horizontal
 # projection for every other family. This is a presentation/mechanical model,
 # not an electromagnetic quantity.
-BOOM_FAMILIES = (YagiParameters, MoxonParameters)
+BOOM_FAMILIES = (YagiParameters, MoxonParameters, QuagiParameters)
 
 
 def boom_length_m(parameters: AntennaDesignParameters) -> float | None:
@@ -25,6 +26,8 @@ def boom_length_m(parameters: AntennaDesignParameters) -> float | None:
         return max(positions) - min(positions)
     if isinstance(parameters, MoxonParameters):
         return parameters.depth_m
+    if isinstance(parameters, QuagiParameters):
+        return parameters.boom_length_m
     return None
 
 
@@ -41,6 +44,10 @@ def rotation_center_m(
         return center * math.cos(angle), center * math.sin(angle)
     if isinstance(parameters, MoxonParameters):
         center = parameters.depth_m / 2.0
+        angle = math.radians(parameters.azimuth_deg)
+        return center * math.cos(angle), center * math.sin(angle)
+    if isinstance(parameters, QuagiParameters):
+        center = parameters.boom_length_m / 2.0
         angle = math.radians(parameters.azimuth_deg)
         return center * math.cos(angle), center * math.sin(angle)
     feed_wire = model.feed_wire

@@ -32,6 +32,7 @@ BEAM_TYPES = frozenset(
         "hexbeam",
         "trap_yagi",
         "quad_beam",
+        "quagi",
     }
 )
 

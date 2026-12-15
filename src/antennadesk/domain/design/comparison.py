@@ -31,6 +31,7 @@ from ..antennas.moxon import MoxonParameters
 from ..antennas.ocfd import OCFDParameters
 from ..antennas.phased_vertical import PhasedVerticalParameters
 from ..antennas.quad_beam import QuadBeamParameters
+from ..antennas.quagi import QuagiParameters
 from ..antennas.stacked_yagi import StackedYagiParameters
 from ..antennas.t2fd import T2FDParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
@@ -83,6 +84,7 @@ _DIRECT_HEIGHT_TYPES = (
     HexbeamParameters,
     TrapYagiParameters,
     QuadBeamParameters,
+    QuagiParameters,
     TransmissionLineDoubletParameters,
     T2FDParameters,
     LoadedDipoleParameters,

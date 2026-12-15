@@ -46,6 +46,7 @@ from ..antennas.moxon import MoxonParameters
 from ..antennas.ocfd import OCFDParameters
 from ..antennas.phased_vertical import PhasedVerticalParameters
 from ..antennas.quad_beam import QuadBeamParameters
+from ..antennas.quagi import QuagiParameters
 from ..antennas.ringo import RingoParameters
 from ..antennas.scv import ScvParameters
 from ..antennas.stacked_yagi import (
@@ -414,6 +415,17 @@ def _classify(
             _center_terminals(model),
             "Five band feedpoints share a short harness and one ideal 4:1 feed",
             ratio,
+            None,
+        )
+
+    if isinstance(parameters, QuagiParameters):
+        return (
+            FeedTopology.LOOP_GAP,
+            FeedInterface.DIRECT_COAX,
+            _center_terminals(model),
+            "Direct 50 Ω feed at the driven-loop bottom or side midpoint; "
+            "no gamma or balun modeled",
+            None,
             None,
         )
 

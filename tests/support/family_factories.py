@@ -41,6 +41,7 @@ from antennadesk.domain.antennas.moxon import MoxonParameters, moxon_20m_wire
 from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.phased_vertical import PhasedVerticalParameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
+from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, ScvParameters
 from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
@@ -265,6 +266,10 @@ def _quad_beam() -> QuadBeamParameters:
     )
 
 
+def _quagi() -> QuagiParameters:
+    return quagi_parameters()
+
+
 def _t2fd() -> T2FDParameters:
     return T2FDParameters(
         frequency_hz=_HF_HZ,
@@ -361,6 +366,7 @@ PARAMETER_FACTORIES: dict[
     LoadedDipoleParameters: _loaded_dipole,
     PhasedVerticalParameters: _phased_vertical,
     QuadBeamParameters: _quad_beam,
+    QuagiParameters: _quagi,
     T2FDParameters: _t2fd,
     TransmissionLineDoubletParameters: _transmission_line_doublet,
     TrapDipoleParameters: _trap_dipole,
@@ -379,6 +385,7 @@ UNSUPPORTED_PRIMARY_DIMENSION_TYPES: frozenset[type[AntennaDesignParameters]] = 
         StackedYagiParameters,
         DualPolarizationYagiParameters,
         MoxonParameters,
+        QuagiParameters,
         FanDipoleParameters,
         JPoleParameters,
         RingoParameters,

@@ -219,7 +219,7 @@ def recommended_view(model: AntennaModel) -> GeometryViewMode:
 # Families whose construction layout is the boom plan even though the model is
 # not a single horizontal plane.  A cubical quad is the first case: its loops
 # lie in parallel vertical planes, so a generic front view is edge-on.
-_CONSTRUCTION_PLAN_TYPES = frozenset({"quad_beam"})
+_CONSTRUCTION_PLAN_TYPES = frozenset({"quad_beam", "quagi"})
 
 
 def construction_view(

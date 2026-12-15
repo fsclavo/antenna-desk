@@ -1015,6 +1015,19 @@ def test_quad_beam_simulation_spec_carries_the_transformer(window: MainWindow) -
     assert spec.feed_transformer_ratio == pytest.approx(2.0)
 
 
+def test_quagi_simulation_spec_covers_the_band_sweep(window: MainWindow) -> None:
+    from antennadesk.domain.antennas.quagi import quagi_parameters
+
+    parameters = quagi_parameters(frequency_hz=146_000_000.0)
+
+    spec = window._typed_simulation_spec(parameters)
+
+    assert spec.frequency_plan.start_hz == pytest.approx(146_000_000.0 * 0.95)
+    assert spec.frequency_plan.stop_hz == pytest.approx(146_000_000.0 * 1.05)
+    assert spec.feed_transformer_ratio == pytest.approx(1.0)
+    assert spec.far_field.enabled is True
+
+
 def test_yagi_specs_include_the_folded_transformer(window: MainWindow) -> None:
     from antennadesk.domain.antennas.yagi import nbs_five_element
 

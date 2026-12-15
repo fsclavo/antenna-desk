@@ -9,6 +9,7 @@ from antennadesk.ui.dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_HEXBEAM,
     CATALOG_TYPE_LOOP,
     CATALOG_TYPE_MOXON,
+    CATALOG_TYPE_QUAGI,
     CATALOG_TYPE_STACKED_YAGI,
     CATALOG_TYPE_T2FD,
     CATALOG_TYPE_TRAP_YAGI,
@@ -52,6 +53,7 @@ def test_catalog_selection_and_search(qtbot: QtBot) -> None:
         if not dialog._list.item(row).isHidden()
     ]
     assert visible == [
+        CATALOG_TYPE_QUAGI,
         CATALOG_TYPE_TRAP_YAGI,
         CATALOG_TYPE_HEXBEAM,
         CATALOG_TYPE_MOXON,
@@ -67,6 +69,19 @@ def test_catalog_selection_and_search(qtbot: QtBot) -> None:
         )
     )
     assert dialog.selected_key() == CATALOG_TYPE_YAGI
+
+
+def test_catalog_finds_the_quagi_entry(qtbot: QtBot) -> None:
+    dialog = AntennaCatalogDialog(Translator(Language.ENGLISH))
+    qtbot.addWidget(dialog)
+    dialog._search.setText("quagi")
+
+    visible = [
+        dialog._list.item(row).data(KEY_ROLE)
+        for row in range(dialog._list.count())
+        if not dialog._list.item(row).isHidden()
+    ]
+    assert visible == [CATALOG_TYPE_QUAGI]
 
 
 def test_catalog_finds_the_t2fd_entry(qtbot: QtBot) -> None:

@@ -71,6 +71,11 @@ FIELD_LABELS_ES: dict[str, str] = {
     "reference_length_m": "la longitud de referencia",
     "reflector_length_m": "la longitud del reflector",
     "reflector_scale": "la escala del reflector",
+    "reflector_side_m": "el lado del reflector",
+    "driven_side_m": "el lado del excitado",
+    "driven_position_m": "la separación del excitado",
+    "loop_radius_m": "el radio del hilo del lazo",
+    "director_radius_m": "el radio del director",
     "reflector_spacing_m": "la separación del reflector",
     "ring_sides": "la cantidad de lados del anillo",
     "sag_m": "la flecha",
@@ -365,6 +370,20 @@ EXACT_SPANISH: dict[str, str] = {
         "Los elementos de polarización vertical quedarían por debajo del suelo. "
         "Aumentá la altura del Yagi base."
     ),
+    "a Quagi requires at least one director": ("El Quagi necesita al menos un director."),
+    "Quagi directors must sit ahead of the driven loop": (
+        "Los directores del Quagi deben estar delante del lazo excitado."
+    ),
+    "Quagi element spacing must exceed the conductor diameter": (
+        "La separación entre elementos del Quagi debe superar el diámetro del conductor."
+    ),
+    (
+        "Quagi elements would extend below ground; "
+        "increase height_m or reduce the loop/director size"
+    ): (
+        "Los elementos del Quagi quedarían por debajo del suelo. "
+        "Aumentá la altura o reducí el tamaño de los lazos o directores."
+    ),
     "a custom antenna field must not be empty": (
         "Los datos personalizados de la antena no deben quedar vacíos."
     ),
@@ -468,6 +487,7 @@ _OPERAND_ES: dict[str, str] = {
     "the top of the vertical": "la parte superior de la vertical",
     "the total length": "la longitud total",
     "the vertical base": "la base de la vertical",
+    "the loop conductor diameter": "el diámetro del conductor del lazo",
     "the vertical height": "la altura vertical",
     "the wire length": "la longitud del hilo",
     "twice the driven-element radius": "el doble del radio del elemento alimentado",

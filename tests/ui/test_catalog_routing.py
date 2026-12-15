@@ -43,6 +43,7 @@ from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
@@ -285,6 +286,7 @@ def _parameters_for(key: str) -> object:
         "hexbeam": published_hexbeam_parameters(),
         "phased_vertical": phased_vertical_parameters(),
         "quad_beam": quad_beam_parameters(),
+        "quagi": quagi_parameters(),
         "custom": CustomAntennaParameters(
             frequency_hz=7_100_000.0,
             wires=(

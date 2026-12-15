@@ -13,6 +13,7 @@ from antennadesk.domain.antennas.footprint import (
     turning_radius_m,
 )
 from antennadesk.domain.antennas.moxon import MoxonParameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
 
 
@@ -45,6 +46,24 @@ def test_yagi_boom_and_turning_radius_use_the_boom_midpoint() -> None:
     assert boom_length_m(parameters) == pytest.approx(2.0)
     assert rotation_center_m(parameters, model) == pytest.approx((1.0, 0.0))
     expected = math.hypot(1.0, 5.0)
+    assert turning_radius_m(parameters, model) == pytest.approx(expected)
+
+
+def test_quagi_boom_and_turning_radius_use_the_boom_midpoint() -> None:
+    parameters = quagi_parameters()
+    model = parameters.to_antenna()
+
+    assert boom_length_m(parameters) == pytest.approx(parameters.boom_length_m)
+    center = rotation_center_m(parameters, model)
+    assert center == pytest.approx((parameters.boom_length_m / 2.0, 0.0))
+    expected = max(
+        math.hypot(
+            point.x_m - center[0],
+            point.y_m - center[1],
+        )
+        for wire in model.wires
+        for point in (wire.start, wire.end)
+    )
     assert turning_radius_m(parameters, model) == pytest.approx(expected)
 
 

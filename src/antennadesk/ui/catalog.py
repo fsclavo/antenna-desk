@@ -56,6 +56,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_PHASED_VERTICAL,
     CATALOG_TYPE_QUAD_BEAM,
     CATALOG_TYPE_QUAD_LOOP,
+    CATALOG_TYPE_QUAGI,
     CATALOG_TYPE_RANDOM_WIRE,
     CATALOG_TYPE_RINGO,
     CATALOG_TYPE_SHORTENED_ENDFED_40_10,
@@ -95,6 +96,7 @@ from .dialogs.moxon_dialog import MoxonDialog
 from .dialogs.ocfd_dialog import OCFDDialog
 from .dialogs.phased_vertical_dialog import PhasedVerticalDialog
 from .dialogs.quad_beam_dialog import QuadBeamDialog
+from .dialogs.quagi_dialog import QuagiDialog
 from .dialogs.ringo_dialog import RingoDialog
 from .dialogs.scv_dialog import ScvDialog
 from .dialogs.stacked_yagi_dialog import StackedYagiDialog
@@ -175,6 +177,7 @@ def _dialog_class(name: str) -> Callable[..., QDialog]:
         "OCFDDialog": OCFDDialog,
         "PhasedVerticalDialog": PhasedVerticalDialog,
         "QuadBeamDialog": QuadBeamDialog,
+        "QuagiDialog": QuagiDialog,
         "RingoDialog": RingoDialog,
         "ScvDialog": ScvDialog,
         "StackedYagiDialog": StackedYagiDialog,
@@ -435,6 +438,11 @@ NEW_BUILDERS: dict[str, NewBuilder] = {
         None,
         context_kwargs=lambda context: {"frequency_hz": context.current_frequency_hz},
     ),
+    CATALOG_TYPE_QUAGI: _new_simple(
+        "QuagiDialog",
+        "Quagi",
+        context_kwargs=lambda context: {"frequency_hz": context.current_frequency_hz},
+    ),
     CATALOG_TYPE_LOG_PERIODIC: _new_simple("LogPeriodicDialog", None),
     CATALOG_TYPE_DISCONE: _new_simple("DisconeDialog", None),
     CATALOG_TYPE_TRAP_YAGI: _new_simple("TrapYagiDialog", None),
@@ -628,6 +636,7 @@ CHANGE_BUILDERS: dict[str, ChangeBuilder] = {
     CATALOG_TYPE_LOADED_DIPOLE: _change_simple("LoadedDipoleDialog"),
     CATALOG_TYPE_PHASED_VERTICAL: _change_simple("PhasedVerticalDialog"),
     CATALOG_TYPE_QUAD_BEAM: _change_simple("QuadBeamDialog"),
+    CATALOG_TYPE_QUAGI: _change_simple("QuagiDialog"),
     CATALOG_TYPE_LOG_PERIODIC: _change_simple("LogPeriodicDialog"),
     CATALOG_TYPE_DISCONE: _change_simple("DisconeDialog"),
     CATALOG_TYPE_TRAP_YAGI: _change_simple("TrapYagiDialog"),

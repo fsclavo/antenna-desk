@@ -155,6 +155,35 @@ def test_quad_beam_summary_reports_loops_and_spacing() -> None:
     assert rows["Feed transformer"] == "2:1"
 
 
+def test_quagi_summary_reports_loops_directors_and_feed() -> None:
+    from antennadesk.domain.antennas.quagi import quagi_parameters
+
+    parameters = quagi_parameters(frequency_hz=146_000_000.0, height_m=10.0)
+    rows = dict(design_summary_rows(parameters))
+
+    assert rows["Type"] == "Quagi"
+    assert rows["Elements"] == "7"
+    assert rows["Directors"] == "5"
+    assert rows["Reflector loop side"] == "0.5689 m"
+    assert rows["Driven loop side"] == "0.5436 m"
+    assert rows["Driven spacing"] == "0.5334 m"
+    assert rows["Boom length"] == "3.3556 m"
+    assert rows["Feed"] == "driven loop bottom midpoint (horizontal polarization)"
+    assert rows["Polarization"] == "horizontal"
+    assert rows["Total conductor"] == "8.8042 m"
+
+
+def test_quagi_vertical_summary_reports_the_side_midpoint_feed() -> None:
+    from antennadesk.domain.antennas.polarization import Polarization
+    from antennadesk.domain.antennas.quagi import quagi_parameters
+
+    parameters = quagi_parameters(polarization=Polarization.VERTICAL)
+    rows = dict(design_summary_rows(parameters))
+
+    assert rows["Feed"] == "driven loop side midpoint (vertical polarization)"
+    assert rows["Polarization"] == "vertical"
+
+
 def test_phased_vertical_summary_reports_the_excitation_and_radials() -> None:
     from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 

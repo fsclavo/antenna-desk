@@ -39,6 +39,7 @@ from antennadesk.domain.antennas.moxon import (
 from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
@@ -317,6 +318,13 @@ def _quad_beam(frequency_hz: float) -> AntennaDesignParameters:
     )
 
 
+def _quagi(frequency_hz: float) -> AntennaDesignParameters:
+    return quagi_parameters(
+        frequency_hz=frequency_hz,
+        height_m=max(_height(frequency_hz), 0.25 * _wavelength(frequency_hz)),
+    )
+
+
 def _discone(frequency_hz: float) -> AntennaDesignParameters:
     disc_gap = max(0.001, 0.01 * 145_000_000.0 / frequency_hz)
     return discone_parameters(
@@ -488,6 +496,7 @@ CASES = (
     _MatrixCase("yagi", _yagi, ALL_FREQUENCIES),
     _MatrixCase("biquad", _biquad, ALL_FREQUENCIES),
     _MatrixCase("quad-beam", _quad_beam, ALL_FREQUENCIES),
+    _MatrixCase("quagi", _quagi, ALL_FREQUENCIES),
     _MatrixCase("discone", _discone, ALL_FREQUENCIES),
     _MatrixCase("loaded-dipole", _loaded_dipole, ALL_FREQUENCIES),
     _MatrixCase("ocfd", _ocfd, ALL_FREQUENCIES),

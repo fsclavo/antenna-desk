@@ -11,6 +11,7 @@ from ..domain.antennas.hexbeam import HexbeamParameters
 from ..domain.antennas.log_periodic import LogPeriodicParameters
 from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
+from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.stacked_yagi import StackedYagiParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
 from ..domain.antennas.yagi import YagiParameters
@@ -19,6 +20,7 @@ _FORWARD_AXIS_TYPES = (
     YagiParameters,
     MoxonParameters,
     QuadBeamParameters,
+    QuagiParameters,
     HexbeamParameters,
     LogPeriodicParameters,
     StackedYagiParameters,

@@ -30,6 +30,7 @@ from antennadesk.ui.widgets.moxon_form import MoxonForm
 from antennadesk.ui.widgets.ocfd_form import OCFDForm
 from antennadesk.ui.widgets.phased_vertical_form import PhasedVerticalForm
 from antennadesk.ui.widgets.quad_beam_form import QuadBeamForm
+from antennadesk.ui.widgets.quagi_form import QuagiForm
 from antennadesk.ui.widgets.ringo_form import RingoForm
 from antennadesk.ui.widgets.scv_form import ScvForm
 from antennadesk.ui.widgets.stacked_yagi_form import StackedYagiForm
@@ -69,6 +70,7 @@ FORMS = (
     (DisconeForm, "discone.cone_radius"),
     (PhasedVerticalForm, "phased_vertical.height"),
     (QuadBeamForm, "quad_beam.reflector_spacing"),
+    (QuagiForm, "quagi.reflector_side"),
     (TransmissionLineDoubletForm, "g5rv.line_impedance"),
     (ZeppForm, "zepp.radiator_length"),
 )

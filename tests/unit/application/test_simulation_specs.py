@@ -45,6 +45,7 @@ from antennadesk.domain.antennas.moxon import moxon_20m_wire
 from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.stacked_yagi import (
@@ -171,6 +172,17 @@ def test_cobweb_active_band_uses_one_element_model_and_band_sweep() -> None:
     }
 
 
+def test_quagi_spec_sweeps_the_band_around_the_design_frequency() -> None:
+    parameters = quagi_parameters(frequency_hz=146_000_000.0)
+
+    spec = build_typed_family_simulation_spec(parameters)
+
+    assert spec.frequency_plan.start_hz == pytest.approx(146_000_000.0 * 0.95)
+    assert spec.frequency_plan.stop_hz == pytest.approx(146_000_000.0 * 1.05)
+    assert spec.feed_transformer_ratio == pytest.approx(1.0)
+    assert spec.far_field.enabled is True
+
+
 def test_hexbeam_active_band_selects_the_band_center() -> None:
     parameters = published_hexbeam_multiband_parameters()
     active = parameters.resolved_bands[-1]
@@ -268,6 +280,7 @@ def _every_typed_family_parameters() -> list[AntennaDesignParameters]:
         loaded_dipole_parameters(),
         phased_vertical_parameters(),
         quad_beam_parameters(),
+        quagi_parameters(),
         cebik_10m_log_periodic_parameters(),
         discone_parameters(),
         trap_yagi_parameters(),

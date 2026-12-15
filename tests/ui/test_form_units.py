@@ -35,6 +35,7 @@ from antennadesk.ui.widgets.moxon_form import MoxonForm
 from antennadesk.ui.widgets.ocfd_form import OCFDForm
 from antennadesk.ui.widgets.phased_vertical_form import PhasedVerticalForm
 from antennadesk.ui.widgets.quad_beam_form import QuadBeamForm
+from antennadesk.ui.widgets.quagi_form import QuagiForm
 from antennadesk.ui.widgets.ringo_form import RingoForm
 from antennadesk.ui.widgets.scv_form import ScvForm
 from antennadesk.ui.widgets.stacked_yagi_form import StackedYagiForm
@@ -141,6 +142,10 @@ FORMS = (
     (
         QuadBeamForm,
         ("_loop_side", "_reflector_spacing", "_director_spacing", "_height"),
+    ),
+    (
+        QuagiForm,
+        ("_reflector_side", "_driven_side", "_driven_position", "_height"),
     ),
     (
         TransmissionLineDoubletForm,

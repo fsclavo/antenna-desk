@@ -1518,4 +1518,25 @@ REPORT_SPANISH: dict[str, str] = {
         "conductor continuo y mantené la esquina soportada mecánicamente; el modelo "
         "usa una esquina recta."
     ),
+    # Quagi presentation.
+    "Reflector loop side": "Lado del lazo reflector",
+    "Driven spacing": "Separación del excitado",
+    "Director length range": "Rango de largo de directores",
+    "Directors": "Directores",
+    "Director {index}": "Director {index}",
+    "position {position} · length {length}": "posición {position} · largo {length}",
+    "driven loop bottom midpoint (horizontal polarization)": (
+        "punto medio inferior del lazo excitado (polarización horizontal)"
+    ),
+    "driven loop side midpoint (vertical polarization)": (
+        "punto medio lateral del lazo excitado (polarización vertical)"
+    ),
+    "Build a square reflector loop ({reflector} m side) and a driven square loop ({driven} m side), then {count} linear directors on a nonconductive boom {boom} m long. Feed the driven loop at the {feed}. Boom mounting, wire insulation, spreaders, gamma/Tee match, balun, and feed line are not modeled.": (  # noqa: E501
+        "Armá un lazo reflector cuadrado de {reflector} m de lado y un lazo "
+        "excitado cuadrado de {driven} m de lado, luego {count} directores "
+        "lineales sobre un boom no conductor de {boom} m de largo. Alimentá el "
+        "lazo excitado en {feed}. No se modelan el montaje en el boom, el "
+        "aislamiento del hilo, los separadores, la adaptación gamma/T, el balun "
+        "ni la línea de alimentación."
+    ),
 }

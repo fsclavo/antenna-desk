@@ -48,6 +48,7 @@ from ...antennas.moxon import (
 from ...antennas.ocfd import OCFDParameters
 from ...antennas.phased_vertical import PhasedVerticalParameters
 from ...antennas.quad_beam import QuadBeamParameters
+from ...antennas.quagi import QuagiDirector, QuagiParameters
 from ...antennas.ringo import RingoParameters
 from ...antennas.t2fd import T2FDParameters
 from ...antennas.transmission_line_doublet import TransmissionLineDoubletParameters
@@ -2805,6 +2806,198 @@ def quad_beam_descriptor(parameters: QuadBeamParameters) -> AntennaOptimizerDesc
             if parameters.transformer_ratio != 1.0
             else None
         ),
+    )
+
+
+def quagi_descriptor(parameters: QuagiParameters) -> AntennaOptimizerDescriptor:
+    directors = parameters.directors
+    max_radius = max(parameters.loop_radius_m, parameters.director_radius_m)
+    clearance = conductor_floor_m(max_radius, factor=2.0)
+    variables: list[OptimizationVariable] = [
+        _length(
+            "reflector_side_m",
+            "quagi.reflector_side",
+            "optimize.group.geometry",
+            parameters.reflector_side_m,
+            0.15,
+            conductor_floor_m(parameters.loop_radius_m, factor=4.0),
+        ),
+        _length(
+            "driven_side_m",
+            "quagi.driven_side",
+            "optimize.group.geometry",
+            parameters.driven_side_m,
+            0.15,
+            conductor_floor_m(parameters.loop_radius_m, factor=4.0),
+        ),
+        _length(
+            "driven_position_m",
+            "quagi.driven_position",
+            "optimize.group.geometry",
+            parameters.driven_position_m,
+            0.3,
+            clearance,
+        ),
+    ]
+    initial: dict[str, float] = {
+        "reflector_side_m": parameters.reflector_side_m,
+        "driven_side_m": parameters.driven_side_m,
+        "driven_position_m": parameters.driven_position_m,
+        "height_m": parameters.height_m,
+        "loop_radius_m": parameters.loop_radius_m,
+        "director_radius_m": parameters.director_radius_m,
+    }
+    previous_position = parameters.driven_position_m
+    for index, director in enumerate(directors):
+        length_name = f"director_length_{index}"
+        gap_name = f"director_gap_{index}"
+        variables.append(
+            _length(
+                length_name,
+                "geometry.element_length",
+                "optimize.group.geometry",
+                director.length_m,
+                0.15,
+                conductor_floor_m(parameters.director_radius_m, factor=4.0),
+            )
+        )
+        gap = director.position_m - previous_position
+        variables.append(
+            _length(
+                gap_name,
+                "quagi.director_spacing",
+                "optimize.group.geometry",
+                gap,
+                0.3,
+                clearance,
+            )
+        )
+        initial[length_name] = director.length_m
+        initial[gap_name] = gap
+        previous_position = director.position_m
+    height_low, height_high = around(parameters.height_m, 0.3, minimum=0.0)
+    variables.append(
+        OptimizationVariable(
+            "height_m",
+            "field.height",
+            "optimize.group.geometry",
+            height_low,
+            height_high,
+            step=relative_step(height_low, height_high),
+        )
+    )
+    for name, label_key, value in (
+        ("loop_radius_m", "quagi.loop_radius", parameters.loop_radius_m),
+        ("director_radius_m", "quagi.director_radius", parameters.director_radius_m),
+    ):
+        low, high = radius_around(value)
+        variables.append(
+            OptimizationVariable(
+                name,
+                label_key,
+                "optimize.group.conductor",
+                low,
+                high,
+                unit="radius",
+                step=0.0001,
+            )
+        )
+
+    def build(values: Mapping[str, float]) -> QuagiParameters:
+        updated_directors: list[QuagiDirector] = []
+        position = values["driven_position_m"]
+        for index, _director in enumerate(directors):
+            position += values[f"director_gap_{index}"]
+            updated_directors.append(
+                QuagiDirector(
+                    position_m=position,
+                    length_m=values[f"director_length_{index}"],
+                )
+            )
+        return replace(
+            parameters,
+            reflector_side_m=values["reflector_side_m"],
+            driven_side_m=values["driven_side_m"],
+            driven_position_m=values["driven_position_m"],
+            directors=tuple(updated_directors),
+            height_m=values["height_m"],
+            loop_radius_m=values["loop_radius_m"],
+            director_radius_m=values["director_radius_m"],
+        )
+
+    def validate(values: Mapping[str, float]) -> tuple[ConstraintViolation, ...]:
+        issues: list[ConstraintViolation | None] = [
+            positive_violation("reflector_side_m", values["reflector_side_m"]),
+            positive_violation("driven_side_m", values["driven_side_m"]),
+            positive_violation("driven_position_m", values["driven_position_m"]),
+            non_negative_violation("height_m", values["height_m"]),
+            positive_violation("loop_radius_m", values["loop_radius_m"]),
+            positive_violation("director_radius_m", values["director_radius_m"]),
+        ]
+        current_radius = max(values["loop_radius_m"], values["director_radius_m"])
+        current_clearance = conductor_floor_m(current_radius, factor=2.0)
+        if values["reflector_side_m"] <= 2.0 * values["loop_radius_m"]:
+            issues.append(
+                violation(
+                    "reflector_side_m",
+                    2.0 * values["loop_radius_m"] - values["reflector_side_m"],
+                    "optimize.constraint.conductor_spacing",
+                )
+            )
+        if values["driven_side_m"] <= 2.0 * values["loop_radius_m"]:
+            issues.append(
+                violation(
+                    "driven_side_m",
+                    2.0 * values["loop_radius_m"] - values["driven_side_m"],
+                    "optimize.constraint.conductor_spacing",
+                )
+            )
+        if values["driven_position_m"] < current_clearance:
+            issues.append(
+                violation(
+                    "driven_position_m",
+                    current_clearance - values["driven_position_m"],
+                    "optimize.constraint.conductor_spacing",
+                )
+            )
+        max_length = 0.0
+        for index, _director in enumerate(directors):
+            length_name = f"director_length_{index}"
+            gap_name = f"director_gap_{index}"
+            issues.append(positive_violation(length_name, values[length_name]))
+            gap = values[gap_name]
+            if gap < current_clearance:
+                issues.append(
+                    violation(
+                        gap_name,
+                        current_clearance - gap,
+                        "optimize.constraint.conductor_spacing",
+                    )
+                )
+            max_length = max(max_length, values[length_name])
+        loop_half = max(values["reflector_side_m"], values["driven_side_m"]) / 2.0
+        if parameters.polarization.value == "vertical":
+            vertical_extent = max(loop_half, max_length / 2.0)
+        else:
+            vertical_extent = loop_half
+        if values["height_m"] <= vertical_extent:
+            issues.append(
+                violation(
+                    "height_m",
+                    vertical_extent - values["height_m"],
+                    "optimize.constraint.quagi_ground_clearance",
+                )
+            )
+        return collect(*issues)
+
+    return _descriptor(
+        "quagi",
+        tuple(variables),
+        initial,
+        build,
+        validate,
+        default_objective=FamilyOptimizationObjective.MAX_GAIN,
+        supports_boom_constraint=True,
     )
 
 

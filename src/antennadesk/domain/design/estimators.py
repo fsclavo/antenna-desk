@@ -64,6 +64,13 @@ from ..antennas.ocfd import (
 )
 from ..antennas.polarization import Polarization
 from ..antennas.quad_beam import ANTENNA_TYPE_QUAD_BEAM, quad_beam_parameters
+from ..antennas.quagi import (
+    ANTENNA_TYPE_QUAGI,
+    QuagiParameters,
+    QuagiPreset,
+    quagi_minimum_height_m,
+    quagi_parameters,
+)
 from ..antennas.ringo import ANTENNA_TYPE_RINGO, RingoParameters
 from ..antennas.t2fd import ANTENNA_TYPE_T2FD, T2FDParameters, t2fd_starting_dimensions
 from ..antennas.vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
@@ -76,8 +83,10 @@ from .formulas import (
     SOURCE_ARRL_DIPOLE,
     SOURCE_ARRL_EFHW,
     SOURCE_ARRL_LOOP,
+    SOURCE_ARRL_QUAGI_432,
     SOURCE_ARRL_VERTICAL,
     SOURCE_CEBIK_MOXON,
+    SOURCE_CEBIK_QUAGI,
     SOURCE_CEBIK_T2FD,
     SOURCE_DL6WU_YAGI,
     SOURCE_G3TXQ_COBWEB,
@@ -851,6 +860,74 @@ def estimate_cobweb(intent: DesignIntent) -> DimensionEstimate:
     )
 
 
+def estimate_quagi(intent: DesignIntent) -> DimensionEstimate:
+    two_meter = 144_000_000.0 <= intent.frequency_hz <= 148_000_000.0
+    seventy_cm = 420_000_000.0 <= intent.frequency_hz <= 450_000_000.0
+    if two_meter:
+        preset = QuagiPreset.WB4WEN_7_2M
+        source_ids = (SOURCE_CEBIK_QUAGI,)
+        reference_scaled = True
+    elif seventy_cm:
+        preset = QuagiPreset.ARRL_15_70CM
+        source_ids = (SOURCE_ARRL_QUAGI_432,)
+        reference_scaled = True
+    else:
+        preset = (
+            QuagiPreset.WB4WEN_7_2M
+            if intent.frequency_hz < 300_000_000.0
+            else QuagiPreset.ARRL_15_70CM
+        )
+        source_ids = (
+            (SOURCE_CEBIK_QUAGI,) if preset is QuagiPreset.WB4WEN_7_2M else (SOURCE_ARRL_QUAGI_432,)
+        )
+        reference_scaled = False
+    minimum_height_m = quagi_minimum_height_m(
+        preset,
+        frequency_hz=intent.frequency_hz,
+        polarization=intent.polarization,
+    )
+    height_m = max(intent.height_m, minimum_height_m + 0.01)
+    try:
+        parameters: QuagiParameters = quagi_parameters(
+            preset,
+            frequency_hz=intent.frequency_hz,
+            height_m=height_m,
+            azimuth_deg=intent.azimuth_deg,
+            polarization=intent.polarization,
+            material=intent.material,
+            ground=intent.ground,
+        )
+    except ValueError as exc:
+        raise UnsupportedEstimateError(
+            f"the scaled Quagi at {intent.frequency_hz / 1e6:.3f} MHz does not fit "
+            f"above ground with height_m={height_m:.3f} m; increase height_m"
+        ) from exc
+    warnings = ["estimator.warning.starting_point"]
+    if not reference_scaled:
+        warnings.append("estimator.warning.quagi_out_of_range")
+    return DimensionEstimate(
+        parameters=parameters,
+        method_id="quagi.published_reference_scaled",
+        confidence=(Confidence.REFERENCE_SCALED if reference_scaled else Confidence.HEURISTIC),
+        tolerance_m=parameters.driven_side_m * (0.01 if reference_scaled else 0.05),
+        source_ids=source_ids,
+        assumptions=(
+            "estimator.assumption.reference_scaling"
+            if reference_scaled
+            else "estimator.assumption.height_and_ground",
+            "estimator.assumption.quagi_published_radii",
+        ),
+        warnings=tuple(warnings),
+        rows=(
+            _count_row("geometry.elements", parameters.element_count),
+            _length_row("quagi.reflector_side", parameters.reflector_side_m),
+            _length_row("quagi.driven_side", parameters.driven_side_m),
+            _length_row("geometry.boom_length", parameters.boom_length_m),
+            _length_row("field.height", parameters.height_m),
+        ),
+    )
+
+
 def estimate_hexbeam(intent: DesignIntent) -> DimensionEstimate:
     parameters = published_hexbeam_parameters(
         frequency_hz=intent.frequency_hz,
@@ -895,6 +972,7 @@ ESTIMATORS = {
     ANTENNA_TYPE_FLOWER_POT: estimate_flower_pot,
     ANTENNA_TYPE_RINGO: estimate_ringo,
     ANTENNA_TYPE_QUAD_BEAM: estimate_quad_beam,
+    ANTENNA_TYPE_QUAGI: estimate_quagi,
     ANTENNA_TYPE_YAGI: estimate_yagi,
     ANTENNA_TYPE_MOXON: estimate_moxon,
     ANTENNA_TYPE_HEXBEAM: estimate_hexbeam,

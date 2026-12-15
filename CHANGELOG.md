@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Quagi family, CW2 (2026-12-14).** Added `QuagiParameters` with square
+  loop reflector/driven elements, linear directors on a nonconductive boom,
+  separate loop/director radii, polarization, height, azimuth, material, and
+  ground. Six published presets cover the 2 m WB4WEN-derived 7/8-element
+  Cebik models, the ARRL Handbook 7-element model, the N6NB original 8-element
+  144.5/147 MHz tables, and the 70 cm ARRL Table 19 15-element design. Schema
+  81 adds the additive payload with an 80->81 migration and round-trip; the
+  catalog, Change Template, inline editor, scene, construction sheet, evidence
+  row, estimator (`quagi.published_reference_scaled` in 144–148 and
+  420–450 MHz, heuristic outside), and available family optimizer (loop sides,
+  driven spacing, director lengths/gaps, height, radii, ground clearance, and
+  boom constraint) are wired in. EN/ES help and validation translations are
+  included. Solver QA covers the Cebik 2 m SWR/F/B trends, the N6NB 8-element
+  measured-gain window, and the 70 cm Table 19 geometry as an engine baseline
+  only; no existing solver default or numerical reference changed.
+
 ## [0.23.0] - 2026-12-14
 
 ### Changed

@@ -20,7 +20,7 @@ from ..application.project_limits import (
 CONTAINER_FORMAT: Final = "antennadesk.project"
 CONTAINER_VERSION: Final = 2
 PROJECT_FORMAT: Final = "antennadesk-project"
-SCHEMA_VERSION: Final = 80
+SCHEMA_VERSION: Final = 81
 
 __all__ = [
     "CONTAINER_FORMAT",

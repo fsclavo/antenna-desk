@@ -24,6 +24,7 @@ from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
@@ -123,6 +124,13 @@ def _quad(frequency_hz: float) -> object:
         frequency_hz=frequency_hz,
         element_count=3,
         wire_radius_m=_WIRE_RADIUS_M,
+    )
+
+
+def _quagi(frequency_hz: float) -> object:
+    return quagi_parameters(
+        frequency_hz=frequency_hz,
+        height_m=max(1.0, 0.25 * _wavelength(frequency_hz)),
     )
 
 
@@ -367,6 +375,7 @@ _BUILDERS: tuple[tuple[str, Callable[[float], object]], ...] = (
     ("j_pole", _j_pole),
     ("ringo", _ringo),
     ("quad", _quad),
+    ("quagi", _quagi),
     ("discone", _discone),
     ("hexbeam", _hexbeam),
     ("biquad", _biquad),

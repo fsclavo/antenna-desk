@@ -22,6 +22,7 @@ from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.stacked_yagi import (
     StackedYagiFeed,
     StackedYagiFeedMode,
@@ -303,6 +304,7 @@ def test_construction_notes_are_fully_imperial() -> None:
             reflector_spacing_m=3.0,
             height_m=10.0,
         ),
+        quagi_parameters(frequency_hz=146_000_000.0, height_m=10.0),
     )
 
     for parameters in variants:

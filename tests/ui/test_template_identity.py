@@ -14,6 +14,7 @@ from antennadesk.domain.antennas.inverted_l import InvertedLParameters
 from antennadesk.domain.antennas.loaded_dipole import loaded_dipole_parameters
 from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
 from antennadesk.domain.antennas.zepp import zepp_parameters
@@ -68,6 +69,7 @@ def test_catalog_key_for_current_templates() -> None:
     assert catalog_key_for(loaded_dipole_parameters()) == "loaded_dipole"
     assert catalog_key_for(shortened_efhw_80_10_parameters()) == "shortened_endfed_80_10"
     assert catalog_key_for(shortened_efhw_40_10_parameters()) == "shortened_endfed_40_10"
+    assert catalog_key_for(quagi_parameters()) == "quagi"
 
 
 def test_label_key_follows_the_catalog_entry() -> None:
@@ -108,3 +110,4 @@ def test_label_key_follows_the_catalog_entry() -> None:
     assert label_key_for(zepp_parameters()) == "catalog.zepp"
     assert label_key_for(shortened_efhw_80_10_parameters()) == "catalog.shortened_endfed_80_10"
     assert label_key_for(shortened_efhw_40_10_parameters()) == "catalog.shortened_endfed_40_10"
+    assert label_key_for(quagi_parameters()) == "catalog.quagi"

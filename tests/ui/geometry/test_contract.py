@@ -48,6 +48,7 @@ from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
+from antennadesk.domain.antennas.quagi import quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvKind, scv_parameters
 from antennadesk.domain.antennas.stacked_yagi import StackedYagiParameters
@@ -643,6 +644,22 @@ def _cases() -> tuple[FamilyCase, ...]:
             ),
         ),
         FamilyCase(
+            "quagi",
+            quagi_parameters(frequency_hz=146_000_000.0, height_m=10.0),
+            "quagi",
+            13,
+            GeometryViewMode.ELEVATION,
+            (
+                "Quagi",
+                "elements 7",
+                "directors 5",
+                "reflector loop side",
+                "driven loop side",
+                "driven spacing",
+                "boom length",
+            ),
+        ),
+        FamilyCase(
             "beverage",
             beverage_parameters(frequency_hz=7_100_000.0, length_m=42.0),
             "beverage",
@@ -832,12 +849,14 @@ def test_construction_view_uses_the_family_principal_plane() -> None:
         reflector_spacing_m=4.0,
         height_m=2.5,
     )
+    quagi = quagi_parameters(frequency_hz=146_000_000.0, height_m=10.0)
 
     assert (
         construction_view(jpole.to_antenna(), antenna_type="j_pole") is GeometryViewMode.ELEVATION
     )
     assert construction_view(yagi.to_antenna(), antenna_type="yagi") is GeometryViewMode.PLAN
     assert construction_view(quad.to_antenna(), antenna_type="quad_beam") is GeometryViewMode.PLAN
+    assert construction_view(quagi.to_antenna(), antenna_type="quagi") is GeometryViewMode.PLAN
 
 
 @pytest.mark.parametrize("case", list(CASES), ids=lambda case: case.name)

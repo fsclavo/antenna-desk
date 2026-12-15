@@ -116,9 +116,9 @@ The frequency field is the **design frequency**. It seeds the starting
 dimensions and defines the default simulation band; it is not an
 analysis-frequency override. To evaluate the same geometry at another
 frequency, use **Simulation sweep** or **Band analysis**. For the quad beam,
-hexbeam, discone, trapped Yagi, phased vertical, Moxon, and Yagi, changing the
-design frequency regenerates the starting dimensions only while the managed
-geometry is still the generated default. After a managed dimension is edited,
+Quagi, hexbeam, discone, trapped Yagi, phased vertical, Moxon, and Yagi,
+changing the design frequency regenerates the starting dimensions only while
+the managed geometry is still the generated default. After a managed dimension is edited,
 the geometry is preserved and the editor shows a message; use the family's
 starting-dimension action to rebuild it. The Yagi table scales its element
 positions and lengths with the wavelength ratio only while the table is
@@ -1268,6 +1268,34 @@ squares; the boom, spreaders, mast, feed line, and matching network are not
 modeled. Gain, front-to-back ratio, and feedpoint impedance are not
 independently validated. Verify the pattern and match with the solver or a
 measurement.
+
+## Create a Quagi
+
+Choose **File → New Antenna... → Quagi** for a VHF/UHF hybrid beam with a
+square loop reflector, a square driven loop, and linear directors on a
+nonconductive boom. The reference selector offers the published 2 m WB4WEN
+7/8-element and ARRL Handbook 7-element models, the N6NB original 8-element
+144.5/147 MHz tables, and the 70 cm ARRL Table 19 15-element design. Selecting
+a reference loads its geometry at the anchor frequency; **Load reference
+geometry** reloads it at the current frequency while keeping installation
+fields. The editor exposes the loop sides, driven spacing, director table,
+boom/loop-center height, azimuth, polarization, loop/director radii, material,
+and ground. Horizontal polarization feeds the bottom-side midpoint of the
+driven loop; vertical polarization feeds the side midpoint and rotates the
+directors vertical.
+
+**Estimate Dimensions...** uses the WB4WEN/Cebik 7-element 2 m reference in
+144–148 MHz and the ARRL 15-element 70 cm reference in 420–450 MHz, scaling
+longitudinal dimensions while retaining the published conductor radii. Outside
+those ranges the estimate is heuristic with a visible warning. **Optimize...**
+searches the loop sides, driven spacing, every director length/gap, height,
+and both radii, with a boom constraint and ground-clearance validation.
+
+The direct 50 Ω feed is a delta-gap source on the driven loop. Gamma/Tee
+matches, balun/choke loss, feed line, metal-boom correction, spreaders, and
+TW/THHN insulation are not modeled. The N6NB measured-gain window applies only
+to the N6NB geometries; the ARRL 70 cm Table 19 F/B and SWR values are
+`nec2c` baselines, not published accuracy targets.
 
 ## Create a stacked Yagi
 
@@ -2747,6 +2775,7 @@ The following typed families have a complete joint optimizer:
 - loaded / linked dipole;
 - phased vertical array;
 - quad beam;
+- Quagi;
 - discone;
 - trapped Yagi;
 - hexbeam;

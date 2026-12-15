@@ -120,6 +120,11 @@ from ..domain.antennas.phased_vertical import (
 )
 from ..domain.antennas.polarization import Polarization
 from ..domain.antennas.quad_beam import ANTENNA_TYPE_QUAD_BEAM, QuadBeamParameters
+from ..domain.antennas.quagi import (
+    ANTENNA_TYPE_QUAGI,
+    QuagiDirector,
+    QuagiParameters,
+)
 from ..domain.antennas.ringo import ANTENNA_TYPE_RINGO, RingoParameters
 from ..domain.antennas.scv import (
     ANTENNA_TYPE_BOBTAIL_CURTAIN,
@@ -680,6 +685,26 @@ class QuadBeamParametersPayload(StrictModel):
     material: MaterialPayload
     ground: GroundPayload
     transformer_ratio: float = Field(default=1.0, gt=0.0)
+
+
+class QuagiDirectorPayload(StrictModel):
+    position_m: float = Field(gt=0.0)
+    length_m: float = Field(gt=0.0)
+
+
+class QuagiParametersPayload(StrictModel):
+    frequency_hz: float = Field(gt=0.0)
+    reflector_side_m: float = Field(gt=0.0)
+    driven_side_m: float = Field(gt=0.0)
+    driven_position_m: float = Field(gt=0.0)
+    directors: list[QuagiDirectorPayload] = Field(min_length=1)
+    height_m: float = Field(ge=0.0)
+    azimuth_deg: float = Field(default=0.0, ge=0.0, lt=360.0)
+    polarization: Polarization = Polarization.HORIZONTAL
+    loop_radius_m: float = Field(default=0.001, gt=0.0)
+    director_radius_m: float = Field(default=0.001, gt=0.0)
+    material: MaterialPayload
+    ground: GroundPayload
 
 
 class LogPeriodicParametersPayload(StrictModel):
@@ -1331,6 +1356,7 @@ ParameterPayload = (
     | LogPeriodicParametersPayload
     | PhasedVerticalParametersPayload
     | QuadBeamParametersPayload
+    | QuagiParametersPayload
     | JPoleParametersPayload
     | RingoParametersPayload
     | FlowerPotParametersPayload
@@ -2099,6 +2125,28 @@ def _quad_beam_parameters_from_domain(
         material=_material_from_domain(value.material),
         ground=_ground_from_domain(value.ground),
         transformer_ratio=value.transformer_ratio,
+    )
+
+
+def _quagi_parameters_from_domain(
+    value: QuagiParameters,
+) -> QuagiParametersPayload:
+    return QuagiParametersPayload(
+        frequency_hz=value.frequency_hz,
+        reflector_side_m=value.reflector_side_m,
+        driven_side_m=value.driven_side_m,
+        driven_position_m=value.driven_position_m,
+        directors=[
+            QuagiDirectorPayload(position_m=director.position_m, length_m=director.length_m)
+            for director in value.directors
+        ],
+        height_m=value.height_m,
+        azimuth_deg=value.azimuth_deg,
+        polarization=value.polarization,
+        loop_radius_m=value.loop_radius_m,
+        director_radius_m=value.director_radius_m,
+        material=_material_from_domain(value.material),
+        ground=_ground_from_domain(value.ground),
     )
 
 
@@ -3496,6 +3544,28 @@ def _quad_beam_parameters_to_domain(
     )
 
 
+def _quagi_parameters_to_domain(
+    value: QuagiParametersPayload,
+) -> QuagiParameters:
+    return QuagiParameters(
+        frequency_hz=value.frequency_hz,
+        reflector_side_m=value.reflector_side_m,
+        driven_side_m=value.driven_side_m,
+        driven_position_m=value.driven_position_m,
+        directors=tuple(
+            QuagiDirector(position_m=director.position_m, length_m=director.length_m)
+            for director in value.directors
+        ),
+        height_m=value.height_m,
+        azimuth_deg=value.azimuth_deg,
+        polarization=value.polarization,
+        loop_radius_m=value.loop_radius_m,
+        director_radius_m=value.director_radius_m,
+        material=_material_to_domain(value.material),
+        ground=_ground_to_domain(value.ground),
+    )
+
+
 def _hexbeam_parameters_to_domain(
     value: HexbeamParametersPayload,
 ) -> HexbeamParameters:
@@ -4058,6 +4128,15 @@ _PARAMETER_PAYLOAD_REGISTRATIONS: tuple[_ParameterPayloadRegistration, ...] = (
         _quad_beam_parameters_from_domain,
         lambda payload, _antenna_type: _quad_beam_parameters_to_domain(payload),
         _constant_antenna_type(ANTENNA_TYPE_QUAD_BEAM),
+    ),
+    _variant_registration(
+        QuagiParameters,
+        QuagiParametersPayload,
+        "Quagi",
+        (ANTENNA_TYPE_QUAGI,),
+        _quagi_parameters_from_domain,
+        lambda payload, _antenna_type: _quagi_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_QUAGI),
     ),
     _variant_registration(
         JPoleParameters,

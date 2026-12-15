@@ -52,6 +52,7 @@ from antennadesk.ui.widgets.moxon_form import MoxonForm
 from antennadesk.ui.widgets.ocfd_form import OCFDForm
 from antennadesk.ui.widgets.phased_vertical_form import PhasedVerticalForm
 from antennadesk.ui.widgets.quad_beam_form import QuadBeamForm
+from antennadesk.ui.widgets.quagi_form import QuagiForm
 from antennadesk.ui.widgets.results_view import ResultsView
 from antennadesk.ui.widgets.ringo_form import RingoForm
 from antennadesk.ui.widgets.scv_form import ScvForm
@@ -82,6 +83,7 @@ FORM_TYPES: tuple[type[QWidget], ...] = (
     OCFDForm,
     PhasedVerticalForm,
     QuadBeamForm,
+    QuagiForm,
     RingoForm,
     ScvForm,
     StackedYagiForm,

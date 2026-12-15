@@ -36,6 +36,7 @@ from ..antennas.moxon import MoxonParameters
 from ..antennas.ocfd import OCFDParameters
 from ..antennas.phased_vertical import PhasedVerticalParameters
 from ..antennas.quad_beam import QuadBeamParameters
+from ..antennas.quagi import QuagiParameters
 from ..antennas.ringo import RingoParameters
 from ..antennas.scv import ScvParameters
 from ..antennas.stacked_yagi import StackedYagiParameters
@@ -70,6 +71,7 @@ from .families.typed import (
     ocfd_descriptor,
     phased_vertical_descriptor,
     quad_beam_descriptor,
+    quagi_descriptor,
     ringo_descriptor,
     t2fd_descriptor,
     transmission_line_doublet_descriptor,
@@ -167,6 +169,8 @@ def _optimizer_availability(
         return OptimizerAvailability(descriptor=phased_vertical_descriptor(parameters))
     if isinstance(parameters, QuadBeamParameters):
         return OptimizerAvailability(descriptor=quad_beam_descriptor(parameters))
+    if isinstance(parameters, QuagiParameters):
+        return OptimizerAvailability(descriptor=quagi_descriptor(parameters))
     if isinstance(parameters, FoldedDipoleParameters):
         return OptimizerAvailability(descriptor=folded_dipole_descriptor(parameters))
     if isinstance(parameters, LoopParameters):
@@ -245,6 +249,7 @@ SUPPORTED_OPTIMIZER_TYPES = frozenset(
         DisconeParameters,
         PhasedVerticalParameters,
         QuadBeamParameters,
+        QuagiParameters,
         OCFDParameters,
         EndFedParameters,
         FanDipoleParameters,

@@ -182,6 +182,7 @@ from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
+from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.scv import ScvParameters
 from ..domain.antennas.stacked_yagi import (
@@ -397,6 +398,7 @@ from .widgets.moxon_form import MoxonForm
 from .widgets.ocfd_form import OCFDForm
 from .widgets.phased_vertical_form import PhasedVerticalForm
 from .widgets.quad_beam_form import QuadBeamForm
+from .widgets.quagi_form import QuagiForm
 from .widgets.results_view import ResultsView
 from .widgets.ringo_form import RingoForm
 from .widgets.scv_form import ScvForm
@@ -1048,6 +1050,18 @@ class MainWindow(QMainWindow):
         self._quad_beam_scroll.setMinimumWidth(340)
         self._quad_beam_scroll.setMaximumWidth(480)
 
+        self._quagi_form = QuagiForm(
+            self._translator,
+            self._unit_system,
+            parent=self,
+        )
+        self._quagi_form.changed.connect(self._on_form_changed)
+        self._quagi_scroll = QScrollArea(self)
+        self._quagi_scroll.setWidgetResizable(True)
+        self._quagi_scroll.setWidget(self._quagi_form)
+        self._quagi_scroll.setMinimumWidth(340)
+        self._quagi_scroll.setMaximumWidth(520)
+
         self._log_periodic_form = LogPeriodicForm(
             self._translator,
             self._unit_system,
@@ -1229,6 +1243,7 @@ class MainWindow(QMainWindow):
                 base_max_width=480,
             ),
             form_panel(self._zepp_scroll, self._zepp_form, base_max_width=480),
+            form_panel(self._quagi_scroll, self._quagi_form, base_max_width=520),
         )
         self._form_panels = panels
         self._form_registry: dict[type[AntennaDesignParameters], FormPanel] = {
@@ -1264,6 +1279,7 @@ class MainWindow(QMainWindow):
             HexbeamParameters: panels[27],
             TransmissionLineDoubletParameters: panels[28],
             ZeppParameters: panels[29],
+            QuagiParameters: panels[30],
         }
         self._update_form_panel_widths()
         self._form_bindings = self._build_form_bindings()
@@ -4664,6 +4680,8 @@ class MainWindow(QMainWindow):
 
         if isinstance(parameters, QuadBeamParameters):
             self._quad_beam_form.mark_starting_dimensions_pristine()
+        elif isinstance(parameters, QuagiParameters):
+            self._quagi_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, HexbeamParameters):
             self._hexbeam_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, DisconeParameters):
@@ -6440,6 +6458,12 @@ class MainWindow(QMainWindow):
                 reflector_scale=previous.reflector_scale,
                 director_scale=previous.director_scale,
                 transformer_ratio=previous.transformer_ratio,
+            )
+        elif isinstance(previous, QuagiParameters) and isinstance(estimated, QuagiParameters):
+            updates.update(
+                polarization=previous.polarization,
+                loop_radius_m=previous.loop_radius_m,
+                director_radius_m=previous.director_radius_m,
             )
         elif isinstance(previous, YagiParameters) and isinstance(estimated, YagiParameters):
             updates["driven_index"] = previous.driven_index

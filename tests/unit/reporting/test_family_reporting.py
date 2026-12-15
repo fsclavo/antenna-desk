@@ -29,6 +29,7 @@ from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
 from antennadesk.domain.antennas.phased_vertical import PhasedVerticalParameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
+from antennadesk.domain.antennas.quagi import QuagiParameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.scv import ScvParameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
@@ -72,6 +73,7 @@ REGISTERED_TYPES = (
     HexbeamParameters,
     TrapYagiParameters,
     QuadBeamParameters,
+    QuagiParameters,
     MoxonParameters,
     DisconeParameters,
     LogPeriodicParameters,

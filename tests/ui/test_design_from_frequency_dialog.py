@@ -19,6 +19,7 @@ from antennadesk.domain.antennas.quad_beam import (
     QuadBeamParameters,
     quad_beam_parameters,
 )
+from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
 from antennadesk.domain.antennas.ringo import RingoParameters
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiParameters
@@ -223,6 +224,30 @@ def test_dialog_preloads_the_quad_beam_element_count(qtbot: QtBot) -> None:
     assert parameters.transformer_ratio == pytest.approx(2.0)
 
 
+def test_dialog_preloads_and_applies_quagi_parameters(qtbot: QtBot) -> None:
+    from antennadesk.domain.antennas.polarization import Polarization
+
+    initial = quagi_parameters(
+        frequency_hz=146_000_000.0,
+        height_m=8.0,
+        polarization=Polarization.VERTICAL,
+    )
+    dialog = _dialog(qtbot, initial)
+
+    assert dialog._estimator_type == "quagi"
+    assert dialog._template_value.text() == "Quagi"
+    assert dialog._height.value() == pytest.approx(8.0)
+    assert dialog._polarization.currentData() == "vertical"
+    dialog._run_estimate()
+
+    parameters = dialog.estimated_parameters()
+    assert isinstance(parameters, QuagiParameters)
+    assert parameters.frequency_hz == pytest.approx(146_000_000.0)
+    assert parameters.height_m == pytest.approx(8.0)
+    assert parameters.polarization is Polarization.VERTICAL
+    assert parameters.element_count == 7
+
+
 def test_dialog_preloads_and_applies_yagi_polarization(qtbot: QtBot) -> None:
     from antennadesk.domain.antennas.polarization import Polarization
 
@@ -320,6 +345,7 @@ def test_changing_an_input_invalidates_the_estimate(qtbot: QtBot) -> None:
         "j_pole",
         "ringo",
         "quad_beam",
+        "quagi",
         "yagi",
         "moxon",
         "hexbeam",

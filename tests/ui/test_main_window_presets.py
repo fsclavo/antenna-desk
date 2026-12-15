@@ -963,6 +963,29 @@ def test_quad_beam_preset_uses_the_inline_editor(window: MainWindow) -> None:
     window._dirty = False
 
 
+def test_quagi_preset_uses_the_inline_editor(window: MainWindow) -> None:
+    from main_window_support import use_parameters
+
+    from antennadesk.domain.antennas.quagi import QuagiPreset, quagi_parameters
+
+    parameters = quagi_parameters(
+        QuagiPreset.ARRL_15_70CM,
+        frequency_hz=432_000_000.0,
+        height_m=5.0,
+    )
+    use_parameters(window, parameters)
+    assert window._project is not None
+    assert window._project.designs[0].antenna_type == "quagi"
+    assert window._design_stack.currentWidget() is window._quagi_scroll
+    restored = window._quagi_form.parameters()
+    assert restored.frequency_hz == pytest.approx(432_000_000.0)
+    assert restored.height_m == pytest.approx(5.0, abs=1e-3)
+    assert restored.element_count == 15
+    assert len(window._project.designs[0].antenna.wires) == 21
+    assert window._optimize_action.isEnabled() is True
+    window._dirty = False
+
+
 def test_discone_preset_uses_the_inline_editor(window: MainWindow) -> None:
     from main_window_support import use_parameters
 
