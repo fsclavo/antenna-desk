@@ -6,8 +6,9 @@
   Every numeric value must have a source, conditions, and a tolerance. The
   packages are regression targets, not accuracy claims.
 - **Current package:** CW1 Cobweb and CW2 Quagi are accepted and implemented
-  below (CW2 accepted and implemented 2026-12-14). CW3–CW6 packages are added
-  before their family starts.
+  below (CW2 accepted and implemented 2026-12-14). The CW3 phased 2-element
+  beam package is accepted 2026-12-15 and next for implementation; CW4–CW6
+  packages are added before their family starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -376,7 +377,344 @@ only apply them as pass/fail targets to those geometries.
   (used for the W5UN attribution correction and the out-of-scope 15-element
   build comparison).
 
-## CW3–CW6 packages
+## CW3 — Phased 2-element beam (ZL Special primary; HB9CV variant) — accepted 2026-12-15
+
+### Identity and scope
+
+Two horizontal half-wave elements spaced about 0.125 λ apart and connected by
+a phase line. In the ZL Special the feed is at the junction of the forward
+element centre and the phase line; the HB9CV feeds the two elements through
+gamma/Tee matching bars and crossed phase lines. The package covers:
+
+- **10 m ZL Special primary** — Cebik's straight-dipole 28.5 MHz model:
+  forward 0.465 λ, rear 0.506 λ, spacing 0.125 λ, 1/2 in aluminium elements,
+  a 35 Ω RG-83 phase line (VF 0.66) with 0.13 λ physical length, and an
+  optional 0.13 λ matching section of the same line. This is the primary
+  numerical solver regression.
+- **10 m HB9CV** — Cebik's extract of Rothammels 10th edition geometry:
+  0.46 λ forward, 0.508 λ rear, 0.125 λ spacing, 1 in tubing, with the
+  gamma/Tee matching system explicitly not modeled. Solver QA is limited to
+  ideal-source pattern/gain limits and the published matched-model range.
+- **2 m, 6 m and 10 m HB9CV construction presets** — DK7ZB's published
+  dimensions and construction data, with the gamma/C feed network documented
+  but not modeled.
+- **Folded-dipole measured test antenna** — Cebik/W7EL 3/8 in folded-dipole
+  test build at 28.5 MHz (Belden 8230 300 Ω twinlead, VF 0.80), recorded as
+  measured/qualitative corroboration, not as a canonical folded-element
+  solver variant.
+
+The canonical family model is two straight elements plus a transmission-line
+phase line and feed markers. Folded-dipole elements, gamma/Tee/capacitor
+matching, boom/hardware, baluns and the N7CL/capacitive-loaded or long-element
+alternatives are out of scope. Presets cover 10 m ZL Special, 10 m HB9CV and
+the 2 m/6 m DK7ZB HB9CV builds; 6 m/2 m ZL Special use the documented
+reference scaling with a visible limitation.
+
+### Published geometry
+
+#### 10 m ZL Special (Cebik 28.5 MHz straight-dipole model)
+
+At 28.5 MHz, λ = 299,792,458 / 28.5e6 = 10.5190 m = 414.135 in = 34.5113 ft
+(derived from the published wavelength fractions).
+
+| Item | Published value | Metres | Inches (feet) |
+|---|---:|---:|---:|
+| Forward element | 0.465 λ | 4.8914 | 192.57 (16.0477) |
+| Rear element | 0.506 λ | 5.3226 | 209.55 (17.4627) |
+| Element spacing (centre-to-centre) | 0.125 λ | 1.3149 | 51.77 (4.3139) |
+| Element diameter | 0.500 in (0.001207 λ) | 0.01270 | 0.500 |
+| Phase line | RG-83, 35 Ω, VF 0.66, physical 0.13 λ (electrical 0.197 λ) | 1.3675 | 53.84 (4.4865) |
+| Feed matching section | same 35 Ω RG-83 line, 0.13 λ physical | 1.3675 | 53.84 (4.4865) |
+
+- **Source:** L. B. Cebik, W4RNL, “Some Notes on Two-Element Horizontal
+  Phased Arrays, Part 3: The Limits of a Single Phase Line: The ZL-Special,”
+  updated 2002-03-14, <https://antenna2.github.io/cebik/content/phase/ph3.html>;
+  originally in *National Contest Journal* (Mar/Apr 2002). Also “Modeling and
+  Understanding Small Beams, Part 5: The ZL Special,” *Communications
+  Quarterly* (Winter 1997), 72–90,
+  <https://antenna2.github.io/cebik/content/mu/mu5a.html>; and Part 4,
+  updated 2002-05-10,
+  <https://antenna2.github.io/cebik/content/phase/ph4.html>.
+- **Feed/orientation convention:** feed at the forward element centre joined
+  to the phase-line input; the other end connects to the rear element centre
+  with the half-twist represented by reversing the rear element wire
+  orientation relative to the forward element (Cebik's model convention) or
+  an equivalent 180° line/terminal reversal. The phase line is an ideal
+  lossless NEC transmission line, not a physical wire routed near the
+  elements.
+- **Conditions:** element material aluminium; free-space models for the gain
+  and F/B values below; Cebik's comparative ground table uses 1 λ height over
+  good/real ground at 28.5 MHz. The line's electrical length is 0.13/0.66 =
+  0.1970 λ (70.9° at 28.5 MHz).
+
+**Cebik model reference values:**
+
+- **2-source model (step 1):** forward relative current 1.0 ∠ 0°, rear
+  0.8935 ∠ −44.18°; rear relative voltage 26.24 ∠ −23.58°, forward
+  33.53 ∠ 31.94°; individual impedances rear 27.49 + j10.34 Ω and forward
+  28.46 + j17.76 Ω. Free-space gain 6.34 dBi, 180° front-to-back 30.15 dB.
+- **Transmission-line single feed (step 3):** with the 35 Ω, VF 0.66,
+  0.13 λ physical line connected, rear current 0.5734 ∠ −60.80°, forward
+  0.6418 ∠ −16.62°, feedpoint 1.0 ∠ 0°; source impedance
+  20.76 + j5.70 Ω; net element phase difference −44.18°; same free-space
+  gain 6.34 dBi and 180° F/B 30.15 dB. The line input in the isolated
+  step-2 model has relative current 0.664 ∠ 44.25°, voltage
+  33.56 ∠ 32.02°, and impedance 49.74 − j8.98 Ω.
+- **With matching section (step 4):** input impedance 60.32 + j6.49 Ω,
+  feed voltage 60.67 ∠ 6.14°, rear current 0.9774 ∠ −133.7°, forward current
+  1.0939 ∠ −89.48°; Cebik reports a satisfactory 50 Ω SWR curve (no numeric
+  SWR table is printed).
+- **28–29 MHz sweep:** gain changes by about 0.9 dB; 180° F/B stays above
+  20 dB from 28.0 MHz to above 28.8 MHz; source impedance is just above 20 Ω
+  before matching.
+- **1 λ above good ground at 28.5 MHz (comparative table):** gain 11.68 dBi
+  at 14° take-off, second lobe 9.51 dBi at 47°, main-to-second-lobe ratio
+  −2.17 dB, front-to-back 31.62 dB (same table: reflector-driver Yagi
+  11.61 dBi / 12.52 dB; driver-director Yagi 11.83 dBi / 19.58 dB).
+- **Cebik folded 3/8 in test model (Table 5, 35 ft over real medium earth):**
+  front 16.23 ft, rear 16.34 ft, spacing 4.27 ft, 3/8 in wide folded-dipole
+  elements, 300 Ω twinlead line (VF 0.80); calculated Z0 299.8 Ω with rear
+  current phase −42.53° and 0.07° return-phase difference; modelled F/B
+  43.20 dB, feedpoint 41.5 + j38.0 Ω (calculated 41.4 + j38.0 Ω). No gain is
+  tabulated on Cebik's Table 5.
+
+#### Folded-dipole measured test antenna and W7EL Field-Day Special
+
+- **Cebik/W7EL 10 m folded dipole:** W7EL's Field-Day Special uses folded
+  dipoles about 16 ft 2 in (4.9276 m) long and a 300 Ω phasing section
+  4 ft 3¼ in (1.3018 m) long with a half twist; Cebik's tested improved 3/8 in
+  model used 16.23 ft front, 16.34 ft rear, 4.27 ft spacing, 300 Ω line
+  (VF 0.80). The built antenna used Belden 8230 300 Ω twinlead, was pruned
+  for 28.5 MHz at slightly more than 20 ft height to 16 ft 0 in and
+  16 ft 1 in (1–2% shorter for the insulation), and used 300 pF series
+  capacitors in each feed leg on the antenna side of a choke balun.
+  Feedpoint at resonance was about 40 Ω resistive. Point-to-point contacts
+  gave a front-to-back ratio at the design frequency that rivalled a Moxon
+  rectangle, and SWR stayed within 2:1 across the first MHz of 10 m; no
+  numeric gain or F/B measurement is published, and the lowest SWR does not
+  mark the exact rear-null frequency.
+- **Source:** Cebik, “The Poor Old ZL Special,” updated 1997-03-17,
+  <https://antenna2.github.io/cebik/content/a10/ant7.html>, and
+  “Modeling and Understanding Small Beams, Part 5,” *Communications
+  Quarterly* (Winter 1997), 72–90,
+  <https://antenna2.github.io/cebik/content/mu/mu5a.html>. Cebik states that
+  most decent ZL Specials show about 6.1 dBi free-space forward gain, and for
+  the physically described folded version the casual 20 ft real-medium-earth
+  pattern gives better than 15 dB front-to-rear across the entire backside.
+  These are modelled/qualitative values, not measured absolute-gain or
+  numeric F/B references.
+- **Condition caveat:** the 35 ft folded model and the >20 ft built antenna
+  are different environments; do not use one as a direct pass/fail target
+  for the other, and do not extrapolate the >15 dB qualitative statement to
+  an unmodelled antenna.
+
+#### 10 m HB9CV (Rothammels via Cebik)
+
+| Item | Published value | Metres | λ |
+|---|---:|---:|---:|
+| Forward element | 190.5 in | 4.8387 | 0.4600 |
+| Rear element | 210.31 in | 5.3419 | 0.5078 |
+| Element spacing | 51.77 in | 1.3150 | 0.1250 |
+| Element diameter | 1.00 in | 0.02540 | 0.00241 |
+
+- **Source:** L. B. Cebik, W4RNL, “The HB9CV Phased Array and Gain
+  Comparisons,” updated 1998-02-10 and 1999-09-18,
+  <https://antenna2.github.io/cebik/content/phase/hb.html>, citing
+  K. Rothammel, *Antennenbuch*, 10th ed. (Berlin, 1984), provided by
+  KB2YVC/DE8FGO; element lengths in Cebik's text are 0.46 λ forward and
+  0.50 λ rear (rounded; Part 4 uses 0.508 λ), with 0.125 λ spacing and
+  tubing diameter about 0.0025 λ. Wire versions are given as 0.47 λ and
+  0.51 λ.
+- **Rothammels feed context:** Cebik reports two versions, balanced-line
+  (150 Ω feedpoint) and unbalanced/coax (75 Ω feedpoint), with gamma/Tee
+  matching. The exact matching geometry (1 in bars/connectors, 0.0096 λ =
+  4 in spacing from the main element, Tee length 0.125 λ, one-sided gamma
+  length 0.053 λ, 300 Ω Tee line or 75 Ω VF 0.66 gamma line) is Cebik's
+  model assumption, not a specification of the original HB9CV instruction
+  set. Matching is out of scope for this package.
+- **Ideal-source limits (free space, 28.5 MHz):**
+  - Maximum gain 7.32 dBi with rear relative current 0.90 at −18°
+    (162° standard rear phasing); 180° F/B is only 7.2 dB.
+  - Maximum 180° F/B above 50 dB with rear relative current 0.92 at −44°
+    (136°); gain 6.37 dBi (about 0.9 dB below maximum gain), worst-case
+    rearward lobe about 20 dB down from the forward lobe.
+- **Matched-model range (Cebik):** common phase-line impedances 50–450 Ω and
+  varied velocity factors with Tee/gamma matching gave 6.2–6.54 dBi
+  free-space gain and 19.5–26.1 dB F/B at the design centre; the most stable
+  nonsymmetrical gamma model (1 in elements and bars, 75 Ω VF 0.66 line)
+  gave about 6.2 dBi and 20 dB ±3 dB across 28–29 MHz with a 53 Ω source and
+  at least 750 kHz of <2:1 SWR bandwidth. Cebik warns that higher reported
+  gains (up to 8.2 dBi) came from invalid NEC models.
+
+#### DK7ZB HB9CV construction data (2 m, 6 m, 10 m)
+
+All dimensions are millimetres from Table 1 of DK7ZB's *Funkamateur*
+12/97 article; R = reflector, S = radiator/forward element, A = element
+spacing, RS/SS = phase-line/gamma tap offsets from the boom centre as drawn
+in the article's schema, C = series capacitor at point x. The printed values
+are authoritative construction dimensions.
+
+| Band | R (mm) | S (mm) | A (mm) | RS (mm) | SS (mm) | C at x (pF) | Boom | Element tube |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| 10 m | 5300 | 4900 | 1330 | 800 | 760 | 56 | 1.40 m, 25 × 25 × 2 mm square Al | 16 × 1 mm centre + 12 × 1 mm ends (telescoping) |
+| 6 m | 3000 | 2770 | 750 | 450 | 430 | 30 | 0.78 m, 25 × 25 × 2 mm square Al | 16 × 1 mm centre + 12 × 1 mm ends (telescoping) |
+| 2 m | 1020 | 945 | 260 | 190 | 180 | 12 | 0.26 m, 15 × 15 × 1 mm square Al | one piece 8 × 1 mm round Al per element |
+
+- **Source:** M. Steyer, DK7ZB, “HB9CV-Antennen für 2 m, 6 m und 10 m,”
+  *Funkamateur* 12/97, pp. 1446–1447,
+  <https://qsl.net/dk7zb/Download/hb9cv.pdf> (also
+  <http://dk7zb.darc.de/Download/hb9cv.pdf>); and “The 2-Element-HB9CV-Beam,”
+  <https://dk7zb.darc.de/HB9CV/Details-HB9CV.htm> (accessed 2026-12-15).
+  The 2 m SS value is 180 mm in the article's table image; the page text and
+  the PDF's extracted text layer can misread it as 190 mm—use 180 mm.
+- **Feed/phase-line note:** DK7ZB describes a coax-fed HB9CV with two crossed
+  phase lines (225° phase difference at 0.125 λ spacing) and a gamma/series-C
+  match. For 2 m the phase line is 1.5–2 mm copper wire (or 2 mm brass on
+  the web page) held about 5 mm from the elements/boom; for 6 m/10 m it is
+  the inner conductor plus dielectric of RG-213 coax. The 2 m web page gives
+  a 15 pF trim value at x while the article's table lists 12 pF; both are
+  published and the capacitor is not modeled. The 2 m page states 144–146 MHz,
+  but its 1020/945 mm lengths equal the article's l(R) = 150/f and
+  l(S) = 139/f at about 147 MHz; the 6 m row corresponds to about 50 MHz and
+  the 10 m row to about 28.3 MHz. Use the printed dimensions and record this
+  frequency discrepancy; do not silently retune the table. The 2 m printed
+  RS/SS (190/180 mm) also differ from 0.076 λ/0.072 λ at 147 MHz
+  (~155/147 mm); the table values are retained.
+- **Published performance claims:** the 2 m DK7ZB page lists 4.15 dBd,
+  F/B > 20 dB, 3 dB horizontal/vertical beamwidths printed as 69.2°/141.8°,
+  and plots referenced to 0 dB = 4.17 dBd. The article states roughly 4.2 dBd
+  and good F/B around 20 dB, with <1.5:1 SWR bandwidth >600 kHz on 10 m and
+  nearly 1 MHz on 6 m, and notes that HB9CV resonance falls slightly when
+  raised. Height/ground/model conditions for the 2 m gain, F/B and beamwidth
+  figures are not stated. Treat them as construction-source sanity checks,
+  not as an independent accuracy target; the printed horizontal/vertical
+  beamwidth labels are retained without reinterpretation.
+
+### Performance references and regression tolerances
+
+The tolerances below are solver regression windows, not measurement
+uncertainty claims. Geometry tolerances are ±2% on element lengths, spacing
+and physical phase-line length; element diameter, Z0 and VF use the published
+values exactly.
+
+| Metric / variant | Reference | Regression tolerance | Reference type / conditions |
+|---|---|---|---|
+| All geometry tables | Published dimensions above | ±2% on lengths/spacing/phase-line physical length | Published construction/model data; exact diameter, Z0, VF |
+| ZL Special 2-source, 10 m | Forward 1.0 ∠ 0°, rear 0.8935 ∠ −44.18°; rear 27.49 + j10.34 Ω, forward 28.46 + j17.76 Ω; 6.34 dBi, F/B 30.15 dB | Current magnitude ±5%, phase ±2°, R ±2 Ω, X ±3 Ω, gain ±1 dB, F/B ±3 dB | Cebik free-space NEC model, 0.5 in Al, 28.5 MHz |
+| ZL Special transmission-line, 10 m | 35 Ω, VF 0.66, physical 0.13 λ; source 20.76 + j5.70 Ω; 6.34 dBi, F/B 30.15 dB | Feedpoint R ±2 Ω, X ±3 Ω; gain ±1 dB, F/B ±3 dB | Cebik free-space NEC model with ideal TL, 28.5 MHz |
+| ZL Special matching section, 10 m | 0.13 λ of 35 Ω VF 0.66 line; source-side model 60.32 + j6.49 Ω; satisfactory 50 Ω SWR curve | Record model R/X and SWR baseline; no tighter numeric accuracy claim (source prints no SWR table) | Cebik NEC step 4, 28.5 MHz |
+| ZL Special 28–29 MHz sweep | Gain change ≈0.9 dB; F/B > 20 dB from 28.0 MHz to above 28.8 MHz; source just above 20 Ω before match | Gain trend ±1 dB around published variation; accept F/B floor ≥17 dB (3 dB solver margin) over 28.0–28.8 MHz | Cebik model sweep, free space |
+| ZL Special ground comparison | 1 λ above good ground: 11.68 dBi at 14°, second lobe 9.51 dBi at 47°, F/B 31.62 dB | Gain ±1 dB, F/B ±3 dB only if the solver ground model matches Cebik's “good ground” condition; otherwise trend/report only | Cebik NEC comparative table, 28.5 MHz |
+| Cebik 3/8 in folded model | 35 ft real medium earth: F/B 43.20 dB, 41.5 + j38.0 Ω; Z0 299.8 Ω | F/B ±3 dB, R ±2 Ω, X ±3 Ω only if folded geometry and 300 Ω VF 0.80 line are modeled under the same condition; canonical straight-element family may record as source baseline only | Cebik NEC-4/MININEC model, no absolute-gain target |
+| W7EL/Cebik measured test antenna | ~40 Ω resistive feedpoint; SWR <2:1 across first MHz; F/B qualitatively rivalled Moxon; no numeric gain/F/B | Qualitative/construction validation only; no pass/fail numeric accuracy claim | Built 3/8 in folded dipoles, Belden 8230, 28.5 MHz, >20 ft, 300 pF series caps; coarse point-to-point test |
+| HB9CV 10 m geometry | 190.5 in forward, 210.31 in rear, 51.77 in spacing, 1 in diameter | ±2% on lengths/spacing | Rothammels via Cebik; construction/model geometry |
+| HB9CV ideal-source maximum gain | 7.32 dBi at rear 0.90 ∠ −18°; F/B 7.2 dB | Gain ±1 dB, F/B ±3 dB, current ±5%/±2° | Cebik free-space 2-source model, 28.5 MHz, 1 in Al |
+| HB9CV ideal-source maximum F/B | >50 dB at rear 0.92 ∠ −44°, gain 6.37 dBi, worst rear lobe ~20 dB down | Gain ±1 dB; 180° F/B ≥47 dB (3 dB margin below the >50 dB floor); rearward worst lobe ≥17 dB down (3 dB margin) | Cebik free-space 2-source model, 28.5 MHz |
+| HB9CV matched practical range | 6.2–6.54 dBi, F/B 19.5–26.1 dB; stable gamma 6.2 dBi / F/B 20 ±3 dB, 53 Ω source | Cross-check/report only while gamma/Tee matching is not modeled; do not claim exact HB9CV input impedance | Cebik Tee/gamma NEC models; original Rothammels feed 150 Ω balanced / 75 Ω unbalanced |
+| DK7ZB 2 m/6 m/10 m construction presets | Tables above | ±2% on lengths/spacing; exact tube diameters/frequencies as recorded | DK7ZB FA 12/97 and web page; geometry only |
+| DK7ZB 2 m performance sanity | 4.15 dBd (6.30 dBi; article says ~4.2 dBd = 6.35 dBi), F/B >20 dB, beamwidths printed 69.2°/141.8° | Gain window 6.30 dBi ±1 dB, F/B floor accept ≥17 dB, beamwidths report-only due unstated conditions and orientation label | Published construction-source claim, conditions not stated; secondary sanity only, not a strict pass/fail |
+
+No A-grade claim is made. The Cebik 10 m values are published model results,
+the DK7ZB 2 m values are published construction/article claims without stated
+solver conditions, and the test-antenna F/B is qualitative.
+
+### Estimator
+
+- **Method:** reference-scaled from Cebik's 28.5 MHz ZL Special and DK7ZB's
+  2 m/6 m/10 m HB9CV tables. Scale element lengths and spacing inversely with
+  frequency using the published anchors; scale phase-line physical length
+  from its published wavelength/electrical length while keeping the published
+  Z0 and VF fixed. Element diameter stays at the selected construction value
+  (the resulting diameter/λ change is shown as a limitation); do not silently
+  shrink tubing to preserve d/λ.
+- **Reference anchors:** 28.5 MHz Cebik ZL Special; ~28.3 MHz DK7ZB 10 m;
+  ~50 MHz DK7ZB 6 m; ~147 MHz DK7ZB 2 m (with the published 144–146 MHz label
+  caveat). Use exact preset tables inside those designs.
+- **Confidence:** `reference_scaled` inside the published 10 m, 6 m and 2 m
+  ranges; heuristic outside with a visible warning. Do not present a
+  frequency-first estimate as a validated design outside the published
+  ranges.
+- **Tolerance declaration:** ±2% element/phase-line dimensions, ±1 dB gain,
+  ±3 dB F/B, as registered in the backlog; state these are comparison
+  tolerances, not measurement uncertainties.
+
+### Model implementation
+
+- Store canonical geometry in metres: forward and rear element lengths and
+  radius, spacing (centre-to-centre), boom length, phase-line Z0, VF and
+  physical length, optional matching-section length/Z0/VF, feed topology,
+  variant (ZL Special / HB9CV), polarization, height and ground. Preserve the
+  half-twist orientation convention explicitly (rear-element reversed wire
+  sense or equivalent 180° terminal reversal); do not model an untwisted
+  same-sense connection.
+- Draw two straight elements and the phase-line/feed markers in the scene and
+  construction/report geometry. The solver phase line is an ideal NEC
+  transmission line (TL) between the rear centre and the forward junction,
+  not a wire routed close to the elements, because physical routing would add
+  mutual coupling not present in the reference models.
+- Reference solver QA uses free space for the Cebik 2-source and TL
+  regressions, then optionally Cebik's 1 λ good-ground condition with matched
+  ground settings. Installation simulations use the user's height, ground and
+  polarization. Render horizontal polarization as primary; vertical rotates
+  the element/feed geometry without changing the free-space physics.
+- ZL Special feed: single source at the forward element/phase-line junction;
+  the optional 0.13 λ 35 Ω RG-83 matching section may be modeled as a second
+  ideal TL for the 50 Ω trend, with the direct 20.76 + j5.70 Ω feedpoint
+  recorded. HB9CV feed: ideal sources or ideal-source pattern/gain only; no
+  gamma/Tee/capacitor match model and no exact HB9CV input-impedance or 50 Ω
+  claim. Keep the “gamma/Tee/capacitor match not modeled” limitation visible
+  in the editor, reports and validation text.
+- Explicit limitations: phase-line VF/Z0 sensitivity; real ground and height
+  effect on F/B; folded/twinlead geometry not implemented; insulation
+  shortening (1–2% measured on twinlead elements); wire/tube taper on DK7ZB
+  6 m/10 m elements; metal boom/phase-line interaction; construction pruning
+  and capacitor trimming; balun/choke and feedline loss/radiation; stacking;
+  commercial hardware; and the published 2 m/6 m/10 m frequency and
+  RS/SS/capacitor discrepancies recorded above.
+
+### Evidence ceiling and limitations
+
+- **B** for ZL Special published geometry, Cebik 2-source and transmission-line
+  free-space gain/F/B/R-X, 28–29 MHz sweep trends, the optional matching
+  section model, Cebik's ground-comparison baseline, and the constructed
+  test-antenna's qualitative validation.
+- **B** for HB9CV published element geometry and Cebik's ideal-source
+  gain/F/B limits; **C** for HB9CV feed/gamma/Tee/capacitor matching, exact
+  input impedance, real-build SWR, absolute measured gain/pattern, and the
+  DK7ZB performance claims whose model/measurement conditions are not stated.
+- **C** for absolute measured gain, numeric measured F/B patterns, folded
+  twinlead element modeling, and any claim beyond the published ranges.
+  No A claim and no invented measurement value.
+
+### Source list
+
+- L. B. Cebik, W4RNL, “Some Notes on Two-Element Horizontal Phased Arrays,
+  Part 3: The Limits of a Single Phase Line: The ZL-Special,” updated
+  2002-03-14, <https://antenna2.github.io/cebik/content/phase/ph3.html>.
+- L. B. Cebik, W4RNL, “Some Notes on Two-Element Horizontal Phased Arrays,
+  Part 4: Removing the Limits of a Single Phase Line by Element Matching,”
+  updated 2002-05-10,
+  <https://antenna2.github.io/cebik/content/phase/ph4.html>.
+- L. B. Cebik, W4RNL, “Modeling and Understanding Small Beams, Part 5: The ZL
+  Special,” *Communications Quarterly* (Winter 1997), 72–90,
+  <https://antenna2.github.io/cebik/content/mu/mu5a.html>.
+- L. B. Cebik, W4RNL, “The HB9CV Phased Array and Gain Comparisons,” updated
+  1998-02-10, 1999-09-18,
+  <https://antenna2.github.io/cebik/content/phase/hb.html>.
+- L. B. Cebik, W4RNL, “The Poor Old ZL Special” (An-Ten-Ten-nas No. 7),
+  updated 1997-03-17,
+  <https://antenna2.github.io/cebik/content/a10/ant7.html>.
+- M. Steyer, DK7ZB, “HB9CV-Antennen für 2 m, 6 m und 10 m,”
+  *Funkamateur* 12/97, pp. 1446–1447,
+  <https://qsl.net/dk7zb/Download/hb9cv.pdf> and
+  <http://dk7zb.darc.de/Download/hb9cv.pdf>.
+- M. Steyer, DK7ZB, “The 2-Element-HB9CV-Beam: Construction by DK7ZB for
+  2m, 6m and 10m,” <https://dk7zb.darc.de/HB9CV/Details-HB9CV.htm>
+  (accessed 2026-12-15).
+- K. Rothammel, *Antennenbuch*, 10th ed. (Berlin, 1984), HB9CV dimensions as
+  quoted by Cebik in the HB9CV article above (not independently accessed).
+
+## CW4–CW6 packages
 
 These packages are required before their family starts. The primary references
 and tolerances are already registered in the backlog; the exact geometry
@@ -384,7 +722,6 @@ tables and source URLs are added here when each family enters implementation.
 
 | Family | Primary references already registered | Evidence ceiling |
 |---|---|---|
-| CW3 ZL Special / HB9CV | Cebik, DK7ZB, Rothammels | B/C |
 | CW4 K9AY / Flag / Pennant | K9AY QST 1997, W8JI, K4IQJ, PA3A | B/A |
 | CW5 trapped vertical | Butternut/Hustler/Cushcraft manuals, Antentop | B/C |
 | CW6 Eggbeater / Turnstile | M2 manual, Antenna Test Lab, Cebik | B/A |

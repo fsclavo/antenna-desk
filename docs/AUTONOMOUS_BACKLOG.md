@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, and CW2 Quagi are done; CW3–CW6 await their reference packages.** AQ10
+**CW0, CW1 Cobweb, and CW2 Quagi are done; the CW3 package is accepted 2026-12-15; CW4–CW6 await their reference packages.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10425,10 +10425,21 @@ does not change the solver, container format, or numerical-reference policy.
   and a tolerance; no family starts without it.
 - Confirmed: CW0 starts after G1 and does not run during the freeze.
 
-**Status:** active 2026-12-12, updated 2026-12-14. The Cobweb and Quagi
+**Status:** active 2026-12-12, updated 2026-12-15. The Cobweb and Quagi
 packages are complete and accepted in
-[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3–CW6 packages
-are added before their family starts.
+[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3 ZL Special /
+HB9CV package is accepted 2026-12-15; the CW4–CW6 packages are added before
+their family starts.
+
+**Result (CW3 package, 2026-12-15, accepted 2026-12-15):** Recorded the Cebik
+28.5 MHz ZL Special geometry (0.465 λ forward, 0.506 λ rear, 0.125 λ spacing,
+0.5 in aluminium, 35 Ω VF 0.66 0.13 λ RG-83 phase line), 2-source and
+transmission-line model values, sweep/ground baselines, the folded-dipole
+measured test antenna, Cebik/Rothammels 10 m HB9CV element geometry and
+ideal-source limits, and the DK7ZB 2 m/6 m/10 m HB9CV construction tables with
+the printed frequency/RS/SS/capacitor discrepancies called out. Evidence
+ceiling B for ZL Special geometry/model/trends and C for HB9CV feed/matching
+and absolute measurements; no implementation started.
 
 **Result (Cobweb, 2026-12-12):** Recorded the G3TXQ per-side wire lengths and
 center-to-corner dimensions for 20/17/15/12/10 m, the 2:1 and 3:1 bandwidths,
@@ -10551,6 +10562,8 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
 
 ### CW3 - Phased 2-element beam (P2, M-L)
 
+- **Reference package:** [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md)
+  §CW3 — accepted 2026-12-15; implementation in progress.
 - **Goal/gap:** compact two-element phased beam, common in Europe (HB9CV) and
   the ZL Special tradition; no phased horizontal beam family.
 - **Scope/variants:** ZL Special primary (single phase line); confirmed HB9CV
