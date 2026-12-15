@@ -9,8 +9,8 @@
   and the CW4 K9AY/Flag/Pennant terminated loops are accepted and implemented
   below (CW2 implemented 2026-12-14; CW3 accepted and implemented 2026-12-15;
   CW4 accepted and implemented 2026-12-15). The CW5 trapped multiband vertical
-  package is prepared below (2026-12-15) pending owner acceptance before CW5
-  starts. The CW6 package is added before its family starts.
+  package is accepted below (2026-12-15). The CW6 package is added before its
+  family starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -1019,7 +1019,7 @@ documented 0.31 λ wire-size upper bound (the printed 85 ft wire is 0.3029 λ at
   Low Band Receiving Antennas,” *QST*, July 2000, pp. 34–37 (dimensions as
   quoted/reproduced by WA1ION; original QST not independently accessed).
 
-## CW5 — Trapped multiband vertical (generic 2–4 band; ideal traps) — prepared 2026-12-15
+## CW5 — Trapped multiband vertical (generic 2–4 band; ideal traps) — accepted 2026-12-15
 
 ### Identity and scope
 

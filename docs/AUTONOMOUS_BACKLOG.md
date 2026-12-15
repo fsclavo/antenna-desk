@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, and CW4 K9AY/Flag/Pennant are done; the CW5 trapped multiband vertical reference package is prepared 2026-12-15 pending owner acceptance, and CW6 awaits its reference package.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, and CW4 K9AY/Flag/Pennant are done; the CW5 trapped multiband vertical reference package is accepted 2026-12-15 and CW6 awaits its reference package.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10430,10 +10430,10 @@ packages are complete and accepted in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3 ZL Special /
 HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
 accepted and implemented 2026-12-15 (schema 83); the CW5 trapped multiband
-vertical package is prepared 2026-12-15 pending owner acceptance; the CW6
-package is added before its family starts.
+vertical package is accepted 2026-12-15; the CW6 package is added before its
+family starts.
 
-**Result (CW5 package, 2026-12-15, prepared pending owner acceptance):**
+**Result (CW5 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the I3RKE two-band 40/20 m constructed/tuned vertical (lower 5.1 m,
 upper 2.0 m, 10.3 µH / 12 pF trap ~14.2 MHz, 2 x 5.1 m + 2 x 10.4 m radials
 elevated at least 2 m, expected 1.31/0.75 dBi and SWR ~1.3/1.2), the
@@ -10709,8 +10709,7 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
 
 ### CW5 - Trapped multiband vertical (P3, L-XL)
 
-- **Status:** reference package prepared 2026-12-15 pending owner acceptance;
-  implementation has not started.
+- **Status:** reference package accepted 2026-12-15; implementation is next.
 - **Goal/gap:** common commercial multiband vertical category; no trap
   vertical family.
 - **Scope/variants:** confirmed generic 2-4 band vertical with ideal parallel

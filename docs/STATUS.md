@@ -251,9 +251,8 @@
 
 1. CW4 K9AY/Flag/Pennant is complete 2026-12-15 at schema 83 in the
    development tree; CW3 remains the latest published release (0.25.0). The
-   CW5 trapped multiband vertical reference package is prepared 2026-12-15
-   and awaits owner acceptance before implementation; CW6 follows after its
-   reference package. See
+   CW5 trapped multiband vertical reference package is accepted 2026-12-15;
+   implementation is next, and CW6 follows after its reference package. See
    [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md) and
    [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §Post-freeze catalog wave.
 2. AQ9 is closed: all visible result tabs, the hidden Sources tab, and the
