@@ -43,9 +43,9 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.23.0` (2026-12-14) with QG1–QG3, UX83, PF5,
-and EV1 (schema 80; CW1 Cobweb shipped in 0.22.0). `0.24.0` is prepared with
-CW2 Quagi (schema 81). The 1.0 Confidence and
+**Latest published release:** `0.24.0` (2026-12-15) with CW2 Quagi (schema 81),
+on top of 0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb shipped
+in 0.22.0). The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -721,14 +721,14 @@ Modeling track:
 
 Release track:
 
-1. `v0.1.0` through `v0.23.0` are published with SHA-256-verified artifacts;
+1. `v0.1.0` through `v0.24.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.23.0` is the latest published release with QG1–QG3, UX83, PF5, and EV1
-   and schema 80; gate: 6,141 passed, 1 skipped. `0.24.0` is prepared with CW2
-   Quagi (schema 81): six published presets, reference-scaled estimator,
-   family optimizer, catalog/editor, scene, reports, and real `nec2c` QA;
-   local gate: 6,255 passed, 1 skipped. `v0.22.0` shipped CW1 Cobweb. PF4,
+2. `v0.24.0` is the latest published release with CW2 Quagi (schema 81): six
+   published presets, reference-scaled estimator, family optimizer,
+   catalog/editor, scene, reports, and real `nec2c` QA; gate: 6,255 passed,
+   1 skipped. `v0.23.0` shipped QG1–QG3, UX83, PF5, and EV1 with schema 80;
+   gate: 6,141 passed, 1 skipped. `v0.22.0` shipped CW1 Cobweb. PF4,
    FD1–FD5, UX81, AQ1–AQ9, and UX74–UX80 are closed. The freeze is closed;
    CW0, CW1 Cobweb, and the AQ10 decision are done (bounded per-layer
    registries). The CW3–CW6 reference packages are required before those

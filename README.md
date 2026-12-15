@@ -9,15 +9,16 @@ Desktop application for designing, simulating, and building antennas for
 amateur radio. Local-first, Linux and Windows, powered by a NEC-2
 electromagnetic engine.
 
-**Status:** pre-1.0. Latest published release: `0.23.0` (2026-12-14,
-schema 80) with the quality gates QG1–QG3, report/units and screen-fit fixes
-UX83, recovery hardening PF5, and evidence/convergence alignment EV1. `0.24.0`
-is prepared with the CW2 Quagi family (schema 81). The current development schema is `81`; release status is tracked in
+**Status:** pre-1.0. Latest published release: `0.24.0` (2026-12-15,
+schema 81) with the CW2 Quagi family, on top of the quality gates QG1–QG3,
+report/units and screen-fit fixes UX83, recovery hardening PF5, and
+evidence/convergence alignment EV1. The current development schema is `81`;
+release status is tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
 Native AppImage, Debian, and Windows packages include `nec2c` and the optional
-experimental MoMWire worker. `nec2c` remains the default. `0.24.0` is
-prepared. Signing is optional and deferred for later releases. Center-fed
+experimental MoMWire worker. `nec2c` remains the default. Signing is optional
+and deferred for later releases. Center-fed
 dipoles, folded dipoles, Cobwebs, trap dipoles, T2FDs, vertical and horizontal loops,
 magnetic loops, custom wires, Yagis, Moxon, Quagis, log-periodic arrays, fan dipoles,
 inverted-Vs, inverted-Ls, OCFDs, end-fed wires, slopers, random wires, doublets,
