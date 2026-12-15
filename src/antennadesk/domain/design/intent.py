@@ -67,6 +67,7 @@ class DesignIntent:
     end_height_m: float | None = None
     highest_frequency_hz: float | None = None
     terminated_loop_variant: str = "k9ay"
+    trapped_vertical_bands_hz: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         ensure_positive(self.frequency_hz, name="frequency_hz")
@@ -105,5 +106,14 @@ class DesignIntent:
             ensure_positive(self.highest_frequency_hz, name="highest_frequency_hz")
             if self.highest_frequency_hz <= self.frequency_hz:
                 raise ValueError("highest_frequency_hz must exceed frequency_hz")
+        if self.trapped_vertical_bands_hz:
+            bands = tuple(float(value) for value in self.trapped_vertical_bands_hz)
+            if not 2 <= len(bands) <= 4:
+                raise ValueError("trapped_vertical_bands_hz must contain 2 to 4 bands")
+            for band in bands:
+                ensure_positive(band, name="trapped_vertical_bands_hz")
+            if len(set(bands)) != len(bands):
+                raise ValueError("trapped_vertical_bands_hz must contain distinct frequencies")
+            object.__setattr__(self, "trapped_vertical_bands_hz", tuple(sorted(bands)))
         if not math.isfinite(self.azimuth_deg):
             raise ValueError("azimuth_deg must be finite")

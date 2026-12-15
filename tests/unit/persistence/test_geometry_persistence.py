@@ -29,6 +29,11 @@ from antennadesk.domain.antennas.terminated_loop import (
     TerminatedLoopPreset,
     terminated_loop_parameters,
 )
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalParameters,
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.projects.project import Project
 from antennadesk.persistence.constants import SCHEMA_VERSION
 from antennadesk.persistence.container import ProjectContainerRepository
@@ -43,6 +48,7 @@ from antennadesk.persistence.schema import (
     QuadBeamParametersPayload,
     QuagiParametersPayload,
     TerminatedLoopParametersPayload,
+    TrappedVerticalParametersPayload,
     document_from_project,
     project_from_document,
 )
@@ -1913,7 +1919,7 @@ def test_schema_78_folded_payload_without_orientation_loads_horizontal() -> None
 
     restored_payload = restored.project.designs[0].parameters
     assert isinstance(restored_payload, FoldedDipoleParametersPayload)
-    assert restored.schema_version == SCHEMA_VERSION == 83
+    assert restored.schema_version == SCHEMA_VERSION == 84
     assert restored_payload.orientation is DipoleOrientation.HORIZONTAL
     assert project_from_document(restored).designs[0].parameters == parameters
 
@@ -2003,7 +2009,7 @@ def test_schema_81_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 83
+    assert restored.schema_version == SCHEMA_VERSION == 84
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2034,7 +2040,7 @@ def test_schema_82_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 83
+    assert restored.schema_version == SCHEMA_VERSION == 84
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2049,7 +2055,7 @@ def test_schema_80_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 83
+    assert restored.schema_version == SCHEMA_VERSION == 84
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2073,8 +2079,62 @@ def test_schema_79_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 83
+    assert restored.schema_version == SCHEMA_VERSION == 84
     assert project_from_document(restored).designs[0].parameters == parameters
+
+
+def test_trapped_vertical_round_trips_both_presets() -> None:
+    for preset in TrappedVerticalPreset:
+        parameters = trapped_vertical_parameters(preset)
+        original = _project(parameters, "Trapped vertical")
+
+        document = document_from_project(original)
+        restored = project_from_document(document)
+
+        payload = document.project.designs[0].parameters
+        assert isinstance(payload, TrappedVerticalParametersPayload)
+        assert payload.traps
+        assert payload.radial_groups
+        assert restored.designs[0].parameters == parameters
+        assert restored.designs[0].antenna == original.designs[0].antenna
+        assert restored.designs[0].antenna_type == "trapped_vertical"
+        assert isinstance(restored.designs[0].parameters, TrappedVerticalParameters)
+
+
+def test_schema_83_project_loads_at_current_schema() -> None:
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+    document = document_from_project(_project(parameters, "Schema 83"))
+    data = document.model_dump(mode="json")
+    data["schema_version"] = 83
+
+    migrated = ProjectContainerRepository._migrate_payload(
+        json.dumps(data, separators=(",", ":")).encode("utf-8")
+    )
+    restored = ProjectDocument.model_validate_json(migrated)
+
+    assert restored.schema_version == SCHEMA_VERSION == 84
+    assert project_from_document(restored).designs[0].parameters == parameters
+
+
+def test_trapped_vertical_payload_rejects_invalid_nested_values() -> None:
+    with pytest.raises(ValueError):
+        TrappedVerticalParametersPayload.model_validate(
+            {
+                "band_frequencies_hz": [7_100_000.0],
+                "radiator_height_m": 7.1,
+                "traps": [],
+                "material": {
+                    "name": "copper",
+                    "conductivity_s_per_m": 58_000_000.0,
+                    "relative_permeability": 1.0,
+                },
+                "ground": {
+                    "kind": "free_space",
+                    "relative_permittivity": None,
+                    "conductivity_s_per_m": None,
+                },
+            }
+        )
 
 
 def test_folded_payload_rejects_invalid_orientation() -> None:

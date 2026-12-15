@@ -59,6 +59,12 @@ from ...antennas.terminated_loop import (
 from ...antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ...antennas.trap_dipole import TrapDipoleParameters
 from ...antennas.trap_yagi import TrapYagiParameters
+from ...antennas.trapped_vertical import (
+    TrappedVerticalParameters,
+    TrappedVerticalRadialGroup,
+    TrappedVerticalTrap,
+)
+from ...antennas.vertical import MAX_RADIALS, MAX_TOP_HAT_WIRES
 from ...antennas.zepp import ZeppParameters
 from ...common import units
 from ..constraints import ConstraintViolation
@@ -3273,6 +3279,407 @@ def moxon_descriptor(parameters: MoxonParameters) -> AntennaOptimizerDescriptor:
         validate,
         default_objective=FamilyOptimizationObjective.TARGET_IMPEDANCE,
         supports_boom_constraint=True,
+    )
+
+
+_TRAPPED_VERTICAL_OBJECTIVES = frozenset(
+    {
+        FamilyOptimizationObjective.MIN_SWR,
+        FamilyOptimizationObjective.MIN_SWR_OPERATING,
+        FamilyOptimizationObjective.MAX_EFFICIENCY,
+    }
+)
+
+
+def trapped_vertical_descriptor(
+    parameters: TrappedVerticalParameters,
+) -> AntennaOptimizerDescriptor:
+    variables: list[OptimizationVariable] = []
+    initial: dict[str, float] = {}
+    height_low, height_high = around(parameters.radiator_height_m, 0.2, minimum=1e-6)
+    variables.append(
+        OptimizationVariable(
+            "radiator_height_m",
+            "trapped_vertical.radiator_height",
+            "optimize.group.geometry",
+            height_low,
+            height_high,
+            step=relative_step(height_low, height_high),
+        )
+    )
+    initial["radiator_height_m"] = parameters.radiator_height_m
+    base_low, base_high = around(parameters.base_height_m, 0.5, minimum=0.0)
+    if base_high <= base_low:
+        base_high = base_low + max(abs(parameters.base_height_m) * 0.1, 0.1)
+    variables.append(
+        OptimizationVariable(
+            "base_height_m",
+            "field.base_height",
+            "optimize.group.geometry",
+            base_low,
+            base_high,
+            step=relative_step(base_low, base_high),
+        )
+    )
+    initial["base_height_m"] = parameters.base_height_m
+
+    for index, trap in enumerate(parameters.traps, start=1):
+        position_low, position_high = around(trap.position_m, 0.25, minimum=1e-4)
+        variables.append(
+            OptimizationVariable(
+                f"trap_{index}_position_m",
+                "trapped_vertical.trap_position",
+                "optimize.group.loads",
+                position_low,
+                position_high,
+                step=relative_step(position_low, position_high),
+            )
+        )
+        initial[f"trap_{index}_position_m"] = trap.position_m
+        inductance_low = max(1e-9, trap.inductance_h * 0.5)
+        inductance_high = trap.inductance_h * 1.5
+        variables.append(
+            OptimizationVariable(
+                f"trap_{index}_inductance_h",
+                "trapped_vertical.trap_inductance",
+                "optimize.group.loads",
+                inductance_low,
+                inductance_high,
+                unit="H",
+                step=max((inductance_high - inductance_low) / 100.0, 1e-9),
+            )
+        )
+        initial[f"trap_{index}_inductance_h"] = trap.inductance_h
+        capacitance_low = max(1e-15, trap.capacitance_f * 0.5)
+        capacitance_high = trap.capacitance_f * 1.5
+        variables.append(
+            OptimizationVariable(
+                f"trap_{index}_capacitance_f",
+                "trapped_vertical.trap_capacitance",
+                "optimize.group.loads",
+                capacitance_low,
+                capacitance_high,
+                unit="F",
+                step=max((capacitance_high - capacitance_low) / 100.0, 1e-15),
+            )
+        )
+        initial[f"trap_{index}_capacitance_f"] = trap.capacitance_f
+        if trap.resistance_ohm > 0.0:
+            resistance_low, resistance_high = around(
+                trap.resistance_ohm,
+                0.5,
+                minimum=1e-6,
+            )
+            variables.append(
+                OptimizationVariable(
+                    f"trap_{index}_resistance_ohm",
+                    "trapped_vertical.trap_resistance",
+                    "optimize.group.loads",
+                    resistance_low,
+                    resistance_high,
+                    unit="ohm",
+                    step=relative_step(resistance_low, resistance_high),
+                )
+            )
+            initial[f"trap_{index}_resistance_ohm"] = trap.resistance_ohm
+
+    for index, group in enumerate(parameters.radial_groups, start=1):
+        count_low = max(1, round(group.count * 0.5))
+        count_high = min(MAX_RADIALS, max(group.count + 4, group.count * 2))
+        if count_high <= count_low:
+            count_high = min(MAX_RADIALS, count_low + 1)
+        variables.append(
+            OptimizationVariable(
+                f"radial_{index}_count",
+                "trapped_vertical.radial_count",
+                "optimize.group.loads",
+                float(count_low),
+                float(count_high),
+                kind=VariableKind.INTEGER,
+                unit="count",
+                step=1.0,
+            )
+        )
+        initial[f"radial_{index}_count"] = float(group.count)
+        length_low, length_high = around(group.length_m, 0.3, minimum=1e-6)
+        variables.append(
+            OptimizationVariable(
+                f"radial_{index}_length_m",
+                "trapped_vertical.radial_length",
+                "optimize.group.loads",
+                length_low,
+                length_high,
+                step=relative_step(length_low, length_high),
+            )
+        )
+        initial[f"radial_{index}_length_m"] = group.length_m
+
+    if parameters.top_hat_enabled:
+        hat_low, hat_high = around(parameters.top_hat_radius_m, 0.5, minimum=1e-6)
+        variables.append(
+            OptimizationVariable(
+                "top_hat_radius_m",
+                "vertical.top_hat_radius",
+                "optimize.group.loads",
+                hat_low,
+                hat_high,
+                step=relative_step(hat_low, hat_high),
+            )
+        )
+        initial["top_hat_radius_m"] = parameters.top_hat_radius_m
+        top_hat_low = max(1, parameters.top_hat_wire_count - 2)
+        top_hat_high = min(
+            MAX_TOP_HAT_WIRES,
+            max(parameters.top_hat_wire_count + 4, parameters.top_hat_wire_count * 2),
+        )
+        if top_hat_high <= top_hat_low:
+            top_hat_high = min(MAX_TOP_HAT_WIRES, top_hat_low + 1)
+        variables.append(
+            OptimizationVariable(
+                "top_hat_wire_count",
+                "vertical.top_hat_wires",
+                "optimize.group.loads",
+                float(top_hat_low),
+                float(top_hat_high),
+                kind=VariableKind.INTEGER,
+                unit="count",
+                step=1.0,
+            )
+        )
+        initial["top_hat_wire_count"] = float(parameters.top_hat_wire_count)
+
+    if parameters.loading_coil_enabled:
+        coil_low = max(1e-9, parameters.loading_coil_inductance_h * 0.5)
+        coil_high = parameters.loading_coil_inductance_h * 1.5
+        variables.append(
+            OptimizationVariable(
+                "loading_coil_inductance_h",
+                "vertical.loading_coil_inductance",
+                "optimize.group.loads",
+                coil_low,
+                coil_high,
+                unit="H",
+                step=max((coil_high - coil_low) / 100.0, 1e-9),
+            )
+        )
+        initial["loading_coil_inductance_h"] = parameters.loading_coil_inductance_h
+        if parameters.loading_coil_offset_m > 0.0:
+            offset_low, offset_high = around(
+                parameters.loading_coil_offset_m,
+                0.5,
+                minimum=0.0,
+                maximum=height_high,
+            )
+        else:
+            offset_low = 0.0
+            offset_high = max(height_high, 0.1)
+        if offset_high <= offset_low:
+            offset_high = offset_low + max(abs(parameters.loading_coil_offset_m) * 0.1, 0.1)
+        variables.append(
+            OptimizationVariable(
+                "loading_coil_offset_m",
+                "vertical.loading_coil_offset",
+                "optimize.group.loads",
+                offset_low,
+                offset_high,
+                step=relative_step(offset_low, offset_high),
+            )
+        )
+        initial["loading_coil_offset_m"] = parameters.loading_coil_offset_m
+        if parameters.loading_coil_resistance_ohm > 0.0:
+            coil_r_low, coil_r_high = around(
+                parameters.loading_coil_resistance_ohm,
+                0.5,
+                minimum=1e-6,
+            )
+            variables.append(
+                OptimizationVariable(
+                    "loading_coil_resistance_ohm",
+                    "vertical.loading_coil_resistance",
+                    "optimize.group.loads",
+                    coil_r_low,
+                    coil_r_high,
+                    unit="ohm",
+                    step=relative_step(coil_r_low, coil_r_high),
+                )
+            )
+            initial["loading_coil_resistance_ohm"] = parameters.loading_coil_resistance_ohm
+
+    radius_low, radius_high = radius_around(parameters.wire_radius_m)
+    variables.append(
+        OptimizationVariable(
+            "wire_radius_m",
+            "field.wire_radius",
+            "optimize.group.conductor",
+            radius_low,
+            radius_high,
+            unit="radius",
+            step=0.0001,
+        )
+    )
+    initial["wire_radius_m"] = parameters.wire_radius_m
+
+    def build(values: Mapping[str, float]) -> TrappedVerticalParameters:
+        traps = tuple(
+            TrappedVerticalTrap(
+                position_m=values.get(f"trap_{index}_position_m", trap.position_m),
+                inductance_h=values.get(f"trap_{index}_inductance_h", trap.inductance_h),
+                capacitance_f=values.get(f"trap_{index}_capacitance_f", trap.capacitance_f),
+                resistance_ohm=values.get(
+                    f"trap_{index}_resistance_ohm",
+                    trap.resistance_ohm,
+                ),
+            )
+            for index, trap in enumerate(parameters.traps, start=1)
+        )
+        radial_groups = tuple(
+            TrappedVerticalRadialGroup(
+                count=round(values.get(f"radial_{index}_count", float(group.count))),
+                length_m=values.get(f"radial_{index}_length_m", group.length_m),
+                angle_deg=group.angle_deg,
+                droop_deg=group.droop_deg,
+                band_frequency_hz=group.band_frequency_hz,
+            )
+            for index, group in enumerate(parameters.radial_groups, start=1)
+        )
+        return replace(
+            parameters,
+            radiator_height_m=values["radiator_height_m"],
+            base_height_m=values["base_height_m"],
+            traps=traps,
+            radial_groups=radial_groups,
+            wire_radius_m=values["wire_radius_m"],
+            top_hat_radius_m=values.get("top_hat_radius_m", parameters.top_hat_radius_m),
+            top_hat_wire_count=round(
+                values.get("top_hat_wire_count", float(parameters.top_hat_wire_count))
+            ),
+            loading_coil_offset_m=values.get(
+                "loading_coil_offset_m",
+                parameters.loading_coil_offset_m,
+            ),
+            loading_coil_inductance_h=values.get(
+                "loading_coil_inductance_h",
+                parameters.loading_coil_inductance_h,
+            ),
+            loading_coil_resistance_ohm=values.get(
+                "loading_coil_resistance_ohm",
+                parameters.loading_coil_resistance_ohm,
+            ),
+        )
+
+    def validate(values: Mapping[str, float]) -> tuple[ConstraintViolation, ...]:
+        issues: list[ConstraintViolation | None] = [
+            positive_violation("radiator_height_m", values["radiator_height_m"]),
+            non_negative_violation("base_height_m", values["base_height_m"]),
+            positive_violation("wire_radius_m", values["wire_radius_m"]),
+        ]
+        positions: list[float] = []
+        for index, trap in enumerate(parameters.traps, start=1):
+            position = values.get(f"trap_{index}_position_m", trap.position_m)
+            inductance = values.get(f"trap_{index}_inductance_h", trap.inductance_h)
+            capacitance = values.get(f"trap_{index}_capacitance_f", trap.capacitance_f)
+            resistance = values.get(
+                f"trap_{index}_resistance_ohm",
+                trap.resistance_ohm,
+            )
+            issues.extend(
+                [
+                    positive_violation(f"trap_{index}_position_m", position),
+                    positive_violation(f"trap_{index}_inductance_h", inductance),
+                    positive_violation(f"trap_{index}_capacitance_f", capacitance),
+                    non_negative_violation(f"trap_{index}_resistance_ohm", resistance),
+                ]
+            )
+            if position >= values["radiator_height_m"]:
+                issues.append(
+                    violation(
+                        f"trap_{index}_position_m",
+                        position - values["radiator_height_m"],
+                        "optimize.constraint.trapped_vertical_trap_height",
+                    )
+                )
+            if positions and position <= positions[-1]:
+                issues.append(
+                    violation(
+                        f"trap_{index}_position_m",
+                        positions[-1] - position + 1e-9,
+                        "optimize.constraint.trapped_vertical_trap_order",
+                    )
+                )
+            positions.append(position)
+        for index, group in enumerate(parameters.radial_groups, start=1):
+            count = values.get(f"radial_{index}_count", float(group.count))
+            length = values.get(f"radial_{index}_length_m", group.length_m)
+            issues.extend(
+                [
+                    None
+                    if 1.0 <= count <= MAX_RADIALS
+                    else violation(
+                        f"radial_{index}_count",
+                        1.0 if count < 1.0 else count - MAX_RADIALS,
+                        "optimize.constraint.radial_count",
+                    ),
+                    positive_violation(f"radial_{index}_length_m", length),
+                ]
+            )
+            tip_height = values["base_height_m"] - length * math.sin(math.radians(group.droop_deg))
+            if tip_height < -1e-9:
+                issues.append(
+                    violation(
+                        f"radial_{index}_length_m",
+                        -tip_height,
+                        "optimize.constraint.radial_tip_height",
+                    )
+                )
+        if parameters.top_hat_enabled:
+            issues.extend(
+                [
+                    positive_violation(
+                        "top_hat_radius_m",
+                        values["top_hat_radius_m"],
+                    ),
+                    None
+                    if values["top_hat_wire_count"] >= 1.0
+                    else violation(
+                        "top_hat_wire_count",
+                        1.0,
+                        "optimize.constraint.top_hat_wires",
+                    ),
+                ]
+            )
+        if parameters.loading_coil_enabled:
+            issues.extend(
+                [
+                    positive_violation(
+                        "loading_coil_inductance_h",
+                        values["loading_coil_inductance_h"],
+                    ),
+                    non_negative_violation(
+                        "loading_coil_offset_m",
+                        values["loading_coil_offset_m"],
+                    ),
+                ]
+            )
+            if values["loading_coil_offset_m"] > values["radiator_height_m"]:
+                issues.append(
+                    violation(
+                        "loading_coil_offset_m",
+                        values["loading_coil_offset_m"] - values["radiator_height_m"],
+                        "optimize.constraint.coil_offset",
+                    )
+                )
+        return collect(*issues)
+
+    return _descriptor(
+        "trapped_vertical",
+        tuple(variables),
+        initial,
+        build,
+        validate,
+        default_objective=FamilyOptimizationObjective.MIN_SWR,
+        context_note_key="optimize.context.trapped_vertical",
+        objectives=_TRAPPED_VERTICAL_OBJECTIVES,
+        recommends_bound_hits=True,
     )
 
 

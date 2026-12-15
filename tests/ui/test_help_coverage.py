@@ -65,6 +65,7 @@ from antennadesk.ui.widgets.transmission_line_doublet_form import (
 )
 from antennadesk.ui.widgets.trap_dipole_form import TrapDipoleForm
 from antennadesk.ui.widgets.trap_yagi_form import TrapYagiForm
+from antennadesk.ui.widgets.trapped_vertical_form import TrappedVerticalForm
 from antennadesk.ui.widgets.vertical_form import VerticalForm
 from antennadesk.ui.widgets.yagi_form import YagiForm
 from antennadesk.ui.widgets.zepp_form import ZeppForm
@@ -95,6 +96,7 @@ FORM_TYPES: tuple[type[QWidget], ...] = (
     TransmissionLineDoubletForm,
     TrapDipoleForm,
     TrapYagiForm,
+    TrappedVerticalForm,
     VerticalForm,
     YagiForm,
     ZeppForm,

@@ -287,3 +287,40 @@ def test_hexbeam_default_band_plan_uses_the_design_bands() -> None:
     assert six.plan.band_ids == ("20m", "17m", "15m", "12m", "10m", "6m")
     assert multi.evidence is BandEvidence.PUBLISHED
     assert multi.note_key == "band.note.hexbeam"
+
+
+def test_trapped_vertical_default_plan_uses_declared_bands() -> None:
+    from antennadesk.domain.antennas.trapped_vertical import (
+        TrappedVerticalPreset,
+        trapped_vertical_parameters,
+    )
+
+    two = default_band_plan(trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20))
+    four = default_band_plan(
+        trapped_vertical_parameters(TrappedVerticalPreset.FOUR_BAND_40_20_15_10)
+    )
+
+    assert two.note_key == "band.note.trapped_vertical"
+    assert two.evidence is BandEvidence.PUBLISHED
+    assert two.plan.band_ids == ("40m", "20m")
+    assert four.evidence is BandEvidence.PUBLISHED
+    assert four.plan.band_ids == ("40m", "20m", "15m", "10m")
+
+
+def test_trapped_vertical_default_plan_marks_off_band_frequencies_heuristic() -> None:
+    from dataclasses import replace
+
+    from antennadesk.domain.antennas.trapped_vertical import (
+        TrappedVerticalPreset,
+        trapped_vertical_parameters,
+    )
+
+    parameters = replace(
+        trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20),
+        band_frequencies_hz=(6_900_000.0, 14_200_000.0),
+    )
+    result = default_band_plan(parameters)
+
+    assert result.note_key == "band.note.trapped_vertical"
+    assert result.evidence is BandEvidence.HEURISTIC
+    assert result.plan.band_ids == ("20m",)

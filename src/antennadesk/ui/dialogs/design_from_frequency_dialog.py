@@ -43,6 +43,7 @@ from ...domain.antennas.quad_beam import QuadBeamParameters
 from ...domain.antennas.quagi import QuagiParameters
 from ...domain.antennas.t2fd import T2FDParameters
 from ...domain.antennas.terminated_loop import TerminatedLoopParameters
+from ...domain.antennas.trapped_vertical import TrappedVerticalParameters
 from ...domain.antennas.vertical import VerticalParameters
 from ...domain.antennas.yagi import YagiParameters
 from ...domain.design import (
@@ -135,6 +136,7 @@ class DesignFromFrequencyDialog(QDialog):
         material = COPPER
         ground: GroundModel = FREE_SPACE
         terminated_loop_variant = "k9ay"
+        trapped_vertical_bands: tuple[float, ...] = ()
 
         if isinstance(parameters := initial_parameters, DipoleParameters) or isinstance(
             parameters, FoldedDipoleParameters
@@ -194,6 +196,10 @@ class DesignFromFrequencyDialog(QDialog):
             height_m = parameters.height_m
             base_height_m = parameters.bottom_height_m
             terminated_loop_variant = parameters.variant.value
+        elif isinstance(parameters, TrappedVerticalParameters):
+            height_m = parameters.top_height_m
+            base_height_m = parameters.base_height_m
+            trapped_vertical_bands = parameters.band_frequencies_hz
         if hasattr(initial_parameters, "azimuth_deg"):
             azimuth_deg = initial_parameters.azimuth_deg
         if hasattr(initial_parameters, "wire_radius_m"):
@@ -303,6 +309,14 @@ class DesignFromFrequencyDialog(QDialog):
             or f"{frequency_hz / 1_000_000.0:.3f}"
         )
 
+        self._trapped_vertical_bands = QLineEdit(self)
+        bands_placeholder = self._translator.t("trapped_vertical.bands_placeholder")
+        self._trapped_vertical_bands.setPlaceholderText(bands_placeholder)
+        self._trapped_vertical_bands.setText(
+            ", ".join(f"{band_hz / 1_000_000.0:.3f}" for band_hz in trapped_vertical_bands)
+            or bands_placeholder
+        )
+
         self._radial_count = QSpinBox(self)
         self._radial_count.setRange(0, 128)
         self._radial_count.setValue(radial_count)
@@ -338,6 +352,11 @@ class DesignFromFrequencyDialog(QDialog):
         )
         self._add_row("included_angle", "inverted_v.included_angle", self._included_angle)
         self._add_row("fan_bands", "design_from_frequency.fan_bands", self._fan_bands)
+        self._add_row(
+            "trapped_vertical_bands",
+            "trapped_vertical.bands",
+            self._trapped_vertical_bands,
+        )
         self._add_row("radial_count", "vertical.radial_count", self._radial_count)
         self._add_row("yagi_elements", "geometry.elements", self._yagi_elements)
         self._add_row(
@@ -411,6 +430,7 @@ class DesignFromFrequencyDialog(QDialog):
             self._j_pole_variant.currentIndexChanged,
             self._included_angle.valueChanged,
             self._fan_bands.textChanged,
+            self._trapped_vertical_bands.textChanged,
             self._radial_count.valueChanged,
             self._yagi_elements.valueChanged,
             self._quad_beam_elements.valueChanged,
@@ -457,6 +477,8 @@ class DesignFromFrequencyDialog(QDialog):
             visible.add("included_angle")
         if family == "fan_dipole":
             visible.add("fan_bands")
+        if family == "trapped_vertical":
+            visible.add("trapped_vertical_bands")
         if family == "endfed":
             visible.update({"height", "end_height"})
         if family == "folded_dipole":
@@ -504,6 +526,18 @@ class DesignFromFrequencyDialog(QDialog):
             if not bands:
                 raise ValueError(self._translator.t("design_from_frequency.invalid_bands"))
             fan_bands = tuple(bands)
+        trapped_vertical_bands: tuple[float, ...] = ()
+        if family == "trapped_vertical":
+            raw = self._trapped_vertical_bands.text().replace(";", ",")
+            try:
+                trapped_bands = tuple(
+                    float(part.strip()) * 1_000_000.0 for part in raw.split(",") if part.strip()
+                )
+            except ValueError as exc:
+                raise ValueError(self._translator.t("design_from_frequency.invalid_bands")) from exc
+            if not trapped_bands:
+                raise ValueError(self._translator.t("design_from_frequency.invalid_bands"))
+            trapped_vertical_bands = trapped_bands
         orientation = DipoleOrientation(str(self._orientation.currentData()))
         vertical_folded = family == "folded_dipole" and orientation is DipoleOrientation.VERTICAL
         return DesignIntent(
@@ -534,6 +568,7 @@ class DesignFromFrequencyDialog(QDialog):
             yagi_elements=self._yagi_elements.value(),
             quad_beam_elements=self._quad_beam_elements.value(),
             terminated_loop_variant=self._terminated_loop_variant,
+            trapped_vertical_bands_hz=trapped_vertical_bands,
             highest_frequency_hz=(
                 self._highest_frequency.value() * 1_000_000.0 if family == "t2fd" else None
             ),

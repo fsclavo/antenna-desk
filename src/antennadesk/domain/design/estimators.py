@@ -87,8 +87,19 @@ from ..antennas.terminated_loop import (
     TerminatedLoopVariant,
     terminated_loop_parameters,
 )
+from ..antennas.trapped_vertical import (
+    ANTENNA_TYPE_TRAPPED_VERTICAL,
+    I3RKE_REFERENCE_BAND_IDS,
+    K2GU_REFERENCE_BAND_IDS,
+    TrappedVerticalParameters,
+    TrappedVerticalPreset,
+    TrappedVerticalRadialGroup,
+    TrappedVerticalTrap,
+    trapped_vertical_parameters,
+)
 from ..antennas.vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
 from ..antennas.yagi import ANTENNA_TYPE_YAGI, YagiElement, YagiParameters
+from ..simulation.bands import amateur_band_for
 from .estimate import Confidence, DimensionEstimate, DimensionRow, DimensionUnit
 from .formulas import (
     FOLDED_SPACING_FACTOR,
@@ -107,6 +118,8 @@ from .formulas import (
     SOURCE_DL6WU_YAGI,
     SOURCE_G3TXQ_COBWEB,
     SOURCE_G3TXQ_HEXBEAM,
+    SOURCE_I3RKE_TRAPPED_VERTICAL,
+    SOURCE_K2GU_TRAPPED_VERTICAL,
     SOURCE_K6SE_FLAG_PENNANT,
     SOURCE_K9AY_QST_1997,
     SOURCE_M0UKD_J_POLE,
@@ -1091,6 +1104,140 @@ def estimate_terminated_loop(intent: DesignIntent) -> DimensionEstimate:
     )
 
 
+def _trapped_vertical_band_ids(bands: tuple[float, ...]) -> tuple[str, ...]:
+    ids: list[str] = []
+    for frequency_hz in bands:
+        band = amateur_band_for(frequency_hz, tolerance_fraction=0.01)
+        if band is None:
+            return ()
+        ids.append(band.name)
+    return tuple(ids)
+
+
+def _trapped_vertical_requested_bands(intent: DesignIntent) -> tuple[float, ...]:
+    if intent.trapped_vertical_bands_hz:
+        return intent.trapped_vertical_bands_hz
+    band = amateur_band_for(intent.frequency_hz, tolerance_fraction=0.01)
+    if band is not None and band.name in {"15m", "10m"}:
+        return (7_100_000.0, 14_200_000.0, 21_200_000.0, 28_500_000.0)
+    return (7_100_000.0, 14_200_000.0)
+
+
+def estimate_trapped_vertical(intent: DesignIntent) -> DimensionEstimate:
+    bands = _trapped_vertical_requested_bands(intent)
+    band_ids = _trapped_vertical_band_ids(bands)
+    two_band = band_ids == I3RKE_REFERENCE_BAND_IDS
+    four_band = band_ids == K2GU_REFERENCE_BAND_IDS
+    warnings = [
+        "estimator.warning.starting_point",
+        "estimator.warning.trapped_vertical_base_match",
+    ]
+    if two_band or four_band:
+        preset = (
+            TrappedVerticalPreset.TWO_BAND_40_20
+            if two_band
+            else TrappedVerticalPreset.FOUR_BAND_40_20_15_10
+        )
+        reference = trapped_vertical_parameters(preset)
+        base_height_m = max(intent.base_height_m, reference.base_height_m)
+        parameters = TrappedVerticalParameters(
+            band_frequencies_hz=bands,
+            radiator_height_m=reference.radiator_height_m,
+            base_height_m=base_height_m,
+            traps=reference.traps,
+            radial_groups=reference.radial_groups,
+            wire_radius_m=intent.wire_radius_m,
+            material=intent.material,
+            ground=intent.ground,
+        )
+        confidence = Confidence.REFERENCE_SCALED
+        source_ids = (
+            (SOURCE_I3RKE_TRAPPED_VERTICAL,) if two_band else (SOURCE_K2GU_TRAPPED_VERTICAL,)
+        )
+        assumptions = (
+            "estimator.assumption.trapped_vertical_published_anchor",
+            "estimator.assumption.trapped_vertical_ideal_traps",
+        )
+        if four_band:
+            warnings.append("estimator.warning.trapped_vertical_15_10_mismatch")
+    else:
+        warnings.append("estimator.warning.trapped_vertical_no_exact_anchor")
+        anchor = (
+            TrappedVerticalPreset.TWO_BAND_40_20
+            if len(bands) == 2
+            else TrappedVerticalPreset.FOUR_BAND_40_20_15_10
+        )
+        reference = trapped_vertical_parameters(anchor)
+        lowest_hz = bands[0]
+        highest_hz = bands[-1]
+        base_section_m = quarter_wave_length_m(highest_hz)
+        anchor_ratio = reference.radiator_height_m / quarter_wave_length_m(
+            reference.band_frequencies_hz[0]
+        )
+        radiator_height_m = anchor_ratio * quarter_wave_length_m(lowest_hz)
+        if radiator_height_m <= base_section_m * 1.1:
+            radiator_height_m = base_section_m * 1.5
+        trap = reference.traps[0]
+        ratio = math.sqrt(trap.inductance_h / trap.capacitance_f)
+        omega = 2.0 * math.pi * highest_hz
+        inductance_h = ratio / omega
+        capacitance_f = 1.0 / (omega * ratio)
+        radial_groups = tuple(
+            TrappedVerticalRadialGroup(
+                count=2,
+                length_m=quarter_wave_length_m(band_hz),
+                angle_deg=index * 180.0 / len(bands),
+                droop_deg=0.0,
+                band_frequency_hz=band_hz,
+            )
+            for index, band_hz in enumerate(bands)
+        )
+        parameters = TrappedVerticalParameters(
+            band_frequencies_hz=bands,
+            radiator_height_m=radiator_height_m,
+            base_height_m=max(intent.base_height_m, 2.0),
+            traps=(
+                TrappedVerticalTrap(
+                    position_m=base_section_m,
+                    inductance_h=inductance_h,
+                    capacitance_f=capacitance_f,
+                ),
+            ),
+            radial_groups=radial_groups,
+            wire_radius_m=intent.wire_radius_m,
+            material=intent.material,
+            ground=intent.ground,
+        )
+        confidence = Confidence.HEURISTIC
+        source_ids = (
+            SOURCE_I3RKE_TRAPPED_VERTICAL
+            if anchor is TrappedVerticalPreset.TWO_BAND_40_20
+            else SOURCE_K2GU_TRAPPED_VERTICAL,
+        )
+        assumptions = (
+            "estimator.assumption.trapped_vertical_heuristic",
+            "estimator.assumption.trapped_vertical_ideal_traps",
+        )
+    rows: list[DimensionRow] = [
+        _length_row("trapped_vertical.radiator_height", parameters.radiator_height_m),
+        _length_row("trapped_vertical.base_height", parameters.base_height_m),
+        _length_row("trapped_vertical.trap_position", parameters.traps[0].position_m),
+        _count_row("trapped_vertical.trap_count", len(parameters.traps)),
+        _count_row("trapped_vertical.radial_count", parameters.radial_count),
+    ]
+    return DimensionEstimate(
+        parameters=parameters,
+        method_id="trapped_vertical.published_reference_scaled",
+        confidence=confidence,
+        tolerance_m=parameters.radiator_height_m
+        * (0.05 if confidence is Confidence.REFERENCE_SCALED else 0.10),
+        source_ids=source_ids,
+        assumptions=assumptions,
+        warnings=tuple(warnings),
+        rows=tuple(rows),
+    )
+
+
 def estimate_hexbeam(intent: DesignIntent) -> DimensionEstimate:
     parameters = published_hexbeam_parameters(
         frequency_hz=intent.frequency_hz,
@@ -1138,6 +1285,7 @@ ESTIMATORS = {
     ANTENNA_TYPE_QUAGI: estimate_quagi,
     ANTENNA_TYPE_PHASED_BEAM: estimate_phased_beam,
     ANTENNA_TYPE_TERMINATED_LOOP: estimate_terminated_loop,
+    ANTENNA_TYPE_TRAPPED_VERTICAL: estimate_trapped_vertical,
     ANTENNA_TYPE_YAGI: estimate_yagi,
     ANTENNA_TYPE_MOXON: estimate_moxon,
     ANTENNA_TYPE_HEXBEAM: estimate_hexbeam,

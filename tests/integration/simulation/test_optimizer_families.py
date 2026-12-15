@@ -488,3 +488,35 @@ def test_dual_polarization_cp_optimizer_runs_against_nec2c(
     assert "spacing_m" in result.best_values
     assert result.best_metrics["axial_ratio_db"] >= 0.0
     assert math.isfinite(result.best_metrics["cp_gain_db"])
+
+
+def test_trapped_vertical_optimizer_smoke_with_nec2c(solver: Nec2cSolver) -> None:
+    from antennadesk.application.simulation_specs import build_typed_family_simulation_spec
+    from antennadesk.domain.antennas.trapped_vertical import (
+        TrappedVerticalPreset,
+        trapped_vertical_parameters,
+    )
+
+    parameters = trapped_vertical_parameters(
+        TrappedVerticalPreset.TWO_BAND_40_20,
+        ground=GroundModel.perfect(),
+    )
+    availability = optimizer_availability(parameters)
+    assert availability.descriptor is not None
+    descriptor = availability.descriptor
+    spec = build_typed_family_simulation_spec(parameters)
+    result = OptimizeAntenna(solver).execute(
+        OptimizeAntennaCommand(
+            descriptor=descriptor,
+            base_spec=spec,
+            objective=FamilyOptimizationObjective.MIN_SWR,
+            budget=OptimizationBudget(6, 4, 2),
+            seed=4,
+        )
+    )
+
+    assert result.best_parameters is not None
+    assert result.best_score is not None
+    assert math.isfinite(result.best_score)
+    assert result.evaluations
+    assert result.best_metrics["swr"] >= 1.0

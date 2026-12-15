@@ -2,8 +2,8 @@
 
 This document describes the current domain. It covers the generated antenna
 families (dipoles, loops, verticals, Yagi, Moxon, fan dipole, inverted-V,
-inverted-L, end-fed, OCFD, J Pole/Slim Jim, Ringo, and terminated K9AY/Flag/
-Pennant receiving loops), custom wires, one
+inverted-L, end-fed, OCFD, J Pole/Slim Jim, Ringo, terminated K9AY/Flag/
+Pennant receiving loops, and generic 2–4 band trapped verticals), custom wires, one
 primary feed point with optional additional sources, basic ground models, loads,
 matching networks, feed lines, imported measurements, and persisted simulation
 runs.
@@ -761,6 +761,28 @@ so null elevation and absolute gain are not claimed. Relay switching, chokes,
 transformer loss, and supports are not modeled. See the accepted CW4 package in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md).
 
+### TrappedVerticalParameters
+
+`TrappedVerticalParameters` models a generic 2–4 band vertical with one
+straight radiator, one to three ideal parallel RLC traps at ordered offsets,
+one or more radial groups, optional horizontal top-hat wires and a series
+loading coil, base height, ground, radius, and material. The two generic
+presets are `two_band_40_20` (I3RKE/ARI sections 5.1 + 2.0 m, 10.3 µH / 12 pF
+trap, 2 × 5.1 m + 2 × 10.4 m radials) and `four_band_40_20_15_10`
+(Antentop/K2GU 4B-W3DZZ 5.1 + 3.2 m, 5.1 µH / 25 pF trap, 4 × 10.5 m 45°
+counterpoises). `to_antenna()` emits a direct 50 Ω base feed on the radiator, a
+`ParallelLoad` per trap at its declared offset, radial wires from the base node
+with angle/droop/tip-height validation, optional top-hat wires at the top, and
+an optional `SeriesLoad` loading coil. The 4B-W3DZZ preset derives the base
+height `10.5 × sin(45°) = 7.4246 m` so its counterpoise tips land on the ground
+plane because the source does not print a base height. No commercial base
+matching network, brand geometry, trap Q/loss, choke, or mast is modeled. The
+evidence ceiling is B for published geometry/trap/RX trends and C for gain,
+pattern, and trap loss; the 15/10 m 4B-W3DZZ match is explicitly poor in the
+source. See the accepted CW5 package in
+[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md) and the solver QA note
+[`spikes/trapped-vertical-geometry.md`](spikes/trapped-vertical-geometry.md).
+
 ### QuadBeamParameters
 
 `QuadBeamParameters` stores the design frequency, element count (2–3), driven
@@ -1119,7 +1141,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `83`; the application writes version 83 and
+trusted. The current schema is `84`; the application writes version 84 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1141,7 +1163,8 @@ entries; a 78 container loads with horizontal folded-dipole orientation; a 79
 container adds the folded-dipole orientation and saves with the current schema;
 an 80 container loads unchanged because the Quagi payload is additive and saves
 at the current schema; an 82 container adds the terminated-loop payload and
-saves at schema 83.
+saves at schema 84; an 83 container adds the trapped-vertical payload and saves
+at schema 84.
 Container version 1 is read with the fully materialized layout and is
 rewritten as version 2 on save; there is no gzip/plain-JSON or schema-below-59
 reader. The complete
@@ -1190,9 +1213,9 @@ migration.
 
 ## Schema policy
 
-- Current version: `83`.
+- Current version: `84`.
 - Container versions 1 and 2 are accepted, with schema versions 59 through 82
-  migrated to 83 on open. A 59
+  migrated to 84 on open. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the
@@ -1381,6 +1404,10 @@ migration.
   width, top/bottom heights, optional K9AY side-corner height, azimuth,
   termination resistance and series reactance, ideal transformer ratio, wire
   radius, material, and ground.
+- Version 84 adds the TrappedVertical payload: 2–4 band frequencies, radiator
+  and base heights, ordered traps (position, L, C, optional parallel R), radial
+  groups (count, length, angle, droop, optional band), wire radius,
+  material/ground, and optional top-hat/loading-coil fields.
 - Folded dipole and loop parameters are additive in version 3; existing
   `wire_dipole` documents do not change.
 - Series RLC loads are an optional antenna list in version 3; missing loads
@@ -1390,7 +1417,7 @@ migration.
 - Unknown fields are rejected.
 - Unknown formats are rejected.
 - Future schema versions are rejected with a clear error.
-- Only the current schema and the listed 59→83 migration path are accepted.
+- Only the current schema and the listed 59→84 migration path are accepted.
 - Saves are atomic and deterministic, with per-entry and total size limits.
 
 ## Current limitations
@@ -1406,8 +1433,8 @@ migration.
   radial screens are not modeled.
 - Optimization operates on typed generated parameters, including typed G5RV,
   ZS6BKW, Zepp, biquad, double biquad, Beverage, loaded/linked dipole,
-  phased vertical arrays, quad beams, Quagis, terminated loops, discones,
-  trapped Yagis, and hexbeams.
+  phased vertical arrays, quad beams, Quagis, terminated loops, trapped
+  verticals, discones, trapped Yagis, and hexbeams.
   Magnetic loops, random wires, log-periodic arrays, and arbitrary
   custom/imported geometry have explicit unavailable reasons. Band-aware and
   robust modes

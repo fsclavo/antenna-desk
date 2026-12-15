@@ -77,6 +77,7 @@ from .transmission_line_doublet import (
 )
 from .trap_dipole import ANTENNA_TYPE_TRAP_DIPOLE, TrapDipoleParameters
 from .trap_yagi import ANTENNA_TYPE_TRAP_YAGI, TrapYagiParameters
+from .trapped_vertical import ANTENNA_TYPE_TRAPPED_VERTICAL, TrappedVerticalParameters
 from .vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
 from .yagi import ANTENNA_TYPE_YAGI, YagiParameters
 from .zepp import ANTENNA_TYPE_ZEPP, ZeppParameters
@@ -383,6 +384,11 @@ FAMILY_METADATA: dict[type[object], FamilyMetadata] = {
         ANTENNA_TYPE_TERMINATED_LOOP,
         AntennaFamily.LOOP,
         _terminated_loop_template_id,
+    ),
+    TrappedVerticalParameters: FamilyMetadata(
+        ANTENNA_TYPE_TRAPPED_VERTICAL,
+        AntennaFamily.VERTICAL,
+        "trapped_vertical",
     ),
     CustomAntennaParameters: FamilyMetadata(
         ANTENNA_TYPE_CUSTOM,

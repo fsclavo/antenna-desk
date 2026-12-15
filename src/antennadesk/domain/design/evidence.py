@@ -867,6 +867,35 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         ),
         reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
+    "trapped_vertical": EvidenceEntry(
+        template="trapped_vertical",
+        level=EvidenceLevel.PUBLISHED,
+        source=(
+            "L. I3RKE/AC2OG, 'Antenna verticale bi-banda (20/40m) trappolata', "
+            "ARI Vittorio Veneto (2020): 5.1 + 2.0 m sections, 10.3 µH / 12 pF "
+            "trap, 2 x 5.1 m + 2 x 10.4 m elevated radials; I. RK3ZK, Antentop "
+            "#006 (2004), Figure 5 / 4B-W3DZZ after K2GU/ARRL Handbook 1970: "
+            "5.1 + 3.2 m sections, 5.1 µH / 25 pF trap, 4 x 10.5 m 45° "
+            "counterpoises and MMANA R/X tables"
+        ),
+        tolerance=(
+            "±5% on published section/radial dimensions and trap resonant "
+            "frequency; printed preset L/C values exact; ±10% R/X only when the "
+            "documented solver condition matches; ±2 dB absolute gain is a "
+            "report-only sanity band (C)"
+        ),
+        limitation=(
+            "Parallel LC traps are ideal with no core/dielectric loss or Q; "
+            "commercial base matching networks, 75 Ω matching lines, chokes, "
+            "masts, and brand geometry are not modeled. Ground/radials strongly "
+            "affect R/X/SWR and pattern; source base height, ground constants, "
+            "and radii are partly unstated. 4B-W3DZZ 15/10 m is poorly matched "
+            "and ATU-dependent in the source; WA1LNQ and commercial manual "
+            "figures are context only. No absolute gain, pattern, trap-loss, or "
+            "commercial-clone accuracy claim is made (C)."
+        ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
+    ),
     "discone": EvidenceEntry(
         template="discone",
         level=EvidenceLevel.EXPERIMENTAL,

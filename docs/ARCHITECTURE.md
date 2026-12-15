@@ -282,7 +282,7 @@ The second slice adds two multi-wire templates:
 `AntennaDesignParameters` is the union of the supported parameter types.
 `DesignVariant` stores the union and validates that `antenna_type` matches the
 parameters. The canonical model remains the shared `AntennaModel`, so the
-solver adapter does not need geometry-specific branches. Schema version 83 is
+solver adapter does not need geometry-specific branches. Schema version 84 is
 current: parameter payloads are additive within the current container. A
 design may also store an optional analysis band plan; it is intent metadata
 and never changes the canonical geometry. Series RLC loads are
@@ -326,7 +326,11 @@ nonconductive boom, with a direct delta-gap feed at the driven-loop bottom or
 side midpoint. The terminated receiving-loop family (K9AY, Flag, Pennant) is a
 vertical-plane wire loop with ideal feed transformer ratio and a series
 termination load; K9AY adds a short ground-return wire, while Flag and Pennant
-remain ground-independent. The log-periodic family uses
+remain ground-independent. The generic trapped vertical family is one vertical
+radiator with ordered ideal parallel RLC `ParallelLoad` traps, a radial screen,
+direct 50 Ω base feed, and optional top-hat/loading-coil wires; its simulation
+spec aligns the radiator segments to trap positions and spans the declared
+2–4 band frequencies. The log-periodic family uses
 one `TransmissionLine` between adjacent element centers with the generic
 `phase_reversal` flag; the rear element terminates the line and the front
 element is fed. The NEC adapter maps that flag to a negative TL characteristic
@@ -438,7 +442,7 @@ keeps schema concerns out of the domain while still rejecting malformed or
 untrusted files.
 
 Project files use the `antennadesk.project` ZIP container, currently container
-version 2 / schema 83. Saves are atomic: prepare a bounded temporary spool,
+version 2 / schema 84. Saves are atomic: prepare a bounded temporary spool,
 stream the container into a temporary file in the target directory, flush and
 `fsync`, replace the destination with `os.replace`, then best-effort `fsync`
 the parent directory. Autosave uses the application-data recovery folder: it
@@ -452,7 +456,7 @@ carries an epoch checked under its write lock, so a detached slow writer cannot
 recreate a cleared snapshot. Startup offers recover or discard. Recording a simulation result
 alone does not trigger autosave. The schema and container history is
 single-sourced in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md#schema-policy); container
-version 1 remains read-compatible, and schemas 59 through 82 migrate to 83 in
+version 1 remains read-compatible, and schemas 59 through 83 migrate to 84 in
 place on open. Schema 58 and older, gzip, and plain JSON are rejected.
 
 Simulation runs are persisted as immutable runs (introduced in schema 30). Raw

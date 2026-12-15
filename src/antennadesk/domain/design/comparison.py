@@ -39,6 +39,7 @@ from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
+from ..antennas.trapped_vertical import TrappedVerticalParameters
 from ..antennas.vertical import VerticalParameters
 from ..antennas.yagi import YagiParameters
 from ..common.units import ensure_positive
@@ -111,6 +112,8 @@ def native_height_m(parameters: object) -> float | None:
         return parameters.base_height_m + parameters.height_m
     if isinstance(parameters, PhasedVerticalParameters):
         return parameters.base_height_m + parameters.height_m
+    if isinstance(parameters, TrappedVerticalParameters):
+        return parameters.base_height_m + parameters.radiator_height_m
     if isinstance(parameters, StackedYagiParameters):
         return parameters.yagi.height_m
     if isinstance(parameters, DualPolarizationYagiParameters):
@@ -168,6 +171,19 @@ def apply_comparison_basis(
             )
             height_mapped = True
         except ValueError:
+            warnings.append("height_too_low")
+    elif isinstance(parameters, TrappedVerticalParameters):
+        if basis.reference_height_m >= parameters.radiator_height_m:
+            try:
+                parameters = replace(
+                    parameters,
+                    base_height_m=basis.reference_height_m - parameters.radiator_height_m,
+                )
+            except ValueError:
+                warnings.append("height_too_low")
+            else:
+                height_mapped = True
+        else:
             warnings.append("height_too_low")
     elif isinstance(parameters, (VerticalParameters, PhasedVerticalParameters)):
         if basis.reference_height_m >= parameters.height_m:

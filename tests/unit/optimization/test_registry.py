@@ -68,6 +68,10 @@ from antennadesk.domain.antennas.transmission_line_doublet import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.wire import Wire
 from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiParameters
@@ -407,6 +411,7 @@ def _typed_samples() -> list[AntennaDesignParameters]:
         quagi_parameters(),
         phased_beam_parameters(),
         terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M),
+        trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20),
         OCFDParameters(frequency_hz=7_100_000.0, total_length_m=40.0),
         EndFedParameters(
             frequency_hz=7_100_000.0,
@@ -555,6 +560,11 @@ _CONTEXT_FIELDS = {
     "ideal_source_amplitude_ratio",
     "ideal_source_phase_deg",
     "side_corner_height_m",
+    "band_frequencies_hz",
+    "traps",
+    "radial_groups",
+    "top_hat_radius_m",
+    "top_hat_wire_count",
 }
 
 
@@ -1607,6 +1617,83 @@ def test_coax_shield_endfed_optimizer_searches_the_return_length() -> None:
     assert "counterpoise_length_m" in names
     assert "counterpoise_height_m" not in names
     assert "counterpoise_azimuth_deg" in names
+
+
+def test_trapped_vertical_optimizer_covers_geometry_traps_and_radials() -> None:
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+    availability = optimizer_availability(parameters)
+    descriptor = availability.descriptor
+    assert descriptor is not None
+    assert descriptor.key == "trapped_vertical"
+    assert descriptor.supports_boom_constraint is False
+    assert descriptor.default_objective is FamilyOptimizationObjective.MIN_SWR
+    assert descriptor.objectives == frozenset(
+        {
+            FamilyOptimizationObjective.MIN_SWR,
+            FamilyOptimizationObjective.MIN_SWR_OPERATING,
+            FamilyOptimizationObjective.MAX_EFFICIENCY,
+        }
+    )
+    assert FamilyOptimizationObjective.MAX_GAIN not in descriptor.objectives
+    assert FamilyOptimizationObjective.MAX_FRONT_TO_BACK not in descriptor.objectives
+    assert FamilyOptimizationObjective.MAX_RDF not in descriptor.objectives
+    assert descriptor.context_note_key == "optimize.context.trapped_vertical"
+    names = {variable.name for variable in descriptor.variables}
+    assert {
+        "radiator_height_m",
+        "base_height_m",
+        "wire_radius_m",
+        "trap_1_position_m",
+        "trap_1_inductance_h",
+        "trap_1_capacitance_f",
+        "radial_1_count",
+        "radial_1_length_m",
+        "radial_2_count",
+        "radial_2_length_m",
+    } <= names
+    assert "trap_1_resistance_ohm" not in names
+    assert descriptor.build_parameters(descriptor.initial_values) == parameters
+    assert descriptor.validate(descriptor.initial_values) == ()
+
+    bad_order = dict(descriptor.initial_values)
+    bad_order["trap_1_position_m"] = parameters.radiator_height_m + 0.1
+    assert any(
+        item.message_key == "optimize.constraint.trapped_vertical_trap_height"
+        for item in descriptor.validate(bad_order)
+    )
+    four = trapped_vertical_parameters(TrappedVerticalPreset.FOUR_BAND_40_20_15_10)
+    four_descriptor = optimizer_availability(four).descriptor
+    assert four_descriptor is not None
+    assert four_descriptor.validate(four_descriptor.initial_values) == ()
+    assert four_descriptor.build_parameters(four_descriptor.initial_values) == four
+    bad_tip = dict(four_descriptor.initial_values)
+    bad_tip["base_height_m"] = 0.0
+    assert any(
+        item.message_key == "optimize.constraint.radial_tip_height"
+        for item in four_descriptor.validate(bad_tip)
+    )
+    custom = replace(
+        parameters,
+        top_hat_enabled=True,
+        top_hat_radius_m=0.5,
+        top_hat_wire_count=4,
+        loading_coil_enabled=True,
+        loading_coil_offset_m=1.0,
+        loading_coil_inductance_h=10e-6,
+        loading_coil_resistance_ohm=0.2,
+    )
+    custom_descriptor = optimizer_availability(custom).descriptor
+    assert custom_descriptor is not None
+    custom_names = {variable.name for variable in custom_descriptor.variables}
+    assert {
+        "top_hat_radius_m",
+        "top_hat_wire_count",
+        "loading_coil_offset_m",
+        "loading_coil_inductance_h",
+        "loading_coil_resistance_ohm",
+    } <= custom_names
+    assert custom_descriptor.validate(custom_descriptor.initial_values) == ()
+    assert custom_descriptor.build_parameters(custom_descriptor.initial_values) == custom
 
 
 def test_log_periodic_has_an_explicit_unavailable_reason() -> None:

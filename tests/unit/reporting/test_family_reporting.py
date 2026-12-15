@@ -43,6 +43,7 @@ from antennadesk.domain.antennas.transmission_line_doublet import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import TrapYagiParameters
+from antennadesk.domain.antennas.trapped_vertical import TrappedVerticalParameters
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiParameters
 from antennadesk.domain.antennas.zepp import ZeppParameters
@@ -85,6 +86,7 @@ REGISTERED_TYPES = (
     LogPeriodicParameters,
     PhasedVerticalParameters,
     TerminatedLoopParameters,
+    TrappedVerticalParameters,
 )
 
 
@@ -182,3 +184,37 @@ def test_terminated_loop_reporting_distinguishes_k9ay_flag_and_pennant() -> None
         assert "900 Ω" in rows["Termination"]
         assert "16:1" in rows["Feed transformer"]
         assert "Ground lead" not in rows
+
+
+def test_trapped_vertical_reporting_lists_traps_radials_and_limitations() -> None:
+    from antennadesk.domain.antennas.trapped_vertical import (
+        TrappedVerticalPreset,
+        trapped_vertical_parameters,
+    )
+
+    for preset, height_text in (
+        (TrappedVerticalPreset.TWO_BAND_40_20, "7.1000 m"),
+        (TrappedVerticalPreset.FOUR_BAND_40_20_15_10, "8.3000 m"),
+    ):
+        parameters = trapped_vertical_parameters(preset)
+        reporting = family_reporting(parameters)
+        assert reporting is not None
+        assert reporting.summary_rows is not None
+        assert reporting.construction_section is not None
+        rows = dict(reporting.summary_rows(parameters, identity_labeler, None))
+        assert rows["Type"] == "Trapped vertical"
+        assert rows["Radiator height"] == height_text
+        assert "Trap 1" in rows
+        assert "Radial group 1" in rows
+        assert "direct 50 Ω base feed" in rows["Feed"]
+        assert "ideal parallel LC traps" in rows["Limitations"]
+        section = reporting.construction_section(
+            parameters,
+            feed_height_m=parameters.base_height_m,
+            display_units=None,
+            tr=identity_labeler,
+        )
+        assert "Trap 1" in section.feed_rows
+        assert "Radial group 1" in section.feed_rows
+        assert "ideal parallel LC" in section.construction_note
+        assert "4B-W3DZZ" in section.construction_note

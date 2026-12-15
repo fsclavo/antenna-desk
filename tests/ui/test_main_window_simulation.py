@@ -1146,3 +1146,23 @@ def test_simulation_progress_names_the_experimental_solver(window: MainWindow) -
         timeout_ms=5_000,
     )
     window._dirty = False
+
+
+def test_trapped_vertical_simulation_spec_covers_all_declared_bands(
+    window: MainWindow,
+) -> None:
+    from antennadesk.domain.antennas.trapped_vertical import (
+        TRAPPED_VERTICAL_RADIATOR_ID,
+        TrappedVerticalPreset,
+        trapped_vertical_parameters,
+    )
+
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.FOUR_BAND_40_20_15_10)
+    spec = window._typed_simulation_spec(parameters)
+
+    assert spec.frequency_plan.start_hz == pytest.approx(7_100_000.0 * 0.95)
+    assert spec.frequency_plan.stop_hz == pytest.approx(28_500_000.0 * 1.05)
+    assert spec.segmentation.wire_segments is not None
+    segments = dict(spec.segmentation.wire_segments)
+    assert TRAPPED_VERTICAL_RADIATOR_ID in segments
+    assert spec.far_field.enabled is True

@@ -23,6 +23,7 @@ SAME_TRANSLATION_ALLOWLIST = frozenset(
         "40-20-10 m",
         "6 m",
         "6 m HB9CV (DK7ZB 50 MHz)",
+        "7.100, 14.200",
         "80-10 m",
         "AntennaDesk · GPL-3.0-or-later",
         "Auto",

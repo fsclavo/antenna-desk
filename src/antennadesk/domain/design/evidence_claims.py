@@ -237,6 +237,18 @@ EVIDENCE_CLAIMS: dict[str, EvidenceClaim] = {
             "test_flag_and_pennant_rdf_matches_w8ji_comparison",
         )
     ),
+    "trapped_vertical": EvidenceClaim(
+        tests=(
+            "tests/unit/domain/test_trapped_vertical.py::"
+            "test_i3rke_two_band_preset_matches_the_dossier",
+            "tests/unit/domain/test_trapped_vertical.py::"
+            "test_k2gu_four_band_preset_matches_the_dossier",
+            "tests/integration/simulation/test_trapped_vertical_reference.py::"
+            "test_i3rke_two_band_reference_trend_and_lossless_traps",
+            "tests/integration/simulation/test_trapped_vertical_reference.py::"
+            "test_k2gu_ideal_ground_reference_trend",
+        )
+    ),
     "quagi": EvidenceClaim(
         tests=(
             "tests/unit/domain/test_quagi.py::test_quagi_cebik_wb4wen_presets_match_the_dossier",

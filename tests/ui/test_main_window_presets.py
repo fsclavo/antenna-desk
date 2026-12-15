@@ -1376,3 +1376,25 @@ def test_stacked_yagi_optimizer_adapter_applies_spacing_and_phase(
     assert selected.spacing_m == pytest.approx(11.0, abs=1e-3)
     assert selected.phase_step_deg == pytest.approx(45.0, abs=1e-3)
     window._dirty = False
+
+
+def test_trapped_vertical_presets_use_the_inline_editor(window: MainWindow) -> None:
+    from main_window_support import use_parameters
+
+    from antennadesk.domain.antennas.trapped_vertical import (
+        TrappedVerticalPreset,
+        trapped_vertical_parameters,
+    )
+
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.FOUR_BAND_40_20_15_10)
+    use_parameters(window, parameters)
+    assert window._project is not None
+    assert window._project.designs[0].antenna_type == "trapped_vertical"
+    assert window._design_stack.currentWidget() is window._trapped_vertical_scroll
+    restored = window._trapped_vertical_form.parameters()
+    assert restored.band_frequencies_hz == pytest.approx(parameters.band_frequencies_hz)
+    assert restored.traps[0].inductance_h == pytest.approx(parameters.traps[0].inductance_h)
+    assert len(window._project.designs[0].antenna.wires) == 5
+    assert len(window._project.designs[0].antenna.loads) == 1
+    assert window._optimize_action.isEnabled() is True
+    window._dirty = False

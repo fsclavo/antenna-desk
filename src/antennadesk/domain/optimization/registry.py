@@ -46,6 +46,7 @@ from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
+from ..antennas.trapped_vertical import TrappedVerticalParameters
 from ..antennas.vertical import VerticalParameters
 from ..antennas.yagi import YagiParameters, yagi_gross_frequency_mismatch
 from ..antennas.zepp import ZeppParameters
@@ -81,6 +82,7 @@ from .families.typed import (
     transmission_line_doublet_descriptor,
     trap_dipole_descriptor,
     trap_yagi_descriptor,
+    trapped_vertical_descriptor,
     zepp_descriptor,
 )
 from .families.vertical import vertical_descriptor
@@ -182,6 +184,8 @@ def _optimizer_availability(
         return OptimizerAvailability(descriptor=phased_beam_descriptor(parameters))
     if isinstance(parameters, TerminatedLoopParameters):
         return OptimizerAvailability(descriptor=terminated_loop_descriptor(parameters))
+    if isinstance(parameters, TrappedVerticalParameters):
+        return OptimizerAvailability(descriptor=trapped_vertical_descriptor(parameters))
     if isinstance(parameters, FoldedDipoleParameters):
         return OptimizerAvailability(descriptor=folded_dipole_descriptor(parameters))
     if isinstance(parameters, LoopParameters):
@@ -263,6 +267,7 @@ SUPPORTED_OPTIMIZER_TYPES = frozenset(
         QuagiParameters,
         PhasedBeamParameters,
         TerminatedLoopParameters,
+        TrappedVerticalParameters,
         OCFDParameters,
         EndFedParameters,
         FanDipoleParameters,

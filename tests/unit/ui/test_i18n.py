@@ -717,6 +717,19 @@ HELP_MANIFEST = frozenset(
         "help.zepp.base_height",
         "help.zepp.radiator_length",
         "help.zs6bkw.variant",
+        "help.trapped_vertical.bands",
+        "help.trapped_vertical.preset",
+        "help.trapped_vertical.radiator_height",
+        "help.trapped_vertical.traps",
+        "help.trapped_vertical.radial_groups",
+        "help.trapped_vertical.wire_radius",
+        "help.trapped_vertical.load_reference",
+        "help.trapped_vertical.add_trap",
+        "help.trapped_vertical.remove_trap",
+        "help.trapped_vertical.add_radial",
+        "help.trapped_vertical.remove_radial",
+        "help.trapped_vertical.top_hat_enabled",
+        "help.trapped_vertical.loading_coil_enabled",
     }
 )
 

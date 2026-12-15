@@ -15,6 +15,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.beverage import BeverageParameters
 from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.cobweb import CobwebParameters
@@ -63,6 +64,10 @@ from ..domain.antennas.terminated_loop import (
 from ..domain.antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
+from ..domain.antennas.trapped_vertical import (
+    TRAPPED_VERTICAL_RADIATOR_ID,
+    TrappedVerticalParameters,
+)
 from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.yagi import YagiParameters
 from ..domain.antennas.zepp import ZEPP_BASE_ID, ZeppParameters
@@ -82,6 +87,7 @@ from .pattern_resolution import DEFAULT_PATTERN_STEP_DEG, far_field_request
 
 DEFAULT_GENERATED_SWEEP_POINTS = 100
 DEFAULT_TWO_BAND_SWEEP_POINTS = 100
+DEFAULT_TRAPPED_VERTICAL_SWEEP_POINTS = 201
 
 
 @dataclass(frozen=True, slots=True)
@@ -745,6 +751,79 @@ def _terminated_loop_spec(
     )
 
 
+def _trapped_vertical_radiator_segments(
+    model: AntennaModel,
+    parameters: TrappedVerticalParameters,
+    base_segments: int,
+) -> int:
+    """Pick a radiator count that places trap loads near segment centers.
+
+    NEC applies a lumped load to one whole segment. A coarse count can move a
+    trap by nearly half a metre on a 7 m vertical, which shifts the trap and
+    upper-section electrical lengths; choose a nearby count that minimizes the
+    worst offset-to-segment-center error for the traps and base feed.
+    """
+
+    wire = model.wire_by_id(TRAPPED_VERTICAL_RADIATOR_ID)
+    targets = [0.0, *(trap.position_m for trap in parameters.traps)]
+    low = max(base_segments, 3)
+    high = min(max(low * 4, low + 12, 40), 80)
+    best_count = low
+    best_score: tuple[float, float, int] | None = None
+    for count in range(low, high + 1):
+        segment_length = wire.length_m / count
+        max_error = 0.0
+        for target in targets:
+            index = min(max(int(target / segment_length), 0), count - 1)
+            center = (index + 0.5) * segment_length
+            max_error = max(max_error, abs(target - center))
+        score = (max_error, max_error / segment_length, count)
+        if best_score is None or score < best_score:
+            best_score = score
+            best_count = count
+    return best_count
+
+
+def _trapped_vertical_spec(
+    parameters: TrappedVerticalParameters,
+    context: SimulationSpecContext,
+) -> SimulationSpec:
+    model = parameters.to_antenna()
+    low_hz = parameters.band_frequencies_hz[0] * 0.95
+    high_hz = parameters.band_frequencies_hz[-1] * 1.05
+    base = aligned_policy_for_model(
+        model,
+        high_hz,
+        SegmentationPolicy(min_segments_per_wire=3),
+    )
+    radiator_count = _trapped_vertical_radiator_segments(
+        model,
+        parameters,
+        base.segments_for(model.wire_by_id(TRAPPED_VERTICAL_RADIATOR_ID), high_hz),
+    )
+    wire_segments = tuple(
+        (
+            wire.id,
+            radiator_count
+            if wire.id == TRAPPED_VERTICAL_RADIATOR_ID
+            else base.segments_for(wire, high_hz),
+        )
+        for wire in model.wires
+    )
+    return SimulationSpec(
+        frequency_plan=FrequencyPlan.sweep(
+            low_hz,
+            high_hz,
+            DEFAULT_TRAPPED_VERTICAL_SWEEP_POINTS,
+        ),
+        segmentation=SegmentationPolicy(
+            min_segments_per_wire=1,
+            wire_segments=wire_segments,
+        ),
+        far_field=far_field_request(context.pattern_step_deg, parameters.ground),
+    )
+
+
 def _log_periodic_spec(
     parameters: LogPeriodicParameters,
     context: SimulationSpecContext,
@@ -942,6 +1021,7 @@ _BUILDERS: dict[type[object], Builder] = {
     QuagiParameters: _quagi_spec,
     PhasedBeamParameters: _phased_beam_spec,
     TerminatedLoopParameters: _terminated_loop_spec,
+    TrappedVerticalParameters: _trapped_vertical_spec,
     LogPeriodicParameters: _log_periodic_spec,
     DisconeParameters: _discone_spec,
     TrapYagiParameters: _trap_yagi_spec,

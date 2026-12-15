@@ -45,6 +45,7 @@ from ..domain.antennas.transmission_line_doublet import (
 )
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
+from ..domain.antennas.trapped_vertical import TrappedVerticalParameters
 from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.zepp import ZeppParameters
 from ..presentation.units import DisplayUnits
@@ -102,6 +103,10 @@ from .quagi_reporting import quagi_construction_section, quagi_summary_rows
 from .terminated_loop_reporting import (
     terminated_loop_construction_section,
     terminated_loop_summary_rows,
+)
+from .trapped_vertical_reporting import (
+    trapped_vertical_construction_section,
+    trapped_vertical_summary_rows,
 )
 from .vertical_family_reporting import (
     flower_pot_construction_section,
@@ -411,6 +416,16 @@ REPORTING_BUILDERS: dict[type[object], FamilyReporting] = {
         construction_section=_construction_builder(
             TerminatedLoopParameters,
             terminated_loop_construction_section,
+        ),
+    ),
+    TrappedVerticalParameters: FamilyReporting(
+        summary_rows=_summary_builder(
+            TrappedVerticalParameters,
+            trapped_vertical_summary_rows,
+        ),
+        construction_section=_construction_builder(
+            TrappedVerticalParameters,
+            trapped_vertical_construction_section,
         ),
     ),
     MoxonParameters: FamilyReporting(

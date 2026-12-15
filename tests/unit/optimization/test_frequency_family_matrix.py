@@ -55,6 +55,10 @@ from antennadesk.domain.antennas.transmission_line_doublet import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
 from antennadesk.domain.antennas.zepp import zepp_starting_parameters
@@ -473,6 +477,13 @@ def _terminated_loop(frequency_hz: float) -> AntennaDesignParameters:
     )
 
 
+def _trapped_vertical(frequency_hz: float) -> AntennaDesignParameters:
+    reference = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+    scale = min(1.0, 14_000_000.0 / max(frequency_hz, 1.0))
+    del scale
+    return reference
+
+
 def _phased_beam(frequency_hz: float) -> AntennaDesignParameters:
     wavelength = _wavelength(frequency_hz)
     return phased_beam_parameters(
@@ -529,6 +540,7 @@ CASES = (
     _MatrixCase("zepp", _zepp, ALL_FREQUENCIES),
     _MatrixCase("phased-beam", _phased_beam, ALL_FREQUENCIES),
     _MatrixCase("terminated-loop", _terminated_loop, ALL_FREQUENCIES),
+    _MatrixCase("trapped-vertical", _trapped_vertical, ALL_FREQUENCIES),
     _MatrixCase("phased-vertical", _phased_vertical, FREQUENCIES_HZ[:8]),
     _MatrixCase("stacked-yagi", _stacked_yagi, ALL_FREQUENCIES),
     _MatrixCase("dual-polarization-yagi", _dual_polarization, ALL_FREQUENCIES),

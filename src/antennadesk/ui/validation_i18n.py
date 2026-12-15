@@ -107,6 +107,13 @@ FIELD_LABELS_ES: dict[str, str] = {
     "termination_reactance_ohm": "la reactancia de terminación",
     "transformer_ratio": "la relación del transformador",
     "bottom_height_m": "la altura inferior",
+    "band_frequencies_hz": "las frecuencias de banda",
+    "traps": "las trampas",
+    "radial_groups": "los grupos de radiales",
+    "position_m": "la posición",
+    "inductance_h": "la inductancia",
+    "capacitance_f": "la capacitancia",
+    "resistance_ohm": "la resistencia",
 }
 
 EXACT_SPANISH: dict[str, str] = {
@@ -460,6 +467,42 @@ EXACT_SPANISH: dict[str, str] = {
     ),
     "a ZS6BKW preset requires dipole and source wires": (
         "El preset ZS6BKW requiere los hilos del dipolo y de la fuente."
+    ),
+    "band_frequencies_hz must contain 2 to 4 bands": (
+        "Las frecuencias de banda deben contener entre 2 y 4 bandas."
+    ),
+    "band_frequencies_hz must contain distinct frequencies": (
+        "Las frecuencias de banda deben ser distintas."
+    ),
+    "band_frequencies_hz must contain numeric MHz values": (
+        "Las frecuencias de banda deben ser valores numéricos en MHz."
+    ),
+    "traps must contain 1 to 3 traps": "Debe haber entre 1 y 3 trampas.",
+    "trap positions must be strictly increasing": (
+        "Las posiciones de las trampas deben ser estrictamente crecientes."
+    ),
+    "trap position must be below the radiator top": (
+        "La posición de la trampa debe quedar por debajo de la parte superior del radiador."
+    ),
+    "radial group count must be between 1 and 128": (
+        "La cantidad de radiales del grupo debe estar entre 1 y 128."
+    ),
+    "radial group droop_deg must be between 0 and 90 degrees": (
+        "La inclinación del grupo de radiales debe estar entre 0 y 90 grados."
+    ),
+    "loading_coil_offset_m must not exceed radiator_height_m": (
+        "El desplazamiento de la bobina no debe superar la altura del radiador."
+    ),
+    "top_hat_wire_count must be between 0 and 32": (
+        "La cantidad de hilos del sombrero debe estar entre 0 y 32."
+    ),
+    "top_hat_wire_count must be positive": ("La cantidad de hilos del sombrero debe ser positiva."),
+    "resistance_ohm must be finite": "La resistencia debe ser un número finito.",
+    "trapped_vertical table contains an incomplete row": (
+        "La tabla de la vertical con trampas tiene una fila incompleta."
+    ),
+    "trapped_vertical table contains an invalid number": (
+        "La tabla de la vertical con trampas contiene un número inválido."
     ),
 }
 

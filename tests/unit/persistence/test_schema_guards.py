@@ -51,6 +51,7 @@ from antennadesk.domain.antennas.transmission_line_doublet import (
 )
 from antennadesk.domain.antennas.trap_dipole import ANTENNA_TYPE_TRAP_DIPOLE
 from antennadesk.domain.antennas.trap_yagi import ANTENNA_TYPE_TRAP_YAGI
+from antennadesk.domain.antennas.trapped_vertical import ANTENNA_TYPE_TRAPPED_VERTICAL
 from antennadesk.domain.antennas.vertical import ANTENNA_TYPE_VERTICAL
 from antennadesk.domain.antennas.yagi import ANTENNA_TYPE_YAGI
 from antennadesk.domain.antennas.zepp import ANTENNA_TYPE_ZEPP
@@ -97,6 +98,7 @@ DECLARED_TYPES = (
     ANTENNA_TYPE_ZS6BKW,
     ANTENNA_TYPE_ZEPP,
     ANTENNA_TYPE_TERMINATED_LOOP,
+    ANTENNA_TYPE_TRAPPED_VERTICAL,
     ANTENNA_TYPE_CUSTOM,
 )
 

@@ -22036,6 +22036,254 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Rear null depth",
         Language.SPANISH: "Profundidad del nulo trasero",
     },
+    "catalog.trapped_vertical": {
+        Language.ENGLISH: "Trapped vertical",
+        Language.SPANISH: "Vertical con trampas",
+    },
+    "catalog.trapped_vertical.description": {
+        Language.ENGLISH: "Generic 2-4 band vertical with ideal parallel LC traps, radial screen, and optional top hat/base loading coil; no commercial base matching.",
+        Language.SPANISH: "Vertical genérica de 2-4 bandas con trampas LC paralelas ideales, pantalla de radiales y sombrero/bobina de carga opcionales; sin adaptación comercial de base.",
+    },
+    "catalog.evidence.trapped_vertical": {
+        Language.ENGLISH: "Published I3RKE 40/20 m and Antentop/K2GU 4B-W3DZZ geometry and R/X trends; ideal traps, no base matching; gain/pattern/trap loss not claimed",
+        Language.SPANISH: "Geometría y tendencias R/X publicadas de I3RKE 40/20 m y Antentop/K2GU 4B-W3DZZ; trampas ideales, sin adaptación de base; no se declara ganancia/patrón/pérdida de trampa",
+    },
+    "band.note.trapped_vertical": {
+        Language.ENGLISH: "Trapped vertical bands; verify per-band resonance, SWR, and the ground/radial model.",
+        Language.SPANISH: "Bandas de vertical con trampas; verificá resonancia, ROE y modelo de suelo/radiales por banda.",
+    },
+    "trapped_vertical.title": {
+        Language.ENGLISH: "Trapped Vertical Generator",
+        Language.SPANISH: "Generador de vertical con trampas",
+    },
+    "trapped_vertical.bands": {
+        Language.ENGLISH: "Band frequencies (MHz, 2-4)",
+        Language.SPANISH: "Frecuencias de banda (MHz, 2-4)",
+    },
+    "trapped_vertical.bands_short": {
+        Language.ENGLISH: "bands",
+        Language.SPANISH: "bandas",
+    },
+    "trapped_vertical.bands_placeholder": {
+        Language.ENGLISH: "7.100, 14.200",
+        Language.SPANISH: "7.100, 14.200",
+    },
+    "trapped_vertical.preset": {
+        Language.ENGLISH: "Reference geometry",
+        Language.SPANISH: "Geometría de referencia",
+    },
+    "trapped_vertical.preset.two_band_40_20": {
+        Language.ENGLISH: "40/20 m two-band vertical (I3RKE 5.1 + 2.0 m, 10.3 µH / 12 pF)",
+        Language.SPANISH: "Vertical bi-banda 40/20 m (I3RKE 5,1 + 2,0 m, 10,3 µH / 12 pF)",
+    },
+    "trapped_vertical.preset.four_band_40_20_15_10": {
+        Language.ENGLISH: "40/20/15/10 m vertical (4B-W3DZZ 5.1 + 3.2 m, 5.1 µH / 25 pF)",
+        Language.SPANISH: "Vertical 40/20/15/10 m (4B-W3DZZ 5,1 + 3,2 m, 5,1 µH / 25 pF)",
+    },
+    "trapped_vertical.radiator_height": {
+        Language.ENGLISH: "Radiator height",
+        Language.SPANISH: "Altura del radiador",
+    },
+    "trapped_vertical.base_height": {
+        Language.ENGLISH: "Base height",
+        Language.SPANISH: "Altura de base",
+    },
+    "trapped_vertical.traps": {
+        Language.ENGLISH: "Traps (position, L, C, R)",
+        Language.SPANISH: "Trampas (posición, L, C, R)",
+    },
+    "trapped_vertical.radial_groups": {
+        Language.ENGLISH: "Radial groups (count, length, angle, droop, band)",
+        Language.SPANISH: "Grupos de radiales (cantidad, largo, ángulo, inclinación, banda)",
+    },
+    "trapped_vertical.wire_radius": {
+        Language.ENGLISH: "Wire radius",
+        Language.SPANISH: "Radio del hilo",
+    },
+    "trapped_vertical.trap_position": {
+        Language.ENGLISH: "Trap position",
+        Language.SPANISH: "Posición de trampa",
+    },
+    "trapped_vertical.trap_inductance": {
+        Language.ENGLISH: "Trap inductance",
+        Language.SPANISH: "Inductancia de trampa",
+    },
+    "trapped_vertical.trap_capacitance": {
+        Language.ENGLISH: "Trap capacitance",
+        Language.SPANISH: "Capacitancia de trampa",
+    },
+    "trapped_vertical.trap_resistance": {
+        Language.ENGLISH: "Trap resistance",
+        Language.SPANISH: "Resistencia de trampa",
+    },
+    "trapped_vertical.trap_count": {
+        Language.ENGLISH: "Trap count",
+        Language.SPANISH: "Cantidad de trampas",
+    },
+    "trapped_vertical.radial_count": {
+        Language.ENGLISH: "Radial count",
+        Language.SPANISH: "Cantidad de radiales",
+    },
+    "trapped_vertical.radial_count_short": {
+        Language.ENGLISH: "Count",
+        Language.SPANISH: "Cant.",
+    },
+    "trapped_vertical.radial_length": {
+        Language.ENGLISH: "Radial length",
+        Language.SPANISH: "Largo del radial",
+    },
+    "trapped_vertical.radial_angle": {
+        Language.ENGLISH: "Radial angle",
+        Language.SPANISH: "Ángulo del radial",
+    },
+    "trapped_vertical.radial_droop": {
+        Language.ENGLISH: "Radial droop",
+        Language.SPANISH: "Inclinación del radial",
+    },
+    "trapped_vertical.radial_band": {
+        Language.ENGLISH: "Band",
+        Language.SPANISH: "Banda",
+    },
+    "trapped_vertical.load_reference": {
+        Language.ENGLISH: "Load reference geometry",
+        Language.SPANISH: "Cargar geometría de referencia",
+    },
+    "trapped_vertical.add_trap": {
+        Language.ENGLISH: "Add trap",
+        Language.SPANISH: "Agregar trampa",
+    },
+    "trapped_vertical.remove_trap": {
+        Language.ENGLISH: "Remove trap",
+        Language.SPANISH: "Quitar trampa",
+    },
+    "trapped_vertical.add_radial": {
+        Language.ENGLISH: "Add radial group",
+        Language.SPANISH: "Agregar grupo de radiales",
+    },
+    "trapped_vertical.remove_radial": {
+        Language.ENGLISH: "Remove radial group",
+        Language.SPANISH: "Quitar grupo de radiales",
+    },
+    "trapped_vertical.top_hat_enabled": {
+        Language.ENGLISH: "Capacitive top hat",
+        Language.SPANISH: "Sombrero capacitivo",
+    },
+    "trapped_vertical.loading_coil_enabled": {
+        Language.ENGLISH: "Base/loading coil",
+        Language.SPANISH: "Bobina de carga",
+    },
+    "trapped_vertical.geometry": {
+        Language.ENGLISH: "{bands} MHz · radiator {height} {unit} · base {base} {unit} · traps {traps} · radials {radials}",
+        Language.SPANISH: "{bands} MHz · radiador {height} {unit} · base {base} {unit} · trampas {traps} · radiales {radials}",
+    },
+    "trapped_vertical.hint": {
+        Language.ENGLISH: "Start from the I3RKE 40/20 m or 4B-W3DZZ 40/20/15/10 m generic vertical. Traps are ideal parallel LC loads with no Q/loss; commercial base matching, trap hardware, and gain/pattern claims are excluded. Verify per-band SWR with the solver or band analysis.",
+        Language.SPANISH: "Empezá con la vertical genérica I3RKE 40/20 m o 4B-W3DZZ 40/20/15/10 m. Las trampas son LC paralelas ideales sin Q/pérdidas; se excluyen adaptación comercial de base, herraje de trampas y afirmaciones de ganancia/patrón. Verificá la ROE por banda con el solver o el análisis de bandas.",
+    },
+    "trapped_vertical.evidence": {
+        Language.ENGLISH: "Evidence B for published section/trap/radial geometry and R/X trends; C for gain, pattern, and trap loss. The 4B-W3DZZ 15/10 m match is poor and needs an ATU in the source.",
+        Language.SPANISH: "Evidencia B para geometría publicada de secciones/trampas/radiales y tendencias R/X; C para ganancia, patrón y pérdida de trampa. La adaptación 15/10 m del 4B-W3DZZ es pobre y requiere ATU en la fuente.",
+    },
+    "trapped_vertical.geometry_note": {
+        Language.ENGLISH: "Trapped vertical: ideal parallel LC trap markers, radial screen, and base feed; the 50 Ω direct feed has no commercial base matching network, and trap Q/loss and pattern/gain accuracy are not claimed.",
+        Language.SPANISH: "Vertical con trampas: marcadores de trampas LC paralelas ideales, pantalla de radiales y alimentación de base; la alimentación directa de 50 Ω no incluye red comercial de adaptación y no se declara exactitud de Q/pérdida de trampa ni patrón/ganancia.",
+    },
+    "help.trapped_vertical.bands": {
+        Language.ENGLISH: "Design band frequencies in MHz (2 to 4 distinct bands, separated by commas).",
+        Language.SPANISH: "Frecuencias de diseño en MHz (2 a 4 bandas distintas, separadas por comas).",
+    },
+    "help.trapped_vertical.preset": {
+        Language.ENGLISH: "Load a published generic anchor geometry: I3RKE 40/20 m or Antentop/K2GU 4B-W3DZZ 40/20/15/10 m.",
+        Language.SPANISH: "Cargá una geometría genérica publicada: I3RKE 40/20 m o Antentop/K2GU 4B-W3DZZ 40/20/15/10 m.",
+    },
+    "help.trapped_vertical.radiator_height": {
+        Language.ENGLISH: "Length of the single vertical radiator from its base node to the top.",
+        Language.SPANISH: "Largo del único radiador vertical desde su nodo de base hasta la parte superior.",
+    },
+    "help.trapped_vertical.traps": {
+        Language.ENGLISH: "Ideal parallel LC traps: position along the radiator, inductance, capacitance, and optional parallel resistance (ESR/loss). Trap Q is not modeled.",
+        Language.SPANISH: "Trampas LC paralelas ideales: posición sobre el radiador, inductancia, capacitancia y resistencia paralela opcional (ESR/pérdida). La Q de la trampa no está modelada.",
+    },
+    "help.trapped_vertical.radial_groups": {
+        Language.ENGLISH: "Radial screen groups: count, length, start angle, downward droop, and optional band label. Tips must stay at or above ground.",
+        Language.SPANISH: "Grupos de pantalla de radiales: cantidad, largo, ángulo inicial, inclinación hacia abajo y banda opcional. Las puntas deben quedar a nivel del suelo o por encima.",
+    },
+    "help.trapped_vertical.wire_radius": {
+        Language.ENGLISH: "Conductor radius used for the radiator, radials, and top hat; the published anchors do not print a radius.",
+        Language.SPANISH: "Radio del conductor usado para radiador, radiales y sombrero; los anclajes publicados no imprimen un radio.",
+    },
+    "help.trapped_vertical.load_reference": {
+        Language.ENGLISH: "Reload the selected published reference geometry while keeping material, ground, and wire radius.",
+        Language.SPANISH: "Recargá la geometría de referencia publicada elegida conservando material, suelo y radio del hilo.",
+    },
+    "help.trapped_vertical.add_trap": {
+        Language.ENGLISH: "Add one ideal parallel LC trap; at most three traps are supported.",
+        Language.SPANISH: "Agregá una trampa LC paralela ideal; se admiten como máximo tres trampas.",
+    },
+    "help.trapped_vertical.remove_trap": {
+        Language.ENGLISH: "Remove the selected trap; at least one trap is required.",
+        Language.SPANISH: "Quitá la trampa seleccionada; se requiere al menos una trampa.",
+    },
+    "help.trapped_vertical.add_radial": {
+        Language.ENGLISH: "Add one radial group to the screen.",
+        Language.SPANISH: "Agregá un grupo de radiales a la pantalla.",
+    },
+    "help.trapped_vertical.remove_radial": {
+        Language.ENGLISH: "Remove the selected radial group.",
+        Language.SPANISH: "Quitá el grupo de radiales seleccionado.",
+    },
+    "help.trapped_vertical.top_hat_enabled": {
+        Language.ENGLISH: "Enable optional horizontal top-hat wires at the radiator top.",
+        Language.SPANISH: "Habilitá hilos horizontales opcionales de sombrero en la parte superior del radiador.",
+    },
+    "help.trapped_vertical.loading_coil_enabled": {
+        Language.ENGLISH: "Enable an optional ideal series loading coil along the radiator.",
+        Language.SPANISH: "Habilitá una bobina de carga serie ideal opcional a lo largo del radiador.",
+    },
+    "source.i3rke.trapped_vertical.arivv_2020": {
+        Language.ENGLISH: "I3RKE — Antenna verticale bi-banda (20/40 m) trappolata (ARI Vittorio Veneto, 2020)",
+        Language.SPANISH: "I3RKE — Antena vertical bi-banda (20/40 m) con trampas (ARI Vittorio Veneto, 2020)",
+    },
+    "source.k2gu.w3dzz.antentop_006_2004": {
+        Language.ENGLISH: "K2GU / 4B-W3DZZ — Antentop #006 (2004), Figure 5 and MMANA tables",
+        Language.SPANISH: "K2GU / 4B-W3DZZ — Antentop #006 (2004), Figura 5 y tablas MMANA",
+    },
+    "estimator.assumption.trapped_vertical_published_anchor": {
+        Language.ENGLISH: "published anchor geometry and printed trap L/C are retained for the exact 40/20 m or 40/20/15/10 m band set",
+        Language.SPANISH: "se retienen la geometría del anclaje publicado y los valores L/C impresos para el conjunto exacto de bandas 40/20 m o 40/20/15/10 m",
+    },
+    "estimator.assumption.trapped_vertical_ideal_traps": {
+        Language.ENGLISH: "parallel LC traps are ideal; trap Q/loss and commercial base matching are not modeled",
+        Language.SPANISH: "las trampas LC paralelas son ideales; no se modelan Q/pérdida de trampa ni adaptación comercial de base",
+    },
+    "estimator.assumption.trapped_vertical_heuristic": {
+        Language.ENGLISH: "no exact anchor exists for this band combination; quarter-wave base section, anchor L/C ratio, and quarter-wave per-band radials are heuristic starting points",
+        Language.SPANISH: "no existe un anclaje exacto para esta combinación de bandas; sección de base de cuarto de onda, relación L/C del anclaje y radiales de cuarto de onda por banda son puntos de partida heurísticos",
+    },
+    "estimator.warning.trapped_vertical_base_match": {
+        Language.ENGLISH: "base matching and trap loss are not modeled; verify per-band SWR with the solver",
+        Language.SPANISH: "no se modelan la adaptación de base ni la pérdida de trampa; verificá la ROE por banda con el solver",
+    },
+    "estimator.warning.trapped_vertical_no_exact_anchor": {
+        Language.ENGLISH: "no exact published anchor exists for this band combination; geometry and trap values are heuristic",
+        Language.SPANISH: "no existe un anclaje publicado exacto para esta combinación de bandas; geometría y valores de trampa son heurísticos",
+    },
+    "estimator.warning.trapped_vertical_15_10_mismatch": {
+        Language.ENGLISH: "4B-W3DZZ is poorly matched on 15/10 m and needs an ATU in the source; do not treat 15/10 m SWR as a match target",
+        Language.SPANISH: "el 4B-W3DZZ está mal adaptado en 15/10 m y requiere ATU en la fuente; no trates la ROE de 15/10 m como objetivo de adaptación",
+    },
+    "optimize.context.trapped_vertical": {
+        Language.ENGLISH: "Trapped-vertical optimizer: ideal parallel LC traps have no Q/loss or thermal rating model; commercial base matching, chokes, and mast coupling are not modeled. SWR is direct 50 Ω; 4B-W3DZZ 15/10 m is poorly matched in the source.",
+        Language.SPANISH: "Optimizador de vertical con trampas: las trampas LC paralelas ideales no tienen modelo de Q/pérdida ni potencia térmica; no se modelan adaptación comercial de base, chokes ni acoplamiento con mástil. La ROE es directa a 50 Ω; el 4B-W3DZZ está mal adaptado en 15/10 m en la fuente.",
+    },
+    "optimize.constraint.trapped_vertical_trap_height": {
+        Language.ENGLISH: "Every trap position must be below the radiator top.",
+        Language.SPANISH: "Cada posición de trampa debe quedar por debajo de la parte superior del radiador.",
+    },
+    "optimize.constraint.trapped_vertical_trap_order": {
+        Language.ENGLISH: "Trap positions must be strictly increasing along the radiator.",
+        Language.SPANISH: "Las posiciones de las trampas deben ser estrictamente crecientes sobre el radiador.",
+    },
 }
 
 

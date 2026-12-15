@@ -116,7 +116,7 @@ The frequency field is the **design frequency**. It seeds the starting
 dimensions and defines the default simulation band; it is not an
 analysis-frequency override. To evaluate the same geometry at another
 frequency, use **Simulation sweep** or **Band analysis**. For the quad beam,
-Quagi, phased beam, terminated receiving loop, hexbeam, discone, trapped Yagi,
+Quagi, phased beam, terminated receiving loop, trapped vertical, hexbeam, discone, trapped Yagi,
 phased vertical, Moxon, and Yagi,
 changing the design frequency regenerates the starting dimensions only while
 the managed geometry is still the generated default. After a managed dimension is edited,
@@ -1369,6 +1369,52 @@ available. Absolute gain, field null depths, ground conductivity, and the
 Sommerfeld-versus-GN 0 finite-ground difference are explicit limitations; the
 K9AY RDF regression targets the modeled 7.5/7.3 dB windows within ±1 dB, and
 Flag/Pennant RDF targets the secondary 7.39 dB ±2 dB comparison only.
+
+## Create a generic trapped multiband vertical
+
+Choose **File → New Antenna... → Trapped vertical** for a generic 2–4 band
+vertical with ideal parallel LC traps, a radial screen, and optional top-hat or
+loading-coil fields. The reference selector loads the two published generic
+anchors: I3RKE 40/20 m (5.1 + 2.0 m radiator, 10.3 µH / 12 pF trap, 2 × 5.1 m
++ 2 × 10.4 m elevated radials, 2.0 m base) or Antentop/K2GU 4B-W3DZZ
+40/20/15/10 m (5.1 + 3.2 m radiator, 5.1 µH / 25 pF trap, 4 × 10.5 m
+counterpoises at 45°, base height derived as 7.4246 m so the tips reach ground).
+Preset IDs are generic, not commercial brand names. The editor exposes the band
+frequency line (2–4 comma-separated MHz values), preset selector, radiator and
+base heights, trap table (position, L, C, R), radial-group table (count,
+length, angle, droop, optional band), top-hat/loading-coil controls, wire
+radius, material, and ground. **Load reference geometry** reloads the selected
+anchor geometry while keeping material, ground, and radius.
+
+Traps are ideal parallel RLC `ParallelLoad` values with R = 0 in the presets; no
+trap Q, core/dielectric loss, thermal rating, commercial base matching network,
+or brand geometry is modeled. A positive trap R is preserved as an explicit
+loss input. The feed is a direct 50 Ω delta-gap source at the base; any
+matching network belongs in the project feed chain. **Estimate Dimensions...**
+shows the band-frequency field: exact 40/20 m and 40/20/15/10 m band sets keep
+the published anchor sections and exact printed L/C (with a warning that base
+matching and trap loss are not modeled, plus the 4B-W3DZZ 15/10 m poor-match
+warning); other 2–4 band combinations use a heuristic quarter-wave base
+section/trap with anchor L/C ratio and quarter-wave per-band radials and say so
+visibly. **Optimize...** searches radiator/base heights, trap positions/L/C
+(and R only when non-zero), radial group count/length, wire radius, and optional
+top-hat/coil fields; objectives are band-center SWR (including operating-band
+SWR) and an efficiency proxy. Gain, F/B, RDF, and pattern objectives are not
+offered, and trap thermal ratings are not modeled. **Analyze Bands** sweeps
+each declared band with trap-aligned radiator segmentation.
+
+The published I3RKE expected gain (1.31/0.75 dBi) and SWR ~1.3/1.2 are
+report-only context at evidence ceiling C; modeled insights at the documented
+QA conditions are recorded in
+[`spikes/trapped-vertical-geometry.md`](spikes/trapped-vertical-geometry.md).
+In brief, the ideal 20 m resonance is within the ±5% frequency window around
+14.24 MHz and the 30–40 Ω trend, while the 1 mm-wire 40 m resonance sits near
+7.78 MHz (thicker 15 mm lower-tube radius moves it to ~7.08 MHz). For the
+four-band anchor, the explicit 10.5 m radial screen gives a 40 m SWR near 2.0
+and strongly warns on 15/10 m (ATU-needed in the source); an ideal-ground
+reference without explicit radials gives 37 Ω at 20 m but does not match every
+MMANA X value because the source installation conditions are unstated. Absolute
+gain, pattern, trap loss/Q, and commercial-clone accuracy are not claimed.
 
 ## Create a stacked Yagi
 
@@ -2851,6 +2897,8 @@ The following typed families have a complete joint optimizer:
 - Quagi;
 - ZL Special (HB9CV optimizer is explicitly unavailable);
 - K9AY, Flag, and Pennant terminated loops (RDF/null-depth objectives);
+- trapped multiband verticals (SWR/efficiency objectives; no gain/pattern
+  objectives);
 - discone;
 - trapped Yagi;
 - hexbeam;

@@ -39,6 +39,10 @@ from antennadesk.domain.antennas.transmission_line_doublet import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
 from antennadesk.domain.antennas.zepp import zepp_starting_parameters
@@ -254,6 +258,11 @@ def _loaded_dipole(frequency_hz: float) -> object:
     )
 
 
+def _trapped_vertical(frequency_hz: float) -> object:
+    del frequency_hz
+    return trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+
+
 def _terminated_loop(frequency_hz: float) -> object:
     return terminated_loop_parameters(
         TerminatedLoopPreset.K9AY_160M,
@@ -411,6 +420,7 @@ _BUILDERS: tuple[tuple[str, Callable[[float], object]], ...] = (
     ("loaded_dipole", _loaded_dipole),
     ("phased_beam", _phased_beam),
     ("terminated_loop", _terminated_loop),
+    ("trapped_vertical", _trapped_vertical),
     ("phased_vertical", _phased_vertical),
     ("endfed", _endfed),
     ("fan_dipole", _fan_dipole),

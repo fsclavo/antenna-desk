@@ -40,6 +40,7 @@ from ..domain.antennas.transmission_line_doublet import (
 )
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
+from ..domain.antennas.trapped_vertical import TrappedVerticalParameters
 from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.yagi import YagiParameters
 from ..domain.antennas.zepp import ZeppParameters
@@ -87,6 +88,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_T2FD,
     CATALOG_TYPE_TRAP_DIPOLE,
     CATALOG_TYPE_TRAP_YAGI,
+    CATALOG_TYPE_TRAPPED_VERTICAL,
     CATALOG_TYPE_VERTICAL,
     CATALOG_TYPE_WIRE_DIPOLE,
     CATALOG_TYPE_YAGI,
@@ -233,6 +235,8 @@ def catalog_key_for(parameters: AntennaDesignParameters) -> str:
         return CATALOG_TYPE_ZL_SPECIAL
     if isinstance(parameters, TerminatedLoopParameters):
         return parameters.variant.value
+    if isinstance(parameters, TrappedVerticalParameters):
+        return CATALOG_TYPE_TRAPPED_VERTICAL
     if isinstance(parameters, HexbeamParameters):
         return CATALOG_TYPE_HEXBEAM
     if isinstance(parameters, TransmissionLineDoubletParameters):

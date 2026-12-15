@@ -25,6 +25,7 @@ from ..domain.antennas.matching_network import MatchingNetwork
 from ..domain.antennas.phased_beam import PhasedBeamPreset
 from ..domain.antennas.scv import ScvKind
 from ..domain.antennas.terminated_loop import TerminatedLoopPreset
+from ..domain.antennas.trapped_vertical import TrappedVerticalPreset
 from ..domain.design.band_plan import BandPlan
 from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_BEVERAGE,
@@ -73,6 +74,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_T2FD,
     CATALOG_TYPE_TRAP_DIPOLE,
     CATALOG_TYPE_TRAP_YAGI,
+    CATALOG_TYPE_TRAPPED_VERTICAL,
     CATALOG_TYPE_VERTICAL,
     CATALOG_TYPE_WIRE_DIPOLE,
     CATALOG_TYPE_YAGI,
@@ -112,6 +114,7 @@ from .dialogs.t2fd_dialog import T2FDDialog
 from .dialogs.terminated_loop_dialog import TerminatedLoopDialog
 from .dialogs.trap_dipole_dialog import TrapDipoleDialog
 from .dialogs.trap_yagi_dialog import TrapYagiDialog
+from .dialogs.trapped_vertical_dialog import TrappedVerticalDialog
 from .dialogs.vertical_dialog import VerticalDialog
 from .dialogs.yagi_dialog import YagiDialog
 from .dialogs.zepp_dialog import ZeppDialog
@@ -195,6 +198,7 @@ def _dialog_class(name: str) -> Callable[..., QDialog]:
         "T2FDDialog": T2FDDialog,
         "TrapDipoleDialog": TrapDipoleDialog,
         "TrapYagiDialog": TrapYagiDialog,
+        "TrappedVerticalDialog": TrappedVerticalDialog,
         "VerticalDialog": VerticalDialog,
         "YagiDialog": YagiDialog,
         "ZeppDialog": ZeppDialog,
@@ -336,6 +340,12 @@ def _k9ay_preset(frequency_hz: float | None) -> TerminatedLoopPreset:
     if frequency_hz is not None and frequency_hz > 2_500_000.0:
         return TerminatedLoopPreset.K9AY_80M
     return TerminatedLoopPreset.K9AY_160M
+
+
+def _trapped_vertical_preset(frequency_hz: float | None) -> TrappedVerticalPreset:
+    if frequency_hz is not None and 20_000_000.0 <= frequency_hz <= 30_000_000.0:
+        return TrappedVerticalPreset.FOUR_BAND_40_20_15_10
+    return TrappedVerticalPreset.TWO_BAND_40_20
 
 
 def _hb9cv_preset(frequency_hz: float | None) -> PhasedBeamPreset:
@@ -511,6 +521,14 @@ NEW_BUILDERS: dict[str, NewBuilder] = {
     CATALOG_TYPE_LOG_PERIODIC: _new_simple("LogPeriodicDialog", None),
     CATALOG_TYPE_DISCONE: _new_simple("DisconeDialog", None),
     CATALOG_TYPE_TRAP_YAGI: _new_simple("TrapYagiDialog", None),
+    CATALOG_TYPE_TRAPPED_VERTICAL: _new_simple(
+        "TrappedVerticalDialog",
+        "Trapped vertical",
+        context_kwargs=lambda context: {
+            "preset": _trapped_vertical_preset(context.current_frequency_hz),
+            "frequency_hz": context.current_frequency_hz,
+        },
+    ),
     CATALOG_TYPE_HEXBEAM: _new_simple("HexbeamDialog", None),
 }
 
@@ -729,6 +747,12 @@ CHANGE_BUILDERS: dict[str, ChangeBuilder] = {
     CATALOG_TYPE_LOG_PERIODIC: _change_simple("LogPeriodicDialog"),
     CATALOG_TYPE_DISCONE: _change_simple("DisconeDialog"),
     CATALOG_TYPE_TRAP_YAGI: _change_simple("TrapYagiDialog"),
+    CATALOG_TYPE_TRAPPED_VERTICAL: _change_simple(
+        "TrappedVerticalDialog",
+        context_kwargs=lambda context: {
+            "preset": _trapped_vertical_preset(context.current_frequency_hz),
+        },
+    ),
     CATALOG_TYPE_HEXBEAM: _change_simple("HexbeamDialog"),
 }
 

@@ -325,7 +325,7 @@ class ProjectContainerRepository:
     """Read and write versioned ZIP project containers.
 
     The reader accepts container version 1 and the current schema, plus the
-    migration path for schemas 59 through 82. Previous gzip/plain-JSON files
+    migration path for schemas 59 through 83. Previous gzip/plain-JSON files
     are rejected deliberately; the project has not shipped to users yet.
     """
 
@@ -670,6 +670,7 @@ class ProjectContainerRepository:
             80,
             81,
             82,
+            83,
             SCHEMA_VERSION,
         ):
             raise UnsupportedSchemaVersion(
@@ -1305,6 +1306,7 @@ class ProjectContainerRepository:
             80,
             81,
             82,
+            83,
         ):
             return payload
         migrated_from = data["schema_version"]

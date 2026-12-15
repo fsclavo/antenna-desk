@@ -67,6 +67,11 @@ from antennadesk.domain.antennas.transmission_line_doublet import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
+from antennadesk.domain.antennas.trapped_vertical import (
+    TRAPPED_VERTICAL_RADIATOR_ID,
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.wire import Wire
 from antennadesk.domain.antennas.yagi import nbs_five_element
@@ -224,6 +229,30 @@ def test_terminated_loop_spec_sweeps_band_uses_transformer_and_ground_segment() 
     assert flag_spec.feed_transformer_ratio == pytest.approx(16.0)
 
 
+def test_trapped_vertical_spec_spans_declared_bands_and_aligns_the_trap() -> None:
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+
+    spec = build_typed_family_simulation_spec(parameters)
+
+    assert spec.frequency_plan.start_hz == pytest.approx(7_100_000.0 * 0.95)
+    assert spec.frequency_plan.stop_hz == pytest.approx(14_200_000.0 * 1.05)
+    assert spec.frequency_plan.count == 201
+    assert spec.far_field.enabled is True
+    assert spec.segmentation.wire_segments is not None
+    segments = dict(spec.segmentation.wire_segments)
+    model = parameters.to_antenna()
+    radiator = model.wire_by_id(TRAPPED_VERTICAL_RADIATOR_ID)
+    radiator_segments = segments[TRAPPED_VERTICAL_RADIATOR_ID]
+    segment_length = radiator.length_m / radiator_segments
+    trap = parameters.traps[0]
+    index = int(trap.position_m / segment_length)
+    center = (index + 0.5) * segment_length
+    assert abs(center - trap.position_m) <= 0.12
+    assert all(
+        count >= 3 for wire_id, count in segments.items() if wire_id != TRAPPED_VERTICAL_RADIATOR_ID
+    )
+
+
 def test_hexbeam_active_band_selects_the_band_center() -> None:
     parameters = published_hexbeam_multiband_parameters()
     active = parameters.resolved_bands[-1]
@@ -324,6 +353,7 @@ def _every_typed_family_parameters() -> list[AntennaDesignParameters]:
         quagi_parameters(),
         phased_beam_parameters(),
         terminated_loop_parameters(),
+        trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20),
         cebik_10m_log_periodic_parameters(),
         discone_parameters(),
         trap_yagi_parameters(),

@@ -75,6 +75,7 @@ warnings, and a dimension tolerance.
 | Quagi | published WB4WEN/Cebik 7-element 2 m reference scaled by `146/f` in 144–148 MHz; ARRL Table 19 15-element 70 cm reference scaled by `432/f` in 420–450 MHz | reference scaled inside those anchors; heuristic outside | Longitudinal dimensions scale and published conductor radii stay fixed; outside 2 m/70 cm the estimate carries the visible heuristic warning. The model uses a direct 50 Ω delta-gap feed; gamma/Tee match, balun, boom, spreaders, and insulation are not modeled. |
 | Phased 2-element beam | Cebik ZL Special 10 m reference in 28–29.7 MHz; DK7ZB HB9CV 6 m and 2 m construction tables in 50–54 and 144–148 MHz | reference scaled inside those anchors; heuristic outside | Longitudinal dimensions, spacing, and ZL Special phase-line length scale with frequency; published radius stays fixed. HB9CV estimates carry the gamma/Tee match limitation; outside the anchors the ZL Special is scaled heuristically. |
 | K9AY / Flag / Pennant | published K9AY QST 1997 30 × 25 ft quasi-delta; K6SE/WA1ION Flag 29 × 14 ft and Pennant 14 ft / 29 ft 10 in / 29 ft; 390/560 Ω K9AY, 900 Ω Flag/Pennant, 9:1/16:1 transformers | reference scaled inside 1.8–4.0 MHz with fixed published geometry; heuristic outside | Receiving loops are broadband: layout dimensions do not rescale between 160/80 m. Outside 1.8–4.0 MHz geometry scales around the preset anchor with a heuristic warning. The K9AY modeled base node is about 1 ft above ground for the ground-return stub; transformer, termination, ground, and null depth are ideal/documented limitations. |
+| Trapped multiband vertical | exact I3RKE 40/20 m (5.1 + 2.0 m, 10.3 µH / 12 pF, 2 × 5.1 m + 2 × 10.4 m radials) and Antentop/K2GU 4B-W3DZZ 40/20/15/10 m (5.1 + 3.2 m, 5.1 µH / 25 pF, 4 × 10.5 m 45° counterpoises) anchors; generic 2–4 band heuristic uses a quarter-wave base section at the highest band, trap at the highest-band transition, anchor L/C ratio, and quarter-wave per-band radials | reference scaled for exact anchor band sets; heuristic for other 2–4 band combinations | Published section/radial/trap values are retained for exact anchor combinations; L/C presets stay exact; source base height/ground/radii are not printed (4B-W3DZZ base height derived as 10.5 sin 45°), traps are ideal without Q/loss, and the base match is not modeled. 15/10 m 4B-W3DZZ is explicitly poorly matched/ATU-needed. |
 | Biquad / double biquad | loop side `0.25λ × 0.95`; reflector `0.5 × side` | heuristic | No independent numerical reference; the wire reflector and shared-rail current distribution are experimental |
 | Beverage | length `1.0λ`; height, termination, and 9:1 feed transformer from the editor | heuristic | Receiving antenna; the termination, matching transformer, and low gain are not independently validated |
 | T2FD | span `300/F(MHz)` ft, spacing `10/F(MHz)` ft | heuristic | Broadband starting geometry; highest design frequency is required; not a resonance calculation |
@@ -170,6 +171,32 @@ estimator does not claim absolute gain or exact null depth. The K9AY model
 treats the base node as about 1 ft above ground per the QST construction text
 and adds a short ground return; the accepted QST Figure 2 ground-level corner
 path is 81.6228 ft versus 81.048 ft at the modeled base height.
+
+### Trapped multiband vertical estimator
+
+`estimate_trapped_vertical` reads the requested `trapped_vertical_bands_hz`
+(2–4 distinct frequencies; when omitted, 15/10 m starts use the four-band
+anchor and other frequencies use the two-band 40/20 m anchor). When the
+requested amateur-band set matches the I3RKE 40/20 m or Antentop/K2GU
+40/20/15/10 m anchor, it returns the exact published sections, trap L/C,
+radial groups, and local coordinates (using a minimum 2.0 m base for the
+two-band elevated-radial safety default and the derived 7.4246 m base for the
+4B-W3DZZ 45° counterpoises). Confidence is `reference_scaled`, tolerance is
+±5% of radiator height, source IDs are
+`i3rke.trapped_vertical.arivv_2020` or `k2gu.w3dzz.antentop_006_2004`, and the
+estimator warns that base matching and trap loss are not modeled; the
+four-band anchor adds the visible 15/10 m mismatch warning.
+
+Other 2–4 band combinations use a documented heuristic: the nearest anchor
+(two-band for 2 bands, four-band for 3–4), a quarter-wave base section at the
+highest requested band, one trap at that transition frequency with the anchor
+L/C ratio, upper radiator scaled by the anchor's radiator/quarter-wave ratio,
+and two quarter-wave radials per band. Confidence is `heuristic`, tolerance is
+±10% of radiator height, source IDs still point at the nearest anchor, and the
+warnings state that no exact anchor exists, the base match is not modeled, and
+trap loss is not modeled. Requested frequencies are preserved in the output;
+printed L/C presets are never rescaled. The estimator never claims gain,
+pattern, or trap-Q accuracy.
 
 ### Cobweb electrical model and feed
 
@@ -754,6 +781,13 @@ Reference sources currently used:
 - E. W. Cunningham, K6SE, “Flags, Pennants, and Other Ground-Independent Low
   Band Receiving Antennas,” *QST* July 2000, as reproduced by WA1ION: Flag and
   Pennant geometry, 16:1 transformer, and ~900 Ω termination.
+- L. I3RKE/AC2OG, “Antenna verticale bi-banda (20/40m) trappolata”, ARI
+  Vittorio Veneto (2020): 5.1 + 2.0 m sections, 10.3 µH / 12 pF trap, and
+  2 × 5.1 m + 2 × 10.4 m elevated radials.
+- I. Grigorov, RK3ZK, “Multirange Trap Antennas: history and fundamentals”,
+  *Antentop* #006 (2004), Figure 5 / 4B-W3DZZ after K2GU/ARRL Handbook 1970:
+  5.1 + 3.2 m sections, 5.1 µH / 25 pF trap, 4 × 10.5 m 45° counterpoises,
+  and MMANA R/X trend tables.
 - DL6WU/Cebik: 2–32 element trimming Yagi starting design.
 - L. B. Cebik, W4RNL, “The Moxon Rectangle: A Review”, Table 1: 20 m wire Moxon.
 - Carr, *Practical Antenna Handbook* (via the Wikipedia G5RV article): 102 ft
@@ -791,6 +825,8 @@ Reference sources currently used:
 - Terminated-loop estimator reference anchors, language-variant propagation,
   out-of-range heuristic warning, and real `nec2c` K9AY/Flag/Pennant RDF and
   termination-sweep QA.
+- Trapped-vertical estimator exact anchors, 2–4 band heuristics, band selector,
+  source/assumption/warning declarations, and real `nec2c` two/four-band QA.
 - UI tests for estimate, invalidation, and apply.
 - Snapshot tests for estimator outputs.
 
@@ -809,9 +845,9 @@ Reference sources currently used:
 
 The registered post-freeze catalog wave (CW1–CW6, with the CW0 reference
 dossier) has shipped estimators for Cobweb (CW1), Quagi (CW2), the phased
-2-element beam (CW3), and the K9AY/Flag/Pennant terminated receiving loops
-(CW4). The remaining CW5–CW6 families are not implemented and have no rows in
-this document. Their
+2-element beam (CW3), the K9AY/Flag/Pennant terminated receiving loops (CW4),
+and the generic trapped multiband vertical (CW5). CW6 is not implemented and
+has no row in this document. Their
 proposed estimator sources, scaling rules, assumptions, and tolerances are
 recorded in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
@@ -835,6 +871,10 @@ as shipped formulas.
   finite-ground GN 0 approximation differs from EZNEC/QST Sommerfeld for null
   elevation/depth, and transformer, choke, relay, preamplifier, absolute gain,
   and field null depths are not modeled.
+- Trapped multiband vertical anchors keep published geometry and exact L/C;
+  traps are ideal without Q/loss, commercial base matching is absent, and the
+  unstated source ground/base/radial conditions produce documented model deltas
+  rather than universal R/X or gain accuracy.
 - End-fed matching, counterpoise, and feed-line effects are installation
   specific.
 - Loaded-vertical coil values are starting points; a mobile vehicle body is not

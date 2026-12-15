@@ -26,6 +26,7 @@ from antennadesk.ui.dialogs.t2fd_dialog import T2FDDialog
 from antennadesk.ui.dialogs.terminated_loop_dialog import TerminatedLoopDialog
 from antennadesk.ui.dialogs.trap_dipole_dialog import TrapDipoleDialog
 from antennadesk.ui.dialogs.trap_yagi_dialog import TrapYagiDialog
+from antennadesk.ui.dialogs.trapped_vertical_dialog import TrappedVerticalDialog
 from antennadesk.ui.dialogs.vertical_dialog import VerticalDialog
 from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.preferences import FontSize, FontSizeController
@@ -56,6 +57,7 @@ CASES = (
     AuditCase("quagi", QuagiDialog, (760, 880), "_driven_side"),
     AuditCase("phased_beam", PhasedBeamDialog, (760, 960), "_forward_length"),
     AuditCase("terminated_loop", TerminatedLoopDialog, (760, 900), "_width"),
+    AuditCase("trapped_vertical", TrappedVerticalDialog, (800, 900), "_radiator_height"),
     AuditCase("trap_dipole", TrapDipoleDialog, (600, 760), "_inner_length"),
     AuditCase("t2fd", T2FDDialog, (620, 780), "_length"),
     AuditCase("discone", DisconeDialog, (560, 780), "_cone_height"),

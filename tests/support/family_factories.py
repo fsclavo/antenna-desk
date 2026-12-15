@@ -58,6 +58,11 @@ from antennadesk.domain.antennas.transmission_line_doublet import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import TrapYagiParameters
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalParameters,
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.wire import Wire
 from antennadesk.domain.antennas.yagi import YagiParameters, nbs_five_element
@@ -284,6 +289,10 @@ def _quagi() -> QuagiParameters:
     return quagi_parameters()
 
 
+def _trapped_vertical() -> TrappedVerticalParameters:
+    return trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+
+
 def _t2fd() -> T2FDParameters:
     return T2FDParameters(
         frequency_hz=_HF_HZ,
@@ -383,6 +392,7 @@ PARAMETER_FACTORIES: dict[
     QuagiParameters: _quagi,
     PhasedBeamParameters: _phased_beam,
     TerminatedLoopParameters: _terminated_loop,
+    TrappedVerticalParameters: _trapped_vertical,
     T2FDParameters: _t2fd,
     TransmissionLineDoubletParameters: _transmission_line_doublet,
     TrapDipoleParameters: _trap_dipole,
@@ -404,6 +414,7 @@ UNSUPPORTED_PRIMARY_DIMENSION_TYPES: frozenset[type[AntennaDesignParameters]] = 
         QuagiParameters,
         PhasedBeamParameters,
         TerminatedLoopParameters,
+        TrappedVerticalParameters,
         FanDipoleParameters,
         JPoleParameters,
         RingoParameters,

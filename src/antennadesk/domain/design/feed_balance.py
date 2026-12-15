@@ -35,6 +35,7 @@ from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
+from ..antennas.trapped_vertical import TrappedVerticalParameters
 from ..antennas.yagi import YagiParameters
 from ..antennas.zepp import ZeppParameters
 
@@ -70,6 +71,8 @@ def feed_balance(parameters: AntennaDesignParameters) -> FeedBalance:
         return FeedBalance.UNBALANCED if parameters.is_hb9cv else FeedBalance.BALANCED
     if isinstance(parameters, TerminatedLoopParameters):
         return FeedBalance.UNBALANCED if parameters.is_k9ay else FeedBalance.BALANCED
+    if isinstance(parameters, TrappedVerticalParameters):
+        return FeedBalance.UNBALANCED
     if isinstance(parameters, _BALANCED_TYPES):
         return FeedBalance.BALANCED
     if isinstance(parameters, (CustomAntennaParameters, MagneticLoopParameters)):

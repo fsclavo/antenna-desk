@@ -35,9 +35,9 @@ of truth before adding another planning document.
 - [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) — evidence level, promotion history,
   and remaining experimental templates.
 - [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md) — post-freeze
-  family reference packages; Cobweb, Quagi, the CW3 phased beam, and the CW4
-  K9AY/Flag/Pennant loops are accepted and implemented; CW5–CW6 follow before
-  their implementation.
+  family reference packages; Cobweb, Quagi, the CW3 phased beam, the CW4
+  K9AY/Flag/Pennant loops, and the CW5 generic trapped vertical are accepted
+  and implemented; CW6 is the final remaining package.
 - [`CONVERGENCE_STUDY.md`](CONVERGENCE_STUDY.md) — segmentation-density ladder,
   self-consistency verdict thresholds, and CSV fields.
 - [`TOOL_DIALOG_LAYOUT.md`](TOOL_DIALOG_LAYOUT.md) — measured registry for every
@@ -99,6 +99,9 @@ of truth before adding another planning document.
 - [`spikes/terminated-loop-geometry.md`](spikes/terminated-loop-geometry.md) —
   CW4 K9AY/Flag/Pennant geometry, ground-return/base-height decision, forward
   azimuth convention, finite-ground GN 0 limitation, and schema 83 note.
+- [`spikes/trapped-vertical-geometry.md`](spikes/trapped-vertical-geometry.md)
+  — CW5 trapped multiband vertical geometry, ideal-trap conditioning and loss
+  policy, canonical solver QA conditions/deltas, and schema 84 note.
 - [`spikes/dp1-crossed-yagi-spike.md`](spikes/dp1-crossed-yagi-spike.md) — DP1
   crossed-Yagi geometry, port-semantics, and CP-spacing spike.
 - [`spikes/momwire-solver-evaluation.md`](spikes/momwire-solver-evaluation.md) —

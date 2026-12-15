@@ -31,6 +31,7 @@ from ..antennas.transmission_line_doublet import (
 )
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
+from ..antennas.trapped_vertical import TrappedVerticalParameters
 from ..antennas.zepp import ZeppParameters
 from ..simulation.bands import (
     AMATEUR_BANDS,
@@ -218,6 +219,28 @@ def default_band_plan(
             BandEvidence.CURRENT,
             "band.note.terminated_loop",
         )
+    if isinstance(parameters, TrappedVerticalParameters):
+        bands_by_id = {
+            band.name: band
+            for frequency_hz in parameters.band_frequencies_hz
+            if (band := amateur_band_for(frequency_hz)) is not None
+        }
+        selected = tuple(
+            BandSelection(band)
+            for band_id in HF_BAND_IDS
+            if (band := bands_by_id.get(band_id)) is not None
+        )
+        if not selected:
+            plan = _current_band_plan(parameters.band_frequencies_hz[0])
+            evidence = BandEvidence.CURRENT
+        else:
+            plan = BandPlan(selected)
+            evidence = (
+                BandEvidence.PUBLISHED
+                if len(selected) == len(parameters.band_frequencies_hz)
+                else BandEvidence.HEURISTIC
+            )
+        return BandDefault(plan, evidence, "band.note.trapped_vertical")
     if isinstance(parameters, CustomAntennaParameters) and parameters.generator_id == "g5rv":
         return BandDefault(
             _plan_from_ids(G5RV_DEFAULT_BAND_IDS),

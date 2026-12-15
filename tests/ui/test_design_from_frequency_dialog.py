@@ -27,6 +27,11 @@ from antennadesk.domain.antennas.terminated_loop import (
     TerminatedLoopVariant,
     terminated_loop_parameters,
 )
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalParameters,
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiParameters
 from antennadesk.domain.design import DesignIntent, VerticalForm
@@ -376,6 +381,7 @@ def test_changing_an_input_invalidates_the_estimate(qtbot: QtBot) -> None:
         "hexbeam",
         "t2fd",
         "terminated_loop",
+        "trapped_vertical",
     ],
 )
 def test_dialog_estimates_every_supported_family(
@@ -440,3 +446,38 @@ def test_folded_vertical_uses_base_height_and_orientation(qtbot: QtBot) -> None:
     assert isinstance(parameters, FoldedDipoleParameters)
     assert parameters.orientation is DipoleOrientation.VERTICAL
     assert parameters.height_m == pytest.approx(0.4)
+
+
+def test_dialog_preloads_and_estimates_trapped_vertical_bands(qtbot: QtBot) -> None:
+    initial = trapped_vertical_parameters(TrappedVerticalPreset.FOUR_BAND_40_20_15_10)
+    dialog = _dialog(qtbot, initial)
+
+    assert dialog._estimator_type == "trapped_vertical"
+    assert dialog._template_value.text() == "Trapped vertical"
+    assert dialog._trapped_vertical_bands.text() == "7.100, 14.200, 21.200, 28.500"
+    assert dialog._rows["trapped_vertical_bands"][0].isHidden() is False
+    dialog._run_estimate()
+
+    parameters = dialog.estimated_parameters()
+    assert isinstance(parameters, TrappedVerticalParameters)
+    assert parameters.band_frequencies_hz == pytest.approx(initial.band_frequencies_hz)
+    assert parameters.radiator_height_m == pytest.approx(8.3)
+    assert parameters.traps[0].inductance_h == pytest.approx(5.1e-6)
+    assert parameters.traps[0].capacitance_f == pytest.approx(25e-12)
+    assert "4B-W3DZZ" in dialog._warnings.text() or "4B-W3DZZ" in dialog._sources.text()
+
+    dialog._trapped_vertical_bands.setText("7.100, 14.200, 21.200")
+    dialog._run_estimate()
+    heuristic = dialog.estimated_parameters()
+    assert isinstance(heuristic, TrappedVerticalParameters)
+    assert len(heuristic.band_frequencies_hz) == 3
+    assert "no exact" in dialog._warnings.text().lower() or dialog._warnings.text()
+
+
+def test_design_dialog_for_trapped_vertical_rejects_bad_band_text(qtbot: QtBot) -> None:
+    initial = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+    dialog = _dialog(qtbot, initial)
+    dialog._trapped_vertical_bands.setText("7.1, nope")
+
+    with pytest.raises(ValueError):
+        dialog._build_intent()

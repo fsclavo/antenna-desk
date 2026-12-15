@@ -55,6 +55,10 @@ from antennadesk.domain.antennas.terminated_loop import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.wire import Wire
 from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
@@ -288,6 +292,7 @@ def _parameters_for(key: str) -> object:
         "log_periodic": log_periodic_parameters(),
         "discone": discone_parameters(),
         "trap_yagi": trap_yagi_parameters(),
+        "trapped_vertical": trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20),
         "hexbeam": published_hexbeam_parameters(),
         "phased_vertical": phased_vertical_parameters(),
         "quad_beam": quad_beam_parameters(),

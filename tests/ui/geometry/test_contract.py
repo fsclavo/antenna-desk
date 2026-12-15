@@ -63,6 +63,10 @@ from antennadesk.domain.antennas.terminated_loop import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.wire import Wire
 from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiParameters
@@ -748,6 +752,36 @@ def _cases() -> tuple[FamilyCase, ...]:
             ),
         ),
         FamilyCase(
+            "trapped_vertical_two_band",
+            trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20),
+            "trapped_vertical",
+            5,
+            GeometryViewMode.ELEVATION,
+            (
+                "Trapped vertical",
+                "bands 7.100 MHz, 14.200 MHz",
+                "radiator height 7.10 m",
+                "base height 2.00 m",
+                "traps 1",
+                "radials 4",
+            ),
+        ),
+        FamilyCase(
+            "trapped_vertical_four_band",
+            trapped_vertical_parameters(TrappedVerticalPreset.FOUR_BAND_40_20_15_10),
+            "trapped_vertical",
+            5,
+            GeometryViewMode.ELEVATION,
+            (
+                "Trapped vertical",
+                "bands 7.100 MHz, 14.200 MHz, 21.200 MHz, 28.500 MHz",
+                "radiator height 8.30 m",
+                "base height 7.42 m",
+                "traps 1",
+                "radials 4",
+            ),
+        ),
+        FamilyCase(
             "beverage",
             beverage_parameters(frequency_hz=7_100_000.0, length_m=42.0),
             "beverage",
@@ -1037,6 +1071,7 @@ def test_every_domain_antenna_type_has_a_presentation_family() -> None:
         stacked_yagi,
         t2fd,
         terminated_loop,
+        trapped_vertical,
         vertical,
         yagi,
     )
@@ -1062,6 +1097,7 @@ def test_every_domain_antenna_type_has_a_presentation_family() -> None:
         stacked_yagi,
         t2fd,
         terminated_loop,
+        trapped_vertical,
         vertical,
         yagi,
     )

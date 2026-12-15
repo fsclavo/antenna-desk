@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Trapped multiband vertical family, CW5 (2026-12-15).** Added
+  `TrappedVerticalParameters` with generic 2–4 band frequencies, one vertical
+  radiator, ordered ideal parallel RLC traps, radial groups, optional top hat
+  and loading coil, base height, ground, material, and radius. Added the
+  published generic I3RKE 40/20 m and Antentop/K2GU 4B-W3DZZ 40/20/15/10 m
+  presets (exact printed L/C; 4B-W3DZZ base height derived from the 45°
+  counterpoise geometry), schema 84 additive payload with an 83->84 migration,
+  round-trip, and regenerated example container. Added catalog and Change
+  Template routes, inline editor/dialog with band field, trap and radial-group
+  tables, and top-hat/coil controls; trap-aligned multiband simulation spec and
+  band-analysis replanning; reference-scaled/heuristic estimator; family
+  optimizer with SWR/efficiency objectives and no gain/F/B/RDF/pattern
+  objectives; elevation/plan scene with trap/radial/top-hat geometry, semantic
+  dimensions, markers, and radial-span inset; summary/construction reporting
+  and BOM rows; EN/ES help and validation translations; evidence rows/claims;
+  and real `nec2c` two/four-band QA documenting ideal-trap conditioning,
+  segmentation stability, and source-condition deltas. Trap Q/loss, base
+  matching networks, and commercial brand geometry are not modeled and no
+  absolute gain or pattern claim is made. No existing solver default or
+  numerical reference changed.
 - **Terminated receiving-loop family, CW4 (2026-12-15).** Added
   `TerminatedLoopParameters` with the grounded K9AY quasi-delta and the
   ground-independent Flag rectangle and Pennant triangle variants, published

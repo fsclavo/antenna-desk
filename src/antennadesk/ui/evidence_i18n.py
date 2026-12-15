@@ -687,6 +687,34 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
             "ni mediciones absolutas."
         ),
     },
+    "trapped_vertical": {
+        "source": (
+            "L. I3RKE/AC2OG, «Antenna verticale bi-banda (20/40m) trappolata», "
+            "ARI Vittorio Veneto (2020): secciones de 5,1 + 2,0 m, trampa de "
+            "10,3 µH / 12 pF y radiales elevados de 2 x 5,1 m + 2 x 10,4 m; "
+            "I. RK3ZK, Antentop #006 (2004), Figura 5 / 4B-W3DZZ según "
+            "K2GU/ARRL Handbook 1970: secciones de 5,1 + 3,2 m, trampa de "
+            "5,1 µH / 25 pF, 4 contrapesos de 10,5 m a 45° y tablas R/X de MMANA"
+        ),
+        "tolerance": (
+            "±5 % en las dimensiones publicadas de secciones/radiales y en la "
+            "frecuencia resonante de la trampa; valores L/C impresos exactos en "
+            "los presets; ±10 % en R/X solo con la condición documentada del "
+            "solver; ±2 dB de ganancia absoluta es una banda de sensatez solo "
+            "informativa (C)"
+        ),
+        "limitation": (
+            "Las trampas LC paralelas son ideales, sin pérdidas de núcleo/dieléctrico "
+            "ni Q; no se modelan redes comerciales de adaptación de base, líneas "
+            "de 75 Ω, chokes, mástiles ni geometría de marca. El suelo y los "
+            "radiales afectan fuertemente R/X/ROE y el patrón; la altura de base, "
+            "las constantes de suelo y los radios de la fuente están incompletos. "
+            "4B-W3DZZ en 15/10 m está mal adaptada y depende de ATU en la fuente; "
+            "WA1LNQ y las figuras de manuales comerciales son solo contexto. No se "
+            "declara exactitud de ganancia absoluta, patrón, pérdida de trampa ni "
+            "clon comercial (C)."
+        ),
+    },
     "discone": {
         "source": (
             "Cono de hilos radiales inclinados un cuarto de onda con disco "

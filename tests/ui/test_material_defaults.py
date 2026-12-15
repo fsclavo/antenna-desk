@@ -53,6 +53,7 @@ from antennadesk.domain.antennas.transmission_line_doublet import (
 )
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import TrapYagiParameters
+from antennadesk.domain.antennas.trapped_vertical import TrappedVerticalParameters
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
 from antennadesk.domain.antennas.zepp import ZeppParameters
@@ -72,6 +73,7 @@ from antennadesk.ui.dialogs.quagi_dialog import QuagiDialog
 from antennadesk.ui.dialogs.ringo_dialog import RingoDialog
 from antennadesk.ui.dialogs.scv_dialog import ScvDialog
 from antennadesk.ui.dialogs.trap_yagi_dialog import TrapYagiDialog
+from antennadesk.ui.dialogs.trapped_vertical_dialog import TrappedVerticalDialog
 from antennadesk.ui.dialogs.vertical_dialog import VerticalDialog
 from antennadesk.ui.dialogs.yagi_dialog import YagiDialog
 from antennadesk.ui.i18n import Language, Translator
@@ -81,6 +83,7 @@ from antennadesk.ui.units import UnitSystem
 _ALUMINUM_CLASSES = (
     YagiParameters,
     TrapYagiParameters,
+    TrappedVerticalParameters,
     VerticalParameters,
     RingoParameters,
     JPoleParameters,
@@ -148,7 +151,7 @@ def test_template_mapping_covers_every_catalog_entry() -> None:
     catalog_keys = {entry.key for entry in ENTRIES}
 
     assert set(TEMPLATE_MATERIAL_DEFAULTS) == catalog_keys
-    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 52
+    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 53
     assert default_material_for_template("unknown") is COPPER
 
 
@@ -169,6 +172,7 @@ def test_resolver_examples(template_id: str, expected: object) -> None:
 _ALUMINUM_DIALOGS = (
     ("yagi", lambda t, u: YagiDialog(t, u)),
     ("trap_yagi", lambda t, u: TrapYagiDialog(t, u)),
+    ("trapped_vertical", lambda t, u: TrappedVerticalDialog(t, u)),
     ("vertical", lambda t, u: VerticalDialog(t, u)),
     ("ringo", lambda t, u: RingoDialog(t, u)),
     ("j_pole", lambda t, u: JPoleDialog(t, u)),

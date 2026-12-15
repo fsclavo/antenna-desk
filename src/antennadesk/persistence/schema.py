@@ -164,6 +164,12 @@ from ..domain.antennas.trap_yagi import (
     ANTENNA_TYPE_TRAP_YAGI,
     TrapYagiParameters,
 )
+from ..domain.antennas.trapped_vertical import (
+    ANTENNA_TYPE_TRAPPED_VERTICAL,
+    TrappedVerticalParameters,
+    TrappedVerticalRadialGroup,
+    TrappedVerticalTrap,
+)
 from ..domain.antennas.vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
 from ..domain.antennas.wire import Wire
 from ..domain.antennas.yagi import (
@@ -750,6 +756,39 @@ class TerminatedLoopParametersPayload(StrictModel):
     wire_radius_m: float = Field(default=0.001, gt=0.0)
     material: MaterialPayload
     ground: GroundPayload
+
+
+class TrappedVerticalTrapPayload(StrictModel):
+    position_m: float = Field(gt=0.0)
+    inductance_h: float = Field(gt=0.0)
+    capacitance_f: float = Field(gt=0.0)
+    resistance_ohm: float = Field(default=0.0, ge=0.0)
+
+
+class TrappedVerticalRadialGroupPayload(StrictModel):
+    count: int = Field(ge=1, le=128)
+    length_m: float = Field(gt=0.0)
+    angle_deg: float = Field(default=0.0, ge=0.0, lt=360.0)
+    droop_deg: float = Field(default=0.0, ge=0.0, lt=90.0)
+    band_frequency_hz: float | None = Field(default=None, gt=0.0)
+
+
+class TrappedVerticalParametersPayload(StrictModel):
+    band_frequencies_hz: list[float] = Field(min_length=2, max_length=4)
+    radiator_height_m: float = Field(gt=0.0)
+    base_height_m: float = Field(default=0.0, ge=0.0)
+    traps: list[TrappedVerticalTrapPayload] = Field(min_length=1, max_length=3)
+    radial_groups: list[TrappedVerticalRadialGroupPayload] = Field(default_factory=list)
+    wire_radius_m: float = Field(default=0.001, gt=0.0)
+    material: MaterialPayload
+    ground: GroundPayload
+    top_hat_enabled: bool = False
+    top_hat_radius_m: float = Field(default=0.0, ge=0.0)
+    top_hat_wire_count: int = Field(default=0, ge=0, le=32)
+    loading_coil_enabled: bool = False
+    loading_coil_offset_m: float = Field(default=0.0, ge=0.0)
+    loading_coil_inductance_h: float = Field(default=0.0, ge=0.0)
+    loading_coil_resistance_ohm: float = Field(default=0.0, ge=0.0)
 
 
 class LogPeriodicParametersPayload(StrictModel):
@@ -1404,6 +1443,7 @@ ParameterPayload = (
     | QuagiParametersPayload
     | PhasedBeamParametersPayload
     | TerminatedLoopParametersPayload
+    | TrappedVerticalParametersPayload
     | JPoleParametersPayload
     | RingoParametersPayload
     | FlowerPotParametersPayload
@@ -2237,6 +2277,45 @@ def _terminated_loop_parameters_from_domain(
         wire_radius_m=value.wire_radius_m,
         material=_material_from_domain(value.material),
         ground=_ground_from_domain(value.ground),
+    )
+
+
+def _trapped_vertical_parameters_from_domain(
+    value: TrappedVerticalParameters,
+) -> TrappedVerticalParametersPayload:
+    return TrappedVerticalParametersPayload(
+        band_frequencies_hz=list(value.band_frequencies_hz),
+        radiator_height_m=value.radiator_height_m,
+        base_height_m=value.base_height_m,
+        traps=[
+            TrappedVerticalTrapPayload(
+                position_m=trap.position_m,
+                inductance_h=trap.inductance_h,
+                capacitance_f=trap.capacitance_f,
+                resistance_ohm=trap.resistance_ohm,
+            )
+            for trap in value.traps
+        ],
+        radial_groups=[
+            TrappedVerticalRadialGroupPayload(
+                count=group.count,
+                length_m=group.length_m,
+                angle_deg=group.angle_deg,
+                droop_deg=group.droop_deg,
+                band_frequency_hz=group.band_frequency_hz,
+            )
+            for group in value.radial_groups
+        ],
+        wire_radius_m=value.wire_radius_m,
+        material=_material_from_domain(value.material),
+        ground=_ground_from_domain(value.ground),
+        top_hat_enabled=value.top_hat_enabled,
+        top_hat_radius_m=value.top_hat_radius_m,
+        top_hat_wire_count=value.top_hat_wire_count,
+        loading_coil_enabled=value.loading_coil_enabled,
+        loading_coil_offset_m=value.loading_coil_offset_m,
+        loading_coil_inductance_h=value.loading_coil_inductance_h,
+        loading_coil_resistance_ohm=value.loading_coil_resistance_ohm,
     )
 
 
@@ -3699,6 +3778,45 @@ def _terminated_loop_parameters_to_domain(
     )
 
 
+def _trapped_vertical_parameters_to_domain(
+    value: TrappedVerticalParametersPayload,
+) -> TrappedVerticalParameters:
+    return TrappedVerticalParameters(
+        band_frequencies_hz=tuple(value.band_frequencies_hz),
+        radiator_height_m=value.radiator_height_m,
+        base_height_m=value.base_height_m,
+        traps=tuple(
+            TrappedVerticalTrap(
+                position_m=trap.position_m,
+                inductance_h=trap.inductance_h,
+                capacitance_f=trap.capacitance_f,
+                resistance_ohm=trap.resistance_ohm,
+            )
+            for trap in value.traps
+        ),
+        radial_groups=tuple(
+            TrappedVerticalRadialGroup(
+                count=group.count,
+                length_m=group.length_m,
+                angle_deg=group.angle_deg,
+                droop_deg=group.droop_deg,
+                band_frequency_hz=group.band_frequency_hz,
+            )
+            for group in value.radial_groups
+        ),
+        wire_radius_m=value.wire_radius_m,
+        material=_material_to_domain(value.material),
+        ground=_ground_to_domain(value.ground),
+        top_hat_enabled=value.top_hat_enabled,
+        top_hat_radius_m=value.top_hat_radius_m,
+        top_hat_wire_count=value.top_hat_wire_count,
+        loading_coil_enabled=value.loading_coil_enabled,
+        loading_coil_offset_m=value.loading_coil_offset_m,
+        loading_coil_inductance_h=value.loading_coil_inductance_h,
+        loading_coil_resistance_ohm=value.loading_coil_resistance_ohm,
+    )
+
+
 def _hexbeam_parameters_to_domain(
     value: HexbeamParametersPayload,
 ) -> HexbeamParameters:
@@ -4288,6 +4406,15 @@ _PARAMETER_PAYLOAD_REGISTRATIONS: tuple[_ParameterPayloadRegistration, ...] = (
         _terminated_loop_parameters_from_domain,
         lambda payload, _antenna_type: _terminated_loop_parameters_to_domain(payload),
         _constant_antenna_type(ANTENNA_TYPE_TERMINATED_LOOP),
+    ),
+    _variant_registration(
+        TrappedVerticalParameters,
+        TrappedVerticalParametersPayload,
+        "trapped vertical",
+        (ANTENNA_TYPE_TRAPPED_VERTICAL,),
+        _trapped_vertical_parameters_from_domain,
+        lambda payload, _antenna_type: _trapped_vertical_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_TRAPPED_VERTICAL),
     ),
     _variant_registration(
         JPoleParameters,

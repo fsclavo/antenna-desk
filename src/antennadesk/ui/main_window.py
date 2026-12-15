@@ -203,6 +203,7 @@ from ..domain.antennas.transmission_line_doublet import (
 )
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
+from ..domain.antennas.trapped_vertical import TrappedVerticalParameters
 from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.yagi import (
     YagiParameters,
@@ -413,6 +414,7 @@ from .widgets.terminated_loop_form import TerminatedLoopForm
 from .widgets.transmission_line_doublet_form import TransmissionLineDoubletForm
 from .widgets.trap_dipole_form import TrapDipoleForm
 from .widgets.trap_yagi_form import TrapYagiForm
+from .widgets.trapped_vertical_form import TrappedVerticalForm
 from .widgets.vertical_form import VerticalForm
 from .widgets.workflow_panel import NextStepPanel
 from .widgets.yagi_form import YagiForm
@@ -1090,6 +1092,18 @@ class MainWindow(QMainWindow):
         self._terminated_loop_scroll.setMinimumWidth(340)
         self._terminated_loop_scroll.setMaximumWidth(520)
 
+        self._trapped_vertical_form = TrappedVerticalForm(
+            self._translator,
+            self._unit_system,
+            parent=self,
+        )
+        self._trapped_vertical_form.changed.connect(self._on_form_changed)
+        self._trapped_vertical_scroll = QScrollArea(self)
+        self._trapped_vertical_scroll.setWidgetResizable(True)
+        self._trapped_vertical_scroll.setWidget(self._trapped_vertical_form)
+        self._trapped_vertical_scroll.setMinimumWidth(340)
+        self._trapped_vertical_scroll.setMaximumWidth(560)
+
         self._log_periodic_form = LogPeriodicForm(
             self._translator,
             self._unit_system,
@@ -1282,6 +1296,11 @@ class MainWindow(QMainWindow):
                 self._terminated_loop_form,
                 base_max_width=520,
             ),
+            form_panel(
+                self._trapped_vertical_scroll,
+                self._trapped_vertical_form,
+                base_max_width=560,
+            ),
         )
         self._form_panels = panels
         self._form_registry: dict[type[AntennaDesignParameters], FormPanel] = {
@@ -1320,6 +1339,7 @@ class MainWindow(QMainWindow):
             QuagiParameters: panels[30],
             PhasedBeamParameters: panels[31],
             TerminatedLoopParameters: panels[32],
+            TrappedVerticalParameters: panels[33],
         }
         self._update_form_panel_widths()
         self._form_bindings = self._build_form_bindings()
@@ -4027,6 +4047,12 @@ class MainWindow(QMainWindow):
         """Rebuild segmentation for a different band plan."""
 
         model = design.antenna
+        if isinstance(design.parameters, TrappedVerticalParameters):
+            return replace(
+                spec,
+                frequency_plan=frequency_plan,
+                pattern_frequencies_hz=(),
+            )
         segmentation = SegmentationPolicy(min_segments_per_wire=3)
         if isinstance(design.parameters, CustomAntennaParameters) and (
             design.parameters.generator_id in {"g5rv", "zs6bkw"}
@@ -4246,6 +4272,12 @@ class MainWindow(QMainWindow):
                         design.parameters,
                         active_cobweb_band=selection.band.name,
                     ),
+                    timeout_s=float(self._solver_timeout.value()),
+                )
+            elif isinstance(design.parameters, TrappedVerticalParameters):
+                spec = replace(
+                    self._typed_simulation_spec(design.parameters),
+                    frequency_plan=selection.frequency_plan,
                     timeout_s=float(self._solver_timeout.value()),
                 )
             else:
@@ -4726,6 +4758,8 @@ class MainWindow(QMainWindow):
             self._phased_beam_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, TerminatedLoopParameters):
             self._terminated_loop_form.mark_starting_dimensions_pristine()
+        elif isinstance(parameters, TrappedVerticalParameters):
+            self._trapped_vertical_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, HexbeamParameters):
             self._hexbeam_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, DisconeParameters):
@@ -6535,6 +6569,13 @@ class MainWindow(QMainWindow):
                     termination_reactance_ohm=previous.termination_reactance_ohm,
                     transformer_ratio=previous.transformer_ratio,
                 )
+        elif isinstance(previous, TrappedVerticalParameters) and isinstance(
+            estimated, TrappedVerticalParameters
+        ):
+            updates["base_height_m"] = max(
+                previous.base_height_m,
+                estimated.base_height_m,
+            )
         elif isinstance(previous, YagiParameters) and isinstance(estimated, YagiParameters):
             updates["driven_index"] = previous.driven_index
             updates["driven_folded"] = previous.driven_folded

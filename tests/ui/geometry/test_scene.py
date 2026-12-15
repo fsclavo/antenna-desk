@@ -45,6 +45,10 @@ from antennadesk.domain.antennas.terminated_loop import (
     terminated_loop_parameters,
 )
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
+from antennadesk.domain.antennas.trapped_vertical import (
+    TrappedVerticalPreset,
+    trapped_vertical_parameters,
+)
 from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiParameters
 from antennadesk.ui.geometry.builder import build_scene, effective_antenna_type
 from antennadesk.ui.geometry.views import GeometryViewMode, recommended_view
@@ -1634,3 +1638,57 @@ def test_flag_and_pennant_scenes_have_no_ground_return_wire() -> None:
                 GeometryViewMode.PLAN,
             ).summary
         )
+
+
+def test_trapped_vertical_elevation_shows_traps_radials_and_heights() -> None:
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+    scene = _scene(parameters, "trapped_vertical", GeometryViewMode.ELEVATION)
+
+    assert len([polyline for polyline in scene.polylines if polyline.role == "wire"]) == 5
+    assert any(marker.kind == "feed" for marker in scene.markers)
+    assert any(marker.kind == "load" for marker in scene.markers)
+    labels = {dimension.label for dimension in scene.dimensions}
+    assert "Radiator height" in labels
+    assert "Base height" in labels
+    assert "Trap position" in labels
+    assert "Top height" in labels or "top height" in labels
+    assert "Trapped vertical" in scene.summary
+    assert "bands 7.100 MHz, 14.200 MHz" in scene.summary
+    assert "radiator height 7.10 m" in scene.summary
+    assert "traps 1" in scene.summary
+    assert "radials 4" in scene.summary
+    assert any(inset.label == "top view" and inset.dimensions for inset in scene.insets)
+    assert any("ideal parallel LC trap markers" in note for note in scene.notes)
+
+
+def test_trapped_vertical_four_band_plan_is_edge_on_with_radial_span_inset() -> None:
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.FOUR_BAND_40_20_15_10)
+    plan = _scene(parameters, "trapped_vertical", GeometryViewMode.PLAN)
+
+    assert "top view: vertical plane is edge-on" in plan.summary
+    assert plan.insets
+    radial_dimensions = [dimension for inset in plan.insets for dimension in inset.dimensions]
+    assert radial_dimensions
+    assert any("span" in dimension.text for dimension in radial_dimensions)
+    assert any(dimension.label == "Radial length" for dimension in radial_dimensions)
+
+
+def test_trapped_vertical_top_hat_and_loading_coil_scene() -> None:
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+    parameters = replace(
+        parameters,
+        top_hat_enabled=True,
+        top_hat_radius_m=0.75,
+        top_hat_wire_count=4,
+        loading_coil_enabled=True,
+        loading_coil_offset_m=1.0,
+        loading_coil_inductance_h=10e-6,
+    )
+    scene = _scene(parameters, "trapped_vertical", GeometryViewMode.ELEVATION)
+
+    assert len([polyline for polyline in scene.polylines if polyline.role == "wire"]) == 9
+    assert len([marker for marker in scene.markers if marker.kind == "load"]) == 2
+    assert "top hat" in scene.summary
+    assert "loading coil" in scene.summary
+    assert any(dimension.label == "Coil height above base" for dimension in scene.dimensions)
+    assert any(dimension.label == "Hat radius" for dimension in scene.dimensions)

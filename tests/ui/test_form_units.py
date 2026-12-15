@@ -47,6 +47,7 @@ from antennadesk.ui.widgets.transmission_line_doublet_form import (
 )
 from antennadesk.ui.widgets.trap_dipole_form import TrapDipoleForm
 from antennadesk.ui.widgets.trap_yagi_form import TrapYagiForm
+from antennadesk.ui.widgets.trapped_vertical_form import TrappedVerticalForm
 from antennadesk.ui.widgets.vertical_form import VerticalForm
 from antennadesk.ui.widgets.yagi_form import YagiForm
 from antennadesk.ui.widgets.zepp_form import ZeppForm
@@ -156,6 +157,10 @@ FORMS = (
     (
         TerminatedLoopForm,
         ("_width", "_bottom_height", "_top_height", "_side_height"),
+    ),
+    (
+        TrappedVerticalForm,
+        ("_radiator_height", "_base_height", "_top_hat_radius", "_coil_offset"),
     ),
     (
         TransmissionLineDoubletForm,

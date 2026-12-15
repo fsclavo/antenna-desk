@@ -672,6 +672,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         quagi,
         ringo,
         terminated_loop,
+        trapped_vertical,
         vertical,
         yagi,
     )
@@ -691,6 +692,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         quagi,
         ringo,
         terminated_loop,
+        trapped_vertical,
         vertical,
         yagi,
     )
@@ -732,6 +734,28 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         ("terminated_loop", 1_825_000.0, {}),
         ("terminated_loop", 3_505_000.0, {"terminated_loop_variant": "flag"}),
         ("terminated_loop", 1_825_000.0, {"terminated_loop_variant": "pennant"}),
+        (
+            "trapped_vertical",
+            7_100_000.0,
+            {"trapped_vertical_bands_hz": (7_100_000.0, 14_200_000.0)},
+        ),
+        (
+            "trapped_vertical",
+            7_100_000.0,
+            {
+                "trapped_vertical_bands_hz": (
+                    7_100_000.0,
+                    14_200_000.0,
+                    21_200_000.0,
+                    28_500_000.0,
+                )
+            },
+        ),
+        (
+            "trapped_vertical",
+            7_100_000.0,
+            {"trapped_vertical_bands_hz": (7_100_000.0, 14_200_000.0, 21_200_000.0)},
+        ),
     ],
 )
 def test_every_supported_estimator_produces_a_valid_antenna(
@@ -941,6 +965,7 @@ def test_estimator_type_for_the_current_template() -> None:
     phased_beam = estimate_intent(_intent("phased_beam", 28_500_000.0)).parameters
     hexbeam = estimate_intent(_intent("hexbeam")).parameters
     terminated_loop = estimate_intent(_intent("terminated_loop", 1_825_000.0)).parameters
+    trapped_vertical = estimate_intent(_intent("trapped_vertical", 7_100_000.0)).parameters
 
     assert estimator_type_for(ringo) == "ringo"
     assert estimator_type_for(flower_pot) == "flower_pot"
@@ -950,12 +975,14 @@ def test_estimator_type_for_the_current_template() -> None:
     assert estimator_type_for(phased_beam) == "phased_beam"
     assert estimator_type_for(hexbeam) == "hexbeam"
     assert estimator_type_for(terminated_loop) == "terminated_loop"
+    assert estimator_type_for(trapped_vertical) == "trapped_vertical"
     assert supports_estimation(ringo) is True
     assert supports_estimation(quad_beam) is True
     assert supports_estimation(quagi) is True
     assert supports_estimation(phased_beam) is True
     assert supports_estimation(hexbeam) is True
     assert supports_estimation(terminated_loop) is True
+    assert supports_estimation(trapped_vertical) is True
 
 
 def test_loaded_vertical_has_no_frequency_first_estimator() -> None:

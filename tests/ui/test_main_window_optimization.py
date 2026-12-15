@@ -1184,3 +1184,67 @@ def test_rejecting_the_optimizer_does_not_start_a_simulation(
 
     assert calls == []
     window._dirty = False
+
+
+def test_optimize_trapped_vertical_applies_to_the_inline_form(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from main_window_support import use_parameters
+
+    from antennadesk.domain.antennas.trapped_vertical import (
+        TrappedVerticalParameters,
+        TrappedVerticalPreset,
+        trapped_vertical_parameters,
+    )
+    from antennadesk.domain.optimization.registry import optimizer_availability
+
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+    availability = optimizer_availability(parameters)
+    assert availability.available is True
+    use_parameters(window, parameters)
+    optimized = replace(
+        parameters,
+        radiator_height_m=parameters.radiator_height_m * 1.02,
+        traps=(replace(parameters.traps[0], position_m=parameters.traps[0].position_m * 1.01),),
+        radial_groups=(
+            replace(parameters.radial_groups[0], count=3),
+            parameters.radial_groups[1],
+        ),
+    )
+    captured: dict[str, object] = {}
+
+    class FakeFamilyOptimizationDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            captured["band_plan_bands"] = kwargs.get("band_plan_bands")
+            captured["base_spec"] = args[4]
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def selected_parameters(self) -> object:
+            return optimized
+
+    monkeypatch.setattr(
+        optimization_actions_module,
+        "FamilyOptimizationDialog",
+        FakeFamilyOptimizationDialog,
+    )
+    monkeypatch.setattr(window, "simulate", lambda: None)
+
+    assert window._optimize_action.isEnabled() is True
+    window.optimize_current_design()
+    window._dirty = False
+
+    assert captured["band_plan_bands"] == 2
+    assert window._project is not None
+    stored = window._project.designs[0].parameters
+    assert isinstance(stored, TrappedVerticalParameters)
+    assert stored.radiator_height_m == pytest.approx(optimized.radiator_height_m, abs=0.002)
+    assert stored.traps[0].position_m == pytest.approx(optimized.traps[0].position_m, abs=0.002)
+    assert stored.radial_groups[0].count == 3
+    applied = window._trapped_vertical_form.parameters()
+    assert applied.radiator_height_m == pytest.approx(optimized.radiator_height_m, abs=0.002)
+    assert applied.radial_groups[0].count == 3

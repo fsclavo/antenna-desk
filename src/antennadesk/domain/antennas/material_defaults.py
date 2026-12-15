@@ -14,6 +14,7 @@ _ALUMINUM_TEMPLATES = frozenset(
         "trap_yagi",
         "log_periodic",
         "vertical",
+        "trapped_vertical",
         "ringo",
         "j_pole",
         "slim_jim",

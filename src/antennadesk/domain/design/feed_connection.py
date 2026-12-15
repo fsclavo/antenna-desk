@@ -59,6 +59,7 @@ from ..antennas.terminated_loop import TerminatedLoopParameters
 from ..antennas.transmission_line_doublet import TransmissionLineDoubletParameters
 from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
+from ..antennas.trapped_vertical import TrappedVerticalParameters
 from ..antennas.vertical import VerticalParameters
 from ..antennas.yagi import YagiMatchType, YagiParameters
 from ..antennas.zepp import ZeppParameters
@@ -259,6 +260,11 @@ def _facts(
         not_modeled.append(
             "The termination resistor/reactance is an ideal series load; "
             "transformer, choke, relay, feed line, and ground rod are idealized"
+        )
+    if isinstance(parameters, TrappedVerticalParameters):
+        not_modeled.append(
+            "Parallel LC traps are ideal loads; commercial base matching, "
+            "trap Q/loss, choke, and mast coupling are not modeled"
         )
     if topology is FeedTopology.UNKNOWN:
         not_modeled.append("The physical center/shield assignment is not classified")
@@ -529,7 +535,15 @@ def _classify(
             None,
         )
 
-    if isinstance(parameters, (VerticalParameters, InvertedLParameters, RingoParameters)):
+    if isinstance(
+        parameters,
+        (
+            VerticalParameters,
+            InvertedLParameters,
+            RingoParameters,
+            TrappedVerticalParameters,
+        ),
+    ):
         return (
             FeedTopology.BASE_FED_VERTICAL,
             FeedInterface.DIRECT_COAX,

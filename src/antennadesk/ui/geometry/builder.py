@@ -139,6 +139,12 @@ from ...domain.antennas.trap_dipole import (
     TrapDipoleParameters,
 )
 from ...domain.antennas.trap_yagi import ANTENNA_TYPE_TRAP_YAGI, TrapYagiParameters
+from ...domain.antennas.trapped_vertical import (
+    ANTENNA_TYPE_TRAPPED_VERTICAL,
+    TRAPPED_VERTICAL_RADIAL_PREFIX,
+    TRAPPED_VERTICAL_RADIATOR_ID,
+    TrappedVerticalParameters,
+)
 from ...domain.antennas.vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
 from ...domain.antennas.wire import Wire
 from ...domain.antennas.yagi import ANTENNA_TYPE_YAGI, YagiMatchType, YagiParameters
@@ -204,6 +210,7 @@ _TYPE_KEYS: dict[str, str] = {
     ANTENNA_TYPE_QUAGI: "catalog.quagi",
     ANTENNA_TYPE_PHASED_BEAM: "catalog.zl_special",
     ANTENNA_TYPE_TERMINATED_LOOP: "catalog.k9ay",
+    ANTENNA_TYPE_TRAPPED_VERTICAL: "catalog.trapped_vertical",
     ANTENNA_TYPE_TRAP_DIPOLE: "catalog.trap_dipole",
     ANTENNA_TYPE_T2FD: "catalog.t2fd",
     ANTENNA_TYPE_G5RV: "catalog.g5rv",
@@ -2723,6 +2730,151 @@ def _add_terminated_loop_dimensions(
         notes.append(translator.t("geometry.vertical_plane_edge_on"))
 
 
+def _add_trapped_vertical_dimensions(
+    model: AntennaModel,
+    parameters: TrappedVerticalParameters | None,
+    factory: _Factory,
+    dimensions: list[Dimension],
+    insets: list[SceneInset],
+    notes: list[str],
+    translator: Translator,
+) -> None:
+    if parameters is None:
+        return
+    notes.append(translator.t("trapped_vertical.geometry_note"))
+    radiator = model.wire_by_id(TRAPPED_VERTICAL_RADIATOR_ID)
+    base = radiator.start
+    if factory.projection.vertical:
+        base_scene = factory.project(base)
+        x = base_scene.x_m
+        dimensions.append(
+            factory.vertical_dimension(
+                x,
+                parameters.base_height_m,
+                parameters.top_height_m,
+                parameters.radiator_height_m,
+                side="left",
+                priority=85,
+                label=translator.t("trapped_vertical.radiator_height"),
+            )
+        )
+        if parameters.base_height_m > 1e-6:
+            dimensions.append(
+                factory.vertical_dimension(
+                    x,
+                    0.0,
+                    parameters.base_height_m,
+                    parameters.base_height_m,
+                    side="left",
+                    priority=75,
+                    label=translator.t("field.base_height"),
+                )
+            )
+        dimensions.append(
+            factory.vertical_dimension(
+                x,
+                0.0,
+                parameters.top_height_m,
+                parameters.top_height_m,
+                side="right",
+                priority=70,
+                label=translator.t("geometry.top_height"),
+            )
+        )
+        for index, trap in enumerate(parameters.traps, start=1):
+            point = _wire_point(radiator, trap.position_m / radiator.length_m)
+            dimensions.append(
+                factory.dimension(
+                    base,
+                    point,
+                    trap.position_m,
+                    side="left" if index % 2 else "right",
+                    priority=80 - index,
+                    label=translator.t("trapped_vertical.trap_position"),
+                )
+            )
+        if parameters.top_hat_enabled:
+            top_hat = next(
+                (
+                    wire
+                    for wire in model.wires
+                    if wire.id.startswith("trapped-vertical-top-hat-")
+                    and factory.project(wire.start).distance_to(factory.project(wire.end)) > 1e-9
+                ),
+                None,
+            )
+            if top_hat is not None:
+                dimensions.append(
+                    factory.dimension(
+                        top_hat.start,
+                        top_hat.end,
+                        parameters.top_hat_radius_m,
+                        side="above",
+                        priority=72,
+                        label=translator.t("vertical.top_hat_radius"),
+                    )
+                )
+        if parameters.loading_coil_enabled and parameters.loading_coil_offset_m > 1e-6:
+            coil_point = _wire_point(
+                radiator,
+                parameters.loading_coil_offset_m / radiator.length_m,
+            )
+            dimensions.append(
+                factory.dimension(
+                    base,
+                    coil_point,
+                    parameters.loading_coil_offset_m,
+                    side="right",
+                    priority=65,
+                    label=translator.t("vertical.loading_coil_offset"),
+                )
+            )
+    else:
+        notes.append(translator.t("geometry.vertical_plane_edge_on"))
+    if parameters.radial_groups:
+        radial = next(
+            (wire for wire in model.wires if wire.id.startswith(TRAPPED_VERTICAL_RADIAL_PREFIX)),
+            None,
+        )
+        if radial is not None:
+            horizontal_span = math.hypot(
+                radial.end.x_m - radial.start.x_m,
+                radial.end.y_m - radial.start.y_m,
+            )
+            if horizontal_span > 1e-9:
+                group = parameters.radial_groups[0]
+                text = (
+                    translator.t(
+                        "geometry.radial_span",
+                        value=_format_length(
+                            horizontal_span,
+                            translator,
+                            factory.display_units,
+                        ),
+                    )
+                    if group.droop_deg > 0.0
+                    else _format_length(horizontal_span, translator, factory.display_units)
+                )
+                radial_dimensions = (
+                    Dimension(
+                        start=ScenePoint(radial.start.x_m, radial.start.y_m),
+                        end=ScenePoint(radial.end.x_m, radial.end.y_m),
+                        text=text,
+                        side="below",
+                        priority=80,
+                        label=translator.t("trapped_vertical.radial_length"),
+                    ),
+                )
+                insets.append(
+                    _plan_inset(
+                        model,
+                        translator,
+                        factory.display_units,
+                        radial_dimensions,
+                    )
+                )
+
+
 def _add_log_periodic_dimensions(
     model: AntennaModel,
     parameters: LogPeriodicParameters | None,
@@ -5069,6 +5221,49 @@ def _summary(
                 f"{_format_length(height_m, translator, display_units)}",
             ]
         )
+    elif isinstance(parameters, TrappedVerticalParameters) or (
+        antenna_type == ANTENNA_TYPE_TRAPPED_VERTICAL
+    ):
+        if isinstance(parameters, TrappedVerticalParameters):
+            bands_text = ", ".join(
+                f"{frequency / 1e6:.3f} MHz" for frequency in parameters.band_frequencies_hz
+            )
+            radiator_height = parameters.radiator_height_m
+            base_height = parameters.base_height_m
+            trap_count = len(parameters.traps)
+            radial_count = parameters.radial_count
+        else:
+            bands_text = f"{model.design_frequency_hz / 1e6:.3f} MHz"
+            radiator_height = max_z - min_z
+            base_height = min_z
+            trap_count = len(model.loads)
+            radial_count = sum(
+                1 for wire in model.wires if wire.id.startswith(TRAPPED_VERTICAL_RADIAL_PREFIX)
+            )
+        parts.extend(
+            [
+                f"{translator.t('trapped_vertical.bands_short').lower()} {bands_text}",
+                f"{translator.t('trapped_vertical.radiator_height').lower()} "
+                f"{_format_length(radiator_height, translator, display_units)}",
+                f"{translator.t('field.base_height').lower()} "
+                f"{_format_length(base_height, translator, display_units)}",
+                f"{translator.t('geometry.traps').lower()} {trap_count}",
+                f"{translator.t('geometry.radials').lower()} {radial_count}",
+            ]
+        )
+        if isinstance(parameters, TrappedVerticalParameters):
+            if parameters.loading_coil_enabled:
+                parts.append(
+                    f"{translator.t('vertical.loading_coil').lower()} "
+                    f"{parameters.loading_coil_inductance_h * 1e6:.3f} µH @ "
+                    f"{_format_length(parameters.loading_coil_offset_m, translator, display_units)}"
+                )
+            if parameters.top_hat_enabled:
+                parts.append(
+                    f"{translator.t('vertical.top_hat').lower()} "
+                    f"{parameters.top_hat_wire_count} x "
+                    f"{_format_length(parameters.top_hat_radius_m, translator, display_units)}"
+                )
     elif isinstance(parameters, VerticalParameters) or antenna_type == ANTENNA_TYPE_VERTICAL:
         if isinstance(parameters, VerticalParameters):
             height_m = parameters.height_m
@@ -5499,6 +5694,16 @@ def build_scene(
             parameters if isinstance(parameters, PhasedVerticalParameters) else None,
             factory,
             dimensions,
+            notes,
+            translator,
+        )
+    elif effective_type == ANTENNA_TYPE_TRAPPED_VERTICAL:
+        _add_trapped_vertical_dimensions(
+            model,
+            parameters if isinstance(parameters, TrappedVerticalParameters) else None,
+            factory,
+            dimensions,
+            insets,
             notes,
             translator,
         )

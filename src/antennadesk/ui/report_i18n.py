@@ -1608,4 +1608,11 @@ REPORT_SPANISH: dict[str, str] = {
     "Pennant": "Pennant",
     "inductive": "inductiva",
     "capacitive": "capacitiva",
+    "Trapped vertical": "Vertical con trampas",
+    "Traps": "Trampas",
+    "Total radial wire": "Hilo total de radiales",
+    "direct 50 Ω base feed": "alimentación de base directa de 50 Ω",
+    "direct 50 Ω base feed; commercial base matching not modeled": "alimentación de base directa de 50 Ω; adaptación comercial de base no modelada",  # noqa: E501
+    "ideal parallel LC traps (no Q/loss); ground and radials strongly affect match; 4B-W3DZZ 15/10 m is poorly matched in the source; gain/pattern not claimed": "trampas LC paralelas ideales (sin Q/pérdidas); suelo y radiales afectan fuertemente la adaptación; el 4B-W3DZZ en 15/10 m está mal adaptado en la fuente; no se declara ganancia/patrón",  # noqa: E501
+    "Install a {height} m vertical radiator with its base {base} m above ground. Place the ideal parallel LC trap(s) at {traps}. Radial schedule: {radials}. Feed the base directly at 50 Ω; a commercial base matching network is not modeled. Trap Q/loss, trap thermal ratings, choke/mast coupling, and brand-specific geometry are not modeled. Verify per-band SWR and resonance with the solver or band analysis; the published 4B-W3DZZ reference is poorly matched on 15/10 m and needs an ATU.": "Instalá un radiador vertical de {height} m con la base a {base} m sobre el suelo. Colocá la(s) trampa(s) LC paralela(s) ideal(es) en {traps}. Calendario de radiales: {radials}. Alimentá la base directamente a 50 Ω; no se modela una red comercial de adaptación de base. No se modelan Q/pérdidas de trampa, potencia térmica de trampas, acoplamiento con choke/mástil ni geometría de marca. Verificá ROE y resonancia por banda con el solver o el análisis de bandas; la referencia publicada 4B-W3DZZ está mal adaptada en 15/10 m y requiere ATU.",  # noqa: E501
 }

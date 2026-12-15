@@ -1021,6 +1021,13 @@ documented 0.31 λ wire-size upper bound (the printed 85 ft wire is 0.3029 λ at
 
 ## CW5 — Trapped multiband vertical (generic 2–4 band; ideal traps) — accepted 2026-12-15
 
+Implemented 2026-12-15 at schema 84 with `TrappedVerticalParameters`,
+`TrappedVerticalTrap`, `TrappedVerticalRadialGroup`, generic presets
+`two_band_40_20` and `four_band_40_20_15_10`, trap-aligned simulation specs,
+reference-scaled/heuristic estimator, family optimizer, catalog/editor,
+elevation scene/reporting, evidence/claims, and real `nec2c` QA; see
+[`spikes/trapped-vertical-geometry.md`](spikes/trapped-vertical-geometry.md).
+
 ### Identity and scope
 
 A generic vertical HF antenna with one or more parallel LC traps along a

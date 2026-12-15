@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, and CW4 K9AY/Flag/Pennant are done; the CW5 trapped multiband vertical reference package is accepted 2026-12-15 and CW6 awaits its reference package.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 K9AY/Flag/Pennant, and CW5 trapped multiband vertical are done; CW6 awaits its reference package.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10376,7 +10376,7 @@ does not change the solver, container format, or numerical-reference policy.
 | CW2 | Quagi | 2 m 7/8-element; 432 MHz 15-element | M | P1 | CW0; CW1 | A/B for measured gain; B for F/B/SWR/pattern |
 | CW3 | Phased 2-element beam | ZL Special primary; HB9CV variant with feed limitation | M-L | P2 | CW2; G2 | B for ZL Special; C for HB9CV feed |
 | CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | CW3 | B/A for pattern/RDF/null; C for absolute gain | done 2026-12-15 |
-| CW5 | Trapped multiband vertical | generic 2-4 band; ideal traps; radial screen | L-XL | P3 | CW4 | B/C for SWR/R/X; C for gain/pattern/trap loss |
+| CW5 | Trapped multiband vertical | generic 2-4 band; ideal traps; radial screen | L-XL | P3 | CW4 | B/C for SWR/R/X; C for gain/pattern/trap loss | done 2026-12-15 |
 | CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M-L | P3 | CW5 | B/A for CP/AR/gain; C for harness |
 
 **Common family DoD.** Every CW1-CW6 family must include:
@@ -10430,8 +10430,8 @@ packages are complete and accepted in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md); the CW3 ZL Special /
 HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
 accepted and implemented 2026-12-15 (schema 83); the CW5 trapped multiband
-vertical package is accepted 2026-12-15; the CW6 package is added before its
-family starts.
+vertical package is accepted and implemented 2026-12-15 (schema 84); the CW6
+package is added before its family starts.
 
 **Result (CW5 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the I3RKE two-band 40/20 m constructed/tuned vertical (lower 5.1 m,
@@ -10707,9 +10707,30 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
   reference height); transformer/choke (ideal transformer, limitation);
   noise/preamp (out of scope); absolute gain (C).
 
-### CW5 - Trapped multiband vertical (P3, L-XL)
+### CW5 - Trapped multiband vertical (P3, L-XL) — done 2026-12-15
 
-- **Status:** reference package accepted 2026-12-15; implementation is next.
+- **Implementation:** schema 84 adds the additive `TrappedVerticalParameters`
+  payload with an 83->84 migration, round-trip, and regenerated example
+  container. The generic 2–4 band model stores one radiator, ordered ideal
+  parallel RLC traps, radial groups, optional top hat and series loading coil,
+  base height, ground, radius, and material, with generic presets
+  `two_band_40_20` (I3RKE 5.1 + 2.0 m, 10.3 µH / 12 pF, elevated radials) and
+  `four_band_40_20_15_10` (Antentop/K2GU 4B-W3DZZ 5.1 + 3.2 m, 5.1 µH / 25 pF,
+  4 × 10.5 m 45° counterpoises with derived base height). The catalog and
+  Change Template routes, inline editor/dialog with band, trap, and radial
+  tables plus top-hat/coil controls, trap-aligned multiband simulation spec and
+  band-analysis replanning, elevation/plan scene with radial-span inset,
+  report/construction builders and BOM trap/coil rows, reference-scaled
+  heuristic estimator with exact printed L/C, family optimizer with
+  band-center/operating SWR and efficiency objectives (gain/F/B/RDF/pattern
+  objectives unavailable), EN/ES help/validation, evidence rows/claims, and
+  real `nec2c` two/four-band QA are implemented. Trap Q/loss, commercial base
+  matching networks, and brand geometry are not modeled; source-condition
+  delta and ideal-trap segmentation QA are recorded in
+  [`spikes/trapped-vertical-geometry.md`](spikes/trapped-vertical-geometry.md).
+  No solver default or existing-family numerical reference changed.
+- **Status:** done 2026-12-15 at schema 84; 0.25.0 remains the published
+  release.
 - **Goal/gap:** common commercial multiband vertical category; no trap
   vertical family.
 - **Scope/variants:** confirmed generic 2-4 band vertical with ideal parallel
@@ -10892,19 +10913,19 @@ decision:
 
 ## Current baseline
 
-- Schema: **83**; container version 2 (container v1 is read-compatible).
-- Full gate: **6,482 passed, 1 skipped** on 2026-12-15 after CW4 terminated
-  loops at schema 83 (additive `TerminatedLoopParameters` payload and 82->83
-  migration, K9AY/Flag/Pennant presets, catalog/editor/scene/reports/EN-ES
-  help, reference-scaled estimator, family optimizer with RDF/rear-null
-  objectives and 0.31 λ constraint, evidence/claims, and real `nec2c`
-  K9AY/Flag/Pennant QA), plus the accumulated QG1–QG3, UX83, PF5, EV1,
-  AQ1–AQ10, CW1 Cobweb, CW2 Quagi, CW3 phased beam, UX74–UX81, FD1–FD5, PF4,
-  and earlier family work. The Windows-only console check is skipped; all 31
-  coverage floors passed (total 89.75%, domain 91.67%, persistence 95.79%,
-  reporting 94.84%, ui 87.95%, main_window 77.24%, application 91.78%,
-  simulation 90.61%, importers 92.68%, container 92.30%); the strict solver
-  run executed 236 solver-marked tests.
+- Schema: **84**; container version 2 (container v1 is read-compatible).
+- Full gate: **6,611 passed, 1 skipped** on 2026-12-15 after CW5 trapped
+  multiband verticals at schema 84 (additive `TrappedVerticalParameters`
+  payload and 83->84 migration, generic two/four-band presets,
+  catalog/editor/scene/reports/EN-ES help, reference-scaled/heuristic
+  estimator, family optimizer with SWR/efficiency objectives, evidence/claims,
+  and real `nec2c` two/four-band QA), plus the accumulated QG1–QG3, UX83, PF5,
+  EV1, AQ1–AQ10, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 terminated loops,
+  UX74–UX81, FD1–FD5, PF4, and earlier family work. The Windows-only console
+  check is skipped; all 31 coverage floors passed (total 89.75%, domain 91.63%,
+  persistence 95.83%, reporting 94.70%, ui 87.97%, main_window 77.21%,
+  application 91.82%, simulation 90.61%, importers 92.44%, container 92.30%);
+  the strict solver run executed 241 solver-marked tests.
 
 ## Historical baseline (2026-12-02)
 
