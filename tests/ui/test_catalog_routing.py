@@ -41,6 +41,7 @@ from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
 from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_beam import PhasedBeamPreset, phased_beam_parameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
 from antennadesk.domain.antennas.quagi import quagi_parameters
@@ -287,6 +288,8 @@ def _parameters_for(key: str) -> object:
         "phased_vertical": phased_vertical_parameters(),
         "quad_beam": quad_beam_parameters(),
         "quagi": quagi_parameters(),
+        "zl_special": phased_beam_parameters(PhasedBeamPreset.ZL_SPECIAL_10M),
+        "hb9cv": phased_beam_parameters(PhasedBeamPreset.HB9CV_10M),
         "custom": CustomAntennaParameters(
             frequency_hz=7_100_000.0,
             wires=(

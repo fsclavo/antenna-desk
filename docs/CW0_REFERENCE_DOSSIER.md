@@ -5,10 +5,10 @@
 - **Rule:** one source-backed package per family before that family starts.
   Every numeric value must have a source, conditions, and a tolerance. The
   packages are regression targets, not accuracy claims.
-- **Current package:** CW1 Cobweb and CW2 Quagi are accepted and implemented
-  below (CW2 accepted and implemented 2026-12-14). The CW3 phased 2-element
-  beam package is accepted 2026-12-15 and next for implementation; CW4–CW6
-  packages are added before their family starts.
+- **Current package:** CW1 Cobweb, CW2 Quagi, and CW3 phased 2-element beam are
+  accepted and implemented below (CW2 implemented 2026-12-14; CW3 accepted and
+  implemented 2026-12-15). CW4–CW6 packages are added before their family
+  starts.
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 

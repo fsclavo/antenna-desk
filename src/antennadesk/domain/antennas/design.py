@@ -32,6 +32,7 @@ from .loop import LoopParameters
 from .magnetic_loop import MagneticLoopParameters
 from .moxon import MoxonParameters
 from .ocfd import OCFDParameters
+from .phased_beam import PhasedBeamParameters
 from .phased_vertical import (
     PhasedVerticalParameters,
 )
@@ -80,6 +81,7 @@ AntennaDesignParameters = (
     | BiquadParameters
     | BeverageParameters
     | LoadedDipoleParameters
+    | PhasedBeamParameters
     | PhasedVerticalParameters
     | QuadBeamParameters
     | QuagiParameters
@@ -129,6 +131,8 @@ def primary_dimension_m(parameters: AntennaDesignParameters) -> float:
     if isinstance(parameters, CobwebParameters):
         raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
     if isinstance(parameters, QuagiParameters):
+        raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
+    if isinstance(parameters, PhasedBeamParameters):
         raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
     if isinstance(parameters, FoldedDipoleParameters):
         return parameters.total_length_m

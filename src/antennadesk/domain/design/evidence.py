@@ -732,6 +732,64 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         ),
         reference_type=ReferenceType.MEASUREMENT,
     ),
+    "zl_special": EvidenceEntry(
+        template="zl_special",
+        level=EvidenceLevel.PUBLISHED,
+        source=(
+            "L. B. Cebik, W4RNL, 'Some Notes on Two-Element Horizontal Phased "
+            "Arrays' Parts 3/4 (2002) and 'The HB9CV Phased Array and Gain "
+            "Comparisons': 28.5 MHz ZL Special geometry and modeled 6.34 dBi / "
+            "30.15 dB F/B; HB9CV ideal-source limits; M. Steyer, DK7ZB, "
+            "'HB9CV-Antennen für 2 m, 6 m und 10 m', Funkamateur 12/97: "
+            "published 2 m/6 m/10 m construction tables"
+        ),
+        tolerance=(
+            "±2% on element lengths, spacing, and phase-line physical length; "
+            "ZL Special 28.5 MHz free-space gain 6.34 dBi ±1 dB, F/B 30.15 dB "
+            "±3 dB, feedpoint 20.76 + j5.70 Ω (R ±2 Ω, X ±3 Ω); HB9CV ideal-source "
+            "limits only; gamma/Tee/capacitor match is not a solver accuracy claim"
+        ),
+        limitation=(
+            "The ZL Special is a published NEC model and the HB9CV feed uses an "
+            "ideal source pair; the HB9CV gamma/Tee bars, crossed phase lines, "
+            "series capacitor, exact input impedance, and 50 Ω match are not "
+            "modeled. The 2 m/6 m/10 m DK7ZB construction claims do not state "
+            "height, ground, or solver conditions and are sanity checks only. "
+            "The reference 0.13 λ RG-83 matching section is an analysis reference, "
+            "not part of the solver model. Boom, supports, balun/choke, feed line, "
+            "element taper, and absolute measurements are not modeled."
+        ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
+    ),
+    "hb9cv": EvidenceEntry(
+        template="hb9cv",
+        level=EvidenceLevel.PUBLISHED,
+        source=(
+            "L. B. Cebik, W4RNL, 'Some Notes on Two-Element Horizontal Phased "
+            "Arrays' Parts 3/4 (2002) and 'The HB9CV Phased Array and Gain "
+            "Comparisons': 28.5 MHz ZL Special geometry and modeled 6.34 dBi / "
+            "30.15 dB F/B; HB9CV ideal-source limits; M. Steyer, DK7ZB, "
+            "'HB9CV-Antennen für 2 m, 6 m und 10 m', Funkamateur 12/97: "
+            "published 2 m/6 m/10 m construction tables"
+        ),
+        tolerance=(
+            "±2% on element lengths, spacing, and phase-line physical length; "
+            "ZL Special 28.5 MHz free-space gain 6.34 dBi ±1 dB, F/B 30.15 dB "
+            "±3 dB, feedpoint 20.76 + j5.70 Ω (R ±2 Ω, X ±3 Ω); HB9CV ideal-source "
+            "limits only; gamma/Tee/capacitor match is not a solver accuracy claim"
+        ),
+        limitation=(
+            "The ZL Special is a published NEC model and the HB9CV feed uses an "
+            "ideal source pair; the HB9CV gamma/Tee bars, crossed phase lines, "
+            "series capacitor, exact input impedance, and 50 Ω match are not "
+            "modeled. The 2 m/6 m/10 m DK7ZB construction claims do not state "
+            "height, ground, or solver conditions and are sanity checks only. "
+            "The reference 0.13 λ RG-83 matching section is an analysis reference, "
+            "not part of the solver model. Boom, supports, balun/choke, feed line, "
+            "element taper, and absolute measurements are not modeled."
+        ),
+        reference_type=ReferenceType.PUBLISHED_MODEL,
+    ),
     "discone": EvidenceEntry(
         template="discone",
         level=EvidenceLevel.EXPERIMENTAL,

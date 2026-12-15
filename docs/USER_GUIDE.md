@@ -116,7 +116,7 @@ The frequency field is the **design frequency**. It seeds the starting
 dimensions and defines the default simulation band; it is not an
 analysis-frequency override. To evaluate the same geometry at another
 frequency, use **Simulation sweep** or **Band analysis**. For the quad beam,
-Quagi, hexbeam, discone, trapped Yagi, phased vertical, Moxon, and Yagi,
+Quagi, phased beam, hexbeam, discone, trapped Yagi, phased vertical, Moxon, and Yagi,
 changing the design frequency regenerates the starting dimensions only while
 the managed geometry is still the generated default. After a managed dimension is edited,
 the geometry is preserved and the editor shows a message; use the family's
@@ -1296,6 +1296,43 @@ matches, balun/choke loss, feed line, metal-boom correction, spreaders, and
 TW/THHN insulation are not modeled. The N6NB measured-gain window applies only
 to the N6NB geometries; the ARRL 70 cm Table 19 F/B and SWR values are
 `nec2c` baselines, not published accuracy targets.
+
+## Create a ZL Special or HB9CV phased beam
+
+Choose **File → New Antenna... → ZL Special** or **HB9CV** for a compact
+two-element phased beam. The reference selector offers the Cebik 10 m ZL
+Special (28.5 MHz), the Cebik/Rothammels 10 m HB9CV, and the DK7ZB 10 m, 6 m,
+and 2 m HB9CV construction tables. **Load reference geometry** reloads the
+selected reference at the current frequency while keeping installation fields.
+The editor exposes the forward and rear element lengths, spacing, height,
+azimuth, polarization, wire radius, material, and ground.
+
+For the ZL Special, the phase-line fields set the characteristic impedance,
+velocity factor, and physical length; the line must be at least as long as the
+element spacing. The half twist is modeled as an ideal lossless transmission
+line with a 180° polarity reversal between the rear and forward element
+centers, and the feed is at the forward center. The published 0.13 λ, 35 Ω,
+VF 0.66 RG-83 matching section is shown as an analysis reference only; add a
+project matching network if you need a 50 Ω feed in the model.
+
+For the HB9CV, the phase-line fields are disabled because the gamma/Tee bars,
+crossed phase lines, and series capacitor are not modeled. The model uses an
+ideal source pair at the element centers for pattern and gain study only; do
+not treat its input impedance or 50 Ω match as a construction result. The
+editor shows the ideal source ratio and phase. The 2 m DK7ZB table's printed
+1020/945 mm dimensions correspond to about 147 MHz and its 2 m SS value is
+180 mm; the printed table is retained.
+
+**Estimate Dimensions...** selects the ZL Special anchor in 28–29.7 MHz and the
+DK7ZB 6 m/2 m HB9CV anchors in 50–54 and 144–148 MHz, scaling longitudinal
+dimensions and preserving the published radius; outside those ranges it gives
+a heuristic ZL Special with a warning. **Optimize...** is available for the ZL
+Special (element lengths, spacing, phase-line Z0/VF/length, height, and radius
+with phase-line consistency and ground-clearance constraints). It is
+unavailable for HB9CV with a visible gamma/Tee limitation. Cebik's modeled
+28.5 MHz ZL Special is 6.34 dBi free space with 30.15 dB F/B; edited or scaled
+designs are starting points. Boom, supports, balun/choke, feed line, and
+absolute measurements are not modeled.
 
 ## Create a stacked Yagi
 
@@ -2776,6 +2813,7 @@ The following typed families have a complete joint optimizer:
 - phased vertical array;
 - quad beam;
 - Quagi;
+- ZL Special (HB9CV optimizer is explicitly unavailable);
 - discone;
 - trapped Yagi;
 - hexbeam;

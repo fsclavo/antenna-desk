@@ -479,6 +479,62 @@ def test_optimize_quagi_applies_to_the_quagi_form(
     window._dirty = False
 
 
+def test_optimize_phased_beam_applies_to_the_phased_beam_form(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from antennadesk.domain.antennas.phased_beam import (
+        PhasedBeamParameters,
+        phased_beam_parameters,
+    )
+
+    parameters = phased_beam_parameters()
+    use_parameters(window, parameters)
+    optimized = replace(
+        parameters,
+        forward_length_m=parameters.forward_length_m * 1.02,
+        spacing_m=parameters.spacing_m * 1.02,
+    )
+
+    class FakeFamilyOptimizationDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def selected_parameters(self) -> object:
+            return optimized
+
+    errors: list[str] = []
+    monkeypatch.setattr(
+        "antennadesk.ui.main_window.QMessageBox.critical",
+        lambda _parent, _title, text: errors.append(str(text)),
+    )
+    monkeypatch.setattr(
+        optimization_actions_module,
+        "FamilyOptimizationDialog",
+        FakeFamilyOptimizationDialog,
+    )
+    monkeypatch.setattr(window, "simulate", lambda: None)
+
+    assert window._optimize_action.isEnabled() is True
+    window.optimize_current_design()
+    assert errors == []
+
+    assert window._phased_beam_form.parameters().forward_length_m == pytest.approx(
+        optimized.forward_length_m,
+        abs=0.002,
+    )
+    assert window._project is not None
+    stored = window._project.designs[0].parameters
+    assert isinstance(stored, PhasedBeamParameters)
+    assert stored.forward_length_m == pytest.approx(optimized.forward_length_m, abs=0.002)
+    window._dirty = False
+
+
 def test_every_supported_optimizer_has_a_ui_adapter() -> None:
     from antennadesk.domain.optimization.registry import SUPPORTED_OPTIMIZER_TYPES
     from antennadesk.ui.optimization_adapters import ADAPTERS

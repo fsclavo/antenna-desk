@@ -32,6 +32,7 @@ from antennadesk.domain.antennas.magnetic_loop import ANTENNA_TYPE_MAGNETIC_LOOP
 from antennadesk.domain.antennas.matching_network import design_l_network
 from antennadesk.domain.antennas.moxon import ANTENNA_TYPE_MOXON
 from antennadesk.domain.antennas.ocfd import ANTENNA_TYPE_OCFD
+from antennadesk.domain.antennas.phased_beam import ANTENNA_TYPE_PHASED_BEAM
 from antennadesk.domain.antennas.phased_vertical import ANTENNA_TYPE_PHASED_VERTICAL
 from antennadesk.domain.antennas.quad_beam import ANTENNA_TYPE_QUAD_BEAM
 from antennadesk.domain.antennas.ringo import ANTENNA_TYPE_RINGO
@@ -77,6 +78,7 @@ DECLARED_TYPES = (
     ANTENNA_TYPE_LOADED_DIPOLE,
     ANTENNA_TYPE_DISCONE,
     ANTENNA_TYPE_HEXBEAM,
+    ANTENNA_TYPE_PHASED_BEAM,
     ANTENNA_TYPE_PHASED_VERTICAL,
     ANTENNA_TYPE_QUAD_BEAM,
     ANTENNA_TYPE_J_POLE,

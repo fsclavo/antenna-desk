@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-14
+**Date:** 2026-12-15
 **Status:** active execution queue after the 0.23.0 release and the 2026-12-14
 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, and CW2 Quagi are done; the CW3 package is accepted 2026-12-15; CW4–CW6 await their reference packages.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, and CW3 phased beam are done; CW4–CW6 await their reference packages.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10560,10 +10560,24 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
   1/4" designs, document limits); construction tolerance (state the tolerance);
   pattern measurement absent (label modeled).
 
-### CW3 - Phased 2-element beam (P2, M-L)
+### CW3 - Phased 2-element beam (P2, M-L) — done 2026-12-15
 
+- **Implementation:** schema 82 adds the additive `PhasedBeamParameters`
+  payload with 81->82 migration and round-trip; five published presets (Cebik
+  10 m ZL Special, Cebik/Rothammels 10 m HB9CV, DK7ZB 10 m/6 m/2 m HB9CV),
+  catalog/Change Template routes for ZL Special and HB9CV, inline editor with
+  variant/preset/phase-line/ideal-source fields, reference-scaled estimator,
+  available ZL Special family optimizer with HB9CV explicitly unavailable,
+  plan/elevation scene with dashed phase-line overlay, report/construction
+  builders, bilingual help/validation, evidence/claims, and real `nec2c`
+  reference QA are implemented. No solver default or existing-family numerical
+  reference changed.
 - **Reference package:** [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md)
-  §CW3 — accepted 2026-12-15; implementation in progress.
+  §CW3 — accepted and implemented 2026-12-15.
+- **Result (2026-12-15):** full gate 6,365 passed, 1 skipped; all 31 coverage
+  floors passed at 89.74% total; 230 solver-marked tests passed, including the
+  two real `nec2c` Cebik ZL Special two-source/transmission-line and HB9CV
+  ideal-source reference tests.
 - **Goal/gap:** compact two-element phased beam, common in Europe (HB9CV) and
   the ZL Special tradition; no phased horizontal beam family.
 - **Scope/variants:** ZL Special primary (single phase line); confirmed HB9CV
@@ -10585,9 +10599,10 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
   and height; constraints phase-line consistency and 50 ohm via the matching
   network; objectives gain, F/B, SWR. HB9CV gamma optimization is explicitly
   unavailable; the ZL Special optimizer is the supported path.
-- **Schema:** `PhasedBeamParameters` with variant, element lengths, spacing,
-  phase-line Z0/VF/length, feed, polarization, height, ground. Additive
-  payload; migration and round-trip.
+- **Schema:** schema 82 adds `PhasedBeamParameters` with variant, element
+  lengths, spacing, phase-line Z0/VF/length, ideal HB9CV source ratio/phase,
+  feed, polarization, height, material, and ground. Additive payload;
+  81->82 migration and round-trip; example container regenerated at schema 82.
 - **UI/help:** variant selector, element table, phase-line fields, feed;
   catalog routes "ZL Special" and "HB9CV"; EN/ES help; HB9CV limitation note.
 - **Geometry/reporting:** two elements plus phase line as geometry; source/
@@ -10823,20 +10838,19 @@ decision:
 
 ## Current baseline
 
-- Schema: **81**; container version 2 (container v1 is read-compatible).
-- Full gate: **6,251 passed, 1 skipped** on 2026-12-15 after CW2 Quagi
-  (schema 81 additive payload and 80->81 migration, six published presets,
+- Schema: **82**; container version 2 (container v1 is read-compatible).
+- Full gate: **6,365 passed, 1 skipped** on 2026-12-15 after CW3 phased beam
+  (schema 82 additive payload and 81->82 migration, five published presets,
   catalog/editor/scene/reports/EN-ES help, reference-scaled estimator,
-  family optimizer with boom/ground-clearance constraints, evidence/claims,
-  and real `nec2c` SWR/F/B/measured-gain QA), plus 0.23.0's QG1–QG3, UX83,
-  PF5, EV1 and the accumulated AQ1–AQ10, CW1 Cobweb, UX74–UX81, FD1–FD5,
-  PF4, and earlier family work. Four follow-up targeted Quagi optimizer
-  Apply Best/determinism and reporting tests also passed (6,255 total).
-  The Windows-only console check is skipped; all 31 coverage floors passed
-  (total 89.71%, domain 91.65%, persistence 95.73%, reporting 95.11%,
-  ui 87.89%, main_window 77.38%, application 91.73%, simulation 90.61%,
-  importers 92.68%, container 92.30%); the strict solver run executed 225
-  solver-marked tests.
+  ZL Special family optimizer with HB9CV explicitly unavailable,
+  evidence/claims, and real `nec2c` Cebik ZL Special two-source/
+  transmission-line and HB9CV ideal-source QA), plus 0.24.0's CW2 Quagi and
+  the accumulated QG1–QG3, UX83, PF5, EV1, AQ1–AQ10, CW1 Cobweb, UX74–UX81,
+  FD1–FD5, PF4, and earlier family work. The Windows-only console check is
+  skipped; all 31 coverage floors passed (total 89.74%, domain 91.70%,
+  persistence 95.76%, reporting 95.09%, ui 87.92%, main_window 77.28%,
+  application 91.74%, simulation 90.61%, importers 92.44%, container
+  92.30%); the strict solver run executed 230 solver-marked tests.
 
 ## Historical baseline (2026-12-02)
 

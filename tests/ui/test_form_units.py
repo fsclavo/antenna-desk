@@ -33,6 +33,7 @@ from antennadesk.ui.widgets.log_periodic_form import LogPeriodicForm
 from antennadesk.ui.widgets.magnetic_loop_form import MagneticLoopForm
 from antennadesk.ui.widgets.moxon_form import MoxonForm
 from antennadesk.ui.widgets.ocfd_form import OCFDForm
+from antennadesk.ui.widgets.phased_beam_form import PhasedBeamForm
 from antennadesk.ui.widgets.phased_vertical_form import PhasedVerticalForm
 from antennadesk.ui.widgets.quad_beam_form import QuadBeamForm
 from antennadesk.ui.widgets.quagi_form import QuagiForm
@@ -146,6 +147,10 @@ FORMS = (
     (
         QuagiForm,
         ("_reflector_side", "_driven_side", "_driven_position", "_height"),
+    ),
+    (
+        PhasedBeamForm,
+        ("_forward_length", "_rear_length", "_spacing", "_height", "_phase_line_length"),
     ),
     (
         TransmissionLineDoubletForm,

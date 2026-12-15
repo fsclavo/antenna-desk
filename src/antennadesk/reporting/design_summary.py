@@ -28,6 +28,7 @@ from ..domain.antennas.matching_network import (
     TransformerNetwork,
 )
 from ..domain.antennas.materials import ConductorMaterial
+from ..domain.antennas.phased_beam import PhasedBeamParameters
 from ..domain.antennas.polarization import Polarization
 from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
@@ -78,6 +79,8 @@ def design_evidence_rows(
     """Return the evidence level, source, tolerance, and limitation."""
 
     entry_key = design.antenna_type
+    if isinstance(design.parameters, PhasedBeamParameters):
+        entry_key = "zl_special" if design.parameters.is_zl_special else "hb9cv"
     if isinstance(design.parameters, EndFedParameters):
         entry_key = {
             EndFedPreset.SHORTENED_80_10: "shortened_endfed_80_10",

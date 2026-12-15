@@ -25,6 +25,10 @@ from antennadesk.domain.antennas.magnetic_loop import (
     MagneticLoopParameters,
 )
 from antennadesk.domain.antennas.moxon import MoxonParameters
+from antennadesk.domain.antennas.phased_beam import (
+    PhasedBeamPreset,
+    phased_beam_parameters,
+)
 from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
 from antennadesk.domain.antennas.quagi import quagi_parameters
@@ -1528,3 +1532,51 @@ def test_folded_vertical_scene_uses_elevation_and_spacing_inset() -> None:
     assert abs(dimension.start.y_m - dimension.end.y_m) == pytest.approx(0.2)
     x_values = [point.x_m for polyline in inset.polylines for point in polyline.points]
     assert min(x_values) < dimension.start.x_m < max(x_values)
+
+
+def test_phased_beam_plan_shows_elements_and_dashed_phase_line_overlay() -> None:
+    parameters = phased_beam_parameters(PhasedBeamPreset.ZL_SPECIAL_10M)
+    scene = _scene(parameters, "phased_beam", GeometryViewMode.PLAN)
+
+    wire_polylines = [polyline for polyline in scene.polylines if polyline.role == "wire"]
+    line_polylines = [
+        polyline for polyline in scene.polylines if polyline.role == "transmission-line"
+    ]
+    assert len(wire_polylines) == 2
+    assert len(line_polylines) == 1
+    assert line_polylines[0].style == "dashed"
+    assert "ZL Special" in scene.summary
+    assert "forward element" in scene.summary
+    assert "rear element" in scene.summary
+    assert "phase-line impedance 35.0 Ω" in scene.summary
+    labels = {dimension.label for dimension in scene.dimensions}
+    assert "Forward element" in labels
+    assert "Rear element" in labels
+    assert "Spacing" in labels
+    assert any("dashed phase-line overlay" in note for note in scene.notes)
+    assert any(marker.kind == "feed" for marker in scene.markers)
+
+
+def test_hb9cv_scene_has_no_phase_line_overlay_and_reports_source() -> None:
+    parameters = phased_beam_parameters(
+        PhasedBeamPreset.HB9CV_10M,
+        height_m=15.0,
+        polarization=Polarization.VERTICAL,
+    )
+    scene = _scene(parameters, "phased_beam", GeometryViewMode.ELEVATION)
+
+    assert len([p for p in scene.polylines if p.role == "wire"]) == 2
+    assert not any(p.role == "transmission-line" for p in scene.polylines)
+    assert "HB9CV" in scene.summary
+    assert "polarization vertical" in scene.summary
+    assert any(marker.kind == "feed" for marker in scene.markers)
+    assert any(marker.kind == "source" for marker in scene.markers)
+    projected_lengths = [
+        math.hypot(
+            polyline.points[-1].x_m - polyline.points[0].x_m,
+            polyline.points[-1].y_m - polyline.points[0].y_m,
+        )
+        for polyline in scene.polylines
+        if polyline.role == "wire"
+    ]
+    assert all(length > 0.1 for length in projected_lengths)

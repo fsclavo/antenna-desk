@@ -43,6 +43,7 @@ from antennadesk.domain.antennas.matching_network import PiNetwork
 from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.moxon import moxon_20m_wire
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_beam import phased_beam_parameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
 from antennadesk.domain.antennas.quagi import quagi_parameters
@@ -183,6 +184,23 @@ def test_quagi_spec_sweeps_the_band_around_the_design_frequency() -> None:
     assert spec.far_field.enabled is True
 
 
+def test_phased_beam_spec_sweeps_around_the_design_frequency() -> None:
+    parameters = phased_beam_parameters()
+
+    spec = build_typed_family_simulation_spec(parameters)
+
+    assert spec.frequency_plan.start_hz == pytest.approx(28_500_000.0 * 0.95)
+    assert spec.frequency_plan.stop_hz == pytest.approx(28_500_000.0 * 1.05)
+    assert spec.segmentation.wire_segments is not None
+    assert {wire_id for wire_id, _ in spec.segmentation.wire_segments} == {
+        "phased-beam-rear",
+        "phased-beam-forward",
+    }
+    model = parameters.to_antenna()
+    assert len(model.transmission_lines) == 1
+    assert model.transmission_lines[0].phase_reversal is True
+
+
 def test_hexbeam_active_band_selects_the_band_center() -> None:
     parameters = published_hexbeam_multiband_parameters()
     active = parameters.resolved_bands[-1]
@@ -281,6 +299,7 @@ def _every_typed_family_parameters() -> list[AntennaDesignParameters]:
         phased_vertical_parameters(),
         quad_beam_parameters(),
         quagi_parameters(),
+        phased_beam_parameters(),
         cebik_10m_log_periodic_parameters(),
         discone_parameters(),
         trap_yagi_parameters(),

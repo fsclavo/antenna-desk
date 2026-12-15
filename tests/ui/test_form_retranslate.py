@@ -28,6 +28,7 @@ from antennadesk.ui.widgets.loaded_dipole_form import LoadedDipoleForm
 from antennadesk.ui.widgets.magnetic_loop_form import MagneticLoopForm
 from antennadesk.ui.widgets.moxon_form import MoxonForm
 from antennadesk.ui.widgets.ocfd_form import OCFDForm
+from antennadesk.ui.widgets.phased_beam_form import PhasedBeamForm
 from antennadesk.ui.widgets.phased_vertical_form import PhasedVerticalForm
 from antennadesk.ui.widgets.quad_beam_form import QuadBeamForm
 from antennadesk.ui.widgets.quagi_form import QuagiForm
@@ -71,6 +72,7 @@ FORMS = (
     (PhasedVerticalForm, "phased_vertical.height"),
     (QuadBeamForm, "quad_beam.reflector_spacing"),
     (QuagiForm, "quagi.reflector_side"),
+    (PhasedBeamForm, "phased_beam.forward_length"),
     (TransmissionLineDoubletForm, "g5rv.line_impedance"),
     (ZeppForm, "zepp.radiator_length"),
 )

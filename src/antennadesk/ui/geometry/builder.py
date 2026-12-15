@@ -83,6 +83,12 @@ from ...domain.antennas.magnetic_loop import (
 )
 from ...domain.antennas.moxon import ANTENNA_TYPE_MOXON, MoxonParameters
 from ...domain.antennas.ocfd import ANTENNA_TYPE_OCFD, OCFDParameters
+from ...domain.antennas.phased_beam import (
+    ANTENNA_TYPE_PHASED_BEAM,
+    PHASED_BEAM_FORWARD_WIRE_ID,
+    PHASED_BEAM_REAR_WIRE_ID,
+    PhasedBeamParameters,
+)
 from ...domain.antennas.phased_vertical import (
     ANTENNA_TYPE_PHASED_VERTICAL,
     PhasedVerticalParameters,
@@ -185,6 +191,7 @@ _TYPE_KEYS: dict[str, str] = {
     ANTENNA_TYPE_PHASED_VERTICAL: "catalog.phased_vertical",
     ANTENNA_TYPE_QUAD_BEAM: "catalog.quad_beam",
     ANTENNA_TYPE_QUAGI: "catalog.quagi",
+    ANTENNA_TYPE_PHASED_BEAM: "catalog.zl_special",
     ANTENNA_TYPE_TRAP_DIPOLE: "catalog.trap_dipole",
     ANTENNA_TYPE_T2FD: "catalog.t2fd",
     ANTENNA_TYPE_G5RV: "catalog.g5rv",
@@ -260,6 +267,8 @@ def _type_key(
             return "catalog.delta_loop"
         if parameters.sides == 4:
             return "catalog.quad_loop"
+    if antenna_type == ANTENNA_TYPE_PHASED_BEAM and isinstance(parameters, PhasedBeamParameters):
+        return "catalog.zl_special" if parameters.is_zl_special else "catalog.hb9cv"
     return _TYPE_KEYS.get(antenna_type or "", "catalog.custom")
 
 
@@ -2464,6 +2473,84 @@ def _add_quagi_dimensions(
     notes.append(translator.t("quagi.geometry_note"))
 
 
+def _add_phased_beam_dimensions(
+    model: AntennaModel,
+    parameters: PhasedBeamParameters | None,
+    factory: _Factory,
+    dimensions: list[Dimension],
+    notes: list[str],
+    translator: Translator,
+) -> None:
+    if parameters is None:
+        return
+    rear = model.wire_by_id(PHASED_BEAM_REAR_WIRE_ID)
+    forward = model.wire_by_id(PHASED_BEAM_FORWARD_WIRE_ID)
+    rear_center = _wire_point(rear, 0.5)
+    forward_center = _wire_point(forward, 0.5)
+    rear_start = factory.project(rear.start)
+    rear_end = factory.project(rear.end)
+    forward_start = factory.project(forward.start)
+    forward_end = factory.project(forward.end)
+    if math.hypot(rear_end.x_m - rear_start.x_m, rear_end.y_m - rear_start.y_m) > 1e-6:
+        dimensions.append(
+            factory.between_scene(
+                rear_start,
+                rear_end,
+                parameters.rear_length_m,
+                side="left",
+                priority=90,
+                label=translator.t("phased_beam.rear_length"),
+            )
+        )
+    if math.hypot(forward_end.x_m - forward_start.x_m, forward_end.y_m - forward_start.y_m) > 1e-6:
+        dimensions.append(
+            factory.between_scene(
+                forward_start,
+                forward_end,
+                parameters.forward_length_m,
+                side="right",
+                priority=95,
+                label=translator.t("phased_beam.forward_length"),
+            )
+        )
+    if factory.projection.vertical:
+        rear_scene = factory.project(rear_center)
+        forward_scene = factory.project(forward_center)
+        dimensions.append(
+            factory.between_scene(
+                rear_scene,
+                forward_scene,
+                parameters.spacing_m,
+                side="below",
+                priority=85,
+                label=translator.t("field.spacing"),
+            )
+        )
+        dimensions.append(
+            factory.vertical_dimension(
+                forward_scene.x_m,
+                0.0,
+                parameters.height_m,
+                parameters.height_m,
+                side="right",
+                priority=50,
+                label=translator.t("field.height"),
+            )
+        )
+    else:
+        dimensions.append(
+            factory.dimension(
+                rear_center,
+                forward_center,
+                parameters.spacing_m,
+                side="below",
+                priority=85,
+                label=translator.t("field.spacing"),
+            )
+        )
+    notes.append(translator.t("phased_beam.geometry_note"))
+
+
 def _add_log_periodic_dimensions(
     model: AntennaModel,
     parameters: LogPeriodicParameters | None,
@@ -4316,6 +4403,46 @@ def _summary(
                 f"{_format_length(top_height, translator, display_units)}",
             ]
         )
+    elif isinstance(parameters, PhasedBeamParameters) or (antenna_type == ANTENNA_TYPE_PHASED_BEAM):
+        if isinstance(parameters, PhasedBeamParameters):
+            variant_name = parameters.variant.value
+            forward = parameters.forward_length_m
+            rear_length = parameters.rear_length_m
+            spacing = parameters.spacing_m
+            height = parameters.height_m
+            polarization = parameters.polarization.value
+            phase_z0 = parameters.phase_line_impedance_ohm
+            phase_length = parameters.phase_line_length_m
+        else:
+            variant_name = "phased_beam"
+            lengths = sorted(wire.length_m for wire in model.wires)
+            forward = lengths[-1] if lengths else 0.0
+            rear_length = lengths[0] if lengths else 0.0
+            spacing = 0.0
+            height = min_z
+            polarization = "—"
+            phase_z0 = None
+            phase_length = None
+        parts.extend(
+            [
+                f"{translator.t('phased_beam.variant').lower()} {variant_name}",
+                f"{translator.t('phased_beam.forward_length').lower()} "
+                f"{_format_length(forward, translator, display_units)}",
+                f"{translator.t('phased_beam.rear_length').lower()} "
+                f"{_format_length(rear_length, translator, display_units)}",
+                f"{translator.t('field.spacing').lower()} "
+                f"{_format_length(spacing, translator, display_units)}",
+                f"{translator.t('field.height').lower()} "
+                f"{_format_length(height, translator, display_units)}",
+                f"{translator.t('field.polarization').lower()} {polarization}",
+            ]
+        )
+        if phase_z0 is not None and phase_length is not None:
+            parts.append(
+                f"{translator.t('phased_beam.phase_line_impedance').lower()} "
+                f"{phase_z0:.1f} Ω · {translator.t('phased_beam.phase_line_length').lower()} "
+                f"{_format_length(phase_length, translator, display_units)}"
+            )
     elif isinstance(parameters, QuagiParameters) or antenna_type == ANTENNA_TYPE_QUAGI:
         if isinstance(parameters, QuagiParameters):
             element_count = parameters.element_count
@@ -5165,6 +5292,15 @@ def build_scene(
         _add_phased_vertical_dimensions(
             model,
             parameters if isinstance(parameters, PhasedVerticalParameters) else None,
+            factory,
+            dimensions,
+            notes,
+            translator,
+        )
+    elif effective_type == ANTENNA_TYPE_PHASED_BEAM:
+        _add_phased_beam_dimensions(
+            model,
+            parameters if isinstance(parameters, PhasedBeamParameters) else None,
             factory,
             dimensions,
             notes,

@@ -60,6 +60,8 @@ def test_catalog_selection_and_search(qtbot: QtBot) -> None:
         CATALOG_TYPE_YAGI,
         CATALOG_TYPE_STACKED_YAGI,
         CATALOG_TYPE_DUAL_POLARIZATION_YAGI,
+        "zl_special",
+        "hb9cv",
     ]
     dialog._list.setCurrentRow(
         next(

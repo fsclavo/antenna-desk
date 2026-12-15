@@ -37,6 +37,7 @@ from antennadesk.domain.antennas.moxon import (
     validate_moxon_geometry,
 )
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_beam import PhasedBeamPreset, phased_beam_parameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
 from antennadesk.domain.antennas.quagi import quagi_parameters
@@ -460,6 +461,16 @@ def _zepp(frequency_hz: float) -> AntennaDesignParameters:
     )
 
 
+def _phased_beam(frequency_hz: float) -> AntennaDesignParameters:
+    wavelength = _wavelength(frequency_hz)
+    return phased_beam_parameters(
+        PhasedBeamPreset.ZL_SPECIAL_10M,
+        frequency_hz=frequency_hz,
+        height_m=max(_height(frequency_hz), 0.01),
+        wire_radius_m=min(0.00635, max(0.00025, 0.002 * wavelength)),
+    )
+
+
 def _phased_vertical(frequency_hz: float) -> AntennaDesignParameters:
     wavelength = _wavelength(frequency_hz)
     return phased_vertical_parameters(
@@ -504,6 +515,7 @@ CASES = (
     _MatrixCase("fan-dipole", _fan_dipole, ALL_FREQUENCIES),
     _MatrixCase("t2fd", _t2fd, LOW_VHF_FREQUENCIES),
     _MatrixCase("zepp", _zepp, ALL_FREQUENCIES),
+    _MatrixCase("phased-beam", _phased_beam, ALL_FREQUENCIES),
     _MatrixCase("phased-vertical", _phased_vertical, FREQUENCIES_HZ[:8]),
     _MatrixCase("stacked-yagi", _stacked_yagi, ALL_FREQUENCIES),
     _MatrixCase("dual-polarization-yagi", _dual_polarization, ALL_FREQUENCIES),

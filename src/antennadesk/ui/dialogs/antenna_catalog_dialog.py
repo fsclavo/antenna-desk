@@ -70,6 +70,8 @@ CATALOG_TYPE_LOADED_DIPOLE = "loaded_dipole"
 CATALOG_TYPE_PHASED_VERTICAL = "phased_vertical"
 CATALOG_TYPE_QUAD_BEAM = "quad_beam"
 CATALOG_TYPE_QUAGI = "quagi"
+CATALOG_TYPE_ZL_SPECIAL = "zl_special"
+CATALOG_TYPE_HB9CV = "hb9cv"
 CATALOG_TYPE_SLIM_JIM = "slim_jim"
 CATALOG_TYPE_INVERTED_V = "inverted_v"
 CATALOG_TYPE_INVERTED_L = "inverted_l"
@@ -408,6 +410,20 @@ ENTRIES: tuple[CatalogEntry, ...] = (
         family_key="catalog.family.vertical",
         description_key="catalog.loaded_vertical.description",
         evidence_key="catalog.evidence.published",
+    ),
+    CatalogEntry(
+        key=CATALOG_TYPE_ZL_SPECIAL,
+        label_key="catalog.zl_special",
+        family_key="catalog.family.yagi",
+        description_key="catalog.zl_special.description",
+        evidence_key="catalog.evidence.phased_beam",
+    ),
+    CatalogEntry(
+        key=CATALOG_TYPE_HB9CV,
+        label_key="catalog.hb9cv",
+        family_key="catalog.family.yagi",
+        description_key="catalog.hb9cv.description",
+        evidence_key="catalog.evidence.phased_beam",
     ),
     CatalogEntry(
         key=CATALOG_TYPE_CUSTOM,

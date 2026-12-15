@@ -73,6 +73,7 @@ warnings, and a dimension tolerance.
 | Moxon | Cebik 20 m wire reference scaled by frequency | reference scaled only in the 20 m band; heuristic outside | The 14.17 MHz dimensions are exact and the 14.0–14.35 MHz band is reference-scaled. Outside it the estimate is heuristic with tolerance `max(5% width, gap)` and a high-frequency warning; the wire radius is not scaled. A scaled gap below two conductor diameters is unsupported. The 28.5 MHz editor default is heuristic; horizontal or vertical polarization is kept. |
 | Quad beam | quarter-wave side, fifth-wave spacing; 4:1 ideal transformer for 2 elements and 2:1 for 3 | heuristic | Starting geometry; tune the loop side to resonance; feedpoint impedance is not independently validated |
 | Quagi | published WB4WEN/Cebik 7-element 2 m reference scaled by `146/f` in 144–148 MHz; ARRL Table 19 15-element 70 cm reference scaled by `432/f` in 420–450 MHz | reference scaled inside those anchors; heuristic outside | Longitudinal dimensions scale and published conductor radii stay fixed; outside 2 m/70 cm the estimate carries the visible heuristic warning. The model uses a direct 50 Ω delta-gap feed; gamma/Tee match, balun, boom, spreaders, and insulation are not modeled. |
+| Phased 2-element beam | Cebik ZL Special 10 m reference in 28–29.7 MHz; DK7ZB HB9CV 6 m and 2 m construction tables in 50–54 and 144–148 MHz | reference scaled inside those anchors; heuristic outside | Longitudinal dimensions, spacing, and ZL Special phase-line length scale with frequency; published radius stays fixed. HB9CV estimates carry the gamma/Tee match limitation; outside the anchors the ZL Special is scaled heuristically. |
 | Biquad / double biquad | loop side `0.25λ × 0.95`; reflector `0.5 × side` | heuristic | No independent numerical reference; the wire reflector and shared-rail current distribution are experimental |
 | Beverage | length `1.0λ`; height, termination, and 9:1 feed transformer from the editor | heuristic | Receiving antenna; the termination, matching transformer, and low gain are not independently validated |
 | T2FD | span `300/F(MHz)` ft, spacing `10/F(MHz)` ft | heuristic | Broadband starting geometry; highest design frequency is required; not a resonance calculation |
@@ -131,6 +132,22 @@ TW/THHN insulation shift are not modeled. The geometry is backed by published
 construction tables; the measured-gain solver window applies only to the N6NB
 8-element 2 m geometry, and the 70 cm Table 19 F/B and SWR values are engine
 baselines only.
+
+### Phased two-element beam estimator
+
+The phased-beam estimator chooses the Cebik 28.5 MHz ZL Special anchor in
+28–29.7 MHz, the DK7ZB 6 m HB9CV table in 50–54 MHz, and the DK7ZB 2 m HB9CV
+table in 144–148 MHz. It scales longitudinal dimensions (element lengths,
+spacing, and the ZL Special phase-line length) by `f_reference / f_target`,
+keeps the published conductor radius, and reports the source ids
+`cebik.zl_special.phase3` or `dk7zb.hb9cv.fa_12_97`. HB9CV estimates carry the
+`estimator.warning.hb9cv_match_not_modeled` warning. Outside those anchors it
+falls back to the scaled ZL Special geometry with heuristic confidence and the
+`estimator.warning.phased_beam_out_of_range` warning. Tolerances are ±2% on
+element/spacing/phase-line dimensions, ±1 dB on gain, and ±3 dB on F/B; these
+are regression windows, not measurement uncertainties. The DK7ZB 2 m table's
+printed 1020/945 mm dimensions correspond to about 147 MHz despite the
+144–146 MHz label, and the 2 m SS value is 180 mm.
 
 ### Cobweb electrical model and feed
 
@@ -704,6 +721,11 @@ Reference sources currently used:
 - L. B. Cebik, W4RNL, “Quagi and Yagi on 2 Meters” (2001): published 2 m
   WB4WEN 7/8-element and ARRL Handbook 7-element geometry and modeled trends.
 - ARRL Antenna Book, 18th ed., Table 19: 432 MHz 15-element Quagi dimensions.
+- L. B. Cebik, W4RNL, “Some Notes on Two-Element Horizontal Phased Arrays”
+  Parts 3/4 (2002) and “The HB9CV Phased Array and Gain Comparisons”: ZL
+  Special and HB9CV reference geometry and model limits.
+- M. Steyer, DK7ZB, “HB9CV-Antennen für 2 m, 6 m und 10 m,” *Funkamateur*
+  12/97, pp. 1446–1447: 2 m/6 m/10 m construction tables.
 - DL6WU/Cebik: 2–32 element trimming Yagi starting design.
 - L. B. Cebik, W4RNL, “The Moxon Rectangle: A Review”, Table 1: 20 m wire Moxon.
 - Carr, *Practical Antenna Handbook* (via the Wikipedia G5RV article): 102 ft
@@ -755,7 +777,8 @@ Reference sources currently used:
 ## Planned post-freeze estimators
 
 The registered post-freeze catalog wave (CW1–CW6, with the CW0 reference
-dossier) has shipped estimators for Cobweb (CW1) and Quagi (CW2). The remaining
+dossier) has shipped estimators for Cobweb (CW1), Quagi (CW2), and the phased 2-element
+beam (CW3). The remaining
 CW3–CW6 families are not implemented and have no rows in this document. Their
 proposed estimator sources, scaling rules, assumptions, and tolerances are
 recorded in

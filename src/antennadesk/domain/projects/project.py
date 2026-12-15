@@ -100,7 +100,10 @@ class DesignVariant:
         )
         preserved = tuple(load for load in self.antenna.loads if load.id not in managed_ids)
         generated_lines = generated.transmission_lines
-        managed_line_ids = {line.id for line in generated_lines}
+        previous_lines = self.parameters.to_antenna(name=self.antenna.name).transmission_lines
+        managed_line_ids = {line.id for line in generated_lines} | {
+            line.id for line in previous_lines
+        }
         preserved_lines = tuple(
             line for line in self.antenna.transmission_lines if line.id not in managed_line_ids
         )

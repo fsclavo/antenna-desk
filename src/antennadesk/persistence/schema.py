@@ -114,6 +114,11 @@ from ..domain.antennas.matching_network import (
 from ..domain.antennas.materials import ConductorMaterial
 from ..domain.antennas.moxon import ANTENNA_TYPE_MOXON, MoxonParameters
 from ..domain.antennas.ocfd import ANTENNA_TYPE_OCFD, OCFDParameters
+from ..domain.antennas.phased_beam import (
+    ANTENNA_TYPE_PHASED_BEAM,
+    PhasedBeamParameters,
+    PhasedBeamVariant,
+)
 from ..domain.antennas.phased_vertical import (
     ANTENNA_TYPE_PHASED_VERTICAL,
     PhasedVerticalParameters,
@@ -703,6 +708,25 @@ class QuagiParametersPayload(StrictModel):
     polarization: Polarization = Polarization.HORIZONTAL
     loop_radius_m: float = Field(default=0.001, gt=0.0)
     director_radius_m: float = Field(default=0.001, gt=0.0)
+    material: MaterialPayload
+    ground: GroundPayload
+
+
+class PhasedBeamParametersPayload(StrictModel):
+    variant: PhasedBeamVariant
+    frequency_hz: float = Field(gt=0.0)
+    forward_length_m: float = Field(gt=0.0)
+    rear_length_m: float = Field(gt=0.0)
+    spacing_m: float = Field(gt=0.0)
+    wire_radius_m: float = Field(gt=0.0)
+    height_m: float = Field(default=10.0, ge=0.0)
+    azimuth_deg: float = Field(default=0.0, ge=0.0, lt=360.0)
+    polarization: Polarization = Polarization.HORIZONTAL
+    phase_line_impedance_ohm: float | None = Field(default=None, gt=0.0)
+    phase_line_velocity_factor: float | None = Field(default=None, gt=0.0, le=1.0)
+    phase_line_length_m: float | None = Field(default=None, gt=0.0)
+    ideal_source_amplitude_ratio: float = Field(default=0.92, gt=0.0)
+    ideal_source_phase_deg: float = -44.0
     material: MaterialPayload
     ground: GroundPayload
 
@@ -1357,6 +1381,7 @@ ParameterPayload = (
     | PhasedVerticalParametersPayload
     | QuadBeamParametersPayload
     | QuagiParametersPayload
+    | PhasedBeamParametersPayload
     | JPoleParametersPayload
     | RingoParametersPayload
     | FlowerPotParametersPayload
@@ -2145,6 +2170,29 @@ def _quagi_parameters_from_domain(
         polarization=value.polarization,
         loop_radius_m=value.loop_radius_m,
         director_radius_m=value.director_radius_m,
+        material=_material_from_domain(value.material),
+        ground=_ground_from_domain(value.ground),
+    )
+
+
+def _phased_beam_parameters_from_domain(
+    value: PhasedBeamParameters,
+) -> PhasedBeamParametersPayload:
+    return PhasedBeamParametersPayload(
+        variant=value.variant,
+        frequency_hz=value.frequency_hz,
+        forward_length_m=value.forward_length_m,
+        rear_length_m=value.rear_length_m,
+        spacing_m=value.spacing_m,
+        wire_radius_m=value.wire_radius_m,
+        height_m=value.height_m,
+        azimuth_deg=value.azimuth_deg,
+        polarization=value.polarization,
+        phase_line_impedance_ohm=value.phase_line_impedance_ohm,
+        phase_line_velocity_factor=value.phase_line_velocity_factor,
+        phase_line_length_m=value.phase_line_length_m,
+        ideal_source_amplitude_ratio=value.ideal_source_amplitude_ratio,
+        ideal_source_phase_deg=value.ideal_source_phase_deg,
         material=_material_from_domain(value.material),
         ground=_ground_from_domain(value.ground),
     )
@@ -3566,6 +3614,29 @@ def _quagi_parameters_to_domain(
     )
 
 
+def _phased_beam_parameters_to_domain(
+    value: PhasedBeamParametersPayload,
+) -> PhasedBeamParameters:
+    return PhasedBeamParameters(
+        variant=value.variant,
+        frequency_hz=value.frequency_hz,
+        forward_length_m=value.forward_length_m,
+        rear_length_m=value.rear_length_m,
+        spacing_m=value.spacing_m,
+        wire_radius_m=value.wire_radius_m,
+        height_m=value.height_m,
+        azimuth_deg=value.azimuth_deg,
+        polarization=value.polarization,
+        phase_line_impedance_ohm=value.phase_line_impedance_ohm,
+        phase_line_velocity_factor=value.phase_line_velocity_factor,
+        phase_line_length_m=value.phase_line_length_m,
+        ideal_source_amplitude_ratio=value.ideal_source_amplitude_ratio,
+        ideal_source_phase_deg=value.ideal_source_phase_deg,
+        material=_material_to_domain(value.material),
+        ground=_ground_to_domain(value.ground),
+    )
+
+
 def _hexbeam_parameters_to_domain(
     value: HexbeamParametersPayload,
 ) -> HexbeamParameters:
@@ -4137,6 +4208,15 @@ _PARAMETER_PAYLOAD_REGISTRATIONS: tuple[_ParameterPayloadRegistration, ...] = (
         _quagi_parameters_from_domain,
         lambda payload, _antenna_type: _quagi_parameters_to_domain(payload),
         _constant_antenna_type(ANTENNA_TYPE_QUAGI),
+    ),
+    _variant_registration(
+        PhasedBeamParameters,
+        PhasedBeamParametersPayload,
+        "phased beam",
+        (ANTENNA_TYPE_PHASED_BEAM,),
+        _phased_beam_parameters_from_domain,
+        lambda payload, _antenna_type: _phased_beam_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_PHASED_BEAM),
     ),
     _variant_registration(
         JPoleParameters,

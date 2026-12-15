@@ -627,6 +627,66 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
             "objetivo numérico publicado de relación frente-espalda ni de ROE."
         ),
     },
+    "zl_special": {
+        "source": (
+            "L. B. Cebik, W4RNL, «Some Notes on Two-Element Horizontal Phased "
+            "Arrays» partes 3/4 (2002) y «The HB9CV Phased Array and Gain "
+            "Comparisons»: geometría ZL Special de 28,5 MHz y 6,34 dBi / 30,15 dB "
+            "de relación frente-espalda modelados; límites HB9CV con fuentes "
+            "ideales; M. Steyer, DK7ZB, «HB9CV-Antennen für 2 m, 6 m und 10 m», "
+            "Funkamateur 12/97: tablas de construcción publicadas de 2 m/6 m/10 m"
+        ),
+        "tolerance": (
+            "±2 % en largos de elementos, separación y largo físico de la línea "
+            "de fase; ZL Special de 28,5 MHz en espacio libre: ganancia 6,34 dBi "
+            "±1 dB, relación frente-espalda 30,15 dB ±3 dB, impedancia de "
+            "alimentación 20,76 + j5,70 Ω (R ±2 Ω, X ±3 Ω); límites HB9CV con "
+            "fuentes ideales solamente; la adaptación gamma/T/capacitor no es una "
+            "afirmación de exactitud del solver"
+        ),
+        "limitation": (
+            "El ZL Special es un modelo NEC publicado y la alimentación HB9CV usa "
+            "un par de fuentes ideales; las barras gamma/T, las líneas de fase "
+            "cruzadas, el capacitor serie, la impedancia de entrada exacta y la "
+            "adaptación a 50 Ω no están modelados. Las afirmaciones de "
+            "construcción DK7ZB de 2 m/6 m/10 m no indican altura, suelo ni "
+            "condiciones del solver y son solo controles de sensatez. La sección "
+            "de adaptación de referencia de 0,13 λ RG-83 es una referencia de "
+            "análisis, no parte del modelo del solver. No se modelan boom, "
+            "soportes, balún/choke, línea de alimentación, conicidad de elementos "
+            "ni mediciones absolutas."
+        ),
+    },
+    "hb9cv": {
+        "source": (
+            "L. B. Cebik, W4RNL, «Some Notes on Two-Element Horizontal Phased "
+            "Arrays» partes 3/4 (2002) y «The HB9CV Phased Array and Gain "
+            "Comparisons»: geometría ZL Special de 28,5 MHz y 6,34 dBi / 30,15 dB "
+            "de relación frente-espalda modelados; límites HB9CV con fuentes "
+            "ideales; M. Steyer, DK7ZB, «HB9CV-Antennen für 2 m, 6 m und 10 m», "
+            "Funkamateur 12/97: tablas de construcción publicadas de 2 m/6 m/10 m"
+        ),
+        "tolerance": (
+            "±2 % en largos de elementos, separación y largo físico de la línea "
+            "de fase; ZL Special de 28,5 MHz en espacio libre: ganancia 6,34 dBi "
+            "±1 dB, relación frente-espalda 30,15 dB ±3 dB, impedancia de "
+            "alimentación 20,76 + j5,70 Ω (R ±2 Ω, X ±3 Ω); límites HB9CV con "
+            "fuentes ideales solamente; la adaptación gamma/T/capacitor no es una "
+            "afirmación de exactitud del solver"
+        ),
+        "limitation": (
+            "El ZL Special es un modelo NEC publicado y la alimentación HB9CV usa "
+            "un par de fuentes ideales; las barras gamma/T, las líneas de fase "
+            "cruzadas, el capacitor serie, la impedancia de entrada exacta y la "
+            "adaptación a 50 Ω no están modelados. Las afirmaciones de "
+            "construcción DK7ZB de 2 m/6 m/10 m no indican altura, suelo ni "
+            "condiciones del solver y son solo controles de sensatez. La sección "
+            "de adaptación de referencia de 0,13 λ RG-83 es una referencia de "
+            "análisis, no parte del modelo del solver. No se modelan boom, "
+            "soportes, balún/choke, línea de alimentación, conicidad de elementos "
+            "ni mediciones absolutas."
+        ),
+    },
     "discone": {
         "source": (
             "Cono de hilos radiales inclinados un cuarto de onda con disco "

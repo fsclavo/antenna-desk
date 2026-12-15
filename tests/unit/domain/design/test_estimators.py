@@ -15,6 +15,11 @@ from antennadesk.domain.antennas.hexbeam import (
 from antennadesk.domain.antennas.j_pole import JPoleParameters
 from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.moxon import MoxonParameters, moxon_20m_wire
+from antennadesk.domain.antennas.phased_beam import (
+    PhasedBeamParameters,
+    PhasedBeamVariant,
+    phased_beam_parameters,
+)
 from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
 from antennadesk.domain.antennas.quagi import (
@@ -120,6 +125,42 @@ def test_quad_beam_estimate_uses_quarter_wave_side_and_fifth_wave_spacing() -> N
     assert isinstance(three, QuadBeamParameters)
     assert three.element_count == 3
     assert three.transformer_ratio == pytest.approx(2.0)
+
+
+def test_phased_beam_estimate_uses_published_anchors_and_limitations() -> None:
+    ten = estimate_intent(_intent("phased_beam", 28_500_000.0, height_m=10.0))
+    two = estimate_intent(_intent("phased_beam", 145_000_000.0, height_m=6.0))
+    six = estimate_intent(_intent("phased_beam", 50_000_000.0, height_m=8.0))
+
+    assert isinstance(ten.parameters, PhasedBeamParameters)
+    assert ten.parameters.variant is PhasedBeamVariant.ZL_SPECIAL
+    reference = phased_beam_parameters()
+    assert ten.parameters.forward_length_m == pytest.approx(reference.forward_length_m)
+    assert ten.confidence is Confidence.REFERENCE_SCALED
+    assert "cebik.zl_special.phase3" in ten.source_ids
+    assert "estimator.assumption.phased_beam_published_radius" in ten.assumptions
+    assert "estimator.warning.phased_beam_out_of_range" not in ten.warnings
+    assert ten.rows
+
+    assert isinstance(two.parameters, PhasedBeamParameters)
+    assert two.parameters.variant is PhasedBeamVariant.HB9CV
+    assert two.confidence is Confidence.REFERENCE_SCALED
+    assert "dk7zb.hb9cv.fa_12_97" in two.source_ids
+    assert "estimator.warning.hb9cv_match_not_modeled" in two.warnings
+    assert two.parameters.phase_line_impedance_ohm is None
+
+    assert isinstance(six.parameters, PhasedBeamParameters)
+    assert six.parameters.variant is PhasedBeamVariant.HB9CV
+    assert six.confidence is Confidence.REFERENCE_SCALED
+
+
+def test_phased_beam_estimate_is_heuristic_outside_published_anchors() -> None:
+    estimate = estimate_intent(_intent("phased_beam", 1_800_000.0, height_m=20.0))
+
+    assert isinstance(estimate.parameters, PhasedBeamParameters)
+    assert estimate.parameters.variant is PhasedBeamVariant.ZL_SPECIAL
+    assert estimate.confidence is Confidence.HEURISTIC
+    assert "estimator.warning.phased_beam_out_of_range" in estimate.warnings
 
 
 def test_quagi_estimate_scales_the_published_2m_and_70cm_references() -> None:
@@ -559,6 +600,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         loop,
         moxon,
         ocfd,
+        phased_beam,
         quad_beam,
         quagi,
         ringo,
@@ -576,6 +618,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         loop,
         moxon,
         ocfd,
+        phased_beam,
         quad_beam,
         quagi,
         ringo,
@@ -610,6 +653,9 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         ("quad_beam", 144_000_000.0, {"quad_beam_elements": 3}),
         ("quagi", 146_000_000.0, {}),
         ("quagi", 432_000_000.0, {}),
+        ("phased_beam", 28_500_000.0, {}),
+        ("phased_beam", 146_000_000.0, {}),
+        ("phased_beam", 50_000_000.0, {}),
         ("yagi", 146_000_000.0, {"yagi_elements": 5}),
         ("moxon", 14_170_000.0, {}),
         ("hexbeam", 14_184_000.0, {}),
@@ -820,6 +866,7 @@ def test_estimator_type_for_the_current_template() -> None:
     dipole = estimate_intent(_intent("wire_dipole")).parameters
     quad_beam = estimate_intent(_intent("quad_beam")).parameters
     quagi = estimate_intent(_intent("quagi")).parameters
+    phased_beam = estimate_intent(_intent("phased_beam", 28_500_000.0)).parameters
     hexbeam = estimate_intent(_intent("hexbeam")).parameters
 
     assert estimator_type_for(ringo) == "ringo"
@@ -827,10 +874,12 @@ def test_estimator_type_for_the_current_template() -> None:
     assert estimator_type_for(dipole) == "wire_dipole"
     assert estimator_type_for(quad_beam) == "quad_beam"
     assert estimator_type_for(quagi) == "quagi"
+    assert estimator_type_for(phased_beam) == "phased_beam"
     assert estimator_type_for(hexbeam) == "hexbeam"
     assert supports_estimation(ringo) is True
     assert supports_estimation(quad_beam) is True
     assert supports_estimation(quagi) is True
+    assert supports_estimation(phased_beam) is True
     assert supports_estimation(hexbeam) is True
 
 

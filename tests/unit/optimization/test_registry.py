@@ -46,6 +46,7 @@ from antennadesk.domain.antennas.matching_network import design_l_network
 from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_beam import PhasedBeamPreset, phased_beam_parameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters, quad_beam_parameters
 from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
@@ -399,6 +400,7 @@ def _typed_samples() -> list[AntennaDesignParameters]:
         ),
         quad_beam_parameters(element_count=3),
         quagi_parameters(),
+        phased_beam_parameters(),
         OCFDParameters(frequency_hz=7_100_000.0, total_length_m=40.0),
         EndFedParameters(
             frequency_hz=7_100_000.0,
@@ -543,6 +545,9 @@ _CONTEXT_FIELDS = {
     "custom_amplitude",
     "custom_phase_deg",
     "directors",
+    "variant",
+    "ideal_source_amplitude_ratio",
+    "ideal_source_phase_deg",
 }
 
 
@@ -955,6 +960,83 @@ def test_quad_beam_optimizes_geometry_and_optional_director() -> None:
     assert "reflector_scale" in two_names
     assert "transformer_ratio" in two_names
     assert "transformer_ratio" in three_names
+
+
+def test_phased_beam_optimizer_covers_zl_special_and_rejects_hb9cv() -> None:
+    zl = phased_beam_parameters(PhasedBeamPreset.ZL_SPECIAL_10M)
+    availability = optimizer_availability(zl)
+    descriptor = availability.descriptor
+    assert descriptor is not None
+    assert descriptor.key == "phased_beam"
+    assert descriptor.supports_boom_constraint is True
+    assert {variable.name for variable in descriptor.variables} == {
+        "forward_length_m",
+        "rear_length_m",
+        "spacing_m",
+        "phase_line_impedance_ohm",
+        "phase_line_velocity_factor",
+        "phase_line_length_m",
+        "height_m",
+        "wire_radius_m",
+    }
+    rebuilt = descriptor.build_parameters(descriptor.initial_values)
+    assert rebuilt == zl
+    assert descriptor.validate(descriptor.initial_values) == ()
+    short_line = dict(descriptor.initial_values)
+    short_line["phase_line_length_m"] = short_line["spacing_m"] * 0.5
+    assert any(
+        violation.message_key == "optimize.constraint.phased_beam_phase_line"
+        for violation in descriptor.validate(short_line)
+    )
+    hb9cv = phased_beam_parameters(PhasedBeamPreset.HB9CV_10M)
+    hb_availability = optimizer_availability(hb9cv)
+    assert hb_availability.available is False
+    assert hb_availability.reason_key == "optimize.unavailable.hb9cv_match"
+
+
+def test_phased_beam_optimizer_is_deterministic_with_a_bounded_budget() -> None:
+    from antennadesk.domain.optimization.engine import (
+        CandidateEvaluation,
+        OptimizationBudget,
+        OptimizationStatus,
+        optimize_design,
+    )
+
+    parameters = phased_beam_parameters(PhasedBeamPreset.ZL_SPECIAL_10M)
+    descriptor = optimizer_availability(parameters).descriptor
+    assert descriptor is not None
+    target_forward = parameters.forward_length_m
+    target_spacing = parameters.spacing_m
+
+    def evaluate(values: dict[str, float]) -> CandidateEvaluation:
+        score = (values["forward_length_m"] - target_forward) ** 2 + (
+            values["spacing_m"] - target_spacing
+        ) ** 2
+        return CandidateEvaluation(0, dict(values), score, True)
+
+    budget = OptimizationBudget(12, 12, patience=4)
+    first = optimize_design(
+        descriptor.variables,
+        descriptor.initial_values,
+        evaluate,
+        budget=budget,
+        seed=13,
+    )
+    second = optimize_design(
+        descriptor.variables,
+        descriptor.initial_values,
+        evaluate,
+        budget=budget,
+        seed=13,
+    )
+    assert first.best_values == second.best_values
+    assert first.best_score == second.best_score
+    assert [item.values for item in first.evaluations] == [
+        item.values for item in second.evaluations
+    ]
+    assert first.status is not OptimizationStatus.ERROR
+    assert first.best_values is not None
+    assert set(first.best_values) == {variable.name for variable in descriptor.variables}
 
 
 def test_quagi_optimizer_covers_loops_directors_radii_and_boom_constraint() -> None:

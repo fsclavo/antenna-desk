@@ -62,6 +62,13 @@ from ..antennas.ocfd import (
     OCFD_REFERENCE_TRANSFORMER_RATIO,
     OCFDParameters,
 )
+from ..antennas.phased_beam import (
+    ANTENNA_TYPE_PHASED_BEAM,
+    PhasedBeamParameters,
+    PhasedBeamPreset,
+    phased_beam_minimum_height_m,
+    phased_beam_parameters,
+)
 from ..antennas.polarization import Polarization
 from ..antennas.quad_beam import ANTENNA_TYPE_QUAD_BEAM, quad_beam_parameters
 from ..antennas.quagi import (
@@ -88,6 +95,8 @@ from .formulas import (
     SOURCE_CEBIK_MOXON,
     SOURCE_CEBIK_QUAGI,
     SOURCE_CEBIK_T2FD,
+    SOURCE_CEBIK_ZL_SPECIAL,
+    SOURCE_DK7ZB_HB9CV,
     SOURCE_DL6WU_YAGI,
     SOURCE_G3TXQ_COBWEB,
     SOURCE_G3TXQ_HEXBEAM,
@@ -928,6 +937,68 @@ def estimate_quagi(intent: DesignIntent) -> DimensionEstimate:
     )
 
 
+def estimate_phased_beam(intent: DesignIntent) -> DimensionEstimate:
+    if 144_000_000.0 <= intent.frequency_hz <= 148_000_000.0:
+        preset = PhasedBeamPreset.HB9CV_2M
+        reference_scaled = True
+        source_ids: tuple[str, ...] = (SOURCE_DK7ZB_HB9CV,)
+    elif 50_000_000.0 <= intent.frequency_hz <= 54_000_000.0:
+        preset = PhasedBeamPreset.HB9CV_6M
+        reference_scaled = True
+        source_ids = (SOURCE_DK7ZB_HB9CV,)
+    elif 28_000_000.0 <= intent.frequency_hz <= 29_700_000.0:
+        preset = PhasedBeamPreset.ZL_SPECIAL_10M
+        reference_scaled = True
+        source_ids = (SOURCE_CEBIK_ZL_SPECIAL,)
+    else:
+        preset = PhasedBeamPreset.ZL_SPECIAL_10M
+        reference_scaled = False
+        source_ids = (SOURCE_CEBIK_ZL_SPECIAL,)
+    minimum_height_m = phased_beam_minimum_height_m(
+        preset,
+        frequency_hz=intent.frequency_hz,
+        polarization=intent.polarization,
+    )
+    height_m = max(intent.height_m, minimum_height_m + 0.01)
+    parameters: PhasedBeamParameters = phased_beam_parameters(
+        preset,
+        frequency_hz=intent.frequency_hz,
+        height_m=height_m,
+        azimuth_deg=intent.azimuth_deg,
+        polarization=intent.polarization,
+        material=intent.material,
+        ground=intent.ground,
+    )
+    warnings = ["estimator.warning.starting_point"]
+    if not reference_scaled:
+        warnings.append("estimator.warning.phased_beam_out_of_range")
+    if parameters.is_hb9cv:
+        warnings.append("estimator.warning.hb9cv_match_not_modeled")
+    rows: list[DimensionRow] = [
+        _length_row("phased_beam.forward_length", parameters.forward_length_m),
+        _length_row("phased_beam.rear_length", parameters.rear_length_m),
+        _length_row("field.spacing", parameters.spacing_m),
+        _length_row("field.height", parameters.height_m),
+    ]
+    if parameters.phase_line_length_m is not None:
+        rows.append(_length_row("phased_beam.phase_line_length", parameters.phase_line_length_m))
+    return DimensionEstimate(
+        parameters=parameters,
+        method_id="phased_beam.published_reference_scaled",
+        confidence=(Confidence.REFERENCE_SCALED if reference_scaled else Confidence.HEURISTIC),
+        tolerance_m=parameters.forward_length_m * (0.02 if reference_scaled else 0.05),
+        source_ids=source_ids,
+        assumptions=(
+            "estimator.assumption.reference_scaling"
+            if reference_scaled
+            else "estimator.assumption.height_and_ground",
+            "estimator.assumption.phased_beam_published_radius",
+        ),
+        warnings=tuple(warnings),
+        rows=tuple(rows),
+    )
+
+
 def estimate_hexbeam(intent: DesignIntent) -> DimensionEstimate:
     parameters = published_hexbeam_parameters(
         frequency_hz=intent.frequency_hz,
@@ -973,6 +1044,7 @@ ESTIMATORS = {
     ANTENNA_TYPE_RINGO: estimate_ringo,
     ANTENNA_TYPE_QUAD_BEAM: estimate_quad_beam,
     ANTENNA_TYPE_QUAGI: estimate_quagi,
+    ANTENNA_TYPE_PHASED_BEAM: estimate_phased_beam,
     ANTENNA_TYPE_YAGI: estimate_yagi,
     ANTENNA_TYPE_MOXON: estimate_moxon,
     ANTENNA_TYPE_HEXBEAM: estimate_hexbeam,

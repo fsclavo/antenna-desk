@@ -22,6 +22,7 @@ from ..domain.antennas.dipole import DipoleOrientation
 from ..domain.antennas.endfed import EndFedPreset
 from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.matching_network import MatchingNetwork
+from ..domain.antennas.phased_beam import PhasedBeamPreset
 from ..domain.antennas.scv import ScvKind
 from ..domain.design.band_plan import BandPlan
 from .dialogs.antenna_catalog_dialog import (
@@ -42,6 +43,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL,
     CATALOG_TYPE_G5RV,
     CATALOG_TYPE_HALF_SQUARE,
+    CATALOG_TYPE_HB9CV,
     CATALOG_TYPE_HEXBEAM,
     CATALOG_TYPE_INVERTED_L,
     CATALOG_TYPE_INVERTED_V,
@@ -71,6 +73,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_WIRE_DIPOLE,
     CATALOG_TYPE_YAGI,
     CATALOG_TYPE_ZEPP,
+    CATALOG_TYPE_ZL_SPECIAL,
     CATALOG_TYPE_ZS6BKW,
 )
 from .dialogs.basic_antenna_dialog import BasicAntennaDialog
@@ -94,6 +97,7 @@ from .dialogs.log_periodic_dialog import LogPeriodicDialog
 from .dialogs.magnetic_loop_dialog import MagneticLoopDialog
 from .dialogs.moxon_dialog import MoxonDialog
 from .dialogs.ocfd_dialog import OCFDDialog
+from .dialogs.phased_beam_dialog import PhasedBeamDialog
 from .dialogs.phased_vertical_dialog import PhasedVerticalDialog
 from .dialogs.quad_beam_dialog import QuadBeamDialog
 from .dialogs.quagi_dialog import QuagiDialog
@@ -175,6 +179,7 @@ def _dialog_class(name: str) -> Callable[..., QDialog]:
         "MagneticLoopDialog": MagneticLoopDialog,
         "MoxonDialog": MoxonDialog,
         "OCFDDialog": OCFDDialog,
+        "PhasedBeamDialog": PhasedBeamDialog,
         "PhasedVerticalDialog": PhasedVerticalDialog,
         "QuadBeamDialog": QuadBeamDialog,
         "QuagiDialog": QuagiDialog,
@@ -321,6 +326,14 @@ def _new_j_pole(*, folded: bool) -> NewBuilder:
     return build
 
 
+def _hb9cv_preset(frequency_hz: float | None) -> PhasedBeamPreset:
+    if frequency_hz is not None and 50_000_000.0 <= frequency_hz <= 54_000_000.0:
+        return PhasedBeamPreset.HB9CV_6M
+    if frequency_hz is not None and 144_000_000.0 <= frequency_hz <= 148_000_000.0:
+        return PhasedBeamPreset.HB9CV_2M
+    return PhasedBeamPreset.HB9CV_10M
+
+
 NEW_BUILDERS: dict[str, NewBuilder] = {
     CATALOG_TYPE_WIRE_DIPOLE: _new_basic(CATALOG_TYPE_WIRE_DIPOLE, "Wire dipole"),
     CATALOG_TYPE_FOLDED_DIPOLE: _new_basic(
@@ -442,6 +455,22 @@ NEW_BUILDERS: dict[str, NewBuilder] = {
         "QuagiDialog",
         "Quagi",
         context_kwargs=lambda context: {"frequency_hz": context.current_frequency_hz},
+    ),
+    CATALOG_TYPE_ZL_SPECIAL: _new_simple(
+        "PhasedBeamDialog",
+        "ZL Special",
+        context_kwargs=lambda context: {
+            "frequency_hz": context.current_frequency_hz,
+            "preset": PhasedBeamPreset.ZL_SPECIAL_10M,
+        },
+    ),
+    CATALOG_TYPE_HB9CV: _new_simple(
+        "PhasedBeamDialog",
+        "HB9CV",
+        context_kwargs=lambda context: {
+            "frequency_hz": context.current_frequency_hz,
+            "preset": _hb9cv_preset(context.current_frequency_hz),
+        },
     ),
     CATALOG_TYPE_LOG_PERIODIC: _new_simple("LogPeriodicDialog", None),
     CATALOG_TYPE_DISCONE: _new_simple("DisconeDialog", None),
@@ -637,6 +666,16 @@ CHANGE_BUILDERS: dict[str, ChangeBuilder] = {
     CATALOG_TYPE_PHASED_VERTICAL: _change_simple("PhasedVerticalDialog"),
     CATALOG_TYPE_QUAD_BEAM: _change_simple("QuadBeamDialog"),
     CATALOG_TYPE_QUAGI: _change_simple("QuagiDialog"),
+    CATALOG_TYPE_ZL_SPECIAL: _change_simple(
+        "PhasedBeamDialog",
+        kwargs={"preset": PhasedBeamPreset.ZL_SPECIAL_10M},
+    ),
+    CATALOG_TYPE_HB9CV: _change_simple(
+        "PhasedBeamDialog",
+        context_kwargs=lambda context: {
+            "preset": _hb9cv_preset(context.current_frequency_hz),
+        },
+    ),
     CATALOG_TYPE_LOG_PERIODIC: _change_simple("LogPeriodicDialog"),
     CATALOG_TYPE_DISCONE: _change_simple("DisconeDialog"),
     CATALOG_TYPE_TRAP_YAGI: _change_simple("TrapYagiDialog"),

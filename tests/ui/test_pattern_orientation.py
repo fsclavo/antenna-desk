@@ -5,6 +5,11 @@
 from __future__ import annotations
 
 from antennadesk.domain.antennas.dipole import DipoleOrientation, DipoleParameters
+from antennadesk.domain.antennas.phased_beam import (
+    PhasedBeamPreset,
+    phased_beam_parameters,
+)
+from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.stacked_yagi import stacked_yagi_parameters
 from antennadesk.domain.antennas.trap_yagi import trap_yagi_parameters
 from antennadesk.domain.antennas.yagi import nbs_five_element
@@ -71,3 +76,20 @@ def test_antenna_orientation_distinguishes_vertical_and_horizontal() -> None:
     # still identifies the wire axis and the pattern marker must not be a dot.
     assert antenna_orientation(folded_vertical) == (75.0, False)
     assert antenna_orientation(None) == (None, False)
+
+
+def test_phased_beam_has_a_forward_axis_and_vertical_orientation() -> None:
+    zl = phased_beam_parameters(
+        PhasedBeamPreset.ZL_SPECIAL_10M,
+        azimuth_deg=120.0,
+    )
+    hb = phased_beam_parameters(
+        PhasedBeamPreset.HB9CV_10M,
+        height_m=15.0,
+        azimuth_deg=45.0,
+        polarization=Polarization.VERTICAL,
+    )
+    assert forward_axis_azimuth(zl) == 120.0
+    assert antenna_orientation(zl) == (120.0, False)
+    assert forward_axis_azimuth(hb) == 45.0
+    assert antenna_orientation(hb) == (45.0, False)

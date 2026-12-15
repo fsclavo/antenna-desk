@@ -180,6 +180,7 @@ from ..domain.antennas.matching_network import (
 from ..domain.antennas.material_defaults import default_material_for_template
 from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
+from ..domain.antennas.phased_beam import PhasedBeamParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.quagi import QuagiParameters
@@ -396,6 +397,7 @@ from .widgets.log_periodic_form import LogPeriodicForm
 from .widgets.magnetic_loop_form import MagneticLoopForm
 from .widgets.moxon_form import MoxonForm
 from .widgets.ocfd_form import OCFDForm
+from .widgets.phased_beam_form import PhasedBeamForm
 from .widgets.phased_vertical_form import PhasedVerticalForm
 from .widgets.quad_beam_form import QuadBeamForm
 from .widgets.quagi_form import QuagiForm
@@ -1062,6 +1064,18 @@ class MainWindow(QMainWindow):
         self._quagi_scroll.setMinimumWidth(340)
         self._quagi_scroll.setMaximumWidth(520)
 
+        self._phased_beam_form = PhasedBeamForm(
+            self._translator,
+            self._unit_system,
+            parent=self,
+        )
+        self._phased_beam_form.changed.connect(self._on_form_changed)
+        self._phased_beam_scroll = QScrollArea(self)
+        self._phased_beam_scroll.setWidgetResizable(True)
+        self._phased_beam_scroll.setWidget(self._phased_beam_form)
+        self._phased_beam_scroll.setMinimumWidth(340)
+        self._phased_beam_scroll.setMaximumWidth(520)
+
         self._log_periodic_form = LogPeriodicForm(
             self._translator,
             self._unit_system,
@@ -1244,6 +1258,11 @@ class MainWindow(QMainWindow):
             ),
             form_panel(self._zepp_scroll, self._zepp_form, base_max_width=480),
             form_panel(self._quagi_scroll, self._quagi_form, base_max_width=520),
+            form_panel(
+                self._phased_beam_scroll,
+                self._phased_beam_form,
+                base_max_width=520,
+            ),
         )
         self._form_panels = panels
         self._form_registry: dict[type[AntennaDesignParameters], FormPanel] = {
@@ -1280,6 +1299,7 @@ class MainWindow(QMainWindow):
             TransmissionLineDoubletParameters: panels[28],
             ZeppParameters: panels[29],
             QuagiParameters: panels[30],
+            PhasedBeamParameters: panels[31],
         }
         self._update_form_panel_widths()
         self._form_bindings = self._build_form_bindings()
@@ -4682,6 +4702,8 @@ class MainWindow(QMainWindow):
             self._quad_beam_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, QuagiParameters):
             self._quagi_form.mark_starting_dimensions_pristine()
+        elif isinstance(parameters, PhasedBeamParameters):
+            self._phased_beam_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, HexbeamParameters):
             self._hexbeam_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, DisconeParameters):
@@ -6465,6 +6487,24 @@ class MainWindow(QMainWindow):
                 loop_radius_m=previous.loop_radius_m,
                 director_radius_m=previous.director_radius_m,
             )
+        elif isinstance(previous, PhasedBeamParameters) and isinstance(
+            estimated, PhasedBeamParameters
+        ):
+            if previous.variant is estimated.variant:
+                updates.update(
+                    polarization=previous.polarization,
+                    wire_radius_m=previous.wire_radius_m,
+                )
+                if previous.is_hb9cv:
+                    updates.update(
+                        ideal_source_amplitude_ratio=previous.ideal_source_amplitude_ratio,
+                        ideal_source_phase_deg=previous.ideal_source_phase_deg,
+                    )
+                else:
+                    updates.update(
+                        phase_line_impedance_ohm=previous.phase_line_impedance_ohm,
+                        phase_line_velocity_factor=previous.phase_line_velocity_factor,
+                    )
         elif isinstance(previous, YagiParameters) and isinstance(estimated, YagiParameters):
             updates["driven_index"] = previous.driven_index
             updates["driven_folded"] = previous.driven_folded

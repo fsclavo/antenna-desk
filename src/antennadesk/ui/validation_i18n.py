@@ -63,6 +63,13 @@ FIELD_LABELS_ES: dict[str, str] = {
     "match_spacing_m": "la separación del stub de adaptación",
     "max_top_height_m": "la altura máxima de la torre",
     "phase_line_velocity_factor": "el factor de velocidad de la línea de fase",
+    "phase_line_impedance_ohm": "la impedancia de la línea de fase",
+    "phase_line_length_m": "el largo de la línea de fase",
+    "forward_length_m": "el largo del elemento delantero",
+    "rear_length_m": "el largo del elemento trasero",
+    "ideal_source_amplitude_ratio": "la relación de amplitud de la fuente ideal",
+    "ideal_source_phase_deg": "la fase de la fuente ideal",
+    "variant": "la variante",
     "phase_step_deg": "el paso de fase",
     "radial_count": "la cantidad de radiales",
     "radial_droop_deg": "la inclinación de los radiales",
@@ -371,6 +378,35 @@ EXACT_SPANISH: dict[str, str] = {
         "Aumentá la altura del Yagi base."
     ),
     "a Quagi requires at least one director": ("El Quagi necesita al menos un director."),
+    "ZL Special requires phase_line_impedance_ohm": (
+        "El ZL Special necesita una impedancia de línea de fase."
+    ),
+    "ZL Special requires phase_line_velocity_factor": (
+        "El ZL Special necesita un factor de velocidad de línea de fase."
+    ),
+    "ZL Special requires phase_line_length_m": (
+        "El ZL Special necesita un largo de línea de fase."
+    ),
+    (
+        "HB9CV phase-line fields are not modeled; leave them empty and use the "
+        "ideal-source limitation"
+    ): (
+        "Los campos de línea de fase del HB9CV no están modelados; dejalos vacíos "
+        "y usá la limitación de fuentes ideales."
+    ),
+    "phased-beam element spacing must exceed the conductor diameter": (
+        "La separación entre elementos del haz fasificado debe superar el diámetro del conductor."
+    ),
+    (
+        "vertical phased-beam elements would extend below ground; "
+        "increase height_m or reduce the longest element"
+    ): (
+        "Los elementos verticales del haz fasificado quedarían por debajo del suelo. "
+        "Aumentá la altura o reducí el elemento más largo."
+    ),
+    "phase_line_length_m must be at least spacing_m for a ZL Special": (
+        "El largo de la línea de fase debe ser al menos la separación entre elementos."
+    ),
     "Quagi directors must sit ahead of the driven loop": (
         "Los directores del Quagi deben estar delante del lazo excitado."
     ),

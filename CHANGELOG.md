@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Phased two-element beam family, CW3 (2026-12-15).** Added
+  `PhasedBeamParameters` for the ZL Special and HB9CV variants with published
+  Cebik/Rothammels and DK7ZB reference presets, phase-line Z0/VF/length, ideal
+  HB9CV source ratio/phase, polarization, height, material, and ground. The ZL
+  Special uses a single feed at the forward element center and a reversible
+  ideal lossless phase line; HB9CV geometry uses ideal sources with the
+  gamma/Tee/capacitor match explicitly not modeled. Schema 82 adds the additive
+  payload with an 81->82 migration, round-trip, and regenerated example
+  container. Added the catalog/Change Template routes (ZL Special and HB9CV),
+  inline editor and dialog, plan/elevation scene with dashed phase-line
+  overlay, construction sheet/report builders, reference-scaled estimator,
+  ZL Special family optimizer (HB9CV explicitly unavailable), EN/ES help and
+  validation translations, evidence rows/claims, and real `nec2c` reference QA
+  for the Cebik ZL Special two-source/transmission-line model and HB9CV
+  ideal-source pattern limits. No existing solver default or numerical
+  reference changed.
+
 ## [0.24.0] - 2026-12-15
 
 ### Added

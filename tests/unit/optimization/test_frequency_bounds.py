@@ -22,6 +22,7 @@ from antennadesk.domain.antennas.j_pole import JPoleParameters
 from antennadesk.domain.antennas.loaded_dipole import loaded_dipole_parameters
 from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.moxon import MoxonParameters
+from antennadesk.domain.antennas.phased_beam import PhasedBeamPreset, phased_beam_parameters
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
 from antennadesk.domain.antennas.quagi import quagi_parameters
@@ -249,6 +250,16 @@ def _loaded_dipole(frequency_hz: float) -> object:
     )
 
 
+def _phased_beam(frequency_hz: float) -> object:
+    wavelength = _wavelength(frequency_hz)
+    return phased_beam_parameters(
+        PhasedBeamPreset.ZL_SPECIAL_10M,
+        frequency_hz=frequency_hz,
+        height_m=max(1.0, 0.25 * wavelength),
+        wire_radius_m=min(0.00635, max(0.00025, 0.002 * wavelength)),
+    )
+
+
 def _phased_vertical(frequency_hz: float) -> object:
     return phased_vertical_parameters(
         frequency_hz=frequency_hz,
@@ -386,6 +397,7 @@ _BUILDERS: tuple[tuple[str, Callable[[float], object]], ...] = (
     ("scv", _scv),
     ("beverage", _beverage),
     ("loaded_dipole", _loaded_dipole),
+    ("phased_beam", _phased_beam),
     ("phased_vertical", _phased_vertical),
     ("endfed", _endfed),
     ("fan_dipole", _fan_dipole),

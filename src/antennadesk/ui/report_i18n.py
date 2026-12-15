@@ -1539,4 +1539,52 @@ REPORT_SPANISH: dict[str, str] = {
         "aislamiento del hilo, los separadores, la adaptación gamma/T, el balun "
         "ni la línea de alimentación."
     ),
+    # Phased two-element beam presentation.
+    "ZL Special": "ZL Special",
+    "HB9CV": "HB9CV",
+    "Variant": "Variante",
+    "Forward element": "Elemento delantero",
+    "Rear element": "Elemento trasero",
+    "Boom span": "Luz del boom",
+    "Phase line": "Línea de fase",
+    "Reference matching section": "Sección de adaptación de referencia",
+    "Ideal source ratio": "Relación de fuente ideal",
+    "Ideal source phase": "Fase de fuente ideal",
+    "Feed limitation": "Limitación de alimentación",
+    "Gamma/Tee/capacitor match is not modeled": (
+        "La adaptación gamma/T/capacitor no está modelada"
+    ),
+    "Phase-line physical length": "Largo físico de la línea de fase",
+    "Phase-line electrical length": "Largo eléctrico de la línea de fase",
+    "ideal source pair (gamma/Tee/capacitor match not modeled)": (
+        "par de fuentes ideales (adaptación gamma/T/capacitor no modelada)"
+    ),
+    "forward element center with phase line to the rear element (horizontal polarization)": (
+        "centro del elemento delantero con línea de fase al elemento trasero "
+        "(polarización horizontal)"
+    ),
+    "forward element center with phase line to the rear element (vertical polarization)": (
+        "centro del elemento delantero con línea de fase al elemento trasero "
+        "(polarización vertical)"
+    ),
+    "vertical elements": "elementos verticales",
+    "(not in solver model)": "(no está en el modelo del solver)",
+    "Cut two straight elements: forward {forward} m, rear {rear} m, spaced {spacing} m between centers. Connect the rear element center to the forward element center with a {length} m lossless phase line of {z0} Ω and VF {vf}; reverse one end for the half twist. Feed the forward element center. The published 0.13 λ, 35 Ω RG-83 matching section is an analysis reference (input {matching} m) and is not in the solver model. Boom, supports, balun/choke, feed line, and construction tolerances are not modeled.": (  # noqa: E501
+        "Cortá dos elementos rectos: delantero {forward} m, trasero {rear} m, "
+        "separados {spacing} m entre centros. Conectá el centro del elemento "
+        "trasero al centro del delantero con una línea de fase sin pérdidas de "
+        "{length} m, {z0} Ω y VF {vf}; invertí un extremo para la media torsión. "
+        "Alimentá el centro del elemento delantero. La sección de adaptación "
+        "publicada de 0,13 λ y 35 Ω RG-83 es una referencia de análisis (entrada "
+        "{matching} m) y no está en el modelo del solver. No se modelan boom, "
+        "soportes, balún/choke, línea de alimentación ni tolerancias de construcción."
+    ),
+    "Cut two straight elements: forward {forward} m, rear {rear} m, spaced {spacing} m between centers. This HB9CV geometry uses an ideal source pair for pattern and gain study only; the gamma/Tee matching bars, crossed phase lines, series capacitor, exact input impedance, and 50 Ω match are not modeled. Boom, supports, balun/choke, and feed line are not modeled.": (  # noqa: E501
+        "Cortá dos elementos rectos: delantero {forward} m, trasero {rear} m, "
+        "separados {spacing} m entre centros. Esta geometría HB9CV usa un par de "
+        "fuentes ideales solo para estudiar el patrón y la ganancia; las barras "
+        "gamma/T, las líneas de fase cruzadas, el capacitor serie, la impedancia "
+        "exacta de entrada y la adaptación a 50 Ω no están modelados. No se "
+        "modelan boom, soportes, balún/choke ni línea de alimentación."
+    ),
 }

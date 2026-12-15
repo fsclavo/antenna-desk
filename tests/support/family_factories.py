@@ -39,6 +39,7 @@ from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
 from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.moxon import MoxonParameters, moxon_20m_wire
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_beam import PhasedBeamParameters, phased_beam_parameters
 from antennadesk.domain.antennas.phased_vertical import PhasedVerticalParameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
 from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
@@ -266,6 +267,10 @@ def _quad_beam() -> QuadBeamParameters:
     )
 
 
+def _phased_beam() -> PhasedBeamParameters:
+    return phased_beam_parameters()
+
+
 def _quagi() -> QuagiParameters:
     return quagi_parameters()
 
@@ -367,6 +372,7 @@ PARAMETER_FACTORIES: dict[
     PhasedVerticalParameters: _phased_vertical,
     QuadBeamParameters: _quad_beam,
     QuagiParameters: _quagi,
+    PhasedBeamParameters: _phased_beam,
     T2FDParameters: _t2fd,
     TransmissionLineDoubletParameters: _transmission_line_doublet,
     TrapDipoleParameters: _trap_dipole,
@@ -386,6 +392,7 @@ UNSUPPORTED_PRIMARY_DIMENSION_TYPES: frozenset[type[AntennaDesignParameters]] = 
         DualPolarizationYagiParameters,
         MoxonParameters,
         QuagiParameters,
+        PhasedBeamParameters,
         FanDipoleParameters,
         JPoleParameters,
         RingoParameters,

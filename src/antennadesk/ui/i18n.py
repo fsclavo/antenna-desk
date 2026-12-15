@@ -21557,6 +21557,261 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "The Quagi loops or vertical directors would extend below ground; increase the boom height.",
         Language.SPANISH: "Los lazos o directores verticales del Quagi quedarían bajo el suelo; aumentá la altura del boom.",
     },
+    "catalog.zl_special": {
+        Language.ENGLISH: "ZL Special",
+        Language.SPANISH: "ZL Special",
+    },
+    "catalog.zl_special.description": {
+        Language.ENGLISH: (
+            "Two-element phased beam with a single phase line and half twist; "
+            "Cebik 10 m reference with editable Z0, VF, and length."
+        ),
+        Language.SPANISH: (
+            "Haz fasificado de dos elementos con una línea de fase y media torsión; "
+            "referencia Cebik de 10 m con Z0, VF y largo editables."
+        ),
+    },
+    "catalog.hb9cv": {
+        Language.ENGLISH: "HB9CV",
+        Language.SPANISH: "HB9CV",
+    },
+    "catalog.hb9cv.description": {
+        Language.ENGLISH: (
+            "Two-element phased beam with published HB9CV geometry and an ideal "
+            "source pair; gamma/Tee and capacitor matching are not modeled."
+        ),
+        Language.SPANISH: (
+            "Haz fasificado de dos elementos con geometría HB9CV publicada y un par "
+            "de fuentes ideales; la adaptación gamma/T y el capacitor no se modelan."
+        ),
+    },
+    "catalog.evidence.phased_beam": {
+        Language.ENGLISH: (
+            "Cebik ZL Special/HB9CV models and DK7ZB construction tables; HB9CV "
+            "pattern is ideal-source only and the gamma/Tee match is not modeled"
+        ),
+        Language.SPANISH: (
+            "Modelos Cebik ZL Special/HB9CV y tablas de construcción DK7ZB; el "
+            "patrón HB9CV es solo con fuentes ideales y la adaptación gamma/T no "
+            "está modelada"
+        ),
+    },
+    "band.note.phased_beam": {
+        Language.ENGLISH: (
+            "Current band only; the reference geometry is scaled to the design "
+            "frequency and matching is not modeled."
+        ),
+        Language.SPANISH: (
+            "Solo la banda actual; la geometría de referencia se escala a la "
+            "frecuencia de diseño y la adaptación no está modelada."
+        ),
+    },
+    "phased_beam.title": {
+        Language.ENGLISH: "Phased Beam Generator",
+        Language.SPANISH: "Generador de haz fasificado",
+    },
+    "phased_beam.variant": {
+        Language.ENGLISH: "Variant",
+        Language.SPANISH: "Variante",
+    },
+    "phased_beam.variant.zl_special": {
+        Language.ENGLISH: "ZL Special (single phase line)",
+        Language.SPANISH: "ZL Special (línea de fase única)",
+    },
+    "phased_beam.variant.hb9cv": {
+        Language.ENGLISH: "HB9CV (ideal sources; match not modeled)",
+        Language.SPANISH: "HB9CV (fuentes ideales; adaptación no modelada)",
+    },
+    "phased_beam.preset": {
+        Language.ENGLISH: "Reference geometry",
+        Language.SPANISH: "Geometría de referencia",
+    },
+    "phased_beam.preset.zl_special_10m": {
+        Language.ENGLISH: "10 m ZL Special (Cebik 28.5 MHz)",
+        Language.SPANISH: "10 m ZL Special (Cebik 28,5 MHz)",
+    },
+    "phased_beam.preset.hb9cv_10m": {
+        Language.ENGLISH: "10 m HB9CV (Rothammels/Cebik 28.5 MHz)",
+        Language.SPANISH: "10 m HB9CV (Rothammels/Cebik 28,5 MHz)",
+    },
+    "phased_beam.preset.hb9cv_10m_dk7zb": {
+        Language.ENGLISH: "10 m HB9CV (DK7ZB 28.3 MHz)",
+        Language.SPANISH: "10 m HB9CV (DK7ZB 28,3 MHz)",
+    },
+    "phased_beam.preset.hb9cv_6m": {
+        Language.ENGLISH: "6 m HB9CV (DK7ZB 50 MHz)",
+        Language.SPANISH: "6 m HB9CV (DK7ZB 50 MHz)",
+    },
+    "phased_beam.preset.hb9cv_2m": {
+        Language.ENGLISH: "2 m HB9CV (DK7ZB printed table)",
+        Language.SPANISH: "2 m HB9CV (tabla impresa DK7ZB)",
+    },
+    "phased_beam.forward_length": {
+        Language.ENGLISH: "Forward element",
+        Language.SPANISH: "Elemento delantero",
+    },
+    "phased_beam.rear_length": {
+        Language.ENGLISH: "Rear element",
+        Language.SPANISH: "Elemento trasero",
+    },
+    "phased_beam.phase_line_impedance": {
+        Language.ENGLISH: "Phase-line impedance",
+        Language.SPANISH: "Impedancia de la línea de fase",
+    },
+    "phased_beam.phase_line_velocity_factor": {
+        Language.ENGLISH: "Phase-line velocity factor",
+        Language.SPANISH: "Factor de velocidad de la línea de fase",
+    },
+    "phased_beam.phase_line_length": {
+        Language.ENGLISH: "Phase-line length",
+        Language.SPANISH: "Largo de la línea de fase",
+    },
+    "phased_beam.ideal_source_amplitude": {
+        Language.ENGLISH: "Ideal source ratio",
+        Language.SPANISH: "Relación de fuente ideal",
+    },
+    "phased_beam.ideal_source_phase": {
+        Language.ENGLISH: "Ideal source phase",
+        Language.SPANISH: "Fase de fuente ideal",
+    },
+    "phased_beam.load_reference": {
+        Language.ENGLISH: "Load reference geometry",
+        Language.SPANISH: "Cargar geometría de referencia",
+    },
+    "phased_beam.geometry": {
+        Language.ENGLISH: (
+            "{variant} · forward {forward} {unit} · rear {rear} {unit} · "
+            "spacing {spacing} {unit} · height {height} {unit}"
+        ),
+        Language.SPANISH: (
+            "{variant} · delantero {forward} {unit} · trasero {rear} {unit} · "
+            "separación {spacing} {unit} · altura {height} {unit}"
+        ),
+    },
+    "phased_beam.hint": {
+        Language.ENGLISH: (
+            "Start from the Cebik 10 m ZL Special or the published HB9CV reference "
+            "tables. ZL Special uses a lossless 35 Ω phase line with a half twist "
+            "and a reference 0.13 λ RG-83 matching section that is not in the "
+            "solver model. HB9CV uses an ideal source pair; gamma/Tee bars, series "
+            "capacitor, boom, balun, and feed line are not modeled."
+        ),
+        Language.SPANISH: (
+            "Empezá con el ZL Special Cebik de 10 m o las tablas publicadas de "
+            "HB9CV. El ZL Special usa una línea de fase sin pérdidas de 35 Ω con "
+            "media torsión y una sección de adaptación de referencia de 0,13 λ "
+            "RG-83 que no está en el solver. El HB9CV usa un par de fuentes "
+            "ideales; las barras gamma/T, el capacitor serie, el boom, el balún y "
+            "la línea de alimentación no se modelan."
+        ),
+    },
+    "phased_beam.evidence": {
+        Language.ENGLISH: (
+            "Evidence B/C: Cebik publishes the 28.5 MHz ZL Special geometry and "
+            "modeled 6.34 dBi / 30.15 dB F/B; HB9CV ideal-source limits are "
+            "modeled but gamma/Tee matching and exact input impedance are not. "
+            "DK7ZB 2 m/6 m/10 m construction claims have unstated conditions; "
+            "edited or scaled geometry is a starting point."
+        ),
+        Language.SPANISH: (
+            "Evidencia B/C: Cebik publica la geometría ZL Special de 28,5 MHz y "
+            "6,34 dBi / 30,15 dB de relación frente-espalda modelados; los límites "
+            "HB9CV con fuentes ideales están modelados pero la adaptación gamma/T "
+            "y la impedancia exacta no. Las afirmaciones DK7ZB de 2 m/6 m/10 m no "
+            "indican condiciones; la geometría editada o escalada es un punto de partida."
+        ),
+    },
+    "phased_beam.geometry_note": {
+        Language.ENGLISH: (
+            "Two straight elements and a dashed phase-line overlay; HB9CV "
+            "gamma/Tee/capacitor match, boom, supports, and feed line are not modeled."
+        ),
+        Language.SPANISH: (
+            "Dos elementos rectos y una línea de fase superpuesta en trazos; no se "
+            "modelan la adaptación gamma/T/capacitor del HB9CV, el boom, los soportes "
+            "ni la línea de alimentación."
+        ),
+    },
+    "help.phased_beam.variant": {
+        Language.ENGLISH: "Choose the ZL Special phase-line feed or the HB9CV geometry with ideal sources; HB9CV matching is not modeled.",
+        Language.SPANISH: "Elegí la alimentación con línea de fase ZL Special o la geometría HB9CV con fuentes ideales; la adaptación HB9CV no está modelada.",
+    },
+    "help.phased_beam.preset": {
+        Language.ENGLISH: "Select a published ZL Special or HB9CV reference geometry and load it at its anchor frequency.",
+        Language.SPANISH: "Elegí una geometría de referencia ZL Special o HB9CV publicada y cargala en su frecuencia de referencia.",
+    },
+    "help.phased_beam.load_reference": {
+        Language.ENGLISH: "Reload the selected reference geometry at the current frequency; keep installation fields.",
+        Language.SPANISH: "Recargá la geometría de referencia elegida en la frecuencia actual; conservá los campos de instalación.",
+    },
+    "help.phased_beam.forward_length": {
+        Language.ENGLISH: "Full length of the forward driven element; its center is the feed point.",
+        Language.SPANISH: "Largo total del elemento delantero excitado; su centro es el punto de alimentación.",
+    },
+    "help.phased_beam.rear_length": {
+        Language.ENGLISH: "Full length of the rear element connected by the phase line or second ideal source.",
+        Language.SPANISH: "Largo total del elemento trasero conectado por la línea de fase o la segunda fuente ideal.",
+    },
+    "help.phased_beam.phase_line_impedance": {
+        Language.ENGLISH: "Characteristic impedance of the ideal lossless phase line between the ZL Special element centers.",
+        Language.SPANISH: "Impedancia característica de la línea de fase ideal sin pérdidas entre los centros de los elementos ZL Special.",
+    },
+    "help.phased_beam.phase_line_velocity_factor": {
+        Language.ENGLISH: "Velocity factor of the phase line; electrical length is physical length divided by this factor.",
+        Language.SPANISH: "Factor de velocidad de la línea de fase; el largo eléctrico es el largo físico dividido por este factor.",
+    },
+    "help.phased_beam.phase_line_length": {
+        Language.ENGLISH: "Physical length of the ZL Special phase line; it must be at least the element spacing.",
+        Language.SPANISH: "Largo físico de la línea de fase ZL Special; debe ser al menos la separación entre elementos.",
+    },
+    "help.phased_beam.ideal_source_amplitude": {
+        Language.ENGLISH: "HB9CV ideal rear-source amplitude relative to the forward source; gamma/Tee match is not modeled.",
+        Language.SPANISH: "Amplitud relativa de la fuente trasera ideal HB9CV respecto de la delantera; la adaptación gamma/T no está modelada.",
+    },
+    "help.phased_beam.ideal_source_phase": {
+        Language.ENGLISH: "HB9CV ideal rear-source phase relative to the forward source on the reversed rear element.",
+        Language.SPANISH: "Fase relativa de la fuente trasera ideal HB9CV respecto de la delantera sobre el elemento trasero invertido.",
+    },
+    "source.cebik.zl_special.phase3": {
+        Language.ENGLISH: "Cebik, W4RNL — The Limits of a Single Phase Line: The ZL-Special (2002)",
+        Language.SPANISH: "Cebik, W4RNL — Los límites de una línea de fase única: el ZL-Special (2002)",
+    },
+    "source.dk7zb.hb9cv.fa_12_97": {
+        Language.ENGLISH: "DK7ZB — HB9CV antennas for 2 m, 6 m and 10 m (Funkamateur 12/97)",
+        Language.SPANISH: "DK7ZB — Antenas HB9CV para 2 m, 6 m y 10 m (Funkamateur 12/97)",
+    },
+    "estimator.assumption.phased_beam_published_radius": {
+        Language.ENGLISH: "conductor radius stays at the published reference value; longitudinal dimensions scale with frequency",
+        Language.SPANISH: "el radio del conductor mantiene el valor publicado; las dimensiones longitudinales escalan con la frecuencia",
+    },
+    "estimator.warning.phased_beam_out_of_range": {
+        Language.ENGLISH: "outside the published 10 m, 6 m and 2 m anchors; scaled ZL Special geometry is heuristic",
+        Language.SPANISH: "fuera de las referencias publicadas de 10 m, 6 m y 2 m; la geometría ZL Special escalada es heurística",
+    },
+    "estimator.warning.hb9cv_match_not_modeled": {
+        Language.ENGLISH: "HB9CV gamma/Tee and capacitor matching are not modeled; ideal-source pattern is a starting point",
+        Language.SPANISH: "la adaptación gamma/T y el capacitor HB9CV no están modelados; el patrón con fuentes ideales es un punto de partida",
+    },
+    "optimize.unavailable.hb9cv_match": {
+        Language.ENGLISH: "HB9CV gamma/Tee and capacitor matching are not modeled; only the ZL Special optimizer is available.",
+        Language.SPANISH: "La adaptación gamma/T y el capacitor HB9CV no están modelados; solo está disponible el optimizador ZL Special.",
+    },
+    "optimize.constraint.phased_beam_velocity_factor": {
+        Language.ENGLISH: "The phase-line velocity factor must not exceed 1.",
+        Language.SPANISH: "El factor de velocidad de la línea de fase no debe superar 1.",
+    },
+    "optimize.constraint.phased_beam_phase_line": {
+        Language.ENGLISH: "The ZL Special phase-line length must be at least the element spacing.",
+        Language.SPANISH: "El largo de la línea de fase ZL Special debe ser al menos la separación entre elementos.",
+    },
+    "optimize.constraint.phased_beam_ground_clearance": {
+        Language.ENGLISH: "The vertical phased-beam elements would extend below ground; increase height_m or reduce the longest element.",
+        Language.SPANISH: "Los elementos verticales del haz fasificado quedarían bajo el suelo; aumentá height_m o reducí el elemento más largo.",
+    },
+    "optimize.context.phased_beam_matching": {
+        Language.ENGLISH: "ZL Special optimizer: the reference 0.13 λ, 35 Ω RG-83 matching section is not in the solver model; feed-point SWR is direct 50 Ω SWR unless you add a project matching network.",
+        Language.SPANISH: "Optimizador ZL Special: la sección de adaptación de referencia de 0,13 λ y 35 Ω RG-83 no está en el solver; la ROE del punto de alimentación es directa a 50 Ω salvo que agregues una red de adaptación al proyecto.",
+    },
 }
 
 

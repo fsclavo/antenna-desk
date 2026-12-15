@@ -34,6 +34,7 @@ from ..antennas.loop import LoopParameters
 from ..antennas.magnetic_loop import MagneticLoopParameters
 from ..antennas.moxon import MoxonParameters
 from ..antennas.ocfd import OCFDParameters
+from ..antennas.phased_beam import PhasedBeamParameters
 from ..antennas.phased_vertical import PhasedVerticalParameters
 from ..antennas.quad_beam import QuadBeamParameters
 from ..antennas.quagi import QuagiParameters
@@ -69,6 +70,7 @@ from .families.typed import (
     loop_descriptor,
     moxon_descriptor,
     ocfd_descriptor,
+    phased_beam_descriptor,
     phased_vertical_descriptor,
     quad_beam_descriptor,
     quagi_descriptor,
@@ -91,6 +93,7 @@ _REASON_CUSTOM_GENERATOR = "optimize.unavailable.custom_generator"
 _REASON_CUSTOM_GEOMETRY = "optimize.unavailable.custom_geometry"
 _REASON_HEXBEAM_MULTIBAND = "optimize.unavailable.hexbeam_multiband"
 _REASON_COBWEB_MULTIBAND = "optimize.unavailable.cobweb_multiband"
+_REASON_HB9CV_MATCH = "optimize.unavailable.hb9cv_match"
 _REASON_FREQUENCY_MISMATCH = "optimize.unavailable.frequency_mismatch"
 _REASON_UNSUPPORTED = "optimize.unavailable.unsupported"
 
@@ -171,6 +174,10 @@ def _optimizer_availability(
         return OptimizerAvailability(descriptor=quad_beam_descriptor(parameters))
     if isinstance(parameters, QuagiParameters):
         return OptimizerAvailability(descriptor=quagi_descriptor(parameters))
+    if isinstance(parameters, PhasedBeamParameters):
+        if parameters.is_hb9cv:
+            return OptimizerAvailability(reason_key=_REASON_HB9CV_MATCH)
+        return OptimizerAvailability(descriptor=phased_beam_descriptor(parameters))
     if isinstance(parameters, FoldedDipoleParameters):
         return OptimizerAvailability(descriptor=folded_dipole_descriptor(parameters))
     if isinstance(parameters, LoopParameters):
@@ -250,6 +257,7 @@ SUPPORTED_OPTIMIZER_TYPES = frozenset(
         PhasedVerticalParameters,
         QuadBeamParameters,
         QuagiParameters,
+        PhasedBeamParameters,
         OCFDParameters,
         EndFedParameters,
         FanDipoleParameters,
@@ -289,6 +297,7 @@ OPTIMIZER_REASON_KEYS = frozenset(
         _REASON_CUSTOM_GEOMETRY,
         _REASON_HEXBEAM_MULTIBAND,
         _REASON_COBWEB_MULTIBAND,
+        _REASON_HB9CV_MATCH,
         _REASON_FREQUENCY_MISMATCH,
         _REASON_UNSUPPORTED,
     }

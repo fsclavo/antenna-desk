@@ -29,6 +29,7 @@ from ..antennas.loop import LoopParameters
 from ..antennas.magnetic_loop import MagneticLoopParameters
 from ..antennas.moxon import MoxonParameters
 from ..antennas.ocfd import OCFDParameters
+from ..antennas.phased_beam import PhasedBeamParameters
 from ..antennas.phased_vertical import PhasedVerticalParameters
 from ..antennas.quad_beam import QuadBeamParameters
 from ..antennas.quagi import QuagiParameters
@@ -85,6 +86,7 @@ _DIRECT_HEIGHT_TYPES = (
     TrapYagiParameters,
     QuadBeamParameters,
     QuagiParameters,
+    PhasedBeamParameters,
     TransmissionLineDoubletParameters,
     T2FDParameters,
     LoadedDipoleParameters,

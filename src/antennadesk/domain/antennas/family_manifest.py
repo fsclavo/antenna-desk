@@ -44,6 +44,11 @@ from .loop import ANTENNA_TYPE_LOOP, LoopParameters
 from .magnetic_loop import ANTENNA_TYPE_MAGNETIC_LOOP, MagneticLoopParameters
 from .moxon import ANTENNA_TYPE_MOXON, MoxonParameters
 from .ocfd import ANTENNA_TYPE_OCFD, OCFDParameters
+from .phased_beam import (
+    ANTENNA_TYPE_PHASED_BEAM,
+    PhasedBeamParameters,
+    PhasedBeamVariant,
+)
 from .phased_vertical import (
     ANTENNA_TYPE_PHASED_VERTICAL,
     PhasedVerticalParameters,
@@ -169,6 +174,12 @@ def _biquad_template_id(parameters: object) -> str:
     if not isinstance(parameters, BiquadParameters):
         raise TypeError("BiquadParameters expected")
     return parameters.kind.antenna_type
+
+
+def _phased_beam_template_id(parameters: object) -> str:
+    if not isinstance(parameters, PhasedBeamParameters):
+        raise TypeError("PhasedBeamParameters expected")
+    return PhasedBeamVariant(parameters.variant).value
 
 
 def _custom_family(parameters: object) -> AntennaFamily:
@@ -311,6 +322,11 @@ FAMILY_METADATA: dict[type[object], FamilyMetadata] = {
         ANTENNA_TYPE_LOADED_DIPOLE,
         AntennaFamily.DIPOLE,
         "loaded_dipole",
+    ),
+    PhasedBeamParameters: FamilyMetadata(
+        ANTENNA_TYPE_PHASED_BEAM,
+        AntennaFamily.YAGI,
+        _phased_beam_template_id,
     ),
     PhasedVerticalParameters: FamilyMetadata(
         ANTENNA_TYPE_PHASED_VERTICAL,

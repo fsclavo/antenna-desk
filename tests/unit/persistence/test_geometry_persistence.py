@@ -18,6 +18,11 @@ from antennadesk.domain.antennas.dipole import DipoleOrientation, DipoleParamete
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
 from antennadesk.domain.antennas.loop import LoopOrientation, LoopParameters
 from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
+from antennadesk.domain.antennas.phased_beam import (
+    PhasedBeamParameters,
+    PhasedBeamPreset,
+    phased_beam_parameters,
+)
 from antennadesk.domain.antennas.quagi import QuagiParameters, quagi_parameters
 from antennadesk.domain.projects.project import Project
 from antennadesk.persistence.constants import SCHEMA_VERSION
@@ -28,6 +33,7 @@ from antennadesk.persistence.schema import (
     FoldedDipoleParametersPayload,
     LoopParametersPayload,
     MagneticLoopParametersPayload,
+    PhasedBeamParametersPayload,
     ProjectDocument,
     QuadBeamParametersPayload,
     QuagiParametersPayload,
@@ -1901,7 +1907,7 @@ def test_schema_78_folded_payload_without_orientation_loads_horizontal() -> None
 
     restored_payload = restored.project.designs[0].parameters
     assert isinstance(restored_payload, FoldedDipoleParametersPayload)
-    assert restored.schema_version == SCHEMA_VERSION == 81
+    assert restored.schema_version == SCHEMA_VERSION == 82
     assert restored_payload.orientation is DipoleOrientation.HORIZONTAL
     assert project_from_document(restored).designs[0].parameters == parameters
 
@@ -1955,7 +1961,47 @@ def test_quagi_round_trips_with_presets_and_directors() -> None:
     assert isinstance(restored.designs[0].parameters, QuagiParameters)
 
 
-def test_schema_80_project_loads_at_schema_81() -> None:
+def test_phased_beam_round_trips_with_both_variants() -> None:
+    for preset in (
+        PhasedBeamPreset.ZL_SPECIAL_10M,
+        PhasedBeamPreset.HB9CV_10M,
+        PhasedBeamPreset.HB9CV_10M_DK7ZB,
+        PhasedBeamPreset.HB9CV_6M,
+        PhasedBeamPreset.HB9CV_2M,
+    ):
+        parameters = phased_beam_parameters(preset, height_m=12.0)
+        original = _project(parameters, "Phased beam")
+
+        document = document_from_project(original)
+        restored = project_from_document(document)
+
+        payload = document.project.designs[0].parameters
+        assert isinstance(payload, PhasedBeamParametersPayload)
+        assert restored.designs[0].parameters == parameters
+        assert restored.designs[0].antenna == original.designs[0].antenna
+        assert restored.designs[0].antenna_type == "phased_beam"
+        assert isinstance(restored.designs[0].parameters, PhasedBeamParameters)
+
+
+def test_schema_81_project_loads_at_schema_82() -> None:
+    parameters = phased_beam_parameters(
+        PhasedBeamPreset.HB9CV_2M,
+        height_m=8.0,
+    )
+    document = document_from_project(_project(parameters, "Schema 81"))
+    data = document.model_dump(mode="json")
+    data["schema_version"] = 81
+
+    migrated = ProjectContainerRepository._migrate_payload(
+        json.dumps(data, separators=(",", ":")).encode("utf-8")
+    )
+    restored = ProjectDocument.model_validate_json(migrated)
+
+    assert restored.schema_version == SCHEMA_VERSION == 82
+    assert project_from_document(restored).designs[0].parameters == parameters
+
+
+def test_schema_80_project_loads_at_current_schema() -> None:
     parameters = quagi_parameters(frequency_hz=432_000_000.0, height_m=8.0)
     document = document_from_project(_project(parameters, "Schema 80"))
     data = document.model_dump(mode="json")
@@ -1966,7 +2012,7 @@ def test_schema_80_project_loads_at_schema_81() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 81
+    assert restored.schema_version == SCHEMA_VERSION == 82
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -1990,7 +2036,7 @@ def test_schema_79_project_loads_at_schema_80() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 81
+    assert restored.schema_version == SCHEMA_VERSION == 82
     assert project_from_document(restored).designs[0].parameters == parameters
 
 

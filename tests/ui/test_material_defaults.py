@@ -40,6 +40,7 @@ from antennadesk.domain.antennas.materials import (
 )
 from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_beam import PhasedBeamParameters
 from antennadesk.domain.antennas.phased_vertical import PhasedVerticalParameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
 from antennadesk.domain.antennas.quagi import QuagiParameters
@@ -88,6 +89,7 @@ _ALUMINUM_CLASSES = (
     HexbeamParameters,
     QuadBeamParameters,
     QuagiParameters,
+    PhasedBeamParameters,
     BiquadParameters,
     LogPeriodicParameters,
 )
@@ -144,7 +146,7 @@ def test_template_mapping_covers_every_catalog_entry() -> None:
     catalog_keys = {entry.key for entry in ENTRIES}
 
     assert set(TEMPLATE_MATERIAL_DEFAULTS) == catalog_keys
-    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 47
+    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 49
     assert default_material_for_template("unknown") is COPPER
 
 

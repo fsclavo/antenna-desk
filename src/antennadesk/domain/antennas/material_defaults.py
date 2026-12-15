@@ -23,6 +23,8 @@ _ALUMINUM_TEMPLATES = frozenset(
         "hexbeam",
         "quad_beam",
         "quagi",
+        "zl_special",
+        "hb9cv",
         "biquad",
         "double_biquad",
         "half_square",

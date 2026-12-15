@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from ..domain.antennas.flower_pot import FlowerPotParameters
 from ..domain.antennas.load import ParallelLoad, SeriesLoad
+from ..domain.antennas.phased_beam import PhasedBeamParameters
 from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
@@ -33,6 +34,7 @@ BEAM_TYPES = frozenset(
         "trap_yagi",
         "quad_beam",
         "quagi",
+        "phased_beam",
     }
 )
 
@@ -156,6 +158,22 @@ def hardware_bom_items(
             ),
             unit="pcs",
             note="Starting estimate" if beam else "—",
+        ),
+        *(
+            [
+                HardwareBomRow(
+                    key="phase_line",
+                    label="Phased-beam phase line",
+                    quantity=f"{parameters.phase_line_length_m:.2f}",
+                    unit="m",
+                    note=(
+                        f"{parameters.phase_line_impedance_ohm:.0f} Ω, "
+                        f"VF {parameters.phase_line_velocity_factor:.2f}, half twist"
+                    ),
+                ),
+            ]
+            if isinstance(parameters, PhasedBeamParameters) and parameters.is_zl_special
+            else []
         ),
         *(
             [

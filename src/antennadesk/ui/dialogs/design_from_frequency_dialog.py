@@ -37,6 +37,7 @@ from ...domain.antennas.loop import LoopParameters
 from ...domain.antennas.materials import COPPER
 from ...domain.antennas.moxon import MoxonParameters
 from ...domain.antennas.ocfd import OCFDParameters
+from ...domain.antennas.phased_beam import PhasedBeamParameters
 from ...domain.antennas.polarization import Polarization
 from ...domain.antennas.quad_beam import QuadBeamParameters
 from ...domain.antennas.quagi import QuagiParameters
@@ -184,7 +185,7 @@ class DesignFromFrequencyDialog(QDialog):
         elif isinstance(parameters, QuadBeamParameters):
             height_m = parameters.height_m
             quad_beam_elements = parameters.element_count
-        elif isinstance(parameters, QuagiParameters):
+        elif isinstance(parameters, (QuagiParameters, PhasedBeamParameters)):
             height_m = parameters.height_m
             polarization = parameters.polarization
         if hasattr(initial_parameters, "azimuth_deg"):

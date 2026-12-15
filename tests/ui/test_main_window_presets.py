@@ -986,6 +986,44 @@ def test_quagi_preset_uses_the_inline_editor(window: MainWindow) -> None:
     window._dirty = False
 
 
+def test_phased_beam_presets_use_the_inline_editor(window: MainWindow) -> None:
+    from main_window_support import use_parameters
+
+    from antennadesk.domain.antennas.phased_beam import (
+        PhasedBeamPreset,
+        phased_beam_parameters,
+    )
+
+    parameters = phased_beam_parameters(
+        PhasedBeamPreset.ZL_SPECIAL_10M,
+        height_m=12.0,
+    )
+    use_parameters(window, parameters)
+    assert window._project is not None
+    assert window._project.designs[0].antenna_type == "phased_beam"
+    assert window._design_stack.currentWidget() is window._phased_beam_scroll
+    restored = window._phased_beam_form.parameters()
+    assert restored.frequency_hz == pytest.approx(28_500_000.0)
+    assert restored.height_m == pytest.approx(12.0, abs=1e-3)
+    assert len(window._project.designs[0].antenna.wires) == 2
+    assert len(window._project.designs[0].antenna.transmission_lines) == 1
+    assert window._optimize_action.isEnabled() is True
+
+    hb9cv = phased_beam_parameters(
+        PhasedBeamPreset.HB9CV_2M,
+        height_m=6.0,
+    )
+    use_parameters(window, hb9cv)
+    assert window._project is not None
+    assert window._project.designs[0].antenna_type == "phased_beam"
+    assert window._design_stack.currentWidget() is window._phased_beam_scroll
+    restored_hb = window._phased_beam_form.parameters()
+    assert restored_hb.variant.value == "hb9cv"
+    assert len(window._project.designs[0].antenna.sources) == 1
+    assert window._optimize_action.isEnabled() is False
+    window._dirty = False
+
+
 def test_discone_preset_uses_the_inline_editor(window: MainWindow) -> None:
     from main_window_support import use_parameters
 

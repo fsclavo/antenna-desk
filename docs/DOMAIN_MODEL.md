@@ -695,6 +695,41 @@ The combining network is ideal: per-element matching and feed-line loss are not
 modeled, and the reported impedance and SWR refer only to the primary feed.
 Mutual coupling is included by the wire solver. The family is experimental.
 
+### PhasedBeamParameters
+
+`PhasedBeamParameters` stores a phased two-element horizontal beam with a
+`PhasedBeamVariant` (`zl_special` or `hb9cv`): design frequency, forward and rear
+element lengths, spacing, wire radius, element-center height, azimuth,
+polarization, material, and ground. The ZL Special variant also stores the
+phase-line characteristic impedance, velocity factor, and physical length; the
+HB9CV variant stores the ideal-source amplitude ratio and phase and requires the
+phase-line fields to be empty because its gamma/Tee/capacitor match is not
+modeled. Both variants reject invalid geometry and polarity combinations.
+
+Five published presets are provided: the Cebik 28.5 MHz ZL Special (0.465/0.506
+lambda elements, 0.125 lambda spacing, 0.5 in aluminium, 35 ohm VF 0.66 RG-83
+phase line of 0.13 lambda physical length), the Cebik/Rothammels 10 m HB9CV,
+and the DK7ZB 10 m, 6 m, and 2 m HB9CV construction tables. The 2 m table uses
+the printed 1020/945/260 mm dimensions and 8 mm element tube despite the
+page's 144–146 MHz label; the printed geometry is retained.
+
+`to_antenna()` builds two straight wires with the rear element at local x=0 and
+the forward element at x=spacing; the main lobe is toward +x after the azimuth
+rotation. Horizontal polarization places the elements across local y at
+`height_m`; vertical polarization rotates them into z centered on `height_m` and
+rejects tips at or below ground. ZL Special creates one ideal lossless
+`TransmissionLine` from the rear center to the forward center with
+`phase_reversal=True` (the half twist) and places the primary feed at the
+forward center. HB9CV creates no transmission line and instead uses a primary
+forward source plus one ideal rear `Source` with the stored amplitude ratio and
+phase on the reversed rear element. The Cebik reference matching section is an
+analysis helper (`matching_line_input_impedance_ohm`) only; it is not emitted as
+a solver feed line. Gamma/Tee bars, crossed phase lines, series capacitors,
+boom, supports, balun/choke, feed line, and exact HB9CV input impedance are not
+modeled. The family optimizer is available for the ZL Special variant and
+explicitly unavailable for HB9CV. See the accepted CW3 package in
+[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md).
+
 ### QuadBeamParameters
 
 `QuadBeamParameters` stores the design frequency, element count (2–3), driven
@@ -1052,7 +1087,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `81`; the application writes version 81 and
+trusted. The current schema is `82`; the application writes version 82 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1073,7 +1108,7 @@ in the run document, and saving rewrites it with separate pattern
 entries; a 78 container loads with horizontal folded-dipole orientation; a 79
 container adds the folded-dipole orientation and saves with the current schema;
 an 80 container loads unchanged because the Quagi payload is additive and saves
-as schema 81.
+as schema 82.
 Container version 1 is read with the fully materialized layout and is
 rewritten as version 2 on save; there is no gzip/plain-JSON or schema-below-59
 reader. The complete
@@ -1122,9 +1157,9 @@ migration.
 
 ## Schema policy
 
-- Current version: `81`.
-- Container versions 1 and 2 are accepted, with schema versions 59 through 80
-  migrated to 81 on open. A 59
+- Current version: `82`.
+- Container versions 1 and 2 are accepted, with schema versions 59 through 81
+  migrated to 82 on open. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the
@@ -1305,6 +1340,10 @@ migration.
 - Version 81 adds the Quagi payload: frequency, square loop reflector and
   driven sides, driven spacing, director positions and lengths, boom height and
   azimuth, polarization, separate loop/director radii, material, and ground.
+- Version 82 adds the PhasedBeam payload: variant (ZL Special / HB9CV),
+  frequency, forward/rear lengths, spacing, wire radius, height, azimuth,
+  polarization, ZL Special phase-line Z0/VF/length, HB9CV ideal-source ratio
+  and phase, material, and ground.
 - Folded dipole and loop parameters are additive in version 3; existing
   `wire_dipole` documents do not change.
 - Series RLC loads are an optional antenna list in version 3; missing loads
@@ -1314,7 +1353,7 @@ migration.
 - Unknown fields are rejected.
 - Unknown formats are rejected.
 - Future schema versions are rejected with a clear error.
-- Only the current schema and the listed 59→81 migration path are accepted.
+- Only the current schema and the listed 59→82 migration path are accepted.
 - Saves are atomic and deterministic, with per-entry and total size limits.
 
 ## Current limitations

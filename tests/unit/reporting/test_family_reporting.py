@@ -27,6 +27,10 @@ from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
 from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_beam import (
+    PhasedBeamParameters,
+    PhasedBeamPreset,
+)
 from antennadesk.domain.antennas.phased_vertical import PhasedVerticalParameters
 from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
 from antennadesk.domain.antennas.quagi import QuagiParameters
@@ -74,6 +78,7 @@ REGISTERED_TYPES = (
     TrapYagiParameters,
     QuadBeamParameters,
     QuagiParameters,
+    PhasedBeamParameters,
     MoxonParameters,
     DisconeParameters,
     LogPeriodicParameters,
@@ -118,3 +123,32 @@ def test_registered_family_produces_summary_and_construction_section(
     assert any(label == "Type" for label, _value in rows)
     assert section.feed_rows
     assert section.construction_note
+
+
+def test_phased_beam_reporting_distinguishes_zl_special_and_hb9cv() -> None:
+    from antennadesk.domain.antennas.phased_beam import phased_beam_parameters
+
+    zl = phased_beam_parameters()
+    zl_reporting = family_reporting(zl)
+    assert zl_reporting is not None
+    assert zl_reporting.summary_rows is not None
+    zl_rows = dict(zl_reporting.summary_rows(zl, identity_labeler, None))
+    assert zl_rows["Type"] == "ZL Special"
+    assert "35.0 Ω" in zl_rows["Phase line"]
+    assert "not in solver model" in zl_rows["Reference matching section"]
+
+    hb = phased_beam_parameters(PhasedBeamPreset.HB9CV_10M)
+    hb_reporting = family_reporting(hb)
+    assert hb_reporting is not None
+    assert hb_reporting.construction_section is not None
+    hb_rows = dict(hb_reporting.summary_rows(hb, identity_labeler, None))
+    assert hb_rows["Type"] == "HB9CV"
+    assert hb_rows["Feed limitation"] == "Gamma/Tee/capacitor match is not modeled"
+    section = hb_reporting.construction_section(
+        hb,
+        feed_height_m=10.0,
+        display_units=None,
+        tr=identity_labeler,
+    )
+    assert "gamma/Tee" in section.construction_note
+    assert "not modeled" in section.construction_note

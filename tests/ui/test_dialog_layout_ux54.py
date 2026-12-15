@@ -17,6 +17,7 @@ from antennadesk.ui.dialogs.discone_dialog import DisconeDialog
 from antennadesk.ui.dialogs.endfed_dialog import EndFedDialog
 from antennadesk.ui.dialogs.hexbeam_dialog import HexbeamDialog
 from antennadesk.ui.dialogs.log_periodic_dialog import LogPeriodicDialog
+from antennadesk.ui.dialogs.phased_beam_dialog import PhasedBeamDialog
 from antennadesk.ui.dialogs.phased_vertical_dialog import PhasedVerticalDialog
 from antennadesk.ui.dialogs.quad_beam_dialog import QuadBeamDialog
 from antennadesk.ui.dialogs.quagi_dialog import QuagiDialog
@@ -52,6 +53,7 @@ CASES = (
     AuditCase("phased_vertical", PhasedVerticalDialog, (560, 820), "_element_count"),
     AuditCase("quad_beam", QuadBeamDialog, (560, 780), "_loop_side"),
     AuditCase("quagi", QuagiDialog, (760, 880), "_driven_side"),
+    AuditCase("phased_beam", PhasedBeamDialog, (760, 960), "_forward_length"),
     AuditCase("trap_dipole", TrapDipoleDialog, (600, 760), "_inner_length"),
     AuditCase("t2fd", T2FDDialog, (620, 780), "_length"),
     AuditCase("discone", DisconeDialog, (560, 780), "_cone_height"),

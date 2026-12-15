@@ -46,6 +46,7 @@ from ...antennas.moxon import (
     validate_moxon_geometry,
 )
 from ...antennas.ocfd import OCFDParameters
+from ...antennas.phased_beam import PhasedBeamParameters
 from ...antennas.phased_vertical import PhasedVerticalParameters
 from ...antennas.quad_beam import QuadBeamParameters
 from ...antennas.quagi import QuagiDirector, QuagiParameters
@@ -2806,6 +2807,163 @@ def quad_beam_descriptor(parameters: QuadBeamParameters) -> AntennaOptimizerDesc
             if parameters.transformer_ratio != 1.0
             else None
         ),
+    )
+
+
+def phased_beam_descriptor(
+    parameters: PhasedBeamParameters,
+) -> AntennaOptimizerDescriptor:
+    if not parameters.is_zl_special:
+        raise ValueError("HB9CV gamma/Tee matching is not modeled; optimizer unavailable")
+    phase_impedance = parameters.phase_line_impedance_ohm
+    phase_velocity = parameters.phase_line_velocity_factor
+    phase_length = parameters.phase_line_length_m
+    if phase_impedance is None or phase_velocity is None or phase_length is None:
+        raise ValueError("ZL Special requires the phase-line fields")
+    variables: list[OptimizationVariable] = [
+        _length(
+            "forward_length_m",
+            "phased_beam.forward_length",
+            "optimize.group.geometry",
+            parameters.forward_length_m,
+            0.15,
+            conductor_floor_m(parameters.wire_radius_m, factor=4.0),
+        ),
+        _length(
+            "rear_length_m",
+            "phased_beam.rear_length",
+            "optimize.group.geometry",
+            parameters.rear_length_m,
+            0.15,
+            conductor_floor_m(parameters.wire_radius_m, factor=4.0),
+        ),
+        _length(
+            "spacing_m",
+            "field.spacing",
+            "optimize.group.geometry",
+            parameters.spacing_m,
+            0.25,
+            conductor_floor_m(parameters.wire_radius_m, factor=2.0),
+        ),
+        OptimizationVariable(
+            "phase_line_impedance_ohm",
+            "phased_beam.phase_line_impedance",
+            "optimize.group.feed",
+            max(1.0, phase_impedance * 0.5),
+            phase_impedance * 1.5,
+            unit="ohm",
+            step=0.5,
+        ),
+        OptimizationVariable(
+            "phase_line_velocity_factor",
+            "phased_beam.phase_line_velocity_factor",
+            "optimize.group.feed",
+            max(0.1, phase_velocity * 0.8),
+            min(1.0, phase_velocity * 1.2),
+            unit="fraction",
+            step=0.01,
+        ),
+        _length(
+            "phase_line_length_m",
+            "phased_beam.phase_line_length",
+            "optimize.group.feed",
+            phase_length,
+            0.2,
+            conductor_floor_m(parameters.wire_radius_m, factor=2.0),
+        ),
+        _length(
+            "height_m",
+            "field.height",
+            "optimize.group.geometry",
+            parameters.height_m,
+            0.25,
+            0.0,
+        ),
+        _radius(parameters.wire_radius_m),
+    ]
+    initial: dict[str, float] = {
+        "forward_length_m": parameters.forward_length_m,
+        "rear_length_m": parameters.rear_length_m,
+        "spacing_m": parameters.spacing_m,
+        "phase_line_impedance_ohm": phase_impedance,
+        "phase_line_velocity_factor": phase_velocity,
+        "phase_line_length_m": phase_length,
+        "height_m": parameters.height_m,
+        "wire_radius_m": parameters.wire_radius_m,
+    }
+
+    def build(values: Mapping[str, float]) -> PhasedBeamParameters:
+        return replace(
+            parameters,
+            forward_length_m=values["forward_length_m"],
+            rear_length_m=values["rear_length_m"],
+            spacing_m=values["spacing_m"],
+            phase_line_impedance_ohm=values["phase_line_impedance_ohm"],
+            phase_line_velocity_factor=values["phase_line_velocity_factor"],
+            phase_line_length_m=values["phase_line_length_m"],
+            height_m=values["height_m"],
+            wire_radius_m=values["wire_radius_m"],
+        )
+
+    def validate(values: Mapping[str, float]) -> tuple[ConstraintViolation, ...]:
+        issues: list[ConstraintViolation | None] = [
+            positive_violation("forward_length_m", values["forward_length_m"]),
+            positive_violation("rear_length_m", values["rear_length_m"]),
+            positive_violation("spacing_m", values["spacing_m"]),
+            positive_violation("phase_line_impedance_ohm", values["phase_line_impedance_ohm"]),
+            positive_violation(
+                "phase_line_velocity_factor",
+                values["phase_line_velocity_factor"],
+            ),
+            positive_violation("phase_line_length_m", values["phase_line_length_m"]),
+            non_negative_violation("height_m", values["height_m"]),
+            positive_violation("wire_radius_m", values["wire_radius_m"]),
+        ]
+        if values["phase_line_velocity_factor"] > 1.0:
+            issues.append(
+                violation(
+                    "phase_line_velocity_factor",
+                    values["phase_line_velocity_factor"] - 1.0,
+                    "optimize.constraint.phased_beam_velocity_factor",
+                )
+            )
+        clearance = 2.0 * values["wire_radius_m"]
+        if values["spacing_m"] <= clearance:
+            issues.append(
+                violation(
+                    "spacing_m",
+                    clearance - values["spacing_m"],
+                    "optimize.constraint.conductor_spacing",
+                )
+            )
+        if values["phase_line_length_m"] < values["spacing_m"]:
+            issues.append(
+                violation(
+                    "phase_line_length_m",
+                    values["spacing_m"] - values["phase_line_length_m"],
+                    "optimize.constraint.phased_beam_phase_line",
+                )
+            )
+        longest_half = max(values["forward_length_m"], values["rear_length_m"]) / 2.0
+        if parameters.polarization.value == "vertical" and values["height_m"] <= longest_half:
+            issues.append(
+                violation(
+                    "height_m",
+                    longest_half - values["height_m"],
+                    "optimize.constraint.phased_beam_ground_clearance",
+                )
+            )
+        return collect(*issues)
+
+    return _descriptor(
+        "phased_beam",
+        tuple(variables),
+        initial,
+        build,
+        validate,
+        default_objective=FamilyOptimizationObjective.MAX_GAIN,
+        supports_boom_constraint=True,
+        context_note_key="optimize.context.phased_beam_matching",
     )
 
 

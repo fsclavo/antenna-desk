@@ -44,6 +44,7 @@ from ..antennas.loop import LoopParameters
 from ..antennas.magnetic_loop import MagneticLoopParameters
 from ..antennas.moxon import MoxonParameters
 from ..antennas.ocfd import OCFDParameters
+from ..antennas.phased_beam import PhasedBeamParameters
 from ..antennas.phased_vertical import PhasedVerticalParameters
 from ..antennas.quad_beam import QuadBeamParameters
 from ..antennas.quagi import QuagiParameters
@@ -246,6 +247,13 @@ def _facts(
         and not parameters.driven_folded
     ):
         not_modeled.append(_GAMMA_LIMITATION)
+    if isinstance(parameters, PhasedBeamParameters):
+        if parameters.is_hb9cv:
+            not_modeled.append("HB9CV gamma/Tee/capacitor match is not modeled")
+        else:
+            not_modeled.append(
+                "The reference 0.13 λ RG-83 matching section is not in the solver model"
+            )
     if topology is FeedTopology.UNKNOWN:
         not_modeled.append("The physical center/shield assignment is not classified")
     return tuple(modeled), tuple(recorded), tuple(recommended), tuple(not_modeled)
@@ -425,6 +433,26 @@ def _classify(
             _center_terminals(model),
             "Direct 50 Ω feed at the driven-loop bottom or side midpoint; "
             "no gamma or balun modeled",
+            None,
+            None,
+        )
+
+    if isinstance(parameters, PhasedBeamParameters):
+        if parameters.is_hb9cv:
+            return (
+                FeedTopology.MULTI_PORT,
+                FeedInterface.MULTI_PORT,
+                _center_terminals(model),
+                "Ideal source pair; gamma/Tee/capacitor match not modeled",
+                None,
+                None,
+            )
+        return (
+            FeedTopology.CENTER_FED_DIPOLE,
+            FeedInterface.CURRENT_BALUN if current_balun else FeedInterface.DIRECT_COAX,
+            _center_terminals(model),
+            "Phase line to the rear element; 0.13 λ RG-83 matching section and "
+            "feed line not modeled",
             None,
             None,
         )

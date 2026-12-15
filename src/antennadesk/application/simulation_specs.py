@@ -41,6 +41,7 @@ from ..domain.antennas.magnetic_loop import MagneticLoopParameters
 from ..domain.antennas.matching_network import MatchingNetworkOrigin
 from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
+from ..domain.antennas.phased_beam import PhasedBeamParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.quagi import QuagiParameters
@@ -684,6 +685,27 @@ def _quagi_spec(parameters: QuagiParameters, context: SimulationSpecContext) -> 
     )
 
 
+def _phased_beam_spec(
+    parameters: PhasedBeamParameters,
+    context: SimulationSpecContext,
+) -> SimulationSpec:
+    model = parameters.to_antenna()
+    frequency_hz = parameters.frequency_hz
+    return SimulationSpec(
+        frequency_plan=FrequencyPlan.sweep(
+            frequency_hz * 0.95,
+            frequency_hz * 1.05,
+            DEFAULT_GENERATED_SWEEP_POINTS,
+        ),
+        segmentation=aligned_policy_for_wire_centers(
+            model,
+            frequency_hz * 1.05,
+            SegmentationPolicy(min_segments_per_wire=3),
+        ),
+        far_field=far_field_request(context.pattern_step_deg, parameters.ground),
+    )
+
+
 def _log_periodic_spec(
     parameters: LogPeriodicParameters,
     context: SimulationSpecContext,
@@ -879,6 +901,7 @@ _BUILDERS: dict[type[object], Builder] = {
     PhasedVerticalParameters: _phased_vertical_spec,
     QuadBeamParameters: _quad_beam_spec,
     QuagiParameters: _quagi_spec,
+    PhasedBeamParameters: _phased_beam_spec,
     LogPeriodicParameters: _log_periodic_spec,
     DisconeParameters: _discone_spec,
     TrapYagiParameters: _trap_yagi_spec,

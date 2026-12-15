@@ -45,6 +45,10 @@ from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
 from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.moxon import MoxonParameters
 from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_beam import (
+    PhasedBeamPreset,
+    phased_beam_parameters,
+)
 from antennadesk.domain.antennas.phased_vertical import phased_vertical_parameters
 from antennadesk.domain.antennas.polarization import Polarization
 from antennadesk.domain.antennas.quad_beam import quad_beam_parameters
@@ -657,6 +661,38 @@ def _cases() -> tuple[FamilyCase, ...]:
                 "driven loop side",
                 "driven spacing",
                 "boom length",
+            ),
+        ),
+        FamilyCase(
+            "phased_beam",
+            phased_beam_parameters(PhasedBeamPreset.ZL_SPECIAL_10M),
+            "phased_beam",
+            2,
+            GeometryViewMode.PLAN,
+            (
+                "ZL Special",
+                "forward element",
+                "rear element",
+                "spacing",
+                "phase-line impedance",
+            ),
+        ),
+        FamilyCase(
+            "phased_beam_hb9cv_vertical",
+            phased_beam_parameters(
+                PhasedBeamPreset.HB9CV_10M,
+                height_m=15.0,
+                polarization=Polarization.VERTICAL,
+            ),
+            "phased_beam",
+            2,
+            GeometryViewMode.ELEVATION,
+            (
+                "HB9CV",
+                "forward element",
+                "rear element",
+                "spacing",
+                "vertical",
             ),
         ),
         FamilyCase(

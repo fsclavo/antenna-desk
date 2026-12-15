@@ -26,6 +26,7 @@ from ..domain.antennas.loop import LoopParameters
 from ..domain.antennas.magnetic_loop import MagneticLoopParameters
 from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
+from ..domain.antennas.phased_beam import PhasedBeamParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.quagi import QuagiParameters
@@ -59,6 +60,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_FOLDED_DIPOLE_VERTICAL,
     CATALOG_TYPE_G5RV,
     CATALOG_TYPE_HALF_SQUARE,
+    CATALOG_TYPE_HB9CV,
     CATALOG_TYPE_HEXBEAM,
     CATALOG_TYPE_INVERTED_L,
     CATALOG_TYPE_INVERTED_V,
@@ -88,6 +90,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_WIRE_DIPOLE,
     CATALOG_TYPE_YAGI,
     CATALOG_TYPE_ZEPP,
+    CATALOG_TYPE_ZL_SPECIAL,
     CATALOG_TYPE_ZS6BKW,
 )
 
@@ -223,6 +226,10 @@ def catalog_key_for(parameters: AntennaDesignParameters) -> str:
         return CATALOG_TYPE_QUAD_BEAM
     if isinstance(parameters, QuagiParameters):
         return CATALOG_TYPE_QUAGI
+    if isinstance(parameters, PhasedBeamParameters):
+        if parameters.is_hb9cv:
+            return CATALOG_TYPE_HB9CV
+        return CATALOG_TYPE_ZL_SPECIAL
     if isinstance(parameters, HexbeamParameters):
         return CATALOG_TYPE_HEXBEAM
     if isinstance(parameters, TransmissionLineDoubletParameters):

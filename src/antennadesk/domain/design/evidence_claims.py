@@ -189,6 +189,28 @@ EVIDENCE_CLAIMS: dict[str, EvidenceClaim] = {
             "tests/unit/domain/test_hexbeam.py::test_hexbeam_tip_gap_matches_the_published_spacer",
         )
     ),
+    "zl_special": EvidenceClaim(
+        tests=(
+            "tests/unit/domain/test_phased_beam.py::test_phased_beam_presets_match_the_dossier",
+            "tests/unit/domain/test_phased_beam.py::"
+            "test_zl_special_transmission_line_and_matching_section_reference",
+            "tests/integration/simulation/test_phased_beam_reference.py::"
+            "test_zl_special_two_source_and_transmission_line_match_cebik",
+            "tests/integration/simulation/test_phased_beam_reference.py::"
+            "test_hb9cv_ideal_source_pattern_limits_match_cebik",
+        )
+    ),
+    "hb9cv": EvidenceClaim(
+        tests=(
+            "tests/unit/domain/test_phased_beam.py::test_phased_beam_presets_match_the_dossier",
+            "tests/unit/domain/test_phased_beam.py::"
+            "test_zl_special_transmission_line_and_matching_section_reference",
+            "tests/integration/simulation/test_phased_beam_reference.py::"
+            "test_zl_special_two_source_and_transmission_line_match_cebik",
+            "tests/integration/simulation/test_phased_beam_reference.py::"
+            "test_hb9cv_ideal_source_pattern_limits_match_cebik",
+        )
+    ),
     "quagi": EvidenceClaim(
         tests=(
             "tests/unit/domain/test_quagi.py::test_quagi_cebik_wb4wen_presets_match_the_dossier",
