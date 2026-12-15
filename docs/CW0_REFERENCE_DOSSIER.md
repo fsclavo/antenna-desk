@@ -10,7 +10,7 @@
   below (CW2 implemented 2026-12-14; CW3 accepted and implemented 2026-12-15;
   CW4 accepted and implemented 2026-12-15). The CW5 trapped multiband vertical
   package is accepted below (2026-12-15). The CW6 eggbeater/turnstile package
-  is prepared below (2026-12-15) pending owner acceptance before CW6 starts.
+  is accepted below (2026-12-15).
 
 ## CW1 — Cobweb (G3TXQ five-band primary)
 
@@ -1401,7 +1401,7 @@ pattern, or trap-loss claim is made.
   <https://www.antentop.org/w4rnl.001/trapg.html> (trap-Q and L/C-ratio
   context only; dipole models, not a vertical target).
 
-## CW6 — Eggbeater / Turnstile (satellite/omni CP loops and crossed dipoles) — prepared 2026-12-15
+## CW6 — Eggbeater / Turnstile (satellite/omni CP loops and crossed dipoles) — accepted 2026-12-15
 
 ### Identity and scope
 

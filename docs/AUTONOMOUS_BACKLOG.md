@@ -15,7 +15,7 @@ remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
 2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 K9AY/Flag/Pennant, and CW5 trapped multiband vertical are done; the CW6 eggbeater/turnstile reference package is prepared 2026-12-15 pending owner acceptance.** AQ10
+**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 K9AY/Flag/Pennant, and CW5 trapped multiband vertical are done; the CW6 eggbeater/turnstile reference package is accepted 2026-12-15.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -10431,10 +10431,10 @@ packages are complete and accepted in
 HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
 accepted and implemented 2026-12-15 (schema 83); the CW5 trapped multiband
 vertical package is accepted and implemented 2026-12-15 (schema 84); the CW6
-eggbeater/turnstile package is prepared 2026-12-15 pending owner acceptance;
-implementation has not started.
+eggbeater/turnstile package is accepted 2026-12-15; the CW6 package is added
+before its family starts.
 
-**Result (CW6 package, 2026-12-15, prepared pending owner acceptance):**
+**Result (CW6 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the M2 EB-432/RK70CM 70 cm eggbeater manual geometry (two #10
 Copperweld 29-1/8 in full-wave loops in orthogonal vertical planes, derived
 9.2708 in circular diameter, #10 radius 1.294 mm, 50 ohm N connector,
@@ -10807,8 +10807,7 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
 
 ### CW6 - Eggbeater / Turnstile (P3, M-L)
 
-- **Status:** reference package prepared 2026-12-15 pending owner acceptance;
-  implementation has not started.
+- **Status:** reference package accepted 2026-12-15; implementation is next.
 - **Goal/gap:** satellite circular-polarization family; no CP wire family
   beyond the dual-polarization Yagi.
 - **Scope/variants:** Eggbeater primary (two full-wave loops, 90 degree ideal
