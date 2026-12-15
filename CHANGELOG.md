@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-15
+
 ### Added
 
 - **Phased two-element beam family, CW3 (2026-12-15).** Added
@@ -3612,7 +3614,8 @@ metadata, the frozen worker in the desktop bundle, and the maintenance policy.
 - Project documentation: blueprint, ADR-0001, project decisions, and solver
   evaluation.
 
-[Unreleased]: https://github.com/fsclavo/antenna-desk/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/fsclavo/antenna-desk/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.25.0
 [0.24.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.24.0
 [0.23.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.23.0
 [0.22.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.22.0

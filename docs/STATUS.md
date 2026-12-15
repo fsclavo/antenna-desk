@@ -4,6 +4,7 @@
 
 <!-- current-state:start -->
 **Latest published release:** `0.24.0` (2026-12-15)
+**`0.25.0` prepared** (2026-12-15)
 **Development schema:** `82`
 **Container version:** `2`
 **Current test baseline:** 6,365 passed, 1 skipped (2026-12-15)
@@ -47,6 +48,17 @@
   HTML-report journey runs in `tests/acceptance/test_end_to_end.py`. No schema
   or container version change. See
   [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md) §QG3.
+- **0.25.0 is prepared 2026-12-15.** It publishes CW3 phased two-element
+  beam: the ZL Special and HB9CV variants with five published Cebik/Rothammels
+  and DK7ZB presets, schema 82 additive payload and 81->82 migration,
+  catalog/Change Template routes, inline editor, plan/elevation scene with
+  dashed phase-line overlay, report/construction builders, reference-scaled
+  estimator, ZL Special family optimizer (HB9CV explicitly unavailable),
+  evidence/claims, EN/ES help/validation, and real `nec2c` Cebik
+  two-source/transmission-line and HB9CV ideal-source QA. The example
+  container is regenerated at schema 82. The HB9CV gamma/Tee/capacitor match is
+  explicitly not modeled; no existing solver default or numerical reference
+  changed.
 - **0.24.0 is published 2026-12-15.** It publishes CW2 Quagi: the square-loop
   reflector/driven plus linear-director family with six published presets,
   schema 81 additive payload and 80->81 migration, catalog/editor, scene,

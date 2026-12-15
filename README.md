@@ -12,7 +12,8 @@ electromagnetic engine.
 **Status:** pre-1.0. Latest published release: `0.24.0` (2026-12-15,
 schema 81) with the CW2 Quagi family, on top of the quality gates QG1–QG3,
 report/units and screen-fit fixes UX83, recovery hardening PF5, and
-evidence/convergence alignment EV1. The current development schema is `82`;
+evidence/convergence alignment EV1. `0.25.0` is prepared with the CW3 phased
+two-element beam (schema 82). The current development schema is `82`;
 release status is tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
