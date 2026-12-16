@@ -9,13 +9,13 @@ Desktop application for designing, simulating, and building antennas for
 amateur radio. Local-first, Linux and Windows, powered by a NEC-2
 electromagnetic engine.
 
-**Status:** pre-1.0. Latest published release: `0.25.0` (2026-12-15,
-schema 82) with the CW3 phased two-element beam, on top of 0.24.0's CW2 Quagi
-and the quality gates QG1–QG3, report/units and screen-fit fixes UX83,
-recovery hardening PF5, and evidence/convergence alignment EV1. `0.26.0` is
-prepared with the complete CW4–CW6 post-freeze wave (schemas 83–85: terminated
-receiving loops, trapped multiband vertical, and eggbeater/turnstile). The
-current development schema is `85`; release status is tracked in
+**Status:** pre-1.0. Latest published release: `0.26.0` (2026-12-16,
+schema 85) with the complete CW4–CW6 post-freeze wave: terminated receiving
+loops, trapped multiband vertical, and eggbeater/turnstile, on top of 0.25.0's
+CW3 phased two-element beam, 0.24.0's CW2 Quagi, and the quality gates
+QG1–QG3, report/units and screen-fit fixes UX83, recovery hardening PF5, and
+evidence/convergence alignment EV1. The current development schema is `85`;
+release status is tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
 Native AppImage, Debian, and Windows packages include `nec2c` and the optional
