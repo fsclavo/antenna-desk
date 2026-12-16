@@ -12,6 +12,12 @@ from antennadesk.domain.antennas.dipole import (
     DipoleOrientation,
     DipoleParameters,
 )
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterParameters,
+    EggbeaterPreset,
+    EggbeaterVariant,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters, FanElement
 from antennadesk.domain.antennas.loop import LoopParameters
 from antennadesk.domain.antennas.moxon import MoxonParameters
@@ -382,6 +388,7 @@ def test_changing_an_input_invalidates_the_estimate(qtbot: QtBot) -> None:
         "t2fd",
         "terminated_loop",
         "trapped_vertical",
+        "eggbeater",
     ],
 )
 def test_dialog_estimates_every_supported_family(
@@ -481,3 +488,56 @@ def test_design_dialog_for_trapped_vertical_rejects_bad_band_text(qtbot: QtBot) 
 
     with pytest.raises(ValueError):
         dialog._build_intent()
+
+
+def test_design_dialog_preloads_and_estimates_eggbeater_variant(qtbot: QtBot) -> None:
+    initial = eggbeater_parameters(
+        EggbeaterPreset.TURNSTILE_6M_CEBIK,
+        frequency_hz=50_500_000.0,
+    )
+    dialog = _dialog(qtbot, initial)
+
+    assert dialog._estimator_type == "eggbeater"
+    assert dialog._template_value.text() == "Eggbeater / Turnstile"
+    assert dialog._eggbeater_variant.currentData() == EggbeaterVariant.TURNSTILE.value
+    assert dialog._rows["eggbeater_variant"][0].isHidden() is False
+    assert dialog._rows["height"][0].isHidden() is False
+    assert dialog._rows["base_height"][0].isHidden() is False
+    dialog._run_estimate()
+
+    parameters = dialog.estimated_parameters()
+    assert isinstance(parameters, EggbeaterParameters)
+    assert parameters.variant is EggbeaterVariant.TURNSTILE
+    assert parameters.dipole_length_m == pytest.approx(111.6 * 0.0254)
+    assert parameters.phase_line_impedance_ohm == pytest.approx(70.0)
+    assert "Cebik" in dialog._sources.text()
+
+    turnstile_index = dialog._eggbeater_variant.findData(EggbeaterVariant.TURNSTILE.value)
+    dialog._eggbeater_variant.setCurrentIndex(turnstile_index)
+    dialog._frequency.setValue(146.0)
+    dialog._run_estimate()
+
+    heuristic = dialog.estimated_parameters()
+    assert isinstance(heuristic, EggbeaterParameters)
+    assert heuristic.variant is EggbeaterVariant.TURNSTILE
+    assert heuristic.dipole_length_m == pytest.approx(0.4775 * heuristic.wavelength_m)
+    assert dialog._warnings.text()
+
+
+def test_design_dialog_switches_back_to_eggbeater_variant(qtbot: QtBot) -> None:
+    initial = eggbeater_parameters(
+        EggbeaterPreset.TURNSTILE_6M_CEBIK,
+        frequency_hz=50_500_000.0,
+    )
+    dialog = _dialog(qtbot, initial)
+    dialog._frequency.setValue(432.0)
+    eggbeater_index = dialog._eggbeater_variant.findData(EggbeaterVariant.EGGBEATER.value)
+    dialog._eggbeater_variant.setCurrentIndex(eggbeater_index)
+    dialog._run_estimate()
+
+    parameters = dialog.estimated_parameters()
+    assert isinstance(parameters, EggbeaterParameters)
+    assert parameters.variant is EggbeaterVariant.EGGBEATER
+    assert parameters.loop_circumference_m == pytest.approx(0.739775, rel=1e-3)
+    assert parameters.reflector_enabled is True
+    assert "M2" in dialog._sources.text()

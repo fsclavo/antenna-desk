@@ -22284,6 +22284,302 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Trap positions must be strictly increasing along the radiator.",
         Language.SPANISH: "Las posiciones de las trampas deben ser estrictamente crecientes sobre el radiador.",
     },
+    "catalog.eggbeater": {
+        Language.ENGLISH: "Eggbeater / Turnstile",
+        Language.SPANISH: "Eggbeater / Turnstile",
+    },
+    "catalog.eggbeater.description": {
+        Language.ENGLISH: "Two crossed full-wave loops (eggbeater) or crossed dipoles (turnstile) with an ideal 90° feed and optional radial reflector; proprietary commercial harness not modeled.",
+        Language.SPANISH: "Dos lazos de onda completa cruzados (eggbeater) o dipolos cruzados (turnstile) con alimentación ideal de 90° y reflector radial opcional; no se modela el arnés comercial propietario.",
+    },
+    "catalog.evidence.eggbeater": {
+        Language.ENGLISH: "M2 EB-432/RK70CM and EB-144/RK2M geometry and independent 70 cm Antenna Test Lab CP/AR/gain measurement; Cebik 50.5 MHz turnstile model; ideal harness, derivative 2 m loop length, and heuristic 2 m/70 cm turnstile starting dimensions",
+        Language.SPANISH: "Geometría M2 EB-432/RK70CM y EB-144/RK2M y medición independiente Antenna Test Lab de 70 cm de polarización circular/AR/ganancia; modelo turnstile Cebik de 50,5 MHz; arnés ideal, largo derivado del lazo de 2 m y dimensiones iniciales heurísticas de turnstile en 2 m/70 cm",
+    },
+    "band.note.eggbeater": {
+        Language.ENGLISH: "Eggbeater/turnstile band; verify skyward circular polarization, axial ratio, and horizon pattern with the documented feed and ground model.",
+        Language.SPANISH: "Banda de eggbeater/turnstile; verificá polarización circular cenital, relación axial y patrón de horizonte con el modelo de alimentación y suelo documentado.",
+    },
+    "eggbeater.title": {
+        Language.ENGLISH: "Eggbeater / Turnstile Generator",
+        Language.SPANISH: "Generador Eggbeater / Turnstile",
+    },
+    "eggbeater.variant": {
+        Language.ENGLISH: "Variant",
+        Language.SPANISH: "Variante",
+    },
+    "eggbeater.variant.eggbeater": {
+        Language.ENGLISH: "Eggbeater",
+        Language.SPANISH: "Eggbeater",
+    },
+    "eggbeater.variant.turnstile": {
+        Language.ENGLISH: "Turnstile",
+        Language.SPANISH: "Turnstile",
+    },
+    "eggbeater.preset": {
+        Language.ENGLISH: "Reference geometry",
+        Language.SPANISH: "Geometría de referencia",
+    },
+    "eggbeater.preset.eggbeater_70cm_m2": {
+        Language.ENGLISH: "M2 EB-432/RK70CM 70 cm (29-1/8 in loops, 8 x 9 in reflector)",
+        Language.SPANISH: "M2 EB-432/RK70CM 70 cm (lazos de 29-1/8 in, reflector de 8 x 9 in)",
+    },
+    "eggbeater.preset.eggbeater_2m_m2": {
+        Language.ENGLISH: "M2 EB-144/RK2M 2 m (28 in loops derived, 8 x 20 in reflector)",
+        Language.SPANISH: "M2 EB-144/RK2M 2 m (lazos de 28 in derivados, reflector de 8 x 20 in)",
+    },
+    "eggbeater.preset.turnstile_6m_cebik": {
+        Language.ENGLISH: "Cebik turnstile 50.5 MHz (111.6 in dipoles, 70 Ω 0.25 λ line)",
+        Language.SPANISH: "Turnstile Cebik 50,5 MHz (dipolos de 111,6 in, línea de 70 Ω 0,25 λ)",
+    },
+    "eggbeater.height": {
+        Language.ENGLISH: "Height",
+        Language.SPANISH: "Altura",
+    },
+    "eggbeater.loop_circumference": {
+        Language.ENGLISH: "Loop wire length",
+        Language.SPANISH: "Largo del hilo del lazo",
+    },
+    "eggbeater.loop_diameter": {
+        Language.ENGLISH: "Loop diameter",
+        Language.SPANISH: "Diámetro del lazo",
+    },
+    "eggbeater.reflector_enabled": {
+        Language.ENGLISH: "Reflector enabled",
+        Language.SPANISH: "Reflector habilitado",
+    },
+    "eggbeater.none": {
+        Language.ENGLISH: "none",
+        Language.SPANISH: "ninguno",
+    },
+    "eggbeater.reflector_radial_count": {
+        Language.ENGLISH: "Reflector radials",
+        Language.SPANISH: "Radiales del reflector",
+    },
+    "eggbeater.reflector_radial_length": {
+        Language.ENGLISH: "Reflector radial length",
+        Language.SPANISH: "Largo del radial del reflector",
+    },
+    "eggbeater.reflector_spacing": {
+        Language.ENGLISH: "Reflector spacing",
+        Language.SPANISH: "Separación del reflector",
+    },
+    "eggbeater.reflector_wire_radius": {
+        Language.ENGLISH: "Reflector wire radius",
+        Language.SPANISH: "Radio del hilo del reflector",
+    },
+    "eggbeater.reflector_azimuth": {
+        Language.ENGLISH: "Reflector azimuth",
+        Language.SPANISH: "Azimut del reflector",
+    },
+    "eggbeater.crossing_separation": {
+        Language.ENGLISH: "Crossing separation",
+        Language.SPANISH: "Separación en el cruce",
+    },
+    "eggbeater.ideal_source_amplitude": {
+        Language.ENGLISH: "Quadrature source amplitude ratio",
+        Language.SPANISH: "Relación de amplitud de la fuente en cuadratura",
+    },
+    "eggbeater.ideal_source_phase": {
+        Language.ENGLISH: "Quadrature source phase",
+        Language.SPANISH: "Fase de la fuente en cuadratura",
+    },
+    "eggbeater.dipole_length": {
+        Language.ENGLISH: "Dipole length",
+        Language.SPANISH: "Largo del dipolo",
+    },
+    "eggbeater.phase_line_impedance": {
+        Language.ENGLISH: "Phase-line impedance",
+        Language.SPANISH: "Impedancia de la línea de fase",
+    },
+    "eggbeater.phase_line_velocity_factor": {
+        Language.ENGLISH: "Phase-line velocity factor",
+        Language.SPANISH: "Factor de velocidad de la línea de fase",
+    },
+    "eggbeater.phase_line_electrical_length": {
+        Language.ENGLISH: "Phase-line electrical length",
+        Language.SPANISH: "Largo eléctrico de la línea de fase",
+    },
+    "eggbeater.phase_line_length": {
+        Language.ENGLISH: "Phase-line physical length",
+        Language.SPANISH: "Largo físico de la línea de fase",
+    },
+    "eggbeater.load_reference": {
+        Language.ENGLISH: "Load reference geometry",
+        Language.SPANISH: "Cargar geometría de referencia",
+    },
+    "eggbeater.geometry": {
+        Language.ENGLISH: "{variant} · {frequency} MHz · height {height} {unit} · {detail}",
+        Language.SPANISH: "{variant} · {frequency} MHz · altura {height} {unit} · {detail}",
+    },
+    "eggbeater.geometry_eggbeater": {
+        Language.ENGLISH: "loop {loop} {unit}, diameter {diameter} {unit}, {radials} reflector radials",
+        Language.SPANISH: "lazo {loop} {unit}, diámetro {diameter} {unit}, {radials} radiales de reflector",
+    },
+    "eggbeater.geometry_turnstile": {
+        Language.ENGLISH: "dipoles {dipole} {unit} each, {phase}° phase line",
+        Language.SPANISH: "dipolos de {dipole} {unit} cada uno, línea de fase de {phase}°",
+    },
+    "eggbeater.hint": {
+        Language.ENGLISH: "The canonical model uses an ideal 90° quadrature feed: two ideal sources for crossed loops or a lossless phase line for crossed dipoles. The proprietary M2 balun/phasing harness, optional matching section, and feed-line loss are not modeled; no satellite-link or commercial-clone claim is made.",
+        Language.SPANISH: "El modelo canónico usa una alimentación ideal en cuadratura de 90°: dos fuentes ideales para los lazos cruzados o una línea de fase sin pérdidas para los dipolos cruzados. No se modelan el arnés/balun propietario de M2, la sección de adaptación opcional ni la pérdida de la línea de alimentación; no se declara enlace satelital ni clon comercial.",
+    },
+    "eggbeater.evidence": {
+        Language.ENGLISH: "M2 EB-432/RK70CM and EB-144/RK2M manuals plus the independent Antenna Test Lab 70 cm measured dataset; Cebik 50.5 MHz turnstile model and AntenneX height table. The 2 m loop cut length is derived from the 28 in width; turnstile 2 m/70 cm dimensions are heuristic.",
+        Language.SPANISH: "Manuales M2 EB-432/RK70CM y EB-144/RK2M más el conjunto medido independiente Antenna Test Lab de 70 cm; modelo turnstile Cebik de 50,5 MHz y tabla de alturas AntenneX. El largo de corte del lazo de 2 m se deriva del ancho de 28 in; las dimensiones de turnstile en 2 m/70 cm son heurísticas.",
+    },
+    "eggbeater.geometry_note": {
+        Language.ENGLISH: "Ideal 90° quadrature feed shown; proprietary M2 balun/phasing harness and turnstile 1:1 balun/matching section are not modeled.",
+        Language.SPANISH: "Se muestra la alimentación ideal en cuadratura de 90°; no se modelan el arnés/balun propietario de M2 ni el balun 1:1/sección de adaptación del turnstile.",
+    },
+    "eggbeater.eggbeater_edge_on_note": {
+        Language.ENGLISH: "Elevation: one crossed loop plane is edge-on; use Plan to see both loops and the reflector radials.",
+        Language.SPANISH: "Alzado: un plano de lazo cruzado está de canto; usá Planta para ver ambos lazos y los radiales del reflector.",
+    },
+    "eggbeater.turnstile_edge_on_note": {
+        Language.ENGLISH: "Elevation: one crossed dipole is end-on; use Plan to see both crossed dipoles.",
+        Language.SPANISH: "Alzado: un dipolo cruzado se ve de punta; usá Planta para ver ambos dipolos cruzados.",
+    },
+    "help.eggbeater.variant": {
+        Language.ENGLISH: "Choose Eggbeater (two orthogonal full-wave loops) or Turnstile (two crossed horizontal dipoles).",
+        Language.SPANISH: "Elegí Eggbeater (dos lazos de onda completa ortogonales) o Turnstile (dos dipolos horizontales cruzados).",
+    },
+    "help.eggbeater.preset": {
+        Language.ENGLISH: "Load a published M2 or Cebik reference geometry; changing the preset resets the managed geometry while keeping installation material, ground, and radius.",
+        Language.SPANISH: "Cargá una geometría de referencia publicada de M2 o Cebik; cambiar el preset restablece la geometría gestionada conservando material de instalación, suelo y radio.",
+    },
+    "help.eggbeater.height": {
+        Language.ENGLISH: "For an Eggbeater this is the loop base/feed height above ground; for a Turnstile it is the mean dipole crossing height above ground.",
+        Language.SPANISH: "Para un Eggbeater es la altura de la base/alimentación del lazo sobre el suelo; para un Turnstile es la altura media del cruce de dipolos sobre el suelo.",
+    },
+    "help.eggbeater.loop_circumference": {
+        Language.ENGLISH: "Total wire length around each full-wave loop (70 cm anchor: 29-1/8 in; 2 m anchor: 28 in width derived to circumference).",
+        Language.SPANISH: "Largo total del hilo alrededor de cada lazo de onda completa (anclaje 70 cm: 29-1/8 in; anclaje 2 m: ancho de 28 in derivado a circunferencia).",
+    },
+    "help.eggbeater.reflector_enabled": {
+        Language.ENGLISH: "Add the published eight-radial reflector screen below the loops for overhead CP study; disable for a bare/high-mast terrestrial model.",
+        Language.SPANISH: "Agregá la pantalla reflectora publicada de ocho radiales debajo de los lazos para estudiar PC cenital; deshabilitá para un modelo pelado/mástil alto terrestre.",
+    },
+    "help.eggbeater.reflector_radial_count": {
+        Language.ENGLISH: "Number of radial rods in the horizontal reflector screen (M2 reference: 8).",
+        Language.SPANISH: "Cantidad de varillas radiales en la pantalla reflectora horizontal (referencia M2: 8).",
+    },
+    "help.eggbeater.reflector_radial_length": {
+        Language.ENGLISH: "Length of each reflector radial rod (RK-70CM: 9 in; RK-2M: 20 in).",
+        Language.SPANISH: "Largo de cada varilla radial del reflector (RK-70CM: 9 in; RK-2M: 20 in).",
+    },
+    "help.eggbeater.reflector_spacing": {
+        Language.ENGLISH: "Vertical distance from the loop base/feed down to the reflector radial plane (published 1/8-wave: 3.5 in at 70 cm, 10 in at 2 m).",
+        Language.SPANISH: "Distancia vertical desde la base/alimentación del lazo hasta el plano de radiales del reflector (1/8 de onda publicado: 3,5 in en 70 cm, 10 in en 2 m).",
+    },
+    "help.eggbeater.reflector_wire_radius": {
+        Language.ENGLISH: "Conductor radius used for the reflector rods (M2 1/4 in rod radius 3.175 mm).",
+        Language.SPANISH: "Radio del conductor usado para las varillas del reflector (radio de varilla de 1/4 in de M2: 3,175 mm).",
+    },
+    "help.eggbeater.reflector_azimuth": {
+        Language.ENGLISH: "Azimuth of the first reflector radial; the manual does not print the radial azimuth relative to the loop planes, so this is an explicit modeling assumption.",
+        Language.SPANISH: "Azimut del primer radial del reflector; el manual no imprime el azimut de los radiales respecto de los planos de los lazos, por lo que es una suposición explícita del modelo.",
+    },
+    "help.eggbeater.crossing_separation": {
+        Language.ENGLISH: "Small vertical separation between orthogonal loops or crossed dipoles so they do not share a solver node; Cebik used 0.005 λ for the turnstile model.",
+        Language.SPANISH: "Pequeña separación vertical entre lazos ortogonales o dipolos cruzados para que no compartan un nodo del solver; Cebik usó 0,005 λ para el modelo turnstile.",
+    },
+    "help.eggbeater.ideal_source_amplitude": {
+        Language.ENGLISH: "Amplitude ratio of the second ideal loop source relative to the primary feed; 1.0 is equal-amplitude quadrature.",
+        Language.SPANISH: "Relación de amplitud de la segunda fuente ideal del lazo respecto de la alimentación primaria; 1,0 es cuadratura de amplitud igual.",
+    },
+    "help.eggbeater.ideal_source_phase": {
+        Language.ENGLISH: "Phase of the second ideal loop source relative to the primary feed; ±90° produces overhead circular polarization for the crossed loops.",
+        Language.SPANISH: "Fase de la segunda fuente ideal del lazo respecto de la alimentación primaria; ±90° produce polarización circular cenital en los lazos cruzados.",
+    },
+    "help.eggbeater.dipole_length": {
+        Language.ENGLISH: "Total end-to-end length of each crossed horizontal turnstile dipole (Cebik 50.5 MHz reference: 111.6 in).",
+        Language.SPANISH: "Largo total punta a punta de cada dipolo horizontal cruzado del turnstile (referencia Cebik 50,5 MHz: 111,6 in).",
+    },
+    "help.eggbeater.phase_line_impedance": {
+        Language.ENGLISH: "Characteristic impedance of the lossless turnstile phase line (Cebik model: 70 Ω).",
+        Language.SPANISH: "Impedancia característica de la línea de fase sin pérdidas del turnstile (modelo Cebik: 70 Ω).",
+    },
+    "help.eggbeater.phase_line_velocity_factor": {
+        Language.ENGLISH: "Velocity factor converting the turnstile phase-line electrical length to physical length (0.66 solid / 0.78 foam coax; Cebik model uses 1.0).",
+        Language.SPANISH: "Factor de velocidad que convierte el largo eléctrico de la línea de fase del turnstile en largo físico (0,66 coaxil macizo / 0,78 espuma; el modelo Cebik usa 1,0).",
+    },
+    "help.eggbeater.phase_line_electrical_length": {
+        Language.ENGLISH: "Electrical length of the turnstile phase line (90° quarter-wave for quadrature feeding).",
+        Language.SPANISH: "Largo eléctrico de la línea de fase del turnstile (90°, cuarto de onda para alimentación en cuadratura).",
+    },
+    "help.eggbeater.load_reference": {
+        Language.ENGLISH: "Reload the selected reference geometry at the current frequency while keeping material, ground, azimuth, and wire radius.",
+        Language.SPANISH: "Recargá la geometría de referencia seleccionada a la frecuencia actual conservando material, suelo, azimut y radio del hilo.",
+    },
+    "source.m2.eb432_rk70cm.manual_2015": {
+        Language.ENGLISH: "M2 EB-432/RK70CM assembly manual, Rev. 02 (2015)",
+        Language.SPANISH: "Manual de ensamblaje M2 EB-432/RK70CM, Rev. 02 (2015)",
+    },
+    "source.m2.eb144_rk2m.manual_2018": {
+        Language.ENGLISH: "M2 EB-144/RK2M assembly manual, Rev. 4 (2018)",
+        Language.SPANISH: "Manual de ensamblaje M2 EB-144/RK2M, Rev. 4 (2018)",
+    },
+    "source.antenna_test_lab.eb432_rk70cm.2018": {
+        Language.ENGLISH: "Antenna Test Lab — Example 10 EB-432/RK70CM measured 3D vector-gain dataset (2018)",
+        Language.SPANISH: "Antenna Test Lab — conjunto medido de ganancia vectorial 3D Example 10 EB-432/RK70CM (2018)",
+    },
+    "source.cebik.turnstile.qex_2002": {
+        Language.ENGLISH: "L. B. Cebik, W4RNL — “Some Notes on Turnstile Antenna Properties”, QEX (2002)",
+        Language.SPANISH: "L. B. Cebik, W4RNL — «Some Notes on Turnstile Antenna Properties», QEX (2002)",
+    },
+    "source.cebik.turnstile.antennex_2000": {
+        Language.ENGLISH: "L. B. Cebik, W4RNL — “The Turnstile”, AntenneX (2000)",
+        Language.SPANISH: "L. B. Cebik, W4RNL — «The Turnstile», AntenneX (2000)",
+    },
+    "estimator.assumption.eggbeater_ideal_feed": {
+        Language.ENGLISH: "the canonical model uses an ideal 90° quadrature feed; the proprietary balun/phasing harness and its loss are not modeled",
+        Language.SPANISH: "el modelo canónico usa una alimentación ideal en cuadratura de 90°; no se modelan el arnés/balun propietario ni sus pérdidas",
+    },
+    "estimator.assumption.eggbeater_published_anchor": {
+        Language.ENGLISH: "M2 EB-432/RK70CM published 70 cm anchor geometry (29-1/8 in loops, 8 x 9 in reflector, 1/8-wave spacing) retained in the 420-450 MHz neighborhood",
+        Language.SPANISH: "se retiene la geometría publicada del anclaje M2 EB-432/RK70CM de 70 cm (lazos de 29-1/8 in, reflector de 8 x 9 in, separación de 1/8 de onda) en la vecindad de 420-450 MHz",
+    },
+    "estimator.assumption.eggbeater_2m_derived": {
+        Language.ENGLISH: "M2 EB-144/RK2M published 28 in width is treated as loop diameter and converted to circumference; the manual omits the loop cut length",
+        Language.SPANISH: "el ancho publicado de 28 in del M2 EB-144/RK2M se trata como diámetro del lazo y se convierte a circunferencia; el manual omite el largo de corte del lazo",
+    },
+    "estimator.assumption.eggbeater_heuristic": {
+        Language.ENGLISH: "no exact published anchor exists at this frequency; the nearest M2 geometry is frequency-scaled as a starting point",
+        Language.SPANISH: "no existe un anclaje publicado exacto a esta frecuencia; la geometría M2 más cercana se escala en frecuencia como punto de partida",
+    },
+    "estimator.assumption.eggbeater_turnstile_published": {
+        Language.ENGLISH: "Cebik 50.5 MHz turnstile model geometry, 70 Ω quarter-wave phase line, 0.005 λ crossing separation, and 1 λ height are retained",
+        Language.SPANISH: "se retienen la geometría del modelo turnstile Cebik de 50,5 MHz, la línea de fase de 70 Ω y cuarto de onda, la separación de cruce de 0,005 λ y la altura de 1 λ",
+    },
+    "estimator.assumption.eggbeater_turnstile_heuristic": {
+        Language.SPANISH: "las dimensiones iniciales del turnstile se derivan de las fracciones eléctricas de Cebik; no hay tabla de corte publicada para 2 m/70 cm",
+        Language.ENGLISH: "turnstile starting dimensions are derived from Cebik electrical fractions; no published 2 m/70 cm cut table exists",
+    },
+    "estimator.warning.eggbeater_ideal_harness": {
+        Language.ENGLISH: "ideal quadrature feed: proprietary commercial balun/phasing loss and balance are not modeled; no satellite-link guarantee",
+        Language.SPANISH: "alimentación ideal en cuadratura: no se modelan pérdidas ni balance del balun/arnés comercial propietario; sin garantía de enlace satelital",
+    },
+    "estimator.warning.eggbeater_2m_derived": {
+        Language.ENGLISH: "the 2 m EB-144 loop circumference is derived from the published 28 in width; the manual does not print the loop cut length",
+        Language.SPANISH: "la circunferencia del lazo EB-144 de 2 m se deriva del ancho publicado de 28 in; el manual no imprime el largo de corte del lazo",
+    },
+    "estimator.warning.eggbeater_no_exact_anchor": {
+        Language.ENGLISH: "no exact published anchor exists at this frequency; geometry is a frequency-scaled starting point, not an accuracy claim",
+        Language.SPANISH: "no existe un anclaje publicado exacto a esta frecuencia; la geometría es un punto de partida escalado en frecuencia, no una afirmación de exactitud",
+    },
+    "optimize.context.eggbeater": {
+        Language.ENGLISH: "Eggbeater/turnstile optimizer: ideal 90° quadrature feed and lossless phase line; proprietary balun/phasing harness, matching network, and feed-line losses are not modeled. Objectives use pattern-peak CP gain/AR and do not guarantee satellite-link performance.",
+        Language.SPANISH: "Optimizador de eggbeater/turnstile: alimentación ideal en cuadratura de 90° y línea de fase sin pérdidas; no se modelan el arnés/balun propietario, la red de adaptación ni las pérdidas de la línea de alimentación. Los objetivos usan ganancia PC/AR del pico del patrón y no garantizan el enlace satelital.",
+    },
+    "optimize.constraint.eggbeater_reflector_height": {
+        Language.ENGLISH: "Reflector radial plane must remain below the loop base/feed height.",
+        Language.SPANISH: "El plano de radiales del reflector debe quedar por debajo de la altura de la base/alimentación del lazo.",
+    },
+    "optimize.constraint.eggbeater_phase_line": {
+        Language.ENGLISH: "Phase-line electrical length must stay between 0 and 360 degrees.",
+        Language.SPANISH: "El largo eléctrico de la línea de fase debe quedar entre 0 y 360 grados.",
+    },
 }
 
 

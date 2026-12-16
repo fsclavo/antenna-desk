@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Eggbeater / turnstile family, CW6 (2026-12-15).** Added
+  `EggbeaterParameters` for the eggbeater primary (two orthogonal vertical
+  full-wave 16-segment circular-polygon loops with an ideal 90° source pair and
+  optional eight-radial reflector) and turnstile variant (two crossed
+  horizontal dipoles with a lossless 70 Ω quarter-wave phase line). Added the
+  published generic M2 EB-432/RK70CM 70 cm, derived M2 EB-144/RK2M 2 m, and
+  Cebik 50.5 MHz turnstile presets (exact printed geometry; 2 m loop
+  circumference derived from the 28 in width), schema 85 additive payload with
+  an 84->85 migration, round-trip, and regenerated example container. Added
+  catalog and Change Template routes, inline editor/dialog with variant/preset
+  selection and conditional reflector/phase-line controls, aligned-segmentation
+  band simulation spec, reference-scaled/heuristic variant-aware estimator,
+  family optimizer (loop/dipole geometry, height, crossing separation,
+  reflector, ideal source/phase line, radius; common objectives plus maximum
+  CP gain default and minimum axial ratio, with the whole-pattern skyward/
+  horizon limitation stated), plan/elevation scene with dashed phase-line
+  overlay and reflector radial inset, summary/construction reporting and BOM
+  rows, EN/ES help/validation/report text, evidence row/claims, and real
+  `nec2c` 70 cm/2 m eggbeater and Cebik turnstile QA documenting the ideal
+  harness, RHCP phase sign, matched-condition deltas, and no absolute gain/AR
+  or satellite-link claim. No existing solver default or numerical reference
+  changed.
 - **Trapped multiband vertical family, CW5 (2026-12-15).** Added
   `TrappedVerticalParameters` with generic 2–4 band frequencies, one vertical
   radiator, ordered ideal parallel RLC traps, radial groups, optional top hat

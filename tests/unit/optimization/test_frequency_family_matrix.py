@@ -19,6 +19,10 @@ from antennadesk.domain.antennas.dual_polarization_yagi import (
     DualPolarizationMode,
     DualPolarizationYagiParameters,
 )
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterPreset,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters, FanElement
 from antennadesk.domain.antennas.flower_pot import (
@@ -477,6 +481,16 @@ def _terminated_loop(frequency_hz: float) -> AntennaDesignParameters:
     )
 
 
+def _eggbeater(frequency_hz: float) -> AntennaDesignParameters:
+    del frequency_hz
+    return eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+
+
+def _turnstile(frequency_hz: float) -> AntennaDesignParameters:
+    del frequency_hz
+    return eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK)
+
+
 def _trapped_vertical(frequency_hz: float) -> AntennaDesignParameters:
     reference = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
     scale = min(1.0, 14_000_000.0 / max(frequency_hz, 1.0))
@@ -540,6 +554,8 @@ CASES = (
     _MatrixCase("zepp", _zepp, ALL_FREQUENCIES),
     _MatrixCase("phased-beam", _phased_beam, ALL_FREQUENCIES),
     _MatrixCase("terminated-loop", _terminated_loop, ALL_FREQUENCIES),
+    _MatrixCase("eggbeater", _eggbeater, ALL_FREQUENCIES),
+    _MatrixCase("turnstile", _turnstile, ALL_FREQUENCIES),
     _MatrixCase("trapped-vertical", _trapped_vertical, ALL_FREQUENCIES),
     _MatrixCase("phased-vertical", _phased_vertical, FREQUENCIES_HZ[:8]),
     _MatrixCase("stacked-yagi", _stacked_yagi, ALL_FREQUENCIES),

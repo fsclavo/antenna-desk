@@ -15,13 +15,14 @@ A missing reference keeps the template at level C with a visible limitation.
 ## Planned post-freeze families
 
 The six families in the registered post-freeze catalog wave (CW1–CW6, with the
-CW0 reference dossier) enter the catalog one at a time. Cobweb (CW1), Quagi
+CW0 reference dossier) entered the catalog one at a time. Cobweb (CW1), Quagi
 (CW2), the CW3 ZL Special/HB9CV phased beam, the CW4 K9AY/Flag/Pennant
-terminated loops, and the CW5 generic trapped multiband vertical are now
-implemented and have `evidence.py` entries; CW6 is recorded in
+terminated loops, the CW5 generic trapped multiband vertical, and the CW6
+eggbeater/turnstile family are now implemented and have `evidence.py` entries.
+The wave is recorded in
 [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
-Do not add a family here until it lands; the entry must use the actual
-implemented geometry and the reference accepted in CW0.
+Each entry uses the actual implemented geometry and the reference accepted in
+CW0.
 
 ## Promoted so far
 
@@ -50,6 +51,7 @@ implemented geometry and the reference accepted in CW0.
 | `flag` | — | B | E. W. Cunningham, K6SE, “Flags, Pennants, and Other Ground-Independent Low Band Receiving Antennas”, *QST* July 2000, reproduced by WA1ION: 29 × 14 ft rectangle, 16:1 transformer, ~900 Ω termination; W8JI comparison | ±5 % published geometry; 16:1 ratio and 900 Ω preset exact; modeled RDF 7.39 dB ±2 dB for the secondary W8JI comparison; measured null depths report-only |
 | `pennant` | — | B | K6SE *QST* July 2000 / WA1ION: 14 ft vertical feed side, 29 ft 10 in sloping sides, 29 ft apex distance, 16:1 transformer, ~900 Ω termination; W8JI comparison | ±5 % published geometry; 16:1 ratio and 900 Ω preset exact; modeled RDF 7.39 dB ±2 dB for the secondary W8JI comparison; measured null depths report-only |
 | `hb9cv` | — | B (C feed) | Cebik/Rothammels 10 m geometry and ideal-source limits; DK7ZB 2 m/6 m/10 m construction tables | ±2 % geometry; ideal-source gain ±1 dB and F/B ±3 dB; gamma/Tee/capacitor matching and exact input impedance are explicitly not modeled or claimed |
+| `eggbeater` | — | A (C harness/loss/derived cases) | M2 EB-432/RK70CM (Rev. 02, 2015) and EB-144/RK2M (Rev. 4, 2018) assembly manuals: two #10 Copperweld full-wave loops, 29-1/8 in 70 cm loop cut length, 28 in derived 2 m loop width, RK-70CM 8 x 9 in and RK-2M 8 x 20 in radial reflectors at 1/8-wave spacing; Antenna Test Lab Example 10 (17 July 2018) independent anechoic 3D vector-gain measurement of EB-432/RK70CM, 400–470 MHz at 1 MHz and 10° steps; L. B. Cebik, W4RNL, “Some Notes on Turnstile Antenna Properties”, *QEX* March 2002, and “The Turnstile”, *AntenneX* January 2000: 50.5 MHz crossed-dipole model, 70 Ω quarter-wave phase line, 1 λ height table | 70 cm ATL measured trend ±1 dB gain and ±2 dB skyward AR only when the documented loop/reflector/ideal-feed condition is matched; ±2 % on published/derived loop circumference and diameter and ±5 % on spacing/reflector envelope; exact printed preset dimensions and exact Cebik 50.5 MHz model geometry; Cebik model ±0.5 dB gain/ripple and ±5 % feedpoint resistance; Cebik height-table ±1 dB and ±5°; no absolute gain, AR, harness-loss, or satellite-link accuracy claim (C) |
 
 The corresponding tests are:
 
@@ -89,6 +91,9 @@ The corresponding tests are:
 - `tests/integration/simulation/test_trapped_vertical_reference.py::test_i3rke_two_band_reference_trend_and_lossless_traps`
 - `tests/integration/simulation/test_trapped_vertical_reference.py::test_k2gu_ideal_ground_reference_trend`
 - `tests/integration/simulation/test_phased_beam_reference.py::test_hb9cv_ideal_source_pattern_limits_match_cebik`
+- `tests/unit/domain/test_eggbeater.py::test_eggbeater_presets_match_the_dossier`
+- `tests/integration/simulation/test_eggbeater_reference.py::test_m2_70cm_eggbeater_reference_trend`
+- `tests/integration/simulation/test_eggbeater_reference.py::test_cebik_turnstile_reference_model`
 
 The first three rows were added on 2026-11-04; the J Pole, Slim Jim, end-fed,
 trap-dipole, sloper, doublet, and Zepp rows were added on 2026-11-05. The loaded
@@ -244,9 +249,19 @@ published reference supplies a traceable numeric metric or measured impedance.
 
 ## Current summary
 
-- **A, reference-backed:** 5 templates.
+- **A, reference-backed:** 6 templates.
 - **B, published/heuristic:** 33 templates.
 - **C, experimental:** 15 templates, all with a documented limitation.
+
+The `eggbeater` template entered the catalog at level A on 2026-12-15 with a
+C ceiling for the unpublished M2 harness/hub, derived EB-144 loop length,
+heuristic 2 m/70 cm turnstile dimensions, and absolute/satellite-link claims.
+Its matched 70 cm ATL measurement supports CP/gain/AR trend statements only
+under the documented geometry/reflector/ideal-feed condition; the independent
+measurement is lower than the manufacturer's 5.5 dBic/5.62 dBi annotations and
+the ideal model's low axial ratio is recorded as a harness/asymmetry delta.
+The Cebik turnstile entry is a published model reference, not an independent CP
+measurement. See [`spikes/eggbeater-geometry.md`](spikes/eggbeater-geometry.md).
 
 The ZS6BKW row moved from A to B on 2026-12-14. Its 0.3 SWR band is a
 `nec2c` regression gate against the published Cebik/W4RNL values, not a

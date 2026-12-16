@@ -34,6 +34,11 @@ from ...domain.antennas.dual_polarization_yagi import (
     ANTENNA_TYPE_DUAL_POLARIZATION_YAGI,
     DualPolarizationYagiParameters,
 )
+from ...domain.antennas.eggbeater import (
+    ANTENNA_TYPE_EGGBEATER,
+    EGGBEATER_REFLECTOR_ID_PREFIX,
+    EggbeaterParameters,
+)
 from ...domain.antennas.endfed import (
     ANTENNA_TYPE_ENDFED,
     EndFedParameters,
@@ -211,6 +216,7 @@ _TYPE_KEYS: dict[str, str] = {
     ANTENNA_TYPE_PHASED_BEAM: "catalog.zl_special",
     ANTENNA_TYPE_TERMINATED_LOOP: "catalog.k9ay",
     ANTENNA_TYPE_TRAPPED_VERTICAL: "catalog.trapped_vertical",
+    ANTENNA_TYPE_EGGBEATER: "catalog.eggbeater",
     ANTENNA_TYPE_TRAP_DIPOLE: "catalog.trap_dipole",
     ANTENNA_TYPE_T2FD: "catalog.t2fd",
     ANTENNA_TYPE_G5RV: "catalog.g5rv",
@@ -2730,6 +2736,159 @@ def _add_terminated_loop_dimensions(
         notes.append(translator.t("geometry.vertical_plane_edge_on"))
 
 
+def _add_eggbeater_dimensions(
+    model: AntennaModel,
+    parameters: EggbeaterParameters | None,
+    factory: _Factory,
+    dimensions: list[Dimension],
+    insets: list[SceneInset],
+    notes: list[str],
+    translator: Translator,
+) -> None:
+    if parameters is None:
+        return
+    notes.append(translator.t("eggbeater.geometry_note"))
+    if factory.projection.vertical:
+        notes.append(
+            translator.t(
+                "eggbeater.eggbeater_edge_on_note"
+                if parameters.is_eggbeater
+                else "eggbeater.turnstile_edge_on_note"
+            )
+        )
+        x = factory.project(Point3D(0.0, 0.0, parameters.height_m)).x_m
+        dimensions.append(
+            factory.vertical_dimension(
+                x,
+                0.0,
+                parameters.height_m,
+                parameters.height_m,
+                side="left",
+                priority=85,
+                label=translator.t("eggbeater.height"),
+            )
+        )
+        if parameters.top_height_m > parameters.height_m + 1e-9:
+            dimensions.append(
+                factory.vertical_dimension(
+                    x,
+                    0.0,
+                    parameters.top_height_m,
+                    parameters.top_height_m,
+                    side="right",
+                    priority=70,
+                    label=translator.t("geometry.top_height"),
+                )
+            )
+        if parameters.is_eggbeater:
+            center_z = parameters.height_m + parameters.loop_radius_m
+            if factory.projection.vertical and parameters.loop_diameter_m > 0.0:
+                # The dimension callout states the declared circle diameter
+                # derived from the published loop wire length; the canonical
+                # 16-segment polygon preserves that wire length while its
+                # vertex-to-vertex projected span is slightly smaller.
+                nominal_radius = parameters.loop_diameter_m / 2.0
+                start = factory.project(Point3D(-nominal_radius, 0.0, center_z))
+                end = factory.project(Point3D(nominal_radius, 0.0, center_z))
+                dimensions.append(
+                    Dimension(
+                        start=start,
+                        end=end,
+                        text=_precise_length_text(
+                            parameters.loop_diameter_m,
+                            factory.display_units,
+                        ),
+                        side="above",
+                        priority=75,
+                        label=translator.t("eggbeater.loop_diameter"),
+                    )
+                )
+            if parameters.reflector_enabled:
+                reflector_plane = parameters.reflector_plane_height_m
+                dimensions.append(
+                    factory.vertical_dimension(
+                        x,
+                        reflector_plane,
+                        parameters.height_m,
+                        parameters.reflector_spacing_m,
+                        side="left",
+                        priority=65,
+                        label=translator.t("eggbeater.reflector_spacing"),
+                    )
+                )
+                # Reflector radials lie in a horizontal plane; their true
+                # length is dimensioned in the top-view inset rather than a
+                # foreshortened elevation projection.
+        else:
+            first = model.wire_by_id("eggbeater-dipole-1")
+            second = model.wire_by_id("eggbeater-dipole-2")
+            dimensions.append(
+                factory.dimension(
+                    first.start,
+                    first.end,
+                    parameters.dipole_length_m,
+                    side="above",
+                    priority=80,
+                    label=translator.t("eggbeater.dipole_length"),
+                )
+            )
+            lower = first.start if first.start.z_m <= second.start.z_m else second.start
+            upper = second.start if second.start.z_m >= first.start.z_m else first.start
+            if abs(upper.z_m - lower.z_m) > 1e-9:
+                dimensions.append(
+                    factory.vertical_dimension(
+                        x,
+                        lower.z_m,
+                        upper.z_m,
+                        parameters.crossing_separation_m,
+                        side="left",
+                        priority=60,
+                        label=translator.t("eggbeater.crossing_separation"),
+                    )
+                )
+    else:
+        if parameters.is_eggbeater:
+            notes.append(translator.t("geometry.vertical_plane_edge_on"))
+        else:
+            first = model.wire_by_id("eggbeater-dipole-1")
+            dimensions.append(
+                factory.dimension(
+                    first.start,
+                    first.end,
+                    parameters.dipole_length_m,
+                    side="above",
+                    priority=80,
+                    label=translator.t("eggbeater.dipole_length"),
+                )
+            )
+    if parameters.is_eggbeater and parameters.reflector_enabled:
+        radial_dimensions = tuple(
+            Dimension(
+                start=ScenePoint(wire.start.x_m, wire.start.y_m),
+                end=ScenePoint(wire.end.x_m, wire.end.y_m),
+                text=_format_length(
+                    wire.length_m,
+                    translator,
+                    factory.display_units,
+                ),
+                side="below",
+                priority=80,
+                label=translator.t("eggbeater.reflector_radial_length"),
+            )
+            for wire in model.wires
+            if wire.id.startswith(EGGBEATER_REFLECTOR_ID_PREFIX)
+        )
+        if radial_dimensions:
+            insets.append(
+                _plan_inset(
+                    model,
+                    translator,
+                    factory.display_units,
+                    radial_dimensions[:1],
+                )
+            )
+
+
 def _add_trapped_vertical_dimensions(
     model: AntennaModel,
     parameters: TrappedVerticalParameters | None,
@@ -5221,6 +5380,65 @@ def _summary(
                 f"{_format_length(height_m, translator, display_units)}",
             ]
         )
+    elif isinstance(parameters, EggbeaterParameters) or (antenna_type == ANTENNA_TYPE_EGGBEATER):
+        if isinstance(parameters, EggbeaterParameters):
+            variant_name = parameters.variant_name
+            frequency_text = f"{parameters.frequency_hz / 1e6:.3f} MHz"
+            height_m = parameters.height_m
+            top_height = parameters.top_height_m
+            crossing = parameters.crossing_separation_m
+            if parameters.is_eggbeater:
+                geometry_parts = [
+                    f"{translator.t('eggbeater.loop_circumference').lower()} "
+                    f"{_format_length(parameters.loop_circumference_m, translator, display_units)}",
+                    f"{translator.t('eggbeater.loop_diameter').lower()} "
+                    f"{_format_length(parameters.loop_diameter_m, translator, display_units)}",
+                ]
+                if parameters.reflector_enabled:
+                    radial_length_text = _format_length(
+                        parameters.reflector_radial_length_m,
+                        translator,
+                        display_units,
+                    )
+                    geometry_parts.append(
+                        f"{translator.t('geometry.radials').lower()} "
+                        f"{parameters.reflector_radial_count} x {radial_length_text}"
+                    )
+                else:
+                    geometry_parts.append(
+                        f"{translator.t('eggbeater.reflector_enabled').lower()} "
+                        f"{translator.t('eggbeater.none')}"
+                    )
+            else:
+                geometry_parts = [
+                    f"{translator.t('eggbeater.dipole_length').lower()} "
+                    f"{_format_length(parameters.dipole_length_m, translator, display_units)}",
+                    f"{translator.t('eggbeater.phase_line_electrical_length').lower()} "
+                    f"{parameters.phase_line_electrical_length_deg:g}° / "
+                    f"{parameters.phase_line_impedance_ohm:g} Ω",
+                ]
+        else:
+            variant_name = "Eggbeater"
+            frequency_text = f"{model.design_frequency_hz / 1e6:.3f} MHz"
+            height_m = min_z
+            top_height = max_z
+            crossing = 0.0
+            geometry_parts = [
+                f"{len(model.wires)} {translator.t_plural('geometry.wires', len(model.wires))}"
+            ]
+        parts.extend(
+            [
+                f"{translator.t('eggbeater.variant').lower()} {variant_name}",
+                f"{translator.t('field.frequency').lower()} {frequency_text}",
+                f"{translator.t('eggbeater.height').lower()} "
+                f"{_format_length(height_m, translator, display_units)}",
+                f"{translator.t('geometry.top_height').lower()} "
+                f"{_format_length(top_height, translator, display_units)}",
+                f"{translator.t('eggbeater.crossing_separation').lower()} "
+                f"{_format_length(crossing, translator, display_units)}",
+                *geometry_parts,
+            ]
+        )
     elif isinstance(parameters, TrappedVerticalParameters) or (
         antenna_type == ANTENNA_TYPE_TRAPPED_VERTICAL
     ):
@@ -5694,6 +5912,16 @@ def build_scene(
             parameters if isinstance(parameters, PhasedVerticalParameters) else None,
             factory,
             dimensions,
+            notes,
+            translator,
+        )
+    elif effective_type == ANTENNA_TYPE_EGGBEATER:
+        _add_eggbeater_dimensions(
+            model,
+            parameters if isinstance(parameters, EggbeaterParameters) else None,
+            factory,
+            dimensions,
+            insets,
             notes,
             translator,
         )

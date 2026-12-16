@@ -1248,3 +1248,62 @@ def test_optimize_trapped_vertical_applies_to_the_inline_form(
     applied = window._trapped_vertical_form.parameters()
     assert applied.radiator_height_m == pytest.approx(optimized.radiator_height_m, abs=0.002)
     assert applied.radial_groups[0].count == 3
+
+
+def test_optimize_eggbeater_applies_to_the_inline_form(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from main_window_support import use_parameters
+
+    from antennadesk.domain.antennas.eggbeater import (
+        EggbeaterParameters,
+        EggbeaterPreset,
+        eggbeater_parameters,
+    )
+    from antennadesk.domain.optimization.registry import optimizer_availability
+
+    parameters = eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+    availability = optimizer_availability(parameters)
+    assert availability.available is True
+    use_parameters(window, parameters)
+    optimized = replace(
+        parameters,
+        loop_circumference_m=parameters.loop_circumference_m * 1.02,
+        ideal_source_phase_deg=-85.0,
+    )
+    captured: dict[str, object] = {}
+
+    class FakeFamilyOptimizationDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            captured["band_plan_bands"] = kwargs.get("band_plan_bands")
+            captured["base_spec"] = args[4]
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def selected_parameters(self) -> object:
+            return optimized
+
+    monkeypatch.setattr(
+        optimization_actions_module,
+        "FamilyOptimizationDialog",
+        FakeFamilyOptimizationDialog,
+    )
+    monkeypatch.setattr(window, "simulate", lambda: None)
+
+    assert window._optimize_action.isEnabled() is True
+    window.optimize_current_design()
+    window._dirty = False
+
+    assert captured["band_plan_bands"] == 1
+    assert window._project is not None
+    stored = window._project.designs[0].parameters
+    assert isinstance(stored, EggbeaterParameters)
+    assert stored.loop_circumference_m == pytest.approx(optimized.loop_circumference_m, abs=0.002)
+    assert stored.ideal_source_phase_deg == pytest.approx(-85.0, abs=0.1)
+    applied = window._eggbeater_form.parameters()
+    assert applied.loop_circumference_m == pytest.approx(optimized.loop_circumference_m, abs=0.002)
+    assert applied.ideal_source_phase_deg == pytest.approx(-85.0, abs=0.1)

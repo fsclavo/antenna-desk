@@ -14,6 +14,7 @@ from ..antennas.custom import CustomAntennaParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
 from ..antennas.discone import DisconeParameters
+from ..antennas.eggbeater import EggbeaterParameters
 from ..antennas.endfed import EndFedParameters, EndFedPreset
 from ..antennas.fan_dipole import FanDipoleParameters
 from ..antennas.hexbeam import HexbeamParameters
@@ -218,6 +219,12 @@ def default_band_plan(
             _current_band_plan(parameters.frequency_hz),
             BandEvidence.CURRENT,
             "band.note.terminated_loop",
+        )
+    if isinstance(parameters, EggbeaterParameters):
+        return BandDefault(
+            _current_band_plan(parameters.frequency_hz),
+            BandEvidence.CURRENT,
+            "band.note.eggbeater",
         )
     if isinstance(parameters, TrappedVerticalParameters):
         bands_by_id = {

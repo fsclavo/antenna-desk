@@ -1615,4 +1615,93 @@ REPORT_SPANISH: dict[str, str] = {
     "direct 50 Ω base feed; commercial base matching not modeled": "alimentación de base directa de 50 Ω; adaptación comercial de base no modelada",  # noqa: E501
     "ideal parallel LC traps (no Q/loss); ground and radials strongly affect match; 4B-W3DZZ 15/10 m is poorly matched in the source; gain/pattern not claimed": "trampas LC paralelas ideales (sin Q/pérdidas); suelo y radiales afectan fuertemente la adaptación; el 4B-W3DZZ en 15/10 m está mal adaptado en la fuente; no se declara ganancia/patrón",  # noqa: E501
     "Install a {height} m vertical radiator with its base {base} m above ground. Place the ideal parallel LC trap(s) at {traps}. Radial schedule: {radials}. Feed the base directly at 50 Ω; a commercial base matching network is not modeled. Trap Q/loss, trap thermal ratings, choke/mast coupling, and brand-specific geometry are not modeled. Verify per-band SWR and resonance with the solver or band analysis; the published 4B-W3DZZ reference is poorly matched on 15/10 m and needs an ATU.": "Instalá un radiador vertical de {height} m con la base a {base} m sobre el suelo. Colocá la(s) trampa(s) LC paralela(s) ideal(es) en {traps}. Calendario de radiales: {radials}. Alimentá la base directamente a 50 Ω; no se modela una red comercial de adaptación de base. No se modelan Q/pérdidas de trampa, potencia térmica de trampas, acoplamiento con choke/mástil ni geometría de marca. Verificá ROE y resonancia por banda con el solver o el análisis de bandas; la referencia publicada 4B-W3DZZ está mal adaptada en 15/10 m y requiere ATU.",  # noqa: E501
+    "Eggbeater / Turnstile": "Eggbeater / Turnstile",
+    "Eggbeater": "Eggbeater",
+    "Turnstile": "Turnstile",
+    "Loop wire length": "Largo del hilo del lazo",
+    "Crossing separation": "Separación en el cruce",
+    "Reflector radials": "Radiales del reflector",
+    "Reflector radial length": "Largo del radial del reflector",
+    "Reflector plane height": "Altura del plano del reflector",
+    "Quadrature source": "Fuente en cuadratura",
+    "Dipole length": "Largo del dipolo",
+    "Reflector enabled": "Reflector habilitado",
+    ("lossless phase line to the second dipole; 1:1 balun/matching not modeled"): (
+        "línea de fase sin pérdidas al segundo dipolo; balun 1:1/adaptación no modelados"
+    ),
+    (
+        "ideal 90° quadrature source pair across the loop bottom gaps; proprietary "
+        "balun/phasing harness not modeled"
+    ): (
+        "par de fuentes ideales en cuadratura de 90° en las aberturas inferiores de "
+        "los lazos; arnés/balun de fase propietario no modelado"
+    ),
+    (
+        "M2 geometry reference with ideal 90° loop feed; proprietary balun/phasing "
+        "harness, loss, hub plate, and radial azimuth not modeled; the 2 m loop cut "
+        "length is derived from the 28 in width; 70 cm measured skyward gain/AR is "
+        "modest; no absolute gain, satellite-link, or commercial-clone claim"
+    ): (
+        "referencia de geometría M2 con alimentación ideal de lazos a 90°; no se "
+        "modelan arnés/balun de fase propietario, pérdidas, placa central ni azimut "
+        "de radiales; el largo de corte del lazo de 2 m se deriva del ancho de 28 "
+        "in; la ganancia cenital/AR medidos en 70 cm son modestos; no se declara "
+        "ganancia absoluta, enlace satelital ni clon comercial"
+    ),
+    (
+        "published Cebik 50.5 MHz model reference; 2 m/70 cm starting dimensions "
+        "are heuristic; horizontal omni pattern depends on current balance and "
+        "ground; phase-line loss, 1:1 balun, matching section, and harness are not "
+        "modeled; no absolute gain or turnstile AR accuracy claim"
+    ): (
+        "referencia del modelo publicado Cebik de 50,5 MHz; las dimensiones "
+        "iniciales de 2 m/70 cm son heurísticas; el patrón omni horizontal depende "
+        "del balance de corriente y del suelo; no se modelan pérdida de línea de "
+        "fase, balun 1:1, sección de adaptación ni arnés; no se declara ganancia "
+        "absoluta ni exactitud de AR del turnstile"
+    ),
+    (
+        "Eggbeater: two orthogonal full-wave loops with {loop} m of wire each and "
+        "{diameter} m derived circular diameter, base {height} m above ground. The "
+        "canonical model uses an ideal 90° quadrature source pair (amplitude "
+        "x{ratio:.3f}, phase {phase:.1f}°) across the loop bottom gaps; the "
+        "proprietary commercial balun/phasing harness is not modeled. Reflector: "
+        "{reflector}. The 2 m loop cut length is derived from the manual's 28 in "
+        "width; the 70 cm measured skyward/AR trend is modest and manufacturer 5.5 "
+        "dBic/5.62 dBi figures are not independently validated. No commercial clone "
+        "or satellite-link guarantee is made."
+    ): (
+        "Eggbeater: dos lazos ortogonales de onda completa con {loop} m de hilo "
+        "cada uno y {diameter} m de diámetro circular derivado, base a {height} m "
+        "sobre el suelo. El modelo canónico usa un par de fuentes ideales en "
+        "cuadratura de 90° (amplitud x{ratio:.3f}, fase {phase:.1f}°) en las "
+        "aberturas inferiores de los lazos; no se modela el arnés/balun de fase "
+        "comercial propietario. Reflector: {reflector}. El largo de corte del lazo "
+        "de 2 m se deriva del ancho de 28 in del manual; la tendencia medida "
+        "cenital/AR de 70 cm es modesta y las cifras del fabricante de 5,5 "
+        "dBic/5,62 dBi no están validadas independientemente. No se declara clon "
+        "comercial ni garantía de enlace satelital."
+    ),
+    (
+        "Turnstile: two horizontal dipoles {length} m long crossed at 90° with "
+        "{separation} m vertical modeling separation, centered {height} m above "
+        "ground. A lossless {impedance:g} Ω, {electrical:g}° phase line connects "
+        "the two dipole centers; its physical length is {line} m at VF "
+        "{velocity:g}. The 50.5 MHz Cebik model is the exact reference; 2 m/70 cm "
+        "starting dimensions are heuristic. The 1:1 balun, matching section, "
+        "phase-line loss, and current-balance errors are not modeled; the "
+        "horizontal omni pattern depends on ground and current phase."
+    ): (
+        "Turnstile: dos dipolos horizontales de {length} m de largo cruzados a 90° "
+        "con {separation} m de separación vertical de modelado, centrados a "
+        "{height} m sobre el suelo. Una línea de fase sin pérdidas de {impedance:g} "
+        "Ω y {electrical:g}° conecta los centros de ambos dipolos; su largo físico "
+        "es {line} m con VF {velocity:g}. El modelo Cebik de 50,5 MHz es la "
+        "referencia exacta; las dimensiones iniciales de 2 m/70 cm son heurísticas. "
+        "No se modelan balun 1:1, sección de adaptación, pérdida de línea de fase "
+        "ni errores de balance de corriente; el patrón omni horizontal depende del "
+        "suelo y de la fase de corriente."
+    ),
+    "Eggbeater quadrature feed (ideal)": "Alimentación en cuadratura Eggbeater (ideal)",
+    "Turnstile phase line": "Línea de fase del turnstile",
 }

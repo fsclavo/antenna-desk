@@ -15,6 +15,12 @@ from antennadesk.domain.antennas.biquad import BiquadKind, biquad_parameters
 from antennadesk.domain.antennas.cobweb import CobwebBand, CobwebParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleOrientation, DipoleParameters
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterParameters,
+    EggbeaterPreset,
+    EggbeaterVariant,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
 from antennadesk.domain.antennas.loop import LoopOrientation, LoopParameters
 from antennadesk.domain.antennas.magnetic_loop import MagneticLoopParameters
@@ -40,6 +46,7 @@ from antennadesk.persistence.container import ProjectContainerRepository
 from antennadesk.persistence.schema import (
     BiquadParametersPayload,
     CobwebParametersPayload,
+    EggbeaterParametersPayload,
     FoldedDipoleParametersPayload,
     LoopParametersPayload,
     MagneticLoopParametersPayload,
@@ -1919,7 +1926,7 @@ def test_schema_78_folded_payload_without_orientation_loads_horizontal() -> None
 
     restored_payload = restored.project.designs[0].parameters
     assert isinstance(restored_payload, FoldedDipoleParametersPayload)
-    assert restored.schema_version == SCHEMA_VERSION == 84
+    assert restored.schema_version == SCHEMA_VERSION == 85
     assert restored_payload.orientation is DipoleOrientation.HORIZONTAL
     assert project_from_document(restored).designs[0].parameters == parameters
 
@@ -2009,7 +2016,7 @@ def test_schema_81_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 84
+    assert restored.schema_version == SCHEMA_VERSION == 85
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2040,7 +2047,7 @@ def test_schema_82_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 84
+    assert restored.schema_version == SCHEMA_VERSION == 85
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2055,7 +2062,7 @@ def test_schema_80_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 84
+    assert restored.schema_version == SCHEMA_VERSION == 85
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2079,7 +2086,7 @@ def test_schema_79_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 84
+    assert restored.schema_version == SCHEMA_VERSION == 85
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2112,7 +2119,7 @@ def test_schema_83_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 84
+    assert restored.schema_version == SCHEMA_VERSION == 85
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2156,5 +2163,78 @@ def test_folded_payload_rejects_invalid_orientation() -> None:
                     "conductivity_s_per_m": None,
                 },
                 "orientation": "diagonal",
+            }
+        )
+
+
+def test_eggbeater_round_trips_every_preset() -> None:
+    for preset in EggbeaterPreset:
+        parameters = eggbeater_parameters(preset)
+        original = _project(parameters, "Eggbeater")
+
+        document = document_from_project(original)
+        restored = project_from_document(document)
+
+        payload = document.project.designs[0].parameters
+        assert isinstance(payload, EggbeaterParametersPayload)
+        assert payload.variant is parameters.variant
+        assert restored.designs[0].parameters == parameters
+        assert restored.designs[0].antenna == original.designs[0].antenna
+        assert restored.designs[0].antenna_type == "eggbeater"
+        assert isinstance(restored.designs[0].parameters, EggbeaterParameters)
+        assert restored.designs[0].parameters.ideal_source_phase_deg == pytest.approx(-90.0)
+
+
+def test_schema_84_project_loads_at_current_schema() -> None:
+    parameters = eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK)
+    document = document_from_project(_project(parameters, "Schema 84"))
+    data = document.model_dump(mode="json")
+    data["schema_version"] = 84
+
+    migrated = ProjectContainerRepository._migrate_payload(
+        json.dumps(data, separators=(",", ":")).encode("utf-8")
+    )
+    restored = ProjectDocument.model_validate_json(migrated)
+
+    assert restored.schema_version == SCHEMA_VERSION == 85
+    restored_parameters = project_from_document(restored).designs[0].parameters
+    assert isinstance(restored_parameters, EggbeaterParameters)
+    assert restored_parameters.variant is EggbeaterVariant.TURNSTILE
+    assert restored_parameters.dipole_length_m == pytest.approx(parameters.dipole_length_m)
+
+
+def test_schema_84_trapped_vertical_project_still_loads() -> None:
+    parameters = trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
+    document = document_from_project(_project(parameters, "Schema 84 trapped"))
+    data = document.model_dump(mode="json")
+    data["schema_version"] = 84
+
+    migrated = ProjectContainerRepository._migrate_payload(
+        json.dumps(data, separators=(",", ":")).encode("utf-8")
+    )
+    restored = ProjectDocument.model_validate_json(migrated)
+
+    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert project_from_document(restored).designs[0].parameters == parameters
+
+
+def test_eggbeater_payload_rejects_invalid_values() -> None:
+    with pytest.raises(ValueError):
+        EggbeaterParametersPayload.model_validate(
+            {
+                "variant": "turnstile",
+                "frequency_hz": 50_500_000.0,
+                "reflector_enabled": True,
+                "phase_line_velocity_factor": 1.2,
+                "material": {
+                    "name": "copper",
+                    "conductivity_s_per_m": 58_000_000.0,
+                    "relative_permeability": 1.0,
+                },
+                "ground": {
+                    "kind": "free_space",
+                    "relative_permittivity": None,
+                    "conductivity_s_per_m": None,
+                },
             }
         )

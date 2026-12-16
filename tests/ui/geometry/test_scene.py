@@ -14,6 +14,11 @@ from antennadesk.domain.antennas.dual_polarization_yagi import (
     DualPolarizationMode,
     dual_polarization_yagi_parameters,
 )
+from antennadesk.domain.antennas.eggbeater import (
+    EGGBEATER_LOOP_SEGMENTS,
+    EggbeaterPreset,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
 from antennadesk.domain.antennas.hexbeam import published_hexbeam_parameters
@@ -1692,3 +1697,49 @@ def test_trapped_vertical_top_hat_and_loading_coil_scene() -> None:
     assert "loading coil" in scene.summary
     assert any(dimension.label == "Coil height above base" for dimension in scene.dimensions)
     assert any(dimension.label == "Hat radius" for dimension in scene.dimensions)
+
+
+def test_eggbeater_elevation_draws_canonical_loops_radials_and_inset() -> None:
+    parameters = eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+    model = parameters.to_antenna()
+    scene = _scene(parameters, "eggbeater", GeometryViewMode.ELEVATION)
+
+    wires = [polyline for polyline in scene.polylines if polyline.role == "wire"]
+    assert len(wires) == len(model.wires) == 40
+    assert len([wire for wire in model.wires if wire.id.startswith("eggbeater-loop-")]) == (
+        2 * EGGBEATER_LOOP_SEGMENTS
+    )
+    assert {marker.kind for marker in scene.markers} >= {"feed", "source"}
+    labels = {dimension.label for dimension in scene.dimensions}
+    assert {
+        "Height",
+        "Loop diameter",
+        "Reflector spacing",
+    } <= labels
+    inset = next(inset for inset in scene.insets if inset.label == "top view")
+    assert any(dimension.label == "Reflector radial length" for dimension in inset.dimensions)
+    assert any("edge-on" in note for note in scene.notes)
+    assert any("ideal 90° quadrature feed" in note.lower() for note in scene.notes)
+
+
+def test_turnstile_plan_draws_crossed_dipoles_and_dashed_phase_line() -> None:
+    parameters = eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK)
+    model = parameters.to_antenna()
+    assert recommended_view(model) is GeometryViewMode.PLAN
+    scene = _scene(parameters, "eggbeater", GeometryViewMode.PLAN)
+
+    wires = [polyline for polyline in scene.polylines if polyline.role == "wire"]
+    assert len(wires) == len(model.wires) == 2
+    for wire in wires:
+        assert wire.points[0] != wire.points[-1]
+    lines = [polyline for polyline in scene.polylines if polyline.role == "transmission-line"]
+    assert len(lines) == 1
+    assert lines[0].style == "dashed"
+    labels = {dimension.label for dimension in scene.dimensions}
+    assert "Dipole length" in labels
+    assert "Crossing separation" not in labels
+    assert "vertical plane is edge-on" not in scene.summary
+    assert any("transmission lines: 1" in note.lower() for note in scene.notes)
+
+    elevation = _scene(parameters, "eggbeater", GeometryViewMode.ELEVATION)
+    assert any("end-on" in note for note in elevation.notes)

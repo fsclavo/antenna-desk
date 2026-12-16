@@ -14,6 +14,7 @@ from antennadesk.domain.antennas.cobweb import CobwebParameters
 from antennadesk.domain.antennas.design import AntennaDesignParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import DisconeParameters
+from antennadesk.domain.antennas.eggbeater import EggbeaterParameters
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters
 from antennadesk.domain.antennas.flower_pot import FlowerPotParameters
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -86,6 +87,7 @@ REGISTERED_TYPES = (
     LogPeriodicParameters,
     PhasedVerticalParameters,
     TerminatedLoopParameters,
+    EggbeaterParameters,
     TrappedVerticalParameters,
 )
 
@@ -184,6 +186,43 @@ def test_terminated_loop_reporting_distinguishes_k9ay_flag_and_pennant() -> None
         assert "900 Ω" in rows["Termination"]
         assert "16:1" in rows["Feed transformer"]
         assert "Ground lead" not in rows
+
+
+def test_eggbeater_reporting_lists_variants_reflector_and_limitations() -> None:
+    from antennadesk.domain.antennas.eggbeater import (
+        EggbeaterPreset,
+        eggbeater_parameters,
+    )
+
+    for preset, expected_type in (
+        (EggbeaterPreset.EGGBEATER_70CM_M2, "Eggbeater"),
+        (EggbeaterPreset.TURNSTILE_6M_CEBIK, "Turnstile"),
+    ):
+        parameters = eggbeater_parameters(preset)
+        reporting = family_reporting(parameters)
+        assert reporting is not None
+        assert reporting.summary_rows is not None
+        assert reporting.construction_section is not None
+        rows = dict(reporting.summary_rows(parameters, identity_labeler, None))
+        assert rows["Type"] == "Eggbeater / Turnstile"
+        assert rows["Variant"] == expected_type
+        assert "Frequency" in rows
+        assert "Limitations" in rows
+        section = reporting.construction_section(
+            parameters,
+            feed_height_m=parameters.height_m,
+            display_units=None,
+            tr=identity_labeler,
+        )
+        assert "Variant" in section.feed_rows
+        assert "Feed" in section.feed_rows
+        assert section.construction_note
+        if parameters.is_eggbeater:
+            assert "Reflector radials" in section.feed_rows
+            assert "Loop wire length" in section.feed_rows
+        else:
+            assert "Phase line" in section.feed_rows
+            assert "Dipole length" in section.feed_rows
 
 
 def test_trapped_vertical_reporting_lists_traps_radials_and_limitations() -> None:

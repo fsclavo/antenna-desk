@@ -16,6 +16,7 @@ from antennadesk.domain.antennas.beverage import BeverageParameters
 from antennadesk.domain.antennas.biquad import BiquadKind, BiquadParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import DisconeParameters
+from antennadesk.domain.antennas.eggbeater import EggbeaterParameters
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters
 from antennadesk.domain.antennas.flower_pot import FlowerPotParameters
@@ -63,6 +64,7 @@ from antennadesk.persistence.container import ProjectContainerRepository
 from antennadesk.ui.dialogs.antenna_catalog_dialog import ENTRIES
 from antennadesk.ui.dialogs.biquad_dialog import BiquadDialog
 from antennadesk.ui.dialogs.discone_dialog import DisconeDialog
+from antennadesk.ui.dialogs.eggbeater_dialog import EggbeaterDialog
 from antennadesk.ui.dialogs.hexbeam_dialog import HexbeamDialog
 from antennadesk.ui.dialogs.j_pole_dialog import JPoleDialog
 from antennadesk.ui.dialogs.log_periodic_dialog import LogPeriodicDialog
@@ -116,6 +118,7 @@ _COPPER_CLASSES = (
     TransmissionLineDoubletParameters,
     ScvParameters,
     TerminatedLoopParameters,
+    EggbeaterParameters,
 )
 
 
@@ -151,7 +154,7 @@ def test_template_mapping_covers_every_catalog_entry() -> None:
     catalog_keys = {entry.key for entry in ENTRIES}
 
     assert set(TEMPLATE_MATERIAL_DEFAULTS) == catalog_keys
-    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 53
+    assert len(TEMPLATE_MATERIAL_DEFAULTS) == 54
     assert default_material_for_template("unknown") is COPPER
 
 
@@ -203,6 +206,12 @@ def test_new_aluminum_dialogs(
     )
     qtbot.addWidget(dialog)
     assert dialog.parameters().material is ALUMINUM
+
+
+def test_new_eggbeater_dialog_is_copper(qtbot: QtBot) -> None:
+    dialog = EggbeaterDialog(_translator(), UnitSystem.METRIC)
+    qtbot.addWidget(dialog)
+    assert dialog.parameters().material is COPPER
 
 
 def test_new_loaded_vertical_is_stainless(qtbot: QtBot) -> None:

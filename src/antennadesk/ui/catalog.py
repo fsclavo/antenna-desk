@@ -19,6 +19,7 @@ from ..application.ports.antenna_solver import AntennaSolver
 from ..domain.antennas.biquad import BiquadKind
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleOrientation
+from ..domain.antennas.eggbeater import EggbeaterPreset
 from ..domain.antennas.endfed import EndFedPreset
 from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.matching_network import MatchingNetwork
@@ -38,6 +39,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_DOUBLE_BIQUAD,
     CATALOG_TYPE_DOUBLET,
     CATALOG_TYPE_DUAL_POLARIZATION_YAGI,
+    CATALOG_TYPE_EGGBEATER,
     CATALOG_TYPE_ENDFED,
     CATALOG_TYPE_FAN_DIPOLE,
     CATALOG_TYPE_FLAG,
@@ -90,6 +92,7 @@ from .dialogs.custom_antenna_dialog import CustomAntennaDialog
 from .dialogs.discone_dialog import DisconeDialog
 from .dialogs.doublet_dialog import DoubletDialog
 from .dialogs.dual_polarization_yagi_dialog import DualPolarizationYagiDialog
+from .dialogs.eggbeater_dialog import EggbeaterDialog
 from .dialogs.endfed_dialog import EndFedDialog
 from .dialogs.fan_dipole_dialog import FanDipoleDialog
 from .dialogs.flower_pot_dialog import FlowerPotDialog
@@ -199,6 +202,7 @@ def _dialog_class(name: str) -> Callable[..., QDialog]:
         "TrapDipoleDialog": TrapDipoleDialog,
         "TrapYagiDialog": TrapYagiDialog,
         "TrappedVerticalDialog": TrappedVerticalDialog,
+        "EggbeaterDialog": EggbeaterDialog,
         "VerticalDialog": VerticalDialog,
         "YagiDialog": YagiDialog,
         "ZeppDialog": ZeppDialog,
@@ -340,6 +344,16 @@ def _k9ay_preset(frequency_hz: float | None) -> TerminatedLoopPreset:
     if frequency_hz is not None and frequency_hz > 2_500_000.0:
         return TerminatedLoopPreset.K9AY_80M
     return TerminatedLoopPreset.K9AY_160M
+
+
+def _eggbeater_preset(frequency_hz: float | None) -> EggbeaterPreset:
+    if frequency_hz is not None and 420_000_000.0 <= frequency_hz <= 450_000_000.0:
+        return EggbeaterPreset.EGGBEATER_70CM_M2
+    if frequency_hz is not None and 144_000_000.0 <= frequency_hz <= 148_000_000.0:
+        return EggbeaterPreset.EGGBEATER_2M_M2
+    if frequency_hz is not None and 49_000_000.0 <= frequency_hz <= 52_000_000.0:
+        return EggbeaterPreset.TURNSTILE_6M_CEBIK
+    return EggbeaterPreset.EGGBEATER_70CM_M2
 
 
 def _trapped_vertical_preset(frequency_hz: float | None) -> TrappedVerticalPreset:
@@ -526,6 +540,14 @@ NEW_BUILDERS: dict[str, NewBuilder] = {
         "Trapped vertical",
         context_kwargs=lambda context: {
             "preset": _trapped_vertical_preset(context.current_frequency_hz),
+            "frequency_hz": context.current_frequency_hz,
+        },
+    ),
+    CATALOG_TYPE_EGGBEATER: _new_simple(
+        "EggbeaterDialog",
+        "Eggbeater",
+        context_kwargs=lambda context: {
+            "preset": _eggbeater_preset(context.current_frequency_hz),
             "frequency_hz": context.current_frequency_hz,
         },
     ),
@@ -751,6 +773,12 @@ CHANGE_BUILDERS: dict[str, ChangeBuilder] = {
         "TrappedVerticalDialog",
         context_kwargs=lambda context: {
             "preset": _trapped_vertical_preset(context.current_frequency_hz),
+        },
+    ),
+    CATALOG_TYPE_EGGBEATER: _change_simple(
+        "EggbeaterDialog",
+        context_kwargs=lambda context: {
+            "preset": _eggbeater_preset(context.current_frequency_hz),
         },
     ),
     CATALOG_TYPE_HEXBEAM: _change_simple("HexbeamDialog"),

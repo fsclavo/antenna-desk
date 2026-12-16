@@ -21,6 +21,10 @@ from antennadesk.domain.antennas.dual_polarization_yagi import (
     DualPolarizationMode,
     dual_polarization_yagi_parameters,
 )
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterPreset,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.endfed import (
     EndFedParameters,
     EndFedPreset,
@@ -411,6 +415,8 @@ def _typed_samples() -> list[AntennaDesignParameters]:
         quagi_parameters(),
         phased_beam_parameters(),
         terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M),
+        eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2),
+        eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK),
         trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20),
         OCFDParameters(frequency_hz=7_100_000.0, total_length_m=40.0),
         EndFedParameters(
@@ -565,6 +571,16 @@ _CONTEXT_FIELDS = {
     "radial_groups",
     "top_hat_radius_m",
     "top_hat_wire_count",
+    "dipole_length_m",
+    "phase_line_impedance_ohm",
+    "phase_line_velocity_factor",
+    "phase_line_electrical_length_deg",
+    "reflector_azimuth_deg",
+    "reflector_radial_count",
+    "reflector_wire_radius_m",
+    "loop_circumference_m",
+    "reflector_radial_length_m",
+    "reflector_spacing_m",
 }
 
 
@@ -1694,6 +1710,76 @@ def test_trapped_vertical_optimizer_covers_geometry_traps_and_radials() -> None:
     } <= custom_names
     assert custom_descriptor.validate(custom_descriptor.initial_values) == ()
     assert custom_descriptor.build_parameters(custom_descriptor.initial_values) == custom
+
+
+def test_eggbeater_optimizer_covers_loops_reflector_and_phase_feed() -> None:
+    parameters = eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+    availability = optimizer_availability(parameters)
+    descriptor = availability.descriptor
+    assert descriptor is not None
+    assert descriptor.key == "eggbeater"
+    assert descriptor.default_objective is FamilyOptimizationObjective.MAX_CP_GAIN
+    assert FamilyOptimizationObjective.MAX_CP_GAIN in descriptor.objectives
+    assert FamilyOptimizationObjective.MIN_AXIAL_RATIO in descriptor.objectives
+    assert FamilyOptimizationObjective.MAX_GAIN in descriptor.objectives
+    assert descriptor.context_note_key == "optimize.context.eggbeater"
+    names = {variable.name for variable in descriptor.variables}
+    assert {
+        "loop_circumference_m",
+        "height_m",
+        "crossing_separation_m",
+        "reflector_radial_length_m",
+        "reflector_spacing_m",
+        "ideal_source_amplitude_ratio",
+        "ideal_source_phase_deg",
+        "wire_radius_m",
+    } <= names
+    assert descriptor.build_parameters(descriptor.initial_values) == parameters
+    assert descriptor.validate(descriptor.initial_values) == ()
+    bad = dict(descriptor.initial_values)
+    bad["reflector_spacing_m"] = parameters.height_m + 0.1
+    assert any(
+        item.message_key == "optimize.constraint.eggbeater_reflector_height"
+        for item in descriptor.validate(bad)
+    )
+    bad_sep = dict(descriptor.initial_values)
+    bad_sep["crossing_separation_m"] = 0.001
+    assert any(
+        item.message_key == "optimize.constraint.conductor_spacing"
+        for item in descriptor.validate(bad_sep)
+    )
+
+    no_reflector = replace(parameters, reflector_enabled=False)
+    no_reflector_descriptor = optimizer_availability(no_reflector).descriptor
+    assert no_reflector_descriptor is not None
+    no_reflector_names = {variable.name for variable in no_reflector_descriptor.variables}
+    assert "reflector_radial_length_m" not in no_reflector_names
+    assert "reflector_spacing_m" not in no_reflector_names
+    assert (
+        no_reflector_descriptor.build_parameters(no_reflector_descriptor.initial_values)
+        == no_reflector
+    )
+
+    turnstile = eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK)
+    turnstile_descriptor = optimizer_availability(turnstile).descriptor
+    assert turnstile_descriptor is not None
+    turnstile_names = {variable.name for variable in turnstile_descriptor.variables}
+    assert {
+        "dipole_length_m",
+        "height_m",
+        "crossing_separation_m",
+        "phase_line_impedance_ohm",
+        "phase_line_electrical_length_deg",
+        "wire_radius_m",
+    } <= turnstile_names
+    assert turnstile_descriptor.build_parameters(turnstile_descriptor.initial_values) == turnstile
+    assert turnstile_descriptor.validate(turnstile_descriptor.initial_values) == ()
+    bad_line = dict(turnstile_descriptor.initial_values)
+    bad_line["phase_line_electrical_length_deg"] = 0.0
+    assert any(
+        item.message_key == "optimize.constraint.eggbeater_phase_line"
+        for item in turnstile_descriptor.validate(bad_line)
+    )
 
 
 def test_log_periodic_has_an_explicit_unavailable_reason() -> None:

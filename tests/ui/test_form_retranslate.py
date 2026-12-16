@@ -17,6 +17,7 @@ from antennadesk.ui.widgets.discone_form import DisconeForm
 from antennadesk.ui.widgets.dual_polarization_yagi_form import (
     DualPolarizationYagiForm,
 )
+from antennadesk.ui.widgets.eggbeater_form import EggbeaterForm
 from antennadesk.ui.widgets.endfed_form import EndFedForm
 from antennadesk.ui.widgets.fan_dipole_form import FanDipoleForm
 from antennadesk.ui.widgets.flower_pot_form import FlowerPotForm
@@ -77,6 +78,7 @@ FORMS = (
     (PhasedBeamForm, "phased_beam.forward_length"),
     (TerminatedLoopForm, "terminated_loop.width"),
     (TrappedVerticalForm, "trapped_vertical.radiator_height"),
+    (EggbeaterForm, "eggbeater.loop_circumference"),
     (TransmissionLineDoubletForm, "g5rv.line_impedance"),
     (ZeppForm, "zepp.radiator_length"),
 )

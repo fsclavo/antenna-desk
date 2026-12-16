@@ -867,6 +867,46 @@ EVIDENCE: dict[str, EvidenceEntry] = {
         ),
         reference_type=ReferenceType.PUBLISHED_MODEL,
     ),
+    "eggbeater": EvidenceEntry(
+        template="eggbeater",
+        level=EvidenceLevel.REFERENCE,
+        source=(
+            "M2 Antenna Systems EB-432/RK70CM (Rev. 02, 2015) and EB-144/RK2M "
+            "(Rev. 4, 2018) assembly manuals: two #10 Copperweld full-wave loops, "
+            "29-1/8 in loop cut length (70 cm), 28 in overall width (2 m), "
+            "RK-70CM 8 x 9 in and RK-2M 8 x 20 in radial reflectors at 1/8-wave "
+            "spacing; Antenna Test Lab Example 10 (17 July 2018) independent "
+            "anechoic 3D vector-gain measurement of EB-432/RK70CM, 400-470 MHz at "
+            "1 MHz and 10 degree steps; L. B. Cebik, W4RNL, 'Some Notes on "
+            "Turnstile Antenna Properties', QEX March 2002, and 'The Turnstile', "
+            "AntenneX January 2000: 50.5 MHz crossed-dipole model, 70 ohm "
+            "quarter-wave phase line, 1 lambda height table"
+        ),
+        tolerance=(
+            "70 cm ATL measured trend ±1 dB gain and ±2 dB skyward axial ratio "
+            "only when the documented loop/reflector/ideal-feed condition is "
+            "matched; ±2% on published/derived loop circumference and diameter "
+            "and ±5% on spacing/reflector envelope; exact printed preset "
+            "dimensions and exact Cebik 50.5 MHz model geometry; Cebik model "
+            "±0.5 dB gain/ripple and ±5% feedpoint resistance; Cebik height-table "
+            "±1 dB and ±5 degrees; no absolute gain, AR, harness-loss, or "
+            "satellite-link accuracy claim (C)"
+        ),
+        limitation=(
+            "The M2 balun/phasing harness schematic, phase/amplitude balance, "
+            "loss, hub plate, and radial azimuth are unpublished and are modeled "
+            "as an ideal 90-degree feed; the EB-144 parts list omits loop cut "
+            "length, so 2 m loop circumference is derived from the 28 in width "
+            "and flagged. The independent 70 cm ATL measurement (skyward 1-2 dBi, "
+            "axial ratio 4-6 dB, peak 3-5 dBi) is lower than the manufacturer "
+            "5.5 dBic/5.62 dBi annotations and includes the commercial harness/"
+            "reflector. Turnstile references are a published model (horizontal "
+            "omni, no independent AR measurement); its 2 m/70 cm dimensions are "
+            "heuristic, not a published cut table. No commercial clone, satellite "
+            "link guarantee, or unverified absolute gain/AR claim is made."
+        ),
+        reference_type=ReferenceType.MEASUREMENT,
+    ),
     "trapped_vertical": EvidenceEntry(
         template="trapped_vertical",
         level=EvidenceLevel.PUBLISHED,

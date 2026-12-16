@@ -14,6 +14,7 @@ from qt_font_support import resolved_test_font
 
 from antennadesk.ui.dialogs.basic_antenna_dialog import BasicAntennaDialog
 from antennadesk.ui.dialogs.discone_dialog import DisconeDialog
+from antennadesk.ui.dialogs.eggbeater_dialog import EggbeaterDialog
 from antennadesk.ui.dialogs.endfed_dialog import EndFedDialog
 from antennadesk.ui.dialogs.hexbeam_dialog import HexbeamDialog
 from antennadesk.ui.dialogs.log_periodic_dialog import LogPeriodicDialog
@@ -58,6 +59,7 @@ CASES = (
     AuditCase("phased_beam", PhasedBeamDialog, (760, 960), "_forward_length"),
     AuditCase("terminated_loop", TerminatedLoopDialog, (760, 900), "_width"),
     AuditCase("trapped_vertical", TrappedVerticalDialog, (800, 900), "_radiator_height"),
+    AuditCase("eggbeater", EggbeaterDialog, (800, 900), "_height"),
     AuditCase("trap_dipole", TrapDipoleDialog, (600, 760), "_inner_length"),
     AuditCase("t2fd", T2FDDialog, (620, 780), "_length"),
     AuditCase("discone", DisconeDialog, (560, 780), "_cone_height"),

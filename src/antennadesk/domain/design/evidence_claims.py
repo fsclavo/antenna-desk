@@ -237,6 +237,15 @@ EVIDENCE_CLAIMS: dict[str, EvidenceClaim] = {
             "test_flag_and_pennant_rdf_matches_w8ji_comparison",
         )
     ),
+    "eggbeater": EvidenceClaim(
+        tests=(
+            "tests/unit/domain/test_eggbeater.py::test_eggbeater_presets_match_the_dossier",
+            "tests/integration/simulation/test_eggbeater_reference.py::"
+            "test_m2_70cm_eggbeater_reference_trend",
+            "tests/integration/simulation/test_eggbeater_reference.py::"
+            "test_cebik_turnstile_reference_model",
+        )
+    ),
     "trapped_vertical": EvidenceClaim(
         tests=(
             "tests/unit/domain/test_trapped_vertical.py::"

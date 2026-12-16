@@ -14,6 +14,7 @@ from antennadesk.ui.units import UnitSystem
 from antennadesk.ui.widgets.biquad_form import BiquadForm
 from antennadesk.ui.widgets.discone_form import DisconeForm
 from antennadesk.ui.widgets.dual_polarization_yagi_form import DualPolarizationYagiForm
+from antennadesk.ui.widgets.eggbeater_form import EggbeaterForm
 from antennadesk.ui.widgets.endfed_form import EndFedForm
 from antennadesk.ui.widgets.fan_dipole_form import FanDipoleForm
 from antennadesk.ui.widgets.hexbeam_form import HexbeamForm
@@ -46,6 +47,7 @@ FORMS: tuple[type[QWidget], ...] = (
     BiquadForm,
     DisconeForm,
     DualPolarizationYagiForm,
+    EggbeaterForm,
     EndFedForm,
     FanDipoleForm,
     HexbeamForm,

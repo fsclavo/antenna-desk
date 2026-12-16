@@ -234,3 +234,25 @@ def test_wire_schedule_lists_one_shared_stack_mast() -> None:
         wire_id.startswith("level-") and ("mast" in wire_id or "guy" in wire_id) for wire_id in ids
     )
     assert sum(row.wire_count for row in conductor_bom_rows(model)) == len(model.wires)
+
+
+def test_wire_schedule_covers_eggbeater_and_turnstile() -> None:
+    from antennadesk.domain.antennas.eggbeater import (
+        EggbeaterPreset,
+        eggbeater_parameters,
+    )
+
+    for preset, expected_wires in (
+        (EggbeaterPreset.EGGBEATER_70CM_M2, 40),
+        (EggbeaterPreset.TURNSTILE_6M_CEBIK, 2),
+    ):
+        parameters = eggbeater_parameters(preset)
+        model = parameters.to_antenna()
+        rows = wire_schedule_rows(model)
+        assert len(rows) == len(model.wires) == expected_wires
+        assert {row.wire_id for row in rows} == {wire.id for wire in model.wires}
+        assert all(row.length_m > 0.0 for row in rows)
+        feed = feed_schedule_row(model)
+        assert feed.wire_id == model.feed.wire_id
+        assert feed.offset_m == pytest.approx(model.feed.offset_m)
+        assert sum(row.wire_count for row in conductor_bom_rows(model)) == len(model.wires)

@@ -43,6 +43,7 @@ _COPPER_TEMPLATES = frozenset(
         "k9ay",
         "flag",
         "pennant",
+        "eggbeater",
         "loaded_dipole",
         "endfed",
         "sloper",

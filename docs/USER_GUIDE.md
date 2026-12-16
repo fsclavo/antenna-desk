@@ -116,7 +116,7 @@ The frequency field is the **design frequency**. It seeds the starting
 dimensions and defines the default simulation band; it is not an
 analysis-frequency override. To evaluate the same geometry at another
 frequency, use **Simulation sweep** or **Band analysis**. For the quad beam,
-Quagi, phased beam, terminated receiving loop, trapped vertical, hexbeam, discone, trapped Yagi,
+Quagi, phased beam, terminated receiving loop, trapped vertical, eggbeater/turnstile, hexbeam, discone, trapped Yagi,
 phased vertical, Moxon, and Yagi,
 changing the design frequency regenerates the starting dimensions only while
 the managed geometry is still the generated default. After a managed dimension is edited,
@@ -189,7 +189,11 @@ between:
   - non-planar antennas (vertical with radials, discone, phased vertical) use
     the front elevation with a top inset;
   - a stacked Yagi uses the front elevation so the level spacing is visible;
-    plan view collapses the levels onto each other.
+    plan view collapses the levels onto each other;
+  - an eggbeater uses the front elevation (with a top-view radial inset) and
+    notes that one crossed loop plane is edge-on; a turnstile uses the top view
+    so both crossed horizontal dipoles stay full length (elevation notes one
+    dipole is end-on).
   A projection that would collapse the antenna to a line is not offered. A
   Slim Jim therefore shows its folded front elevation, stub spacing, gap
   detail, and feed offset; a Yagi shows its element layout, boom, and element
@@ -1369,6 +1373,46 @@ available. Absolute gain, field null depths, ground conductivity, and the
 Sommerfeld-versus-GN 0 finite-ground difference are explicit limitations; the
 K9AY RDF regression targets the modeled 7.5/7.3 dB windows within ±1 dB, and
 Flag/Pennant RDF targets the secondary 7.39 dB ±2 dB comparison only.
+
+## Create an eggbeater or turnstile
+
+Choose **File → New Antenna... → Eggbeater / Turnstile** for two crossed
+full-wave vertical loops (Eggbeater) or two crossed horizontal dipoles with a
+90° phase line (Turnstile), fed by an ideal quadrature feed with an optional
+radial reflector on the eggbeater. The variant selector switches between the
+two geometries. The reference selector loads the generic published presets:
+M2 EB-432/RK70CM 70 cm (2 × 29-1/8 in #10 Copperweld loops, 8 × 9 in radials,
+3.5 in printed reflector spacing), M2 EB-144/RK2M 2 m (28 in overall loop width
+derived to circumference, 8 × 20 in radials, 10 in printed spacing), and the
+Cebik 50.5 MHz turnstile (111.6 in dipoles, 0.44 in effective aluminum
+diameter, 0.005 λ crossing offset, 70 Ω 0.25 λ lossless phase line, 1 λ height).
+The editor exposes variant, preset, frequency, height, loop wire length,
+reflector controls, crossing separation, ideal source amplitude/phase (or
+dipole length and phase-line impedance/velocity factor/electrical length),
+azimuth, wire radius, material (copper default), and ground. **Load reference
+geometry** reloads the selected preset geometry while preserving installation
+fields such as material, radius, ground, and azimuth.
+
+The canonical model uses an ideal 90° quadrature feed: two ideal sources for
+the crossed loops (the presets use −90° for RHCP on the skyward +Z axis) or a
+lossless phase line for crossed dipoles. The proprietary M2 balun/phasing
+harness, hub plate, mast, matching section, feed-line loss, and satellite-link
+performance are not modeled. **Estimate Dimensions...** uses the published M2
+70 cm anchor (`reference_scaled` in 420–450 MHz), the derived 2 m envelope
+(`heuristic`), the exact Cebik 50.5 MHz turnstile model (`reference_scaled` in
+49.5–51.5 MHz), and documented frequency-scaled heuristics elsewhere with
+visible warnings; it does not claim absolute gain, axial ratio, harness loss,
+or satellite-link accuracy. **Optimize...** searches loop circumference or
+dipole length, height, crossing separation, reflector radial length/spacing,
+ideal source amplitude/phase or phase-line impedance/electrical length, and
+wire radius, using the common objectives plus maximum CP gain (default) and
+minimum axial ratio. The optimizer uses the existing peak-pattern CP/AR
+metrics; dedicated skyward-axis and low-angle-horizon objectives are not
+implemented, and the context note records that limitation plus the lossless
+ideal feed. The scene draws every canonical wire, the dashed phase-line overlay
+for the turnstile, feed/source markers, semantic dimensions, and a top-view
+reflector radial inset; the 70 cm and 2 m QA conditions and recorded deltas are
+in [`spikes/eggbeater-geometry.md`](spikes/eggbeater-geometry.md).
 
 ## Create a generic trapped multiband vertical
 
@@ -2899,6 +2943,9 @@ The following typed families have a complete joint optimizer:
 - K9AY, Flag, and Pennant terminated loops (RDF/null-depth objectives);
 - trapped multiband verticals (SWR/efficiency objectives; no gain/pattern
   objectives);
+- eggbeater/turnstile antennas (common objectives plus maximum CP gain and
+  minimum axial ratio; whole-pattern peak metrics, with the skyward/horizon
+  limitation in the context note);
 - discone;
 - trapped Yagi;
 - hexbeam;

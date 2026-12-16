@@ -68,6 +68,7 @@ class DesignIntent:
     highest_frequency_hz: float | None = None
     terminated_loop_variant: str = "k9ay"
     trapped_vertical_bands_hz: tuple[float, ...] = ()
+    eggbeater_variant: str = "eggbeater"
 
     def __post_init__(self) -> None:
         ensure_positive(self.frequency_hz, name="frequency_hz")
@@ -78,6 +79,8 @@ class DesignIntent:
             raise ValueError("antenna_type must not be empty")
         if not self.terminated_loop_variant.strip():
             raise ValueError("terminated_loop_variant must not be empty")
+        if not self.eggbeater_variant.strip():
+            raise ValueError("eggbeater_variant must not be empty")
         object.__setattr__(self, "orientation", DipoleOrientation(self.orientation))
         object.__setattr__(self, "polarization", Polarization(self.polarization))
         object.__setattr__(self, "loop_shape", LoopShape(self.loop_shape))

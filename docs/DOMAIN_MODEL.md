@@ -3,7 +3,8 @@
 This document describes the current domain. It covers the generated antenna
 families (dipoles, loops, verticals, Yagi, Moxon, fan dipole, inverted-V,
 inverted-L, end-fed, OCFD, J Pole/Slim Jim, Ringo, terminated K9AY/Flag/
-Pennant receiving loops, and generic 2–4 band trapped verticals), custom wires, one
+Pennant receiving loops, generic 2–4 band trapped verticals, and eggbeater/
+turnstile antennas), custom wires, one
 primary feed point with optional additional sources, basic ground models, loads,
 matching networks, feed lines, imported measurements, and persisted simulation
 runs.
@@ -783,6 +784,29 @@ source. See the accepted CW5 package in
 [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md) and the solver QA note
 [`spikes/trapped-vertical-geometry.md`](spikes/trapped-vertical-geometry.md).
 
+### EggbeaterParameters
+
+`EggbeaterParameters` models the eggbeater (primary) and turnstile (variant)
+families. It stores variant, design frequency, height datum, azimuth, loop
+circumference, optional reflector enable/count/radial length/spacing/wire
+radius/azimuth, dipole length, phase-line impedance/velocity factor/electrical
+length, crossing separation, ideal source amplitude ratio/phase, radius,
+material, and ground. `to_antenna()` draws two orthogonal vertical 16-segment
+circular polygon loops preserving the published wire length (`eggbeater`)
+with a secondary ideal quadrature source and optional horizontal radial
+reflector, or two crossed horizontal dipoles plus a lossless 70 Ω quarter-wave
+transmission line (`turnstile`). The presets are generic IDs:
+`eggbeater_70cm_m2`, `eggbeater_2m_m2` (loop circumference derived from the
+published 28 in width), and `turnstile_6m_cebik`. The ideal feed sign
+`ideal_source_phase_deg = -90.0` produces skyward RHCP for loop order 1→2 with
+loop 1 at azimuth 0° and loop 2 at 90°; `+90.0` produces LHCP. The proprietary
+M2 balun/phasing harness, hub plate, mast, matching sections, and feed-line
+loss are not modeled. Evidence is A for the matched 70 cm ATL trend and B for
+the published M2/Cebik geometry/model, with C for harness/loss/absolute/
+satellite/turnstile-AR claims. See the accepted CW6 package in
+[`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md) and the solver QA note
+[`spikes/eggbeater-geometry.md`](spikes/eggbeater-geometry.md).
+
 ### QuadBeamParameters
 
 `QuadBeamParameters` stores the design frequency, element count (2–3), driven
@@ -880,7 +904,7 @@ reconstructs OCFD parameters from legacy custom designs.
 `FoldedDipoleParameters`, `CobwebParameters`, `LoopParameters`,
 `MagneticLoopParameters`,
 `OCFDParameters`, `VerticalParameters`, `InvertedVParameters`,
-`InvertedLParameters`, `YagiParameters`, `MoxonParameters`,
+`InvertedLParameters`, `EggbeaterParameters`, `YagiParameters`, `MoxonParameters`,
 `FanDipoleParameters`, `EndFedParameters`,
 `JPoleParameters`, `RingoParameters`, `FlowerPotParameters`, `ScvParameters`,
 `BiquadParameters`,
@@ -1141,7 +1165,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `84`; the application writes version 84 and
+trusted. The current schema is `85`; the application writes version 85 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1162,9 +1186,10 @@ in the run document, and saving rewrites it with separate pattern
 entries; a 78 container loads with horizontal folded-dipole orientation; a 79
 container adds the folded-dipole orientation and saves with the current schema;
 an 80 container loads unchanged because the Quagi payload is additive and saves
-at the current schema; an 82 container adds the terminated-loop payload and
-saves at schema 84; an 83 container adds the trapped-vertical payload and saves
-at schema 84.
+at the current schema; an 82 container loads the phased-beam payload; an 83
+container adds the terminated-loop payload; an 84 container adds the
+trapped-vertical payload; an 85 container adds the eggbeater/turnstile payload.
+All older containers are rewritten at schema 85 on save.
 Container version 1 is read with the fully materialized layout and is
 rewritten as version 2 on save; there is no gzip/plain-JSON or schema-below-59
 reader. The complete
@@ -1213,9 +1238,9 @@ migration.
 
 ## Schema policy
 
-- Current version: `84`.
-- Container versions 1 and 2 are accepted, with schema versions 59 through 82
-  migrated to 84 on open. A 59
+- Current version: `85`.
+- Container versions 1 and 2 are accepted, with schema versions 59 through 84
+  migrated to 85 on open. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the
@@ -1408,6 +1433,9 @@ migration.
   and base heights, ordered traps (position, L, C, optional parallel R), radial
   groups (count, length, angle, droop, optional band), wire radius,
   material/ground, and optional top-hat/loading-coil fields.
+- Version 85 adds the Eggbeater payload: variant, frequency, height/azimuth,
+  loop circumference, reflector fields, dipole length, phase-line fields,
+  crossing separation, ideal-source ratio/phase, radius, material, and ground.
 - Folded dipole and loop parameters are additive in version 3; existing
   `wire_dipole` documents do not change.
 - Series RLC loads are an optional antenna list in version 3; missing loads
@@ -1417,7 +1445,7 @@ migration.
 - Unknown fields are rejected.
 - Unknown formats are rejected.
 - Future schema versions are rejected with a clear error.
-- Only the current schema and the listed 59→84 migration path are accepted.
+- Only the current schema and the listed 59→85 migration path are accepted.
 - Saves are atomic and deterministic, with per-entry and total size limits.
 
 ## Current limitations
@@ -1434,7 +1462,7 @@ migration.
 - Optimization operates on typed generated parameters, including typed G5RV,
   ZS6BKW, Zepp, biquad, double biquad, Beverage, loaded/linked dipole,
   phased vertical arrays, quad beams, Quagis, terminated loops, trapped
-  verticals, discones, trapped Yagis, and hexbeams.
+  verticals, eggbeaters/turnstiles, discones, trapped Yagis, and hexbeams.
   Magnetic loops, random wires, log-periodic arrays, and arbitrary
   custom/imported geometry have explicit unavailable reasons. Band-aware and
   robust modes

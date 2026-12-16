@@ -12,6 +12,7 @@ from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import DualPolarizationYagiParameters
+from ..domain.antennas.eggbeater import EggbeaterParameters
 from ..domain.antennas.endfed import EndFedParameters, EndFedPreset
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
@@ -55,6 +56,7 @@ from .dialogs.antenna_catalog_dialog import (
     CATALOG_TYPE_DOUBLE_BIQUAD,
     CATALOG_TYPE_DOUBLET,
     CATALOG_TYPE_DUAL_POLARIZATION_YAGI,
+    CATALOG_TYPE_EGGBEATER,
     CATALOG_TYPE_ENDFED,
     CATALOG_TYPE_FAN_DIPOLE,
     CATALOG_TYPE_FLOWER_POT,
@@ -237,6 +239,8 @@ def catalog_key_for(parameters: AntennaDesignParameters) -> str:
         return parameters.variant.value
     if isinstance(parameters, TrappedVerticalParameters):
         return CATALOG_TYPE_TRAPPED_VERTICAL
+    if isinstance(parameters, EggbeaterParameters):
+        return CATALOG_TYPE_EGGBEATER
     if isinstance(parameters, HexbeamParameters):
         return CATALOG_TYPE_HEXBEAM
     if isinstance(parameters, TransmissionLineDoubletParameters):

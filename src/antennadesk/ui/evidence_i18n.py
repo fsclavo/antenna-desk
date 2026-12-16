@@ -715,6 +715,45 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
             "clon comercial (C)."
         ),
     },
+    "eggbeater": {
+        "source": (
+            "Manuales M2 Antenna Systems EB-432/RK70CM (Rev. 02, 2015) y "
+            "EB-144/RK2M (Rev. 4, 2018): dos lazos de onda completa de Copperweld "
+            "#10, corte de lazo de 29-1/8 in (70 cm), ancho total de 28 in (2 m), "
+            "reflectores radiales RK-70CM de 8 x 9 in y RK-2M de 8 x 20 in a 1/8 "
+            "de onda; medición independiente Antenna Test Lab Example 10 "
+            "(17/07/2018), ganancia vectorial 3D en cámara anecoica del "
+            "EB-432/RK70CM, 400-470 MHz en pasos de 1 MHz y 10°; L. B. Cebik, "
+            "W4RNL, «Some Notes on Turnstile Antenna Properties», QEX (2002) y "
+            "«The Turnstile», AntenneX (2000): modelo de dipolos cruzados de "
+            "50,5 MHz, línea de fase de 70 Ω y cuarto de onda, tabla de altura de 1 λ"
+        ),
+        "tolerance": (
+            "Tendencia medida ATL de 70 cm: ±1 dB de ganancia y ±2 dB de relación "
+            "axial cenital solo con la condición documentada de lazos/reflector/"
+            "alimentación ideal; ±2 % en circunferencia y diámetro del lazo "
+            "publicados/derivados y ±5 % en separación/envolvente del reflector; "
+            "dimensiones impresas exactas en presets y geometría exacta del modelo "
+            "Cebik de 50,5 MHz; modelo Cebik ±0,5 dB de ganancia/rizado y ±5 % de "
+            "resistencia de alimentación; tabla de altura Cebik ±1 dB y ±5 grados; "
+            "sin afirmación de exactitud de ganancia absoluta, AR, pérdida de arnés "
+            "ni enlace satelital (C)"
+        ),
+        "limitation": (
+            "El esquema del balun/arnés de fase de M2, su balance de fase/amplitud, "
+            "pérdidas, placa central y azimut de radiales no están publicados y se "
+            "modelan como alimentación ideal de 90°; la lista de piezas del EB-144 "
+            "omite el largo de corte de los lazos, por lo que la circunferencia de "
+            "2 m se deriva del ancho de 28 in y se marca como derivada. La medición "
+            "independiente ATL de 70 cm (cenital 1-2 dBi, AR 4-6 dB, pico 3-5 dBi) "
+            "es menor que las anotaciones del fabricante de 5,5 dBic/5,62 dBi e "
+            "incluye el arnés/reflector comercial. Las referencias turnstile son un "
+            "modelo publicado (omni horizontal, sin medición independiente de AR); "
+            "sus dimensiones de 2 m/70 cm son heurísticas, no una tabla de corte "
+            "publicada. No se declara clon comercial, garantía de enlace satelital "
+            "ni exactitud de ganancia/AR no verificada."
+        ),
+    },
     "discone": {
         "source": (
             "Cono de hilos radiales inclinados un cuarto de onda con disco "

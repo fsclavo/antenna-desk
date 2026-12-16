@@ -22,6 +22,7 @@ from antennadesk.ui.widgets.beverage_form import BeverageForm
 from antennadesk.ui.widgets.biquad_form import BiquadForm
 from antennadesk.ui.widgets.dipole_form import DipoleForm
 from antennadesk.ui.widgets.discone_form import DisconeForm
+from antennadesk.ui.widgets.eggbeater_form import EggbeaterForm
 from antennadesk.ui.widgets.endfed_form import EndFedForm
 from antennadesk.ui.widgets.fan_dipole_form import FanDipoleForm
 from antennadesk.ui.widgets.hexbeam_form import HexbeamForm
@@ -161,6 +162,17 @@ FORMS = (
     (
         TrappedVerticalForm,
         ("_radiator_height", "_base_height", "_top_hat_radius", "_coil_offset"),
+    ),
+    (
+        EggbeaterForm,
+        (
+            "_height",
+            "_loop_length",
+            "_crossing_separation",
+            "_reflector_radial_length",
+            "_reflector_spacing",
+            "_dipole_length",
+        ),
     ),
     (
         TransmissionLineDoubletForm,

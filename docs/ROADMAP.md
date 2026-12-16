@@ -6,8 +6,7 @@ trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
 behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
 track lands; see [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md).
-A bounded post-freeze six-family wave is active in the backlog: CW1–CW5 are
-done and CW6 awaits its accepted reference package.
+The bounded post-freeze six-family wave is complete: CW1–CW6 are implemented.
 **Scope:** product direction, milestones, the ordered antenna expansion
 backlog, and the 1.0 trust/1.1 station/1.2 site tracks. The active execution
 queue is
@@ -44,9 +43,10 @@ tolerance.
 ## Current state
 
 **Latest published release:** `0.25.0` (2026-12-15) with the CW3 phased
-two-element beam (schema 82); the development tree adds CW5 generic trapped
-multiband verticals at schema 84, on top of CW4 K9AY/Flag/Pennant terminated
-loops (schema 83), 0.24.0's CW2 Quagi (schema 81), and
+two-element beam (schema 82); the development tree adds the complete CW4–CW6
+wave: K9AY/Flag/Pennant terminated loops (schema 83), generic trapped
+multiband verticals (schema 84), and eggbeater/turnstile antennas (schema 85),
+on top of 0.24.0's CW2 Quagi (schema 81), and
 0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb shipped in
 0.22.0). The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
@@ -421,7 +421,7 @@ is a variant with the feed limitation; the Cobweb is 5-band first.
 | CW3 | Phased 2-element beam | ZL Special primary; HB9CV variant with feed limitation | M–L | P2 | B for ZL Special; C for HB9CV feed | done 2026-12-15 |
 | CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | B/A for pattern/RDF/null; C for absolute gain | done 2026-12-15 |
 | CW5 | Trapped multiband vertical | generic 2–4 band; ideal traps; radial screen | L–XL | P3 | B/C for SWR/R/X; C for gain/pattern/trap loss | done 2026-12-15 |
-| CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M–L | P3 | B/A for CP/AR/gain; C for harness | pending |
+| CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M–L | P3 | B/A for CP/AR/gain; C for harness | done 2026-12-15 |
 
 The wave is deliberately bounded: after CW6, catalog expansion closes unless
 the owner opens a new wave. It does not reopen the decision-to-measurement
@@ -743,8 +743,10 @@ Release track:
    1 skipped; all 31 coverage floors passed at 89.75% total; 236 solver-marked
    tests passed). CW5 generic trapped vertical is implemented at schema 84
    (full gate: 6,611 passed, 1 skipped; all 31 coverage floors passed at 89.75%
-   total; 241 solver-marked tests passed); CW6 still requires its accepted
-   reference package. There is no committed date after 0.25.0.
+   total; 241 solver-marked tests passed); CW6 eggbeater/turnstile is
+   implemented at schema 85 (full gate: 6,745 passed, 1 skipped; all 31
+   coverage floors passed at 89.79% total; 245 solver-marked tests passed).
+   There is no committed date after 0.25.0.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

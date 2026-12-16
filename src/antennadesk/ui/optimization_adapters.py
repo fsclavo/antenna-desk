@@ -18,6 +18,7 @@ from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import DualPolarizationYagiParameters
+from ..domain.antennas.eggbeater import EggbeaterParameters
 from ..domain.antennas.endfed import EndFedParameters
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
@@ -141,6 +142,10 @@ ADAPTERS: dict[type[AntennaDesignParameters], OptimizationUiAdapter] = {
     TrappedVerticalParameters: OptimizationUiAdapter(
         lambda window, parameters: window._typed_simulation_spec(parameters),
         lambda window, parameters: window._trapped_vertical_form.set_parameters(parameters),
+    ),
+    EggbeaterParameters: OptimizationUiAdapter(
+        lambda window, parameters: window._typed_simulation_spec(parameters),
+        lambda window, parameters: window._eggbeater_form.set_parameters(parameters),
     ),
     OCFDParameters: OptimizationUiAdapter(
         lambda window, parameters: window._typed_simulation_spec(parameters),

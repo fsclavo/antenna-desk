@@ -114,6 +114,14 @@ FIELD_LABELS_ES: dict[str, str] = {
     "inductance_h": "la inductancia",
     "capacitance_f": "la capacitancia",
     "resistance_ohm": "la resistencia",
+    "crossing_separation_m": "la separación en el cruce",
+    "loop_circumference_m": "el largo del hilo del lazo",
+    "reflector_radial_count": "la cantidad de radiales del reflector",
+    "reflector_radial_length_m": "el largo del radial del reflector",
+    "reflector_wire_radius_m": "el radio del hilo del reflector",
+    "reflector_azimuth_deg": "el azimut del reflector",
+    "dipole_length_m": "el largo del dipolo",
+    "phase_line_electrical_length_deg": "el largo eléctrico de la línea de fase",
 }
 
 EXACT_SPANISH: dict[str, str] = {
@@ -503,6 +511,33 @@ EXACT_SPANISH: dict[str, str] = {
     ),
     "trapped_vertical table contains an invalid number": (
         "La tabla de la vertical con trampas contiene un número inválido."
+    ),
+    "crossing_separation_m must exceed the conductor diameter": (
+        "La separación en el cruce debe superar el diámetro del conductor."
+    ),
+    "loop_circumference_m must exceed the conductor circumference": (
+        "El largo del hilo del lazo debe superar la circunferencia del conductor."
+    ),
+    "reflector_radial_count must be between 1 and 32": (
+        "La cantidad de radiales del reflector debe estar entre 1 y 32."
+    ),
+    "reflector spacing must stay below the loop base height": (
+        "La separación del reflector debe quedar por debajo de la altura de la base del lazo."
+    ),
+    "turnstile does not support an eggbeater reflector": (
+        "El turnstile no admite el reflector de eggbeater."
+    ),
+    "turnstile height must keep both dipoles above ground": (
+        "La altura del turnstile debe mantener ambos dipolos sobre el suelo."
+    ),
+    "dipole_length_m must exceed the conductor diameter": (
+        "El largo del dipolo debe superar el diámetro del conductor."
+    ),
+    "phase_line_velocity_factor must not exceed 1": (
+        "El factor de velocidad de la línea de fase no debe superar 1."
+    ),
+    "phase_line_electrical_length_deg must be between 0 and 360 degrees": (
+        "El largo eléctrico de la línea de fase debe estar entre 0 y 360 grados."
     ),
 }
 

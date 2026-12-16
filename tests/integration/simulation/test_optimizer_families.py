@@ -490,6 +490,38 @@ def test_dual_polarization_cp_optimizer_runs_against_nec2c(
     assert math.isfinite(result.best_metrics["cp_gain_db"])
 
 
+def test_eggbeater_optimizer_smoke_with_nec2c(solver: Nec2cSolver) -> None:
+    from antennadesk.application.simulation_specs import build_typed_family_simulation_spec
+    from antennadesk.domain.antennas.eggbeater import (
+        EggbeaterPreset,
+        eggbeater_parameters,
+    )
+
+    parameters = eggbeater_parameters(
+        EggbeaterPreset.EGGBEATER_70CM_M2,
+        ground=GroundModel.free_space(),
+    )
+    availability = optimizer_availability(parameters)
+    assert availability.descriptor is not None
+    descriptor = availability.descriptor
+    spec = build_typed_family_simulation_spec(parameters)
+    result = OptimizeAntenna(solver).execute(
+        OptimizeAntennaCommand(
+            descriptor=descriptor,
+            base_spec=spec,
+            objective=FamilyOptimizationObjective.MAX_CP_GAIN,
+            budget=OptimizationBudget(4, 4, 2),
+            seed=4,
+        )
+    )
+
+    assert result.best_parameters is not None
+    assert result.best_score is not None
+    assert math.isfinite(result.best_score)
+    assert result.evaluations
+    assert math.isfinite(result.best_metrics["cp_gain_db"])
+
+
 def test_trapped_vertical_optimizer_smoke_with_nec2c(solver: Nec2cSolver) -> None:
     from antennadesk.application.simulation_specs import build_typed_family_simulation_spec
     from antennadesk.domain.antennas.trapped_vertical import (

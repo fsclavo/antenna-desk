@@ -22,6 +22,11 @@ from antennadesk.domain.antennas.discone import DisconeParameters
 from antennadesk.domain.antennas.dual_polarization_yagi import (
     DualPolarizationYagiParameters,
 )
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterParameters,
+    EggbeaterPreset,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters, FanElement
 from antennadesk.domain.antennas.feed import FeedPoint
@@ -293,6 +298,10 @@ def _trapped_vertical() -> TrappedVerticalParameters:
     return trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
 
 
+def _eggbeater() -> EggbeaterParameters:
+    return eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+
+
 def _t2fd() -> T2FDParameters:
     return T2FDParameters(
         frequency_hz=_HF_HZ,
@@ -392,6 +401,7 @@ PARAMETER_FACTORIES: dict[
     QuagiParameters: _quagi,
     PhasedBeamParameters: _phased_beam,
     TerminatedLoopParameters: _terminated_loop,
+    EggbeaterParameters: _eggbeater,
     TrappedVerticalParameters: _trapped_vertical,
     T2FDParameters: _t2fd,
     TransmissionLineDoubletParameters: _transmission_line_doublet,
@@ -414,6 +424,7 @@ UNSUPPORTED_PRIMARY_DIMENSION_TYPES: frozenset[type[AntennaDesignParameters]] = 
         QuagiParameters,
         PhasedBeamParameters,
         TerminatedLoopParameters,
+        EggbeaterParameters,
         TrappedVerticalParameters,
         FanDipoleParameters,
         JPoleParameters,

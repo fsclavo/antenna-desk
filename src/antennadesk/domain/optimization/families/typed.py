@@ -13,6 +13,7 @@ from ...antennas.beverage import BeverageParameters
 from ...antennas.biquad import BiquadParameters
 from ...antennas.design import AntennaDesignParameters
 from ...antennas.discone import DisconeParameters
+from ...antennas.eggbeater import EggbeaterParameters
 from ...antennas.endfed import (
     ENDFED_LOADING_COIL_SECTION_LENGTH_M,
     EndFedParameters,
@@ -3679,6 +3680,374 @@ def trapped_vertical_descriptor(
         default_objective=FamilyOptimizationObjective.MIN_SWR,
         context_note_key="optimize.context.trapped_vertical",
         objectives=_TRAPPED_VERTICAL_OBJECTIVES,
+        recommends_bound_hits=True,
+    )
+
+
+_EGGBEATER_OBJECTIVES = COMMON_OBJECTIVES | frozenset(
+    {
+        FamilyOptimizationObjective.MAX_CP_GAIN,
+        FamilyOptimizationObjective.MIN_AXIAL_RATIO,
+    }
+)
+
+
+def eggbeater_descriptor(parameters: EggbeaterParameters) -> AntennaOptimizerDescriptor:
+    variables: list[OptimizationVariable] = []
+    initial: dict[str, float] = {}
+    separation_floor = 2.0 * parameters.wire_radius_m + 1e-6
+    if parameters.is_eggbeater:
+        circumference_low, circumference_high = around(
+            parameters.loop_circumference_m,
+            0.10,
+            minimum=2.0 * math.pi * parameters.wire_radius_m + 1e-6,
+        )
+        variables.append(
+            OptimizationVariable(
+                "loop_circumference_m",
+                "eggbeater.loop_circumference",
+                "optimize.group.geometry",
+                circumference_low,
+                circumference_high,
+                step=relative_step(circumference_low, circumference_high),
+            )
+        )
+        height_minimum = (
+            parameters.reflector_spacing_m + 1e-6 if parameters.reflector_enabled else 0.0
+        )
+        height_low, height_high = around(
+            parameters.height_m,
+            0.25,
+            minimum=height_minimum,
+        )
+        variables.append(
+            OptimizationVariable(
+                "height_m",
+                "eggbeater.height",
+                "optimize.group.geometry",
+                height_low,
+                height_high,
+                step=relative_step(height_low, height_high),
+            )
+        )
+        separation_low, separation_high = around(
+            parameters.crossing_separation_m,
+            0.50,
+            minimum=separation_floor,
+        )
+        variables.append(
+            OptimizationVariable(
+                "crossing_separation_m",
+                "eggbeater.crossing_separation",
+                "optimize.group.geometry",
+                separation_low,
+                separation_high,
+                step=relative_step(separation_low, separation_high),
+            )
+        )
+        if parameters.reflector_enabled:
+            radial_low, radial_high = around(
+                parameters.reflector_radial_length_m,
+                0.20,
+                minimum=1e-6,
+            )
+            variables.append(
+                OptimizationVariable(
+                    "reflector_radial_length_m",
+                    "eggbeater.reflector_radial_length",
+                    "optimize.group.geometry",
+                    radial_low,
+                    radial_high,
+                    step=relative_step(radial_low, radial_high),
+                )
+            )
+            spacing_low, spacing_high = around(
+                parameters.reflector_spacing_m,
+                0.30,
+                minimum=1e-6,
+            )
+            variables.append(
+                OptimizationVariable(
+                    "reflector_spacing_m",
+                    "eggbeater.reflector_spacing",
+                    "optimize.group.geometry",
+                    spacing_low,
+                    spacing_high,
+                    step=relative_step(spacing_low, spacing_high),
+                )
+            )
+        amplitude_low, amplitude_high = around(
+            parameters.ideal_source_amplitude_ratio,
+            0.50,
+            minimum=0.05,
+        )
+        variables.append(
+            OptimizationVariable(
+                "ideal_source_amplitude_ratio",
+                "eggbeater.ideal_source_amplitude_ratio",
+                "optimize.group.feed",
+                amplitude_low,
+                amplitude_high,
+                unit="ratio",
+                step=relative_step(amplitude_low, amplitude_high),
+            )
+        )
+        phase_low = max(-360.0, parameters.ideal_source_phase_deg - 45.0)
+        phase_high = min(360.0, parameters.ideal_source_phase_deg + 45.0)
+        variables.append(
+            OptimizationVariable(
+                "ideal_source_phase_deg",
+                "eggbeater.ideal_source_phase",
+                "optimize.group.feed",
+                phase_low,
+                phase_high,
+                unit="deg",
+                step=1.0,
+            )
+        )
+        initial.update(
+            {
+                "loop_circumference_m": parameters.loop_circumference_m,
+                "height_m": parameters.height_m,
+                "crossing_separation_m": parameters.crossing_separation_m,
+                "ideal_source_amplitude_ratio": parameters.ideal_source_amplitude_ratio,
+                "ideal_source_phase_deg": parameters.ideal_source_phase_deg,
+            }
+        )
+        if parameters.reflector_enabled:
+            initial["reflector_radial_length_m"] = parameters.reflector_radial_length_m
+            initial["reflector_spacing_m"] = parameters.reflector_spacing_m
+    else:
+        dipole_low, dipole_high = around(
+            parameters.dipole_length_m,
+            0.10,
+            minimum=separation_floor,
+        )
+        variables.append(
+            OptimizationVariable(
+                "dipole_length_m",
+                "eggbeater.dipole_length",
+                "optimize.group.geometry",
+                dipole_low,
+                dipole_high,
+                step=relative_step(dipole_low, dipole_high),
+            )
+        )
+        height_low, height_high = around(
+            parameters.height_m,
+            0.20,
+            minimum=parameters.crossing_separation_m / 2.0 + 1e-6,
+        )
+        variables.append(
+            OptimizationVariable(
+                "height_m",
+                "eggbeater.height",
+                "optimize.group.geometry",
+                height_low,
+                height_high,
+                step=relative_step(height_low, height_high),
+            )
+        )
+        separation_low, separation_high = around(
+            parameters.crossing_separation_m,
+            0.50,
+            minimum=separation_floor,
+        )
+        variables.append(
+            OptimizationVariable(
+                "crossing_separation_m",
+                "eggbeater.crossing_separation",
+                "optimize.group.geometry",
+                separation_low,
+                separation_high,
+                step=relative_step(separation_low, separation_high),
+            )
+        )
+        impedance_low, impedance_high = around(
+            parameters.phase_line_impedance_ohm,
+            0.50,
+            minimum=1.0,
+        )
+        variables.append(
+            OptimizationVariable(
+                "phase_line_impedance_ohm",
+                "eggbeater.phase_line_impedance",
+                "optimize.group.feed",
+                impedance_low,
+                impedance_high,
+                unit="ohm",
+                step=relative_step(impedance_low, impedance_high),
+            )
+        )
+        electrical_low, electrical_high = around(
+            parameters.phase_line_electrical_length_deg,
+            0.25,
+            minimum=1.0,
+            maximum=179.0,
+        )
+        variables.append(
+            OptimizationVariable(
+                "phase_line_electrical_length_deg",
+                "eggbeater.phase_line_electrical_length",
+                "optimize.group.feed",
+                electrical_low,
+                electrical_high,
+                unit="deg",
+                step=1.0,
+            )
+        )
+        initial.update(
+            {
+                "dipole_length_m": parameters.dipole_length_m,
+                "height_m": parameters.height_m,
+                "crossing_separation_m": parameters.crossing_separation_m,
+                "phase_line_impedance_ohm": parameters.phase_line_impedance_ohm,
+                "phase_line_electrical_length_deg": (parameters.phase_line_electrical_length_deg),
+            }
+        )
+    variables.append(_radius(parameters.wire_radius_m))
+    initial["wire_radius_m"] = parameters.wire_radius_m
+
+    def build(values: Mapping[str, float]) -> EggbeaterParameters:
+        updated = replace(
+            parameters,
+            height_m=values["height_m"],
+            crossing_separation_m=values["crossing_separation_m"],
+            wire_radius_m=values["wire_radius_m"],
+        )
+        if parameters.is_eggbeater:
+            return replace(
+                updated,
+                loop_circumference_m=values["loop_circumference_m"],
+                reflector_radial_length_m=values.get(
+                    "reflector_radial_length_m",
+                    parameters.reflector_radial_length_m,
+                ),
+                reflector_spacing_m=values.get(
+                    "reflector_spacing_m",
+                    parameters.reflector_spacing_m,
+                ),
+                ideal_source_amplitude_ratio=values["ideal_source_amplitude_ratio"],
+                ideal_source_phase_deg=values["ideal_source_phase_deg"],
+            )
+        return replace(
+            updated,
+            dipole_length_m=values["dipole_length_m"],
+            phase_line_impedance_ohm=values["phase_line_impedance_ohm"],
+            phase_line_electrical_length_deg=values["phase_line_electrical_length_deg"],
+        )
+
+    def validate(values: Mapping[str, float]) -> tuple[ConstraintViolation, ...]:
+        issues: list[ConstraintViolation | None] = [
+            positive_violation("height_m", values["height_m"]),
+            positive_violation("crossing_separation_m", values["crossing_separation_m"]),
+            positive_violation("wire_radius_m", values["wire_radius_m"]),
+        ]
+        separation = values["crossing_separation_m"]
+        wire_radius = values["wire_radius_m"]
+        if separation <= 2.0 * wire_radius:
+            issues.append(
+                violation(
+                    "crossing_separation_m",
+                    2.0 * wire_radius - separation,
+                    "optimize.constraint.conductor_spacing",
+                )
+            )
+        if parameters.is_eggbeater:
+            issues.append(
+                positive_violation(
+                    "loop_circumference_m",
+                    values["loop_circumference_m"],
+                )
+            )
+            if values["loop_circumference_m"] <= 2.0 * math.pi * wire_radius:
+                issues.append(
+                    violation(
+                        "loop_circumference_m",
+                        2.0 * math.pi * wire_radius - values["loop_circumference_m"],
+                        "optimize.constraint.positive",
+                    )
+                )
+            issues.extend(
+                [
+                    positive_violation(
+                        "ideal_source_amplitude_ratio",
+                        values["ideal_source_amplitude_ratio"],
+                    ),
+                    None
+                    if math.isfinite(values["ideal_source_phase_deg"])
+                    else violation(
+                        "ideal_source_phase_deg",
+                        1.0,
+                        "optimize.constraint.positive",
+                    ),
+                ]
+            )
+            if parameters.reflector_enabled:
+                issues.extend(
+                    [
+                        positive_violation(
+                            "reflector_radial_length_m",
+                            values["reflector_radial_length_m"],
+                        ),
+                        positive_violation(
+                            "reflector_spacing_m",
+                            values["reflector_spacing_m"],
+                        ),
+                    ]
+                )
+                if values["reflector_spacing_m"] >= values["height_m"]:
+                    issues.append(
+                        violation(
+                            "reflector_spacing_m",
+                            values["reflector_spacing_m"] - values["height_m"] + 1e-9,
+                            "optimize.constraint.eggbeater_reflector_height",
+                        )
+                    )
+        else:
+            issues.extend(
+                [
+                    positive_violation("dipole_length_m", values["dipole_length_m"]),
+                    positive_violation(
+                        "phase_line_impedance_ohm",
+                        values["phase_line_impedance_ohm"],
+                    ),
+                    None
+                    if 0.0 < values["phase_line_electrical_length_deg"] < 360.0
+                    else violation(
+                        "phase_line_electrical_length_deg",
+                        values["phase_line_electrical_length_deg"],
+                        "optimize.constraint.eggbeater_phase_line",
+                    ),
+                ]
+            )
+            if values["dipole_length_m"] <= 2.0 * wire_radius:
+                issues.append(
+                    violation(
+                        "dipole_length_m",
+                        2.0 * wire_radius - values["dipole_length_m"],
+                        "optimize.constraint.conductor_spacing",
+                    )
+                )
+            if values["height_m"] <= separation / 2.0:
+                issues.append(
+                    violation(
+                        "height_m",
+                        separation / 2.0 - values["height_m"],
+                        "optimize.constraint.positive",
+                    )
+                )
+        return collect(*issues)
+
+    return _descriptor(
+        "eggbeater",
+        tuple(variables),
+        initial,
+        build,
+        validate,
+        default_objective=FamilyOptimizationObjective.MAX_CP_GAIN,
+        context_note_key="optimize.context.eggbeater",
+        objectives=_EGGBEATER_OBJECTIVES,
         recommends_bound_hits=True,
     )
 

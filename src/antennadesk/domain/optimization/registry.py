@@ -20,6 +20,7 @@ from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
 from ..antennas.discone import DisconeParameters
 from ..antennas.dual_polarization_yagi import DualPolarizationYagiParameters
+from ..antennas.eggbeater import EggbeaterParameters
 from ..antennas.endfed import EndFedParameters, EndFedPreset
 from ..antennas.fan_dipole import FanDipoleParameters
 from ..antennas.flower_pot import FlowerPotParameters
@@ -59,6 +60,7 @@ from .families.typed import (
     beverage_descriptor,
     biquad_descriptor,
     discone_descriptor,
+    eggbeater_descriptor,
     endfed_descriptor,
     fan_dipole_descriptor,
     flower_pot_descriptor,
@@ -184,6 +186,8 @@ def _optimizer_availability(
         return OptimizerAvailability(descriptor=phased_beam_descriptor(parameters))
     if isinstance(parameters, TerminatedLoopParameters):
         return OptimizerAvailability(descriptor=terminated_loop_descriptor(parameters))
+    if isinstance(parameters, EggbeaterParameters):
+        return OptimizerAvailability(descriptor=eggbeater_descriptor(parameters))
     if isinstance(parameters, TrappedVerticalParameters):
         return OptimizerAvailability(descriptor=trapped_vertical_descriptor(parameters))
     if isinstance(parameters, FoldedDipoleParameters):
@@ -267,6 +271,7 @@ SUPPORTED_OPTIMIZER_TYPES = frozenset(
         QuagiParameters,
         PhasedBeamParameters,
         TerminatedLoopParameters,
+        EggbeaterParameters,
         TrappedVerticalParameters,
         OCFDParameters,
         EndFedParameters,

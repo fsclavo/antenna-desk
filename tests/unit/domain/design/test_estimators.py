@@ -6,6 +6,12 @@ import pytest
 
 from antennadesk.domain.antennas.custom import ANTENNA_TYPE_CUSTOM
 from antennadesk.domain.antennas.dipole import DipoleOrientation
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterParameters,
+    EggbeaterPreset,
+    EggbeaterVariant,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.endfed import EndFedParameters, EndFedPreset
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters
 from antennadesk.domain.antennas.hexbeam import (
@@ -210,6 +216,75 @@ def test_terminated_loop_estimate_uses_published_anchors_and_variants() -> None:
         terminated_loop_parameters(TerminatedLoopPreset.PENNANT_160M).loop_wire_length_m
     )
     assert pennant.parameters.bottom_height_m >= 2.0
+
+
+def test_eggbeater_estimate_uses_published_anchors_and_variant() -> None:
+    seventy = estimate_intent(_intent("eggbeater", 432_000_000.0))
+    assert isinstance(seventy.parameters, EggbeaterParameters)
+    reference = eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+    assert seventy.parameters.variant is EggbeaterVariant.EGGBEATER
+    assert seventy.parameters.loop_circumference_m == pytest.approx(reference.loop_circumference_m)
+    assert seventy.parameters.reflector_radial_length_m == pytest.approx(
+        reference.reflector_radial_length_m
+    )
+    assert seventy.confidence is Confidence.REFERENCE_SCALED
+    assert seventy.method_id == "eggbeater.published_reference_scaled"
+    assert "m2.eb432_rk70cm.manual_2015" in seventy.source_ids
+    assert "antenna_test_lab.eb432_rk70cm.2018" in seventy.source_ids
+    assert "estimator.assumption.eggbeater_published_anchor" in seventy.assumptions
+    assert "estimator.warning.eggbeater_ideal_harness" in seventy.warnings
+
+    two = estimate_intent(_intent("eggbeater", 145_000_000.0))
+    assert isinstance(two.parameters, EggbeaterParameters)
+    assert two.parameters.loop_circumference_m == pytest.approx(
+        3.141592653589793 * 0.7112, rel=1e-5
+    )
+    assert two.confidence is Confidence.HEURISTIC
+    assert "estimator.warning.eggbeater_2m_derived" in two.warnings
+    assert "m2.eb144_rk2m.manual_2018" in two.source_ids
+
+    turnstile = estimate_intent(_intent("eggbeater", 50_500_000.0, eggbeater_variant="turnstile"))
+    assert isinstance(turnstile.parameters, EggbeaterParameters)
+    assert turnstile.parameters.variant is EggbeaterVariant.TURNSTILE
+    assert turnstile.parameters.dipole_length_m == pytest.approx(111.6 * 0.0254)
+    assert turnstile.parameters.phase_line_impedance_ohm == pytest.approx(70.0)
+    assert turnstile.confidence is Confidence.REFERENCE_SCALED
+    assert "cebik.turnstile.qex_2002" in turnstile.source_ids
+    assert "estimator.assumption.eggbeater_turnstile_published" in turnstile.assumptions
+
+    heuristic = estimate_intent(_intent("eggbeater", 146_000_000.0, eggbeater_variant="turnstile"))
+    assert heuristic.confidence is Confidence.HEURISTIC
+    assert "estimator.warning.eggbeater_no_exact_anchor" in heuristic.warnings
+    assert heuristic.parameters.dipole_length_m == pytest.approx(
+        0.4775 * wavelength_m(146_000_000.0)
+    )
+    assert heuristic.parameters.height_m == pytest.approx(wavelength_m(146_000_000.0))
+    tall = estimate_intent(
+        _intent(
+            "eggbeater",
+            146_000_000.0,
+            eggbeater_variant="turnstile",
+            base_height_m=7.5,
+        )
+    )
+    assert tall.parameters.height_m == pytest.approx(7.5)
+
+
+def test_turnstile_heuristic_keeps_thick_wire_clear_of_crossing() -> None:
+    thick = 0.44 * 0.0254 / 2.0
+    estimate = estimate_intent(
+        _intent(
+            "eggbeater",
+            146_000_000.0,
+            eggbeater_variant="turnstile",
+            wire_radius_m=thick,
+        )
+    )
+    parameters = estimate.parameters
+    assert isinstance(parameters, EggbeaterParameters)
+    assert parameters.wire_radius_m == pytest.approx(thick)
+    assert parameters.crossing_separation_m > 2.0 * thick
+    assert parameters.crossing_separation_m == pytest.approx(2.0 * thick + 0.001)
 
 
 def test_terminated_loop_estimate_is_heuristic_outside_the_reference_band() -> None:
@@ -659,6 +734,7 @@ def test_custom_geometry_is_explicitly_unsupported() -> None:
 def test_registry_covers_every_current_domain_antenna_type() -> None:
     from antennadesk.domain.antennas import (
         dipole,
+        eggbeater,
         endfed,
         fan_dipole,
         folded_dipole,
@@ -679,6 +755,7 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
 
     modules = (
         dipole,
+        eggbeater,
         endfed,
         fan_dipole,
         folded_dipole,
@@ -734,6 +811,10 @@ def test_registry_covers_every_current_domain_antenna_type() -> None:
         ("terminated_loop", 1_825_000.0, {}),
         ("terminated_loop", 3_505_000.0, {"terminated_loop_variant": "flag"}),
         ("terminated_loop", 1_825_000.0, {"terminated_loop_variant": "pennant"}),
+        ("eggbeater", 432_000_000.0, {}),
+        ("eggbeater", 145_000_000.0, {}),
+        ("eggbeater", 50_500_000.0, {"eggbeater_variant": "turnstile"}),
+        ("eggbeater", 146_000_000.0, {"eggbeater_variant": "turnstile"}),
         (
             "trapped_vertical",
             7_100_000.0,
@@ -966,6 +1047,7 @@ def test_estimator_type_for_the_current_template() -> None:
     hexbeam = estimate_intent(_intent("hexbeam")).parameters
     terminated_loop = estimate_intent(_intent("terminated_loop", 1_825_000.0)).parameters
     trapped_vertical = estimate_intent(_intent("trapped_vertical", 7_100_000.0)).parameters
+    eggbeater = estimate_intent(_intent("eggbeater", 432_000_000.0)).parameters
 
     assert estimator_type_for(ringo) == "ringo"
     assert estimator_type_for(flower_pot) == "flower_pot"
@@ -976,6 +1058,7 @@ def test_estimator_type_for_the_current_template() -> None:
     assert estimator_type_for(hexbeam) == "hexbeam"
     assert estimator_type_for(terminated_loop) == "terminated_loop"
     assert estimator_type_for(trapped_vertical) == "trapped_vertical"
+    assert estimator_type_for(eggbeater) == "eggbeater"
     assert supports_estimation(ringo) is True
     assert supports_estimation(quad_beam) is True
     assert supports_estimation(quagi) is True
@@ -983,6 +1066,7 @@ def test_estimator_type_for_the_current_template() -> None:
     assert supports_estimation(hexbeam) is True
     assert supports_estimation(terminated_loop) is True
     assert supports_estimation(trapped_vertical) is True
+    assert supports_estimation(eggbeater) is True
 
 
 def test_loaded_vertical_has_no_frequency_first_estimator() -> None:

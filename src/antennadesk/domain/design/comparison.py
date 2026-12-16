@@ -18,6 +18,7 @@ from ..antennas.beverage import BeverageParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
 from ..antennas.dual_polarization_yagi import DualPolarizationYagiParameters
+from ..antennas.eggbeater import EggbeaterParameters
 from ..antennas.endfed import EndFedParameters
 from ..antennas.fan_dipole import FanDipoleParameters
 from ..antennas.folded_dipole import FoldedDipoleParameters
@@ -114,6 +115,8 @@ def native_height_m(parameters: object) -> float | None:
         return parameters.base_height_m + parameters.height_m
     if isinstance(parameters, TrappedVerticalParameters):
         return parameters.base_height_m + parameters.radiator_height_m
+    if isinstance(parameters, EggbeaterParameters):
+        return parameters.top_height_m
     if isinstance(parameters, StackedYagiParameters):
         return parameters.yagi.height_m
     if isinstance(parameters, DualPolarizationYagiParameters):
@@ -171,6 +174,20 @@ def apply_comparison_basis(
             )
             height_mapped = True
         except ValueError:
+            warnings.append("height_too_low")
+    elif isinstance(parameters, EggbeaterParameters):
+        top_offset = parameters.top_height_m - parameters.height_m
+        if basis.reference_height_m >= top_offset:
+            try:
+                parameters = replace(
+                    parameters,
+                    height_m=basis.reference_height_m - top_offset,
+                )
+            except ValueError:
+                warnings.append("height_too_low")
+            else:
+                height_mapped = True
+        else:
             warnings.append("height_too_low")
     elif isinstance(parameters, TrappedVerticalParameters):
         if basis.reference_height_m >= parameters.radiator_height_m:

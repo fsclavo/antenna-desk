@@ -19,6 +19,7 @@ from ..domain.antennas.biquad import BiquadParameters
 from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
+from ..domain.antennas.eggbeater import EggbeaterParameters
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
 from ..domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -79,6 +80,10 @@ from .compact_family_reporting import (
     ringo_summary_rows,
     scv_construction_section,
     scv_summary_rows,
+)
+from .eggbeater_reporting import (
+    eggbeater_construction_section,
+    eggbeater_summary_rows,
 )
 from .folded_dipole_reporting import (
     folded_dipole_construction_section,
@@ -416,6 +421,16 @@ REPORTING_BUILDERS: dict[type[object], FamilyReporting] = {
         construction_section=_construction_builder(
             TerminatedLoopParameters,
             terminated_loop_construction_section,
+        ),
+    ),
+    EggbeaterParameters: FamilyReporting(
+        summary_rows=_summary_builder(
+            EggbeaterParameters,
+            eggbeater_summary_rows,
+        ),
+        construction_section=_construction_builder(
+            EggbeaterParameters,
+            eggbeater_construction_section,
         ),
     ),
     TrappedVerticalParameters: FamilyReporting(

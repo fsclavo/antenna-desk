@@ -198,6 +198,68 @@ trap loss is not modeled. Requested frequencies are preserved in the output;
 printed L/C presets are never rescaled. The estimator never claims gain,
 pattern, or trap-Q accuracy.
 
+### Eggbeater / turnstile estimator
+
+`estimate_eggbeater` is variant-aware (`eggbeater_variant`, default
+`eggbeater`) and preserves the requested frequency:
+
+- **Eggbeater 70 cm anchor (420–450 MHz):** returns the published M2
+  EB-432/RK70CM geometry: a 29-1/8 in (0.739775 m) loop wire length, derived
+  circular diameter, #10 Copperweld radius 1.294 mm, RK-70CM 8 × 9 in radials
+  at the printed 3.5 in spacing, and copper default material. Confidence is
+  `reference_scaled`; method `eggbeater.published_reference_scaled`; source IDs
+  `m2.eb432_rk70cm.manual_2015` and
+  `antenna_test_lab.eb432_rk70cm.2018`; assumptions are
+  `estimator.assumption.eggbeater_published_anchor` and
+  `estimator.assumption.eggbeater_ideal_feed`; warnings include
+  `estimator.warning.eggbeater_ideal_harness`; tolerance is ±2% of loop
+  circumference. The 29-1/8 in loop length stays exact at 432 MHz.
+- **Eggbeater 2 m anchor (144–148 MHz):** returns the M2 EB-144/RK2M envelope
+  with exact printed 28 in (0.7112 m) overall width, derived loop circumference
+  `π × 28 in = 2.23430 m` (the manual omits the wire cut length), 8 × 20 in
+  radials at 10 in spacing, #10 radius, and 2.0 m base height. Confidence is
+  `heuristic`; method `eggbeater.derived_2m_starting_point`; source ID
+  `m2.eb144_rk2m.manual_2018`; assumptions
+  `estimator.assumption.eggbeater_2m_derived` and
+  `estimator.assumption.eggbeater_ideal_feed`; warnings add
+  `estimator.warning.eggbeater_2m_derived`; tolerance is ±5% of loop
+  circumference. No 2 m gain or AR accuracy is claimed.
+- **Other eggbeater frequencies:** select the nearest M2 anchor and scale loop
+  circumference, diameter, reflector radial length/spacing, and height by
+  `anchor_frequency_hz / target_frequency_hz`; wire radius stays fixed and the
+  requested frequency is preserved. Confidence is `heuristic`; method
+  `eggbeater.heuristic_starting_point`; source ID is the nearest manual; the
+  assumptions declare a heuristic and ideal feed; warnings add
+  `estimator.warning.eggbeater_no_exact_anchor`; tolerance is ±5% of loop
+  circumference. The printed geometry is never rescaled at the exact 432 MHz
+  anchor.
+- **Turnstile 6 m anchor (49.5–51.5 MHz):** returns the exact Cebik 50.5 MHz
+  model: two 111.6 in (0.4775 λ) crossed horizontal dipoles, 0.44 in effective
+  aluminum diameter, 0.005 λ crossing separation, 70 Ω 0.25 λ lossless phase
+  line with VF 1.0, and 1 λ height. Confidence is `reference_scaled`; method
+  `eggbeater.cebik_published_reference`; source ID
+  `cebik.turnstile.qex_2002`; assumptions
+  `estimator.assumption.eggbeater_turnstile_published` and
+  `estimator.assumption.eggbeater_ideal_feed`; tolerance is ±2% of dipole
+  length. This is a horizontal omni model reference, not an AR claim.
+- **Other turnstile frequencies:** derive starting dimensions from Cebik
+  electrical fractions: dipole length `0.4775 λ`, 70 Ω lossless phase line at
+  `0.25 λ` electrical with VF 1.0, height `λ` (or the user-supplied base
+  height when positive), and crossing separation `0.005 λ` with a floor above
+  the conductor diameter (`2 × radius + 1 mm`) so a preserved thick wire
+  cannot short the crossing. Confidence is `heuristic`; method
+  `eggbeater.turnstile_heuristic`; source ID `cebik.turnstile.qex_2002`;
+  assumptions `estimator.assumption.eggbeater_turnstile_heuristic` and
+  `estimator.assumption.eggbeater_ideal_feed`; warnings add
+  `estimator.warning.eggbeater_no_exact_anchor`; tolerance is ±5% of dipole
+  length. No published 2 m/70 cm turnstile cut table is claimed.
+
+Both variants declare `estimator.warning.eggbeater_ideal_harness` because the
+proprietary M2 balun/phasing harness and matching sections are modeled as an
+ideal 90° feed (or lossless phase line). Source details and matched-condition
+solver QA are in [`spikes/eggbeater-geometry.md`](spikes/eggbeater-geometry.md)
+and [`CW0_REFERENCE_DOSSIER.md`](CW0_REFERENCE_DOSSIER.md).
+
 ### Cobweb electrical model and feed
 
 The published G3TXQ table is the physical construction authority: five nested
@@ -827,6 +889,10 @@ Reference sources currently used:
   termination-sweep QA.
 - Trapped-vertical estimator exact anchors, 2–4 band heuristics, band selector,
   source/assumption/warning declarations, and real `nec2c` two/four-band QA.
+- Eggbeater/turnstile estimator variant selection, exact M2 70 cm and Cebik
+  50.5 MHz anchors, derived 2 m heuristic, out-of-range scaling, thick-wire
+  crossing-floor guard, source/assumption/warning declarations, dialog
+  preload/switch tests, and real `nec2c` 70 cm/2 m/turnstile QA.
 - UI tests for estimate, invalidation, and apply.
 - Snapshot tests for estimator outputs.
 
@@ -846,13 +912,12 @@ Reference sources currently used:
 The registered post-freeze catalog wave (CW1–CW6, with the CW0 reference
 dossier) has shipped estimators for Cobweb (CW1), Quagi (CW2), the phased
 2-element beam (CW3), the K9AY/Flag/Pennant terminated receiving loops (CW4),
-and the generic trapped multiband vertical (CW5). CW6 is not implemented and
-has no row in this document. Their
-proposed estimator sources, scaling rules, assumptions, and tolerances are
-recorded in
-[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11).
-Add a row here only when the estimator lands; do not treat the planned values
-as shipped formulas.
+the generic trapped multiband vertical (CW5), and the eggbeater/turnstile
+family (CW6). The proposed estimator sources, scaling rules, assumptions, and
+tolerances remain recorded in
+[`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md#post-freeze-catalog-wave-cw0-cw6-registered-2026-12-11);
+the shipped formulas are the sections above. Add a row here only when an
+estimator lands; do not treat planned values as shipped formulas.
 
 ## Current limitations
 
@@ -875,6 +940,13 @@ as shipped formulas.
   traps are ideal without Q/loss, commercial base matching is absent, and the
   unstated source ground/base/radial conditions produce documented model deltas
   rather than universal R/X or gain accuracy.
+- Eggbeater 70 cm/2 m anchors are published geometry only; the M2 balun/
+  phasing harness, hub plate, and radial azimuth are unpublished and modeled
+  as an ideal 90° feed with an explicit 22.5° radial assumption. The EB-144
+  loop cut length is derived from the 28 in width, and turnstile models use a
+  lossless 70 Ω quarter-wave line and chosen ground constants; no absolute
+  gain, AR, harness-loss, or satellite-link claim is made for derived or
+  heuristic cases.
 - End-fed matching, counterpoise, and feed-line effects are installation
   specific.
 - Loaded-vertical coil values are starting points; a mobile vehicle body is not

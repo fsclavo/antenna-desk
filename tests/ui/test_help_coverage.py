@@ -27,6 +27,7 @@ from antennadesk.ui.dialogs.design_from_frequency_dialog import (
     DesignFromFrequencyDialog,
 )
 from antennadesk.ui.dialogs.doublet_dialog import DoubletDialog
+from antennadesk.ui.dialogs.eggbeater_dialog import EggbeaterDialog
 from antennadesk.ui.dialogs.feed_line_dialog import FeedLineDialog
 from antennadesk.ui.dialogs.g5rv_dialog import G5RVDialog
 from antennadesk.ui.dialogs.loads_dialog import LoadsDialog
@@ -41,6 +42,7 @@ from antennadesk.ui.widgets.biquad_form import BiquadForm
 from antennadesk.ui.widgets.cobweb_form import CobwebForm
 from antennadesk.ui.widgets.discone_form import DisconeForm
 from antennadesk.ui.widgets.dual_polarization_yagi_form import DualPolarizationYagiForm
+from antennadesk.ui.widgets.eggbeater_form import EggbeaterForm
 from antennadesk.ui.widgets.endfed_form import EndFedForm
 from antennadesk.ui.widgets.fan_dipole_form import FanDipoleForm
 from antennadesk.ui.widgets.hexbeam_form import HexbeamForm
@@ -75,6 +77,7 @@ FORM_TYPES: tuple[type[QWidget], ...] = (
     CobwebForm,
     DisconeForm,
     DualPolarizationYagiForm,
+    EggbeaterForm,
     EndFedForm,
     FanDipoleForm,
     HexbeamForm,
@@ -112,6 +115,7 @@ DIALOG_FACTORIES: tuple[tuple[str, Callable[[Translator], QWidget]], ...] = (
     ("zs6bkw", lambda translator: ZS6BKWDialog(translator, UnitSystem.METRIC)),
     ("zepp", lambda translator: ZeppDialog(translator, UnitSystem.METRIC)),
     ("doublet", lambda translator: DoubletDialog(translator, UnitSystem.METRIC)),
+    ("eggbeater", lambda translator: EggbeaterDialog(translator, UnitSystem.METRIC)),
     ("catalog", lambda translator: AntennaCatalogDialog(translator)),
     ("balun", lambda translator: BalunLossDialog(translator)),
     ("feed_line", lambda translator: FeedLineDialog(translator, UnitSystem.METRIC)),

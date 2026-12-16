@@ -23,6 +23,7 @@ from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import AntennaDesignParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import DualPolarizationYagiParameters
+from ..domain.antennas.eggbeater import EggbeaterParameters
 from ..domain.antennas.endfed import (
     EndFedParameters,
     endfed_design_matching_network,
@@ -824,6 +825,29 @@ def _trapped_vertical_spec(
     )
 
 
+def _eggbeater_spec(
+    parameters: EggbeaterParameters,
+    context: SimulationSpecContext,
+) -> SimulationSpec:
+    model = parameters.to_antenna()
+    frequency_hz = parameters.frequency_hz
+    stop_hz = frequency_hz * 1.05
+    segmentation = aligned_policy_for_wire_centers(
+        model,
+        stop_hz,
+        SegmentationPolicy(min_segments_per_wire=3),
+    )
+    return SimulationSpec(
+        frequency_plan=FrequencyPlan.sweep(
+            frequency_hz * 0.95,
+            frequency_hz * 1.05,
+            DEFAULT_GENERATED_SWEEP_POINTS,
+        ),
+        segmentation=segmentation,
+        far_field=far_field_request(context.pattern_step_deg, parameters.ground),
+    )
+
+
 def _log_periodic_spec(
     parameters: LogPeriodicParameters,
     context: SimulationSpecContext,
@@ -1021,6 +1045,7 @@ _BUILDERS: dict[type[object], Builder] = {
     QuagiParameters: _quagi_spec,
     PhasedBeamParameters: _phased_beam_spec,
     TerminatedLoopParameters: _terminated_loop_spec,
+    EggbeaterParameters: _eggbeater_spec,
     TrappedVerticalParameters: _trapped_vertical_spec,
     LogPeriodicParameters: _log_periodic_spec,
     DisconeParameters: _discone_spec,

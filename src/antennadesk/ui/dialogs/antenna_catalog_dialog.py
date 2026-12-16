@@ -48,6 +48,7 @@ CATALOG_TYPE_FAN_DIPOLE = "fan_dipole"
 CATALOG_TYPE_TRAP_DIPOLE = "trap_dipole"
 CATALOG_TYPE_TRAP_YAGI = "trap_yagi"
 CATALOG_TYPE_TRAPPED_VERTICAL = "trapped_vertical"
+CATALOG_TYPE_EGGBEATER = "eggbeater"
 CATALOG_TYPE_T2FD = "t2fd"
 CATALOG_TYPE_ENDFED = "endfed"
 CATALOG_TYPE_SLOPER = "sloper"
@@ -428,6 +429,13 @@ ENTRIES: tuple[CatalogEntry, ...] = (
         family_key="catalog.family.yagi",
         description_key="catalog.hb9cv.description",
         evidence_key="catalog.evidence.phased_beam",
+    ),
+    CatalogEntry(
+        key=CATALOG_TYPE_EGGBEATER,
+        label_key="catalog.eggbeater",
+        family_key="catalog.family.vertical",
+        description_key="catalog.eggbeater.description",
+        evidence_key="catalog.evidence.eggbeater",
     ),
     CatalogEntry(
         key=CATALOG_TYPE_TRAPPED_VERTICAL,

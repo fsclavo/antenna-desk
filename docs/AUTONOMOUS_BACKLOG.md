@@ -14,8 +14,8 @@ implemented 2026-12-11** (AQ4 manual visual smoke and the AQ7 report sample
 remain in release QA); AQ9 extracted the hidden sources table and the
 folded-dipole reporting builders, and now uses the documented extract-on-touch
 pattern for future families. **The owner declared the ADR-0068 freeze closed on
-2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is active:
-**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 K9AY/Flag/Pennant, and CW5 trapped multiband vertical are done; the CW6 eggbeater/turnstile reference package is accepted 2026-12-15.** AQ10
+2026-12-12.** The bounded post-freeze catalog wave (CW0–CW6) is complete:
+**CW0, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 K9AY/Flag/Pennant, CW5 trapped multiband vertical, and CW6 eggbeater/turnstile are done.** AQ10
 recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
@@ -376,10 +376,9 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | GM6 | Gamma evidence, docs, QA, and closure | S | GM2–GM5 | **P3/conditional.** Evidence B/C, no A/accuracy claim; update validation plan, evidence audit, user guide, domain model, roadmap, ADR cross-links, changelog, STATUS; offscreen EN/ES/light-dark/scaling QA; full gate. See §GM6. |
 
 The post-freeze six-family catalog wave (CW1-CW6, plus the CW0 reference
-dossier) is active in §Post-freeze catalog wave below. **CW0 and CW1 Cobweb are
-done; the next family starts only after its reference package and the owner
-selection.** No other family starts before its reference package. The main queue
-table above remains the active execution queue.
+dossier) is complete in §Post-freeze catalog wave below. **CW0–CW6 are all
+done; the bounded wave is closed.** The main queue table above remains the
+active execution queue.
 
 ## Architecture quality and family-surface consolidation (AQ1–AQ10, opened 2026-12-10)
 
@@ -10331,13 +10330,12 @@ quality bar; it is not a one-day change.
 
 ## Post-freeze catalog wave (CW0-CW6, registered 2026-12-11)
 
-**Status:** **Active 2026-12-12.** The owner declared the ADR-0068 freeze
+**Status:** **Complete 2026-12-15.** The owner declared the ADR-0068 freeze
 closed after 0.21.0 and AQ1–AQ9. The bounded six-family catalog wave
-(CW1-CW6) plus the CW0 reference dossier is active; CW0 comes first, then CW1
-Cobweb as the AQ10 pilot. No other family starts before its CW0 package and
-the G2 measurement. This is a bounded owner-approved exception to the "pause
-new antenna families" product rule; it does not reopen open-ended catalog
-expansion.
+(CW1-CW6) plus the CW0 reference dossier is complete; CW1 Cobweb served as the
+AQ10 pilot and all six families are implemented. This was a bounded
+owner-approved exception to the "pause new antenna families" product rule; it
+does not reopen open-ended catalog expansion.
 
 **Priority:** Owner-directed product wave. CW0-CW2 are P1, CW3-CW4 are P2, and
 CW5-CW6 are P3. One family per milestone and release; do not bundle families in
@@ -10377,7 +10375,7 @@ does not change the solver, container format, or numerical-reference policy.
 | CW3 | Phased 2-element beam | ZL Special primary; HB9CV variant with feed limitation | M-L | P2 | CW2; G2 | B for ZL Special; C for HB9CV feed |
 | CW4 | K9AY / Flag / Pennant | K9AY primary; Flag/Pennant variants | M | P2 | CW3 | B/A for pattern/RDF/null; C for absolute gain | done 2026-12-15 |
 | CW5 | Trapped multiband vertical | generic 2-4 band; ideal traps; radial screen | L-XL | P3 | CW4 | B/C for SWR/R/X; C for gain/pattern/trap loss | done 2026-12-15 |
-| CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M-L | P3 | CW5 | B/A for CP/AR/gain; C for harness |
+| CW6 | Eggbeater / Turnstile | Eggbeater primary; Turnstile optional | M-L | P3 | CW5 | B/A for CP/AR/gain; C for harness | done 2026-12-15 |
 
 **Common family DoD.** Every CW1-CW6 family must include:
 
@@ -10431,8 +10429,8 @@ packages are complete and accepted in
 HB9CV package is accepted 2026-12-15; the CW4 K9AY/Flag/Pennant package is
 accepted and implemented 2026-12-15 (schema 83); the CW5 trapped multiband
 vertical package is accepted and implemented 2026-12-15 (schema 84); the CW6
-eggbeater/turnstile package is accepted 2026-12-15; the CW6 package is added
-before its family starts.
+eggbeater/turnstile package is accepted 2026-12-15 and implemented 2026-12-15
+(schema 85).
 
 **Result (CW6 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the M2 EB-432/RK70CM 70 cm eggbeater manual geometry (two #10
@@ -10468,7 +10466,8 @@ Cebik 50.5 MHz turnstile anchor and other frequencies heuristic), ideal
 spacing/envelope, ±1 dB gain/±2 dB AR only under matched 70 cm ATL
 conditions, Cebik ±0.5 dB model gain/ripple and ±5 % feedpoint R), evidence
 ceiling B/A for CP/gain/AR measured trends with C for harness/absolute
-claims, and schema 85 additive plan. No implementation started.
+claims, and schema 85 additive plan. Implementation followed on 2026-12-15
+(schema 85).
 
 **Result (CW5 package, 2026-12-15, accepted 2026-12-15):**
 Recorded the I3RKE two-band 40/20 m constructed/tuned vertical (lower 5.1 m,
@@ -10805,9 +10804,37 @@ and inter-band coupling. No runtime, solver, schema, or numerical change.
   trap loss (ideal traps, C); ground/radials (state the radial model);
   commercial clone claim (do not use brand names as presets).
 
-### CW6 - Eggbeater / Turnstile (P3, M-L)
+### CW6 - Eggbeater / Turnstile (P3, M-L) — done 2026-12-15
 
-- **Status:** reference package accepted 2026-12-15; implementation is next.
+- **Implementation:** schema 85 adds the additive `EggbeaterParameters`
+  payload with an 84->85 migration, round-trip, and regenerated example
+  container. The model stores variant (`eggbeater`/`turnstile`), frequency,
+  height/azimuth, loop circumference, reflector controls, dipole length,
+  phase-line impedance/VF/electrical length, crossing separation, ideal source
+  ratio/phase, radius, material, and ground, with generic presets
+  `eggbeater_70cm_m2`, `eggbeater_2m_m2` (derived 28 in loop circumference),
+  and `turnstile_6m_cebik`. The canonical geometry emits two
+  orthogonal 16-segment vertical loop polygons preserving the published wire
+  length and an optional 8-radial reflector, or two crossed horizontal dipoles
+  with a lossless 70 Ω quarter-wave transmission line. The catalog and Change
+  Template routes, inline editor/dialog with variant/preset switching and
+  conditional controls, aligned-segmentation band simulation spec,
+  elevation/plan scene with dashed phase-line overlay and radial inset
+  (eggbeater elevation default; turnstile plan default), report/construction
+  builders and BOM rows, variant-aware reference-scaled/heuristic estimator,
+  family optimizer (geometry/crossing/reflector/ideal-source or phase-line/
+  radius; common objectives plus `MAX_CP_GAIN` default and
+  `MIN_AXIAL_RATIO`, with the whole-pattern skyward/horizon limitation in the
+  context note), EN/ES help/validation, evidence row/claims, and real `nec2c`
+  70 cm/2 m eggbeater and Cebik turnstile QA are implemented. The ideal 90°
+  feed produces skyward RHCP with `ideal_source_phase_deg = -90.0`; the
+  proprietary M2 harness/hub, matching sections, and feed-line loss are not
+  modeled and no absolute gain/AR or satellite-link claim is made. Solver QA
+  conditions and recorded deltas are in
+  [`spikes/eggbeater-geometry.md`](spikes/eggbeater-geometry.md). No solver
+  default or existing-family numerical reference changed.
+- **Status:** done 2026-12-15 at schema 85; 0.25.0 remains the published
+  release and the bounded post-freeze wave is closed.
 - **Goal/gap:** satellite circular-polarization family; no CP wire family
   beyond the dual-polarization Yagi.
 - **Scope/variants:** Eggbeater primary (two full-wave loops, 90 degree ideal
@@ -10951,8 +10978,13 @@ decision:
 
 ## Current baseline
 
-- Schema: **84**; container version 2 (container v1 is read-compatible).
-- Full gate: **6,611 passed, 1 skipped** on 2026-12-15 after CW5 trapped
+- Schema: **85**; container version 2 (container v1 is read-compatible).
+- Full gate: **6,745 passed, 1 skipped** on 2026-12-15 after CW6
+  eggbeater/turnstile at schema 85 (additive `EggbeaterParameters` payload and
+  84->85 migration, M2 70 cm/derived M2 2 m/Cebik turnstile presets,
+  catalog/editor/dialog/scene/reports/EN-ES help, reference-scaled/heuristic
+  estimator, family optimizer with CP/AR objectives and context limitation,
+  evidence/claims, and real `nec2c` 70 cm/2 m/turnstile QA), plus CW5 trapped
   multiband verticals at schema 84 (additive `TrappedVerticalParameters`
   payload and 83->84 migration, generic two/four-band presets,
   catalog/editor/scene/reports/EN-ES help, reference-scaled/heuristic
@@ -10960,10 +10992,10 @@ decision:
   and real `nec2c` two/four-band QA), plus the accumulated QG1–QG3, UX83, PF5,
   EV1, AQ1–AQ10, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 terminated loops,
   UX74–UX81, FD1–FD5, PF4, and earlier family work. The Windows-only console
-  check is skipped; all 31 coverage floors passed (total 89.75%, domain 91.63%,
-  persistence 95.83%, reporting 94.70%, ui 87.97%, main_window 77.21%,
-  application 91.82%, simulation 90.61%, importers 92.44%, container 92.30%);
-  the strict solver run executed 241 solver-marked tests.
+  check is skipped; all 31 coverage floors passed (total 89.79%, domain 91.67%,
+  persistence 95.86%, reporting 94.71%, ui 87.99%, main_window 77.10%,
+  application 91.84%, simulation 90.61%, importers 92.68%, container 92.30%);
+  the strict solver run executed 245 solver-marked tests.
 
 ## Historical baseline (2026-12-02)
 

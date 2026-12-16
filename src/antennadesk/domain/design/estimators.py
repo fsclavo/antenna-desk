@@ -21,6 +21,24 @@ from ..antennas.dipole import (
     DipoleOrientation,
     DipoleParameters,
 )
+from ..antennas.eggbeater import (
+    ANTENNA_TYPE_EGGBEATER,
+    CEBIK_TURNSTILE_BAND_HIGH_HZ,
+    CEBIK_TURNSTILE_BAND_LOW_HZ,
+    CEBIK_TURNSTILE_REFERENCE_HEIGHT_M,
+    CEBIK_TURNSTILE_REFERENCE_PHASE_LINE_ELECTRICAL_DEG,
+    CEBIK_TURNSTILE_REFERENCE_PHASE_LINE_IMPEDANCE_OHM,
+    CEBIK_TURNSTILE_REFERENCE_PHASE_LINE_VELOCITY_FACTOR,
+    CEBIK_TURNSTILE_REFERENCE_WIRE_RADIUS_M,
+    M2_EB144_BAND_HIGH_HZ,
+    M2_EB144_BAND_LOW_HZ,
+    M2_EB432_BAND_HIGH_HZ,
+    M2_EB432_BAND_LOW_HZ,
+    EggbeaterParameters,
+    EggbeaterPreset,
+    EggbeaterVariant,
+    eggbeater_parameters,
+)
 from ..antennas.endfed import (
     ANTENNA_TYPE_ENDFED,
     EndFedParameters,
@@ -104,6 +122,7 @@ from .estimate import Confidence, DimensionEstimate, DimensionRow, DimensionUnit
 from .formulas import (
     FOLDED_SPACING_FACTOR,
     RINGO_REFERENCE_FREQUENCY_HZ,
+    SOURCE_ANTENNA_TEST_LAB_EB432,
     SOURCE_APPLICATION_PRESET,
     SOURCE_ARRL_DIPOLE,
     SOURCE_ARRL_EFHW,
@@ -113,6 +132,7 @@ from .formulas import (
     SOURCE_CEBIK_MOXON,
     SOURCE_CEBIK_QUAGI,
     SOURCE_CEBIK_T2FD,
+    SOURCE_CEBIK_TURNSTILE_QEX,
     SOURCE_CEBIK_ZL_SPECIAL,
     SOURCE_DK7ZB_HB9CV,
     SOURCE_DL6WU_YAGI,
@@ -123,6 +143,8 @@ from .formulas import (
     SOURCE_K6SE_FLAG_PENNANT,
     SOURCE_K9AY_QST_1997,
     SOURCE_M0UKD_J_POLE,
+    SOURCE_M2_EB144_EGGBEATER,
+    SOURCE_M2_EB432_EGGBEATER,
     SOURCE_PA3A_K9AY,
     SOURCE_PA9X_EFHW,
     SOURCE_VK2ZOI_FLOWER_POT,
@@ -1238,6 +1260,164 @@ def estimate_trapped_vertical(intent: DesignIntent) -> DimensionEstimate:
     )
 
 
+def estimate_eggbeater(intent: DesignIntent) -> DimensionEstimate:
+    try:
+        variant = EggbeaterVariant(intent.eggbeater_variant)
+    except ValueError:
+        variant = EggbeaterVariant.EGGBEATER
+    frequency_hz = intent.frequency_hz
+    source_ids: tuple[str, ...]
+    assumptions: tuple[str, ...]
+    warnings = [
+        "estimator.warning.starting_point",
+        "estimator.warning.eggbeater_ideal_harness",
+    ]
+    if variant is EggbeaterVariant.TURNSTILE:
+        in_reference_band = (
+            CEBIK_TURNSTILE_BAND_LOW_HZ <= frequency_hz <= CEBIK_TURNSTILE_BAND_HIGH_HZ
+        )
+        if in_reference_band:
+            parameters = eggbeater_parameters(
+                EggbeaterPreset.TURNSTILE_6M_CEBIK,
+                frequency_hz=frequency_hz,
+                height_m=CEBIK_TURNSTILE_REFERENCE_HEIGHT_M,
+                azimuth_deg=intent.azimuth_deg,
+                wire_radius_m=CEBIK_TURNSTILE_REFERENCE_WIRE_RADIUS_M,
+                material=intent.material,
+                ground=intent.ground,
+            )
+            confidence = Confidence.REFERENCE_SCALED
+            method_id = "eggbeater.cebik_published_reference"
+            source_ids = (SOURCE_CEBIK_TURNSTILE_QEX,)
+            assumptions = (
+                "estimator.assumption.eggbeater_turnstile_published",
+                "estimator.assumption.eggbeater_ideal_feed",
+            )
+            tolerance_m = parameters.dipole_length_m * 0.02
+        else:
+            wavelength = wavelength_m(frequency_hz)
+            height_m = intent.base_height_m if intent.base_height_m > 0.0 else wavelength
+            parameters = EggbeaterParameters(
+                frequency_hz=frequency_hz,
+                variant=EggbeaterVariant.TURNSTILE,
+                height_m=height_m,
+                azimuth_deg=intent.azimuth_deg,
+                dipole_length_m=0.4775 * wavelength,
+                phase_line_impedance_ohm=CEBIK_TURNSTILE_REFERENCE_PHASE_LINE_IMPEDANCE_OHM,
+                phase_line_velocity_factor=CEBIK_TURNSTILE_REFERENCE_PHASE_LINE_VELOCITY_FACTOR,
+                phase_line_electrical_length_deg=(
+                    CEBIK_TURNSTILE_REFERENCE_PHASE_LINE_ELECTRICAL_DEG
+                ),
+                crossing_separation_m=max(
+                    0.005 * wavelength,
+                    2.0 * intent.wire_radius_m + 0.001,
+                ),
+                wire_radius_m=intent.wire_radius_m,
+                material=intent.material,
+                ground=intent.ground,
+            )
+            confidence = Confidence.HEURISTIC
+            method_id = "eggbeater.turnstile_heuristic"
+            source_ids = (SOURCE_CEBIK_TURNSTILE_QEX,)
+            assumptions = (
+                "estimator.assumption.eggbeater_turnstile_heuristic",
+                "estimator.assumption.eggbeater_ideal_feed",
+            )
+            warnings.append("estimator.warning.eggbeater_no_exact_anchor")
+            tolerance_m = parameters.dipole_length_m * 0.05
+        rows = [
+            _length_row("eggbeater.dipole_length", parameters.dipole_length_m),
+            _length_row("eggbeater.height", parameters.height_m),
+            _length_row("eggbeater.phase_line_length", parameters.phase_line_length_m),
+        ]
+        return DimensionEstimate(
+            parameters=parameters,
+            method_id=method_id,
+            confidence=confidence,
+            tolerance_m=tolerance_m,
+            source_ids=source_ids,
+            assumptions=assumptions,
+            warnings=tuple(warnings),
+            rows=tuple(rows),
+        )
+
+    in_70cm_band = M2_EB432_BAND_LOW_HZ <= frequency_hz <= M2_EB432_BAND_HIGH_HZ
+    in_2m_band = M2_EB144_BAND_LOW_HZ <= frequency_hz <= M2_EB144_BAND_HIGH_HZ
+    if in_70cm_band:
+        preset = EggbeaterPreset.EGGBEATER_70CM_M2
+        reference_scaled = True
+        source_ids = (SOURCE_M2_EB432_EGGBEATER, SOURCE_ANTENNA_TEST_LAB_EB432)
+        assumptions = (
+            "estimator.assumption.eggbeater_published_anchor",
+            "estimator.assumption.eggbeater_ideal_feed",
+        )
+        method_id = "eggbeater.published_reference_scaled"
+    elif in_2m_band:
+        preset = EggbeaterPreset.EGGBEATER_2M_M2
+        reference_scaled = False
+        source_ids = (SOURCE_M2_EB144_EGGBEATER,)
+        assumptions = (
+            "estimator.assumption.eggbeater_2m_derived",
+            "estimator.assumption.eggbeater_ideal_feed",
+        )
+        method_id = "eggbeater.derived_2m_starting_point"
+        warnings.append("estimator.warning.eggbeater_2m_derived")
+    else:
+        anchor = (
+            EggbeaterPreset.EGGBEATER_2M_M2
+            if frequency_hz < math.sqrt(M2_EB144_BAND_LOW_HZ * M2_EB432_BAND_LOW_HZ)
+            else EggbeaterPreset.EGGBEATER_70CM_M2
+        )
+        preset = anchor
+        reference_scaled = False
+        source_ids = (
+            SOURCE_M2_EB144_EGGBEATER
+            if anchor is EggbeaterPreset.EGGBEATER_2M_M2
+            else SOURCE_M2_EB432_EGGBEATER,
+        )
+        assumptions = (
+            "estimator.assumption.eggbeater_heuristic",
+            "estimator.assumption.eggbeater_ideal_feed",
+        )
+        method_id = "eggbeater.heuristic_starting_point"
+        warnings.append("estimator.warning.eggbeater_no_exact_anchor")
+    reference = eggbeater_parameters(preset)
+    scale = (
+        1.0
+        if preset.reference_band_hz[0] <= frequency_hz <= preset.reference_band_hz[1]
+        else preset.anchor_frequency_hz / frequency_hz
+    )
+    parameters = eggbeater_parameters(
+        preset,
+        frequency_hz=frequency_hz,
+        height_m=max(intent.base_height_m, reference.height_m * scale),
+        azimuth_deg=intent.azimuth_deg,
+        wire_radius_m=reference.wire_radius_m,
+        material=intent.material,
+        ground=intent.ground,
+    )
+    rows = [
+        _length_row("eggbeater.loop_circumference", parameters.loop_circumference_m),
+        _length_row("eggbeater.loop_diameter", parameters.loop_diameter_m),
+        _length_row("eggbeater.height", parameters.height_m),
+        _length_row(
+            "eggbeater.reflector_radial_length",
+            parameters.reflector_radial_length_m,
+        ),
+        _count_row("eggbeater.reflector_radials", parameters.radial_count),
+    ]
+    return DimensionEstimate(
+        parameters=parameters,
+        method_id=method_id,
+        confidence=(Confidence.REFERENCE_SCALED if reference_scaled else Confidence.HEURISTIC),
+        tolerance_m=parameters.loop_circumference_m * (0.02 if reference_scaled else 0.05),
+        source_ids=source_ids,
+        assumptions=assumptions,
+        warnings=tuple(warnings),
+        rows=tuple(rows),
+    )
+
+
 def estimate_hexbeam(intent: DesignIntent) -> DimensionEstimate:
     parameters = published_hexbeam_parameters(
         frequency_hz=intent.frequency_hz,
@@ -1285,6 +1465,7 @@ ESTIMATORS = {
     ANTENNA_TYPE_QUAGI: estimate_quagi,
     ANTENNA_TYPE_PHASED_BEAM: estimate_phased_beam,
     ANTENNA_TYPE_TERMINATED_LOOP: estimate_terminated_loop,
+    ANTENNA_TYPE_EGGBEATER: estimate_eggbeater,
     ANTENNA_TYPE_TRAPPED_VERTICAL: estimate_trapped_vertical,
     ANTENNA_TYPE_YAGI: estimate_yagi,
     ANTENNA_TYPE_MOXON: estimate_moxon,

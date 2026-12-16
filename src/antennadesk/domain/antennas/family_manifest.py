@@ -30,6 +30,7 @@ from .dual_polarization_yagi import (
     ANTENNA_TYPE_DUAL_POLARIZATION_YAGI,
     DualPolarizationYagiParameters,
 )
+from .eggbeater import ANTENNA_TYPE_EGGBEATER, EggbeaterParameters
 from .endfed import ANTENNA_TYPE_ENDFED, EndFedParameters
 from .fan_dipole import ANTENNA_TYPE_FAN_DIPOLE, FanDipoleParameters
 from .flower_pot import ANTENNA_TYPE_FLOWER_POT, FlowerPotParameters
@@ -389,6 +390,11 @@ FAMILY_METADATA: dict[type[object], FamilyMetadata] = {
         ANTENNA_TYPE_TRAPPED_VERTICAL,
         AntennaFamily.VERTICAL,
         "trapped_vertical",
+    ),
+    EggbeaterParameters: FamilyMetadata(
+        ANTENNA_TYPE_EGGBEATER,
+        AntennaFamily.VERTICAL,
+        "eggbeater",
     ),
     CustomAntennaParameters: FamilyMetadata(
         ANTENNA_TYPE_CUSTOM,

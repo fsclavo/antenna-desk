@@ -1398,3 +1398,36 @@ def test_trapped_vertical_presets_use_the_inline_editor(window: MainWindow) -> N
     assert len(window._project.designs[0].antenna.loads) == 1
     assert window._optimize_action.isEnabled() is True
     window._dirty = False
+
+
+def test_eggbeater_presets_use_the_inline_editor(window: MainWindow) -> None:
+    from main_window_support import use_parameters
+
+    from antennadesk.domain.antennas.eggbeater import (
+        EggbeaterPreset,
+        EggbeaterVariant,
+        eggbeater_parameters,
+    )
+
+    for preset, wire_count, line_count in (
+        (EggbeaterPreset.EGGBEATER_70CM_M2, 40, 0),
+        (EggbeaterPreset.TURNSTILE_6M_CEBIK, 2, 1),
+    ):
+        parameters = eggbeater_parameters(preset)
+        use_parameters(window, parameters)
+        assert window._project is not None
+        assert window._project.designs[0].antenna_type == "eggbeater"
+        assert window._design_stack.currentWidget() is window._eggbeater_scroll
+        restored = window._eggbeater_form.parameters()
+        assert restored.variant is parameters.variant
+        assert restored.frequency_hz == pytest.approx(parameters.frequency_hz, abs=1e3)
+        assert len(window._project.designs[0].antenna.wires) == wire_count
+        assert len(window._project.designs[0].antenna.transmission_lines) == line_count
+        assert window._optimize_action.isEnabled() is True
+        if parameters.variant is EggbeaterVariant.TURNSTILE:
+            assert restored.dipole_length_m == pytest.approx(parameters.dipole_length_m, abs=0.002)
+        else:
+            assert restored.loop_circumference_m == pytest.approx(
+                parameters.loop_circumference_m, abs=0.002
+            )
+        window._dirty = False

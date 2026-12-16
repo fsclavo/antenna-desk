@@ -17,6 +17,7 @@ from .discone import DisconeParameters
 from .dual_polarization_yagi import (
     DualPolarizationYagiParameters,
 )
+from .eggbeater import EggbeaterParameters
 from .endfed import EndFedParameters
 from .family_manifest import antenna_type_for_parameters
 from .fan_dipole import FanDipoleParameters
@@ -92,6 +93,7 @@ AntennaDesignParameters = (
     | TrapDipoleParameters
     | TrapYagiParameters
     | TerminatedLoopParameters
+    | EggbeaterParameters
     | TrappedVerticalParameters
     | ZeppParameters
     | CustomAntennaParameters
@@ -145,7 +147,13 @@ def primary_dimension_m(parameters: AntennaDesignParameters) -> float:
     if isinstance(parameters, QuagiParameters):
         raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
     if isinstance(
-        parameters, (PhasedBeamParameters, TerminatedLoopParameters, TrappedVerticalParameters)
+        parameters,
+        (
+            PhasedBeamParameters,
+            TerminatedLoopParameters,
+            TrappedVerticalParameters,
+            EggbeaterParameters,
+        ),
     ):
         raise TypeError(f"antenna has no single primary dimension: {type(parameters)!r}")
     if isinstance(parameters, FoldedDipoleParameters):

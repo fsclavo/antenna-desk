@@ -12,6 +12,10 @@ from antennadesk.domain.antennas.beverage import beverage_parameters
 from antennadesk.domain.antennas.biquad import BiquadKind, biquad_parameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterPreset,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters, FanElement
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -263,6 +267,16 @@ def _trapped_vertical(frequency_hz: float) -> object:
     return trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20)
 
 
+def _eggbeater(frequency_hz: float) -> object:
+    del frequency_hz
+    return eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+
+
+def _turnstile(frequency_hz: float) -> object:
+    del frequency_hz
+    return eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK)
+
+
 def _terminated_loop(frequency_hz: float) -> object:
     return terminated_loop_parameters(
         TerminatedLoopPreset.K9AY_160M,
@@ -420,6 +434,8 @@ _BUILDERS: tuple[tuple[str, Callable[[float], object]], ...] = (
     ("loaded_dipole", _loaded_dipole),
     ("phased_beam", _phased_beam),
     ("terminated_loop", _terminated_loop),
+    ("eggbeater", _eggbeater),
+    ("turnstile", _turnstile),
     ("trapped_vertical", _trapped_vertical),
     ("phased_vertical", _phased_vertical),
     ("endfed", _endfed),

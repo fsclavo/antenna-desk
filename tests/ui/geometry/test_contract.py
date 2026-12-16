@@ -23,6 +23,10 @@ from antennadesk.domain.antennas.cobweb import CobwebParameters
 from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.discone import discone_parameters
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterPreset,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.endfed import (
     EndFedParameters,
     is_model_only_wire,
@@ -782,6 +786,40 @@ def _cases() -> tuple[FamilyCase, ...]:
             ),
         ),
         FamilyCase(
+            "eggbeater_70cm",
+            eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2),
+            "eggbeater",
+            40,
+            GeometryViewMode.ELEVATION,
+            (
+                "Eggbeater / Turnstile",
+                "variant Eggbeater",
+                "frequency (mhz) 432.000 MHz",
+                "height 2.00 m",
+                "top height 2.24 m",
+                "crossing separation 0.005 m",
+                "loop wire length 0.74 m",
+                "loop diameter 0.24 m",
+                "radials 8 x 0.23 m",
+            ),
+        ),
+        FamilyCase(
+            "turnstile_6m",
+            eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK),
+            "eggbeater",
+            2,
+            GeometryViewMode.PLAN,
+            (
+                "Eggbeater / Turnstile",
+                "variant Turnstile",
+                "frequency (mhz) 50.500 MHz",
+                "height 5.94 m",
+                "crossing separation 0.030 m",
+                "dipole length 2.83 m",
+                "phase-line electrical length 90° / 70 Ω",
+            ),
+        ),
+        FamilyCase(
             "beverage",
             beverage_parameters(frequency_hz=7_100_000.0, length_m=42.0),
             "beverage",
@@ -979,6 +1017,44 @@ def test_construction_view_uses_the_family_principal_plane() -> None:
     assert construction_view(yagi.to_antenna(), antenna_type="yagi") is GeometryViewMode.PLAN
     assert construction_view(quad.to_antenna(), antenna_type="quad_beam") is GeometryViewMode.PLAN
     assert construction_view(quagi.to_antenna(), antenna_type="quagi") is GeometryViewMode.PLAN
+    eggbeater = eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+    turnstile = eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK)
+    assert (
+        construction_view(eggbeater.to_antenna(), antenna_type="eggbeater")
+        is GeometryViewMode.ELEVATION
+    )
+    assert (
+        construction_view(turnstile.to_antenna(), antenna_type="eggbeater") is GeometryViewMode.PLAN
+    )
+
+
+@pytest.mark.parametrize(
+    "parameters",
+    [
+        eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2),
+        eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK),
+    ],
+    ids=["eggbeater", "turnstile"],
+)
+def test_eggbeater_family_construction_view_does_not_collapse_a_wire(
+    parameters: object,
+) -> None:
+    model = parameters.to_antenna()
+    view = construction_view(model, antenna_type="eggbeater")
+    scene = build_scene(
+        model,
+        antenna_type="eggbeater",
+        parameters=parameters,
+        display_name=None,
+        mode=view,
+        translator=TRANSLATOR,
+        unit_system=UnitSystem.METRIC,
+    )
+
+    wire_polylines = [polyline for polyline in scene.polylines if polyline.role == "wire"]
+    assert len(wire_polylines) == len(model.wires)
+    for polyline in wire_polylines:
+        assert polyline.points[0] != polyline.points[-1]
 
 
 @pytest.mark.parametrize("case", list(CASES), ids=lambda case: case.name)
@@ -989,6 +1065,27 @@ def test_family_layout_is_inside_safe_area_without_label_overlap(
     del qtbot
     scene = _scene(case, GeometryViewMode.ELEVATION)
     safe, placed = _layout(scene, 900, 450)
+
+    for index, first in enumerate(placed):
+        assert safe.contains(first.text_rect)
+        for second in placed[index + 1 :]:
+            assert not first.text_rect.intersects(second.text_rect)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [case for case in CASES if case.name in {"eggbeater_70cm", "turnstile_6m"}],
+    ids=lambda case: case.name,
+)
+@pytest.mark.parametrize("mode", [GeometryViewMode.ELEVATION, GeometryViewMode.PLAN])
+def test_eggbeater_family_layout_fits_minimum_size(
+    qtbot: QtBot,
+    case: FamilyCase,
+    mode: GeometryViewMode,
+) -> None:
+    del qtbot
+    scene = _scene(case, mode)
+    safe, placed = _layout(scene, 360, 240)
 
     for index, first in enumerate(placed):
         assert safe.contains(first.text_rect)
@@ -1054,6 +1151,7 @@ def test_every_domain_antenna_type_has_a_presentation_family() -> None:
         cobweb,
         custom,
         dipole,
+        eggbeater,
         endfed,
         fan_dipole,
         flower_pot,
@@ -1080,6 +1178,7 @@ def test_every_domain_antenna_type_has_a_presentation_family() -> None:
         cobweb,
         custom,
         dipole,
+        eggbeater,
         endfed,
         fan_dipole,
         flower_pot,

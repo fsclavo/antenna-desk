@@ -49,6 +49,14 @@ from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationMode,
     DualPolarizationYagiParameters,
 )
+from ..domain.antennas.eggbeater import (
+    ANTENNA_TYPE_EGGBEATER,
+    EGGBEATER_DEFAULT_CROSSING_SEPARATION_M,
+    EGGBEATER_DEFAULT_REFLECTOR_WIRE_RADIUS_M,
+    EGGBEATER_DEFAULT_WIRE_RADIUS_M,
+    EggbeaterParameters,
+    EggbeaterVariant,
+)
 from ..domain.antennas.endfed import (
     ANTENNA_TYPE_ENDFED,
     EndFedParameters,
@@ -758,6 +766,36 @@ class TerminatedLoopParametersPayload(StrictModel):
     ground: GroundPayload
 
 
+class EggbeaterParametersPayload(StrictModel):
+    variant: EggbeaterVariant
+    frequency_hz: float = Field(gt=0.0)
+    height_m: float = Field(default=2.0, ge=0.0)
+    azimuth_deg: float = Field(default=0.0, ge=0.0, lt=360.0)
+    loop_circumference_m: float = Field(default=0.739775, gt=0.0)
+    reflector_enabled: bool = False
+    reflector_radial_count: int = Field(default=8, ge=1, le=32)
+    reflector_radial_length_m: float = Field(default=0.2286, ge=0.0)
+    reflector_spacing_m: float = Field(default=0.0889, ge=0.0)
+    reflector_wire_radius_m: float = Field(
+        default=EGGBEATER_DEFAULT_REFLECTOR_WIRE_RADIUS_M,
+        gt=0.0,
+    )
+    reflector_azimuth_deg: float = Field(default=22.5, ge=0.0, lt=360.0)
+    dipole_length_m: float = Field(default=2.83464, gt=0.0)
+    phase_line_impedance_ohm: float = Field(default=70.0, gt=0.0)
+    phase_line_velocity_factor: float = Field(default=1.0, gt=0.0, le=1.0)
+    phase_line_electrical_length_deg: float = Field(default=90.0, gt=0.0, lt=360.0)
+    crossing_separation_m: float = Field(
+        default=EGGBEATER_DEFAULT_CROSSING_SEPARATION_M,
+        gt=0.0,
+    )
+    ideal_source_amplitude_ratio: float = Field(default=1.0, gt=0.0)
+    ideal_source_phase_deg: float = -90.0
+    wire_radius_m: float = Field(default=EGGBEATER_DEFAULT_WIRE_RADIUS_M, gt=0.0)
+    material: MaterialPayload
+    ground: GroundPayload
+
+
 class TrappedVerticalTrapPayload(StrictModel):
     position_m: float = Field(gt=0.0)
     inductance_h: float = Field(gt=0.0)
@@ -1443,6 +1481,7 @@ ParameterPayload = (
     | QuagiParametersPayload
     | PhasedBeamParametersPayload
     | TerminatedLoopParametersPayload
+    | EggbeaterParametersPayload
     | TrappedVerticalParametersPayload
     | JPoleParametersPayload
     | RingoParametersPayload
@@ -2274,6 +2313,34 @@ def _terminated_loop_parameters_from_domain(
         termination_resistance_ohm=value.termination_resistance_ohm,
         termination_reactance_ohm=value.termination_reactance_ohm,
         transformer_ratio=value.transformer_ratio,
+        wire_radius_m=value.wire_radius_m,
+        material=_material_from_domain(value.material),
+        ground=_ground_from_domain(value.ground),
+    )
+
+
+def _eggbeater_parameters_from_domain(
+    value: EggbeaterParameters,
+) -> EggbeaterParametersPayload:
+    return EggbeaterParametersPayload(
+        variant=value.variant,
+        frequency_hz=value.frequency_hz,
+        height_m=value.height_m,
+        azimuth_deg=value.azimuth_deg,
+        loop_circumference_m=value.loop_circumference_m,
+        reflector_enabled=value.reflector_enabled,
+        reflector_radial_count=value.reflector_radial_count,
+        reflector_radial_length_m=value.reflector_radial_length_m,
+        reflector_spacing_m=value.reflector_spacing_m,
+        reflector_wire_radius_m=value.reflector_wire_radius_m,
+        reflector_azimuth_deg=value.reflector_azimuth_deg,
+        dipole_length_m=value.dipole_length_m,
+        phase_line_impedance_ohm=value.phase_line_impedance_ohm,
+        phase_line_velocity_factor=value.phase_line_velocity_factor,
+        phase_line_electrical_length_deg=value.phase_line_electrical_length_deg,
+        crossing_separation_m=value.crossing_separation_m,
+        ideal_source_amplitude_ratio=value.ideal_source_amplitude_ratio,
+        ideal_source_phase_deg=value.ideal_source_phase_deg,
         wire_radius_m=value.wire_radius_m,
         material=_material_from_domain(value.material),
         ground=_ground_from_domain(value.ground),
@@ -3778,6 +3845,34 @@ def _terminated_loop_parameters_to_domain(
     )
 
 
+def _eggbeater_parameters_to_domain(
+    value: EggbeaterParametersPayload,
+) -> EggbeaterParameters:
+    return EggbeaterParameters(
+        variant=value.variant,
+        frequency_hz=value.frequency_hz,
+        height_m=value.height_m,
+        azimuth_deg=value.azimuth_deg,
+        loop_circumference_m=value.loop_circumference_m,
+        reflector_enabled=value.reflector_enabled,
+        reflector_radial_count=value.reflector_radial_count,
+        reflector_radial_length_m=value.reflector_radial_length_m,
+        reflector_spacing_m=value.reflector_spacing_m,
+        reflector_wire_radius_m=value.reflector_wire_radius_m,
+        reflector_azimuth_deg=value.reflector_azimuth_deg,
+        dipole_length_m=value.dipole_length_m,
+        phase_line_impedance_ohm=value.phase_line_impedance_ohm,
+        phase_line_velocity_factor=value.phase_line_velocity_factor,
+        phase_line_electrical_length_deg=value.phase_line_electrical_length_deg,
+        crossing_separation_m=value.crossing_separation_m,
+        ideal_source_amplitude_ratio=value.ideal_source_amplitude_ratio,
+        ideal_source_phase_deg=value.ideal_source_phase_deg,
+        wire_radius_m=value.wire_radius_m,
+        material=_material_to_domain(value.material),
+        ground=_ground_to_domain(value.ground),
+    )
+
+
 def _trapped_vertical_parameters_to_domain(
     value: TrappedVerticalParametersPayload,
 ) -> TrappedVerticalParameters:
@@ -4406,6 +4501,15 @@ _PARAMETER_PAYLOAD_REGISTRATIONS: tuple[_ParameterPayloadRegistration, ...] = (
         _terminated_loop_parameters_from_domain,
         lambda payload, _antenna_type: _terminated_loop_parameters_to_domain(payload),
         _constant_antenna_type(ANTENNA_TYPE_TERMINATED_LOOP),
+    ),
+    _variant_registration(
+        EggbeaterParameters,
+        EggbeaterParametersPayload,
+        "eggbeater",
+        (ANTENNA_TYPE_EGGBEATER,),
+        _eggbeater_parameters_from_domain,
+        lambda payload, _antenna_type: _eggbeater_parameters_to_domain(payload),
+        _constant_antenna_type(ANTENNA_TYPE_EGGBEATER),
     ),
     _variant_registration(
         TrappedVerticalParameters,

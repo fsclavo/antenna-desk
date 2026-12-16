@@ -15,6 +15,7 @@ from ..antennas.cobweb import CobwebParameters
 from ..antennas.custom import CustomAntennaParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
+from ..antennas.eggbeater import EggbeaterParameters
 from ..antennas.feed_connection import FeedBalance
 from ..antennas.flower_pot import FlowerPotParameters
 from ..antennas.folded_dipole import FoldedDipoleParameters
@@ -59,6 +60,7 @@ _BALANCED_TYPES = (
     TransmissionLineDoubletParameters,
     TrapDipoleParameters,
     TrapYagiParameters,
+    EggbeaterParameters,
     YagiParameters,
     ZeppParameters,
 )

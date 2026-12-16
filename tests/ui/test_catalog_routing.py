@@ -19,6 +19,10 @@ from antennadesk.domain.antennas.discone import discone_parameters
 from antennadesk.domain.antennas.dual_polarization_yagi import (
     dual_polarization_yagi_parameters,
 )
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterPreset,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.endfed import (
     EndFedParameters,
     EndFedPreset,
@@ -293,6 +297,7 @@ def _parameters_for(key: str) -> object:
         "discone": discone_parameters(),
         "trap_yagi": trap_yagi_parameters(),
         "trapped_vertical": trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20),
+        "eggbeater": eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2),
         "hexbeam": published_hexbeam_parameters(),
         "phased_vertical": phased_vertical_parameters(),
         "quad_beam": quad_beam_parameters(),

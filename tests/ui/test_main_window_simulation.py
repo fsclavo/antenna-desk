@@ -1166,3 +1166,30 @@ def test_trapped_vertical_simulation_spec_covers_all_declared_bands(
     segments = dict(spec.segmentation.wire_segments)
     assert TRAPPED_VERTICAL_RADIATOR_ID in segments
     assert spec.far_field.enabled is True
+
+
+def test_eggbeater_and_turnstile_simulation_specs_cover_the_bands(
+    window: MainWindow,
+) -> None:
+    from antennadesk.domain.antennas.eggbeater import (
+        EggbeaterPreset,
+        eggbeater_parameters,
+    )
+
+    eggbeater = eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+    egg_spec = window._typed_simulation_spec(eggbeater)
+    assert egg_spec.frequency_plan.start_hz == pytest.approx(432_000_000.0 * 0.95)
+    assert egg_spec.frequency_plan.stop_hz == pytest.approx(432_000_000.0 * 1.05)
+    assert egg_spec.far_field.enabled is True
+    assert egg_spec.segmentation.wire_segments is not None
+    assert len(dict(egg_spec.segmentation.wire_segments)) == 40
+
+    turnstile = eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK)
+    turnstile_spec = window._typed_simulation_spec(turnstile)
+    assert turnstile_spec.frequency_plan.start_hz == pytest.approx(50_500_000.0 * 0.95)
+    assert turnstile_spec.frequency_plan.stop_hz == pytest.approx(50_500_000.0 * 1.05)
+    assert turnstile_spec.segmentation.wire_segments is not None
+    assert set(dict(turnstile_spec.segmentation.wire_segments)) == {
+        "eggbeater-dipole-1",
+        "eggbeater-dipole-2",
+    }

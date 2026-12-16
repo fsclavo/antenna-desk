@@ -16,6 +16,7 @@ from ..antennas.cobweb import CobwebParameters
 from ..antennas.design import AntennaDesignParameters
 from ..antennas.dipole import DipoleParameters
 from ..antennas.discone import DisconeParameters
+from ..antennas.eggbeater import EggbeaterParameters
 from ..antennas.endfed import EndFedParameters
 from ..antennas.fan_dipole import FanDipoleParameters
 from ..antennas.feed_connection import (
@@ -266,6 +267,17 @@ def _facts(
             "Parallel LC traps are ideal loads; commercial base matching, "
             "trap Q/loss, choke, and mast coupling are not modeled"
         )
+    if isinstance(parameters, EggbeaterParameters):
+        if parameters.is_turnstile:
+            not_modeled.append(
+                "The 70 Ω quarter-wave phase line is lossless; the 1:1 balun, "
+                "matching section, and feed line are idealized"
+            )
+        else:
+            not_modeled.append(
+                "The two-loop 90° quadrature feed is an ideal source pair; the "
+                "proprietary commercial balun/phasing harness and loss are not modeled"
+            )
     if topology is FeedTopology.UNKNOWN:
         not_modeled.append("The physical center/shield assignment is not classified")
     return tuple(modeled), tuple(recorded), tuple(recommended), tuple(not_modeled)
@@ -465,6 +477,27 @@ def _classify(
             _center_terminals(model),
             "Phase line to the rear element; 0.13 λ RG-83 matching section and "
             "feed line not modeled",
+            None,
+            None,
+        )
+
+    if isinstance(parameters, EggbeaterParameters):
+        if parameters.is_turnstile:
+            return (
+                FeedTopology.CENTER_FED_DIPOLE,
+                FeedInterface.CURRENT_BALUN if current_balun else FeedInterface.DIRECT_COAX,
+                _center_terminals(model),
+                "Ideal 70 Ω quarter-wave phase line to the second dipole; "
+                "1:1 balun and matching section not modeled",
+                None,
+                None,
+            )
+        return (
+            FeedTopology.MULTI_PORT,
+            FeedInterface.MULTI_PORT,
+            _center_terminals(model),
+            "Ideal 90° source pair for the two crossed loops; proprietary "
+            "balun/phasing harness not modeled",
             None,
             None,
         )

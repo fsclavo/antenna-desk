@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..domain.antennas.eggbeater import EggbeaterParameters
 from ..domain.antennas.flower_pot import FlowerPotParameters
 from ..domain.antennas.load import ParallelLoad, SeriesLoad
 from ..domain.antennas.phased_beam import PhasedBeamParameters
@@ -179,6 +180,37 @@ def hardware_bom_items(
                 ),
             ]
             if isinstance(parameters, PhasedBeamParameters) and parameters.is_zl_special
+            else []
+        ),
+        *(
+            [
+                HardwareBomRow(
+                    key="feed_harness",
+                    label="Eggbeater quadrature feed (ideal)",
+                    quantity="1",
+                    unit="pcs",
+                    note=(
+                        "90° ideal source pair, amplitude "
+                        f"x{parameters.ideal_source_amplitude_ratio:.3f}; "
+                        "proprietary balun/phasing harness not modeled"
+                    ),
+                ),
+            ]
+            if isinstance(parameters, EggbeaterParameters) and parameters.is_eggbeater
+            else [
+                HardwareBomRow(
+                    key="phase_line",
+                    label="Turnstile phase line",
+                    quantity=f"{parameters.phase_line_length_m:.2f}",
+                    unit="m",
+                    note=(
+                        f"{parameters.phase_line_impedance_ohm:g} Ω, "
+                        f"VF {parameters.phase_line_velocity_factor:g}, "
+                        f"{parameters.phase_line_electrical_length_deg:g}° electrical"
+                    ),
+                ),
+            ]
+            if isinstance(parameters, EggbeaterParameters) and parameters.is_turnstile
             else []
         ),
         *(

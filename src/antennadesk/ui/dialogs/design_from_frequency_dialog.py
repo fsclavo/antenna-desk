@@ -28,6 +28,7 @@ from ...application.use_cases.estimate_antenna_dimensions import (
 )
 from ...domain.antennas.design import AntennaDesignParameters, antenna_type_for
 from ...domain.antennas.dipole import DipoleOrientation, DipoleParameters
+from ...domain.antennas.eggbeater import EggbeaterParameters, EggbeaterVariant
 from ...domain.antennas.endfed import EndFedParameters
 from ...domain.antennas.fan_dipole import FanDipoleParameters
 from ...domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -137,6 +138,7 @@ class DesignFromFrequencyDialog(QDialog):
         ground: GroundModel = FREE_SPACE
         terminated_loop_variant = "k9ay"
         trapped_vertical_bands: tuple[float, ...] = ()
+        eggbeater_variant = EggbeaterVariant.EGGBEATER.value
 
         if isinstance(parameters := initial_parameters, DipoleParameters) or isinstance(
             parameters, FoldedDipoleParameters
@@ -200,6 +202,10 @@ class DesignFromFrequencyDialog(QDialog):
             height_m = parameters.top_height_m
             base_height_m = parameters.base_height_m
             trapped_vertical_bands = parameters.band_frequencies_hz
+        elif isinstance(parameters, EggbeaterParameters):
+            height_m = parameters.top_height_m
+            base_height_m = parameters.height_m
+            eggbeater_variant = parameters.variant.value
         if hasattr(initial_parameters, "azimuth_deg"):
             azimuth_deg = initial_parameters.azimuth_deg
         if hasattr(initial_parameters, "wire_radius_m"):
@@ -317,6 +323,12 @@ class DesignFromFrequencyDialog(QDialog):
             or bands_placeholder
         )
 
+        self._eggbeater_variant = QComboBox(self)
+        for variant in EggbeaterVariant:
+            self._eggbeater_variant.addItem("", variant.value)
+        variant_index = self._eggbeater_variant.findData(eggbeater_variant)
+        self._eggbeater_variant.setCurrentIndex(max(variant_index, 0))
+
         self._radial_count = QSpinBox(self)
         self._radial_count.setRange(0, 128)
         self._radial_count.setValue(radial_count)
@@ -356,6 +368,11 @@ class DesignFromFrequencyDialog(QDialog):
             "trapped_vertical_bands",
             "trapped_vertical.bands",
             self._trapped_vertical_bands,
+        )
+        self._add_row(
+            "eggbeater_variant",
+            "eggbeater.variant",
+            self._eggbeater_variant,
         )
         self._add_row("radial_count", "vertical.radial_count", self._radial_count)
         self._add_row("yagi_elements", "geometry.elements", self._yagi_elements)
@@ -431,6 +448,7 @@ class DesignFromFrequencyDialog(QDialog):
             self._included_angle.valueChanged,
             self._fan_bands.textChanged,
             self._trapped_vertical_bands.textChanged,
+            self._eggbeater_variant.currentIndexChanged,
             self._radial_count.valueChanged,
             self._yagi_elements.valueChanged,
             self._quad_beam_elements.valueChanged,
@@ -479,6 +497,8 @@ class DesignFromFrequencyDialog(QDialog):
             visible.add("fan_bands")
         if family == "trapped_vertical":
             visible.add("trapped_vertical_bands")
+        if family == "eggbeater":
+            visible.update({"height", "base_height", "eggbeater_variant"})
         if family == "endfed":
             visible.update({"height", "end_height"})
         if family == "folded_dipole":
@@ -538,6 +558,7 @@ class DesignFromFrequencyDialog(QDialog):
             if not trapped_bands:
                 raise ValueError(self._translator.t("design_from_frequency.invalid_bands"))
             trapped_vertical_bands = trapped_bands
+        eggbeater_variant_value = str(self._eggbeater_variant.currentData() or "eggbeater")
         orientation = DipoleOrientation(str(self._orientation.currentData()))
         vertical_folded = family == "folded_dipole" and orientation is DipoleOrientation.VERTICAL
         return DesignIntent(
@@ -569,6 +590,7 @@ class DesignFromFrequencyDialog(QDialog):
             quad_beam_elements=self._quad_beam_elements.value(),
             terminated_loop_variant=self._terminated_loop_variant,
             trapped_vertical_bands_hz=trapped_vertical_bands,
+            eggbeater_variant=eggbeater_variant_value,
             highest_frequency_hz=(
                 self._highest_frequency.value() * 1_000_000.0 if family == "t2fd" else None
             ),
@@ -693,6 +715,12 @@ class DesignFromFrequencyDialog(QDialog):
         self._vertical_form.setItemText(2, "5/8 λ")
         self._j_pole_variant.setItemText(0, self._translator.t("catalog.j_pole"))
         self._j_pole_variant.setItemText(1, self._translator.t("catalog.slim_jim"))
+        for index in range(self._eggbeater_variant.count()):
+            variant = EggbeaterVariant(str(self._eggbeater_variant.itemData(index)))
+            self._eggbeater_variant.setItemText(
+                index,
+                self._translator.t(variant.label_key),
+            )
         self._template_hint.setText(
             self._translator.t("design_from_frequency.current_template_hint")
         )

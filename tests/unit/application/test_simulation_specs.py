@@ -27,6 +27,10 @@ from antennadesk.domain.antennas.dual_polarization_yagi import (
     DualPolarizationMode,
     dual_polarization_yagi_parameters,
 )
+from antennadesk.domain.antennas.eggbeater import (
+    EggbeaterPreset,
+    eggbeater_parameters,
+)
 from antennadesk.domain.antennas.fan_dipole import FanDipoleParameters, FanElement
 from antennadesk.domain.antennas.feed import FeedPoint
 from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
@@ -253,6 +257,29 @@ def test_trapped_vertical_spec_spans_declared_bands_and_aligns_the_trap() -> Non
     )
 
 
+def test_eggbeater_and_turnstile_specs_cover_the_band_and_align_sources() -> None:
+    eggbeater = eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2)
+    egg_spec = build_typed_family_simulation_spec(eggbeater)
+    assert egg_spec.frequency_plan.start_hz == pytest.approx(432_000_000.0 * 0.95)
+    assert egg_spec.frequency_plan.stop_hz == pytest.approx(432_000_000.0 * 1.05)
+    assert egg_spec.far_field.enabled is True
+    assert egg_spec.segmentation.wire_segments is not None
+    egg_segments = dict(egg_spec.segmentation.wire_segments)
+    assert len(egg_segments) == 40
+    assert all(count >= 3 for count in egg_segments.values())
+    assert egg_segments["eggbeater-loop-feed-1"] % 2 == 1
+    assert egg_segments["eggbeater-loop-feed-2"] % 2 == 1
+
+    turnstile = eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK)
+    turnstile_spec = build_typed_family_simulation_spec(turnstile)
+    assert turnstile_spec.frequency_plan.start_hz == pytest.approx(50_500_000.0 * 0.95)
+    assert turnstile_spec.frequency_plan.stop_hz == pytest.approx(50_500_000.0 * 1.05)
+    assert turnstile_spec.segmentation.wire_segments is not None
+    turnstile_segments = dict(turnstile_spec.segmentation.wire_segments)
+    assert set(turnstile_segments) == {"eggbeater-dipole-1", "eggbeater-dipole-2"}
+    assert all(count % 2 == 1 for count in turnstile_segments.values())
+
+
 def test_hexbeam_active_band_selects_the_band_center() -> None:
     parameters = published_hexbeam_multiband_parameters()
     active = parameters.resolved_bands[-1]
@@ -354,6 +381,8 @@ def _every_typed_family_parameters() -> list[AntennaDesignParameters]:
         phased_beam_parameters(),
         terminated_loop_parameters(),
         trapped_vertical_parameters(TrappedVerticalPreset.TWO_BAND_40_20),
+        eggbeater_parameters(EggbeaterPreset.EGGBEATER_70CM_M2),
+        eggbeater_parameters(EggbeaterPreset.TURNSTILE_6M_CEBIK),
         cebik_10m_log_periodic_parameters(),
         discone_parameters(),
         trap_yagi_parameters(),

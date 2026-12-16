@@ -18,6 +18,7 @@ from antennadesk.domain.antennas.biquad import (
 from antennadesk.domain.antennas.custom import ANTENNA_TYPE_CUSTOM
 from antennadesk.domain.antennas.dipole import ANTENNA_TYPE_WIRE_DIPOLE
 from antennadesk.domain.antennas.discone import ANTENNA_TYPE_DISCONE
+from antennadesk.domain.antennas.eggbeater import ANTENNA_TYPE_EGGBEATER
 from antennadesk.domain.antennas.endfed import ANTENNA_TYPE_ENDFED
 from antennadesk.domain.antennas.fan_dipole import ANTENNA_TYPE_FAN_DIPOLE
 from antennadesk.domain.antennas.flower_pot import ANTENNA_TYPE_FLOWER_POT
@@ -98,6 +99,7 @@ DECLARED_TYPES = (
     ANTENNA_TYPE_ZS6BKW,
     ANTENNA_TYPE_ZEPP,
     ANTENNA_TYPE_TERMINATED_LOOP,
+    ANTENNA_TYPE_EGGBEATER,
     ANTENNA_TYPE_TRAPPED_VERTICAL,
     ANTENNA_TYPE_CUSTOM,
 )

@@ -151,6 +151,7 @@ from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationYagiParameters,
 )
+from ..domain.antennas.eggbeater import EggbeaterParameters
 from ..domain.antennas.endfed import (
     EndFedParameters,
     EndFedPreset,
@@ -385,6 +386,7 @@ from .widgets.cobweb_form import CobwebForm
 from .widgets.dipole_form import DipoleForm
 from .widgets.discone_form import DisconeForm
 from .widgets.dual_polarization_yagi_form import DualPolarizationYagiForm
+from .widgets.eggbeater_form import EggbeaterForm
 from .widgets.endfed_form import EndFedForm
 from .widgets.fan_dipole_form import FanDipoleForm
 from .widgets.feed_matching_summary import FeedMatchingSummary
@@ -1092,6 +1094,18 @@ class MainWindow(QMainWindow):
         self._terminated_loop_scroll.setMinimumWidth(340)
         self._terminated_loop_scroll.setMaximumWidth(520)
 
+        self._eggbeater_form = EggbeaterForm(
+            self._translator,
+            self._unit_system,
+            parent=self,
+        )
+        self._eggbeater_form.changed.connect(self._on_form_changed)
+        self._eggbeater_scroll = QScrollArea(self)
+        self._eggbeater_scroll.setWidgetResizable(True)
+        self._eggbeater_scroll.setWidget(self._eggbeater_form)
+        self._eggbeater_scroll.setMinimumWidth(340)
+        self._eggbeater_scroll.setMaximumWidth(520)
+
         self._trapped_vertical_form = TrappedVerticalForm(
             self._translator,
             self._unit_system,
@@ -1301,6 +1315,11 @@ class MainWindow(QMainWindow):
                 self._trapped_vertical_form,
                 base_max_width=560,
             ),
+            form_panel(
+                self._eggbeater_scroll,
+                self._eggbeater_form,
+                base_max_width=520,
+            ),
         )
         self._form_panels = panels
         self._form_registry: dict[type[AntennaDesignParameters], FormPanel] = {
@@ -1340,6 +1359,7 @@ class MainWindow(QMainWindow):
             PhasedBeamParameters: panels[31],
             TerminatedLoopParameters: panels[32],
             TrappedVerticalParameters: panels[33],
+            EggbeaterParameters: panels[34],
         }
         self._update_form_panel_widths()
         self._form_bindings = self._build_form_bindings()
@@ -4053,6 +4073,12 @@ class MainWindow(QMainWindow):
                 frequency_plan=frequency_plan,
                 pattern_frequencies_hz=(),
             )
+        if isinstance(design.parameters, EggbeaterParameters):
+            return replace(
+                spec,
+                frequency_plan=frequency_plan,
+                pattern_frequencies_hz=(),
+            )
         segmentation = SegmentationPolicy(min_segments_per_wire=3)
         if isinstance(design.parameters, CustomAntennaParameters) and (
             design.parameters.generator_id in {"g5rv", "zs6bkw"}
@@ -4274,7 +4300,10 @@ class MainWindow(QMainWindow):
                     ),
                     timeout_s=float(self._solver_timeout.value()),
                 )
-            elif isinstance(design.parameters, TrappedVerticalParameters):
+            elif isinstance(
+                design.parameters,
+                (TrappedVerticalParameters, EggbeaterParameters),
+            ):
                 spec = replace(
                     self._typed_simulation_spec(design.parameters),
                     frequency_plan=selection.frequency_plan,
@@ -4760,6 +4789,8 @@ class MainWindow(QMainWindow):
             self._terminated_loop_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, TrappedVerticalParameters):
             self._trapped_vertical_form.mark_starting_dimensions_pristine()
+        elif isinstance(parameters, EggbeaterParameters):
+            self._eggbeater_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, HexbeamParameters):
             self._hexbeam_form.mark_starting_dimensions_pristine()
         elif isinstance(parameters, DisconeParameters):
@@ -6576,6 +6607,22 @@ class MainWindow(QMainWindow):
                 previous.base_height_m,
                 estimated.base_height_m,
             )
+        elif isinstance(previous, EggbeaterParameters) and isinstance(
+            estimated, EggbeaterParameters
+        ):
+            if previous.variant is estimated.variant:
+                if previous.is_eggbeater:
+                    updates.update(
+                        reflector_radial_count=previous.reflector_radial_count,
+                        reflector_azimuth_deg=previous.reflector_azimuth_deg,
+                        ideal_source_amplitude_ratio=previous.ideal_source_amplitude_ratio,
+                        ideal_source_phase_deg=previous.ideal_source_phase_deg,
+                    )
+                else:
+                    updates.update(
+                        phase_line_impedance_ohm=previous.phase_line_impedance_ohm,
+                        phase_line_velocity_factor=previous.phase_line_velocity_factor,
+                    )
         elif isinstance(previous, YagiParameters) and isinstance(estimated, YagiParameters):
             updates["driven_index"] = previous.driven_index
             updates["driven_folded"] = previous.driven_folded

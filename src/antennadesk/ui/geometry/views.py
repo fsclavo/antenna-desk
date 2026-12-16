@@ -210,6 +210,27 @@ def recommended_view(model: AntennaModel) -> GeometryViewMode:
     normal = _plane_normal(points)
     planar, _residual = _planarity(points, normal)
     if not planar:
+        # A layered horizontal model (for example two crossed dipoles with a
+        # small vertical crossing offset) is planar in plan even though its
+        # wires do not share one z plane.  Prefer the top view so no crossed
+        # horizontal wire collapses to a point in the construction view.
+        if all(abs(wire.start.z_m - wire.end.z_m) <= 1e-9 for wire in model.wires):
+            horizontal_directions = [
+                (wire.end.x_m - wire.start.x_m, wire.end.y_m - wire.start.y_m)
+                for wire in model.wires
+                if math.hypot(
+                    wire.end.x_m - wire.start.x_m,
+                    wire.end.y_m - wire.start.y_m,
+                )
+                > 1e-9
+            ]
+            crossed = any(
+                abs(first[0] * second[1] - first[1] * second[0]) > 1e-12
+                for index, first in enumerate(horizontal_directions)
+                for second in horizontal_directions[index + 1 :]
+            )
+            if crossed:
+                return GeometryViewMode.PLAN
         return GeometryViewMode.ELEVATION
     if abs(normal[2]) > 0.85:
         return GeometryViewMode.PLAN

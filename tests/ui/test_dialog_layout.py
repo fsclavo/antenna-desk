@@ -24,6 +24,7 @@ from antennadesk.ui.dialogs.discone_dialog import DisconeDialog
 from antennadesk.ui.dialogs.dual_polarization_yagi_dialog import (
     DualPolarizationYagiDialog,
 )
+from antennadesk.ui.dialogs.eggbeater_dialog import EggbeaterDialog
 from antennadesk.ui.dialogs.endfed_dialog import EndFedDialog
 from antennadesk.ui.dialogs.fan_dipole_dialog import FanDipoleDialog
 from antennadesk.ui.dialogs.flower_pot_dialog import FlowerPotDialog
@@ -93,6 +94,7 @@ REGISTRY: tuple[DialogCase, ...] = (
     DialogCase("phased_beam", PhasedBeamDialog),
     DialogCase("terminated_loop", TerminatedLoopDialog),
     DialogCase("trapped_vertical", TrappedVerticalDialog),
+    DialogCase("eggbeater", EggbeaterDialog),
     DialogCase("trap_dipole", TrapDipoleDialog),
     DialogCase("t2fd", T2FDDialog),
     DialogCase("discone", DisconeDialog),
@@ -131,6 +133,7 @@ INITIAL_SIZES: dict[str, tuple[int, int]] = {
     "phased_beam": (760, 960),
     "terminated_loop": (760, 900),
     "trapped_vertical": (800, 900),
+    "eggbeater": (800, 900),
     "trap_dipole": (600, 760),
     "t2fd": (620, 780),
     "discone": (560, 780),
@@ -290,7 +293,7 @@ def test_ux61_initial_sizes_cover_every_registry_dialog() -> None:
 def test_registry_covers_every_family_generator_dialog() -> None:
     names = [case.name for case in REGISTRY]
 
-    assert len(names) == len(set(names)) == 31
+    assert len(names) == len(set(names)) == 32
 
 
 def test_guard_rejects_a_deliberately_tall_form_without_scroll(qtbot: QtBot) -> None:
