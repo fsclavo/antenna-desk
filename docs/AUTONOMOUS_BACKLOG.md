@@ -1,8 +1,8 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-17
-**Status:** active execution queue after the 0.25.0 release and the 2026-12-14
-QA audit. PF3, PF4, UX73,
+**Status:** active execution queue after the 0.27.0 release preparation and
+the 2026-12-14 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
 2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
 coverage precision/ratchet, docs/meta-guards); **QG2 is done 2026-12-14**
@@ -11003,7 +11003,8 @@ decision:
 - Full gate: **6,777 passed, 1 skipped** on 2026-12-17 after UX82 collapsible
   geometry panel (chevron, restore bar, View action + `Ctrl+Shift+G`,
   persisted visibility/height, hidden-state geometry/report/construction-sheet
-  exports, help/i18n and offscreen QA), plus the published `0.26.0` CW4–CW6
+  exports, help/i18n and offscreen QA), prepared as release `0.27.0`, plus the
+  published `0.26.0` CW4–CW6
   wave at schema 85 (additive `EggbeaterParameters` and 84->85 migration,
   trapped-vertical 83->84 schema, terminated-loop 82->83 schema,
   catalog/editor/dialog/scene/reports/EN-ES help, reference/heuristic
@@ -11013,7 +11014,7 @@ decision:
   phased beam, UX74–UX81, FD1–FD5, PF4, and earlier family work. The
   Windows-only console check is skipped; all 31 coverage floors passed (total
   89.82%, domain 91.68%, simulation 90.61%, persistence 95.86%, application
-  91.84%, importers 92.44%, reporting 94.71%, ui 88.05%, main_window 77.50%,
+  91.84%, importers 92.80%, reporting 94.71%, ui 88.05%, main_window 77.50%,
   container 92.30%); the strict solver run executed 245 solver-marked tests.
 
 ## Historical baseline (2026-12-02)

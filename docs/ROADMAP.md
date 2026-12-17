@@ -1,7 +1,7 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-16
-**Status:** active product roadmap after the 0.26.0 release. PF3 is closed; the
+**Updated:** 2026-12-17
+**Status:** active product roadmap after the 0.27.0 release. PF3 is closed; the
 trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
 behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
@@ -45,7 +45,10 @@ tolerance.
 **Latest published release:** `0.26.0` (2026-12-16) with the complete CW4–CW6
 post-freeze wave: K9AY/Flag/Pennant terminated loops (schema 83), generic
 trapped multiband verticals (schema 84), and eggbeater/turnstile antennas
-(schema 85), on top of 0.25.0's CW3 phased two-element beam (schema 82),
+(schema 85). `0.27.0` is prepared with the UX82 collapsible geometry panel
+(chevron, restore bar, View action and `Ctrl+Shift+G`, persisted visibility
+and height, hidden-state exports, and EN/ES help) at the same schema 85, on
+top of 0.26.0, 0.25.0's CW3 phased two-element beam (schema 82),
 0.24.0's CW2 Quagi (schema 81), and
 0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb shipped in
 0.22.0). The 1.0 Confidence and
@@ -732,7 +735,12 @@ Release track:
    (schemas 83–85): K9AY/Flag/Pennant terminated loops, generic 2–4 band
    trapped multiband verticals, and eggbeater/turnstile; full gate: 6,745
    passed, 1 skipped; all 31 coverage floors passed at 89.79% total; 245
-   solver-marked tests passed. `v0.25.0` shipped the CW3 phased two-element
+   solver-marked tests passed. `0.27.0` is prepared 2026-12-17 with UX82
+   collapsible geometry panel (chevron, restore bar, View action and
+   `Ctrl+Shift+G`, persisted visibility/height, hidden-state exports, EN/ES
+   help, and offscreen QA) at schema 85; full gate: 6,777 passed, 1 skipped;
+   all 31 coverage floors passed at 89.82% total; 245 solver-marked tests
+   passed. `v0.25.0` shipped the CW3 phased two-element
    beam (schema 82): five published presets, reference-scaled estimator,
    ZL Special family optimizer (HB9CV explicitly unavailable), catalog/editor,
    scene, reports, and real `nec2c` QA; gate: 6,365 passed, 1 skipped.
@@ -743,7 +751,7 @@ Release track:
    1 skipped. `v0.22.0` shipped CW1 Cobweb. PF4, FD1–FD5, UX81, AQ1–AQ9, and
    UX74–UX80 are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10
    decision are done (bounded per-layer registries). There is no committed
-   date after 0.26.0.
+   date after 0.27.0.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

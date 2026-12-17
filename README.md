@@ -14,8 +14,11 @@ schema 85) with the complete CW4–CW6 post-freeze wave: terminated receiving
 loops, trapped multiband vertical, and eggbeater/turnstile, on top of 0.25.0's
 CW3 phased two-element beam, 0.24.0's CW2 Quagi, and the quality gates
 QG1–QG3, report/units and screen-fit fixes UX83, recovery hardening PF5, and
-evidence/convergence alignment EV1. The current development schema is `85`;
-release status is tracked in
+evidence/convergence alignment EV1. `0.27.0` is prepared with the UX82
+collapsible geometry panel (chevron, restore bar, View action and
+`Ctrl+Shift+G`, persisted visibility and height, and hidden-state exports) at
+the same schema 85. The current development schema is `85`; release status is
+tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
 Native AppImage, Debian, and Windows packages include `nec2c` and the optional
