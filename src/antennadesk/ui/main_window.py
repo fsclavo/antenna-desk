@@ -21,6 +21,7 @@ from PySide6.QtGui import (
     QDropEvent,
     QFont,
     QKeySequence,
+    QShowEvent,
     QUndoStack,
 )
 from PySide6.QtWidgets import (
@@ -41,12 +42,14 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSpinBox,
     QSplitter,
     QStackedWidget,
     QStyle,
     QTabWidget,
     QToolBar,
+    QToolButton,
     QVBoxLayout,
     QWhatsThis,
     QWidget,
@@ -345,7 +348,7 @@ from .exporters import (
     export_wire_schedule_csv,
     save_nec_deck,
 )
-from .help import apply_form_help, apply_help
+from .help import apply_action_help, apply_form_help, apply_help
 from .history import ProjectSnapshot, SnapshotCommand, history_action
 from .i18n import Language, Translator
 from .import_actions import (
@@ -370,6 +373,7 @@ from .preferences import (
     PreferencesStore,
     SolverPreference,
     UiPreferences,
+    clamp_geometry_panel_height,
     resolve_language,
 )
 from .project_io import ProjectIO
@@ -434,6 +438,9 @@ from .workers.task_runner import TaskRunner
 from .workflow import NextStepKind, WorkflowContext, WorkflowMode, next_step
 
 VNA_SUFFIXES = frozenset({".csv", ".txt", ".s1p", ".s2p"})
+_GEOMETRY_COLLAPSED_HEIGHT = 26
+_GEOMETRY_RESULTS_MIN_HEIGHT = 180
+_WIDGET_MAX_HEIGHT = 16777215
 
 
 def project_size_action(estimated_bytes: int) -> Literal["ok", "warn", "block"]:
@@ -499,6 +506,12 @@ class MainWindow(QMainWindow):
         self._report_include_3d = loaded_preferences.report_include_3d
         self._report_include_band_3d = loaded_preferences.report_include_band_3d
         self._restore_last_project_preference = loaded_preferences.restore_last_project
+        self._geometry_panel_visible = bool(loaded_preferences.geometry_panel_visible)
+        self._geometry_panel_height = clamp_geometry_panel_height(
+            loaded_preferences.geometry_panel_height
+        )
+        self._updating_geometry_panel = False
+        self._geometry_panel_layout_applied = False
         self._last_applied_workflow_mode: WorkflowMode | None = None
         if font_size_controller is None:
             app = QApplication.instance()
@@ -671,6 +684,12 @@ class MainWindow(QMainWindow):
         self._feed_chain_action.triggered.connect(lambda: self.show_feed_chain_budget())
         self._feed_connection_action = QAction(self)
         self._feed_connection_action.triggered.connect(lambda: self.show_feed_connection())
+
+        self._show_geometry_panel_action = QAction(self)
+        self._show_geometry_panel_action.setCheckable(True)
+        self._show_geometry_panel_action.setChecked(self._geometry_panel_visible)
+        self._show_geometry_panel_action.setShortcut(QKeySequence("Ctrl+Shift+G"))
+        self._show_geometry_panel_action.triggered.connect(self._on_show_geometry_panel_triggered)
 
         self._exit_action = QAction(self)
         self._exit_action.setShortcut(QKeySequence.StandardKey.Quit)
@@ -1627,8 +1646,8 @@ class MainWindow(QMainWindow):
         self._results.matching_network_requested.connect(self.create_matching_network_from_point)
         self._results.tab_changed.connect(self._on_results_tab_changed)
 
-        geometry_container = QWidget(self)
-        geometry_layout = QVBoxLayout(geometry_container)
+        self._geometry_body = QWidget(self)
+        geometry_layout = QVBoxLayout(self._geometry_body)
         geometry_layout.setContentsMargins(0, 0, 0, 0)
         geometry_controls = QHBoxLayout()
         self._view_label = QLabel(self)
@@ -1646,6 +1665,12 @@ class MainWindow(QMainWindow):
             self._zoom_combo.addItem(f"{factor:g}x", factor)
         self._zoom_combo.setCurrentIndex(1)
         self._zoom_combo.setToolTip(self._translator.t("geometry.zoom_hint"))
+        self._geometry_collapse_button = QToolButton(self)
+        self._geometry_collapse_button.setArrowType(Qt.ArrowType.UpArrow)
+        self._geometry_collapse_button.setAutoRaise(True)
+        self._geometry_collapse_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+        self._geometry_collapse_button.setFixedSize(24, 24)
+        self._geometry_collapse_button.clicked.connect(self._collapse_geometry_panel)
         geometry_controls.addStretch(1)
         geometry_controls.addWidget(self._view_label)
         geometry_controls.addWidget(self._view_combo)
@@ -1654,10 +1679,27 @@ class MainWindow(QMainWindow):
         geometry_controls.addWidget(self._height_combo)
         geometry_controls.addWidget(self._zoom_label)
         geometry_controls.addWidget(self._zoom_combo)
+        geometry_controls.addWidget(self._geometry_collapse_button)
         geometry_layout.addLayout(geometry_controls)
         geometry_layout.addWidget(self._geometry, 1)
         geometry_layout.addWidget(self._geometry_hidden_label)
-        geometry_container.setMinimumHeight(130)
+        self._geometry_body.setMinimumHeight(130)
+        self._geometry_collapsed_bar = QToolButton(self)
+        self._geometry_collapsed_bar.setArrowType(Qt.ArrowType.DownArrow)
+        self._geometry_collapsed_bar.setAutoRaise(True)
+        self._geometry_collapsed_bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self._geometry_collapsed_bar.setFixedHeight(_GEOMETRY_COLLAPSED_HEIGHT)
+        self._geometry_collapsed_bar.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        self._geometry_collapsed_bar.clicked.connect(self._expand_geometry_panel)
+        self._geometry_region = QWidget(self)
+        geometry_region_layout = QVBoxLayout(self._geometry_region)
+        geometry_region_layout.setContentsMargins(0, 0, 0, 0)
+        geometry_region_layout.setSpacing(0)
+        geometry_region_layout.addWidget(self._geometry_collapsed_bar)
+        geometry_region_layout.addWidget(self._geometry_body, 1)
         self._view_combo.currentIndexChanged.connect(self._on_view_mode_changed)
         self._height_combo.currentIndexChanged.connect(self._on_height_scale_changed)
         self._zoom_combo.currentIndexChanged.connect(self._on_zoom_changed)
@@ -1668,11 +1710,19 @@ class MainWindow(QMainWindow):
 
         self._right_splitter = QSplitter(Qt.Orientation.Vertical, self)
         right_splitter = self._right_splitter
-        right_splitter.addWidget(geometry_container)
+        right_splitter.addWidget(self._geometry_region)
         right_splitter.addWidget(self._results)
         right_splitter.setStretchFactor(0, 1)
         right_splitter.setStretchFactor(1, 2)
-        right_splitter.setSizes([350, 650])
+        initial_results_height = max(650, 1000 - self._geometry_panel_height)
+        right_splitter.setSizes([self._geometry_panel_height, initial_results_height])
+        right_splitter.splitterMoved.connect(self._on_right_splitter_moved)
+        self._apply_geometry_panel_visibility(
+            self._geometry_panel_visible,
+            persist=False,
+            restore_height=False,
+            capture_height=False,
+        )
 
         main_splitter = QSplitter(Qt.Orientation.Horizontal, self)
         main_splitter.addWidget(design_panel)
@@ -1779,6 +1829,8 @@ class MainWindow(QMainWindow):
         self._workflow_menu = self._view_menu.addMenu("")
         for mode in WorkflowMode:
             self._workflow_menu.addAction(self._workflow_actions[mode])
+        self._view_menu.addSeparator()
+        self._view_menu.addAction(self._show_geometry_panel_action)
 
         self._design_menu = self.menuBar().addMenu("")
         self._variants_menu = self._design_menu.addMenu("")
@@ -2167,6 +2219,29 @@ class MainWindow(QMainWindow):
         apply_help(self._project_name, self._translator, "field.project_name")
         apply_help(self._variant_label, self._translator, "variant.label")
         apply_help(self._variant_combo, self._translator, "variant.label")
+        self._show_geometry_panel_action.setText(self._translator.t("action.show_geometry_panel"))
+        apply_action_help(
+            self._show_geometry_panel_action,
+            self._translator,
+            "help.action.show_geometry_panel",
+        )
+        self._geometry_collapsed_bar.setText(self._translator.t("panel.geometry"))
+        self._geometry_collapsed_bar.setAccessibleName(
+            self._translator.t("action.show_geometry_panel")
+        )
+        apply_help(
+            self._geometry_collapsed_bar,
+            self._translator,
+            "help.action.show_geometry_panel",
+        )
+        self._geometry_collapse_button.setAccessibleName(
+            self._translator.t("geometry.collapse_panel")
+        )
+        apply_help(
+            self._geometry_collapse_button,
+            self._translator,
+            "help.geometry.collapse_panel",
+        )
         self._view_label.setText(self._translator.t("geometry.view"))
         self._view_combo.setItemText(0, self._translator.t("geometry.view_construction"))
         self._view_combo.setItemText(1, self._translator.t("geometry.view_3d"))
@@ -7840,6 +7915,8 @@ class MainWindow(QMainWindow):
             restore_last_project=self._restore_last_project_preference,
             autosave_enabled=self._autosave_enabled,
             solver=self._solver_preference,
+            geometry_panel_visible=self._geometry_panel_visible,
+            geometry_panel_height=clamp_geometry_panel_height(self._geometry_panel_height),
         )
 
     def _save_preferences(self) -> None:
@@ -7890,6 +7967,18 @@ class MainWindow(QMainWindow):
         self._report_include_band_3d = preferences.report_include_band_3d
         self._restore_last_project_preference = preferences.restore_last_project
         self._autosave_enabled = preferences.autosave_enabled
+        geometry_height = clamp_geometry_panel_height(preferences.geometry_panel_height)
+        geometry_height_changed = geometry_height != self._geometry_panel_height
+        self._geometry_panel_height = geometry_height
+        if preferences.geometry_panel_visible != self._geometry_panel_visible:
+            self._apply_geometry_panel_visibility(
+                preferences.geometry_panel_visible,
+                persist=False,
+                restore_height=True,
+                capture_height=False,
+            )
+        elif preferences.geometry_panel_visible and geometry_height_changed:
+            self._restore_geometry_panel_height()
         if preferences.solver is not self._solver_preference:
             self._set_solver_preference(preferences.solver)
         if self._autosave_enabled:
@@ -7906,6 +7995,111 @@ class MainWindow(QMainWindow):
         self.retranslate()
         self._update_form_panel_widths()
         self._save_preferences()
+
+    def _on_show_geometry_panel_triggered(self, checked: bool) -> None:
+        self._set_geometry_panel_visible(checked)
+
+    def _collapse_geometry_panel(self) -> None:
+        self._set_geometry_panel_visible(False)
+
+    def _expand_geometry_panel(self) -> None:
+        self._set_geometry_panel_visible(True)
+
+    def _sync_geometry_panel_affordances(self, visible: bool) -> None:
+        self._show_geometry_panel_action.blockSignals(True)
+        self._show_geometry_panel_action.setChecked(visible)
+        self._show_geometry_panel_action.blockSignals(False)
+        self._geometry_collapsed_bar.setVisible(not visible)
+        self._geometry_collapsed_bar.setEnabled(not visible)
+        self._geometry_collapse_button.setVisible(visible)
+        self._geometry_collapse_button.setEnabled(visible)
+
+    def _set_right_splitter_sizes(
+        self,
+        geometry_height: int,
+        results_height: int,
+    ) -> None:
+        previous = self._updating_geometry_panel
+        self._updating_geometry_panel = True
+        try:
+            self._right_splitter.setSizes([max(1, geometry_height), max(1, results_height)])
+        finally:
+            self._updating_geometry_panel = previous
+
+    def _bounded_geometry_panel_height(self, total_height: int) -> int:
+        available = max(1, total_height - _GEOMETRY_RESULTS_MIN_HEIGHT)
+        return min(clamp_geometry_panel_height(self._geometry_panel_height), available)
+
+    def _capture_geometry_panel_height(self) -> None:
+        if self._updating_geometry_panel:
+            return
+        sizes = self._right_splitter.sizes()
+        if len(sizes) < 2:
+            return
+        current = sizes[0]
+        if current >= 200:
+            self._geometry_panel_height = clamp_geometry_panel_height(current)
+
+    def _restore_geometry_panel_height(self) -> None:
+        if not self._geometry_panel_visible:
+            return
+        sizes = self._right_splitter.sizes()
+        total = sum(sizes)
+        if total <= 0:
+            total = self._right_splitter.height()
+        if total <= 0:
+            total = self._geometry_panel_height + _GEOMETRY_RESULTS_MIN_HEIGHT + 100
+        target = self._bounded_geometry_panel_height(total)
+        self._set_right_splitter_sizes(target, max(1, total - target))
+
+    def _on_right_splitter_moved(self, pos: int, index: int) -> None:
+        del pos, index
+        if self._updating_geometry_panel or not self._geometry_panel_visible:
+            return
+        self._capture_geometry_panel_height()
+
+    def _apply_geometry_panel_visibility(
+        self,
+        visible: bool,
+        *,
+        persist: bool,
+        restore_height: bool = True,
+        capture_height: bool = True,
+    ) -> None:
+        if not visible and capture_height:
+            self._capture_geometry_panel_height()
+        self._geometry_panel_visible = visible
+        if visible:
+            self._geometry_region.setMaximumHeight(_WIDGET_MAX_HEIGHT)
+            self._geometry_body.show()
+            self._geometry_collapsed_bar.hide()
+            self._geometry_collapse_button.show()
+            if restore_height:
+                self._restore_geometry_panel_height()
+        else:
+            self._geometry_body.hide()
+            self._geometry_collapsed_bar.show()
+            self._geometry_collapse_button.hide()
+            self._geometry_region.setMaximumHeight(_GEOMETRY_COLLAPSED_HEIGHT)
+            total = sum(self._right_splitter.sizes())
+            if total <= 0:
+                total = max(
+                    self._right_splitter.height(),
+                    self._geometry_panel_height + _GEOMETRY_RESULTS_MIN_HEIGHT,
+                )
+            self._set_right_splitter_sizes(
+                _GEOMETRY_COLLAPSED_HEIGHT,
+                max(1, total - _GEOMETRY_COLLAPSED_HEIGHT),
+            )
+        self._sync_geometry_panel_affordances(visible)
+        if persist:
+            self._save_preferences()
+
+    def _set_geometry_panel_visible(self, visible: bool) -> None:
+        if visible == self._geometry_panel_visible:
+            self._sync_geometry_panel_affordances(visible)
+            return
+        self._apply_geometry_panel_visibility(visible, persist=True)
 
     def _set_language(self, language: Language) -> None:
         self._language_preference = LanguagePreference(language.value)
@@ -8182,6 +8376,17 @@ class MainWindow(QMainWindow):
             return
         event.ignore()
 
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if not self._geometry_panel_layout_applied:
+            self._geometry_panel_layout_applied = True
+            self._apply_geometry_panel_visibility(
+                self._geometry_panel_visible,
+                persist=False,
+                restore_height=True,
+                capture_height=False,
+            )
+
     def closeEvent(self, event: QCloseEvent) -> None:
         if self._simulating:
             QMessageBox.information(
@@ -8196,6 +8401,9 @@ class MainWindow(QMainWindow):
             close = getattr(self._solver, "close", None)
             if callable(close):
                 close()
+            if self._geometry_panel_visible:
+                self._capture_geometry_panel_height()
+            self._save_preferences()
             self._release_pattern_caches()
             self._recovery_controller.close()
             self._recovery_controller.clear()

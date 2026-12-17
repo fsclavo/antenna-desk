@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-15
+**Date:** 2026-12-17
 **Status:** active execution queue after the 0.25.0 release and the 2026-12-14
 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
@@ -20,9 +20,9 @@ recorded the measured touch points and chose bounded per-layer registries.
 UX74–UX80 are implemented 2026-12-11; the
 contextual-help track's automated closure is green and manual visual QA passed.
 UX81 is implemented 2026-12-11 and displays the Currents tab explicitly in
-milliamperes. UX82 is registered 2026-12-12 as a P2 presentation-only layout
-item: collapse the Geometry pane to give the results charts the full editor
-height, with a View-menu toggle, a visible collapsed bar, and persisted state.
+milliamperes. UX82 is done 2026-12-16 as a P2 presentation-only layout item: the Geometry
+pane collapses from a chevron, View-menu toggle (`Ctrl+Shift+G`), or slim
+always-visible Geometry bar, and visibility plus last expanded height persist.
 The six-family wave is bounded and does not reopen open-ended catalog
 expansion. GM1–GM6 are
 registered 2026-12-11 as a conditional Yagi gamma-match evaluation; the
@@ -365,9 +365,9 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | FD3 | Folded dipole editor, vertical preset, and frequency-first | M | FD1; FD2 | **Done 2026-12-11; P2.** Orientation is editable for the folded dipole, a vertical catalog route starts at 8 m base height, and the estimator uses base height for vertical. See §FD3. |
 | FD4 | Folded dipole geometry, pattern, reports, and optimizer presentation | M | FD1; FD3 | **Done 2026-12-11; P2.** Vertical elevation scene with a vertical spacing inset and orientation/base-height/top-height summary, horizontal wire-axis pattern marker, report/construction rows, and base-height optimizer label. See §FD4. |
 | FD5 | Folded dipole orientation solver QA, docs, and closure | S–M | FD1–FD4 | **Done 2026-12-11; P2.** Rotation-invariance and ground sanity solver tests, full gate, docs/status/changelog, and track closure; offscreen light/dark and EN/ES visual QA passed, desktop scaling smoke pending. See §FD5. |
-| UX82a | Collapsible geometry panel and View-menu toggle | S | none | **P2; registered 2026-12-12.** Geometry pane collapses to a slim always-visible bar; View action is checked when expanded; `Ctrl+Shift+G`; EN/ES help and manifest; scene and exports untouched. See §UX82. |
-| UX82b | Geometry panel visibility and height persistence | S | UX82a | **P2; registered 2026-12-12.** `UiPreferences` round-trips visibility and last height; defaults expanded/350; height clamped; toggle does not dirty the project or add undo history. See §UX82. |
-| UX82c | Hidden-state exports, QA, docs, and closure | S | UX82b | **P2; registered 2026-12-12.** PNG/SVG/PDF/DXF and construction-sheet exports remain valid while the pane is hidden or was never shown; manual matrix, full gate, user guide, and changelog. See §UX82. |
+| UX82a | Collapsible geometry panel and View-menu toggle | S | none | **Done 2026-12-16; P2.** Geometry pane collapses to a slim always-visible bar; View action is checked when expanded; `Ctrl+Shift+G`; EN/ES help and manifest; scene and exports untouched. See §UX82. |
+| UX82b | Geometry panel visibility and height persistence | S | UX82a | **Done 2026-12-16; P2.** `UiPreferences` round-trips visibility and last height; defaults expanded/350; height clamped; toggle does not dirty the project or add undo history. See §UX82. |
+| UX82c | Hidden-state exports, QA, docs, and closure | S | UX82b | **Done 2026-12-16; P2.** PNG/SVG/PDF/DXF and construction-sheet exports remain valid while the pane is hidden or was never shown; offscreen matrix, full gate, user guide, and changelog. See §UX82. |
 | GM1 | Yagi gamma-match spike and ADR | S | MW1–MW8; owner approval for evaluation | **P2; planned 2026-12-11.** Product-builder Cebik case on `nec2c` and MoMWire `bs2` across segmentation densities; record Z/gain/AGT/convergence; decide MoMWire-only, both-with-warning, or equivalent-only; ADR records geometry, gating, evidence B/C, ADR-0036 amendment, and DP/stacked/trap exclusion. No production code. See §GM1. |
 | GM2 | Gamma domain geometry, feed/load, and schema | M | GM1 selects full-wave; owner approval | **P3/conditional.** Add `YagiMatchType.GAMMA`, rod/capacitor fields, split driven element, connectors, series capacitor load, feed on the connector, validation, next-schema migration and round-trip; beta/folded/none unchanged. See §GM2. |
 | GM4 | Gamma solver policy, gating, and result identity | S–M | GM1; GM2 soft | **P3/conditional.** Model/spec-level MoMWire-only or both-solver warning; explicit diagnostics, no silent fallback, solver/basis/experimental metadata in results/reports; tests for missing MoMWire, switching, comparison, optimizer, and default-path regression. See §GM4. |
@@ -7004,8 +7004,9 @@ reports, and exports are unchanged.
 
 ## UX82 — Collapsible geometry panel for results focus (registered 2026-12-12)
 
-**Status:** registered, not started. **Priority:** P2 presentation-only
-usability. It blocks no simulation or project workflow, but it affects the
+**Status:** done 2026-12-16 (UX82a–c implemented; offscreen matrix passed and
+QA record in [`archive/qa/QA_PASS_2026-12-16_ux82.md`](archive/qa/QA_PASS_2026-12-16_ux82.md)).
+**Priority:** P2 presentation-only usability. It blocks no simulation or project workflow, but it affects the
 daily Pattern/Smith workflow and the code is bounded, so it is P2 rather than
 P3. **Recommended order:** UX82a → UX82b → UX82c. It can run now, in parallel
 with the freeze-blocked AQ10 pilot, after UX81 and FD1–FD5. **Effort:** S–M
@@ -7202,6 +7203,26 @@ scene, export-format, solver, schema, report, or numerical change.
   QSettings on collapse/close, not on every pixel.
 - **Scope creep:** do not turn this into a full-screen mode, a second Results
   layout, or a geometry redesign; those are separate items.
+
+**Result (2026-12-16):** UX82a–c are implemented. `_geometry_region` wraps
+the existing `GeometryView` controls/body and exposes the chevron, slim
+Geometry restore bar, `_show_geometry_panel_action` (`Ctrl+Shift+G`), and
+persisted visibility/height in `UiPreferences`/`QSettings`. Collapsing hides the
+body and caps the region at 26 px; expanding restores the clamped height while
+keeping results usable. `GeometryView.save_svg`, `save_pdf`, and `save_image`
+use a deterministic fallback size before first layout, and the pre-existing
+explicit-size construction/report paths remain unchanged. `PreferencesDialog`
+preserves the layout fields without exposing controls. EN/ES action/help/bar
+strings and the help manifest are complete. The UX82 test suite covers default
+state, all four affordances, shortcut synchronization, retranslation, collapsed
+updates/tabs/camera link, startup hidden state, dirty/undo/design invariants,
+preferences round-trip/clamping, hidden-before-show exports/reports/construction
+sheet, and close persistence. Offscreen QA ran 36 light/dark × EN/ES ×
+S/M/L-font × 1366×768/1920×965/1920×1080 collapse/expand combinations plus the
+hidden-state export matrix. Final full gate: 6,777 passed, 1 skipped; 31/31
+coverage floors passed at 89.82% total; 245 solver-marked tests passed. Real
+desktop interactive visual QA remains optional release QA. See
+[`archive/qa/QA_PASS_2026-12-16_ux82.md`](archive/qa/QA_PASS_2026-12-16_ux82.md).
 
 **Effort and order summary:** S–M, about 1–2 days. UX82a is the usable slice;
 UX82b makes it stick; UX82c closes the export and QA risk. Queue after UX81
@@ -10979,23 +11000,21 @@ decision:
 ## Current baseline
 
 - Schema: **85**; container version 2 (container v1 is read-compatible).
-- Full gate: **6,745 passed, 1 skipped** on 2026-12-15 after CW6
-  eggbeater/turnstile at schema 85 (additive `EggbeaterParameters` payload and
-  84->85 migration, M2 70 cm/derived M2 2 m/Cebik turnstile presets,
-  catalog/editor/dialog/scene/reports/EN-ES help, reference-scaled/heuristic
-  estimator, family optimizer with CP/AR objectives and context limitation,
-  evidence/claims, and real `nec2c` 70 cm/2 m/turnstile QA), plus CW5 trapped
-  multiband verticals at schema 84 (additive `TrappedVerticalParameters`
-  payload and 83->84 migration, generic two/four-band presets,
-  catalog/editor/scene/reports/EN-ES help, reference-scaled/heuristic
-  estimator, family optimizer with SWR/efficiency objectives, evidence/claims,
-  and real `nec2c` two/four-band QA), plus the accumulated QG1–QG3, UX83, PF5,
-  EV1, AQ1–AQ10, CW1 Cobweb, CW2 Quagi, CW3 phased beam, CW4 terminated loops,
-  UX74–UX81, FD1–FD5, PF4, and earlier family work. The Windows-only console
-  check is skipped; all 31 coverage floors passed (total 89.79%, domain 91.67%,
-  persistence 95.86%, reporting 94.71%, ui 87.99%, main_window 77.10%,
-  application 91.84%, simulation 90.61%, importers 92.68%, container 92.30%);
-  the strict solver run executed 245 solver-marked tests.
+- Full gate: **6,777 passed, 1 skipped** on 2026-12-17 after UX82 collapsible
+  geometry panel (chevron, restore bar, View action + `Ctrl+Shift+G`,
+  persisted visibility/height, hidden-state geometry/report/construction-sheet
+  exports, help/i18n and offscreen QA), plus the published `0.26.0` CW4–CW6
+  wave at schema 85 (additive `EggbeaterParameters` and 84->85 migration,
+  trapped-vertical 83->84 schema, terminated-loop 82->83 schema,
+  catalog/editor/dialog/scene/reports/EN-ES help, reference/heuristic
+  estimators, family optimizers, evidence/claims, and real `nec2c`
+  K9AY/Flag/Pennant, trapped-vertical, and eggbeater/turnstile QA), plus the
+  accumulated QG1–QG3, UX83, PF5, EV1, AQ1–AQ10, CW1 Cobweb, CW2 Quagi, CW3
+  phased beam, UX74–UX81, FD1–FD5, PF4, and earlier family work. The
+  Windows-only console check is skipped; all 31 coverage floors passed (total
+  89.82%, domain 91.68%, simulation 90.61%, persistence 95.86%, application
+  91.84%, importers 92.44%, reporting 94.71%, ui 88.05%, main_window 77.50%,
+  container 92.30%); the strict solver run executed 245 solver-marked tests.
 
 ## Historical baseline (2026-12-02)
 

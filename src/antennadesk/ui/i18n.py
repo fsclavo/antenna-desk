@@ -1029,6 +1029,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Preferences...",
         Language.SPANISH: "Preferencias...",
     },
+    "action.show_geometry_panel": {
+        Language.ENGLISH: "Show geometry panel",
+        Language.SPANISH: "Mostrar panel de geometría",
+    },
     "action.edit_level_matching": {
         Language.ENGLISH: "Edit level matching...",
         Language.SPANISH: "Editar matching por nivel...",
@@ -3287,6 +3291,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "action.imperial": {Language.ENGLISH: "Imperial", Language.SPANISH: "Imperial"},
     "panel.design": {Language.ENGLISH: "Design", Language.SPANISH: "Diseño"},
     "panel.geometry": {Language.ENGLISH: "Geometry", Language.SPANISH: "Geometría"},
+    "geometry.collapse_panel": {
+        Language.ENGLISH: "Collapse geometry panel",
+        Language.SPANISH: "Contraer panel de geometría",
+    },
     "geometry.none": {
         Language.ENGLISH: "No project open.",
         Language.SPANISH: "No hay ningún proyecto abierto.",
@@ -6644,6 +6652,30 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.section.geometry": {
         Language.ENGLISH: "Dimensioned construction view and 3D view of the canonical wire model.",
         Language.SPANISH: "Vista de construcción acotada y vista 3D del modelo de hilos canónico.",
+    },
+    "help.action.show_geometry_panel": {
+        Language.ENGLISH: (
+            "Show or hide the geometry panel. Hiding gives the results charts the "
+            "full editor height; restore it from the Geometry bar, the chevron, or "
+            "Ctrl+Shift+G."
+        ),
+        Language.SPANISH: (
+            "Mostrá u ocultá el panel de geometría. Ocultarlo le da a los gráficos "
+            "de resultados toda la altura del editor; restauralo desde la barra "
+            "Geometría, el chevrón o Ctrl+Shift+G."
+        ),
+    },
+    "help.geometry.collapse_panel": {
+        Language.ENGLISH: (
+            "Collapse the geometry panel to give the results charts more vertical "
+            "space. Restore it from the Geometry bar or View > Show geometry panel "
+            "(Ctrl+Shift+G)."
+        ),
+        Language.SPANISH: (
+            "Contraé el panel de geometría para darle más espacio vertical a los "
+            "gráficos de resultados. Restauralo desde la barra Geometría o Ver > "
+            "Mostrar panel de geometría (Ctrl+Shift+G)."
+        ),
     },
     "help.geometry.link_3d_views": {
         Language.ENGLISH: (

@@ -20,9 +20,14 @@ from antennadesk.ui.dialogs.preferences_dialog import PreferencesDialog
 from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.main_window import MainWindow
 from antennadesk.ui.preferences import (
+    DEFAULT_GEOMETRY_PANEL_HEIGHT,
     FONT_SIZE_KEY,
+    GEOMETRY_PANEL_HEIGHT_KEY,
+    GEOMETRY_PANEL_VISIBLE_KEY,
     LANGUAGE_KEY,
     LENGTH_POLICY_KEY,
+    MAX_GEOMETRY_PANEL_HEIGHT,
+    MIN_GEOMETRY_PANEL_HEIGHT,
     THEME_KEY,
     UNIT_SYSTEM_KEY,
     WORKFLOW_MODE_KEY,
@@ -117,6 +122,8 @@ def test_qsettings_store_round_trips_all_preferences(tmp_path: Path) -> None:
         restore_last_project=True,
         autosave_enabled=False,
         solver=SolverPreference.MOMWIRE,
+        geometry_panel_visible=False,
+        geometry_panel_height=420,
     )
 
     store.save(preferences)
@@ -157,6 +164,8 @@ def test_missing_preferences_use_the_startup_defaults(tmp_path: Path) -> None:
     assert preferences.length_policy is LengthPolicy.AUTO
     assert preferences.workflow_mode is WorkflowMode.STANDARD
     assert preferences.theme is ThemePreference.SYSTEM
+    assert preferences.geometry_panel_visible is True
+    assert preferences.geometry_panel_height == DEFAULT_GEOMETRY_PANEL_HEIGHT
 
 
 def test_existing_unit_setting_maps_to_the_automatic_policy(tmp_path: Path) -> None:
@@ -184,6 +193,8 @@ def test_invalid_stored_preferences_fall_back_to_defaults(tmp_path: Path) -> Non
     settings.setValue(LENGTH_POLICY_KEY, "sometimes")
     settings.setValue(WORKFLOW_MODE_KEY, "expert")
     settings.setValue(THEME_KEY, "sepia")
+    settings.setValue(GEOMETRY_PANEL_VISIBLE_KEY, "maybe")
+    settings.setValue(GEOMETRY_PANEL_HEIGHT_KEY, "tall")
     store = QSettingsPreferencesStore(settings)
 
     preferences = store.load(
@@ -197,6 +208,8 @@ def test_invalid_stored_preferences_fall_back_to_defaults(tmp_path: Path) -> Non
     assert preferences.length_policy is LengthPolicy.AUTO
     assert preferences.workflow_mode is WorkflowMode.STANDARD
     assert preferences.theme is ThemePreference.SYSTEM
+    assert preferences.geometry_panel_visible is True
+    assert preferences.geometry_panel_height == DEFAULT_GEOMETRY_PANEL_HEIGHT
 
 
 def test_in_memory_store_round_trips_preferences() -> None:
@@ -559,3 +572,56 @@ def test_preferences_action_switches_the_solver(window: MainWindow) -> None:
     assert window._solver_preference is SolverPreference.MOMWIRE
     assert isinstance(window._solver, NewSolver)
     assert window._preferences.load().solver is SolverPreference.MOMWIRE
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (-50, MIN_GEOMETRY_PANEL_HEIGHT),
+        ("-50", MIN_GEOMETRY_PANEL_HEIGHT),
+        (0, MIN_GEOMETRY_PANEL_HEIGHT),
+        ("0", MIN_GEOMETRY_PANEL_HEIGHT),
+        ("not-a-number", DEFAULT_GEOMETRY_PANEL_HEIGHT),
+        ("", DEFAULT_GEOMETRY_PANEL_HEIGHT),
+        (True, DEFAULT_GEOMETRY_PANEL_HEIGHT),
+        (420, 420),
+        ("420", 420),
+        (99_999, MAX_GEOMETRY_PANEL_HEIGHT),
+        ("99999", MAX_GEOMETRY_PANEL_HEIGHT),
+    ],
+)
+def test_qsettings_store_clamps_geometry_panel_height(
+    tmp_path: Path,
+    raw: object,
+    expected: int,
+) -> None:
+    path = tmp_path / "preferences.ini"
+    settings = QSettings(str(path), QSettings.Format.IniFormat)
+    settings.setValue(GEOMETRY_PANEL_HEIGHT_KEY, raw)
+    settings.setValue(GEOMETRY_PANEL_VISIBLE_KEY, "false")
+    settings.sync()
+
+    preferences = QSettingsPreferencesStore(QSettings(str(path), QSettings.Format.IniFormat)).load()
+
+    assert preferences.geometry_panel_visible is False
+    assert preferences.geometry_panel_height == expected
+    assert (
+        MIN_GEOMETRY_PANEL_HEIGHT <= preferences.geometry_panel_height <= MAX_GEOMETRY_PANEL_HEIGHT
+    )
+
+
+def test_preferences_dialog_preserves_layout_state_without_controls(
+    qtbot: QtBot,
+) -> None:
+    initial = UiPreferences(
+        geometry_panel_visible=False,
+        geometry_panel_height=420,
+    )
+    dialog = PreferencesDialog(Translator(Language.ENGLISH), initial)
+    qtbot.addWidget(dialog)
+
+    assert not hasattr(dialog, "_geometry_panel_visible")
+    assert not hasattr(dialog, "_show_geometry_panel")
+    result = dialog.preferences()
+    assert result.geometry_panel_visible is False
+    assert result.geometry_panel_height == 420

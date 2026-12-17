@@ -191,10 +191,37 @@ class GeometryView(QWidget):
         self.camera_changed.emit(self.DEFAULT_YAW_DEG, self.DEFAULT_PITCH_DEG)
         self.update()
 
+    def _export_size(self) -> tuple[int, int]:
+        """Return a stable render size even before the view is shown."""
+
+        width = self.width()
+        height = self.height()
+        if self.isVisible() and width >= 120 and height >= 80:
+            return width, height
+        hint = self.sizeHint()
+        return max(hint.width(), 360), max(hint.height(), 240)
+
     def save_image(self, path: Path) -> None:
-        pixmap = self.grab()
-        if pixmap.isNull() or not pixmap.save(str(path), "PNG"):
-            raise OSError(f"could not write geometry image: {path}")
+        if self.isVisible() and self.width() >= 120 and self.height() >= 80:
+            pixmap = self.grab()
+            if pixmap.isNull() or not pixmap.save(str(path), "PNG"):
+                raise OSError(f"could not write geometry image: {path}")
+            return
+        width, height = self._export_size()
+        with self._rendered_export_theme():
+            image = QImage(
+                width,
+                height,
+                QImage.Format.Format_ARGB32_Premultiplied,
+            )
+            image.fill(self._colors.background)
+            painter = QPainter(image)
+            try:
+                self._render(painter, QRectF(0.0, 0.0, float(width), float(height)))
+            finally:
+                painter.end()
+            if image.isNull() or not image.save(str(path)):
+                raise OSError(f"could not write geometry image: {path}")
 
     @contextmanager
     def _rendered_mode(
@@ -387,20 +414,22 @@ class GeometryView(QWidget):
         )
 
     def save_svg(self, path: Path) -> None:
+        width, height = self._export_size()
         generator = QSvgGenerator()
         generator.setFileName(str(path))
-        generator.setSize(self.size())
-        generator.setViewBox(QRect(0, 0, self.width(), self.height()))
+        generator.setSize(QSize(width, height))
+        generator.setViewBox(QRect(0, 0, width, height))
         generator.setTitle(self._translator.t("panel.geometry"))
         painter = QPainter(generator)
         try:
-            self._render(painter, QRectF(0.0, 0.0, self.width(), self.height()))
+            self._render(painter, QRectF(0.0, 0.0, float(width), float(height)))
         finally:
             painter.end()
         if not path.is_file() or path.stat().st_size == 0:
             raise OSError(f"could not write geometry SVG: {path}")
 
     def save_pdf(self, path: Path) -> None:
+        width, height = self._export_size()
         writer = QPdfWriter(str(path))
         writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
         writer.setResolution(96)
@@ -410,17 +439,17 @@ class GeometryView(QWidget):
             painter.fillRect(page, self._colors.background)
             scale = (
                 min(
-                    page.width() / max(self.width(), 1),
-                    page.height() / max(self.height(), 1),
+                    page.width() / max(width, 1),
+                    page.height() / max(height, 1),
                 )
                 * 0.92
             )
             painter.translate(
-                (page.width() - self.width() * scale) / 2.0,
-                (page.height() - self.height() * scale) / 2.0,
+                (page.width() - width * scale) / 2.0,
+                (page.height() - height * scale) / 2.0,
             )
             painter.scale(scale, scale)
-            self._render(painter, QRectF(0.0, 0.0, self.width(), self.height()))
+            self._render(painter, QRectF(0.0, 0.0, float(width), float(height)))
         finally:
             painter.end()
         if not path.is_file() or path.stat().st_size == 0:

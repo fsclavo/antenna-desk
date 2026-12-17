@@ -145,6 +145,8 @@ HELP_MANIFEST = frozenset(
         "help.section.band",
         "help.section.geometry",
         "help.geometry.link_3d_views",
+        "help.geometry.collapse_panel",
+        "help.action.show_geometry_panel",
         "help.geometry.view",
         "help.geometry.vertical_scale",
         "help.geometry.zoom",

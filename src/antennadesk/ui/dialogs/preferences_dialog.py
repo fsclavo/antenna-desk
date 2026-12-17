@@ -261,4 +261,6 @@ class PreferencesDialog(QDialog):
             restore_last_project=self._restore_last_project.isChecked(),
             autosave_enabled=self._autosave.isChecked(),
             solver=(SolverPreference(solver) if isinstance(solver, str) else self._initial.solver),
+            geometry_panel_visible=self._initial.geometry_panel_visible,
+            geometry_panel_height=self._initial.geometry_panel_height,
         )

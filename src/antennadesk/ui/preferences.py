@@ -29,6 +29,11 @@ REPORT_BAND_3D_KEY = "ui/report_band_3d"
 RESTORE_LAST_PROJECT_KEY = "ui/restore_last_project"
 AUTOSAVE_KEY = "ui/autosave"
 SOLVER_KEY = "ui/solver"
+GEOMETRY_PANEL_VISIBLE_KEY = "ui/geometry_panel_visible"
+GEOMETRY_PANEL_HEIGHT_KEY = "ui/geometry_panel_height"
+DEFAULT_GEOMETRY_PANEL_HEIGHT = 350
+MIN_GEOMETRY_PANEL_HEIGHT = 200
+MAX_GEOMETRY_PANEL_HEIGHT = 2000
 _MIN_POINT_SIZE = 6.0
 _MIN_PIXEL_SIZE = 8
 
@@ -67,6 +72,15 @@ _PreferenceEnum = TypeVar(
 )
 
 
+def clamp_geometry_panel_height(value: int) -> int:
+    """Clamp a saved geometry-panel height to the documented range."""
+
+    return max(
+        MIN_GEOMETRY_PANEL_HEIGHT,
+        min(MAX_GEOMETRY_PANEL_HEIGHT, int(value)),
+    )
+
+
 def resolve_language(preference: LanguagePreference) -> Language:
     if preference is LanguagePreference.ENGLISH:
         return Language.ENGLISH
@@ -89,6 +103,8 @@ class UiPreferences:
     restore_last_project: bool = False
     autosave_enabled: bool = True
     solver: SolverPreference = SolverPreference.NEC2C
+    geometry_panel_visible: bool = True
+    geometry_panel_height: int = DEFAULT_GEOMETRY_PANEL_HEIGHT
 
 
 class PreferencesStore(Protocol):
@@ -153,6 +169,8 @@ class QSettingsPreferencesStore:
             restore_last_project=self._load_bool(RESTORE_LAST_PROJECT_KEY, False),
             autosave_enabled=self._load_bool(AUTOSAVE_KEY, True),
             solver=self._load_enum(SOLVER_KEY, SolverPreference, SolverPreference.NEC2C),
+            geometry_panel_visible=self._load_bool(GEOMETRY_PANEL_VISIBLE_KEY, True),
+            geometry_panel_height=self._load_geometry_panel_height(),
         )
 
     def save(self, preferences: UiPreferences) -> None:
@@ -170,7 +188,33 @@ class QSettingsPreferencesStore:
         )
         self._settings.setValue(AUTOSAVE_KEY, preferences.autosave_enabled)
         self._settings.setValue(SOLVER_KEY, preferences.solver.value)
+        self._settings.setValue(
+            GEOMETRY_PANEL_VISIBLE_KEY,
+            preferences.geometry_panel_visible,
+        )
+        self._settings.setValue(
+            GEOMETRY_PANEL_HEIGHT_KEY,
+            clamp_geometry_panel_height(preferences.geometry_panel_height),
+        )
         self._settings.sync()
+
+    def _load_geometry_panel_height(self) -> int:
+        raw = self._settings.value(
+            GEOMETRY_PANEL_HEIGHT_KEY,
+            DEFAULT_GEOMETRY_PANEL_HEIGHT,
+        )
+        if isinstance(raw, bool):
+            return DEFAULT_GEOMETRY_PANEL_HEIGHT
+        if isinstance(raw, int):
+            value = raw
+        elif isinstance(raw, str):
+            try:
+                value = int(raw.strip())
+            except ValueError:
+                return DEFAULT_GEOMETRY_PANEL_HEIGHT
+        else:
+            return DEFAULT_GEOMETRY_PANEL_HEIGHT
+        return clamp_geometry_panel_height(value)
 
     def _load_bool(self, key: str, default: bool) -> bool:
         raw = self._settings.value(key, default)

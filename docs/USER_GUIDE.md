@@ -215,7 +215,17 @@ between:
 
 The construction view is selected automatically. Press **Apply design** or
 **Simulate** and the view resets to fit the new model; changing antennas also
-resets zoom, pan, and vertical exaggeration. Dimensions are placed around the
+resets zoom, pan, and vertical exaggeration. Collapse the **Geometry** pane
+with the chevron at the right end of its controls, **View → Show geometry
+panel**, or **Ctrl+Shift+G** to give the Pattern, Smith, and other result
+charts the editor height; a slim **Geometry** bar remains at the top of the
+right pane and restores it when clicked. The View action is checked while the
+pane is expanded. Visibility and the last expanded height persist per user
+across restarts and are bounded to the available splitter height; collapsing
+does not change the project, undo history, design selection, scene, zoom,
+vertical exaggeration, camera, or simulation results. Geometry exports
+(PNG/SVG/PDF/DXF), the construction sheet, and HTML/PDF reports remain valid
+while the pane is collapsed or was never shown. Dimensions are placed around the
 geometry with collision avoidance; the header reports how many low-priority
 dimensions were hidden for space. Very small features such as the Slim Jim gap
 use a detail inset marked *not to scale*. The **Zoom** selector scales the
@@ -3232,7 +3242,8 @@ The editor window supports a minimum of 880×460 logical pixels and is tested at
 1366×768 with 100%, 125%, and 150% display scaling (about 1366×728, 1093×582,
 and 911×485 logical pixels after display chrome). The design and simulation
 side panels scroll internally, the main splitters shrink, and the geometry pane
-can be collapsed from the View menu when vertical space is tight, so the
+can be collapsed with its chevron, the always-visible Geometry bar, or **View →
+Show geometry panel** (`Ctrl+Shift+G`) when vertical space is tight, so the
 toolbar, Apply/provenance controls, and status bar remain reachable without a
 1080p display.
 

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Collapsible geometry panel, UX82 (2026-12-16).** Added a collapse chevron
+  to the geometry controls, a slim always-visible Geometry restore bar, and a
+  checkable **View → Show geometry panel** action with `Ctrl+Shift+G`. The
+  collapsed state and last expanded height persist per user in `UiPreferences`
+  / `QSettings` (defaults expanded and 350 px; height clamped to 200–2000 px
+  and to the available splitter height while keeping results usable). Toggling
+  touches no project, undo, design, scene, camera, zoom, solver, or numerical
+  value; geometry PNG/SVG/PDF/DXF exports, HTML/PDF reports, and the
+  construction sheet remain valid when the pane is collapsed or hidden before
+  first show. Added EN/ES strings, help and manifest entries, offscreen QA, and
+  focused behavior/export/preferences tests.
+
 ## [0.26.0] - 2026-12-16
 
 ### Added
