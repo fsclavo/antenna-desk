@@ -2,11 +2,11 @@
 
 - **Version:** `0.27.0`
 - **Date prepared:** 2026-12-17
-- **Date published:** pending
+- **Date published:** 2026-12-17
 - **Tag:** `v0.27.0`
-- **Release:** pending
-- **Workflow:** pending
-- **Status:** prepared 2026-12-17; remote CI/preflight pending
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.27.0>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/50164775356>
+- **Status:** published 2026-12-17
 - **Schema:** 85
 - **Container:** 2
 - **Previous release:** `0.26.0` (2026-12-16)
@@ -65,8 +65,9 @@
   been recorded, and no reference value was invented.
 - The QG1 20-run stability window remains owner CI observation; the tag
   workflow's release preflight still enforces every required check.
-- `0.27.0` is prepared but not tagged until the pushed release commit has green
-  required checks.
+- `v0.27.0` was tagged on release commit `64fb1a52` after main CI run
+  `50160883505` completed green (14/14 jobs) and Package run `50160883501`
+  succeeded; the tag workflow's release preflight passed.
 
 ## Local pre-tag packaging
 
@@ -78,5 +79,35 @@
   expected timeout (`124`).
 - [x] `antennadesk-0.27.0.tar.gz`
   (`93946e7f25922a05df844529e3c85e082fad0db82140486ab41a7811ce6454ed`).
-- [ ] Native AppImage, Debian, and Windows packages from the tag workflow.
-- [ ] Tag `v0.27.0` and verify published assets/checksums after CI is green.
+- [x] Native AppImage, Debian, and Windows packages from the tag workflow.
+- [x] Tag `v0.27.0` and verify published assets/checksums after CI is green.
+
+## Publication verification (2026-12-17)
+
+The release workflow
+[`50164775356`](https://github.com/fsclavo/antenna-desk/actions/runs/50164775356)
+completed green for tag `v0.27.0` on commit `64fb1a52` and published 12 assets
+(six packages plus six `.sha256` files); the release is public
+(`isDraft=false`, `isPrerelease=false`). The release preflight passed for
+`64fb1a52`, all six published package checksums verified locally, and a clean
+Python 3.12 virtual environment installed from the published wheel reported
+`0.27.0` for the import, `python -m antennadesk --version`, and
+`python -m antennadesk.ui.app --version`.
+
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.27.0-py3-none-any.whl` | `58f513f8e6a2da8d67a5a1ddfbff7055aacbfc0dbc70a46c2c6280b274f67738` |
+| `antennadesk-0.27.0.tar.gz` | `87ee81f140b03af547c8a9aa4534c76c52020a7ce83c9387aea361fb2155c982` |
+| `AntennaDesk-0.27.0-x86_64.AppImage` | `6fc1fc283a139428bd7c589d1c2f66e7b7f902890b06d9aed47f129efb1def10` |
+| `antennadesk_0.27.0_amd64.deb` | `6d90124312a88786023bdc358ed26da2552a577b364e46ac994f416ed6e09fcd` |
+| `AntennaDesk-0.27.0-windows-x86_64.zip` | `e7ea882a37108de8a64474934095307350d6d3b7d11664c832f24bde6943315b` |
+| `AntennaDesk-0.27.0-windows-x86_64-setup.exe` | `7aa52623c2cf32ad3a1c6b8cc74f9422748660b904a269ab52d3b1a49e50975a` |
+
+- [x] Tag `v0.27.0` and run the release workflow.
+- [x] Release is public (`isDraft=false`, `isPrerelease=false`) with 12 assets.
+- [x] Download and verify the published wheel/sdist and package checksums.
+- [x] Install the published wheel in a clean venv; import and `--version`
+  report `0.27.0`.
+- [x] The workflow's AppImage, Debian, and Windows frozen/installer smoke tests
+  passed.
+- [x] Record the published asset checksums in this file.

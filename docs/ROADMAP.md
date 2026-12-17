@@ -42,16 +42,15 @@ tolerance.
 
 ## Current state
 
-**Latest published release:** `0.26.0` (2026-12-16) with the complete CW4–CW6
-post-freeze wave: K9AY/Flag/Pennant terminated loops (schema 83), generic
-trapped multiband verticals (schema 84), and eggbeater/turnstile antennas
-(schema 85). `0.27.0` is prepared with the UX82 collapsible geometry panel
-(chevron, restore bar, View action and `Ctrl+Shift+G`, persisted visibility
-and height, hidden-state exports, and EN/ES help) at the same schema 85, on
-top of 0.26.0, 0.25.0's CW3 phased two-element beam (schema 82),
-0.24.0's CW2 Quagi (schema 81), and
-0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb shipped in
-0.22.0). The 1.0 Confidence and
+**Latest published release:** `0.27.0` (2026-12-17) with the UX82 collapsible
+geometry panel (chevron, restore bar, View action and `Ctrl+Shift+G`,
+persisted visibility and height, hidden-state exports, and EN/ES help) at
+schema 85, on top of 0.26.0's complete CW4–CW6 post-freeze wave: K9AY/Flag/Pennant
+terminated loops (schema 83), generic trapped multiband verticals (schema 84),
+and eggbeater/turnstile antennas (schema 85).
+0.25.0's CW3 phased two-element beam (schema 82), 0.24.0's CW2 Quagi
+(schema 81), and 0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb
+shipped in 0.22.0). The 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -728,19 +727,19 @@ Modeling track:
 
 Release track:
 
-1. `v0.1.0` through `v0.26.0` are published with SHA-256-verified artifacts;
+1. `v0.1.0` through `v0.27.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.26.0` is the latest published release with the complete CW4–CW6 wave
+2. `v0.27.0` is the latest published release 2026-12-17 with UX82 collapsible
+   geometry panel (chevron, restore bar, View action and `Ctrl+Shift+G`,
+   persisted visibility/height, hidden-state exports, EN/ES help, and
+   offscreen QA) at schema 85; full gate: 6,777 passed, 1 skipped; all 31
+   coverage floors passed at 89.82% total; 245 solver-marked tests passed.
+   `v0.26.0` shipped the complete CW4–CW6 wave
    (schemas 83–85): K9AY/Flag/Pennant terminated loops, generic 2–4 band
    trapped multiband verticals, and eggbeater/turnstile; full gate: 6,745
    passed, 1 skipped; all 31 coverage floors passed at 89.79% total; 245
-   solver-marked tests passed. `0.27.0` is prepared 2026-12-17 with UX82
-   collapsible geometry panel (chevron, restore bar, View action and
-   `Ctrl+Shift+G`, persisted visibility/height, hidden-state exports, EN/ES
-   help, and offscreen QA) at schema 85; full gate: 6,777 passed, 1 skipped;
-   all 31 coverage floors passed at 89.82% total; 245 solver-marked tests
-   passed. `v0.25.0` shipped the CW3 phased two-element
+   solver-marked tests passed. `v0.25.0` shipped the CW3 phased two-element
    beam (schema 82): five published presets, reference-scaled estimator,
    ZL Special family optimizer (HB9CV explicitly unavailable), catalog/editor,
    scene, reports, and real `nec2c` QA; gate: 6,365 passed, 1 skipped.

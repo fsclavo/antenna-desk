@@ -1,8 +1,8 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-17
-**Status:** active execution queue after the 0.27.0 release preparation and
-the 2026-12-14 QA audit. PF3, PF4, UX73,
+**Status:** active execution queue after the 0.27.0 release and the 2026-12-14
+QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
 2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
 coverage precision/ratchet, docs/meta-guards); **QG2 is done 2026-12-14**
@@ -7004,8 +7004,9 @@ reports, and exports are unchanged.
 
 ## UX82 — Collapsible geometry panel for results focus (registered 2026-12-12)
 
-**Status:** done 2026-12-16 (UX82a–c implemented; offscreen matrix passed and
-QA record in [`archive/qa/QA_PASS_2026-12-16_ux82.md`](archive/qa/QA_PASS_2026-12-16_ux82.md)).
+**Status:** done 2026-12-16; published in `0.27.0` on 2026-12-17 (UX82a–c
+implemented; offscreen matrix passed and QA record in
+[`archive/qa/QA_PASS_2026-12-16_ux82.md`](archive/qa/QA_PASS_2026-12-16_ux82.md)).
 **Priority:** P2 presentation-only usability. It blocks no simulation or project workflow, but it affects the
 daily Pattern/Smith workflow and the code is bounded, so it is P2 rather than
 P3. **Recommended order:** UX82a → UX82b → UX82c. It can run now, in parallel
@@ -11003,7 +11004,7 @@ decision:
 - Full gate: **6,777 passed, 1 skipped** on 2026-12-17 after UX82 collapsible
   geometry panel (chevron, restore bar, View action + `Ctrl+Shift+G`,
   persisted visibility/height, hidden-state geometry/report/construction-sheet
-  exports, help/i18n and offscreen QA), prepared as release `0.27.0`, plus the
+  exports, help/i18n and offscreen QA), published as release `0.27.0`, plus the
   published `0.26.0` CW4–CW6
   wave at schema 85 (additive `EggbeaterParameters` and 84->85 migration,
   trapped-vertical 83->84 schema, terminated-loop 82->83 schema,
