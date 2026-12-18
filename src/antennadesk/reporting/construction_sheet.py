@@ -28,7 +28,7 @@ from ..domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ..domain.antennas.wilkinson_tolerance import analyze_stacked_yagi_tolerances
-from ..domain.antennas.yagi import YagiParameters
+from ..domain.antennas.yagi import YagiMatchType, YagiParameters
 from ..domain.antennas.zepp import (
     ZEPP_MATCHING_FEED_ID,
     ZEPP_MATCHING_OPEN_ID,
@@ -67,6 +67,7 @@ from .design_summary import (
     matching_network_description,
     optimization_summary_rows,
     transmission_line_summary_rows,
+    yagi_gamma_rows,
 )
 from .family_reporting import family_reporting
 from .feed_schematic import feed_schematic_svg
@@ -1158,7 +1159,7 @@ def render_construction_sheet(
                 )
         match_row = ""
         match_note = ""
-        if parameters.match_type.value == "beta_hairpin":
+        if parameters.match_type is YagiMatchType.BETA_HAIRPIN:
             match_row = f"""
 <tr><th>Feed match</th><td>{_escape(tr("beta / hairpin"))}</td></tr>
 <tr><th>Hairpin length</th><td>{_length(parameters.match_length_m, display_units)}</td></tr>
@@ -1169,6 +1170,21 @@ def render_construction_sheet(
                 "driven-element gap and shorted {length} along the boom.",
                 spacing=_length(parameters.match_spacing_m, display_units),
                 length=_length(parameters.match_length_m, display_units),
+            )
+        elif parameters.match_type is YagiMatchType.GAMMA:
+            gamma_rows = "".join(
+                f"<tr><th>{_escape(tr(label))}</th><td>{_escape(tr(value))}</td></tr>"
+                for label, value in yagi_gamma_rows(parameters, display_units, tr)
+            )
+            match_row = (
+                f"<tr><th>{_escape(tr('Feed match'))}</th>"
+                f"<td>{_escape(tr('gamma'))}</td></tr>" + gamma_rows
+            )
+            match_note = tr(
+                " Gamma match: coax center -> series capacitor -> gamma rod; "
+                "coax shield -> driven-element center; far connector shorts rod "
+                "to element. Experimental and MoMWire-only; no measured gamma "
+                "reference; nec2c rejects gamma, so use the equivalent L/Pi/T network."
             )
         feed_rows = f"""
 <tr><th>Elements</th><td>{len(parameters.elements)}</td></tr>

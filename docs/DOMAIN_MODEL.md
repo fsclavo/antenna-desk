@@ -270,7 +270,15 @@ overrides (50/50 driven split, 10 rod, equal odd 3/3 connectors, 100 reflector),
 validates that explicit contract rather than falling back to generic Yagi
 segmentation, preserves it through model-quality resolution, and surfaces the
 extended thin-wire kernel choice. Gamma optimization remains explicitly
-unavailable until GM5. See
+unavailable until GM5. GM3 adds the Yagi form selector and conditional rod,
+spacing, diameter, and capacitance fields with EN/ES help, renders the
+canonical gamma wires in the geometry scene with the
+experimental/no-measured-reference note, and adds `FeedTopology.GAMMA` with
+constructive terminals
+(center conductor to gamma rod through the series capacitor, shield/return to
+driven-element center, far connector shorting rod to element) to the feed
+detail, schematic, dialog, design summary, construction sheet, PDF/ZIP, and CSV
+outputs. See
 [ADR-0069](ADR/0069-yagi-gamma-match-evaluation.md). Optional `mast_diameter_m` and
 `mast_offset_m` add one vertical mast wire behind the reflector;
 `guy_count`, `guy_anchor_radius_m`, and `guy_diameter_m` add 2–4 guy wires from

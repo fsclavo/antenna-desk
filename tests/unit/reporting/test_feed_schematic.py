@@ -188,6 +188,52 @@ def test_unknown_is_dashed_and_has_no_coax() -> None:
     assert 'stroke-dasharray="6 4"' in svg
 
 
+def test_gamma_feed_schematic_draws_the_constructive_path_and_limit() -> None:
+    detail = _detail(
+        FeedInterface.DIRECT_COAX,
+        (
+            FeedTerminal("A", "gamma-rod", 0.0, "gamma_rod"),
+            FeedTerminal("B", "element-2-left", 2.0, "driven_center"),
+        ),
+        balance=FeedBalance.BALANCED,
+        requirement=BalunRequirement.REQUIRED,
+        topology=FeedTopology.GAMMA,
+    )
+
+    svg = feed_schematic_svg(detail)
+
+    assert '<g id="gamma-match">' in svg
+    assert "Gamma rod (through series capacitor)" in svg
+    assert "Driven-element center" in svg
+    assert "Gamma match: center conductor -&gt; series capacitor -&gt; gamma rod." in svg
+    assert "Coax shield/return -&gt; driven-element center." in svg
+    assert "Far connector shorts rod to driven element." in svg
+    assert "Experimental MoMWire-only; no measured reference." in svg
+
+
+def test_gamma_feed_schematic_translates_to_spanish() -> None:
+    detail = _detail(
+        FeedInterface.DIRECT_COAX,
+        (
+            FeedTerminal("A", "gamma-rod", 0.0, "gamma_rod"),
+            FeedTerminal("B", "element-2-left", 2.0, "driven_center"),
+        ),
+        balance=FeedBalance.BALANCED,
+        requirement=BalunRequirement.REQUIRED,
+        topology=FeedTopology.GAMMA,
+    )
+
+    svg = feed_schematic_svg(detail, Translator(Language.SPANISH).report)
+
+    assert '<g id="gamma-match">' in svg
+    assert "Varilla gamma (mediante capacitor serie)" in svg
+    assert "Centro del elemento alimentado" in svg
+    assert "Adaptación gamma: conductor central -&gt; capacitor serie -&gt; varilla gamma." in svg
+    assert "El conector lejano cortocircuita la varilla con el elemento alimentado." in svg
+    assert "Experimental, solo MoMWire; sin referencia medida." in svg
+    assert "No measured reference" not in svg
+
+
 def test_feed_schematic_is_deterministic() -> None:
     detail = _detail(FeedInterface.DIRECT_COAX)
 

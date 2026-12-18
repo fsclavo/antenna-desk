@@ -21,7 +21,8 @@ That is a direct but unbalanced feed of a balanced antenna; the shield carries
 common-mode current unless a current balun/choke is installed. A folded driven
 element is different: it has two parallel conductors joined at both ends, and
 the feed is a gap in one conductor. A beta/hairpin is a shorted matching stub
-across the driven-element gap; it is not a balun. A gamma match is not modeled.
+across the driven-element gap; it is not a balun. Gamma matches were added
+later as an experimental, MoMWire-only option; see the amendments below.
 
 ## Decision
 
@@ -40,8 +41,9 @@ across the driven-element gap; it is not a balun. A gamma match is not modeled.
    marked **not to scale** and is separate from the canonical geometry scene.
 6. Do not change `FeedPoint`, the NEC deck, the solver, simulation results, or
    the project schema in this phase. Common-mode current, real balun balance,
-   frequency response, power handling, and gamma/delta matches remain
-   unmodeled.
+   frequency response, power handling, and gamma/delta matches were left
+   unmodeled in this phase; the gamma constructive topology is recorded in the
+   amendment below and implemented in GM3.
 
 ## Consequences
 
@@ -86,8 +88,12 @@ fixed here so GM3 can implement it consistently:
   offset. Connector-plate geometry, shorting-bar dimensions, capacitor ESR,
   balun/common-mode behavior, and coax shield radiation remain not modeled.
 
-This amendment is a design record for GM3; GM1 changed no production code.
-ADR-0060 remains unchanged: DP, stacked, and trap Yagi do not gain gamma.
+**Implemented 2026-12-18 (GM3):** `FeedTopology.GAMMA` is resolved by the
+constructive feed detail, shown in the feed-connection dialog and schematic,
+and carried into the construction sheet and reports with the experimental
+MoMWire-only limitation and the equivalent L/Pi/T fallback. The detail remains
+a construction aid, not a solver input. ADR-0060 remains unchanged: DP,
+stacked, and trap Yagi do not gain gamma.
 
 ## Alternatives considered
 

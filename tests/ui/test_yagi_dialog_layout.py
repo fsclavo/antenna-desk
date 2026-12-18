@@ -42,6 +42,8 @@ RIGHT_KEYS = (
     "yagi.match_type",
     "yagi.match_length",
     "yagi.match_spacing",
+    "yagi.match_rod_diameter",
+    "yagi.match_capacitance",
 )
 
 

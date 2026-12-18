@@ -152,7 +152,13 @@ from ...domain.antennas.trapped_vertical import (
 )
 from ...domain.antennas.vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
 from ...domain.antennas.wire import Wire
-from ...domain.antennas.yagi import ANTENNA_TYPE_YAGI, YagiMatchType, YagiParameters
+from ...domain.antennas.yagi import (
+    ANTENNA_TYPE_YAGI,
+    YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+    YAGI_GAMMA_ROD_WIRE_ID,
+    YagiMatchType,
+    YagiParameters,
+)
 from ...domain.antennas.zepp import (
     ZEPP_MATCHING_FEED_ID,
     ZEPP_MATCHING_OPEN_ID,
@@ -3328,11 +3334,31 @@ def _yagi_element_wire(
     return _array_wire(model, wire_id, index)
 
 
+def _gamma_driven_wires(
+    model: AntennaModel,
+    parameters: YagiParameters,
+) -> tuple[Wire | None, Wire | None, Wire | None, Wire | None]:
+    prefix = f"element-{parameters.driven_index + 1}"
+    left = next((wire for wire in model.wires if wire.id == f"{prefix}-left"), None)
+    outer = next((wire for wire in model.wires if wire.id == f"{prefix}-gamma-outer"), None)
+    rod = next((wire for wire in model.wires if wire.id == YAGI_GAMMA_ROD_WIRE_ID), None)
+    connector = next(
+        (wire for wire in model.wires if wire.id == YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID),
+        None,
+    )
+    return left, outer, rod, connector
+
+
 def _yagi_element_span(
     model: AntennaModel,
     parameters: YagiParameters,
     index: int,
 ) -> tuple[Point3D, Point3D] | None:
+    if index == parameters.driven_index and parameters.match_type is YagiMatchType.GAMMA:
+        left, outer, _rod, _connector = _gamma_driven_wires(model, parameters)
+        if left is None or outer is None:
+            return None
+        return left.start, outer.end
     if index == parameters.driven_index and parameters.match_type is YagiMatchType.BETA_HAIRPIN:
         left = next(
             (wire for wire in model.wires if wire.id == f"element-{index + 1}-left"),
@@ -3368,6 +3394,15 @@ def _yagi_element_center(
     parameters: YagiParameters,
     index: int,
 ) -> Point3D | None:
+    if index == parameters.driven_index and parameters.match_type is YagiMatchType.GAMMA:
+        left, outer, _rod, _connector = _gamma_driven_wires(model, parameters)
+        if left is None or outer is None:
+            return None
+        return Point3D(
+            x_m=(left.start.x_m + outer.end.x_m) / 2.0,
+            y_m=(left.start.y_m + outer.end.y_m) / 2.0,
+            z_m=(left.start.z_m + outer.end.z_m) / 2.0,
+        )
     if index == parameters.driven_index and parameters.match_type is YagiMatchType.BETA_HAIRPIN:
         left = next(
             (wire for wire in model.wires if wire.id == f"element-{index + 1}-left"),
@@ -3400,6 +3435,35 @@ def _yagi_element_center(
         )
     wire = _yagi_element_wire(model, parameters, index)
     return _wire_point(wire, 0.5) if wire is not None else None
+
+
+def _add_gamma_dimensions(
+    model: AntennaModel,
+    parameters: YagiParameters,
+    factory: _Factory,
+    dimensions: list[Dimension],
+) -> None:
+    _left, _outer, rod, connector = _gamma_driven_wires(model, parameters)
+    if rod is not None:
+        dimensions.append(
+            factory.dimension(
+                rod.start,
+                rod.end,
+                parameters.match_length_m,
+                side="above",
+                priority=60,
+            )
+        )
+    if connector is not None:
+        dimensions.append(
+            factory.dimension(
+                connector.start,
+                connector.end,
+                parameters.match_spacing_m,
+                side="above",
+                priority=55,
+            )
+        )
 
 
 def _add_hairpin_dimensions(
@@ -3776,6 +3840,8 @@ def _add_array_dimensions(
                     )
             if parameters.match_type is YagiMatchType.BETA_HAIRPIN:
                 _add_hairpin_dimensions(model, parameters, factory, dimensions)
+            if parameters.match_type is YagiMatchType.GAMMA:
+                _add_gamma_dimensions(model, parameters, factory, dimensions)
         elif isinstance(parameters, MoxonParameters):
             reflector = next(
                 (wire for wire in model.wires if wire.id == "reflector"),
@@ -3888,6 +3954,8 @@ def _add_array_dimensions(
                 )
         if parameters.match_type is YagiMatchType.BETA_HAIRPIN:
             _add_hairpin_dimensions(model, parameters, factory, dimensions)
+        if parameters.match_type is YagiMatchType.GAMMA:
+            _add_gamma_dimensions(model, parameters, factory, dimensions)
     elif vertical_array and isinstance(parameters, MoxonParameters):
         reflector = next((wire for wire in model.wires if wire.id == "reflector"), None)
         driven = next((wire for wire in model.wires if wire.id == "driven"), None)
@@ -5198,6 +5266,28 @@ def _summary(
                     f"{_format_length(parameters.match_length_m, translator, display_units)} "
                     f"· {_format_length(parameters.match_spacing_m, translator, display_units)}"
                 )
+            if parameters.match_type is YagiMatchType.GAMMA:
+                parts.append(
+                    translator.t(
+                        "yagi.gamma_scene_summary",
+                        rod=_format_length(
+                            parameters.match_length_m,
+                            translator,
+                            display_units,
+                        ),
+                        spacing=_format_length(
+                            parameters.match_spacing_m,
+                            translator,
+                            display_units,
+                        ),
+                        diameter=_format_length(
+                            parameters.match_rod_diameter_m,
+                            translator,
+                            display_units,
+                        ),
+                        capacitance=f"{parameters.match_capacitance_f * 1e12:.3f}",
+                    )
+                )
     elif isinstance(parameters, MoxonParameters):
         parts.extend(
             [
@@ -5800,6 +5890,8 @@ def build_scene(
     angular_dimensions: list[AngularDimension] = []
     insets: list[SceneInset] = []
     notes: list[str] = []
+    if isinstance(parameters, YagiParameters) and parameters.match_type is YagiMatchType.GAMMA:
+        notes.append(translator.t("yagi.gamma_scene_note"))
     if isinstance(parameters, EndFedParameters) and parameters.installation_return_active:
         notes.append(translator.t("geometry.endfed_return_proxy"))
     if isinstance(parameters, EndFedParameters) and parameters.coax_shield_active:

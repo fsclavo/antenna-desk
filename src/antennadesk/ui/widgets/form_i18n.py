@@ -71,6 +71,16 @@ class FormLabels:
             label.setText(self._translator.t(key))
             self._apply_help(label, key, self._controls.get(label))
 
+    def set_key(self, label: QLabel, key: str) -> None:
+        """Switch one registered label to another translation/help key."""
+
+        if label not in self._labels:
+            raise KeyError("label is not registered with this FormLabels")
+        self._labels[label] = key
+        label.setObjectName(key)
+        label.setText(self._translator.t(key))
+        self._apply_help(label, key, self._controls.get(label))
+
     def bind_form(self, form: QFormLayout) -> None:
         """Pair registered labels with their controls in a form layout."""
 

@@ -34,6 +34,65 @@ def test_wire_schedule_lists_every_canonical_wire(sample_project: Project) -> No
     assert all(math.isfinite(row.length_m) for row in rows)
 
 
+def test_wire_schedule_and_bom_include_the_canonical_gamma_assembly(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YAGI_GAMMA_CAPACITOR_LOAD_ID,
+        YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+        YAGI_GAMMA_ROD_WIRE_ID,
+        YagiElement,
+        YagiMatchType,
+        YagiParameters,
+    )
+
+    parameters = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=50e-12,
+    )
+    design = sample_project.designs[0].with_parameters(parameters)
+    rows = wire_schedule_rows(design.antenna)
+    feed = feed_schedule_row(design.antenna)
+    summary = dict(bom_summary_rows(design.antenna))
+    bom = conductor_bom_rows(design.antenna)
+    csv_lines = wire_schedule_to_csv(design).splitlines()
+    parsed = {line.split(",")[1]: line.split(",") for line in csv_lines[1:]}
+
+    assert len(rows) == 7
+    assert {row.wire_id for row in rows} == {
+        "element-1",
+        "element-2-left",
+        "element-2-gamma-inner",
+        "element-2-gamma-outer",
+        YAGI_GAMMA_ROD_WIRE_ID,
+        YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+        "gamma-connector-far",
+    }
+    assert feed.wire_id == YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID
+    assert feed.offset_m == pytest.approx(0.05)
+    assert design.antenna.loads[0].id == YAGI_GAMMA_CAPACITOR_LOAD_ID
+    assert summary["Wires"] == "7"
+    assert summary["Loads"] == "1"
+    assert {(row.diameter_mm, row.wire_count) for row in bom} == {
+        (2.0, 6),
+        (10.0, 1),
+    }
+    assert parsed[YAGI_GAMMA_ROD_WIRE_ID][9] == "10.000000"
+    assert parsed[YAGI_GAMMA_ROD_WIRE_ID][10] == "aluminum"
+    assert parsed[YAGI_GAMMA_ROD_WIRE_ID][8] == "0.200000"
+    assert parsed[YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID][9] == "2.000000"
+    assert "aluminum,10.000000,1,0.200000" in bom_to_csv(design)
+
+
 def test_wire_schedule_covers_a_bent_multi_wire_family() -> None:
     model = published_hexbeam_parameters().to_antenna()
     rows = wire_schedule_rows(model)

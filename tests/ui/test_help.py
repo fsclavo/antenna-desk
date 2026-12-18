@@ -171,6 +171,17 @@ def test_yagi_form_applies_help_to_shared_fields(qtbot: QtBot) -> None:
     assert "Design frequency" in labels["field.frequency"].toolTip()
     assert form._frequency.toolTip() == labels["field.frequency"].toolTip()
 
+    gamma_index = form._match_type.findData("gamma")
+    assert gamma_index >= 0
+    form._match_type.setCurrentIndex(gamma_index)
+    assert "Gamma rod length" in form._match_length_label.toolTip()
+    assert form._match_length.toolTip() == form._match_length_label.toolTip()
+    assert "center-to-center spacing" in form._match_spacing_label.toolTip().lower()
+    assert "parallel gamma rod" in form._match_rod_diameter.toolTip()
+    assert form._match_rod_diameter_label.toolTip() == form._match_rod_diameter.toolTip()
+    assert "Series capacitance" in form._match_capacitance.toolTip()
+    assert form._match_capacitance_label.toolTip() == form._match_capacitance.toolTip()
+
 
 def test_biquad_form_applies_transformer_help(qtbot: QtBot) -> None:
     from antennadesk.ui.widgets.biquad_form import BiquadForm

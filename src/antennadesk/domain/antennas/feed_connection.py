@@ -28,6 +28,7 @@ class FeedTopology(StrEnum):
     OFF_CENTER_FED_DIPOLE = "off_center_fed_dipole"
     FOLDED_DIPOLE = "folded_dipole"
     BETA_HAIRPIN = "beta_hairpin"
+    GAMMA = "gamma"
     LOOP_GAP = "loop_gap"
     BASE_FED_VERTICAL = "base_fed_vertical"
     TOP_JUNCTION_FEED = "top_junction_feed"
@@ -63,8 +64,9 @@ class FeedTerminal:
     """One physical terminal of the feed.
 
     ``side`` describes where the terminal sits on the referenced wire:
-    ``start``, ``end``, ``before``/``after`` around the feed offset, or a named
-    return such as ``ground`` or ``counterpoise``.
+    ``start``, ``end``, ``before``/``after`` around the feed offset, a named
+    return such as ``ground`` or ``counterpoise``, or the constructive gamma
+    endpoints ``gamma_rod`` and ``driven_center``.
     """
 
     role: str

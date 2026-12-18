@@ -59,6 +59,8 @@ class YagiDialog(FormDialogFrame):
         self._match_type = form._match_type
         self._match_length = form._match_length
         self._match_spacing = form._match_spacing
+        self._match_rod_diameter = form._match_rod_diameter
+        self._match_capacitance = form._match_capacitance
         self._ground = form._ground
         self._material = form._material
         self._add_element = form._add_element

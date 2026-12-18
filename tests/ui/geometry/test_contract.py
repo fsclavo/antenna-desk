@@ -388,6 +388,58 @@ def _cases() -> tuple[FamilyCase, ...]:
             ("Yagi", "elements 2", "beta / hairpin"),
         ),
         FamilyCase(
+            "yagi_gamma",
+            YagiParameters(
+                frequency_hz=14_100_000.0,
+                elements=(
+                    YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+                    YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+                ),
+                height_m=10.0,
+                match_type=YagiMatchType.GAMMA,
+                match_length_m=0.2,
+                match_spacing_m=0.1,
+                match_rod_diameter_m=0.01,
+                match_capacitance_f=50e-12,
+            ),
+            "yagi",
+            7,
+            GeometryViewMode.PLAN,
+            (
+                "Yagi",
+                "elements 2",
+                "gamma match",
+                "MoMWire-only",
+                "no measured reference",
+                "rod 0.20 m",
+                "capacitor 50.000 pF",
+            ),
+        ),
+        FamilyCase(
+            "yagi_gamma_vertical",
+            YagiParameters(
+                frequency_hz=14_100_000.0,
+                elements=(
+                    YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+                    YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+                ),
+                height_m=10.0,
+                polarization=Polarization.VERTICAL,
+                match_type=YagiMatchType.GAMMA,
+                match_length_m=0.2,
+                match_spacing_m=0.1,
+            ),
+            "yagi",
+            7,
+            GeometryViewMode.ELEVATION,
+            (
+                "Yagi",
+                "elements 2",
+                "polarization vertical",
+                "gamma match",
+            ),
+        ),
+        FamilyCase(
             "yagi_vertical",
             YagiParameters(
                 frequency_hz=14_100_000.0,

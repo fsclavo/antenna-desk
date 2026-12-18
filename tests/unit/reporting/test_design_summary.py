@@ -514,6 +514,38 @@ def test_yagi_summary_reports_a_beta_hairpin_match() -> None:
     assert rows["Hairpin spacing"] == "0.1000 m"
 
 
+def test_yagi_summary_reports_the_gamma_match_and_solver_limitation() -> None:
+    from antennadesk.domain.antennas.yagi import YagiMatchType, nbs_five_element
+
+    rows = dict(
+        design_summary_rows(
+            nbs_five_element(
+                frequency_hz=50_100_000.0,
+                height_m=8.0,
+                match_type=YagiMatchType.GAMMA,
+                match_length_m=0.2,
+                match_spacing_m=0.1,
+                match_rod_diameter_m=0.01,
+                match_capacitance_f=50e-12,
+            )
+        )
+    )
+
+    assert rows["Feed match"] == "gamma"
+    assert rows["Gamma rod length"] == "0.2000 m"
+    assert rows["Gamma spacing"] == "0.1000 m"
+    assert rows["Gamma rod diameter"] == "0.0100 m"
+    assert rows["Gamma capacitance"] == "50.000 pF"
+    assert "coax center" in rows["Feed topology"]
+    assert "series capacitor" in rows["Feed topology"]
+    assert "driven-element center" in rows["Feed topology"]
+    assert "far connector" in rows["Feed topology"]
+    assert "MoMWire-only" in rows["Solver limitation"]
+    assert "nec2c rejects gamma" in rows["Solver limitation"]
+    assert "equivalent L/Pi/T" in rows["Solver limitation"]
+    assert rows["Reference status"] == "experimental / no measured reference"
+
+
 def test_loop_summary_reports_orientation_and_the_correct_height() -> None:
     from antennadesk.domain.antennas.loop import LoopOrientation, LoopParameters
 

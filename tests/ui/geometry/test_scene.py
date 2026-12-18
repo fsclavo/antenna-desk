@@ -437,6 +437,88 @@ def test_beta_hairpin_yagi_preserves_the_stub_wires() -> None:
     assert all(dimension.start.distance_to(dimension.end) > 0.0 for dimension in scene.dimensions)
 
 
+def test_gamma_yagi_preserves_canonical_match_wires_markers_and_limits() -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YAGI_GAMMA_CAPACITOR_LOAD_ID,
+        YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+        YAGI_GAMMA_CONNECTOR_FAR_WIRE_ID,
+        YAGI_GAMMA_ROD_WIRE_ID,
+    )
+
+    parameters = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=50e-12,
+    )
+    model = parameters.to_antenna()
+
+    scene = _scene(parameters, "yagi", GeometryViewMode.PLAN)
+
+    assert len(model.wires) == 7
+    wire_ids = {wire.id for wire in model.wires}
+    assert {
+        "element-2-left",
+        "element-2-gamma-inner",
+        "element-2-gamma-outer",
+        YAGI_GAMMA_ROD_WIRE_ID,
+        YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+        YAGI_GAMMA_CONNECTOR_FAR_WIRE_ID,
+    } <= wire_ids
+    assert model.feed.wire_id == YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID
+    assert model.feed.offset_m == pytest.approx(0.05)
+    assert len(model.loads) == 1
+    assert model.loads[0].id == YAGI_GAMMA_CAPACITOR_LOAD_ID
+    assert model.loads[0].wire_id == YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID
+    assert model.loads[0].offset_m == pytest.approx(0.05)
+    assert model.loads[0].capacitance_f == pytest.approx(50e-12)
+    assert len(scene.polylines) == 7
+    assert {marker.kind for marker in scene.markers} == {"feed", "load"}
+    assert "gamma match" in scene.summary
+    assert "MoMWire-only" in scene.summary
+    assert "no measured reference" in scene.summary
+    assert "rod 0.20 m" in scene.summary
+    assert "spacing 0.10 m" in scene.summary
+    assert "diameter 0.010 m" in scene.summary
+    assert "capacitor 50.000 pF" in scene.summary
+    assert any("no measured reference" in note for note in scene.notes)
+    assert any("equivalent L/Pi/T" in note for note in scene.notes)
+    dimension_texts = {dimension.text for dimension in scene.dimensions}
+    assert "0.20 m" in dimension_texts
+    assert "0.10 m" in dimension_texts
+    assert all(dimension.start.distance_to(dimension.end) > 0.0 for dimension in scene.dimensions)
+
+
+def test_gamma_yagi_elevation_defaults_for_vertical_polarization() -> None:
+    parameters = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+        polarization=Polarization.VERTICAL,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+    )
+
+    scene = _scene(parameters, "yagi", GeometryViewMode.ELEVATION)
+
+    assert recommended_view(parameters.to_antenna()) is GeometryViewMode.ELEVATION
+    assert len(scene.polylines) == 7
+    assert "polarization vertical" in scene.summary
+    assert "gamma match" in scene.summary
+    assert all(dimension.start.distance_to(dimension.end) > 0.0 for dimension in scene.dimensions)
+
+
 def test_magnetic_loop_shows_the_gap_and_capacitor_in_elevation() -> None:
     parameters = MagneticLoopParameters(
         frequency_hz=7_100_000.0,

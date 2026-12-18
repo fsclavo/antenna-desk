@@ -274,6 +274,47 @@ def test_html_report_supports_new_geometry_summaries(sample_project: Project) ->
     assert "2:1" in loop_report
 
 
+def test_html_report_includes_the_gamma_match_and_limits(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YagiElement,
+        YagiMatchType,
+        YagiParameters,
+    )
+
+    parameters = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=50e-12,
+    )
+    design = sample_project.designs[0].with_parameters(parameters)
+    report = render_html_report(sample_project, design, make_result(sample_project))
+
+    assert "Gamma rod length" in report
+    assert "0.2000 m" in report
+    assert "Gamma spacing" in report
+    assert "0.1000 m" in report
+    assert "Gamma rod diameter" in report
+    assert "0.0100 m" in report
+    assert "Gamma capacitance" in report
+    assert "50.000 pF" in report
+    assert "Feed topology" in report
+    assert "gamma match: coax center" in report
+    assert "Solver limitation" in report
+    assert "nec2c rejects gamma" in report
+    assert "Reference status" in report
+    assert "experimental / no measured reference" in report
+
+
 def test_html_report_includes_the_current_balun_record(sample_project: Project) -> None:
     project = sample_project.with_current_balun(
         True,

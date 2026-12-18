@@ -936,6 +936,109 @@ def test_beta_hairpin_yagi_construction_sheet_lists_the_stub(
     assert "0.1000 m" in sheet
 
 
+def test_gamma_yagi_construction_sheet_lists_the_match_and_feed_detail(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YagiElement,
+        YagiMatchType,
+        YagiParameters,
+    )
+
+    parameters = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=50e-12,
+    )
+    design = sample_project.designs[0].with_parameters(parameters)
+    sheet = render_construction_sheet(sample_project, design, None)
+
+    assert "Feed match" in sheet
+    assert "gamma" in sheet
+    assert "Gamma rod length" in sheet
+    assert "0.2000 m" in sheet
+    assert "Gamma spacing" in sheet
+    assert "0.1000 m" in sheet
+    assert "Gamma rod diameter" in sheet
+    assert "0.0100 m" in sheet
+    assert "Gamma capacitance" in sheet
+    assert "50.000 pF" in sheet
+    assert "Feed topology" in sheet
+    assert "gamma match: coax center -&gt; series capacitor -&gt; gamma rod" in sheet
+    assert "Solver limitation" in sheet
+    assert "experimental MoMWire-only; nec2c rejects gamma" in sheet
+    assert "Reference status" in sheet
+    assert "experimental / no measured reference" in sheet
+    assert "Gamma match: coax center -> series capacitor -> gamma rod" in sheet
+    assert "Experimental and MoMWire-only; no measured gamma reference" in sheet
+    assert "Feed connection" in sheet
+    assert 'id="gamma-match"' in sheet
+    assert "Center conductor to gamma rod through series capacitor" in sheet
+    assert "Shield/return to driven-element center" in sheet
+    assert "Gamma connector plates" in sheet
+    assert "gamma-rod" in sheet
+    assert "gamma-connector-center" in sheet
+
+
+def test_spanish_gamma_construction_sheet_translates_rows_and_feed_detail(
+    sample_project: Project,
+) -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YagiElement,
+        YagiMatchType,
+        YagiParameters,
+    )
+    from antennadesk.ui.i18n import Language, Translator
+
+    parameters = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=50e-12,
+    )
+    design = sample_project.designs[0].with_parameters(parameters)
+    sheet = render_construction_sheet(
+        sample_project,
+        design,
+        None,
+        labeler=Translator(Language.SPANISH).report,
+        language="es",
+    )
+
+    assert "Longitud de la varilla gamma" in sheet
+    assert "Separación de la varilla gamma" in sheet
+    assert "Diámetro de la varilla gamma" in sheet
+    assert "Capacitancia gamma" in sheet
+    assert "Topología de alimentación" in sheet
+    assert "Limitación del solver" in sheet
+    assert "Estado de referencia" in sheet
+    assert "experimental / sin referencia medida" in sheet
+    assert "nec2c rechaza gamma" in sheet
+    assert "Adaptación gamma: centro del coaxil" in sheet
+    assert "Conexión de alimentación" in sheet
+    assert "Varilla gamma (mediante capacitor serie)" in sheet
+    assert "Centro del elemento alimentado" in sheet
+    assert "Conductor central a la varilla gamma mediante el capacitor serie" in sheet
+    assert "Gamma rod length" not in sheet
+    assert "Solver limitation" not in sheet
+    assert "Experimental and MoMWire-only" not in sheet
+
+
 def test_magnetic_loop_construction_sheet_lists_gap_and_capacitor(
     sample_project: Project,
 ) -> None:

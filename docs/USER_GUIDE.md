@@ -624,9 +624,17 @@ beta/hairpin match. Hairpin length and spacing
 must exceed twice the driven-element radius, otherwise the conductors overlap and
 NEC-2 can report negative resistance. Matching hardware is not rescaled when the
 frequency changes; tune it separately. Projects saved with undersized matching
-hardware are repaired on load by schema 15. A gamma match is not modeled because
-NEC-2 is unreliable for close-spaced gamma assemblies; use the Matching Network
-dialog for an equivalent. **Load NBS 5-element preset** fills
+hardware are repaired on load by schema 15. Select **Feed match → Gamma
+(experimental)** to split the driven element at its center and rod tap and add
+the canonical gamma rod, center/far connectors, and series capacitor. Set
+**Gamma rod length**, **Gamma spacing**, **Gamma rod diameter**, and **Series
+capacitor**; the rod must be shorter than half the driven element and the
+spacing must exceed the driven-element and rod radii sum. Gamma is an
+experimental MoMWire-only path with no measured gamma reference; `nec2c`
+rejects a gamma design (with no automatic switch or fallback), so the
+equivalent L/Pi/T **Matching Network** remains the recommended default path.
+A gamma match cannot be combined with a folded driven element or tapered tips.
+**Load NBS 5-element preset** fills
 the NBS TN-688 0.8λ starting geometry scaled to the selected frequency. A new
 Yagi editor starts at **145.000 MHz** with that preset scaled from its published
 **50.1 MHz** reference; the scaled default is a starting point, not the
@@ -2643,7 +2651,11 @@ recorded 1:1 current balun, it shows the balanced output and the coax input. A
 folded driven element shows the transformer/balun secondary across the gap in
 one conductor; the second conductor is continuous, joined at both ends, and is
 not a parasitic. A beta/hairpin is labeled as a matching stub, not a balun. A
-gamma match is reported as not modeled. Ground and counterpoise returns use
+gamma match shows the constructive topology: center conductor to the gamma rod
+through the series capacitor, shield/return to the driven-element center, and
+the far connector shorting the rod to the driven element. It is labeled
+experimental and MoMWire-only with no measured gamma reference, plus the
+equivalent L/Pi/T fallback for `nec2c`. Ground and counterpoise returns use
 their own labels instead of a generic terminal B.
 
 The same content is included in the construction sheet, native PDF, and ZIP

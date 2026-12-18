@@ -386,6 +386,72 @@ def test_estimate_is_disabled_for_templates_without_an_estimator(
     assert "estimator" in window._estimate_button.toolTip().lower()
 
 
+def test_design_from_frequency_preserves_gamma_match_fields(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YagiElement,
+        YagiMatchType,
+        YagiParameters,
+    )
+    from antennadesk.domain.design import Confidence, DimensionEstimate
+
+    current = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.012,
+        match_capacitance_f=68e-12,
+    )
+    use_parameters(window, current)
+    estimated = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.2, radius_m=0.001),
+            YagiElement(position_m=2.1, length_m=9.7, radius_m=0.001),
+        ),
+        height_m=10.0,
+    )
+
+    class FakeDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def estimated_estimate(self) -> DimensionEstimate:
+            return DimensionEstimate(
+                parameters=estimated,
+                method_id="test.yagi",
+                confidence=Confidence.HEURISTIC,
+                tolerance_m=0.2,
+            )
+
+    monkeypatch.setattr(main_window_module, "DesignFromFrequencyDialog", FakeDialog)
+    window._dirty = False
+
+    window.design_from_frequency()
+
+    assert window._project is not None
+    parameters = window._project.designs[0].parameters
+    assert isinstance(parameters, YagiParameters)
+    assert parameters.elements[0].length_m == pytest.approx(10.2)
+    assert parameters.match_type is YagiMatchType.GAMMA
+    assert parameters.match_length_m == pytest.approx(0.2)
+    assert parameters.match_spacing_m == pytest.approx(0.1)
+    assert parameters.match_rod_diameter_m == pytest.approx(0.012)
+    assert parameters.match_capacitance_f == pytest.approx(68e-12)
+    window._dirty = False
+
+
 def test_design_from_frequency_preserves_t2fd_matching(
     window: MainWindow,
     monkeypatch: pytest.MonkeyPatch,

@@ -92,6 +92,41 @@ def _paragraphs(markup: str) -> tuple[str, ...]:
     )
 
 
+def test_gamma_yagi_summary_and_sheet_follow_display_units() -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YagiElement,
+        YagiMatchType,
+        YagiParameters,
+    )
+
+    parameters = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=50e-12,
+    )
+
+    summary = _summary(parameters, IMPERIAL_AUTO)
+    sheet = _sheet(parameters, IMPERIAL_AUTO)
+
+    assert summary["Gamma rod length"] == "7.87 in"
+    assert summary["Gamma spacing"] == "3.94 in"
+    assert summary["Gamma rod diameter"] == "0.39 in"
+    assert summary["Gamma capacitance"] == "50.000 pF"
+    assert "0.2000 m" not in sheet
+    assert "7.87 in" in sheet
+    assert "3.94 in" in sheet
+    assert "0.39 in" in sheet
+    assert "50.000 pF" in sheet
+
+
 def test_affected_summary_rows_use_imperial_lengths() -> None:
     trap = _summary(
         TrapDipoleParameters(

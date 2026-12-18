@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Yagi gamma-match UI, scene, feed detail, and reports, GM3 (2026-12-18).**
+  Added the experimental gamma choice and conditional rod-length, spacing,
+  rod-diameter, and series-capacitance fields to the Yagi match selector,
+  with unit-aware validation and EN/ES labels/help/manifest entries replacing
+  the old "gamma not modeled" note with the experimental MoMWire-only policy
+  and equivalent L/Pi/T fallback. Rendered the canonical split driven
+  element, gamma rod, center/far connectors, ideal source, and series
+  capacitor in the geometry scene, with gamma-aware element spans/centers,
+  rod and spacing dimensions, default-view coverage, and an experimental/no-
+  measured-reference summary note. Added `FeedTopology.GAMMA` constructive
+  terminals and connections (center conductor to gamma rod through the series
+  capacitor; shield/return to driven-element center; far connector shorting
+  rod to element), plus gamma schematic labels and notes and ADR-0036
+  implementation status. Added gamma rod/spacing/diameter/capacitance, feed
+  topology, solver limitation, and reference-status rows to the design
+  summary, construction sheet, HTML/PDF report, ZIP package, and wire
+  schedule/BOM CSV exports. No schema version change, default-solver change,
+  catalog route, or measured gamma reference.
 - **Yagi gamma-match solver policy and result identity, GM4 (2026-12-18).**
   Added model-level solver capability requirements
   (`SolverRequirement.FULL_WAVE_GAMMA_MATCH`) and

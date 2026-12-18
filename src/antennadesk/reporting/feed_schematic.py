@@ -12,6 +12,7 @@ from ..domain.antennas.feed_connection import (
     FeedConnectionDetail,
     FeedInterface,
     FeedTerminal,
+    FeedTopology,
 )
 from ..domain.antennas.transformer import format_impedance_ratio
 from .localization import Labeler, identity_labeler
@@ -107,6 +108,10 @@ def _terminal_label(terminal: FeedTerminal, tr: Labeler) -> str:
         return tr("Ground / radials")
     if terminal.side == "counterpoise":
         return tr("Counterpoise")
+    if terminal.side == "gamma_rod":
+        return tr("Gamma rod (through series capacitor)")
+    if terminal.side == "driven_center":
+        return tr("Driven-element center")
     if terminal.wire_id is not None and terminal.side in {"before", "after", "start", "end"}:
         return tr(f"Antenna terminal {terminal.role}")
     return tr("Return")
@@ -354,6 +359,25 @@ def _interface_drawing(detail: FeedConnectionDetail, tr: Labeler) -> list[str]:
     return parts
 
 
+def _gamma_match_note(tr: Labeler) -> list[str]:
+    return [
+        _group(
+            "gamma-match",
+            [
+                _text(
+                    24,
+                    242,
+                    tr("Gamma match: center conductor -> series capacitor -> gamma rod."),
+                    size=10,
+                ),
+                _text(24, 258, tr("Coax shield/return -> driven-element center."), size=10),
+                _text(24, 274, tr("Far connector shorts rod to driven element."), size=10),
+                _text(24, 290, tr("Experimental MoMWire-only; no measured reference."), size=10),
+            ],
+        )
+    ]
+
+
 def feed_schematic_svg(
     detail: FeedConnectionDetail,
     labeler: Labeler | None = None,
@@ -374,6 +398,8 @@ def feed_schematic_svg(
         _group("antenna-side", _terminal_rows(detail, tr)),
         *_interface_drawing(detail, tr),
     ]
+    if detail.topology is FeedTopology.GAMMA:
+        parts.extend(_gamma_match_note(tr))
     if detail.balance.value:
         parts.append(
             _text(

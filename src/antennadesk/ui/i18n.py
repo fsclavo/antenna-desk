@@ -5971,16 +5971,56 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: "Cantidad de hilos del sombrero capacitivo.",
     },
     "help.yagi.match_type": {
-        Language.ENGLISH: "Matching method; beta/hairpin adds a shorted stub.",
-        Language.SPANISH: "Método de adaptación; beta/hairpin agrega un stub en cortocircuito.",
+        Language.ENGLISH: (
+            "Feed match: none, beta/hairpin stub, or experimental gamma match. "
+            "Gamma is MoMWire-only with no measured reference; nec2c rejects it, "
+            "so use the equivalent L/Pi/T network."
+        ),
+        Language.SPANISH: (
+            "Adaptación de alimentación: ninguna, horquilla beta/hairpin o "
+            "adaptación gamma experimental. Gamma es solo para MoMWire y no tiene "
+            "referencia medida; nec2c la rechaza, así que usá la red equivalente L/Pi/T."
+        ),
     },
     "help.yagi.match_length": {
-        Language.ENGLISH: "Hairpin stub length.",
-        Language.SPANISH: "Longitud del stub en horquilla.",
+        Language.ENGLISH: "Hairpin stub length (beta/hairpin match only).",
+        Language.SPANISH: "Longitud del stub en horquilla (solo adaptación beta/hairpin).",
     },
     "help.yagi.match_spacing": {
-        Language.ENGLISH: "Hairpin stub spacing.",
-        Language.SPANISH: "Separación del stub en horquilla.",
+        Language.ENGLISH: "Hairpin stub spacing (beta/hairpin match only).",
+        Language.SPANISH: "Separación del stub en horquilla (solo adaptación beta/hairpin).",
+    },
+    "help.yagi.gamma_rod_length": {
+        Language.ENGLISH: "Gamma rod length: must be shorter than half the driven element.",
+        Language.SPANISH: (
+            "Longitud de la varilla gamma: debe ser menor que la mitad del elemento alimentado."
+        ),
+    },
+    "help.yagi.gamma_spacing": {
+        Language.ENGLISH: (
+            "Center-to-center spacing from the driven element to the gamma rod; "
+            "must exceed the element and rod radii sum."
+        ),
+        Language.SPANISH: (
+            "Separación entre centros del elemento alimentado y la varilla gamma; "
+            "debe superar la suma de radios del elemento y la varilla."
+        ),
+    },
+    "help.yagi.match_rod_diameter": {
+        Language.ENGLISH: "Diameter of the parallel gamma rod; the rod is not the driven element.",
+        Language.SPANISH: (
+            "Diámetro de la varilla gamma paralela; la varilla no es el elemento alimentado."
+        ),
+    },
+    "help.yagi.match_capacitance": {
+        Language.ENGLISH: (
+            "Series capacitance between the coax center conductor and the gamma rod; "
+            "ideal capacitor, ESR not modeled."
+        ),
+        Language.SPANISH: (
+            "Capacitancia serie entre el conductor central del coaxil y la varilla "
+            "gamma; capacitor ideal, ESR no modelada."
+        ),
     },
     "help.yagi.taper_length": {
         Language.ENGLISH: "Optional tapered tip length; zero keeps a straight element.",
@@ -16939,6 +16979,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Beta / hairpin",
         Language.SPANISH: "Beta / horquilla",
     },
+    "yagi.match_gamma": {
+        Language.ENGLISH: "Gamma (experimental)",
+        Language.SPANISH: "Adaptación gamma (experimental)",
+    },
     "yagi.match_length": {
         Language.ENGLISH: "Hairpin length",
         Language.SPANISH: "Longitud de horquilla",
@@ -16947,9 +16991,35 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Hairpin spacing",
         Language.SPANISH: "Separación de horquilla",
     },
+    "yagi.gamma_rod_length": {
+        Language.ENGLISH: "Gamma rod length",
+        Language.SPANISH: "Longitud de la varilla gamma",
+    },
+    "yagi.gamma_spacing": {
+        Language.ENGLISH: "Gamma spacing",
+        Language.SPANISH: "Separación gamma",
+    },
+    "yagi.match_rod_diameter": {
+        Language.ENGLISH: "Gamma rod diameter",
+        Language.SPANISH: "Diámetro de la varilla gamma",
+    },
+    "yagi.match_capacitance": {
+        Language.ENGLISH: "Series capacitor",
+        Language.SPANISH: "Capacitor serie",
+    },
     "yagi.match_geometry": {
         Language.ENGLISH: "beta/hairpin · length {length} {unit} · spacing {spacing} {unit}",
         Language.SPANISH: "beta/horquilla · longitud {length} {unit} · separación {spacing} {unit}",
+    },
+    "yagi.gamma_geometry": {
+        Language.ENGLISH: (
+            "gamma · rod {length} {unit} · spacing {spacing} {unit} · "
+            "diameter {diameter} {unit} · capacitor {capacitance} pF"
+        ),
+        Language.SPANISH: (
+            "gamma · varilla {length} {unit} · separación {spacing} {unit} · "
+            "diámetro {diameter} {unit} · capacitor {capacitance} pF"
+        ),
     },
     "yagi.match_clearance_warning": {
         Language.ENGLISH: (
@@ -16960,6 +17030,39 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "La longitud y la separación de la horquilla deben superar el doble del "
             "radio del elemento alimentado (mínimo {minimum} {unit}); de lo contrario "
             "los conductores se superponen."
+        ),
+    },
+    "yagi.gamma_length_warning": {
+        Language.ENGLISH: (
+            "Gamma rod length must be shorter than half the driven element "
+            "(maximum {maximum} {unit}); the rod would pass the driven-element center."
+        ),
+        Language.SPANISH: (
+            "La longitud de la varilla gamma debe ser menor que la mitad del elemento "
+            "alimentado (máximo {maximum} {unit}); la varilla pasaría el centro del "
+            "elemento alimentado."
+        ),
+    },
+    "yagi.gamma_spacing_warning": {
+        Language.ENGLISH: (
+            "Gamma spacing must exceed the driven-element and gamma-rod radii sum "
+            "(minimum {minimum} {unit}); otherwise the conductors overlap."
+        ),
+        Language.SPANISH: (
+            "La separación gamma debe superar la suma de los radios del elemento "
+            "alimentado y de la varilla gamma (mínimo {minimum} {unit}); de lo "
+            "contrario los conductores se superponen."
+        ),
+    },
+    "yagi.taper_match_warning": {
+        Language.ENGLISH: (
+            "Tapered elements cannot be combined with a beta/hairpin or gamma match; "
+            "set the taper length to zero or clear the match."
+        ),
+        Language.SPANISH: (
+            "Los elementos con punta cónica no se pueden combinar con adaptación "
+            "beta/hairpin ni gamma; poné la longitud de la punta en cero o quitá la "
+            "adaptación."
         ),
     },
     "yagi.fold_spacing_clearance": {
@@ -16975,24 +17078,56 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     },
     "yagi.match_hint": {
         Language.ENGLISH: (
-            "A beta/hairpin is a shorted stub across the driven-element gap. It "
-            "changes the feed impedance without adding a lumped matching network."
+            "Feed match: none, a shorted beta/hairpin stub across the driven-element "
+            "gap, or an experimental gamma match (MoMWire-only; no measured reference). "
+            "Use the equivalent L/Pi/T matching network with the default nec2c solver."
         ),
         Language.SPANISH: (
-            "Una beta/horquilla es un stub cortocircuitado sobre el gap del "
-            "elemento alimentado. Cambia la impedancia de alimentación sin agregar "
-            "una red de adaptación concentrada."
+            "Adaptación de alimentación: ninguna, una horquilla beta/hairpin "
+            "cortocircuitada sobre el gap del elemento alimentado o una adaptación "
+            "gamma experimental (solo MoMWire; sin referencia medida). Usá la red "
+            "equivalente L/Pi/T con el solver predeterminado nec2c."
         ),
     },
     "yagi.gamma_note": {
         Language.ENGLISH: (
-            "Gamma match: not modeled because NEC-2 close-spaced gamma assemblies "
-            "are unreliable. Use the Matching Network dialog for an equivalent."
+            "Experimental gamma match (MoMWire-only): coax center feeds the gamma rod "
+            "through the series capacitor; shield returns to the driven-element center; "
+            "the far connector shorts the rod to the driven element. No measured gamma "
+            "reference; nec2c rejects gamma designs, so use the equivalent L/Pi/T "
+            "matching network with the default solver."
         ),
         Language.SPANISH: (
-            "Gamma match: no modelado porque los ensambles gamma de NEC-2 con "
-            "conductores muy cercanos no son confiables. Usá el diálogo de red de "
-            "adaptación para un equivalente."
+            "Adaptación gamma experimental (solo MoMWire): el centro del coaxil alimenta "
+            "la varilla gamma mediante el capacitor serie; la malla retorna al centro "
+            "del elemento alimentado; el conector lejano cortocircuita la varilla con el "
+            "elemento alimentado. No hay referencia gamma medida; nec2c rechaza los "
+            "diseños gamma, así que usá la red equivalente L/Pi/T con el solver "
+            "predeterminado."
+        ),
+    },
+    "yagi.gamma_scene_summary": {
+        Language.ENGLISH: (
+            "gamma match (experimental, MoMWire-only, no measured reference) · "
+            "rod {rod} · spacing {spacing} · diameter {diameter} · "
+            "capacitor {capacitance} pF"
+        ),
+        Language.SPANISH: (
+            "adaptación gamma (experimental, solo MoMWire, sin referencia medida) · "
+            "varilla {rod} · separación {spacing} · diámetro {diameter} · "
+            "capacitor {capacitance} pF"
+        ),
+    },
+    "yagi.gamma_scene_note": {
+        Language.ENGLISH: (
+            "Gamma match is experimental (MoMWire-only) with no measured reference; "
+            "the far connector shorts the rod to the driven element. Use the "
+            "equivalent L/Pi/T matching network for nec2c."
+        ),
+        Language.SPANISH: (
+            "La adaptación gamma es experimental (solo MoMWire) y no tiene referencia "
+            "medida; el conector lejano cortocircuita la varilla con el elemento "
+            "alimentado. Usá la red equivalente L/Pi/T para nec2c."
         ),
     },
     "yagi.fold_spacing": {

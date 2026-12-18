@@ -218,6 +218,10 @@ class YagiForm(QWidget):
             translator.t("yagi.match_beta_hairpin"),
             YagiMatchType.BETA_HAIRPIN.value,
         )
+        self._match_type.addItem(
+            translator.t("yagi.match_gamma"),
+            YagiMatchType.GAMMA.value,
+        )
         set_help_text(self._match_type, translator.t("yagi.match_hint"))
         self._match_length = QDoubleSpinBox(self)
         self._match_length.setDecimals(3)
@@ -227,7 +231,17 @@ class YagiForm(QWidget):
         self._match_spacing.setDecimals(3)
         self._match_spacing.setSuffix(f" {translator.t(length_unit_key(unit_system))}")
         self._match_spacing.setValue(length_from_m(0.1, unit_system))
+        self._match_rod_diameter = QDoubleSpinBox(self)
+        self._match_capacitance = QDoubleSpinBox(self)
+        self._match_capacitance.setRange(0.001, 1_000_000.0)
+        self._match_capacitance.setDecimals(3)
+        self._match_capacitance.setSuffix(" pF")
+        self._match_capacitance.setValue(50.0)
         self._match_note = QLabel(translator.t("yagi.gamma_note"), self)
+        self._match_length_label = self._labels.label("yagi.match_length")
+        self._match_spacing_label = self._labels.label("yagi.match_spacing")
+        self._match_rod_diameter_label = self._labels.label("yagi.match_rod_diameter")
+        self._match_capacitance_label = self._labels.label("yagi.match_capacitance")
 
         self._height_field = LengthField(
             self._height,
@@ -283,6 +297,12 @@ class YagiForm(QWidget):
             translator,
             self._display_units,
         )
+        self._match_rod_diameter_field = LengthField(
+            self._match_rod_diameter,
+            LengthFieldSpec(0.0001, 10.0, scale_hint="mm"),
+            translator,
+            self._display_units,
+        )
         self._height_field.configure(12.0)
         self._taper_length_field.configure(0.0)
         self._mast_diameter_field.configure(0.0)
@@ -292,6 +312,7 @@ class YagiForm(QWidget):
         self._driven_fold_spacing_field.configure(0.1)
         self._match_length_field.configure(0.2)
         self._match_spacing_field.configure(0.1)
+        self._match_rod_diameter_field.configure(0.01)
         self._match_note.setWordWrap(True)
 
         self._geometry = QLabel(self)
@@ -349,11 +370,13 @@ class YagiForm(QWidget):
             feed_rows.extend(
                 [
                     FormRow("yagi.match_type", self._match_type),
-                    FormRow("yagi.match_length", self._match_length),
-                    FormRow("yagi.match_spacing", self._match_spacing),
+                    FormRow(self._match_length_label, self._match_length),
+                    FormRow(self._match_spacing_label, self._match_spacing),
+                    FormRow(self._match_rod_diameter_label, self._match_rod_diameter),
+                    FormRow(self._match_capacitance_label, self._match_capacitance),
                 ]
             )
-        if not include_feed_hardware:
+        if not self._include_feed_hardware and not self._include_match_hardware:
             self._match_note.setVisible(False)
 
         self._sectioned = SectionedForm(
@@ -416,6 +439,8 @@ class YagiForm(QWidget):
             self._transformer,
             self._match_length,
             self._match_spacing,
+            self._match_rod_diameter,
+            self._match_capacitance,
             self._permittivity,
             self._conductivity,
         ):
@@ -454,6 +479,12 @@ class YagiForm(QWidget):
                 self._match_type,
                 self._match_length,
                 self._match_spacing,
+                self._match_length_label,
+                self._match_spacing_label,
+                self._match_rod_diameter,
+                self._match_rod_diameter_label,
+                self._match_capacitance,
+                self._match_capacitance_label,
                 self._match_note,
                 self._match_warning,
             ):
@@ -550,9 +581,29 @@ class YagiForm(QWidget):
         self._transformer.setEnabled(show_transformer)
 
     def _update_match_controls(self) -> None:
-        active = self._selected_match_type() is YagiMatchType.BETA_HAIRPIN
+        match_type = self._selected_match_type()
+        active = match_type in {YagiMatchType.BETA_HAIRPIN, YagiMatchType.GAMMA}
+        gamma = match_type is YagiMatchType.GAMMA
         self._match_length.setEnabled(active)
         self._match_spacing.setEnabled(active)
+        self._match_rod_diameter.setEnabled(gamma)
+        self._match_capacitance.setEnabled(gamma)
+        for widget in (
+            self._match_rod_diameter_label,
+            self._match_rod_diameter,
+            self._match_capacitance_label,
+            self._match_capacitance,
+        ):
+            widget.setVisible(gamma and self._include_match_hardware)
+        self._match_note.setVisible(gamma and self._include_match_hardware)
+        self._labels.set_key(
+            self._match_length_label,
+            "yagi.gamma_rod_length" if gamma else "yagi.match_length",
+        )
+        self._labels.set_key(
+            self._match_spacing_label,
+            "yagi.gamma_spacing" if gamma else "yagi.match_spacing",
+        )
 
     def _selected_match_type(self) -> YagiMatchType:
         return YagiMatchType(str(self._match_type.currentData()))
@@ -588,8 +639,11 @@ class YagiForm(QWidget):
         )
         self._match_type.setItemText(0, self._translator.t("yagi.match_none"))
         self._match_type.setItemText(1, self._translator.t("yagi.match_beta_hairpin"))
+        self._match_type.setItemText(2, self._translator.t("yagi.match_gamma"))
         set_help_text(self._match_type, self._translator.t("yagi.match_hint"))
         self._match_note.setText(self._translator.t("yagi.gamma_note"))
+        self._labels.retranslate()
+        self._update_match_controls()
         retranslate_combo(
             self._polarization,
             self._translator,
@@ -806,6 +860,7 @@ class YagiForm(QWidget):
             self._driven_fold_spacing_field,
             self._match_length_field,
             self._match_spacing_field,
+            self._match_rod_diameter_field,
         ):
             field.set_display_units(self._display_units)
         if parameters is not None:
@@ -858,6 +913,8 @@ class YagiForm(QWidget):
                 self._match_type.setCurrentIndex(match_index)
             self._match_length_field.configure(parameters.match_length_m)
             self._match_spacing_field.configure(parameters.match_spacing_m)
+            self._match_rod_diameter_field.configure(parameters.match_rod_diameter_m)
+            self._match_capacitance.setValue(parameters.match_capacitance_f * 1e12)
             self._table.setRowCount(0)
             self._set_table_unit_from_elements(parameters.elements)
             for element in parameters.elements:
@@ -882,11 +939,13 @@ class YagiForm(QWidget):
             self._match_warning.setVisible(False)
             return
         try:
-            radius_m = self._element_from_row(driven_row).radius_m
+            driven = self._element_from_row(driven_row)
+            radius_m = driven.radius_m
         except (ValueError, TypeError):
             self._match_warning.setVisible(False)
             return
         invalid: list[str] = []
+        match_type = self._selected_match_type()
         if self._driven_folded.isChecked():
             spacing_m = self._driven_fold_spacing_field.value_m()
             if spacing_m <= 2.0 * radius_m:
@@ -897,7 +956,7 @@ class YagiForm(QWidget):
                         unit=self._translator.t(length_unit_key(self._unit_system)),
                     )
                 )
-        if self._selected_match_type() is YagiMatchType.BETA_HAIRPIN:
+        if match_type is YagiMatchType.BETA_HAIRPIN:
             spacing_m = self._match_spacing_field.value_m()
             length_m = self._match_length_field.value_m()
             minimum = 2.0 * radius_m
@@ -909,6 +968,30 @@ class YagiForm(QWidget):
                         unit=self._translator.t(length_unit_key(self._unit_system)),
                     )
                 )
+        if match_type is YagiMatchType.GAMMA:
+            unit = self._translator.t(length_unit_key(self._unit_system))
+            length_m = self._match_length_field.value_m()
+            spacing_m = self._match_spacing_field.value_m()
+            rod_radius_m = self._match_rod_diameter_field.value_m() / 2.0
+            if length_m >= driven.length_m / 2.0:
+                invalid.append(
+                    self._translator.t(
+                        "yagi.gamma_length_warning",
+                        maximum=f"{length_from_m(driven.length_m / 2.0, self._unit_system):.3f}",
+                        unit=unit,
+                    )
+                )
+            minimum = radius_m + rod_radius_m
+            if spacing_m <= minimum:
+                invalid.append(
+                    self._translator.t(
+                        "yagi.gamma_spacing_warning",
+                        minimum=f"{length_from_m(minimum, self._unit_system):.3f}",
+                        unit=unit,
+                    )
+                )
+        if match_type is not YagiMatchType.NONE and self._taper_length_field.value_m() > 0.0:
+            invalid.append(self._translator.t("yagi.taper_match_warning"))
         self._match_warning.setText(" ".join(invalid))
         self._match_warning.setVisible(bool(invalid))
 
@@ -953,6 +1036,15 @@ class YagiForm(QWidget):
                 "yagi.match_geometry",
                 length=f"{length_from_m(parameters.match_length_m, self._unit_system):.3f}",
                 spacing=f"{length_from_m(parameters.match_spacing_m, self._unit_system):.3f}",
+                unit=unit,
+            )
+        if parameters.match_type is YagiMatchType.GAMMA:
+            geometry += " · " + self._translator.t(
+                "yagi.gamma_geometry",
+                length=f"{length_from_m(parameters.match_length_m, self._unit_system):.3f}",
+                spacing=f"{length_from_m(parameters.match_spacing_m, self._unit_system):.3f}",
+                diameter=f"{length_from_m(parameters.match_rod_diameter_m, self._unit_system):.3f}",
+                capacitance=f"{parameters.match_capacitance_f * 1e12:.3f}",
                 unit=unit,
             )
         if parameters.is_tapered:
@@ -1010,6 +1102,8 @@ class YagiForm(QWidget):
             ),
             match_length_m=self._match_length_field.value_m(),
             match_spacing_m=self._match_spacing_field.value_m(),
+            match_rod_diameter_m=self._match_rod_diameter_field.value_m(),
+            match_capacitance_f=self._match_capacitance.value() * 1e-12,
             transformer_ratio=(
                 self._transformer.value()
                 if self._include_feed_hardware

@@ -201,6 +201,14 @@ the feed topology, the experimental/MoMWire-only limit, and the lack of a
 measured reference. They must not reuse “gamma not modeled” after the option
 is implemented, and must not claim accuracy.
 
+**Implemented 2026-12-18 (GM3):** the Yagi selector and conditional fields,
+EN/ES help and manifest, geometry scene/default view/summary, `FeedTopology.GAMMA`
+feed detail/schematic, design summary, construction sheet, PDF/ZIP, and
+wire-schedule/BOM CSV show the gamma assembly, feed topology, experimental
+MoMWire-only solver policy, equivalent L/Pi/T fallback, and the lack of a
+measured gamma reference. No schema, default-solver, catalog, or
+numerical-reference change was made.
+
 ### 7. Optimizer scope (GM5)
 
 The existing Yagi optimizer descriptor is available for ordinary Yagis but

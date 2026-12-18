@@ -37,7 +37,7 @@ from ..domain.antennas.stacked_yagi import (
 from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.transmission_line import TransmissionLine
 from ..domain.antennas.wilkinson_tolerance import analyze_stacked_yagi_tolerances
-from ..domain.antennas.yagi import YagiParameters
+from ..domain.antennas.yagi import YagiMatchType, YagiParameters
 from ..domain.design.evidence import EVIDENCE
 from ..domain.design.matching_resolution import resolve_matching_network
 from ..domain.projects.installation import InstallationProfile
@@ -55,6 +55,40 @@ def material_text(material: ConductorMaterial, labeler: Labeler | None = None) -
         "{material} ({conductivity:.3g} S/m)",
         material=tr(material.name),
         conductivity=material.conductivity_s_per_m,
+    )
+
+
+def yagi_gamma_rows(
+    parameters: YagiParameters,
+    display_units: DisplayUnits | None = None,
+    labeler: Labeler | None = None,
+) -> tuple[tuple[str, str], ...]:
+    """Return the shared summary/sheet rows for an experimental gamma match."""
+
+    tr = labeler or identity_labeler
+    return (
+        ("Gamma rod length", _length(parameters.match_length_m, display_units)),
+        ("Gamma spacing", _length(parameters.match_spacing_m, display_units)),
+        ("Gamma rod diameter", _length(parameters.match_rod_diameter_m, display_units)),
+        (
+            "Gamma capacitance",
+            tr("{value:.3f} pF", value=parameters.match_capacitance_f * 1e12),
+        ),
+        (
+            "Feed topology",
+            tr(
+                "gamma match: coax center -> series capacitor -> gamma rod; "
+                "coax shield -> driven-element center; far connector shorts rod to element"
+            ),
+        ),
+        (
+            "Solver limitation",
+            tr("experimental MoMWire-only; nec2c rejects gamma; use the equivalent L/Pi/T network"),
+        ),
+        (
+            "Reference status",
+            tr("experimental / no measured reference"),
+        ),
     )
 
 
@@ -1034,7 +1068,9 @@ def design_summary_rows(
                         ("Hairpin length", _length(parameters.match_length_m, display_units)),
                         ("Hairpin spacing", _length(parameters.match_spacing_m, display_units)),
                     ]
-                    if parameters.match_type.value == "beta_hairpin"
+                    if parameters.match_type is YagiMatchType.BETA_HAIRPIN
+                    else list(yagi_gamma_rows(parameters, display_units, labeler))
+                    if parameters.match_type is YagiMatchType.GAMMA
                     else []
                 ),
                 (

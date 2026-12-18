@@ -152,8 +152,119 @@ REPORT_SPANISH: dict[str, str] = {
     "Coax shield radiation and connector loss": (
         "Radiación de la malla del coaxil y pérdida del conector"
     ),
-    "Gamma and delta matches are not modeled.": (
-        "Las adaptaciones gamma y delta no están modeladas."
+    "No gamma or delta match is selected; the equivalent L/Pi/T matching network remains available.": (  # noqa: E501
+        "No se seleccionó una adaptación gamma o delta; la red equivalente L/Pi/T sigue disponible."
+    ),
+    "Gamma rod length": "Longitud de la varilla gamma",
+    "Gamma spacing": "Separación de la varilla gamma",
+    "Gamma rod diameter": "Diámetro de la varilla gamma",
+    "Gamma capacitance": "Capacitancia gamma",
+    "Feed topology": "Topología de alimentación",
+    "Solver limitation": "Limitación del solver",
+    "Reference status": "Estado de referencia",
+    "gamma": "gamma",
+    "gamma match: coax center -> series capacitor -> gamma rod; coax shield -> driven-element center; far connector shorts rod to element": (  # noqa: E501
+        "adaptación gamma: centro del coaxil -> capacitor serie -> varilla gamma; "
+        "malla del coaxil -> centro del elemento alimentado; el conector lejano "
+        "cortocircuita la varilla con el elemento"
+    ),
+    "experimental MoMWire-only; nec2c rejects gamma; use the equivalent L/Pi/T network": (
+        "experimental, solo MoMWire; nec2c rechaza gamma; usá la red equivalente L/Pi/T"
+    ),
+    "experimental / no measured reference": "experimental / sin referencia medida",
+    " Gamma match: coax center -> series capacitor -> gamma rod; coax shield -> driven-element center; far connector shorts rod to element. Experimental and MoMWire-only; no measured gamma reference; nec2c rejects gamma, so use the equivalent L/Pi/T network.": (  # noqa: E501
+        " Adaptación gamma: centro del coaxil -> capacitor serie -> varilla gamma; "
+        "malla del coaxil -> centro del elemento alimentado; el conector lejano "
+        "cortocircuita la varilla con el elemento. Experimental y solo MoMWire; no hay "
+        "referencia gamma medida; nec2c rechaza gamma, así que usá la red equivalente L/Pi/T."
+    ),
+    "{value:.3f} pF": "{value:.3f} pF",
+    "Gamma rod (through series capacitor)": "Varilla gamma (mediante capacitor serie)",
+    "Driven-element center": "Centro del elemento alimentado",
+    "Balanced output A to gamma rod through series capacitor": (
+        "Salida balanceada A a la varilla gamma mediante capacitor serie"
+    ),
+    "Balanced output B to driven-element center": (
+        "Salida balanceada B al centro del elemento alimentado"
+    ),
+    "Gamma match through a recorded current balun: coax center and shield to the balun input; balanced output A feeds the gamma rod through the series capacitor; balanced output B returns to the driven-element center. The far connector shorts the rod to the driven element. Experimental MoMWire-only; no measured gamma reference; the equivalent L/Pi/T matching network is recommended for nec2c.": (  # noqa: E501
+        "Adaptación gamma mediante un balún de corriente registrado: centro y malla "
+        "del coaxil a la entrada del balún; la salida balanceada A alimenta la varilla "
+        "gamma mediante el capacitor serie; la salida balanceada B retorna al centro "
+        "del elemento alimentado. El conector lejano cortocircuita la varilla con el "
+        "elemento alimentado. Experimental, solo MoMWire; no hay una referencia gamma "
+        "medida; se recomienda la red equivalente L/Pi/T para nec2c."
+    ),
+    "Gamma match: coax center feeds the gamma rod through the series capacitor; coax shield returns to the driven-element center. The far connector shorts the rod to the driven element. Experimental MoMWire-only; no measured gamma reference; the equivalent L/Pi/T matching network is recommended for nec2c.": (  # noqa: E501
+        "Adaptación gamma: el centro del coaxil alimenta la varilla gamma mediante el "
+        "capacitor serie; la malla del coaxil retorna al centro del elemento alimentado. "
+        "El conector lejano cortocircuita la varilla con el elemento alimentado. "
+        "Experimental, solo MoMWire; no hay una referencia gamma medida; se recomienda "
+        "la red equivalente L/Pi/T para nec2c."
+    ),
+    "Center conductor to gamma rod through series capacitor": (
+        "Conductor central a la varilla gamma mediante el capacitor serie"
+    ),
+    "Shield/return to driven-element center": ("Malla/retorno al centro del elemento alimentado"),
+    "Full-wave gamma match: coax center to gamma rod through the series capacitor; coax shield to driven-element center; far connector shorts rod to driven element. Experimental MoMWire-only; no measured reference.": (  # noqa: E501
+        "Adaptación gamma de onda completa: centro del coaxil a la varilla gamma mediante "
+        "el capacitor serie; malla del coaxil al centro del elemento alimentado; el conector "
+        "lejano cortocircuita la varilla con el elemento alimentado. Experimental, solo "
+        "MoMWire; no hay una referencia medida."
+    ),
+    "Canonical gamma wires, ideal source on gamma-connector-center, and ideal series capacitor on the same wire and offset": (  # noqa: E501
+        "Hilos gamma canónicos, fuente ideal en gamma-connector-center y capacitor serie "
+        "ideal en el mismo hilo y desplazamiento"
+    ),
+    "Use the experimental MoMWire solver for the full-wave gamma match": (
+        "Usá el solver MoMWire experimental para la adaptación gamma de onda completa"
+    ),
+    "Verify the capacitor and match with the solver; no measured gamma reference exists": (
+        "Verificá el capacitor y la adaptación con el solver; no existe una referencia gamma medida"
+    ),
+    "Use the equivalent L/Pi/T matching network with the default nec2c path": (
+        "Usá la red equivalente L/Pi/T con el camino predeterminado de nec2c"
+    ),
+    "Gamma connector plates, shorting-bar dimensions, and capacitor ESR are not modeled": (
+        "No se modelan las placas de conexión gamma, las dimensiones de la barra de "
+        "cortocircuito ni la ESR del capacitor"
+    ),
+    "Full-wave gamma match is experimental (MoMWire-only) with no measured reference": (
+        "La adaptación gamma de onda completa es experimental (solo MoMWire) y no tiene "
+        "referencia medida"
+    ),
+    "Connect the coax center to the gamma rod through the series capacitor; bond the coax shield to the driven-element center.": (  # noqa: E501
+        "Conectá el centro del coaxil a la varilla gamma mediante el capacitor serie; "
+        "uní la malla del coaxil al centro del elemento alimentado."
+    ),
+    "Bond the gamma rod to the driven element at the far tap with the shorting connector.": (
+        "Uní la varilla gamma con el elemento alimentado en la toma lejana mediante el "
+        "conector de cortocircuito."
+    ),
+    "Verify the capacitor value and match with the experimental MoMWire solver; no measured gamma reference exists.": (  # noqa: E501
+        "Verificá el valor del capacitor y la adaptación con el solver MoMWire "
+        "experimental; no existe una referencia gamma medida."
+    ),
+    "The gamma match is experimental and MoMWire-only; no measured gamma reference exists.": (
+        "La adaptación gamma es experimental y solo para MoMWire; no existe una "
+        "referencia gamma medida."
+    ),
+    "Gamma connector plates, shorting-bar dimensions, capacitor ESR, balun behavior, and coax shield radiation are not modeled.": (  # noqa: E501
+        "No se modelan las placas de conexión gamma, las dimensiones de la barra de "
+        "cortocircuito, la ESR del capacitor, el comportamiento del balún ni la radiación "
+        "de la malla del coaxil."
+    ),
+    "Gamma match: center conductor -> series capacitor -> gamma rod.": (
+        "Adaptación gamma: conductor central -> capacitor serie -> varilla gamma."
+    ),
+    "Coax shield/return -> driven-element center.": (
+        "Malla/retorno del coaxil -> centro del elemento alimentado."
+    ),
+    "Far connector shorts rod to driven element.": (
+        "El conector lejano cortocircuita la varilla con el elemento alimentado."
+    ),
+    "Experimental MoMWire-only; no measured reference.": (
+        "Experimental, solo MoMWire; sin referencia medida."
     ),
     "The physical center/shield assignment is not classified": (
         "La asignación física de centro/malla no está clasificada"

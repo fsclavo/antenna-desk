@@ -62,13 +62,26 @@ from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
 from ..antennas.trapped_vertical import TrappedVerticalParameters
 from ..antennas.vertical import VerticalParameters
-from ..antennas.yagi import YagiMatchType, YagiParameters
+from ..antennas.yagi import (
+    YAGI_ELEMENT_ID_PREFIX,
+    YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+    YAGI_GAMMA_ROD_WIRE_ID,
+    YagiMatchType,
+    YagiParameters,
+)
 from ..antennas.zepp import ZeppParameters
 from .feed_balance import feed_balance, requires_current_balun
 
 _CURRENT_BALUN = "1:1 current balun/choke"
 _IDEAL_TRANSFORMER = "ideal transformer"
-_GAMMA_LIMITATION = "Gamma and delta matches are not modeled."
+_GAMMA_LIMITATION = (
+    "No gamma or delta match is selected; the equivalent L/Pi/T matching network remains available."
+)
+_GAMMA_MATCH_HARDWARE = (
+    "Full-wave gamma match: coax center to gamma rod through the series capacitor; "
+    "coax shield to driven-element center; far connector shorts rod to driven "
+    "element. Experimental MoMWire-only; no measured reference."
+)
 
 
 def _center_terminals(model: AntennaModel) -> tuple[FeedTerminal, FeedTerminal]:
@@ -112,44 +125,83 @@ def _gap_terminals(model: AntennaModel) -> tuple[FeedTerminal, FeedTerminal]:
     )
 
 
+def _gamma_terminals(
+    parameters: YagiParameters,
+    model: AntennaModel,
+) -> tuple[FeedTerminal, FeedTerminal]:
+    prefix = f"{YAGI_ELEMENT_ID_PREFIX}-{parameters.driven_index + 1}"
+    left = next((wire for wire in model.wires if wire.id == f"{prefix}-left"), None)
+    rod = next((wire for wire in model.wires if wire.id == YAGI_GAMMA_ROD_WIRE_ID), None)
+    rod_id = rod.id if rod is not None else YAGI_GAMMA_ROD_WIRE_ID
+    driven_id = left.id if left is not None else YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID
+    driven_offset = left.length_m if left is not None else 0.0
+    return (
+        FeedTerminal("A", rod_id, 0.0, "gamma_rod"),
+        FeedTerminal("B", driven_id, driven_offset, "driven_center"),
+    )
+
+
 def _connections(
     interface: FeedInterface,
     terminals: tuple[FeedTerminal, FeedTerminal],
+    *,
+    topology: FeedTopology | None = None,
 ) -> tuple[FeedConnection, ...]:
     first, second = terminals
+    rows: tuple[FeedConnection, ...]
     if interface is FeedInterface.DIRECT_COAX:
-        return (
+        rows = (
             FeedConnection(first.role, "Coax center", "Direct connection"),
             FeedConnection(second.role, "Coax shield", "Direct connection"),
         )
-    if interface is FeedInterface.CURRENT_BALUN:
-        return (
+    elif interface is FeedInterface.CURRENT_BALUN:
+        rows = (
             FeedConnection(first.role, "Balun balanced A", "Balanced output"),
             FeedConnection(second.role, "Balun balanced B", "Balanced output"),
             FeedConnection("Coax center", "Balun input center", "Unbalanced input"),
             FeedConnection("Coax shield", "Balun input shield", "Unbalanced input"),
         )
-    if interface is FeedInterface.TRANSFORMER:
-        return (
+    elif interface is FeedInterface.TRANSFORMER:
+        rows = (
             FeedConnection(first.role, "Transformer secondary A", "Balanced output"),
             FeedConnection(second.role, "Transformer secondary B", "Balanced output"),
             FeedConnection("Coax center", "Transformer primary center", "Unbalanced input"),
             FeedConnection("Coax shield", "Transformer primary shield", "Unbalanced input"),
         )
-    if interface is FeedInterface.BALANCED_LINE:
-        return (
+    elif interface is FeedInterface.BALANCED_LINE:
+        rows = (
             FeedConnection(first.role, "Balanced line A", "Balanced line"),
             FeedConnection(second.role, "Balanced line B", "Balanced line"),
         )
-    if interface is FeedInterface.MULTI_PORT:
-        return (
+    elif interface is FeedInterface.MULTI_PORT:
+        rows = (
             FeedConnection(first.role, "Primary port", "Primary feed"),
             FeedConnection(second.role, "Ground / radials", "Return path"),
         )
-    return (
-        FeedConnection(first.role, "Not classified", "Verify before construction"),
-        FeedConnection(second.role, "Not classified", "Verify before construction"),
-    )
+    else:
+        rows = (
+            FeedConnection(first.role, "Not classified", "Verify before construction"),
+            FeedConnection(second.role, "Not classified", "Verify before construction"),
+        )
+    if topology is FeedTopology.GAMMA:
+        gamma_rows: list[FeedConnection] = []
+        for row in rows:
+            note = row.note
+            if row.source == first.role:
+                note = (
+                    "Balanced output A to gamma rod through series capacitor"
+                    if interface is FeedInterface.CURRENT_BALUN
+                    else "Center conductor to gamma rod through series capacitor"
+                )
+            elif row.source == second.role:
+                note = (
+                    "Balanced output B to driven-element center"
+                    if interface is FeedInterface.CURRENT_BALUN
+                    else "Shield/return to driven-element center"
+                )
+            gamma_rows.append(FeedConnection(row.source, row.target, note))
+        return tuple(gamma_rows)
+    return rows
 
 
 def _ratio(parameters: AntennaDesignParameters) -> float | None:
@@ -175,6 +227,24 @@ def _summary(
             "Physical feed at the bottom of the choke. At the NEC equivalent "
             "junction, coax center feeds the top arm and the shield feeds the "
             "lower arm. Integrated resonant choke; no separate balun."
+        )
+    if topology is FeedTopology.GAMMA:
+        if interface is FeedInterface.CURRENT_BALUN:
+            return (
+                "Gamma match through a recorded current balun: coax center and "
+                "shield to the balun input; balanced output A feeds the gamma rod "
+                "through the series capacitor; balanced output B returns to the "
+                "driven-element center. The far connector shorts the rod to the "
+                "driven element. Experimental MoMWire-only; no measured gamma "
+                "reference; the equivalent L/Pi/T matching network is recommended "
+                "for nec2c."
+            )
+        return (
+            "Gamma match: coax center feeds the gamma rod through the series "
+            "capacitor; coax shield returns to the driven-element center. The far "
+            "connector shorts the rod to the driven element. Experimental "
+            "MoMWire-only; no measured gamma reference; the equivalent L/Pi/T "
+            "matching network is recommended for nec2c."
         )
     if topology is FeedTopology.LOOP_GAP:
         return "Loop gap: A and B across the gap; verify the coupling or matching method."
@@ -250,6 +320,26 @@ def _facts(
         and not parameters.driven_folded
     ):
         not_modeled.append(_GAMMA_LIMITATION)
+    if topology is FeedTopology.GAMMA:
+        modeled.append(
+            "Canonical gamma wires, ideal source on gamma-connector-center, and "
+            "ideal series capacitor on the same wire and offset"
+        )
+        recommended.extend(
+            (
+                "Use the experimental MoMWire solver for the full-wave gamma match",
+                "Verify the capacitor and match with the solver; no measured gamma "
+                "reference exists",
+                "Use the equivalent L/Pi/T matching network with the default nec2c path",
+            )
+        )
+        not_modeled.extend(
+            (
+                "Gamma connector plates, shorting-bar dimensions, and capacitor ESR are "
+                "not modeled",
+                "Full-wave gamma match is experimental (MoMWire-only) with no measured reference",
+            )
+        )
     if isinstance(parameters, PhasedBeamParameters):
         if parameters.is_hb9cv:
             not_modeled.append("HB9CV gamma/Tee/capacitor match is not modeled")
@@ -305,6 +395,17 @@ def _steps(
             "Form the common-mode choke below the lower radiator and verify its "
             "resonance with the installed coax."
         )
+    elif topology is FeedTopology.GAMMA:
+        steps.extend(
+            (
+                "Connect the coax center to the gamma rod through the series capacitor; "
+                "bond the coax shield to the driven-element center.",
+                "Bond the gamma rod to the driven element at the far tap with the "
+                "shorting connector.",
+                "Verify the capacitor value and match with the experimental MoMWire solver; "
+                "no measured gamma reference exists.",
+            )
+        )
     elif topology in (
         FeedTopology.BASE_FED_VERTICAL,
         FeedTopology.END_FED,
@@ -336,6 +437,15 @@ def _limitations(
         )
     if topology is FeedTopology.BETA_HAIRPIN:
         limitations.append("The hairpin is a matching stub, not a balun.")
+    if topology is FeedTopology.GAMMA:
+        limitations.extend(
+            (
+                "The gamma match is experimental and MoMWire-only; no measured gamma "
+                "reference exists.",
+                "Gamma connector plates, shorting-bar dimensions, capacitor ESR, "
+                "balun behavior, and coax shield radiation are not modeled.",
+            )
+        )
     if isinstance(parameters, FlowerPotParameters):
         limitations.append(
             "The integrated choke is ideal; its impedance, self-resonance, and "
@@ -365,6 +475,15 @@ def _classify(
     gap = getattr(parameters, "feed_gap_m", None) or getattr(parameters, "disc_gap_m", None)
 
     if isinstance(parameters, YagiParameters):
+        if parameters.match_type is YagiMatchType.GAMMA:
+            return (
+                FeedTopology.GAMMA,
+                FeedInterface.CURRENT_BALUN if current_balun else FeedInterface.DIRECT_COAX,
+                _gamma_terminals(parameters, model),
+                _GAMMA_MATCH_HARDWARE,
+                None,
+                None,
+            )
         if parameters.match_type is YagiMatchType.BETA_HAIRPIN:
             return (
                 FeedTopology.BETA_HAIRPIN,
@@ -719,7 +838,7 @@ def feed_connection_detail(
         balance=balance,
         balun_requirement=requirement,
         terminals=terminals,
-        connections=_connections(interface, terminals),
+        connections=_connections(interface, terminals, topology=topology),
         summary=_summary(parameters, topology, interface, balance, ratio),
         transformer_ratio=ratio,
         match_hardware=match_hardware,

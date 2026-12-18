@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from antennadesk.domain.antennas.custom import CustomAntennaParameters
 from antennadesk.domain.antennas.endfed import EndFedParameters
 from antennadesk.domain.antennas.feed import FeedPoint
@@ -27,7 +29,13 @@ from antennadesk.domain.antennas.stacked_yagi import (
 )
 from antennadesk.domain.antennas.vertical import VerticalParameters
 from antennadesk.domain.antennas.wire import Wire
-from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiParameters
+from antennadesk.domain.antennas.yagi import (
+    YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+    YAGI_GAMMA_ROD_WIRE_ID,
+    YagiElement,
+    YagiMatchType,
+    YagiParameters,
+)
 from antennadesk.domain.design.feed_connection import feed_connection_detail
 
 
@@ -57,7 +65,7 @@ def test_yagi_straight_reports_direct_coax_and_recommends_a_balun() -> None:
     assert detail.terminals[1].side == "after"
     assert ("A", "Coax center") in [(item.source, item.target) for item in detail.connections]
     assert "1:1 current balun" in " ".join(detail.recommended)
-    assert "Gamma" in " ".join(detail.not_modeled)
+    assert "gamma" in " ".join(detail.not_modeled).lower()
 
 
 def test_yagi_straight_with_recorded_balun_uses_the_balun_interface() -> None:
@@ -86,6 +94,74 @@ def test_yagi_folded_reports_the_transformer_and_continuous_second_conductor() -
         (item.source, item.target) for item in detail.connections
     ]
     assert "Ideal feed transformer" in detail.modeled
+
+
+def test_yagi_gamma_reports_the_constructive_topology_and_limits() -> None:
+    parameters = _yagi(
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=50e-12,
+    )
+    model = parameters.to_antenna()
+    detail = feed_connection_detail(parameters, model)
+
+    assert detail.topology is FeedTopology.GAMMA
+    assert detail.interface is FeedInterface.DIRECT_COAX
+    assert detail.balance is FeedBalance.BALANCED
+    assert detail.match_hardware is not None
+    assert "Experimental MoMWire-only" in detail.match_hardware
+    assert "no measured reference" in detail.match_hardware
+    assert detail.terminals[0].wire_id == YAGI_GAMMA_ROD_WIRE_ID
+    assert detail.terminals[0].offset_m == 0.0
+    assert detail.terminals[0].side == "gamma_rod"
+    assert detail.terminals[1].wire_id == "element-2-left"
+    assert detail.terminals[1].offset_m == pytest.approx(
+        model.wire_by_id("element-2-left").length_m
+    )
+    assert detail.terminals[1].side == "driven_center"
+    assert [item.target for item in detail.connections[:2]] == ["Coax center", "Coax shield"]
+    notes = {item.source: item.note for item in detail.connections}
+    assert notes["A"] == "Center conductor to gamma rod through series capacitor"
+    assert notes["B"] == "Shield/return to driven-element center"
+    assert "Gamma match: coax center feeds the gamma rod" in detail.summary
+    assert "equivalent L/Pi/T matching network" in detail.summary
+    assert "no measured gamma reference" in detail.summary
+    assert "Canonical gamma wires" in " ".join(detail.modeled)
+    assert YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID in " ".join(detail.modeled)
+    assert "ideal series capacitor" in " ".join(detail.modeled)
+    recommended = " ".join(detail.recommended)
+    assert "experimental MoMWire solver" in recommended
+    assert "equivalent L/Pi/T" in recommended
+    not_modeled = " ".join(detail.not_modeled)
+    assert "Full-wave gamma match is experimental" in not_modeled
+    assert "no measured reference" in not_modeled
+    steps = " ".join(detail.steps)
+    assert "gamma rod through the series capacitor" in steps
+    assert "far tap" in steps
+    assert "no measured gamma reference" in steps
+    limitations = " ".join(detail.limitations)
+    assert "experimental and MoMWire-only" in limitations
+    assert "Gamma connector plates" in limitations
+
+
+def test_yagi_gamma_with_recorded_current_balun_uses_the_balun_interface() -> None:
+    parameters = _yagi(
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+    )
+    detail = feed_connection_detail(parameters, parameters.to_antenna(), current_balun=True)
+
+    assert detail.topology is FeedTopology.GAMMA
+    assert detail.interface is FeedInterface.CURRENT_BALUN
+    assert "Current balun/choke installed" in detail.recorded
+    notes = {item.source: item.note for item in detail.connections}
+    assert notes["A"] == "Balanced output A to gamma rod through series capacitor"
+    assert notes["B"] == "Balanced output B to driven-element center"
+    assert "recorded current balun" in detail.summary
+    assert "balanced output A" in detail.summary
 
 
 def test_yagi_beta_hairpin_is_matching_hardware_not_a_balun() -> None:
