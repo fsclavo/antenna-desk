@@ -9,10 +9,12 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from ...domain.antennas.antenna import AntennaModel
+from ...domain.common.validation import DomainValidationError
 from ...domain.simulation.result import SimulationResult
 from ...domain.simulation.spec import SimulationSpec
 from ..ports.antenna_solver import AntennaSolver
 from ..ports.cancellation import CancelToken
+from ..solver_policy import solver_policy_errors
 from .run_simulation import RunSimulation, RunSimulationCommand
 
 ComparisonProgress = Callable[[int, int, str], None]
@@ -55,6 +57,13 @@ class CompareDesigns:
     solver: AntennaSolver
 
     def execute(self, command: CompareDesignsCommand) -> ComparisonOutcome:
+        policy_errors = tuple(
+            diagnostic
+            for run in command.runs
+            for diagnostic in solver_policy_errors(run.model, run.spec, self.solver)
+        )
+        if policy_errors:
+            raise DomainValidationError(policy_errors)
         total = len(command.runs)
         results: list[ComparisonDesignResult] = []
         cancelled = False

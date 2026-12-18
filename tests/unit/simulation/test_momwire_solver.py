@@ -8,17 +8,20 @@ import os
 import sys
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 import antennadesk.simulation.momwire.solver as solver_module
+from antennadesk.application.simulation_specs import build_typed_family_simulation_spec
 from antennadesk.domain.antennas.antenna import AntennaModel
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.feed import FeedPoint
 from antennadesk.domain.antennas.geometry import Point3D
 from antennadesk.domain.antennas.materials import COPPER
 from antennadesk.domain.antennas.wire import Wire
+from antennadesk.domain.antennas.yagi import YagiMatchType, nbs_five_element
 from antennadesk.domain.common.validation import Severity
 from antennadesk.domain.environment.environment import Environment
 from antennadesk.domain.environment.ground import FREE_SPACE, GroundModel
@@ -198,6 +201,57 @@ def test_run_normalizes_the_resident_frame(tmp_path: Path) -> None:
     assert result.solver.experimental is True
     assert result.solver.basis == "bs2"
     assert "FREQUENCY" in result.raw_output
+    solver.close()
+
+
+def _gamma_parameters():
+    return nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+    )
+
+
+def test_gamma_run_records_the_experimental_bs2_identity_and_policy_note(
+    tmp_path: Path,
+) -> None:
+    parameters = _gamma_parameters()
+    model = parameters.to_antenna(name="Gamma")
+    spec = replace(
+        build_typed_family_simulation_spec(parameters),
+        frequency_plan=FrequencyPlan.single(50_100_000.0),
+        far_field=FarFieldRequest(enabled=False),
+        pattern_frequencies_hz=(),
+    )
+    solver = MoMWireSolver(_fake_executable(tmp_path))
+
+    result = solver.run(model, spec)
+
+    assert result.status is SimulationStatus.COMPLETED
+    assert result.solver.name == "MoMWire"
+    assert result.solver.experimental is True
+    assert result.solver.basis == "bs2"
+    assert result.solver.engine == "momwire-nec2c-bs2 [sb]"
+    codes = {diagnostic.code for diagnostic in result.diagnostics}
+    assert "solver.full_wave_gamma_experimental" in codes
+    assert "solver.full_wave_gamma_requires_momwire" not in codes
+    solver.close()
+
+
+def test_gamma_run_with_a_missing_worker_fails_explicitly_without_fallback(
+    tmp_path: Path,
+) -> None:
+    parameters = _gamma_parameters()
+    model = parameters.to_antenna(name="Gamma")
+    spec = build_typed_family_simulation_spec(parameters)
+    solver = MoMWireSolver(tmp_path / "missing-momwire")
+
+    result = solver.run(model, spec)
+
+    assert result.status is SimulationStatus.ERROR
+    assert "solver.not_available" in {diagnostic.code for diagnostic in result.diagnostics}
     solver.close()
 
 

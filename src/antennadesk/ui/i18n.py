@@ -7641,11 +7641,13 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "help.preferences.solver": {
         Language.ENGLISH: (
             "nec2c is the default solver. MoMWire is optional, experimental, and "
-            "pinned to the bs2 basis; it is never used silently."
+            "pinned to the bs2 basis; switching solvers clears cached results and "
+            "cross-solver comparisons."
         ),
         Language.SPANISH: (
             "nec2c es el solver predeterminado. MoMWire es opcional, experimental y "
-            "fija la base bs2; nunca se usa en silencio."
+            "fija la base bs2; cambiar de solver borra los resultados en caché y las "
+            "comparaciones entre solvers."
         ),
     },
     "help.preferences.workflow_mode": {
@@ -9151,6 +9153,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "status.design_changed": {
         Language.ENGLISH: "Design changed. Simulate again.",
         Language.SPANISH: "Diseño modificado. Simulá de nuevo.",
+    },
+    "status.solver_changed_results_cleared": {
+        Language.ENGLISH: (
+            "Solver changed. Cached results and cross-solver comparisons were "
+            "cleared; simulate or compare again."
+        ),
+        Language.SPANISH: (
+            "Solver cambiado. Se borraron los resultados en caché y las "
+            "comparaciones entre solvers; simulá o compará de nuevo."
+        ),
     },
     "status.vna_imported": {
         Language.ENGLISH: "VNA measurements imported.",
@@ -20965,6 +20977,48 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "A segment is shorter than twice the wire radius.",
         Language.SPANISH: "Un segmento es más corto que dos veces el radio del hilo.",
     },
+    "diagnostic.segmentation.gamma_override_missing": {
+        Language.ENGLISH: (
+            "The full-wave gamma match needs explicit junction-aligned segment "
+            "overrides; generic Yagi segmentation is not allowed."
+        ),
+        Language.SPANISH: (
+            "El adaptador gamma de onda completa necesita segmentos explícitos "
+            "alineados con las uniones; no se permite la segmentación genérica "
+            "del Yagi."
+        ),
+    },
+    "diagnostic.segmentation.gamma_connector_invalid": {
+        Language.ENGLISH: (
+            "Gamma connector segment counts must be equal odd numbers so the "
+            "source and capacitor land on the middle segment and the taps stay aligned."
+        ),
+        Language.SPANISH: (
+            "La cantidad de segmentos de los conectores gamma debe ser impar e "
+            "igual para que la fuente y el capacitor caigan en el segmento central "
+            "y las tomas queden alineadas."
+        ),
+    },
+    "diagnostic.segmentation.gamma_feed_alignment": {
+        Language.ENGLISH: (
+            "The gamma primary feed and series capacitor must be on "
+            "gamma-connector-center at the middle-segment offset."
+        ),
+        Language.SPANISH: (
+            "La alimentación principal y el capacitor serie gamma deben estar en "
+            "gamma-connector-center en el desplazamiento del segmento central."
+        ),
+    },
+    "diagnostic.segmentation.gamma_kernel_policy": {
+        Language.ENGLISH: (
+            "The gamma match keeps explicit junction-aligned segmentation and "
+            "selects the extended thin-wire kernel."
+        ),
+        Language.SPANISH: (
+            "El adaptador gamma mantiene la segmentación explícita alineada con "
+            "las uniones y selecciona el kernel extendido de hilo delgado."
+        ),
+    },
     "diagnostic.solver.closed": {
         Language.ENGLISH: "The optional solver has been closed.",
         Language.SPANISH: "El solver opcional se cerró.",
@@ -20992,6 +21046,30 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "diagnostic.solver.permeability_unsupported": {
         Language.ENGLISH: "Relative permeability is not emitted to NEC.",
         Language.SPANISH: "La permeabilidad relativa no se envía a NEC.",
+    },
+    "diagnostic.solver.full_wave_gamma_requires_momwire": {
+        Language.ENGLISH: (
+            "The full-wave gamma match is experimental and requires MoMWire; "
+            "nec2c does not support it. Use the equivalent L/Pi/T matching network "
+            "with nec2c, or select MoMWire (experimental)."
+        ),
+        Language.SPANISH: (
+            "El adaptador gamma de onda completa es experimental y requiere "
+            "MoMWire; nec2c no lo admite. Usá la red equivalente L/Pi/T con nec2c "
+            "o seleccioná MoMWire (experimental)."
+        ),
+    },
+    "diagnostic.solver.full_wave_gamma_experimental": {
+        Language.ENGLISH: (
+            "The full-wave gamma match is experimental; MoMWire uses the bs2 basis. "
+            "There is no measured gamma reference. The equivalent L/Pi/T matching "
+            "network is recommended for NEC-2/default use."
+        ),
+        Language.SPANISH: (
+            "El adaptador gamma de onda completa es experimental; MoMWire usa la "
+            "base bs2. No hay una referencia gamma medida. Se recomienda la red "
+            "equivalente L/Pi/T para el uso predeterminado con NEC-2."
+        ),
     },
     "diagnostic.solver.timeout": {
         Language.ENGLISH: "The solver timed out.",
@@ -21827,6 +21905,18 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "optimize.unavailable.hb9cv_match": {
         Language.ENGLISH: "HB9CV gamma/Tee and capacitor matching are not modeled; only the ZL Special optimizer is available.",
         Language.SPANISH: "La adaptación gamma/T y el capacitor HB9CV no están modelados; solo está disponible el optimizador ZL Special.",
+    },
+    "optimize.unavailable.yagi_gamma": {
+        Language.ENGLISH: (
+            "Full-wave gamma matching is experimental and requires MoMWire; its "
+            "optimizer is not available yet. The equivalent matching network "
+            "remains the default product path."
+        ),
+        Language.SPANISH: (
+            "El adaptador gamma de onda completa es experimental y requiere "
+            "MoMWire; su optimizador aún no está disponible. La red de adaptación "
+            "equivalente sigue siendo el camino predeterminado del producto."
+        ),
     },
     "optimize.constraint.phased_beam_velocity_factor": {
         Language.ENGLISH: "The phase-line velocity factor must not exceed 1.",

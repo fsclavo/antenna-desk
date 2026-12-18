@@ -9,8 +9,11 @@ from dataclasses import dataclass, replace
 
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.wire import Wire
+from ..domain.antennas.yagi import yagi_gamma_segmentation_overrides
 from ..domain.common import units
 from ..domain.common.validation import Diagnostic, Severity
+from ..domain.simulation.segmentation import SegmentationPolicy
+from ..domain.simulation.solver import SolverRequirement
 from ..domain.simulation.spec import SimulationSpec
 
 THIN_WIRE_MIN_RADIUS_RATIO = 8.0
@@ -274,6 +277,26 @@ def validate_segmentation(
     return tuple(diagnostics)
 
 
+def apply_model_segmentation_contract(
+    model: AntennaModel,
+    policy: SegmentationPolicy,
+) -> SegmentationPolicy:
+    """Merge family-owned fixed segmentation overrides into ``policy``."""
+
+    if SolverRequirement.FULL_WAVE_GAMMA_MATCH not in model.solver_requirements:
+        return policy
+    overrides = yagi_gamma_segmentation_overrides(model)
+    if not overrides:
+        return policy
+    counts = dict(policy.wire_segments)
+    counts.update(dict(overrides))
+    return replace(
+        policy,
+        min_segments_per_wire=min(policy.min_segments_per_wire, min(counts.values())),
+        wire_segments=tuple(counts.items()),
+    )
+
+
 def resolve_model_quality(
     model: AntennaModel,
     spec: SimulationSpec,
@@ -294,9 +317,12 @@ def resolve_model_quality(
     layout = build_segment_layout(model, spec)
     overrides = dict(spec.segmentation.wire_segments)
     adjusted: list[str] = []
+    preserve_explicit = SolverRequirement.FULL_WAVE_GAMMA_MATCH in model.solver_requirements
 
     for segmentation in layout.wires:
         wire = segmentation.wire
+        if preserve_explicit and wire.id in overrides:
+            continue
         if segmentation.segments <= 1 or wire.radius_m <= 0.0:
             continue
         if segmentation.segment_length_m / wire.radius_m >= THIN_WIRE_MIN_RADIUS_RATIO:

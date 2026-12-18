@@ -57,7 +57,10 @@ from PySide6.QtWidgets import (
 
 from .. import __version__
 from ..application.cancellation import EventCancelToken
-from ..application.discretization import resolve_model_quality
+from ..application.discretization import (
+    apply_model_segmentation_contract,
+    resolve_model_quality,
+)
 from ..application.errors import ProjectPayloadTooLargeError
 from ..application.pattern_planning import (
     fit_band_specs_to_budget,
@@ -88,6 +91,7 @@ from ..application.simulation_specs import (
     CustomSweepOptions,
     build_typed_family_simulation_spec,
 )
+from ..application.solver_policy import solver_policy_errors
 from ..application.use_cases.add_design_variant import (
     AddDesignVariant,
     AddDesignVariantCommand,
@@ -219,7 +223,7 @@ from ..domain.antennas.zs6bkw import (
     ZS6BKW_DIPOLE_ID,
 )
 from ..domain.common.time import utc_now
-from ..domain.common.validation import Diagnostic
+from ..domain.common.validation import Diagnostic, DomainValidationError
 from ..domain.design.band_plan import (
     BandDefault,
     BandPlan,
@@ -265,6 +269,7 @@ from ..domain.simulation.segmentation import (
     aligned_policy_for_model,
     aligned_policy_for_wire_centers,
 )
+from ..domain.simulation.solver import SolverMetadata
 from ..domain.simulation.spec import DEFAULT_TIMEOUT_S, MAX_TIMEOUT_S, SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
@@ -2467,23 +2472,61 @@ class MainWindow(QMainWindow):
             SimulationStatus.ERROR: "status.error",
         }[status]
 
+    @staticmethod
+    def _solver_metadata(solver: AntennaSolver | None) -> SolverMetadata | None:
+        if solver is None:
+            return None
+        try:
+            return solver.version()
+        except Exception:
+            return None
+
+    def _invalidate_results_for_solver_change(self) -> None:
+        self._simulation_results = {}
+        self._band_analysis_results = {}
+        self._selected_band_ids = {}
+        self._last_result = None
+        self._pending_pattern_diagnostic = None
+        self._workflow_reviewed_swr.clear()
+        self._comparison_basis = None
+        self._comparison_height_mapping = {}
+        if hasattr(self, "_results"):
+            self._results.set_band_analysis(None)
+            self._results.set_result(None)
+        dialog = self._comparison_dialog
+        if dialog is not None:
+            set_results = getattr(dialog, "set_results", None)
+            if callable(set_results):
+                set_results({})
+        self._last_status_key = "status.solver_changed_results_cleared"
+        if hasattr(self, "_status_label"):
+            self._update_status_text()
+
     def _set_solver_preference(self, preference: SolverPreference) -> None:
         previous = self._solver
+        previous_metadata = self._solver_metadata(previous)
         new_solver: AntennaSolver | None = None
+        new_metadata: SolverMetadata | None = None
         if self._solver_provider is not None:
             try:
                 new_solver = self._solver_provider(preference)
                 if new_solver is not None:
-                    new_solver.version()
+                    new_metadata = new_solver.version()
             except Exception as exc:
                 self._show_error(self._translator.t("error.solver_start", message=str(exc)))
                 new_solver = None
+                new_metadata = None
+        previous_identity = previous_metadata.identity if previous_metadata is not None else None
+        new_identity = new_metadata.identity if new_metadata is not None else None
+        solver_changed = previous is not new_solver or previous_identity != new_identity
         if previous is not None and previous is not new_solver:
             close = getattr(previous, "close", None)
             if callable(close):
                 close()
         self._solver = new_solver
         self._solver_preference = preference
+        if solver_changed:
+            self._invalidate_results_for_solver_change()
         self._update_solver_status()
         self._update_actions()
 
@@ -4205,6 +4248,7 @@ class MainWindow(QMainWindow):
                 frequency_plan.stop_hz,
                 segmentation,
             )
+        segmentation = apply_model_segmentation_contract(model, segmentation)
         return replace(
             spec,
             frequency_plan=frequency_plan,
@@ -4257,12 +4301,18 @@ class MainWindow(QMainWindow):
             )
             return
 
+        model = self._simulation_model(design)
+        spec = self._with_project_chain(design.parameters, spec)
+        policy_errors = solver_policy_errors(model, spec, self._solver)
+        if policy_errors:
+            self._pending_pattern_diagnostic = None
+            self._show_solver_policy_errors(policy_errors)
+            return
+        spec = self._fit_spec_to_budget(model, spec)
+
         self._last_result = None
         self._results.set_result(None)
         self._simulation_design_id = self._design_id
-        model = self._simulation_model(design)
-        spec = self._fit_spec_to_budget(model, spec)
-        spec = self._with_project_chain(design.parameters, spec)
         self._cancel_token = EventCancelToken()
         self._simulating = True
         self._last_status_key = "status.simulating"
@@ -4414,6 +4464,19 @@ class MainWindow(QMainWindow):
                 supports_extended_kernel=self._supports_extended_thin_wire_kernel(),
             ).spec
             requests.append(BandSimulationRequest(selection.band, spec, model=model))
+
+        policy_errors = tuple(
+            diagnostic
+            for request in requests
+            for diagnostic in solver_policy_errors(
+                request.model or design.antenna,
+                request.spec,
+                self._solver,
+            )
+        )
+        if policy_errors:
+            self._show_solver_policy_errors(policy_errors)
+            return
 
         fitted, budget = self._fit_band_specs_to_budget(
             design.antenna,
@@ -7552,6 +7615,14 @@ class MainWindow(QMainWindow):
             return
         if len(runs) < 2:
             return
+        policy_errors = tuple(
+            diagnostic
+            for run in runs
+            for diagnostic in solver_policy_errors(run.model, run.spec, self._solver)
+        )
+        if policy_errors:
+            dialog.set_error(self._validation_text(DomainValidationError(policy_errors)))
+            return
         self._comparison_dialog = dialog
         self._comparison_basis = basis
         self._comparison_height_mapping = height_mapping
@@ -7887,17 +7958,22 @@ class MainWindow(QMainWindow):
             return
         try:
             solver = self._solver_factory(Path(filename))
-            solver.version()
+            solver_metadata = solver.version()
         except Exception as exc:
             self._show_error(self._translator.t("error.solver_start", message=str(exc)))
             return
         previous = self._solver
+        previous_metadata = self._solver_metadata(previous)
+        previous_identity = previous_metadata.identity if previous_metadata is not None else None
+        solver_changed = previous is not solver or previous_identity != solver_metadata.identity
         if previous is not None and previous is not solver:
             close = getattr(previous, "close", None)
             if callable(close):
                 close()
         self._solver = solver
         self._solver_preference = SolverPreference.NEC2C
+        if solver_changed:
+            self._invalidate_results_for_solver_change()
         self._save_preferences()
         self._update_solver_status()
         self._update_actions()
@@ -8330,6 +8406,12 @@ class MainWindow(QMainWindow):
             self,
             self._translator.t("app.title"),
             self._translator.t("app.about", version=__version__),
+        )
+
+    def _show_solver_policy_errors(self, errors: tuple[Diagnostic, ...]) -> None:
+        error = DomainValidationError(errors)
+        self._show_error(
+            self._translator.t("error.simulation", message=self._validation_text(error))
         )
 
     def _validation_text(self, error: BaseException) -> str:

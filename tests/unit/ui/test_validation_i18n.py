@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 
 import pytest
 
@@ -23,6 +24,7 @@ from antennadesk.domain.antennas.t2fd import T2FDParameters
 from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
 from antennadesk.domain.antennas.trap_yagi import TrapYagiParameters
 from antennadesk.domain.antennas.vertical import VerticalParameters
+from antennadesk.domain.antennas.yagi import YagiMatchType, nbs_five_element
 from antennadesk.domain.antennas.zepp import ZeppParameters
 from antennadesk.domain.common.validation import Diagnostic, DomainValidationError, Severity
 from antennadesk.ui.i18n import Language, Translator
@@ -197,6 +199,24 @@ CASES: list[tuple[str, Callable[[], object], str]] = [
         ),
         "frecuencia",
     ),
+    (
+        "gamma rod length",
+        lambda: replace(
+            nbs_five_element(frequency_hz=50_100_000.0, height_m=8.0),
+            match_type=YagiMatchType.GAMMA,
+            match_length_m=10.0,
+        ),
+        "varilla gamma",
+    ),
+    (
+        "gamma spacing clearance",
+        lambda: replace(
+            nbs_five_element(frequency_hz=50_100_000.0, height_m=8.0),
+            match_type=YagiMatchType.GAMMA,
+            match_spacing_m=0.001,
+        ),
+        "adaptador gamma",
+    ),
 ]
 
 
@@ -249,3 +269,21 @@ def test_domain_validation_error_uses_a_translated_diagnostic_code() -> None:
     translated = translate_validation_error(error, Translator(Language.SPANISH))
 
     assert "La antena no tiene hilos." in translated
+
+
+def test_gamma_solver_policy_diagnostic_is_translated_to_spanish() -> None:
+    error = DomainValidationError(
+        (
+            Diagnostic(
+                code="solver.full_wave_gamma_requires_momwire",
+                severity=Severity.ERROR,
+                message="full-wave gamma match requires MoMWire",
+            ),
+        )
+    )
+
+    translated = translate_validation_error(error, Translator(Language.SPANISH))
+
+    assert "MoMWire" in translated
+    assert "L/Pi/T" in translated
+    assert "equivalent matching" not in translated.lower()

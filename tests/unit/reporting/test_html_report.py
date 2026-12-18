@@ -218,6 +218,28 @@ def test_html_report_escapes_user_text(sample_project: Project) -> None:
     assert "<script>alert(1)</script>" not in report
 
 
+def test_html_report_shows_the_experimental_solver_identity(
+    sample_project: Project,
+) -> None:
+    result = replace(
+        make_result(sample_project),
+        solver=SolverMetadata(
+            name="MoMWire",
+            version="0.102.0",
+            basis="bs2",
+            engine="momwire-nec2c-bs2 [sb]",
+            experimental=True,
+        ),
+    )
+
+    report = render_html_report(sample_project, sample_project.designs[0], result)
+
+    identity = "MoMWire (experimental) 0.102.0 · bs2 · momwire-nec2c-bs2 [sb]"
+    assert identity in report
+    assert "bs2" in report
+    assert "experimental" in report
+
+
 def test_html_report_supports_new_geometry_summaries(sample_project: Project) -> None:
     from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
     from antennadesk.domain.antennas.loop import LoopParameters

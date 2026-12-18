@@ -92,6 +92,7 @@ def test_stacked_yagi_feed_rejects_non_positive_transformer_ratio() -> None:
             {"yagi": {**_yagi(), "polarization": "vertical"}, "spacing_m": 10.0},
             "levels would overlap",
         ),
+        ({"yagi": {**_yagi(), "match_type": "gamma"}}, "gamma match"),
         ({"max_top_height_m": 15.0}, "highest conductor point"),
         (
             {
@@ -145,6 +146,7 @@ def test_dual_polarization_feed_payload_validators(
         ({"yagi": {**_yagi(), "polarization": "vertical"}}, "must be horizontal"),
         ({"yagi": {**_yagi(), "driven_folded": True}}, "straight driven"),
         ({"yagi": {**_yagi(), "match_type": "beta_hairpin"}}, "beta/hairpin"),
+        ({"yagi": {**_yagi(), "match_type": "gamma"}}, "beta/hairpin"),
         ({"yagi": {**_yagi(), "taper_tip_length_m": 0.1}}, "tapered"),
         ({"yagi": {**_yagi(), "transformer_ratio": 2.0}}, "base-Yagi feed transformer"),
         ({"yagi": {**_yagi(), "height_m": 4.0}}, "extend below ground"),
@@ -357,3 +359,17 @@ def test_unknown_band_in_band_plan_raises_value_error() -> None:
     )
     with pytest.raises(ValueError, match="unknown amateur band"):
         schema._band_plan_to_domain(payload)
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"match_rod_diameter_m": 0.0},
+        {"match_rod_diameter_m": -0.01},
+        {"match_capacitance_f": 0.0},
+        {"match_capacitance_f": -1e-12},
+    ],
+)
+def test_yagi_payload_rejects_non_positive_gamma_fields(overrides: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        schema.YagiParametersPayload.model_validate({**_yagi(), **overrides})

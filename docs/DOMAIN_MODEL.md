@@ -88,9 +88,12 @@ Currently contains only the ground model.
 
 The canonical, immutable antenna representation. It contains a name, design
 frequency, one or more wires, one primary feed point, optional additional
-sources, and an environment. `effective_sources` returns the primary feed first
-with unit amplitude and zero phase, followed by the additional `Source` values.
-The primary feed remains the reference port for reported impedance and SWR.
+sources, an environment, and the model's declared `solver_requirements` (a
+frozenset of `SolverRequirement`). The full-wave Yagi gamma model declares
+`FULL_WAVE_GAMMA_MATCH`; models without special requirements keep an empty set.
+`effective_sources` returns the primary feed first with unit amplitude and zero
+phase, followed by the additional `Source` values. The primary feed remains the
+reference port for reported impedance and SWR.
 Invariants:
 
 - At least one wire.
@@ -244,26 +247,45 @@ driven element becomes two parallel conductors separated by
 on the first conductor. When `match_type` is `beta_hairpin`, the straight
 driven element is split at its centre and a shorted two-conductor stub is added
 along the boom; `match_length_m` and `match_spacing_m` set the stub length and
-the driven-element gap. A folded driven element and a beta/hairpin match are
-mutually exclusive. `transformer_ratio` is the ideal feed transformer applied
-by the simulation when `driven_folded` is true; it is not part of the NEC
-geometry. New folded designs start at 4:1, and the field is forced to 1.0 when
-the driven element is straight or a beta/hairpin match is active. Gamma matches
-are not modeled because NEC-2 close-spaced gamma assemblies are unreliable; use
-the matching-network dialog for an equivalent. Optional `mast_diameter_m` and
+the driven-element gap. When `match_type` is `gamma`, the straight driven
+element is split at its centre and at the rod tap, and the gamma rod, center
+connector, far connector short, and a managed `SeriesLoad` capacitor are added.
+The rod uses `match_rod_diameter_m`; the capacitor uses `match_capacitance_f`
+(both positive, with heuristic starting values). `match_length_m` is the gamma
+rod length and `match_spacing_m` is the driven-element center-to-center spacing
+to the rod. The primary feed is on `gamma-connector-center` at
+`match_spacing_m / 2`, with the capacitor on the same wire and offset; the far
+connector (`gamma-connector-far`) shorts the rod to the driven element at the
+tap. The rod must be shorter than half the driven element, and the spacing must
+exceed the driven-element and gamma-rod radii sum. A folded driven element,
+beta/hairpin, and gamma match are mutually exclusive; tapered tips are rejected
+with a matched driven element. Vertical polarization rotates the gamma assembly
+with the rod extending upward from the element centre. Gamma geometry and its
+series capacitor are canonical schema-86 fields (GM2); GM4 adds the explicit
+solver gate: the model declares `FULL_WAVE_GAMMA_MATCH`, MoMWire advertises the
+experimental `bs2` capability, and `nec2c` rejects gamma with an explicit error
+before solving (no switch or fallback; the equivalent L/Pi/T network remains
+the default product path). The gamma spec emits fixed junction-aligned segment
+overrides (50/50 driven split, 10 rod, equal odd 3/3 connectors, 100 reflector),
+validates that explicit contract rather than falling back to generic Yagi
+segmentation, preserves it through model-quality resolution, and surfaces the
+extended thin-wire kernel choice. Gamma optimization remains explicitly
+unavailable until GM5. See
+[ADR-0069](ADR/0069-yagi-gamma-match-evaluation.md). Optional `mast_diameter_m` and
 `mast_offset_m` add one vertical mast wire behind the reflector;
 `guy_count`, `guy_anchor_radius_m`, and `guy_diameter_m` add 2–4 guy wires from
 the mast top to ground anchors. A mast requires a positive offset, and guy wires
 require a mast. The mast and guys are ordinary wires and are not connected to
-the elements; tower, rotator, and structural hardware are not modeled. Vertical
+the elements; the gamma assembly is validated not to collide with modeled
+mast/guy wires; tower, rotator, and structural hardware are not modeled. Vertical
 geometry is rejected when the longest element would reach the ground. The NBS
 TN-688 5-element 0.8λ preset is a starting geometry; the published design uses a
 folded driven element, which can be enabled explicitly.
 Optional `taper_tip_length_m` and `taper_tip_radius_m` add a smaller-radius tip
 section to both ends of every element; a tapered element is three collinear
-wires (center plus two tips). Tapering is rejected with a folded or
-beta/hairpin driven element. Boom-mounting correction is not modeled. Edited
-designs are experimental.
+wires (center plus two tips). Tapering is rejected with a folded,
+beta/hairpin, or gamma driven element. Boom-mounting correction is not modeled.
+Edited designs are experimental.
 
 ### StackedYagiParameters
 
@@ -1165,7 +1187,7 @@ Limits are enforced on both save and load: 64 MiB container, 256 MiB total
 expanded, 1 MiB manifest, 64 MiB per entry, 10,000 entries, and 255 bytes per
 path. The reader reads each entry through a bounded stream and verifies the
 actual size, CRC32, and SHA-256 against the manifest; declared sizes are not
-trusted. The current schema is `85`; the application writes version 85 and
+trusted. The current schema is `86`; the application writes version 86 and
 rejects gzip, plain JSON, and every schema below 59. A 59 container adds the
 optional `site_ground: null` metadata on open; a 60 container loads vertical
 designs at `radial_droop_deg = 0`, so their canonical geometry is unchanged; a
@@ -1188,8 +1210,10 @@ container adds the folded-dipole orientation and saves with the current schema;
 an 80 container loads unchanged because the Quagi payload is additive and saves
 at the current schema; an 82 container loads the phased-beam payload; an 83
 container adds the terminated-loop payload; an 84 container adds the
-trapped-vertical payload; an 85 container adds the eggbeater/turnstile payload.
-All older containers are rewritten at schema 85 on save.
+trapped-vertical payload; an 85 container adds the eggbeater/turnstile payload;
+an 86 container adds the additive Yagi gamma-match fields (rod diameter and
+series capacitance) and loads older Yagi payloads with their default values.
+All older containers are rewritten at schema 86 on save.
 Container version 1 is read with the fully materialized layout and is
 rewritten as version 2 on save; there is no gzip/plain-JSON or schema-below-59
 reader. The complete
@@ -1238,9 +1262,9 @@ migration.
 
 ## Schema policy
 
-- Current version: `85`.
-- Container versions 1 and 2 are accepted, with schema versions 59 through 84
-  migrated to 85 on open. A 59
+- Current version: `86`.
+- Container versions 1 and 2 are accepted, with schema versions 59 through 85
+  migrated to 86 on open. A 59
   container adds `project.site_ground: null`, a 60 container adds the default
   `radial_droop_deg = 0` on open, 61 is the metadata-only predecessor of the
   optional stacked-Yagi payload, 62 is the metadata-only predecessor of the
@@ -1436,6 +1460,11 @@ migration.
 - Version 85 adds the Eggbeater payload: variant, frequency, height/azimuth,
   loop circumference, reflector fields, dipole length, phase-line fields,
   crossing separation, ideal-source ratio/phase, radius, material, and ground.
+- Version 86 adds the Yagi gamma-match fields: `YagiMatchType.GAMMA`,
+  `match_rod_diameter_m`, and `match_capacitance_f` (positive heuristic defaults;
+  `match_length_m`/`match_spacing_m` carry the gamma rod length/spacing
+  semantics). The canonical model includes the split driven element, gamma rod,
+  connectors, feed on the center connector, and managed series capacitor load.
 - Folded dipole and loop parameters are additive in version 3; existing
   `wire_dipole` documents do not change.
 - Series RLC loads are an optional antenna list in version 3; missing loads
@@ -1445,7 +1474,7 @@ migration.
 - Unknown fields are rejected.
 - Unknown formats are rejected.
 - Future schema versions are rejected with a clear error.
-- Only the current schema and the listed 59→85 migration path are accepted.
+- Only the current schema and the listed 59→86 migration path are accepted.
 - Saves are atomic and deterministic, with per-entry and total size limits.
 
 ## Current limitations
@@ -1515,8 +1544,14 @@ Solver-independent simulation types:
   impedance, or SWR.
 - `SolverMetadata`: engine name, version, executable, optional basis and
   engine variant, and an experimental flag. Schema 77 adds the optional
-  fields; older payloads default them.
-- `SolverCapabilities`: what the adapter can represent.
+  fields; older payloads default them. `identity` is the full tuple used for
+  result cache keys and solver-switch invalidation, and reports display
+  `display_name` (name, experimental status, version, basis, engine).
+- `SolverCapabilities`: what the adapter can represent, including the
+  experimental `supports_full_wave_gamma_match` capability (MoMWire true,
+  `nec2c` false) and the reviewed `supports_loads` flag (true for both engines).
+  `SolverRequirement` declares model capabilities checked by
+  `application/solver_policy.py`.
 - `TransmissionLine`: a lossless NEC TL two-port between two wire offsets,
   with characteristic impedance, physical length, and velocity factor.
 - `SimulationResult`: status, spec, model fingerprint, solver metadata,

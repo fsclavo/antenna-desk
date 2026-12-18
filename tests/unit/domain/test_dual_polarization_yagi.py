@@ -266,6 +266,11 @@ def test_base_geometry_restrictions_are_enforced() -> None:
             yagi=replace(parameters.yagi, match_type=YagiMatchType.BETA_HAIRPIN),
             spacing_m=parameters.spacing_m,
         )
+    with pytest.raises(ValueError, match="gamma"):
+        DualPolarizationYagiParameters(
+            yagi=replace(parameters.yagi, match_type=YagiMatchType.GAMMA),
+            spacing_m=parameters.spacing_m,
+        )
     with pytest.raises(ValueError, match="tapered"):
         DualPolarizationYagiParameters(
             yagi=replace(parameters.yagi, taper_tip_length_m=0.01, taper_tip_radius_m=0.001),

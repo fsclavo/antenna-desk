@@ -19,7 +19,7 @@ Use **File → Export Project Bundle...** to write a
 - writes the ZIP atomically through a temporary file next to the destination,
   then flushes the parent directory on a best-effort basis.
 
-The project payload keeps the normal schema 85, simulation runs, the 64 MB
+The project payload keeps the normal schema 86, simulation runs, the 64 MB
 container limit, and the 256 MB total expanded limit. The bundle adds no
 project schema field.
 

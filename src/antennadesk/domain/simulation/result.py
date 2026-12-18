@@ -120,7 +120,11 @@ class SimulationResult:
 
     @property
     def cache_key(self) -> str:
-        return f"{self.model_fingerprint}:{self.solver.name}:{self.solver.version}"
+        solver = self.solver
+        return (
+            f"{self.model_fingerprint}:{solver.name}:{solver.version}:"
+            f"{solver.basis or ''}:{solver.engine or ''}:{solver.experimental}"
+        )
 
     @property
     def max_total_gain_db(self) -> float | None:

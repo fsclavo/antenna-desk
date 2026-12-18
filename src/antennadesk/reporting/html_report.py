@@ -422,11 +422,10 @@ def render_html_report(
     status = tr(result.status.value)
     reproducibility = tr(
         "<strong>Reproducibility.</strong> Model/spec fingerprint "
-        "<code>{fingerprint}</code> · solver <strong>{solver} {version}</strong> · "
+        "<code>{fingerprint}</code> · solver <strong>{solver}</strong> · "
         "status <strong>{status}</strong>.",
         fingerprint=_escape(result.model_fingerprint),
-        solver=_escape(result.solver.name),
-        version=_escape(result.solver.version),
+        solver=_escape(result.solver.display_name),
         status=_escape(status),
     )
     site = spec.site_ground
@@ -480,6 +479,7 @@ def render_html_report(
 <tr><th>Far field</th><td>{_escape(tr("enabled" if spec.far_field.enabled else "disabled"))}</td></tr>
 {site_ground_row}
 <tr><th>Solver executable</th><td>{_escape(result.solver.executable or tr("unknown"))}</td></tr>
+<tr><th>{_escape(tr("Solver"))}</th><td>{_escape(result.solver.display_name)}</td></tr>
 </table>
 
 <h2>Impedance</h2>

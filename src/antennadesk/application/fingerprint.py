@@ -23,9 +23,15 @@ def model_fingerprint(model: AntennaModel, spec: SimulationSpec) -> str:
         spec_payload.pop("site_ground", None)
     if spec_payload.get("feed_network") is None:
         spec_payload.pop("feed_network", None)
+    model_payload = asdict(model)
+    requirements = model_payload.pop("solver_requirements", ())
+    if requirements:
+        model_payload["solver_requirements"] = sorted(
+            requirement.value for requirement in requirements
+        )
     payload = {
         "format": FINGERPRINT_FORMAT,
-        "model": asdict(model),
+        "model": model_payload,
         "spec": spec_payload,
     }
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)

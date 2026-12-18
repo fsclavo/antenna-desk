@@ -548,3 +548,180 @@ def test_yagi_guy_wires_require_a_mast() -> None:
             guy_anchor_radius_m=2.0,
             guy_diameter_m=0.003,
         )
+
+
+def _gamma_yagi(**overrides: object) -> YagiParameters:
+    values: dict[str, object] = {
+        "frequency_hz": 50_100_000.0,
+        "height_m": 8.0,
+        "match_type": YagiMatchType.GAMMA,
+        "match_length_m": 0.2,
+        "match_spacing_m": 0.1,
+        "match_rod_diameter_m": 0.01,
+        "match_capacitance_f": 37.15e-12,
+    }
+    values.update(overrides)
+    return nbs_five_element(**values)  # type: ignore[arg-type]
+
+
+def test_yagi_gamma_adds_split_driven_element_rod_connectors_and_capacitor() -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YAGI_GAMMA_CAPACITOR_LOAD_ID,
+        YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+        YAGI_GAMMA_CONNECTOR_FAR_WIRE_ID,
+        YAGI_GAMMA_ROD_WIRE_ID,
+    )
+
+    yagi = _gamma_yagi()
+    parameters = yagi.to_custom_parameters()
+    by_id = {wire.id: wire for wire in parameters.wires}
+    driven = yagi.elements[yagi.driven_index]
+    half = driven.length_m / 2.0
+
+    assert len(parameters.wires) == len(yagi.elements) + 5
+    assert parameters.feed.wire_id == YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID
+    assert parameters.feed.offset_m == pytest.approx(0.05)
+    assert {
+        "element-2-left",
+        "element-2-gamma-inner",
+        "element-2-gamma-outer",
+        YAGI_GAMMA_ROD_WIRE_ID,
+        YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID,
+        YAGI_GAMMA_CONNECTOR_FAR_WIRE_ID,
+    } <= set(by_id)
+    assert by_id["element-2-left"].length_m == pytest.approx(half)
+    assert by_id["element-2-gamma-inner"].length_m == pytest.approx(0.2)
+    assert by_id["element-2-gamma-outer"].length_m == pytest.approx(half - 0.2)
+    assert by_id[YAGI_GAMMA_ROD_WIRE_ID].length_m == pytest.approx(0.2)
+    assert by_id[YAGI_GAMMA_ROD_WIRE_ID].radius_m == pytest.approx(0.005)
+    assert by_id[YAGI_GAMMA_ROD_WIRE_ID].start.x_m == pytest.approx(driven.position_m + 0.1)
+    assert by_id[YAGI_GAMMA_ROD_WIRE_ID].start.y_m == pytest.approx(0.0)
+    assert by_id[YAGI_GAMMA_ROD_WIRE_ID].end.y_m == pytest.approx(0.2)
+    assert by_id[YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID].length_m == pytest.approx(0.1)
+    assert by_id[YAGI_GAMMA_CONNECTOR_FAR_WIRE_ID].length_m == pytest.approx(0.1)
+    assert len(parameters.loads) == 1
+    load = parameters.loads[0]
+    assert load.id == YAGI_GAMMA_CAPACITOR_LOAD_ID
+    assert load.wire_id == YAGI_GAMMA_CONNECTOR_CENTER_WIRE_ID
+    assert load.offset_m == pytest.approx(0.05)
+    assert load.capacitance_f == pytest.approx(37.15e-12)
+
+    model = yagi.to_antenna()
+    assert len(model.wires) == len(parameters.wires)
+    assert model.feed == parameters.feed
+    assert model.loads == parameters.loads
+
+
+def test_yagi_gamma_vertical_polarization_rotates_the_assembly() -> None:
+    from antennadesk.domain.antennas.polarization import Polarization
+    from antennadesk.domain.antennas.yagi import (
+        YAGI_GAMMA_ROD_WIRE_ID,
+    )
+
+    yagi = _gamma_yagi(polarization=Polarization.VERTICAL)
+    parameters = yagi.to_custom_parameters()
+    by_id = {wire.id: wire for wire in parameters.wires}
+    rod = by_id[YAGI_GAMMA_ROD_WIRE_ID]
+    inner = by_id["element-2-gamma-inner"]
+    center = by_id["gamma-connector-center"]
+
+    assert rod.start.x_m == pytest.approx(rod.end.x_m)
+    assert rod.start.y_m == pytest.approx(rod.end.y_m)
+    assert rod.start.z_m == pytest.approx(8.0)
+    assert rod.end.z_m == pytest.approx(8.2)
+    assert inner.start.z_m == pytest.approx(8.0)
+    assert inner.end.z_m == pytest.approx(8.2)
+    assert center.start.z_m == pytest.approx(8.0)
+    assert center.end.z_m == pytest.approx(8.0)
+    assert parameters.feed.wire_id == "gamma-connector-center"
+    assert parameters.feed.offset_m == pytest.approx(0.05)
+    assert parameters.loads
+
+
+def test_yagi_gamma_rejects_invalid_geometry_and_fields() -> None:
+    base = _gamma_yagi()
+    driven = base.elements[base.driven_index]
+    minimum_spacing = driven.radius_m + base.match_rod_diameter_m / 2.0
+
+    with pytest.raises(ValueError, match="straight driven"):
+        replace(base, driven_folded=True)
+    with pytest.raises(ValueError, match="tapered elements"):
+        replace(base, taper_tip_length_m=0.3, taper_tip_radius_m=0.002)
+    with pytest.raises(ValueError, match="shorter than half"):
+        replace(base, match_length_m=driven.length_m / 2.0)
+    with pytest.raises(ValueError, match="radii sum"):
+        replace(base, match_spacing_m=minimum_spacing)
+    with pytest.raises(ValueError, match="match_rod_diameter_m"):
+        replace(base, match_rod_diameter_m=0.0)
+    with pytest.raises(ValueError, match="match_capacitance_f"):
+        replace(base, match_capacitance_f=0.0)
+    with pytest.raises(ValueError, match="match_length_m"):
+        replace(base, match_length_m=0.0)
+    with pytest.raises(ValueError, match="match_spacing_m"):
+        replace(base, match_spacing_m=0.0)
+
+    clear = replace(base, match_spacing_m=minimum_spacing + 1e-6)
+    assert clear.match_spacing_m == pytest.approx(minimum_spacing + 1e-6)
+
+
+def test_yagi_gamma_round_trips_and_manages_its_capacitor() -> None:
+    from antennadesk.domain.antennas.design import template_load_ids
+    from antennadesk.domain.antennas.polarization import Polarization
+    from antennadesk.domain.antennas.yagi import YAGI_GAMMA_CAPACITOR_LOAD_ID
+
+    original = _gamma_yagi(
+        height_m=8.0,
+        azimuth_deg=35.0,
+        polarization=Polarization.HORIZONTAL,
+    )
+    restored = YagiParameters.from_custom_parameters(original.to_custom_parameters())
+
+    assert original.managed_load_ids == frozenset({YAGI_GAMMA_CAPACITOR_LOAD_ID})
+    assert template_load_ids(original) == original.managed_load_ids
+    assert (
+        nbs_five_element(
+            frequency_hz=50_100_000.0,
+            height_m=8.0,
+        ).managed_load_ids
+        == frozenset()
+    )
+    assert restored.match_type is YagiMatchType.GAMMA
+    assert restored.match_length_m == pytest.approx(original.match_length_m)
+    assert restored.match_spacing_m == pytest.approx(original.match_spacing_m)
+    assert restored.match_rod_diameter_m == pytest.approx(original.match_rod_diameter_m)
+    assert restored.match_capacitance_f == pytest.approx(original.match_capacitance_f)
+    assert restored.driven_index == original.driven_index
+    assert restored.azimuth_deg == pytest.approx(original.azimuth_deg)
+    assert restored.polarization is original.polarization
+    assert [element.position_m for element in restored.elements] == pytest.approx(
+        [element.position_m for element in original.elements]
+    )
+    assert [element.length_m for element in restored.elements] == pytest.approx(
+        [element.length_m for element in original.elements]
+    )
+    restored_load = restored.to_custom_parameters().loads[0]
+    original_load = original.to_custom_parameters().loads[0]
+    assert restored_load.id == original_load.id
+    assert restored_load.wire_id == original_load.wire_id
+    assert restored_load.offset_m == pytest.approx(original_load.offset_m)
+    assert restored_load.capacitance_f == pytest.approx(original_load.capacitance_f)
+
+
+def test_yagi_gamma_accepts_clear_mast_and_guys_without_collision() -> None:
+    from antennadesk.domain.antennas.geometry_checks import wire_pair_issues
+
+    parameters = replace(
+        _gamma_yagi(),
+        mast_diameter_m=0.05,
+        mast_offset_m=1.5,
+        guy_count=3,
+        guy_anchor_radius_m=2.0,
+        guy_diameter_m=0.003,
+    )
+    model = parameters.to_antenna()
+    ids = {wire.id for wire in model.wires}
+
+    assert "mast" in ids
+    assert {"guy-1", "guy-2", "guy-3"} <= ids
+    assert "gamma-rod" in ids
+    assert wire_pair_issues(model.wires) == ()

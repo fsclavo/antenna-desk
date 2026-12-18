@@ -512,6 +512,8 @@ _CONTEXT_FIELDS = {
     "driven_fold_spacing_m",
     "match_length_m",
     "match_spacing_m",
+    "match_rod_diameter_m",
+    "match_capacitance_f",
     "elements",
     "kind",
     "reflector_enabled",
@@ -1911,6 +1913,20 @@ def test_every_optimizer_reason_key_has_bilingual_text() -> None:
         assert spanish.t(key, **values).strip()
         assert english.t(key, **values) != key
         assert spanish.t(key, **values) != key
+
+
+def test_yagi_gamma_optimizer_returns_an_explicit_unavailable_reason() -> None:
+    parameters = replace(
+        _yagi(),
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+    )
+
+    availability = optimizer_availability(parameters)
+
+    assert availability.available is False
+    assert availability.reason_key == "optimize.unavailable.yagi_gamma"
 
 
 def test_folded_vertical_descriptor_uses_base_height_label_and_preserves_orientation() -> None:

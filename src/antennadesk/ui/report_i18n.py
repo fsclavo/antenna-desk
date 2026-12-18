@@ -1378,9 +1378,9 @@ REPORT_SPANISH: dict[str, str] = {
     "{spacing:.4f} m behind": "{spacing:.4f} m detrás",
     "{spacing} behind": "{spacing} detrás",
     # HTML report phrases and templates.
-    "<strong>Reproducibility.</strong> Model/spec fingerprint <code>{fingerprint}</code> · solver <strong>{solver} {version}</strong> · status <strong>{status}</strong>.": (  # noqa: E501
+    "<strong>Reproducibility.</strong> Model/spec fingerprint <code>{fingerprint}</code> · solver <strong>{solver}</strong> · status <strong>{status}</strong>.": (  # noqa: E501
         "<strong>Reproducibilidad.</strong> Huella del modelo/spec "
-        "<code>{fingerprint}</code> · solver <strong>{solver} {version}</strong> · "
+        "<code>{fingerprint}</code> · solver <strong>{solver}</strong> · "
         "estado <strong>{status}</strong>."
     ),
     "AntennaDesk report": "Informe de AntennaDesk",

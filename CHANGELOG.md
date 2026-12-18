@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Yagi gamma-match solver policy and result identity, GM4 (2026-12-18).**
+  Added model-level solver capability requirements
+  (`SolverRequirement.FULL_WAVE_GAMMA_MATCH`) and
+  `SolverCapabilities.supports_full_wave_gamma_match`: MoMWire advertises the
+  experimental gamma path while `nec2c` rejects a gamma run before solving with
+  an explicit diagnostic, no auto-switch, and no fallback, recommending the
+  equivalent L/Pi/T matching network. MoMWire gamma runs carry the
+  experimental/`bs2` warning. Added fixed junction-aligned gamma segmentation
+  overrides (driven split 50/50, rod 10, equal odd connectors 3/3, reflector
+  100), preserved explicit overrides through model-quality resolution, and
+  reject missing or invalid gamma overrides; the extended thin-wire kernel
+  choice is surfaced as a warning. Added solver-policy gates to simulation,
+  band analysis, comparison, and optimization (gamma optimization remains
+  explicitly unavailable until its descriptor slice); switching the application
+  solver clears cached results and comparisons; results, reports, and CSV
+  exports record solver name, version, basis, engine, and experimental status;
+  fixed `NEC2C_CAPABILITIES.supports_loads`. No default-solver change, schema
+  version change, or numerical-reference change.
+- **Yagi gamma-match domain geometry and schema, GM2 (2026-12-18).** Added
+  `YagiMatchType.GAMMA`, `match_rod_diameter_m` and `match_capacitance_f`
+  fields with heuristic positive defaults, and the canonical gamma assembly:
+  split driven element, gamma rod, center/far connectors, feed on the center
+  connector, and a managed series capacitor load. Added validation for straight
+  driven elements, rod length/spacing/radii clearance, positive fields, rotated
+  vertical geometry, and mast/guy clearance; gamma is rejected in stacked and
+  dual-polarization Yagis. Added additive schema 86 payload fields/migration,
+  round-trip tests, and regenerated the example container at schema 86. No UI,
+  solver policy, optimizer, report, or numerical-reference change yet.
 - **Yagi gamma-match evaluation, GM1 (2026-12-17).** Added the reproducible
   Cebik 28 MHz product-builder convergence and geometry-sensitivity spike plus
   ADR-0069, selecting decision A: an experimental MoMWire-only full-wave gamma

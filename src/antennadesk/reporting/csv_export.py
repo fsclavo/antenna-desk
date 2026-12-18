@@ -20,8 +20,20 @@ CSV_HEADER = (
     "swr_2_1_bandwidth_hz,swr_2_1_bracketed,hpbw_azimuth_deg,"
     "hpbw_elevation_deg,front_to_back_db,sidelobe_level_db,takeoff_deg,"
     "efficiency_percent,axial_ratio_db,polarization_sense,cp_gain_dbi,"
-    "cross_polar_discrimination_db,pattern_resolution_deg"
+    "cross_polar_discrimination_db,pattern_resolution_deg,"
+    "solver_name,solver_version,solver_basis,solver_engine,solver_experimental"
 )
+
+
+def _solver_columns(result: SimulationResult) -> list[str]:
+    solver = result.solver
+    return [
+        solver.name,
+        solver.version,
+        solver.basis or "",
+        solver.engine or "",
+        "true" if solver.experimental else "false",
+    ]
 
 
 def _result_rows(result: SimulationResult) -> list[str]:
@@ -92,6 +104,7 @@ def _result_rows(result: SimulationResult) -> list[str]:
                     _metric(metrics.cp_gain_db),
                     _metric(metrics.cross_polar_discrimination_db),
                     _metric(metrics.pattern_resolution_deg),
+                    *_solver_columns(result),
                 ]
             )
         )
@@ -111,7 +124,8 @@ def result_to_csv(result: SimulationResult) -> str:
 SOURCES_HEADER = (
     "frequency_hz,frequency_mhz,source,wire_id,offset_m,tag,segment,"
     "amplitude,phase_deg,voltage_real_v,voltage_imag_v,current_real_a,"
-    "current_imag_a,impedance_real_ohm,impedance_imag_ohm,power_w"
+    "current_imag_a,impedance_real_ohm,impedance_imag_ohm,power_w,"
+    "solver_name,solver_version,solver_basis,solver_engine,solver_experimental"
 )
 
 
@@ -138,6 +152,7 @@ def _source_rows(result: SimulationResult) -> list[str]:
                         f"{source.impedance_ohm.real:.6f}",
                         f"{source.impedance_ohm.imag:.6f}",
                         f"{source.power_w:.9g}",
+                        *_solver_columns(result),
                     ]
                 )
             )
@@ -183,7 +198,8 @@ PATTERN_HEADER = (
     "gain_vertical_db,gain_horizontal_db,gain_total_db,"
     "axial_ratio,tilt_deg,polarization,"
     "e_theta_magnitude_v_per_m,e_theta_phase_deg,"
-    "e_phi_magnitude_v_per_m,e_phi_phase_deg"
+    "e_phi_magnitude_v_per_m,e_phi_phase_deg,"
+    "solver_name,solver_version,solver_basis,solver_engine,solver_experimental"
 )
 
 
@@ -214,6 +230,7 @@ def _pattern_rows(result: SimulationResult) -> list[str]:
                         _optional(point.e_theta_phase_deg),
                         _optional(point.e_phi_magnitude_v_per_m),
                         _optional(point.e_phi_phase_deg),
+                        *_solver_columns(result),
                     ]
                 )
             )

@@ -84,6 +84,7 @@ from ..domain.simulation.spec import (
     FeedNetworkSpec,
     SimulationSpec,
 )
+from .discretization import apply_model_segmentation_contract
 from .pattern_resolution import DEFAULT_PATTERN_STEP_DEG, far_field_request
 
 DEFAULT_GENERATED_SWEEP_POINTS = 100
@@ -223,17 +224,19 @@ def _magnetic_loop_spec(
 def _yagi_spec(parameters: YagiParameters, context: SimulationSpecContext) -> SimulationSpec:
     model = parameters.to_antenna(name="Yagi")
     frequency_hz = parameters.frequency_hz
+    segmentation = aligned_policy_for_model(
+        model,
+        frequency_hz * 1.05,
+        SegmentationPolicy(min_segments_per_wire=1),
+    )
+    segmentation = apply_model_segmentation_contract(model, segmentation)
     return SimulationSpec(
         frequency_plan=FrequencyPlan.sweep(
             frequency_hz * 0.95,
             frequency_hz * 1.05,
             DEFAULT_GENERATED_SWEEP_POINTS,
         ),
-        segmentation=aligned_policy_for_model(
-            model,
-            frequency_hz * 1.05,
-            SegmentationPolicy(min_segments_per_wire=1),
-        ),
+        segmentation=segmentation,
         far_field=far_field_request(context.pattern_step_deg, parameters.ground),
         feed_transformer_ratio=parameters.transformer_ratio,
     )

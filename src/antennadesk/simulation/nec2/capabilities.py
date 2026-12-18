@@ -14,7 +14,8 @@ NEC2C_CAPABILITIES = SolverCapabilities(
     supports_perfect_ground=True,
     supports_finite_ground=True,
     supports_extended_thin_wire_kernel=True,
-    supports_loads=False,
+    supports_loads=True,
     supports_networks=False,
     max_parallel_runs=8,
+    supports_full_wave_gamma_match=False,
 )

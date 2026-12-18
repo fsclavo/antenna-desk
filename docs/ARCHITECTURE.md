@@ -160,6 +160,21 @@ solver adapter calls the same `validate_nec2_assumptions()` helper, so
 pre-flight and a real run cannot disagree about below-ground geometry,
 ground clearance, permeability, or the far-field ground request.
 
+### Solver capability policy
+
+Canonical models declare solver requirements (`AntennaModel.solver_requirements`)
+instead of family-name or wire-ID checks. `application/solver_policy.py`
+validates them against `SolverCapabilities` and the gamma segmentation
+contract before solving. The full-wave gamma match requires the experimental
+MoMWire capability; `nec2c` returns an explicit error and the equivalent
+L/Pi/T matching network remains the default product path. The policy gate runs
+in the solver adapters, `RunSimulation`, comparison, band analysis, and
+optimization, and the UI reports the same localized diagnostic before starting
+a worker. Switching the application solver clears cached results and
+cross-solver comparison state; persisted runs keep their solver identity.
+Reports and CSV exports include solver name, version, basis, engine, and
+experimental status.
+
 ## Main-window flow
 
 ```text
@@ -282,7 +297,7 @@ The second slice adds two multi-wire templates:
 `AntennaDesignParameters` is the union of the supported parameter types.
 `DesignVariant` stores the union and validates that `antenna_type` matches the
 parameters. The canonical model remains the shared `AntennaModel`, so the
-solver adapter does not need geometry-specific branches. Schema version 85 is
+solver adapter does not need geometry-specific branches. Schema version 86 is
 current: parameter payloads are additive within the current container. A
 design may also store an optional analysis band plan; it is intent metadata
 and never changes the canonical geometry. Series RLC loads are
@@ -447,7 +462,7 @@ keeps schema concerns out of the domain while still rejecting malformed or
 untrusted files.
 
 Project files use the `antennadesk.project` ZIP container, currently container
-version 2 / schema 85. Saves are atomic: prepare a bounded temporary spool,
+version 2 / schema 86. Saves are atomic: prepare a bounded temporary spool,
 stream the container into a temporary file in the target directory, flush and
 `fsync`, replace the destination with `os.replace`, then best-effort `fsync`
 the parent directory. Autosave uses the application-data recovery folder: it
@@ -461,7 +476,7 @@ carries an epoch checked under its write lock, so a detached slow writer cannot
 recreate a cleared snapshot. Startup offers recover or discard. Recording a simulation result
 alone does not trigger autosave. The schema and container history is
 single-sourced in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md#schema-policy); container
-version 1 remains read-compatible, and schemas 59 through 84 migrate to 85 in
+version 1 remains read-compatible, and schemas 59 through 85 migrate to 86 in
 place on open. Schema 58 and older, gzip, and plain JSON are rejected.
 
 Simulation runs are persisted as immutable runs (introduced in schema 30). Raw

@@ -19,4 +19,5 @@ MOMWIRE_CAPABILITIES = SolverCapabilities(
     # The adapter can own up to eight resident workers; an individual solver
     # narrows this to its configured pool size.
     max_parallel_runs=8,
+    supports_full_wave_gamma_match=True,
 )

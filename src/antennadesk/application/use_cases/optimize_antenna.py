@@ -55,10 +55,14 @@ from ...domain.simulation.pattern import (
 from ...domain.simulation.result import SimulationResult, SimulationStatus
 from ...domain.simulation.segmentation import SegmentationPolicy, aligned_policy_for_model
 from ...domain.simulation.spec import SimulationSpec
-from ..discretization import resolve_model_quality
+from ..discretization import (
+    apply_model_segmentation_contract,
+    resolve_model_quality,
+)
 from ..parallelism import reset_parallel_workers, resolve_parallel_workers
 from ..ports.antenna_solver import AntennaSolver
 from ..ports.cancellation import CancelToken
+from ..solver_policy import solver_policy_errors
 from .run_simulation import RunSimulation, RunSimulationCommand
 
 DEFAULT_BAND_AWARE_SPAN = 0.05
@@ -239,6 +243,32 @@ class OptimizeAntenna:
 
     def execute(self, command: OptimizeAntennaCommand) -> OptimizeAntennaResult:
         descriptor = command.descriptor
+        try:
+            initial_model = _optimization_model(
+                command,
+                descriptor.build_parameters(descriptor.initial_values),
+            )
+        except Exception:
+            initial_model = None
+        if initial_model is not None:
+            policy_errors = solver_policy_errors(
+                initial_model,
+                command.base_spec,
+                self.solver,
+            )
+            if policy_errors:
+                return OptimizeAntennaResult(
+                    status=OptimizationStatus.ERROR,
+                    best_parameters=None,
+                    best_values=None,
+                    best_score=None,
+                    best_metrics={},
+                    evaluations=(),
+                    sensitivity=(),
+                    budget=command.budget,
+                    seed=command.seed,
+                    message="; ".join(diagnostic.message for diagnostic in policy_errors),
+                )
         parallel_workers = resolve_parallel_workers(self.solver, command.parallel_workers)
         active_variables = tuple(
             variable
@@ -760,6 +790,10 @@ def _spec_for_point(
                 structural_segmentation,
             ),
         )
+    spec = replace(
+        spec,
+        segmentation=apply_model_segmentation_contract(model, spec.segmentation),
+    )
     return spec
 
 

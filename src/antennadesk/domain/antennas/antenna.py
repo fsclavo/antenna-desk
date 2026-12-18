@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, replace
 from ..common.units import ensure_positive
 from ..common.validation import Diagnostic, Severity, raise_if_errors
 from ..environment.environment import Environment
+from ..simulation.solver import SolverRequirement
 from .feed import FeedPoint, Source
 from .load import LumpedLoad
 from .transmission_line import TransmissionLine
@@ -28,12 +29,18 @@ class AntennaModel:
     loads: tuple[LumpedLoad, ...] = field(default_factory=tuple)
     transmission_lines: tuple[TransmissionLine, ...] = field(default_factory=tuple)
     sources: tuple[Source, ...] = field(default_factory=tuple)
+    solver_requirements: frozenset[SolverRequirement] = field(default_factory=frozenset)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "wires", tuple(self.wires))
         object.__setattr__(self, "loads", tuple(self.loads))
         object.__setattr__(self, "transmission_lines", tuple(self.transmission_lines))
         object.__setattr__(self, "sources", tuple(self.sources))
+        object.__setattr__(
+            self,
+            "solver_requirements",
+            frozenset(SolverRequirement(item) for item in self.solver_requirements),
+        )
         raise_if_errors(self._invariants())
 
     @property

@@ -61,6 +61,8 @@ FIELD_LABELS_ES: dict[str, str] = {
     "margin": "el margen",
     "match_length_m": "la longitud del stub de adaptación",
     "match_spacing_m": "la separación del stub de adaptación",
+    "match_rod_diameter_m": "el diámetro de la varilla gamma",
+    "match_capacitance_f": "la capacitancia del capacitor gamma",
     "max_top_height_m": "la altura máxima de la torre",
     "phase_line_velocity_factor": "el factor de velocidad de la línea de fase",
     "phase_line_impedance_ohm": "la impedancia de la línea de fase",
@@ -410,8 +412,37 @@ EXACT_SPANISH: dict[str, str] = {
     "DP2 supports straight driven elements only": (
         "La doble polarización solo admite elementos alimentados rectos."
     ),
-    "DP2 does not support a beta/hairpin match": (
-        "La doble polarización no admite adaptación beta/hairpin."
+    "DP2 does not support a beta/hairpin or gamma match": (
+        "La doble polarización no admite adaptación beta/hairpin ni gamma."
+    ),
+    "a stacked Yagi does not support a gamma match": (
+        "Un Yagi apilado no admite adaptación gamma."
+    ),
+    "match_length_m must be shorter than half the driven element": (
+        "La longitud de la varilla gamma debe ser menor que la mitad del elemento alimentado."
+    ),
+    "match_spacing_m must exceed the driven-element and gamma-rod radii sum": (
+        "La separación del adaptador gamma debe superar la suma de los radios "
+        "del elemento alimentado y la varilla gamma."
+    ),
+    "the gamma match connectors or rod are missing": (
+        "Faltan los conectores o la varilla del adaptador gamma."
+    ),
+    "the gamma match driven element is incomplete": (
+        "El elemento alimentado del adaptador gamma está incompleto."
+    ),
+    "the gamma match driven wire id is invalid": (
+        "El identificador del hilo alimentado del adaptador gamma no es válido."
+    ),
+    "the gamma match capacitor is missing": ("Falta el capacitor del adaptador gamma."),
+    "a gamma Yagi requires at least two main elements": (
+        "El Yagi gamma necesita al menos dos elementos principales."
+    ),
+    "gamma Yagi elements must be all horizontal or vertical": (
+        "Los elementos del Yagi gamma deben ser todos horizontales o todos verticales."
+    ),
+    "the gamma match collides with a mast or guy wire": (
+        "El adaptador gamma se superpone con el mástil o un viento."
     ),
     "DP2 does not support tapered elements": (
         "La doble polarización no admite elementos con extremos cónicos."

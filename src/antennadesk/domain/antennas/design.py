@@ -103,6 +103,8 @@ AntennaDesignParameters = (
 def template_load_ids(parameters: AntennaDesignParameters) -> frozenset[str]:
     """Return load identifiers managed by the parameter template."""
 
+    if isinstance(parameters, YagiParameters):
+        return parameters.managed_load_ids
     if isinstance(parameters, VerticalParameters):
         return parameters.managed_load_ids
     if isinstance(parameters, (T2FDParameters, TrapDipoleParameters)):

@@ -15,6 +15,7 @@ from ...application.discretization import validate_segmentation
 from ...application.fingerprint import model_fingerprint
 from ...application.ports.antenna_solver import ProgressCallback
 from ...application.ports.cancellation import CancelToken
+from ...application.solver_policy import validate_solver_policy
 from ...domain.antennas.antenna import AntennaModel
 from ...domain.common.time import utc_now
 from ...domain.common.validation import (
@@ -99,6 +100,7 @@ class Nec2cSolver:
         spec: SimulationSpec,
     ) -> tuple[Diagnostic, ...]:
         return (
+            *validate_solver_policy(model, spec, self.capabilities()),
             *validate_segmentation(model, spec),
             *validate_nec2_assumptions(model, spec),
         )

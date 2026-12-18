@@ -49,7 +49,11 @@ from ..antennas.trap_dipole import TrapDipoleParameters
 from ..antennas.trap_yagi import TrapYagiParameters
 from ..antennas.trapped_vertical import TrappedVerticalParameters
 from ..antennas.vertical import VerticalParameters
-from ..antennas.yagi import YagiParameters, yagi_gross_frequency_mismatch
+from ..antennas.yagi import (
+    YagiMatchType,
+    YagiParameters,
+    yagi_gross_frequency_mismatch,
+)
 from ..antennas.zepp import ZeppParameters
 from .descriptor import AntennaOptimizerDescriptor, OptimizerBoundsError
 from .families.dipole import dipole_descriptor
@@ -100,6 +104,7 @@ _REASON_CUSTOM_GEOMETRY = "optimize.unavailable.custom_geometry"
 _REASON_HEXBEAM_MULTIBAND = "optimize.unavailable.hexbeam_multiband"
 _REASON_COBWEB_MULTIBAND = "optimize.unavailable.cobweb_multiband"
 _REASON_HB9CV_MATCH = "optimize.unavailable.hb9cv_match"
+_REASON_YAGI_GAMMA = "optimize.unavailable.yagi_gamma"
 _REASON_FREQUENCY_MISMATCH = "optimize.unavailable.frequency_mismatch"
 _REASON_UNSUPPORTED = "optimize.unavailable.unsupported"
 
@@ -146,6 +151,8 @@ def _optimizer_availability(
     if isinstance(parameters, VerticalParameters):
         return OptimizerAvailability(descriptor=vertical_descriptor(parameters))
     if isinstance(parameters, YagiParameters):
+        if parameters.match_type is YagiMatchType.GAMMA:
+            return OptimizerAvailability(reason_key=_REASON_YAGI_GAMMA)
         descriptor = yagi_descriptor(parameters)
         mismatch = yagi_gross_frequency_mismatch(parameters)
         if mismatch is not None:
@@ -313,6 +320,7 @@ OPTIMIZER_REASON_KEYS = frozenset(
         _REASON_HEXBEAM_MULTIBAND,
         _REASON_COBWEB_MULTIBAND,
         _REASON_HB9CV_MATCH,
+        _REASON_YAGI_GAMMA,
         _REASON_FREQUENCY_MISMATCH,
         _REASON_UNSUPPORTED,
     }

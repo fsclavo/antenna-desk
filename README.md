@@ -17,7 +17,7 @@ terminated receiving loops, trapped multiband vertical, and
 eggbeater/turnstile, 0.25.0's CW3 phased two-element beam, 0.24.0's CW2
 Quagi, and the quality gates QG1–QG3, report/units and screen-fit fixes UX83,
 recovery hardening PF5, and evidence/convergence alignment EV1. The current
-development schema is `85`; release status is tracked in
+development schema is `86`; release status is tracked in
 [`docs/STATUS.md`](docs/STATUS.md). The antenna catalog, estimators, simulation,
 measurements, optimization, matching, and reporting flows are implemented.
 Native AppImage, Debian, and Windows packages include `nec2c` and the optional
@@ -33,7 +33,7 @@ Yagi and Moxon arrays support horizontal or vertical polarization with a
 horizontal boom, plus optional folded driven elements and beta/hairpin
 matching stubs. The log-periodic array uses a straight-element τ/σ geometry and
 a transposed phase-line feed; its starting design is the published Cebik 10 m
-reference. Projects use a versioned ZIP container with schema 85, per-entry
+reference. Projects use a versioned ZIP container with schema 86, per-entry
 validation, deterministic writes, and no legacy reader. VNA CSV import
 and measured/simulated comparison are available. A source-backed materials
 reference covers wire, coax, ferrite, and insulators, and coax presets can
@@ -170,7 +170,7 @@ truth for each topic, every ADR, and the archived plans.
   10°, 5°, 2°, or 1°.
 - Save/open of versioned `.antennadesk` ZIP containers with multiple design
   variants, lazy run loading, design-only recovery, and a save-design-only
-  action. The current development schema is `85`; gzip, plain JSON, and older
+  action. The current development schema is `86`; gzip, plain JSON, and older
   schemas are rejected. The format and its limits are in
   [`docs/DOMAIN_MODEL.md`](docs/DOMAIN_MODEL.md#schema-policy).
 - A/B variant comparison with metrics, SWR charts, and pattern overlays.

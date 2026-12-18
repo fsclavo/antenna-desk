@@ -352,3 +352,11 @@ def test_wilkinson_branch_impedance_is_z0_sqrt_n() -> None:
 
     with pytest.raises(ValueError, match="at least two ways"):
         wilkinson_branch_impedance_ohm(50.0, 1)
+
+
+def test_stack_rejects_a_gamma_match() -> None:
+    base = nbs_five_element(frequency_hz=50_100_000.0, height_m=8.0)
+    gamma = replace(base, match_type=YagiMatchType.GAMMA)
+
+    with pytest.raises(ValueError, match="gamma match"):
+        StackedYagiParameters(gamma, count=2, spacing_m=3.0)

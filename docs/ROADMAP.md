@@ -1,6 +1,6 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-17
+**Updated:** 2026-12-18
 **Status:** active product roadmap after the 0.27.0 release. PF3 is closed; the
 trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
@@ -50,7 +50,12 @@ terminated loops (schema 83), generic trapped multiband verticals (schema 84),
 and eggbeater/turnstile antennas (schema 85).
 0.25.0's CW3 phased two-element beam (schema 82), 0.24.0's CW2 Quagi
 (schema 81), and 0.23.0's QG1–QG3, UX83, PF5, and EV1 (schema 80; CW1 Cobweb
-shipped in 0.22.0). The 1.0 Confidence and
+shipped in 0.22.0). The development tree is at schema 86 with the GM2 Yagi
+gamma-match canonical geometry and additive fields plus the GM4 solver policy,
+explicit MoMWire-only gamma gate, fixed segmentation contract, and result
+identity (GM1 decision A: MoMWire-only experimental full-wave option; GM3, GM5,
+and GM6 remain conditional). The
+1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
 post-1.2 full terrain model. The 2026-12-08/10 work added the optional
@@ -223,8 +228,16 @@ equivalent-network path is independent and is not blocked by this track. GM1
 is done 2026-12-17 with decision A: a conditional, experimental MoMWire-only
 full-wave gamma option may be implemented in GM2–GM6 after owner approval and
 the ADR-0068 freeze exception, while the equivalent network remains the product
-path. See [`spikes/gamma-match-evaluation.md`](spikes/gamma-match-evaluation.md)
-and [`ADR-0069`](ADR/0069-yagi-gamma-match-evaluation.md).
+path. GM2 is done 2026-12-18 at schema 86: the canonical gamma geometry,
+feed/capacitor load, validation, additive schema fields, and schema 86
+round-trip/example container are implemented. GM4 is done 2026-12-18: the
+model-level MoMWire-only gamma gate, explicit `nec2c` rejection, fixed
+junction-aligned segmentation contract, solver-switch result invalidation, and
+solver/basis/experimental result/report identity are implemented with no
+default-solver change; GM3, GM5, and GM6 remain conditional and require owner
+approval. See
+[`spikes/gamma-match-evaluation.md`](spikes/gamma-match-evaluation.md) and
+[`ADR-0069`](ADR/0069-yagi-gamma-match-evaluation.md).
 
 ## Milestones
 
@@ -387,7 +400,7 @@ point; `C` is structural/experimental only.
 | 3 | Elevated radials / ground screen | Modification of `vertical` | S–M | High | B/A | **Implemented on 2026-11-06; uniform droop added 2026-11-24:** the vertical editor has no-radial, ground-radial, elevated-radial, and dense ground-screen starting presets over the existing radial fields, plus one uniform downward droop with physical radial length. The screen remains a dense radial approximation, not a bonded mesh; no performance claim. See ADR-0052. |
 | 4 | Magnetic loop | New family | L | High | B/C; A only with an exact published design | **Implemented on 2026-11-07:** first-class tuned small loop with a top gap, ideal series capacitor and ESR, conductor-loss simulation, efficiency reporting, SWR-bandwidth reporting, and a dedicated editor. A coupling loop and detailed capacitor loss model remain limitations. |
 | 5 | Yagi folded driven element | Modification of `yagi` | M | Medium | B/A | **Implemented on 2026-11-07:** optional two-conductor folded driven element with end connectors and adjustable spacing. The published NBS preset can be loaded with the folded element; feed impedance remains a tuning result, not a reference value. |
-| 6 | Gamma / beta / hairpin match | Modification of `yagi` | M | Medium | B/A (beta); B/C (gamma) | **Partially implemented on 2026-11-07:** beta/hairpin geometry with a split driven element, shorted stub, and adjustable length/spacing. Gamma is deliberately deferred because NEC-2 close-spaced gamma assemblies are unreliable; use the matching-network dialog for an equivalent. **2026-12-11:** a conditional full-wave gamma evaluation (GM1–GM6) was registered. **2026-12-17:** GM1 is done with decision A — an experimental MoMWire-only full-wave option may be implemented in GM2–GM6 after owner approval and the ADR-0068 freeze exception; the equivalent network remains the product path. See [`spikes/gamma-match-evaluation.md`](spikes/gamma-match-evaluation.md) and [`ADR-0069`](ADR/0069-yagi-gamma-match-evaluation.md). |
+| 6 | Gamma / beta / hairpin match | Modification of `yagi` | M | Medium | B/A (beta); B/C (gamma) | **Partially implemented on 2026-11-07:** beta/hairpin geometry with a split driven element, shorted stub, and adjustable length/spacing. Gamma is deliberately deferred because NEC-2 close-spaced gamma assemblies are unreliable; use the matching-network dialog for an equivalent. **2026-12-11:** a conditional full-wave gamma evaluation (GM1–GM6) was registered. **2026-12-17:** GM1 is done with decision A — an experimental MoMWire-only full-wave option may be implemented in GM2–GM6 after owner approval and the ADR-0068 freeze exception; the equivalent network remains the product path. **2026-12-18:** GM2 is done at schema 86 (canonical gamma geometry/feed/load and additive fields); GM4 is done with the model-level MoMWire-only solver gate, explicit `nec2c` error, fixed segmentation contract, solver-switch invalidation, and result/report identity; GM3, GM5, and GM6 remain conditional and need owner approval. See [`spikes/gamma-match-evaluation.md`](spikes/gamma-match-evaluation.md) and [`ADR-0069`](ADR/0069-yagi-gamma-match-evaluation.md). |
 | 7 | Balun/unun with losses | Cross-cutting model | M | High | B/C | **Implemented on 2026-11-07:** project-level matched insertion loss with a power-law frequency fit. It reduces realized gain and is reported per frequency; it does not alter geometry, impedance, or SWR. Apply it to EFHW, OCFD, G5RV, T2FD, or any other design. |
 | 8 | Capacity hat / top-loaded vertical | Modification of `vertical` | M | High | B/A | **Implemented:** the vertical template already has a capacitive top hat and loading coil. Reports, construction sheet, and scene summary now expose the hat geometry, with a dedicated scene contract case. The hat remains an application starting point, not an independently validated loading design. |
 | 9 | Explicit EFHW presets for the existing EndFed + OCFD/G5RV variants | Presets/UX, not a new family | S | Medium–high | A/B | **Implemented on 2026-11-07:** the EndFed editor is labeled EFHW, exposes 40/20/10 m preset buttons using the published 66/33/16 ft lengths and 49:1 transformer, and keeps the existing harmonic band plan. OCFD/G5RV variants remain presets. |

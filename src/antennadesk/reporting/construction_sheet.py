@@ -1296,7 +1296,7 @@ def render_construction_sheet(
 {"".join(f"<tr><th>{_escape(label)}</th><td>{_escape(value)}</td></tr>" for label, value in localize_rows(gain_metric_rows(result), tr))}
 {bandwidth_row}
 <tr><th>{_escape(tr("Resonance"))}</th><td>{_escape(_resonance_text(result, tr))}</td></tr>
-<tr><th>{_escape(tr("Solver"))}</th><td>{_escape(result.solver.name)} {_escape(result.solver.version)}</td></tr>
+<tr><th>{_escape(tr("Solver"))}</th><td>{_escape(result.solver.display_name)}</td></tr>
 <tr><th>{_escape(tr("Fingerprint"))}</th><td><code>{_escape(result.model_fingerprint)}</code></td></tr>
 """
     else:

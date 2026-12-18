@@ -62,6 +62,25 @@ def test_construction_sheet_contains_dimensions_and_result(sample_project: Proje
     assert "Construction notes" in sheet
 
 
+def test_construction_sheet_shows_the_experimental_solver_identity(
+    sample_project: Project,
+) -> None:
+    result = replace(
+        _make_result(),
+        solver=SolverMetadata(
+            name="MoMWire",
+            version="0.102.0",
+            basis="bs2",
+            engine="momwire-nec2c-bs2 [sb]",
+            experimental=True,
+        ),
+    )
+
+    sheet = render_construction_sheet(sample_project, sample_project.designs[0], result)
+
+    assert "MoMWire (experimental) 0.102.0 · bs2 · momwire-nec2c-bs2 [sb]" in sheet
+
+
 def test_construction_sheet_includes_as_built_hardware_coils_and_checklist(
     sample_project: Project,
 ) -> None:

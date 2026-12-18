@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from antennadesk.application.simulation_specs import build_typed_family_simulation_spec
 from antennadesk.domain.antennas.antenna import AntennaModel
 from antennadesk.domain.antennas.dipole import DipoleParameters
 from antennadesk.domain.antennas.feed import FeedPoint
 from antennadesk.domain.antennas.geometry import Point3D
 from antennadesk.domain.antennas.materials import ConductorMaterial
 from antennadesk.domain.antennas.wire import Wire
+from antennadesk.domain.antennas.yagi import YagiMatchType, nbs_five_element
 from antennadesk.domain.common.validation import Severity
 from antennadesk.domain.environment.environment import Environment
 from antennadesk.domain.environment.ground import GroundModel
@@ -219,3 +221,35 @@ def test_far_field_below_ground_warning() -> None:
     )
 
     assert any(diagnostic.code == "far_field.below_ground" for diagnostic in diagnostics)
+
+
+def test_nec2c_rejects_a_full_wave_gamma_model_before_running_the_executable(
+    tmp_path,
+) -> None:
+    parameters = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+    )
+    model = parameters.to_antenna(name="Gamma")
+    spec = build_typed_family_simulation_spec(parameters)
+    solver = Nec2cSolver(tmp_path / "missing-nec2c")
+
+    diagnostics = solver.validate(model, spec)
+
+    error = next(
+        diagnostic
+        for diagnostic in diagnostics
+        if diagnostic.code == "solver.full_wave_gamma_requires_momwire"
+    )
+    assert error.severity is Severity.ERROR
+    assert "equivalent" in error.message
+    assert all(diagnostic.code != "solver.not_available" for diagnostic in diagnostics)
+    result = solver.run(model, spec)
+    assert result.status.value == "error"
+    assert "solver.full_wave_gamma_requires_momwire" in {
+        diagnostic.code for diagnostic in result.diagnostics
+    }
+    assert result.raw_input == ""

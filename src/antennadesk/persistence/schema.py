@@ -182,6 +182,8 @@ from ..domain.antennas.vertical import ANTENNA_TYPE_VERTICAL, VerticalParameters
 from ..domain.antennas.wire import Wire
 from ..domain.antennas.yagi import (
     ANTENNA_TYPE_YAGI,
+    YAGI_DEFAULT_MATCH_CAPACITANCE_F,
+    YAGI_DEFAULT_MATCH_ROD_DIAMETER_M,
     YagiElement,
     YagiMatchType,
     YagiParameters,
@@ -1004,6 +1006,14 @@ class YagiParametersPayload(StrictModel):
     match_type: YagiMatchType = YagiMatchType.NONE
     match_length_m: float = Field(default=0.2, gt=0.0)
     match_spacing_m: float = Field(default=0.1, gt=0.0)
+    match_rod_diameter_m: float = Field(
+        default=YAGI_DEFAULT_MATCH_ROD_DIAMETER_M,
+        gt=0.0,
+    )
+    match_capacitance_f: float = Field(
+        default=YAGI_DEFAULT_MATCH_CAPACITANCE_F,
+        gt=0.0,
+    )
     azimuth_deg: float = Field(default=0.0, ge=0.0, lt=360.0)
     polarization: Polarization = Polarization.HORIZONTAL
     material: MaterialPayload
@@ -1051,6 +1061,8 @@ class StackedYagiParametersPayload(StrictModel):
 
     @model_validator(mode="after")
     def _validate_stack(self) -> Self:
+        if self.yagi.match_type is YagiMatchType.GAMMA:
+            raise ValueError("a stacked Yagi does not support a gamma match")
         if not math.isclose(self.yagi.transformer_ratio, 1.0, rel_tol=0.0, abs_tol=1e-12):
             raise ValueError(
                 "a stacked Yagi takes per-level transformers in its feed specification; "
@@ -1125,7 +1137,7 @@ class DualPolarizationYagiParametersPayload(StrictModel):
         if self.yagi.driven_folded:
             raise ValueError("DP2 supports straight driven elements only")
         if self.yagi.match_type is not YagiMatchType.NONE:
-            raise ValueError("DP2 does not support a beta/hairpin match")
+            raise ValueError("DP2 does not support a beta/hairpin or gamma match")
         if self.yagi.taper_tip_length_m > 0.0:
             raise ValueError("DP2 does not support tapered elements")
         if not math.isclose(self.yagi.transformer_ratio, 1.0, rel_tol=0.0, abs_tol=1e-12):
@@ -2575,6 +2587,8 @@ def _yagi_parameters_from_domain(value: YagiParameters) -> YagiParametersPayload
         match_type=value.match_type,
         match_length_m=value.match_length_m,
         match_spacing_m=value.match_spacing_m,
+        match_rod_diameter_m=value.match_rod_diameter_m,
+        match_capacitance_f=value.match_capacitance_f,
         azimuth_deg=value.azimuth_deg,
         polarization=value.polarization,
         material=_material_from_domain(value.material),
@@ -4101,6 +4115,8 @@ def _yagi_parameters_to_domain(value: YagiParametersPayload) -> YagiParameters:
         match_type=value.match_type,
         match_length_m=value.match_length_m,
         match_spacing_m=value.match_spacing_m,
+        match_rod_diameter_m=value.match_rod_diameter_m,
+        match_capacitance_f=value.match_capacitance_f,
         azimuth_deg=value.azimuth_deg,
         polarization=value.polarization,
         material=_material_to_domain(value.material),
@@ -4994,8 +5010,12 @@ def _design_to_domain(value: DesignPayload) -> DesignVariant:
         # A Yagi or stack geometry is always derived from its element table.
         # Regenerate it so migrations that repair saved parameters cannot
         # leave stale wires behind, while preserving user loads and lines.
-        antenna = parameters.to_antenna(name=saved_antenna.name)
-        antenna = antenna.with_loads(saved_antenna.loads)
+        generated = parameters.to_antenna(name=saved_antenna.name)
+        managed_ids = {load.id for load in generated.loads}
+        if isinstance(parameters, YagiParameters):
+            managed_ids |= parameters.managed_load_ids
+        preserved = tuple(load for load in saved_antenna.loads if load.id not in managed_ids)
+        antenna = generated.with_loads(generated.loads + preserved)
         antenna = antenna.with_transmission_lines(saved_antenna.transmission_lines)
     return DesignVariant(
         id=value.id,

@@ -95,3 +95,33 @@ def test_site_ground_changes_the_fingerprint() -> None:
     changed = replace(_spec(), site_ground=site)
 
     assert first != model_fingerprint(_model(), changed)
+
+
+def test_solver_requirements_change_the_fingerprint_only_when_present() -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YagiMatchType,
+        nbs_five_element,
+    )
+    from antennadesk.domain.simulation.solver import SolverRequirement
+
+    plain = nbs_five_element(frequency_hz=50_100_000.0, height_m=8.0).to_antenna(name="Yagi")
+    gamma = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+    ).to_antenna(name="Yagi")
+    gamma_without_requirement = replace(gamma, solver_requirements=frozenset())
+    gamma_with_requirement = replace(
+        gamma_without_requirement,
+        solver_requirements=frozenset({SolverRequirement.FULL_WAVE_GAMMA_MATCH}),
+    )
+
+    assert plain.solver_requirements == frozenset()
+    assert model_fingerprint(plain, _spec()) == model_fingerprint(
+        replace(plain, solver_requirements=frozenset()),
+        _spec(),
+    )
+    assert model_fingerprint(gamma_without_requirement, _spec()) != model_fingerprint(
+        gamma_with_requirement,
+        _spec(),
+    )

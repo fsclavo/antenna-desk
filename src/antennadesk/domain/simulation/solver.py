@@ -5,6 +5,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
+
+
+class SolverRequirement(StrEnum):
+    """A capability a canonical model specifically requires from its solver."""
+
+    FULL_WAVE_GAMMA_MATCH = "full_wave_gamma_match"
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +58,19 @@ class SolverMetadata:
             label = f"{label} [{self.basis}]"
         return label
 
+    @property
+    def identity(self) -> tuple[str, str, str | None, str | None, str | None, bool]:
+        """Full solver identity used to invalidate cross-solver state."""
+
+        return (
+            self.name,
+            self.version,
+            self.executable,
+            self.basis,
+            self.engine,
+            self.experimental,
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class SolverCapabilities:
@@ -67,7 +87,14 @@ class SolverCapabilities:
     # This is a run budget, not a CPU or OpenMP-thread count. Adapters with
     # shared mutable state report 1 until they are made concurrent-safe.
     max_parallel_runs: int = 1
+    supports_full_wave_gamma_match: bool = False
 
     def __post_init__(self) -> None:
         if not 1 <= self.max_parallel_runs <= 8:
             raise ValueError("max_parallel_runs must be between 1 and 8")
+
+    def supports(self, requirement: SolverRequirement) -> bool:
+        return (
+            requirement is SolverRequirement.FULL_WAVE_GAMMA_MATCH
+            and self.supports_full_wave_gamma_match
+        )

@@ -1926,7 +1926,7 @@ def test_schema_78_folded_payload_without_orientation_loads_horizontal() -> None
 
     restored_payload = restored.project.designs[0].parameters
     assert isinstance(restored_payload, FoldedDipoleParametersPayload)
-    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert restored.schema_version == SCHEMA_VERSION == 86
     assert restored_payload.orientation is DipoleOrientation.HORIZONTAL
     assert project_from_document(restored).designs[0].parameters == parameters
 
@@ -2016,7 +2016,7 @@ def test_schema_81_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert restored.schema_version == SCHEMA_VERSION == 86
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2047,7 +2047,7 @@ def test_schema_82_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert restored.schema_version == SCHEMA_VERSION == 86
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2062,7 +2062,7 @@ def test_schema_80_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert restored.schema_version == SCHEMA_VERSION == 86
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2086,7 +2086,7 @@ def test_schema_79_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert restored.schema_version == SCHEMA_VERSION == 86
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2119,7 +2119,7 @@ def test_schema_83_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert restored.schema_version == SCHEMA_VERSION == 86
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2196,7 +2196,7 @@ def test_schema_84_project_loads_at_current_schema() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert restored.schema_version == SCHEMA_VERSION == 86
     restored_parameters = project_from_document(restored).designs[0].parameters
     assert isinstance(restored_parameters, EggbeaterParameters)
     assert restored_parameters.variant is EggbeaterVariant.TURNSTILE
@@ -2214,7 +2214,7 @@ def test_schema_84_trapped_vertical_project_still_loads() -> None:
     )
     restored = ProjectDocument.model_validate_json(migrated)
 
-    assert restored.schema_version == SCHEMA_VERSION == 85
+    assert restored.schema_version == SCHEMA_VERSION == 86
     assert project_from_document(restored).designs[0].parameters == parameters
 
 
@@ -2238,3 +2238,109 @@ def test_eggbeater_payload_rejects_invalid_values() -> None:
                 },
             }
         )
+
+
+def test_gamma_yagi_parameters_round_trip_through_schema_86() -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YAGI_GAMMA_CAPACITOR_LOAD_ID,
+        YagiMatchType,
+        nbs_five_element,
+    )
+
+    parameters = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=37.15e-12,
+    )
+    original = _project(parameters, "Gamma Yagi")
+
+    document = document_from_project(original)
+    restored = project_from_document(document)
+
+    payload = document.project.designs[0].parameters
+    assert document.schema_version == SCHEMA_VERSION == 86
+    assert payload.match_type is YagiMatchType.GAMMA
+    assert payload.match_rod_diameter_m == pytest.approx(0.01)
+    assert payload.match_capacitance_f == pytest.approx(37.15e-12)
+    assert restored.designs[0].parameters == parameters
+    assert restored.designs[0].parameters.match_type is YagiMatchType.GAMMA
+    assert restored.designs[0].parameters.match_rod_diameter_m == pytest.approx(0.01)
+    assert restored.designs[0].parameters.match_capacitance_f == pytest.approx(37.15e-12)
+    assert restored.designs[0].antenna == original.designs[0].antenna
+    assert {load.id for load in restored.designs[0].antenna.loads} == {YAGI_GAMMA_CAPACITOR_LOAD_ID}
+    assert restored.designs[0].antenna.feed.wire_id == "gamma-connector-center"
+
+
+def test_schema_85_yagi_payload_loads_with_default_gamma_fields() -> None:
+    from antennadesk.domain.antennas.yagi import (
+        YAGI_DEFAULT_MATCH_CAPACITANCE_F,
+        YAGI_DEFAULT_MATCH_ROD_DIAMETER_M,
+        YagiMatchType,
+        nbs_five_element,
+    )
+
+    parameters = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.BETA_HAIRPIN,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+    )
+    document = document_from_project(_project(parameters, "Schema 85 Yagi"))
+    data = document.model_dump(mode="json")
+    data["schema_version"] = 85
+    payload = data["project"]["designs"][0]["parameters"]
+    assert isinstance(payload, dict)
+    payload.pop("match_rod_diameter_m")
+    payload.pop("match_capacitance_f")
+
+    migrated = ProjectContainerRepository._migrate_payload(
+        json.dumps(data, separators=(",", ":")).encode("utf-8")
+    )
+    restored = ProjectDocument.model_validate_json(migrated)
+
+    assert restored.schema_version == SCHEMA_VERSION == 86
+    restored_parameters = project_from_document(restored).designs[0].parameters
+    assert restored_parameters == parameters
+    assert restored_parameters.match_rod_diameter_m == pytest.approx(
+        YAGI_DEFAULT_MATCH_ROD_DIAMETER_M
+    )
+    assert restored_parameters.match_capacitance_f == pytest.approx(
+        YAGI_DEFAULT_MATCH_CAPACITANCE_F
+    )
+
+
+def test_gamma_yagi_preserves_user_loads_in_schema() -> None:
+    from antennadesk.domain.antennas.load import SeriesLoad
+    from antennadesk.domain.antennas.yagi import YagiMatchType, nbs_five_element
+
+    parameters = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+    )
+    project = _project(parameters, "Gamma with user load")
+    design = project.designs[0]
+    user_load = SeriesLoad(
+        id="user-load",
+        wire_id="element-1",
+        offset_m=0.5,
+        resistance_ohm=10.0,
+    )
+    project = project.with_design(
+        design.with_loads((*design.antenna.loads, user_load)),
+        updated_at=project.updated_at,
+    )
+
+    restored = project_from_document(document_from_project(project))
+
+    restored_ids = {load.id for load in restored.designs[0].antenna.loads}
+    assert restored_ids == {"gamma-capacitor", "user-load"}
+    assert any(
+        load.id == "user-load" and load.resistance_ohm == pytest.approx(10.0)
+        for load in restored.designs[0].antenna.loads
+    )

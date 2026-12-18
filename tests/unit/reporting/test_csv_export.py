@@ -139,7 +139,7 @@ def test_sources_csv_has_one_row_per_source() -> None:
     assert len(lines) == 5
     assert lines[1].startswith("6900000.000000,6.900000000,S1,first,0.000000,1,11")
     assert ",90.000000," in lines[2]
-    assert lines[2].endswith("40.000000,20.000000,-0.0002")
+    assert lines[2].endswith("40.000000,20.000000,-0.0002,nec2c,1.3.3,,,false")
 
 
 def test_band_csv_adds_a_band_column() -> None:
@@ -192,3 +192,28 @@ def test_band_csv_adds_a_band_column() -> None:
     assert pattern_lines[1].startswith("40m,6900000.000000")
     assert source_lines[0] == f"band,{SOURCES_HEADER}"
     assert source_lines[1].startswith("40m,6900000.000000,6.900000000,S1,first")
+
+
+def test_csv_exports_record_solver_basis_engine_and_experimental_status() -> None:
+    result = make_result()
+    momwire = replace(
+        result,
+        solver=SolverMetadata(
+            name="MoMWire",
+            version="0.102.0",
+            basis="bs2",
+            engine="momwire-nec2c-bs2 [sb]",
+            experimental=True,
+        ),
+    )
+
+    result_lines = result_to_csv(momwire).strip().splitlines()
+    pattern_lines = pattern_to_csv(momwire).strip().splitlines()
+
+    suffix = ",MoMWire,0.102.0,bs2,momwire-nec2c-bs2 [sb],true"
+    assert "solver_name,solver_version,solver_basis" in CSV_HEADER
+    assert "solver_experimental" in PATTERN_HEADER
+    assert result_lines[1].endswith(suffix)
+    assert pattern_lines[1].endswith(suffix)
+    assert len(result_lines[1].split(",")) == len(CSV_HEADER.split(","))
+    assert len(pattern_lines[1].split(",")) == len(PATTERN_HEADER.split(","))

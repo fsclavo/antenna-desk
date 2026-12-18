@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-17
+**Date:** 2026-12-18
 **Status:** active execution queue after the 0.27.0 release and the 2026-12-14
 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
@@ -231,10 +231,15 @@ stays explicitly experimental and no "high accuracy" claim is made. See
 GM1–GM6 are a **conditional Yagi gamma-match evaluation** opened 2026-12-11.
 **GM1 is done 2026-12-17 with decision A:** an experimental MoMWire-only
 full-wave gamma option is allowed, while the equivalent L/Pi/T network remains
-the product path. GM2–GM6 are **P3/conditional** and remain not started; they
-require owner approval (including the ADR-0068 freeze exception before GM2).
-Do not change the default solver. Recommended order: GM2 → GM4 → GM3 → GM5 →
-GM6. See §Yagi gamma-match evaluation and ADR-0069.
+the product path. **GM2 is done 2026-12-18 at schema 86:** canonical gamma
+geometry/feed/load, validation, and additive schema fields are implemented.
+**GM4 is done 2026-12-18:** model-level solver capability gating, explicit
+`nec2c` rejection, fixed gamma segmentation contract, solver-switch result
+invalidation, and solver/basis/experimental result identity are implemented
+with no schema or default-solver change. GM3, GM5, and GM6 remain
+**P3/conditional; not started** and require owner approval. Do not change the
+default solver. Recommended order: GM3 → GM5 → GM6. See §Yagi gamma-match
+evaluation and ADR-0069.
 
 PW1–PW5 are a **post-1.2 parallel solver execution track** opened
 2026-12-08 after the 0.16.2 Windows check. The accelerator fix removed the
@@ -370,9 +375,9 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | UX82b | Geometry panel visibility and height persistence | S | UX82a | **Done 2026-12-16; P2.** `UiPreferences` round-trips visibility and last height; defaults expanded/350; height clamped; toggle does not dirty the project or add undo history. See §UX82. |
 | UX82c | Hidden-state exports, QA, docs, and closure | S | UX82b | **Done 2026-12-16; P2.** PNG/SVG/PDF/DXF and construction-sheet exports remain valid while the pane is hidden or was never shown; offscreen matrix, full gate, user guide, and changelog. See §UX82. |
 | GM1 | Yagi gamma-match spike and ADR | S | MW1–MW8; owner approval for evaluation | **Done 2026-12-17; P2.** Product-builder Cebik spike across 18 segmentation/sensitivity cases; all deterministic, no refusals, no case within gamma tolerance; decision A (MoMWire-only experimental full-wave option), equivalent network remains product path; ADR-0069 and ADR-0036 amendment; no production code. See §GM1. |
-| GM2 | Gamma domain geometry, feed/load, and schema | M | GM1 decision A; owner approval; ADR-0068 freeze exception | **P3/conditional; not started.** Add `YagiMatchType.GAMMA`, rod/capacitor fields, split driven element, connectors, series capacitor load, feed on the connector, validation, next-schema migration and round-trip; beta/folded/none unchanged. See §GM2. |
-| GM4 | Gamma solver policy, gating, and result identity | S–M | GM1 decision A; GM2 soft; owner approval | **P3/conditional; not started.** Model/spec-level MoMWire-only gate; explicit diagnostics, no silent fallback, solver/basis/experimental metadata in results/reports; tests for missing MoMWire, switching, comparison, optimizer, and default-path regression. See §GM4. |
-| GM3 | Gamma UI, scene, help, reports, and feed connection | M | GM2; GM4 soft | **P3/conditional.** Gamma option and conditional fields, EN/ES help and manifest, canonical scene/default view/summary, `FeedTopology.GAMMA` and ADR-0036 amendment, design summary/construction sheet/PDF/CSV, scene/report/help tests. See §GM3. |
+| GM2 | Gamma domain geometry, feed/load, and schema | M | GM1 decision A; owner approval; ADR-0068 freeze exception | **Done 2026-12-18; P3.** `YagiMatchType.GAMMA`, rod diameter/capacitance fields, canonical split driven element/rod/connectors/series capacitor managed load, feed on connector, validation (including vertical geometry and DP/stacked rejection), schema 86 additive payload/migration, schema round-trip tests, and regenerated example container. No UI/solver/optimizer/report change yet. See §GM2. |
+| GM4 | Gamma solver policy, gating, and result identity | S–M | GM2 done; owner approval | **Done 2026-12-18; P3.** Model-level MoMWire-only gamma gate, explicit `nec2c` rejection with no fallback, fixed junction-aligned gamma segmentation preserved through model quality, solver-switch result/comparison invalidation, and solver/basis/experimental metadata in results/reports/CSV. See §GM4. |
+| GM3 | Gamma UI, scene, help, reports, and feed connection | M | GM4 done; owner approval | **P3/conditional; not started.** Gamma option and conditional fields, EN/ES help and manifest, canonical scene/default view/summary, `FeedTopology.GAMMA` and ADR-0036 amendment, design summary/construction sheet/PDF/CSV, scene/report/help tests. See §GM3. |
 | GM5 | Gamma optimizer descriptor and numerical QA | M | GM2–GM4 | **P3/conditional.** Bounded rod/capacitance/spacing variables and constraints, or an explicit unavailable reason; determinism, budget, Apply Best, convergence/sensitivity QA; no numerical-noise chasing. See §GM5. |
 | GM6 | Gamma evidence, docs, QA, and closure | S | GM2–GM5 | **P3/conditional.** Evidence B/C, no A/accuracy claim; update validation plan, evidence audit, user guide, domain model, roadmap, ADR cross-links, changelog, STATUS; offscreen EN/ES/light-dark/scaling QA; full gate. See §GM6. |
 
@@ -10057,13 +10062,15 @@ fold one into a product slice when it becomes urgent.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
-**Status:** **GM1 done 2026-12-17 with decision A (MoMWire-only experimental
-full-wave option; the equivalent L/Pi/T network remains the product path).**
-GM2–GM6 are **P3/conditional; not started** and require owner approval,
-including the ADR-0068 freeze exception before GM2. Do not change the default
-solver. **Order:** GM2 → GM4 → GM3 → GM5 → GM6. GM4 lands before GM3 because
-the UI needs the final solver policy and diagnostic text. **Release:**
-post-0.27.0, after owner approval and the ADR-0068 freeze exception.
+**Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only
+experimental full-wave option; the equivalent L/Pi/T network remains the
+product path). GM2 is done 2026-12-18 at schema 86 (canonical gamma
+geometry/feed/load, validation, and additive schema fields). GM4 is done
+2026-12-18 (solver policy, capability gating, fixed segmentation contract, and
+result identity).** GM3, GM5, and GM6 are
+**P3/conditional; not started** and require owner approval. Do not change the
+default solver. **Order:** GM3 → GM5 → GM6. **Release:**
+post-0.27.0, after owner approval.
 
 **Trigger:** the 2026-12-11 review found that MoMWire `bs2` already moves the
 Cebik gamma benchmark from the NEC branch to the corrected-MININEC branch
@@ -10186,7 +10193,8 @@ the existing benchmark script was not changed.
 
 ### GM2 — Gamma domain geometry, feed/load, and schema (P3/conditional, M)
 
-**Status:** not started. **Depends on:** GM1 decision A/B; owner approval.
+**Status:** **done 2026-12-18 at schema 86.** **Depends on:** GM1 decision
+A/B; owner approval and ADR-0068 freeze exception (approved 2026-12-18).
 
 **Scope:**
 
@@ -10216,9 +10224,34 @@ matrix, schema migration/round-trip, geometry counts, and no regression for
 series capacitor; the feed is on the connector; beta/folded/none are unchanged;
 full gate green.
 
+**Result (2026-12-18):** GM2 is complete at schema 86.
+`YagiMatchType.GAMMA` and positive `match_rod_diameter_m` /
+`match_capacitance_f` fields (heuristic defaults) were added; `match_length_m`
+and `match_spacing_m` carry the gamma rod length and center-to-center spacing.
+The canonical builder emits the split driven element
+(`element-N-left`, `element-N-gamma-inner`, `element-N-gamma-outer`), the gamma
+rod, center and far connectors, a feed on `gamma-connector-center` at
+`match_spacing_m / 2`, and a managed `gamma-capacitor` series `SeriesLoad` on
+the same wire/offset. Validation rejects folded/tapered matches, rod length at
+or beyond half the driven element, spacing at or below the driven-plus-rod
+radius sum, non-positive rod/capacitance fields, and gamma inside stacked or
+dual-polarization Yagis; horizontal and vertical polarization are supported
+with rotated geometry, and the gamma assembly is checked against modeled mast/
+guy wires. `YagiParameters.managed_load_ids` protects the capacitor during
+parameter edits and schema reloads. Schema 86 adds the two additive fields,
+loads schema 85 Yagi payloads with their defaults, round-trips gamma projects,
+and regenerates `examples/dipole_40m.antennadesk` at schema 86. New tests cover
+the domain topology/vertical rotation/validation matrix/custom round-trip/managed
+load, schema 85->86 compatibility and gamma round-trip/user-load preservation,
+gamma payload constraints, stacked/dual rejection, and the updated schema
+version. No UI, scene, help, solver policy, optimizer, report, or evidence
+change is included; GM4 is next conditional (later completed below). Full gate: 6,795 passed, 1
+skipped; all 31 coverage floors passed at 89.81% total; 245 solver-marked tests
+passed.
+
 ### GM4 — Solver policy, capability gating, and result identity (P3/conditional, S–M)
 
-**Status:** not started. **Depends on:** GM1; GM2 soft.
+**Status:** **done 2026-12-18.** **Depends on:** GM1; GM2 soft.
 
 **Scope:** implement the GM1 decision at the model/spec layer, not by family
 name or wire-ID sniffing.
@@ -10240,9 +10273,35 @@ report identity; no silent fallback; non-gamma regression.
 **Acceptance:** the policy is explicit and visible; no default-solver change for
 existing models; no solver mixing or fallback; full gate green.
 
+**Result (2026-12-18):** GM4 is complete with no schema bump (schema remains
+86) and no default-solver change. Added `SolverRequirement.FULL_WAVE_GAMMA_MATCH`
+on `AntennaModel` and `SolverCapabilities.supports_full_wave_gamma_match`
+(MoMWire true, `nec2c` false), plus `application/solver_policy.py`; fixed
+`NEC2C_CAPABILITIES.supports_loads=True`. `nec2c` validation returns the
+explicit `solver.full_wave_gamma_requires_momwire` error before solving and the
+run path never invokes the executable or falls back; MoMWire records the
+experimental `bs2` warning and solver metadata. Policy gates run in the
+adapters, `RunSimulation`, band analysis, comparison, optimization, and the
+MainWindow simulation/band/comparison prechecks with EN/ES diagnostics. The
+Yagi gamma spec emits fixed junction-aligned overrides (driven 50/10/40, rod
+10, equal odd connectors 3/3, reflector 100); model-quality resolution
+preserves explicit gamma overrides, missing/even/unequal/misaligned overrides
+are rejected, and the extended thin-wire kernel choice is surfaced as a
+warning. Gamma optimization returns the explicit
+`optimize.unavailable.yagi_gamma` reason until its descriptor slice; switching
+the application solver clears cached results/comparisons and preserves
+persisted run identity; result cache keys, HTML, construction sheet, PDF views,
+comparison views, and CSV exports include solver name, version, basis, engine,
+and experimental status. New tests cover domain/policy, adapters (fake
+MoMWire success, missing worker, `nec2c` no-run), comparison/band/optimizer
+gating, UI invalidation and gamma errors, fingerprint compatibility,
+metadata/report/CSV identity, and non-gamma regression. Full gate: 6,824
+passed, 1 skipped; all 31 coverage floors passed; 245 solver-marked tests
+passed.
+
 ### GM3 — Gamma UI, scene, help, reports, and feed connection (P3/conditional, M)
 
-**Status:** not started. **Depends on:** GM2; GM4 soft.
+**Status:** not started. **Depends on:** GM2; GM4 (done).
 
 **Scope:**
 
@@ -10338,17 +10397,17 @@ explicitly deferred.
 - **Scope creep:** single Yagi only; DP/stacked/trap are separate decisions.
 - **Schema churn:** additive fields and the next free version; no reserved
   version.
-- **Freeze conflict:** the track is a variant of an existing family; obtain the
-  ADR-0068 owner exception before GM2.
+- **Freeze conflict:** the ADR-0068 owner exception was recorded for GM2 on
+  2026-12-18; later slices remain conditional and need owner approval.
 
 ### Order and effort summary
 
 | Item | Priority | Size | Depends on | Outcome |
 |---|---|---|---|---|
 | GM1 | P2 | S | MW1–MW8; owner approval | **Done 2026-12-17:** decision A (MoMWire-only experimental full-wave option) |
-| GM2 | P3/conditional | M | GM1 A/B; owner approval | Gamma domain geometry, feed/load, schema |
-| GM4 | P3/conditional | S–M | GM1; GM2 soft | Solver policy, gating, and identity |
-| GM3 | P3/conditional | M | GM2; GM4 soft | UI, scene, help, reports, feed connection |
+| GM2 | P3/conditional | M | GM1 A/B; owner approval | **Done 2026-12-18:** gamma domain geometry, feed/load, schema 86 |
+| GM4 | P3/conditional | S–M | GM2 done; owner approval | **Done 2026-12-18:** solver policy, gating, segmentation contract, and identity |
+| GM3 | P3/conditional | M | GM4 done; owner approval | UI, scene, help, reports, feed connection |
 | GM5 | P3/conditional | M | GM2–GM4 | Optimizer descriptor and numerical QA |
 | GM6 | P3/conditional | S | GM2–GM5 | Evidence, docs, QA, closure |
 
@@ -11013,7 +11072,7 @@ decision:
 | Near-field and RF exposure (DL4) | Canceled 2026-11-24; not relevant enough to the amateur design workflow for the required safety-claim work | [`ROADMAP.md`](ROADMAP.md) |
 | Fan-dipole angle optimization and an explicit per-element feed model | Needs a different antenna model, not another scalar correction | [`ROADMAP.md`](ROADMAP.md), [`FAN_DIPOLE_CALIBRATION.md`](FAN_DIPOLE_CALIBRATION.md) |
 | Measured or optimized 20/10 m fan-dipole preset | Needs a traceable source or measurement | [`ROADMAP.md`](ROADMAP.md) |
-| Gamma match for the Yagi | The recorded product path is the equivalent L/Pi/T network. GM1 is done 2026-12-17 with decision A (experimental MoMWire-only full-wave option); GM2–GM6 are conditional and not started, requiring owner approval and the ADR-0068 freeze exception before GM2. No measured gamma reference; NEC-2/NEC-4 share the published method bias. | [`ROADMAP.md`](ROADMAP.md) item 6, §Yagi gamma-match evaluation (GM1–GM6), [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md), [`ADR-0069`](ADR/0069-yagi-gamma-match-evaluation.md) |
+| Gamma match for the Yagi | The recorded product path is the equivalent L/Pi/T network. GM1 is done 2026-12-17 with decision A (experimental MoMWire-only full-wave option); GM2 is done 2026-12-18 with canonical gamma geometry/feed/load and schema 86 fields; GM4 is done 2026-12-18 with the MoMWire-only solver gate, fixed segmentation contract, and result identity. GM3, GM5, and GM6 are conditional and not started, requiring owner approval. No measured gamma reference; NEC-2/NEC-4 share the published method bias. | [`ROADMAP.md`](ROADMAP.md) item 6, §Yagi gamma-match evaluation (GM1–GM6), [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md), [`ADR-0069`](ADR/0069-yagi-gamma-match-evaluation.md) |
 | Boom-mounting correction | No universal published model. DL5 models the boom, mast, tower, and guy wires as conductors; an empirical correction factor remains deferred. | [`ROADMAP.md`](ROADMAP.md) item 14 and §DL5, [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Conductive crossed-Yagi boom and polarization validation (DP5) | Needs the DL5 boom ADR/spike and a traceable crossed-Yagi reference or measurement; DP5 is blocked and must not invent a correction factor | §DP5, [`ROADMAP.md`](ROADMAP.md), [`EVIDENCE_AUDIT.md`](EVIDENCE_AUDIT.md) |
 | Report-specific metric selection for power, directivity, and realized gain | The UI selector exists; export-specific selection is optional | [`ROADMAP.md`](ROADMAP.md) |
@@ -11027,23 +11086,28 @@ decision:
 
 ## Current baseline
 
-- Schema: **85**; container version 2 (container v1 is read-compatible).
-- Full gate: **6,777 passed, 1 skipped** on 2026-12-17 after UX82 collapsible
-  geometry panel (chevron, restore bar, View action + `Ctrl+Shift+G`,
-  persisted visibility/height, hidden-state geometry/report/construction-sheet
-  exports, help/i18n and offscreen QA), published as release `0.27.0`, plus
-  the GM1 gamma-match spike/ADR (decision A MoMWire-only experimental; no
-  production code), plus the published `0.26.0` CW4–CW6
-  wave at schema 85 (additive `EggbeaterParameters` and 84->85 migration,
-  trapped-vertical 83->84 schema, terminated-loop 82->83 schema,
-  catalog/editor/dialog/scene/reports/EN-ES help, reference/heuristic
+- Schema: **86**; container version 2 (container v1 is read-compatible).
+- Full gate: **6,824 passed, 1 skipped** on 2026-12-18 after GM4 Yagi
+  gamma-match solver policy (model-level MoMWire-only capability gate, explicit
+  `nec2c` error before solve, experimental `bs2` warning, fixed junction-aligned
+  gamma segmentation contract, solver-switch result/comparison invalidation,
+  solver identity in results/reports/CSV, and `supports_loads` correction),
+  GM2 Yagi gamma-match domain geometry/feed/load and schema 86 additive fields
+  (`YagiMatchType.GAMMA`, rod diameter/capacitance, canonical gamma assembly
+  and managed series capacitor, validation and DP/stacked rejection, schema
+  85->86 compatibility, regenerated example container), published release
+  `0.27.0` with UX82 collapsible geometry panel, GM1 gamma-match spike/ADR
+  (decision A MoMWire-only experimental; no production code), and the
+  published `0.26.0` CW4–CW6 wave at schema 85 (additive `EggbeaterParameters`
+  and 84->85 migration, trapped-vertical 83->84 schema, terminated-loop 82->83
+  schema, catalog/editor/dialog/scene/reports/EN-ES help, reference/heuristic
   estimators, family optimizers, evidence/claims, and real `nec2c`
   K9AY/Flag/Pennant, trapped-vertical, and eggbeater/turnstile QA), plus the
   accumulated QG1–QG3, UX83, PF5, EV1, AQ1–AQ10, CW1 Cobweb, CW2 Quagi, CW3
   phased beam, UX74–UX81, FD1–FD5, PF4, and earlier family work. The
   Windows-only console check is skipped; all 31 coverage floors passed (total
-  89.82%, domain 91.67%, simulation 90.73%, persistence 95.86%, application
-  91.84%, importers 92.68%, reporting 94.71%, ui 88.05%, main_window 77.50%,
+  89.81%, domain 91.61%, simulation 90.61%, persistence 95.88%, application
+  91.84%, importers 93.17%, reporting 94.71%, ui 88.05%, main_window 77.50%,
   container 92.30%); the strict solver run executed 245 solver-marked tests.
 
 ## Historical baseline (2026-12-02)

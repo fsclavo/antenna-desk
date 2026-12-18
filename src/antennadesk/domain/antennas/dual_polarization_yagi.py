@@ -184,7 +184,7 @@ class DualPolarizationYagiParameters:
         if self.yagi.driven_folded:
             raise ValueError("DP2 supports straight driven elements only")
         if self.yagi.match_type is not YagiMatchType.NONE:
-            raise ValueError("DP2 does not support a beta/hairpin match")
+            raise ValueError("DP2 does not support a beta/hairpin or gamma match")
         if self.yagi.taper_tip_length_m > 0.0:
             raise ValueError("DP2 does not support tapered elements")
         if not math.isclose(self.yagi.transformer_ratio, 1.0, rel_tol=0.0, abs_tol=1e-12):

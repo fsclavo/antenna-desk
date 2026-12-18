@@ -12,7 +12,7 @@ from uuid import UUID
 from ...domain.antennas.antenna import AntennaModel
 from ...domain.common.ids import new_id
 from ...domain.common.time import utc_now
-from ...domain.common.validation import Diagnostic, Severity
+from ...domain.common.validation import Diagnostic, DomainValidationError, Severity
 from ...domain.simulation.band_result import BandAnalysisResult, BandResult
 from ...domain.simulation.bands import AmateurBand
 from ...domain.simulation.result import SimulationResult, SimulationStatus
@@ -21,6 +21,7 @@ from ...domain.simulation.spec import SimulationSpec
 from ..parallelism import reset_parallel_workers, resolve_parallel_workers
 from ..ports.antenna_solver import AntennaSolver
 from ..ports.cancellation import CancelToken
+from ..solver_policy import solver_policy_errors
 from .run_simulation import RunSimulation, RunSimulationCommand
 
 BandProgressCallback = Callable[[int, int, AmateurBand], None]
@@ -67,6 +68,17 @@ class AnalyzeBands:
     solver: AntennaSolver
 
     def execute(self, command: AnalyzeBandsCommand) -> BandAnalysisResult:
+        policy_errors = tuple(
+            diagnostic
+            for request in command.requests
+            for diagnostic in solver_policy_errors(
+                request.model or command.model,
+                request.spec,
+                self.solver,
+            )
+        )
+        if policy_errors:
+            raise DomainValidationError(policy_errors)
         parallel_workers = resolve_parallel_workers(self.solver, command.parallel_workers)
         if parallel_workers == 1:
             return self._execute_sequential(command)

@@ -24,7 +24,7 @@ from .materials import ALUMINUM, ConductorMaterial
 from .polarization import Polarization
 from .transmission_line import TransmissionLine
 from .wire import Wire
-from .yagi import YagiParameters, nbs_five_element
+from .yagi import YagiMatchType, YagiParameters, nbs_five_element
 
 ANTENNA_TYPE_STACKED_YAGI = "stacked_yagi"
 STACKED_YAGI_LEVEL_PREFIX = "level-"
@@ -247,6 +247,8 @@ class StackedYagiParameters:
     def __post_init__(self) -> None:
         if self.count < 2 or self.count > 4:
             raise ValueError("a stacked Yagi requires 2 to 4 levels")
+        if self.yagi.match_type is YagiMatchType.GAMMA:
+            raise ValueError("a stacked Yagi does not support a gamma match")
         if not math.isclose(self.yagi.transformer_ratio, 1.0, rel_tol=0.0, abs_tol=1e-12):
             raise ValueError(
                 "a stacked Yagi takes per-level transformers in its feed specification; "
