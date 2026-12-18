@@ -1,6 +1,6 @@
 # Evidence audit
 
-**Date:** 2026-11-05; updated 2026-12-15
+**Date:** 2026-11-05; updated 2026-12-18
 **Scope:** catalog templates classified as experimental in
 `src/antennadesk/domain/design/evidence.py`.
 
@@ -102,6 +102,38 @@ preset. The biquad and Beverage rows were added on 2026-11-08 for starting
 dimensions only. These promotions validate a **starting dimension**, not gain,
 feedpoint impedance, or pattern accuracy. The limitations remain explicit in
 the evidence registry.
+
+## Yagi gamma-match evidence (GM1–GM6, closed 2026-12-18)
+
+The experimental Yagi gamma match is a variant of the catalog `yagi` template,
+so it does not add a catalog row or change the summary counts above. The
+`yagi` row remains **A** for the published NBS TN-688 five-element preset
+(9.2 dBd / 11.35 dBi, ±0.5 dB). Its gamma sub-feature is explicitly **B/C**:
+
+| Scope | Evidence | Basis | Tolerance / limitation |
+|---|---|---|---|
+| Cebik 28 MHz two-element gamma comparator | **B** | Published-model method comparison (GM1 spike through the canonical product-builder geometry; Cebik's NEC-4 and corrected-MININEC branches) | Not a measurement and not a product tolerance; the 18-case GM1 segmentation/geometry-sensitivity sweep was deterministic with no refusals and **no** case met the gamma cross-engine tolerance (5 Ω / 0.3 dB / 0.05 AGT) |
+| Product gamma geometry, connectors, series capacitor, segmentation, feed topology, UI, and optimizer | **C** | Product implementation and structural/QA tests only (GM2–GM5) | No measured gamma reference, no level A claim, and no accuracy claim; experimental MoMWire-only (`bs2`) with fixed junction-aligned segmentation; `nec2c` rejects before solving with no switch or fallback; equivalent L/Pi/T network remains the product path |
+
+The published comparator split persisted: `nec2c` reproduced the NEC-4 branch
+(55.56 − j4.75 Ω, 5.79 dBi, AGT 0.9336) while MoMWire `bs2` followed the
+corrected-MININEC branch (49.48 − j2.39 Ω, 6.23 dBi, AGT 1.0278). Connector
+plates, capacitor ESR, shorting-bar geometry, balun/common-mode behavior, and
+coax shield radiation are not modeled. The equivalent network remains the
+recommended answer for `nec2c` users, and the track was closed on 2026-12-18
+without a schema, container, default-solver, or numerical-reference change.
+
+The corresponding tests are:
+- `tests/unit/domain/design/test_evidence.py::test_yagi_gamma_evidence_is_b_comparator_and_c_product_without_accuracy_claim`
+- `tests/unit/domain/test_yagi.py::test_yagi_gamma_adds_split_driven_element_rod_connectors_and_capacitor`
+- `tests/unit/domain/test_yagi.py::test_yagi_gamma_rejects_invalid_geometry_and_fields`
+- `tests/unit/application/test_gamma_solver_policy.py::test_solver_policy_requires_momwire_for_gamma_and_warns_for_experimental_path`
+- `tests/unit/application/test_gamma_solver_policy.py::test_yagi_gamma_spec_emits_the_fixed_junction_aligned_segmentation`
+- `tests/unit/application/test_optimize_yagi_gamma.py::test_gamma_optimizer_converges_deterministically_with_fixed_segmentation`
+- `tests/integration/simulation/test_yagi_gamma_optimizer.py::test_yagi_gamma_optimizer_is_rejected_by_real_nec2c_before_solving`
+- `tests/integration/simulation/test_yagi_gamma_optimizer.py::test_yagi_gamma_optimizer_is_deterministic_on_real_momwire` (optional MoMWire worker; skipped when unavailable)
+- `tests/ui/test_yagi_dialog.py::test_yagi_dialog_supports_an_experimental_gamma_match`
+- `tests/ui/geometry/test_contract.py` gamma scene/default-view cases
 
 ## Remaining level C templates
 

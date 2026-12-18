@@ -113,7 +113,8 @@ of truth before adding another planning document.
   evaluation for the gated MW1–MW8 solver track.
 - [`spikes/gamma-match-evaluation.md`](spikes/gamma-match-evaluation.md) — GM1
   Yagi gamma-match product-builder convergence/sensitivity spike and decision A
-  (MoMWire-only experimental full-wave option).
+  (MoMWire-only experimental full-wave option); GM6 closed the track with
+  B/C evidence and no measured gamma reference.
 - [`ANTENNA_DESIGN_ESTIMATORS.md`](ANTENNA_DESIGN_ESTIMATORS.md) — estimator
   sources, assumptions, confidence, and tolerances.
 - [`MATERIALS_REFERENCE.md`](MATERIALS_REFERENCE.md) — source-backed wire,

@@ -95,6 +95,13 @@ MoMWire-only limitation and the equivalent L/Pi/T fallback. The detail remains
 a construction aid, not a solver input. ADR-0060 remains unchanged: DP,
 stacked, and trap Yagi do not gain gamma.
 
+**Closed 2026-12-18 (GM6):** the gamma-match evaluation track is closed with
+evidence **B** for the Cebik 28 MHz published comparator and **C** for the
+product gamma geometry/optimizer, no measured gamma reference, and no accuracy
+claim; the equivalent matching network remains the default product path. See
+[`ADR-0069`](0069-yagi-gamma-match-evaluation.md) and
+[`../EVIDENCE_AUDIT.md`](../EVIDENCE_AUDIT.md#yagi-gamma-match-evidence-gm1gm6-closed-2026-12-18).
+
 ## Alternatives considered
 
 | Alternative | Reason for rejection |

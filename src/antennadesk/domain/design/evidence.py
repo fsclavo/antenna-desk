@@ -184,15 +184,31 @@ EVIDENCE: dict[str, EvidenceEntry] = {
     "yagi": EvidenceEntry(
         template="yagi",
         level=EvidenceLevel.REFERENCE,
-        source="NBS TN-688 5-element preset, 9.2 dBd (11.35 dBi)",
-        tolerance="0.5 dB",
+        source=(
+            "NBS TN-688 5-element preset, 9.2 dBd (11.35 dBi); Cebik 28 MHz "
+            "two-element gamma comparator (B: published-model comparator only)"
+        ),
+        tolerance=(
+            "0.5 dB for the NBS preset only; gamma comparator B and product "
+            "geometry/optimizer C have no numeric accuracy tolerance and no A claim"
+        ),
         limitation=(
-            "Only the published preset at 50.1 MHz; the 145 MHz editor default "
-            "is scaled and heuristic. Edited element geometry is experimental. "
-            "The optional folded driven element and beta/hairpin match change "
-            "feed impedance and have no independent impedance reference. "
-            "Tapered tips are geometric only; boom-mounting correction is not "
-            "modeled. Gamma matches are not modeled by NEC-2 here."
+            "Only the published NBS preset at 50.1 MHz is reference-backed; the "
+            "145 MHz editor default is scaled and heuristic. Edited element "
+            "geometry is experimental. The optional folded driven element and "
+            "beta/hairpin match change feed impedance and have no independent "
+            "impedance reference. Tapered tips are geometric only; boom-mounting "
+            "correction is not modeled. Gamma matches use the experimental "
+            "MoMWire-only full-wave path: the Cebik 28 MHz comparator is B "
+            "(published model, not a measurement), while the product gamma "
+            "geometry/optimizer/segmentation/connectors/series capacitor/UI are C "
+            "with no A, no measured gamma reference, and no accuracy claim. The "
+            "GM1 18-case sweep found a persistent NEC-4/corrected-MININEC method "
+            "split (nec2c 55.56 - j4.75 Ω / 5.79 dBi / AGT 0.9336 vs MoMWire bs2 "
+            "49.48 - j2.39 Ω / 6.23 dBi / AGT 1.0278); no case met the gamma "
+            "cross-engine tolerance (5 Ω / 0.3 dB / 0.05 AGT). nec2c rejects "
+            "gamma with no fallback; the equivalent L/Pi/T network remains the "
+            "product path."
         ),
         reference_type=ReferenceType.PUBLISHED_MODEL,
     ),

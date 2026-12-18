@@ -74,10 +74,12 @@ flag on `YagiParameters`.
 
 DP2 uses straight driven elements only. Folded driven elements, the beta/hairpin
 match, gamma matches, per-port transformer ratios, relays, terminated ports, a
-second feed line, and per-port matching networks are out. Gamma remains
-unavailable because NEC-2 is not reliable for close-spaced gamma assemblies.
-DP3 adds the hybrid and feed lines; a later bounded item can add per-port
-matching if needed.
+second feed line, and per-port matching networks are out. Gamma remains out of
+scope for dual-polarization Yagis: ADR-0060 is unchanged, and the conditional
+single-Yagi, MoMWire-only experimental gamma option in
+[ADR-0069](0069-yagi-gamma-match-evaluation.md) (track closed 2026-12-18)
+does not add gamma to DP, stacked, or trap Yagis. DP3 adds the hybrid and feed
+lines; a later bounded item can add per-port matching if needed.
 
 ### Optimizer and presentation
 
@@ -97,7 +99,9 @@ measurement item must close the validation gap before any accuracy claim.
 
 The new family is additive. DP2 uses schema 75 or the next free version at
 implementation time; do not reserve a version in code before the slice starts.
-DP1 itself changes no production code and no schema.
+DP1 itself changes no production code and no schema. The single-Yagi gamma
+decision in ADR-0069 (B published comparator, C product, no measured reference)
+does not change the DP evidence, model, or tested scope.
 
 ## Alternatives considered
 

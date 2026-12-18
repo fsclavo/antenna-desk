@@ -827,10 +827,16 @@ def test_moxon_and_yagi_default_help_names_the_catalog_frequencies() -> None:
     assert "14.17 MHz" in english.t("moxon.evidence")
     assert "145.000 MHz" in english.t("yagi.hint")
     assert "50.1 MHz" in english.t("yagi.evidence")
+    assert "Cebik" in english.t("yagi.evidence")
+    assert "B" in english.t("yagi.evidence")
+    assert "C" in english.t("yagi.evidence")
+    assert "no measured gamma reference" in english.t("yagi.evidence")
     assert "28,500 MHz" in spanish.t("moxon.hint")
     assert "14,17 MHz" in spanish.t("moxon.evidence")
     assert "145,000 MHz" in spanish.t("yagi.hint")
     assert "50,1 MHz" in spanish.t("yagi.evidence")
+    assert "Cebik" in spanish.t("yagi.evidence")
+    assert "no hay referencia gamma medida" in spanish.t("yagi.evidence")
 
 
 def test_pattern_budget_exceeded_diagnostic_has_both_languages() -> None:

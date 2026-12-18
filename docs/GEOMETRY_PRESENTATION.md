@@ -84,6 +84,11 @@ synthetic shape.
     Optional Yagi mast and guy wires are ordinary `Wire` values. Draw them,
     include them in the wire schedule and scene preservation tests, and never
     replace or hide an element wire when support structures are enabled.
+16. **Feed-match geometry is canonical too.**
+    Feed-match additions such as the experimental gamma rod, connectors, and
+    series capacitor are emitted as canonical domain wires/loads; draw those
+    wires and the dimension anchors directly and never substitute a synthetic
+    schematic symbol for the modeled geometry.
 
 ## Required tests for a new family
 

@@ -22,7 +22,9 @@ current state; they are not the current source of truth.
   technical-debt sweep; no functional defect found.
 - [`qa/QA_PASS_2026-11-24.md`](qa/QA_PASS_2026-11-24.md) — post-VR1 QA and
   technical-debt closure; U6 manual QA completed separately.
-- [`qa/`](qa/) — QA pass records from 2026-11-13 through 2026-11-27, including the FP1 closure.
+- [`qa/`](qa/) — QA pass records from 2026-11-13 through 2026-12-18, including
+  the FP1 closure, UX82 collapsible geometry panel, and the
+  [`GM6 gamma-match QA and track closure`](qa/QA_PASS_2026-12-18_gamma.md).
 
 ### Plans
 

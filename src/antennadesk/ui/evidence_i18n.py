@@ -140,15 +140,35 @@ EVIDENCE_SPANISH: dict[str, dict[str, str]] = {
         ),
     },
     "yagi": {
-        "source": "Preset NBS TN-688 de 5 elementos, 9,2 dBd (11,35 dBi)",
-        "tolerance": "0,5 dB",
+        "source": (
+            "Preset NBS TN-688 de 5 elementos, 9,2 dBd (11,35 dBi); comparador "
+            "gamma Cebik de 28 MHz (B: solo comparación de modelo publicado)"
+        ),
+        "tolerance": (
+            "0,5 dB solo para el preset NBS; el comparador gamma B y la "
+            "geometría/optimizador del producto C no tienen tolerancia numérica "
+            "de exactitud ni declaración A"
+        ),
         "limitation": (
-            "Solo el preset publicado; la geometría editada de los elementos "
-            "es experimental. El elemento alimentado plegado opcional y la "
+            "Solo el preset NBS publicado a 50,1 MHz tiene referencia; el valor "
+            "inicial del editor a 145,000 MHz está escalado desde él y es un "
+            "punto de partida heurístico. Las geometrías editadas son "
+            "experimentales. El elemento alimentado plegado opcional y la "
             "adaptación beta/hairpin cambian la impedancia de alimentación y no "
             "tienen referencia independiente de impedancia. Las puntas cónicas "
             "son solo geométricas; la corrección por montaje en el boom no está "
-            "modelada. Las adaptaciones gamma no están modeladas por NEC-2 aquí."
+            "modelada. La adaptación gamma usa el camino experimental de onda "
+            "completa solo MoMWire: el comparador Cebik de 28 MHz es B (modelo "
+            "publicado, no medición), mientras que la geometría, los "
+            "conectores, el capacitor serie, la segmentación, la UI y el "
+            "optimizador gamma del producto son C, sin A, sin referencia gamma "
+            "medida y sin declaración de exactitud. El barrido GM1 de 18 casos "
+            "mostró una división persistente NEC-4/corrected-MININEC (nec2c "
+            "55,56 - j4,75 Ω / 5,79 dBi / AGT 0,9336 vs MoMWire bs2 49,48 - "
+            "j2,39 Ω / 6,23 dBi / AGT 1,0278); ningún caso cumplió la "
+            "tolerancia gamma entre motores (5 Ω / 0,3 dB / 0,05 AGT). nec2c "
+            "rechaza gamma sin respaldo; la red equivalente L/Pi/T sigue siendo "
+            "el camino del producto."
         ),
     },
     "moxon": {

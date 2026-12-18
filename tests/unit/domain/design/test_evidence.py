@@ -103,6 +103,25 @@ def test_cobweb_claims_only_the_tested_tolerances() -> None:
     assert "gain comparison is not a product tolerance" in cobweb.limitation
 
 
+def test_yagi_gamma_evidence_is_b_comparator_and_c_product_without_accuracy_claim() -> None:
+    entry = EVIDENCE["yagi"]
+
+    assert entry.level is EvidenceLevel.REFERENCE
+    assert "NBS TN-688" in entry.source
+    assert "Cebik 28 MHz" in entry.source
+    assert "(B:" in entry.source
+    assert "gamma comparator B" in entry.tolerance
+    assert "geometry/optimizer C" in entry.tolerance
+    assert "no A claim" in entry.tolerance
+    assert "Gamma matches are not modeled" not in entry.limitation
+    assert "published model, not a measurement" in entry.limitation
+    assert "no measured gamma reference" in entry.limitation
+    assert "no accuracy claim" in entry.limitation
+    assert "NEC-4/corrected-MININEC method split" in entry.limitation
+    assert "18-case sweep" in entry.limitation
+    assert "equivalent L/Pi/T network remains the product path" in entry.limitation
+
+
 def test_zs6bkw_swr_is_a_regression_claim_not_an_accuracy_claim() -> None:
     entry = EVIDENCE["zs6bkw"]
 

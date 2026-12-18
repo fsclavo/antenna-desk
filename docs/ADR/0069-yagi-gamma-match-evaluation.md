@@ -271,8 +271,10 @@ ADR-0036 now records the deferred gamma constructive topology:
 
 - The full-wave option, if approved for GM2–GM6, is MoMWire-only and therefore
   unavailable to users without the optional experimental worker.
-- The product can never claim gamma accuracy; evidence stays B/C until a
-  traceable measurement exists.
+- The product can never claim gamma accuracy; evidence is **B/C** (B for the
+  published Cebik comparator, C for product geometry/optimizer), with no level
+  A, until a traceable measurement exists. The track is closed 2026-12-18 with
+  the equivalent network as the product path.
 - The Cebik comparator remains a published-model comparison, not a
   measurement, and the two solvers will continue to disagree on gamma cases.
 
@@ -280,8 +282,8 @@ ADR-0036 now records the deferred gamma constructive topology:
 
 - No production code, schema, solver default, report format, dependency, or
   numerical reference changed in GM1.
-- GM1 is closed; GM2–GM5 have since completed; GM6 remains conditional and
-  requires owner approval.
+- GM1 is closed; GM2–GM6 have since completed and the gamma-match track closed
+  2026-12-18 with evidence B/C and no measured gamma reference.
 - ADR-0036 gains the deferred topology amendment; ADR-0060 is unchanged.
 
 ## Implementation status
@@ -295,6 +297,10 @@ and solver-switch/result/report identity. GM3 completed 2026-12-18: gamma UI,
 help, scene, feed-connection detail/schematic, and reporting rows. GM5
 completed 2026-12-18: bounded gamma optimizer descriptor, constraints,
 fixed-segmentation enforcement, UI policy gating, and deterministic/solver QA.
-Schema remains 86, the default solver remains `nec2c`, and no measured gamma
-reference or accuracy claim was added. GM6 remains conditional and requires
-owner approval.
+GM6 completed 2026-12-18: evidence recorded as **B** for the Cebik 28 MHz
+published comparator and **C** for the product geometry/optimizer, validation
+plan/evidence audit/user guide/domain model/roadmap/ADR cross-links updated,
+and the offscreen EN/ES × light/dark × 125%/150% QA matrix and full gate
+completed. The gamma-match track is closed. Schema remains 86, the default
+solver remains `nec2c`, and no measured gamma reference or accuracy claim was
+added.

@@ -274,7 +274,15 @@ extended thin-wire kernel choice. Gamma optimization is available in GM5:
 series capacitance with length/spacing/positive/collision constraints, keeps
 the fixed gamma segmentation, and rejects invalid candidates before solving;
 the UI gates the optimizer on solver policy (MoMWire-only for gamma, with an
-explicit `nec2c` error before any dialog or solve). GM3 adds the Yagi form
+explicit `nec2c` error before any dialog or solve). Gamma evidence is **B**
+for the Cebik 28 MHz published comparator and **C** for the product gamma
+geometry, feed model, UI, segmentation, and optimizer; there is no measured
+gamma reference, no level A claim, and no accuracy claim. The GM1 18-case
+sweep reproduced a persistent NEC-4/corrected-MININEC method split (`nec2c`
+55.56 − j4.75 Ω / 5.79 dBi / AGT 0.9336 vs MoMWire `bs2` 49.48 − j2.39 Ω /
+6.23 dBi / AGT 1.0278), with no case inside the gamma cross-engine tolerance
+(5 Ω / 0.3 dB / 0.05 AGT). The equivalent L/Pi/T network remains the default
+product path; GM6 closed the track on 2026-12-18. GM3 adds the Yagi form
 selector and conditional rod,
 spacing, diameter, and capacitance fields with EN/ES help, renders the
 canonical gamma wires in the geometry scene with the

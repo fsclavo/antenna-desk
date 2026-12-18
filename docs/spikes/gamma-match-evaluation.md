@@ -196,15 +196,18 @@ adjustment closes the engine split.
   UI wording, evidence B/C level, ADR-0036 amendment, and DP/stacked/trap
   exclusion are recorded in
   [ADR-0069](../ADR/0069-yagi-gamma-match-evaluation.md).
-- **GM2–GM6 are not started.** They remain P3/conditional and require owner
-  approval (including the ADR-0068 freeze exception before GM2). No schema
-  version is reserved and no production code changed in GM1.
+- **GM2–GM6 were not started at GM1 close.** They subsequently completed and
+  the gamma-match track closed 2026-12-18 with evidence B/C, no measured gamma
+  reference, and the equivalent network as the product path. No schema version
+  was reserved and no production code changed in GM1.
 - **Concrete work exposed for later slices:** preserve explicit gamma
   segmentation through model-quality resolution (GM2/GM4), fix the loader
   capability-flag inconsistency before gating (GM4), and add gamma rows,
   `FeedTopology.GAMMA`, and the experimental limitation to reports/help
   (GM3), plus bounded optimizer variables or an explicit unavailable reason
-  (GM5).
+  (GM5). All were completed in GM2–GM6; see
+  [ADR-0069](../ADR/0069-yagi-gamma-match-evaluation.md) and
+  [EVIDENCE_AUDIT.md](../EVIDENCE_AUDIT.md#yagi-gamma-match-evidence-gm1gm6-closed-2026-12-18).
 
 ## Limitations
 

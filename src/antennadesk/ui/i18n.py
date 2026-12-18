@@ -2290,8 +2290,14 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: "Preset de alambre de 20 m con referencia; la geometría editada es experimental",
     },
     "catalog.evidence.yagi": {
-        Language.ENGLISH: "Reference-backed NBS preset; edited geometry is experimental",
-        Language.SPANISH: "Preset NBS con referencia; la geometría editada es experimental",
+        Language.ENGLISH: (
+            "Reference-backed NBS preset; edited geometry and gamma are experimental "
+            "(gamma evidence B/C, no measured reference)"
+        ),
+        Language.SPANISH: (
+            "Preset NBS con referencia; la geometría editada y gamma son "
+            "experimentales (evidencia gamma B/C, sin referencia medida)"
+        ),
     },
     "catalog.evidence.experimental": {
         Language.ENGLISH: "Experimental; no independent numeric reference",
@@ -17600,7 +17606,9 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "default is scaled from it and is a heuristic starting point. Modified "
             "geometries are experimental and have no external reference. The folded "
             "driven element changes feed impedance and has no independent impedance "
-            "reference."
+            "reference. The experimental MoMWire-only gamma match is B for the "
+            "Cebik published comparator and C for the product geometry/optimizer; "
+            "there is no measured gamma reference or accuracy claim."
         ),
         Language.SPANISH: (
             "Preset NBS TN-688: 5 elementos, 0.8 longitud de onda, ganancia de "
@@ -17609,7 +17617,9 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "de partida heurístico. Las geometrías modificadas son experimentales y "
             "no tienen referencia externa. El elemento alimentado plegado cambia la "
             "impedancia de alimentación y no tiene referencia independiente de "
-            "impedancia."
+            "impedancia. La adaptación gamma experimental solo MoMWire es B para el "
+            "comparador publicado de Cebik y C para la geometría/optimizador del "
+            "producto; no hay referencia gamma medida ni declaración de exactitud."
         ),
     },
     "custom.metric_hint": {

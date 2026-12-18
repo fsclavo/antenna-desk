@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Yagi gamma-match evidence, documentation, QA, and closure, GM6 (2026-12-18).**
+  Recorded the experimental Yagi gamma match as **B** in the evidence registry
+  for the Cebik 28 MHz published-model comparator and **C** for the product
+  geometry/optimizer/feed/segmentation/UI, with no level A claim, no measured
+  gamma reference, and no accuracy claim; the persistent NEC-4/corrected-
+  MININEC method split and the 18-case GM1 tolerance result are documented for
+  English and Spanish evidence. Updated `VALIDATION_PLAN`, `EVIDENCE_AUDIT`,
+  `USER_GUIDE`, `DOMAIN_MODEL`, `ROADMAP` item 6, the deferred table,
+  ADR-0036/0060/0069 cross-links, `GEOMETRY_PRESENTATION`, `CHANGELOG`, and
+  `STATUS`. Ran the offscreen EN/ES × light/dark × 125%/150% gamma QA matrix
+  covering the Yagi editor, feed-connection detail, family optimizer dialog,
+  and main-window gamma scene, plus the solver-required full gate and real
+  `nec2c`/optional MoMWire solver QA. Closed the gamma-match track with the
+  equivalent L/Pi/T network as the default product path; no schema, container,
+  default-solver, catalog-route, or numerical-reference change, and no release
+  or tag was created by GM6.
 - **Yagi gamma-match optimizer and numerical QA, GM5 (2026-12-18).**
   Extended the Yagi family optimizer descriptor with bounded gamma rod-length,
   spacing, rod-diameter, and capacitance variables (the capacitance uses a
