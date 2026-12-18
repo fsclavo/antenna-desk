@@ -1,8 +1,8 @@
 # AntennaDesk roadmap and backlog
 
 **Updated:** 2026-12-18
-**Status:** active product roadmap after the 0.27.0 release. PF3 is closed; the
-trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
+**Status:** active product roadmap after the 0.28.0 release. PF3 is closed;
+the trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
 behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
 track lands; see [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md).
@@ -59,7 +59,9 @@ reporting surfaces, and the GM5 bounded gamma optimizer descriptor and QA
 gamma-match track on 2026-12-18 with evidence B for the Cebik published
 comparator and C for the product geometry/optimizer, no measured gamma
 reference or accuracy claim, and the equivalent L/Pi/T network as the product
-path. The
+path. `0.28.0` is prepared 2026-12-18 at schema 86 with GM1–GM6; see
+[`archive/releases/RELEASE_QA_0.28.0.md`](archive/releases/RELEASE_QA_0.28.0.md).
+The
 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
 Site is complete except the blocked measured broadband splitter and the
@@ -180,7 +182,7 @@ Completed:
   work, the QA1–QA3 test-strength baseline, PF3 lazy pattern loading, and the
   UX73 desktop identity fix, and the QG1–QG3/UX83/PF5/EV1 quality and
   robustness work. The per-release detail lives in
-  [`CHANGELOG.md`](../CHANGELOG.md); the current schema is 83.
+  [`CHANGELOG.md`](../CHANGELOG.md); the current development schema is 86.
 
 Deferred:
 
@@ -762,7 +764,13 @@ Release track:
 1. `v0.1.0` through `v0.27.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.27.0` is the latest published release 2026-12-17 with UX82 collapsible
+2. `v0.28.0` is prepared 2026-12-18 with the Yagi gamma-match track GM1–GM6
+   at schema 86 (experimental MoMWire-only full-wave option, equivalent L/Pi/T
+   network as product path, evidence B/C, no measured gamma reference or
+   accuracy claim, offscreen EN/ES × light/dark × 125%/150% QA, and full gate
+   green); see
+   [`archive/releases/RELEASE_QA_0.28.0.md`](archive/releases/RELEASE_QA_0.28.0.md).
+   `v0.27.0` is the latest published release 2026-12-17 with UX82 collapsible
    geometry panel (chevron, restore bar, View action and `Ctrl+Shift+G`,
    persisted visibility/height, hidden-state exports, EN/ES help, and
    offscreen QA) at schema 85; full gate: 6,777 passed, 1 skipped; all 31
@@ -782,7 +790,7 @@ Release track:
    1 skipped. `v0.22.0` shipped CW1 Cobweb. PF4, FD1–FD5, UX81, AQ1–AQ9, and
    UX74–UX80 are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10
    decision are done (bounded per-layer registries). There is no committed
-   date after 0.27.0.
+   release date after 0.28.0; `0.28.0` is prepared and awaiting CI/tag.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

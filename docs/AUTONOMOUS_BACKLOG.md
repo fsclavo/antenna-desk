@@ -1,8 +1,8 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-18
-**Status:** active execution queue after the 0.27.0 release and the 2026-12-14
-QA audit. PF3, PF4, UX73,
+**Status:** active execution queue after the 0.27.0 release, 0.28.0 release
+preparation, and the 2026-12-14 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
 2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
 coverage precision/ratchet, docs/meta-guards); **QG2 is done 2026-12-14**
@@ -10081,7 +10081,8 @@ schematic, and reports). GM5 is done 2026-12-18 (bounded gamma optimizer
 descriptor and numerical/solver QA). GM6 is done 2026-12-18: evidence B/C,
 documentation, offscreen QA matrix, and track closure are complete.** The
 gamma-match track is closed. Do not change the default solver. **Release:**
-closed in development after 0.27.0; no release/tag is created by GM6.
+closed in development and prepared for `0.28.0` release 2026-12-18; no
+release/tag is created by GM6.
 
 **Trigger:** the 2026-12-11 review found that MoMWire `bs2` already moves the
 Cebik gamma benchmark from the NEC branch to the corrected-MININEC branch

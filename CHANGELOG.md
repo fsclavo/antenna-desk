@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-18
+
 ### Added
 
 - **Yagi gamma-match evidence, documentation, QA, and closure, GM6 (2026-12-18).**
@@ -3786,7 +3788,8 @@ metadata, the frozen worker in the desktop bundle, and the maintenance policy.
 - Project documentation: blueprint, ADR-0001, project decisions, and solver
   evaluation.
 
-[Unreleased]: https://github.com/fsclavo/antenna-desk/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/fsclavo/antenna-desk/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.28.0
 [0.27.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.27.0
 [0.26.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.26.0
 [0.25.0]: https://github.com/fsclavo/antenna-desk/releases/tag/v0.25.0
