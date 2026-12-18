@@ -2,11 +2,11 @@
 
 - **Version:** `0.28.0`
 - **Date prepared:** 2026-12-18
-- **Date published:** pending
-- **Tag:** `v0.28.0` (pending)
-- **Release:** pending
-- **Workflow:** pending
-- **Status:** prepared 2026-12-18
+- **Date published:** 2026-12-18
+- **Tag:** `v0.28.0`
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.28.0>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/50411550140>
+- **Status:** published 2026-12-18
 - **Schema:** 86
 - **Container:** 2
 - **Previous release:** `0.27.0` (2026-12-17)
@@ -98,8 +98,10 @@
   remain blocked/deferred.
 - GPG/Authenticode signing remains optional and deferred; published artifacts
   are unsigned with SHA-256 checksums.
-- `v0.28.0` is prepared but not tagged until the pushed release commit has
-  green required checks and the release preflight passes.
+- CI run `50407794122` on release commit `3558cc7d` completed green after a
+  one-off Windows 3.12 offscreen timeout in `tests/ui/test_recovery_flow.py`;
+  the failed job was rerun and passed without code changes. The Package run
+  `50407794096` also completed green.
 
 ## Local pre-tag packaging
 
@@ -111,10 +113,37 @@
   timeout (`124`).
 - [x] `antennadesk-0.28.0.tar.gz`
   (`c30251601cace215dce14da72d19f8084e333df57677a4085dc3cb8316d6070b`).
-- [ ] Native AppImage, Debian, and Windows packages from the tag workflow.
-- [ ] Tag `v0.28.0` and verify published assets/checksums after CI is green.
+- [x] Native AppImage, Debian, and Windows packages from the tag workflow.
+- [x] Tag `v0.28.0` and verify published assets/checksums after CI is green.
 
-## Publication verification
+## Publication verification (2026-12-18)
 
-Pending tag, release workflow, published asset checksums, and clean-venv
-installation from the published wheel.
+The release workflow
+[`50411550140`](https://github.com/fsclavo/antenna-desk/actions/runs/50411550140)
+completed green for tag `v0.28.0` on commit `3558cc7d` and published 12 assets
+(six packages plus six `.sha256` files); the release is public
+(`isDraft=false`, `isPrerelease=false`). The release preflight passed for
+`3558cc7d`, all six published package checksums verified locally, and a clean
+Python 3.12 virtual environment installed from the published wheel reported
+`0.28.0` for the import, `python -m antennadesk --version`, and
+`python -m antennadesk.ui.app --version`; `--check-solver` reported the local
+`nec2c`, and the offscreen GUI launch timed out as expected (`124`). The
+workflow's AppImage, Debian, and Windows frozen/installer smoke tests passed.
+
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.28.0-py3-none-any.whl` | `3ffe912528c694198f3fc931dd8b3e3adf12d2a44845a72a27d054d01cc542a1` |
+| `antennadesk-0.28.0.tar.gz` | `5a82f35ac5df58c7e5e5fc791006e9d95438900fec50afcff016523956326a28` |
+| `AntennaDesk-0.28.0-x86_64.AppImage` | `05b8bc9e64c7a567ffc283d34864790ca800741c8454c8d63dd5b425408e77f2` |
+| `antennadesk_0.28.0_amd64.deb` | `b7717710b17560d85d45d1d6758eec156c355638c9088722da14f9a65df6f8dc` |
+| `AntennaDesk-0.28.0-windows-x86_64.zip` | `00219a8b46ad91a9c2026c988ac9c86904317e851a88aa5c469729cd277f4c75` |
+| `AntennaDesk-0.28.0-windows-x86_64-setup.exe` | `1ae2611d9bc6c64bbaaf9bd70b03fabf5a1d6ca66b56025b0957784f0ef1fff8` |
+
+- [x] Tag `v0.28.0` and run the release workflow.
+- [x] Release is public (`isDraft=false`, `isPrerelease=false`) with 12 assets.
+- [x] Download and verify the published wheel/sdist and package checksums.
+- [x] Install the published wheel in a clean venv; import and `--version`
+  report `0.28.0`.
+- [x] The workflow's AppImage, Debian, and Windows frozen/installer smoke tests
+  passed.
+- [x] Record the published asset checksums in this file.
