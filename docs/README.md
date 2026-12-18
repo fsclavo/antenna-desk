@@ -111,6 +111,9 @@ of truth before adding another planning document.
 - [`spikes/momwire-solver-evaluation.md`](spikes/momwire-solver-evaluation.md) —
   MoMWire cross-engine, gamma, ground, feature-parity, and integration
   evaluation for the gated MW1–MW8 solver track.
+- [`spikes/gamma-match-evaluation.md`](spikes/gamma-match-evaluation.md) — GM1
+  Yagi gamma-match product-builder convergence/sensitivity spike and decision A
+  (MoMWire-only experimental full-wave option).
 - [`ANTENNA_DESIGN_ESTIMATORS.md`](ANTENNA_DESIGN_ESTIMATORS.md) — estimator
   sources, assumptions, confidence, and tolerances.
 - [`MATERIALS_REFERENCE.md`](MATERIALS_REFERENCE.md) — source-backed wire,
@@ -221,6 +224,7 @@ Completed plans and release/QA records are in [`archive/`](archive/).
 - [ADR-0066 — Family optimizer Results and Pareto policy](ADR/0066-family-optimizer-results-pareto.md)
 - [ADR-0067 — Pattern entries and lazy pattern loading](ADR/0067-pattern-entry-lazy-loading.md)
 - [ADR-0068 — Family surface completeness and selective catalog freeze](ADR/0068-family-surface-completeness-and-catalog-freeze.md)
+- [ADR-0069 — Yagi gamma-match evaluation and experimental scope](ADR/0069-yagi-gamma-match-evaluation.md)
 
 ## Archive
 

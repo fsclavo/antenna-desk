@@ -68,6 +68,27 @@ Limitations:
 cross-section and uses a distinct drawing per interface. The data model,
 connection table, and the decision above are unchanged.
 
+## Amendment 2026-12-17 — Gamma-match constructive topology (GM1)
+
+[ADR-0069](0069-yagi-gamma-match-evaluation.md) records the GM1 decision to
+allow an experimental, MoMWire-only full-wave Yagi gamma match in the
+conditional GM2–GM6 track. The constructive topology for that future option is
+fixed here so GM3 can implement it consistently:
+
+- Add `FeedTopology.GAMMA`.
+- The coax center conductor reaches the gamma rod through the series
+  capacitor; the coax shield (return) reaches the driven-element center.
+- The far connector is the rod-to-driven-element shorting connection; the
+  driven element is split at the center and rod tap only as canonical wire
+  segmentation/nodes, not as a physical gap in the driven element.
+- The feed point in the solver remains an ideal source on
+  `gamma-connector-center` with the series capacitor on the same wire and
+  offset. Connector-plate geometry, shorting-bar dimensions, capacitor ESR,
+  balun/common-mode behavior, and coax shield radiation remain not modeled.
+
+This amendment is a design record for GM3; GM1 changed no production code.
+ADR-0060 remains unchanged: DP, stacked, and trap Yagi do not gain gamma.
+
 ## Alternatives considered
 
 | Alternative | Reason for rejection |

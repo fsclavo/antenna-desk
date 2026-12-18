@@ -1,0 +1,2208 @@
+{
+  "cases": [
+    {
+      "capacitance_pf": 37.15,
+      "case": "connector-1seg",
+      "connector_segments": 1,
+      "deltas": {
+        "agt": 0.10430213986343884,
+        "max_gain_db": 0.4800000000000004,
+        "reactance_ohm": 9.1278,
+        "resistance_ohm": 5.866
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "connector-sweep",
+      "momwire": {
+        "agt": 1.027726793003079,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.few_segments: wire gamma-connector-center uses only 1 segment(s); the current distribution may be inaccurate",
+          "segmentation.few_segments: wire gamma-connector-far uses only 1 segment(s); the current distribution may be inaccurate"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -3.0394,
+        "impedance_real_ohm": 49.016,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "f27597086f1557fa3611b1161087533b17c236d3d028ddd00e267e0053f53e14",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 0.8783831830005511,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0666482723908715,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9234246531396401,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.few_segments: wire gamma-connector-center uses only 1 segment(s); the current distribution may be inaccurate",
+          "segmentation.few_segments: wire gamma-connector-far uses only 1 segment(s); the current distribution may be inaccurate"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": 6.0884,
+        "impedance_real_ohm": 54.882,
+        "max_gain_dbi": 5.75,
+        "pattern_digest": "467da71682ad801d9d640e9182856651ac78841266087c2c956fe7602cacd4f7",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.48,
+        "runtime_s": 0.400345946996822,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.1604862107460414,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          1
+        ],
+        [
+          "gamma-connector-far",
+          1
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "cebik-nec4-3seg-driver100-rod10",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.09419563760902772,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.3599,
+        "resistance_ohm": 6.073
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "reference",
+      "momwire": {
+        "agt": 1.0277894242190302,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -2.3935,
+        "impedance_real_ohm": 49.485,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "2c9618552e8d8579cf15bb71a32ceb227f2c19adedf3082993f599dca219ce3a",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 0.5173224499958451,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0504458984089153,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9335937866100025,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -4.7534,
+        "impedance_real_ohm": 55.558,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "cda1c98dde91bbb6520100f018329394513557a90b178721f07560b5c47adfe3",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.47,
+        "runtime_s": 0.4498144110038993,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.1487200671321993,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "connector-5seg",
+      "connector_segments": 5,
+      "deltas": {
+        "agt": 0.10731412189638101,
+        "max_gain_db": 0.5,
+        "reactance_ohm": 2.2422999999999997,
+        "resistance_ohm": 7.315000000000005
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "connector-sweep",
+      "momwire": {
+        "agt": 1.027764571159124,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 3.2; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 3.2; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -1.9423,
+        "impedance_real_ohm": 49.821,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "bb8bf86bfaaf34dc2b4c78e221a760642f6f65d01cededf5fbedfeb97fbcc239",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 0.8225321510035428,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0398517406470653,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9204504492627429,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 3.2; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 3.2; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -4.1846,
+        "impedance_real_ohm": 57.136,
+        "max_gain_dbi": 5.73,
+        "pattern_digest": "52119cbc11118b98d7a99e038b70c18953133fb68027edb1ef3028c3455bfad7",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.48,
+        "runtime_s": 0.5085087939951336,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.1672126161135064,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          5
+        ],
+        [
+          "gamma-connector-far",
+          5
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "driver-10seg",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.2692663673942829,
+        "max_gain_db": 1.4000000000000004,
+        "reactance_ohm": 64.233,
+        "resistance_ohm": 57.915
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 10,
+      "family": "driver-sweep",
+      "momwire": {
+        "agt": 1.0058866716298243,
+        "diagnostics": [
+          "segmentation.few_segments: wire element-2-gamma-inner uses only 1 segment(s); the current distribution may be inaccurate",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.41,
+        "impedance_imag_ohm": -1.371,
+        "impedance_real_ohm": 45.835,
+        "max_gain_dbi": 6.16,
+        "pattern_digest": "d6a7da38b9b77952c27269c910ad65a921abab6f91fd344e3eb410d87198cb7a",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.4,
+        "runtime_s": 0.7046124210028211,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0958855653075132,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.7366203042355414,
+        "diagnostics": [
+          "segmentation.few_segments: wire element-2-gamma-inner uses only 1 segment(s); the current distribution may be inaccurate",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.25,
+        "impedance_imag_ohm": 62.862,
+        "impedance_real_ohm": 103.75,
+        "max_gain_dbi": 4.76,
+        "pattern_digest": "4bab904931898c642d4ff5ed4e3e86de4dfc78c5ff12b9c978beccfb2b28cb9f",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.61,
+        "runtime_s": 0.313382175998413,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 2.9835125119630606,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          5
+        ],
+        [
+          "element-2-gamma-inner",
+          1
+        ],
+        [
+          "element-2-gamma-outer",
+          4
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "driver-20seg",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.3152335752403108,
+        "max_gain_db": 1.63,
+        "reactance_ohm": 36.2026,
+        "resistance_ohm": 31.102000000000004
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 20,
+      "family": "driver-sweep",
+      "momwire": {
+        "agt": 1.0218418366286224,
+        "diagnostics": [
+          "segmentation.few_segments: wire element-2-gamma-inner uses only 2 segment(s); the current distribution may be inaccurate",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.25,
+        "impedance_imag_ohm": -1.6716,
+        "impedance_real_ohm": 47.306,
+        "max_gain_dbi": 6.21,
+        "pattern_digest": "095db397d11de5e45d0f0ab7922a3a19222e7c664b79c779e1014cd0c9bf05d8",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.4,
+        "runtime_s": 0.7057016529943212,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0673494258068341,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.7066082613883116,
+        "diagnostics": [
+          "segmentation.few_segments: wire element-2-gamma-inner uses only 2 segment(s); the current distribution may be inaccurate",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.2,
+        "impedance_imag_ohm": 34.531,
+        "impedance_real_ohm": 78.408,
+        "max_gain_dbi": 4.58,
+        "pattern_digest": "db7b677f3385776740820c42f9217515d825d5e29c49003179e5563c9f49bbbd",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.6,
+        "runtime_s": 0.36716488400270464,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 2.013304172648997,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          10
+        ],
+        [
+          "element-2-gamma-inner",
+          2
+        ],
+        [
+          "element-2-gamma-outer",
+          8
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "driver-40seg",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.23459985826144947,
+        "max_gain_db": 1.1399999999999997,
+        "reactance_ohm": 14.3115,
+        "resistance_ohm": 15.69700000000001
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 40,
+      "family": "driver-sweep",
+      "momwire": {
+        "agt": 1.0263229737394897,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.2,
+        "impedance_imag_ohm": -1.9985,
+        "impedance_real_ohm": 48.346,
+        "max_gain_dbi": 6.22,
+        "pattern_digest": "a0e4eab23fa93bf23ec11bc452d874de18f323b2a8d7c82056fd378353a68afa",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 0.5568428320038947,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0541737966869695,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.7917231154780402,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": 12.313,
+        "impedance_real_ohm": 64.043,
+        "max_gain_dbi": 5.08,
+        "pattern_digest": "6d1a5509fde50f1c4e0213d9eab7eb01d25aaf49377e156ef3b952ab91271451",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.55,
+        "runtime_s": 0.34297543999855407,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.3889778896304388,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          20
+        ],
+        [
+          "element-2-gamma-inner",
+          4
+        ],
+        [
+          "element-2-gamma-outer",
+          16
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "driver-200seg",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.045849267429531326,
+        "max_gain_db": 0.22000000000000064,
+        "reactance_ohm": 5.941700000000001,
+        "resistance_ohm": 3.4029999999999987
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 200,
+      "family": "driver-sweep",
+      "momwire": {
+        "agt": 1.0280422697857197,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 3.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 3.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 3.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -2.6808,
+        "impedance_real_ohm": 50.255,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "6b3bce2a40c1130d5d4eaaa673b754cb19a484df142a15ebc393e2a559b9b96e",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.42,
+        "runtime_s": 1.0845837060041958,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0551835568770316,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9821930023561883,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 3.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 3.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 3.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -8.6225,
+        "impedance_real_ohm": 53.658,
+        "max_gain_dbi": 6.01,
+        "pattern_digest": "fcbbaed6f55d7c1093cf6b0f90a011960a88514a69c8173af88e71b2d0069b83",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.45,
+        "runtime_s": 0.5713615179993212,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.197916155630604,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          100
+        ],
+        [
+          "element-2-gamma-inner",
+          20
+        ],
+        [
+          "element-2-gamma-outer",
+          80
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "rod-20seg",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.08839264131111091,
+        "max_gain_db": 0.41000000000000014,
+        "reactance_ohm": 2.55,
+        "resistance_ohm": 5.68
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "rod-sweep",
+      "momwire": {
+        "agt": 1.0277751026948156,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-rod has a segment length to radius ratio of 4.9; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -2.3925,
+        "impedance_real_ohm": 49.485,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "2661e6d18fedd3cac0c693df0655949bc64b3eb16948df2c061aae5ab559d070",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 0.7403222040011315,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.050425259590875,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9393824613837047,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-rod has a segment length to radius ratio of 4.9; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -4.9425,
+        "impedance_real_ohm": 55.165,
+        "max_gain_dbi": 5.82,
+        "pattern_digest": "911111c3d2beac3219c7fc51b6715d12b86d12a23b6ae5d1705edb1361c405eb",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.47,
+        "runtime_s": 0.4188364349975018,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.145697508257236,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 20,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          20
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "rod-40seg",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.0847832009190046,
+        "max_gain_db": 0.40000000000000036,
+        "reactance_ohm": 1.3203,
+        "resistance_ohm": 5.8700000000000045
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "rod-sweep",
+      "momwire": {
+        "agt": 1.0278151055838394,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-rod has a segment length to radius ratio of 2.5; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -1.8803,
+        "impedance_real_ohm": 48.928,
+        "max_gain_dbi": 6.24,
+        "pattern_digest": "8c7b016b9134f1e915ad74758d5bd4b9aac1f4de48023609cff4b0e446c872b7",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 0.9612515650005662,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0447279849173987,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9430319046648348,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-rod has a segment length to radius ratio of 2.5; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -3.2006,
+        "impedance_real_ohm": 54.798,
+        "max_gain_dbi": 5.84,
+        "pattern_digest": "d5857c2a060cfc978ac098a8faf4404bba9293460af54043062babf80c0cd569",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.47,
+        "runtime_s": 0.4922897960059345,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.1164229116540916,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 40,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          40
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "fine-5seg-driver200-rod40-refl200",
+      "connector_segments": 5,
+      "deltas": {
+        "agt": 0.06114641552047384,
+        "max_gain_db": 0.29000000000000004,
+        "reactance_ohm": 3.3213999999999997,
+        "resistance_ohm": 5.186
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 200,
+      "family": "combined-fine",
+      "momwire": {
+        "agt": 1.028019564265659,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-1 has a segment length to radius ratio of 4.2; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 3.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 3.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 3.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-rod has a segment length to radius ratio of 2.5; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 3.2; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 3.2; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -1.8872,
+        "impedance_real_ohm": 49.721,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "fb53652073575c3a6d4523157fd52399867efc3d05311556a36ea32e274f4eff",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 1.2683517240002402,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.039000094699625,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9668731487451853,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-1 has a segment length to radius ratio of 4.2; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 3.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 3.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 3.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-rod has a segment length to radius ratio of 2.5; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 3.2; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 3.2; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -5.2086,
+        "impedance_real_ohm": 54.907,
+        "max_gain_dbi": 5.94,
+        "pattern_digest": "06834fe4b3d97c82bd1e83b32c4021ec8490810ccf2a40af6a1e9ab74afdce7e",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.46,
+        "runtime_s": 0.7820027109992225,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.1462192626643697,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 200,
+      "rod_length_in": 18.47,
+      "rod_segments": 40,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          200
+        ],
+        [
+          "element-2-left",
+          100
+        ],
+        [
+          "element-2-gamma-inner",
+          20
+        ],
+        [
+          "element-2-gamma-outer",
+          80
+        ],
+        [
+          "gamma-rod",
+          40
+        ],
+        [
+          "gamma-connector-center",
+          5
+        ],
+        [
+          "gamma-connector-far",
+          5
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 35.0,
+      "case": "geometry-rod-17.47in-cap-35.00pF",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.0943246319235318,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.8870000000000005,
+        "resistance_ohm": 3.9620000000000033
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "geometry-sensitivity",
+      "momwire": {
+        "agt": 1.0276809096687498,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.0; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -21.366,
+        "impedance_real_ohm": 43.122,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "268b2f53c5cfd9338778f667afa3a23cee9004c16bfb342e26337ac226c6aa3b",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.4,
+        "runtime_s": 0.914338595001027,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.614145904881842,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.933356277745218,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.0; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.17,
+        "impedance_imag_ohm": -24.253,
+        "impedance_real_ohm": 47.084,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "3f9a36772a0b3da1ef0185f41d342089702e9df18beebd3ed9285ac2702fdeb2",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.46,
+        "runtime_s": 0.4709360740016564,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.6458940901498262,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 17.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "geometry-rod-17.47in-cap-37.15pF",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.0943246319235318,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.8870000000000005,
+        "resistance_ohm": 3.9620000000000033
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "geometry-sensitivity",
+      "momwire": {
+        "agt": 1.0276809096687498,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.0; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -12.588,
+        "impedance_real_ohm": 43.122,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "b00fac5db50ec18a56e36c414564f1a36e08a46f3733c1d168859747bcdc9eb5",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.4,
+        "runtime_s": 0.26341840800159844,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.360303822025016,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.933356277745218,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.0; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.17,
+        "impedance_imag_ohm": -15.475,
+        "impedance_real_ohm": 47.084,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "3f9a36772a0b3da1ef0185f41d342089702e9df18beebd3ed9285ac2702fdeb2",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.46,
+        "runtime_s": 0.24971968099998776,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.3814657555164531,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 17.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 38.32,
+      "case": "geometry-rod-17.47in-cap-38.32pF",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.0943246319235318,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.8870000000000005,
+        "resistance_ohm": 3.9620000000000033
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "geometry-sensitivity",
+      "momwire": {
+        "agt": 1.0276809096687498,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.0; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -8.545,
+        "impedance_real_ohm": 43.122,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "e041077101c505cce759c649995cb95312fe5de7a95067132d4137e442363c0d",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.4,
+        "runtime_s": 0.26725476200226694,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.2657788608781229,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.933356277745218,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.0; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.17,
+        "impedance_imag_ohm": -11.432,
+        "impedance_real_ohm": 47.084,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "3f9a36772a0b3da1ef0185f41d342089702e9df18beebd3ed9285ac2702fdeb2",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.46,
+        "runtime_s": 0.2506099930033088,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.2745110870897358,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 17.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 35.0,
+      "case": "geometry-rod-18.47in-cap-35.00pF",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.09419563760902772,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.3599999999999994,
+        "resistance_ohm": 6.073
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "geometry-sensitivity",
+      "momwire": {
+        "agt": 1.0277894242190302,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -11.172,
+        "impedance_real_ohm": 49.485,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "c7cff7cfc06bc06549e01a09f1a817c48d1be205e6e3d466ea91014728deb1f9",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 0.32675154600292444,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.251530592707007,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9335937866100025,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -13.532,
+        "impedance_real_ohm": 55.558,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "cda1c98dde91bbb6520100f018329394513557a90b178721f07560b5c47adfe3",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.47,
+        "runtime_s": 0.25894612800038885,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.3187384022024446,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 38.32,
+      "case": "geometry-rod-18.47in-cap-38.32pF",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.09419563760902772,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.35991,
+        "resistance_ohm": 6.073
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "geometry-sensitivity",
+      "momwire": {
+        "agt": 1.0277894242190302,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": 1.6493,
+        "impedance_real_ohm": 49.485,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "b1f40a1933f4a3e906baeea880bbe31fe28ee19533328c781486286027367c66",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.41,
+        "runtime_s": 0.2607297149952501,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.0353445993178043,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9335937866100025,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -0.71061,
+        "impedance_real_ohm": 55.558,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "cda1c98dde91bbb6520100f018329394513557a90b178721f07560b5c47adfe3",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.47,
+        "runtime_s": 0.2538709069995093,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.1121128987384274,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 18.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 35.0,
+      "case": "geometry-rod-19.47in-cap-35.00pF",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.09549559349401415,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.86893,
+        "resistance_ohm": 5.749000000000002
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "geometry-sensitivity",
+      "momwire": {
+        "agt": 1.0278608604805126,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.1; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": -0.66187,
+        "impedance_real_ohm": 56.543,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "1b04b828376d8bcbb76894736b22bbc0b38c74f969e86fd240b09d359348dc54",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.42,
+        "runtime_s": 0.3350668660059455,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.1315690511384369,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9323652669864985,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.1; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": -3.5308,
+        "impedance_real_ohm": 62.292,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "ab173fdcbf2e1385adbc12e6806a787e04967e7036147f272cccc3cbfa2e8eb1",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.48,
+        "runtime_s": 0.2544630490010604,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.256915432118814,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 19.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          11
+        ],
+        [
+          "element-2-gamma-outer",
+          39
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 37.15,
+      "case": "geometry-rod-19.47in-cap-37.15pF",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.09549559349401415,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.8689999999999998,
+        "resistance_ohm": 5.749000000000002
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "geometry-sensitivity",
+      "momwire": {
+        "agt": 1.0278608604805126,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.1; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": 8.1167,
+        "impedance_real_ohm": 56.543,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "e0af008471fb0a9dd39acd24c7e0d79453d20e7194ffa1b3e06b38174354bfa1",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.42,
+        "runtime_s": 0.25593086799926823,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.2162385296086178,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9323652669864985,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.1; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": 5.2477,
+        "impedance_real_ohm": 62.292,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "ab173fdcbf2e1385adbc12e6806a787e04967e7036147f272cccc3cbfa2e8eb1",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.48,
+        "runtime_s": 0.2628393520062673,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.2698721209842383,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 19.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          11
+        ],
+        [
+          "element-2-gamma-outer",
+          39
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    },
+    {
+      "capacitance_pf": 38.32,
+      "case": "geometry-rod-19.47in-cap-38.32pF",
+      "connector_segments": 3,
+      "deltas": {
+        "agt": 0.09549559349401415,
+        "max_gain_db": 0.4400000000000004,
+        "reactance_ohm": 2.8686000000000007,
+        "resistance_ohm": 5.749000000000002
+      },
+      "determinism_notes": [],
+      "deterministic": true,
+      "driver_segments": 100,
+      "family": "geometry-sensitivity",
+      "momwire": {
+        "agt": 1.0278608604805126,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.1; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.190000000000001,
+        "impedance_imag_ohm": 12.159,
+        "impedance_real_ohm": 56.543,
+        "max_gain_dbi": 6.23,
+        "pattern_digest": "88461ab3918134bcb52ce3960e8b40dfc967dc3e18a42933531ef3cfb3b30b41",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.42,
+        "runtime_s": 0.2625655169977108,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.2955826718285945,
+        "takeoff_deg": 0.0
+      },
+      "momwire_error": null,
+      "nec2c": {
+        "agt": 0.9323652669864985,
+        "diagnostics": [
+          "segmentation.radius_ratio_low: wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-inner has a segment length to radius ratio of 7.1; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire element-2-gamma-outer has a segment length to radius ratio of 7.8; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+          "segmentation.radius_ratio_low: wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error"
+        ],
+        "front_to_back_db": 11.18,
+        "impedance_imag_ohm": 9.2904,
+        "impedance_real_ohm": 62.292,
+        "max_gain_dbi": 5.79,
+        "pattern_digest": "ab173fdcbf2e1385adbc12e6806a787e04967e7036147f272cccc3cbfa2e8eb1",
+        "pattern_points": 13213,
+        "peak_phi_deg": 0.0,
+        "peak_theta_deg": 90.0,
+        "power_budget_efficiency_percent": 99.48,
+        "runtime_s": 0.25418040600197855,
+        "source_offset_m": 0.0508,
+        "source_wire_id": "gamma-connector-center",
+        "status": "completed",
+        "swr": 1.3168152085664862,
+        "takeoff_deg": 0.0
+      },
+      "nec2c_error": null,
+      "reflector_segments": 100,
+      "rod_length_in": 19.47,
+      "rod_segments": 10,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          11
+        ],
+        [
+          "element-2-gamma-outer",
+          39
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "within_gamma_tolerance": false
+    }
+  ],
+  "date": "2026-12-17",
+  "product_checks": {
+    "base_builder": {
+      "base_feed_offset_m": 2.42189,
+      "base_feed_wire_id": "element-2",
+      "base_parameters_class": "YagiParameters",
+      "base_wire_ids": [
+        "element-1",
+        "element-2"
+      ],
+      "base_wire_positions": {
+        "element-1": {
+          "end": [
+            0.0,
+            2.69113,
+            0.0
+          ],
+          "radius_m": 0.00635,
+          "start": [
+            0.0,
+            -2.69113,
+            0.0
+          ]
+        },
+        "element-2": {
+          "end": [
+            1.284732,
+            2.42189,
+            0.0
+          ],
+          "radius_m": 0.00635,
+          "start": [
+            1.284732,
+            -2.42189,
+            0.0
+          ]
+        }
+      },
+      "gamma_assembly_source": "reflector and driven element from YagiParameters.to_antenna(); driven element split plus gamma rod/connectors/load from spike builder"
+    },
+    "canonical_model": {
+      "feed_offset_m": 0.0508,
+      "feed_wire_id": "gamma-connector-center",
+      "loads": [
+        {
+          "capacitance_f": 3.7149999999999996e-11,
+          "id": "gamma-capacitor",
+          "offset_m": 0.0508,
+          "wire_id": "gamma-connector-center"
+        }
+      ],
+      "match_type_values": [
+        "none",
+        "beta_hairpin"
+      ],
+      "wire_count": 7,
+      "wire_ids": [
+        "element-1",
+        "element-2-left",
+        "element-2-gamma-inner",
+        "element-2-gamma-outer",
+        "gamma-rod",
+        "gamma-connector-center",
+        "gamma-connector-far"
+      ]
+    },
+    "capabilities": {
+      "momwire_supports_loads_flag": true,
+      "momwire_supports_networks_flag": true,
+      "nec2c_supports_loads_flag": false,
+      "nec2c_supports_networks_flag": false,
+      "note": "capability flags are not consulted for lumped loads in the current adapter; both engines accepted the series LD capacitor"
+    },
+    "deck_layout": {
+      "deck_ex_line": "EX 0 6 2 0 1.0",
+      "deck_ld_line": "LD 0 6 2 2 0.000000000 0.000000000 0.000000000037",
+      "load_global_segment": 212,
+      "load_local_segment": 2,
+      "load_on_connector_wire": true,
+      "load_wire_id": "gamma-connector-center",
+      "load_wire_tag": 6,
+      "segmentation_overrides": [
+        [
+          "element-1",
+          100
+        ],
+        [
+          "element-2-left",
+          50
+        ],
+        [
+          "element-2-gamma-inner",
+          10
+        ],
+        [
+          "element-2-gamma-outer",
+          40
+        ],
+        [
+          "gamma-rod",
+          10
+        ],
+        [
+          "gamma-connector-center",
+          3
+        ],
+        [
+          "gamma-connector-far",
+          3
+        ]
+      ],
+      "source_and_load_same_segment": true,
+      "source_global_segment": 212,
+      "source_local_segment": 2,
+      "source_offset_m": 0.0508,
+      "source_on_connector_wire": true,
+      "source_tag": 6,
+      "source_wire_id": "gamma-connector-center",
+      "wires": [
+        {
+          "first_global_segment": 1,
+          "last_global_segment": 100,
+          "segment_length_m": 0.0538226,
+          "segments": 100,
+          "tag": 1,
+          "wire_id": "element-1"
+        },
+        {
+          "first_global_segment": 101,
+          "last_global_segment": 150,
+          "segment_length_m": 0.048437799999999996,
+          "segments": 50,
+          "tag": 2,
+          "wire_id": "element-2-left"
+        },
+        {
+          "first_global_segment": 151,
+          "last_global_segment": 160,
+          "segment_length_m": 0.04691379999999999,
+          "segments": 10,
+          "tag": 3,
+          "wire_id": "element-2-gamma-inner"
+        },
+        {
+          "first_global_segment": 161,
+          "last_global_segment": 200,
+          "segment_length_m": 0.048818799999999996,
+          "segments": 40,
+          "tag": 4,
+          "wire_id": "element-2-gamma-outer"
+        },
+        {
+          "first_global_segment": 201,
+          "last_global_segment": 210,
+          "segment_length_m": 0.04691379999999999,
+          "segments": 10,
+          "tag": 5,
+          "wire_id": "gamma-rod"
+        },
+        {
+          "first_global_segment": 211,
+          "last_global_segment": 213,
+          "segment_length_m": 0.033866666666666635,
+          "segments": 3,
+          "tag": 6,
+          "wire_id": "gamma-connector-center"
+        },
+        {
+          "first_global_segment": 214,
+          "last_global_segment": 216,
+          "segment_length_m": 0.033866666666666635,
+          "segments": 3,
+          "tag": 7,
+          "wire_id": "gamma-connector-far"
+        }
+      ]
+    },
+    "normalized_result": {
+      "diagnostic_codes": [
+        "segmentation.radius_ratio_low",
+        "segmentation.radius_ratio_low",
+        "segmentation.radius_ratio_low",
+        "segmentation.radius_ratio_low",
+        "segmentation.radius_ratio_low"
+      ],
+      "power_budget_present": true,
+      "source_impedance_ohm": [
+        55.558,
+        -4.7534
+      ],
+      "source_offset_m": 0.0508,
+      "source_segment": 212,
+      "source_tag": 6,
+      "source_wire_id": "gamma-connector-center",
+      "status": "completed"
+    },
+    "quality_resolution": [
+      {
+        "adjusted_wire_ids": [
+          "element-2-left",
+          "element-2-gamma-inner",
+          "element-2-gamma-outer"
+        ],
+        "blocking_codes": [],
+        "effective_all": [
+          [
+            "element-1",
+            100
+          ],
+          [
+            "element-2-left",
+            47
+          ],
+          [
+            "element-2-gamma-inner",
+            9
+          ],
+          [
+            "element-2-gamma-outer",
+            38
+          ],
+          [
+            "gamma-rod",
+            10
+          ],
+          [
+            "gamma-connector-center",
+            1
+          ],
+          [
+            "gamma-connector-far",
+            1
+          ]
+        ],
+        "effective_connector_segments": 1,
+        "effective_far_connector_segments": 1,
+        "extended_kernel_enabled": false,
+        "requested_connector_segments": 1
+      },
+      {
+        "adjusted_wire_ids": [
+          "element-2-left",
+          "element-2-gamma-inner",
+          "element-2-gamma-outer",
+          "gamma-connector-center",
+          "gamma-connector-far"
+        ],
+        "blocking_codes": [],
+        "effective_all": [
+          [
+            "element-1",
+            100
+          ],
+          [
+            "element-2-left",
+            47
+          ],
+          [
+            "element-2-gamma-inner",
+            9
+          ],
+          [
+            "element-2-gamma-outer",
+            38
+          ],
+          [
+            "gamma-rod",
+            10
+          ],
+          [
+            "gamma-connector-center",
+            1
+          ],
+          [
+            "gamma-connector-far",
+            1
+          ]
+        ],
+        "effective_connector_segments": 1,
+        "effective_far_connector_segments": 1,
+        "extended_kernel_enabled": false,
+        "requested_connector_segments": 3
+      },
+      {
+        "adjusted_wire_ids": [
+          "element-2-left",
+          "element-2-gamma-inner",
+          "element-2-gamma-outer",
+          "gamma-connector-center",
+          "gamma-connector-far"
+        ],
+        "blocking_codes": [],
+        "effective_all": [
+          [
+            "element-1",
+            100
+          ],
+          [
+            "element-2-left",
+            47
+          ],
+          [
+            "element-2-gamma-inner",
+            9
+          ],
+          [
+            "element-2-gamma-outer",
+            38
+          ],
+          [
+            "gamma-rod",
+            10
+          ],
+          [
+            "gamma-connector-center",
+            1
+          ],
+          [
+            "gamma-connector-far",
+            1
+          ]
+        ],
+        "effective_connector_segments": 1,
+        "effective_far_connector_segments": 1,
+        "extended_kernel_enabled": false,
+        "requested_connector_segments": 5
+      }
+    ],
+    "reports": {
+      "construction_sheet_contains_feed_wire": true,
+      "construction_sheet_contains_load_value": true,
+      "construction_sheet_contains_not_classified_feed": true,
+      "construction_sheet_rendered": true,
+      "gamma_optimizer": "not representable: YagiMatchType has no GAMMA in this spike; GM5 must add bounded gamma variables or an explicit unavailable reason",
+      "generic_custom_summary_rendered": true,
+      "generic_custom_summary_type": "custom wires",
+      "generic_custom_summary_wire_count": "7",
+      "generic_load_rows": {
+        "Load 1 (series)": "gamma-connector-center @ 0.051 m \u00b7 R=0 \u03a9 \u00b7 L=0 \u00b5H \u00b7 C=37.15 pF"
+      },
+      "yagi_optimizer_available_on_base": true,
+      "yagi_optimizer_key": "yagi"
+    },
+    "validation_diagnostics": [
+      {
+        "code": "segmentation.radius_ratio_low",
+        "message": "wire element-2-left has a segment length to radius ratio of 7.6; the thin-wire kernel needs more than 8 for 1% error",
+        "severity": "warning"
+      },
+      {
+        "code": "segmentation.radius_ratio_low",
+        "message": "wire element-2-gamma-inner has a segment length to radius ratio of 7.4; the thin-wire kernel needs more than 8 for 1% error",
+        "severity": "warning"
+      },
+      {
+        "code": "segmentation.radius_ratio_low",
+        "message": "wire element-2-gamma-outer has a segment length to radius ratio of 7.7; the thin-wire kernel needs more than 8 for 1% error",
+        "severity": "warning"
+      },
+      {
+        "code": "segmentation.radius_ratio_low",
+        "message": "wire gamma-connector-center has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+        "severity": "warning"
+      },
+      {
+        "code": "segmentation.radius_ratio_low",
+        "message": "wire gamma-connector-far has a segment length to radius ratio of 5.3; the thin-wire kernel needs more than 8 for 1% error",
+        "severity": "warning"
+      }
+    ]
+  },
+  "solver_metadata": {
+    "momwire": {
+      "basis": "bs2",
+      "engine": "momwire-nec2c-bs2 [sb]",
+      "executable": "/home/fsclavo/Dropbox/Mios/Radioaficionado/AntennaDesk/.venv/bin/momwire-nec2c-bs2",
+      "experimental": true,
+      "name": "MoMWire",
+      "version": "0.102.0"
+    },
+    "nec2c": {
+      "executable": "/home/fsclavo/Dropbox/Mios/Radioaficionado/AntennaDesk/spikes/phase0/build/nec2c",
+      "name": "nec2c",
+      "version": "1.3.3"
+    }
+  },
+  "tolerances": {
+    "agt": 0.05,
+    "gain_db": 0.3,
+    "impedance_component_ohm": 5.0,
+    "method": "per-case engine split; no method averaging"
+  }
+}

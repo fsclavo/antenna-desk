@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Yagi gamma-match evaluation, GM1 (2026-12-17).** Added the reproducible
+  Cebik 28 MHz product-builder convergence and geometry-sensitivity spike plus
+  ADR-0069, selecting decision A: an experimental MoMWire-only full-wave gamma
+  option while the equivalent L/Pi/T network remains the product path. Recorded
+  the persistent NEC/MININEC method split, segmentation requirements, and
+  product-path gaps; no production code, schema, solver default, or numerical
+  reference changed.
+
 ## [0.27.0] - 2026-12-17
 
 ### Added

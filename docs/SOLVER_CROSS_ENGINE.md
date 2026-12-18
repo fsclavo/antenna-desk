@@ -79,7 +79,12 @@ harness deliberately keeps one process per deck for basis isolation.
   2-segment/38.32 pF variant and is used as the published method-range check,
   not as an identical deck. The 6 Ω / 0.3 dB / 0.05 AGT cross-engine tolerance
   is intentionally not widened. Cebik documents that NEC gamma models
-  typically score AGT ≈ 0.9 and carry about 10% impedance error.
+  typically score AGT ≈ 0.9 and carry about 10% impedance error. The GM1
+  product-builder convergence and geometry-sensitivity evaluation is in
+  [`spikes/gamma-match-evaluation.md`](spikes/gamma-match-evaluation.md);
+  [ADR-0069](ADR/0069-yagi-gamma-match-evaluation.md) records decision A
+  (MoMWire-only experimental full-wave option, equivalent network remains the
+  product path).
 - **Trap dipole.** This is a high-Q case: the MoMWire impedance differs by
   about 18 Ω in R and 76 Ω in X, outside the 6 Ω tolerance, while gain,
   takeoff, and AGT agree within 0.03 dB and 0.006. It is recorded as a known
