@@ -64,7 +64,7 @@ from antennadesk.domain.antennas.trapped_vertical import (
     trapped_vertical_parameters,
 )
 from antennadesk.domain.antennas.vertical import VerticalParameters
-from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
+from antennadesk.domain.antennas.yagi import YagiElement, YagiMatchType, YagiParameters
 from antennadesk.domain.antennas.zepp import zepp_starting_parameters
 from antennadesk.domain.common import units
 from antennadesk.domain.design.yagi_reference import dl6wu_elements
@@ -284,6 +284,25 @@ def _yagi(frequency_hz: float) -> AntennaDesignParameters:
         ),
         height_m=_height(frequency_hz),
         driven_index=1,
+    )
+
+
+def _yagi_gamma(frequency_hz: float) -> AntennaDesignParameters:
+    yagi = _yagi(frequency_hz)
+    assert isinstance(yagi, YagiParameters)
+    wavelength = _wavelength(frequency_hz)
+    driven = yagi.elements[yagi.driven_index]
+    rod_diameter = min(0.01, max(0.0002, 0.004 * wavelength))
+    return replace(
+        yagi,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.04 * wavelength,
+        match_spacing_m=max(
+            0.01 * wavelength,
+            2.0 * (driven.radius_m + rod_diameter / 2.0),
+        ),
+        match_rod_diameter_m=rod_diameter,
+        match_capacitance_f=max(1e-15, 50e-12 * 14_100_000.0 / frequency_hz),
     )
 
 
@@ -542,6 +561,7 @@ CASES = (
     _MatrixCase("flower-pot", _flower_pot, ALL_FREQUENCIES),
     _MatrixCase("moxon", _moxon, ALL_FREQUENCIES),
     _MatrixCase("yagi", _yagi, ALL_FREQUENCIES),
+    _MatrixCase("yagi-gamma", _yagi_gamma, ALL_FREQUENCIES),
     _MatrixCase("biquad", _biquad, ALL_FREQUENCIES),
     _MatrixCase("quad-beam", _quad_beam, ALL_FREQUENCIES),
     _MatrixCase("quagi", _quagi, ALL_FREQUENCIES),

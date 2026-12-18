@@ -6873,6 +6873,10 @@ class MainWindow(QMainWindow):
         )
         base_spec = self._with_model_quality(target_model, base_spec)
         base_spec = self._with_project_chain(design.parameters, base_spec)
+        policy_errors = solver_policy_errors(target_model, base_spec, self._solver)
+        if policy_errors:
+            self._show_solver_policy_errors(policy_errors)
+            return
         choice = run_family_optimization_dialog(
             self,
             self._translator,
@@ -7029,6 +7033,10 @@ class MainWindow(QMainWindow):
             design.parameters,
             self._typed_simulation_spec(design.parameters),
         )
+        policy_errors = solver_policy_errors(design.antenna, base_spec, solver)
+        if policy_errors:
+            self._show_solver_policy_errors(policy_errors)
+            return
         selected = optimize_yagi_elements(
             self,
             self._translator,

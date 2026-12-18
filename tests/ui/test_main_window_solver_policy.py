@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 from helpers import make_completed_result
-from main_window_support import FakeSolver
+from main_window_support import FakeSolver, use_parameters
 from PySide6.QtWidgets import QWidget
 
 from antennadesk.domain.antennas.yagi import YagiMatchType, nbs_five_element
@@ -124,6 +124,75 @@ def test_gamma_simulation_shows_explicit_policy_error_without_starting_a_worker(
     assert errors
     assert "MoMWire" in errors[0]
     assert "equivalent" in errors[0]
+    window._dirty = False
+
+
+def test_gamma_optimizer_is_gated_with_explicit_policy_error(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.ui import main_window as main_window_module
+
+    parameters = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+    )
+    use_parameters(window, parameters)
+    errors: list[str] = []
+    opened: list[bool] = []
+    monkeypatch.setattr(window, "_show_error", errors.append)
+    monkeypatch.setattr(
+        main_window_module,
+        "run_family_optimization_dialog",
+        lambda *args, **kwargs: opened.append(True),
+    )
+    window._solver = FakeSolver()
+
+    assert window._optimize_action.isEnabled() is True
+    window.optimize_current_design()
+
+    assert opened == []
+    assert errors
+    assert "MoMWire" in errors[0]
+    assert "equivalent" in errors[0]
+    assert not window._runner.is_running
+    window._dirty = False
+
+
+def test_gamma_yagi_element_optimizer_is_gated_with_explicit_policy_error(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.ui import main_window as main_window_module
+
+    parameters = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+    )
+    use_parameters(window, parameters)
+    errors: list[str] = []
+    opened: list[bool] = []
+    monkeypatch.setattr(window, "_show_error", errors.append)
+    monkeypatch.setattr(
+        main_window_module,
+        "optimize_yagi_elements",
+        lambda *args, **kwargs: opened.append(True),
+    )
+    window._solver = FakeSolver()
+
+    window.optimize_yagi_elements()
+
+    assert opened == []
+    assert errors
+    assert "MoMWire" in errors[0]
+    assert "equivalent" in errors[0]
+    assert not window._runner.is_running
     window._dirty = False
 
 

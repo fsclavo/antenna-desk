@@ -810,6 +810,99 @@ def test_optimize_loop_applies_circumference_and_simulates(
     window._dirty = False
 
 
+def test_optimize_gamma_yagi_applies_the_gamma_match_fields(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from main_window_support import FakeSolver
+
+    from antennadesk.domain.antennas.yagi import (
+        YagiMatchType,
+        YagiParameters,
+        nbs_five_element,
+    )
+    from antennadesk.domain.simulation.solver import SolverCapabilities, SolverMetadata
+
+    parameters = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=46e-12,
+    )
+    use_parameters(window, parameters)
+    optimized = replace(
+        parameters,
+        match_length_m=0.22,
+        match_spacing_m=0.12,
+        match_rod_diameter_m=0.012,
+        match_capacitance_f=52e-12,
+    )
+    captured: dict[str, object] = {}
+
+    class GammaSolver(FakeSolver):
+        def capabilities(self) -> SolverCapabilities:
+            return replace(
+                super().capabilities(),
+                supports_full_wave_gamma_match=True,
+            )
+
+        def version(self) -> SolverMetadata:
+            return SolverMetadata(
+                name="MoMWire",
+                version="0.102.0",
+                basis="bs2",
+                engine="momwire-nec2c-bs2 [sb]",
+                experimental=True,
+            )
+
+    class FakeOptimizationDialog:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            captured["descriptor"] = args[3]
+            captured["base_spec"] = args[4]
+
+        def exec(self) -> QDialog.DialogCode:
+            return QDialog.DialogCode.Accepted
+
+        def selected_parameters(self) -> object:
+            return optimized
+
+    monkeypatch.setattr(
+        optimization_actions_module,
+        "FamilyOptimizationDialog",
+        FakeOptimizationDialog,
+    )
+    monkeypatch.setattr(window, "_solver", GammaSolver())
+    monkeypatch.setattr(window, "simulate", lambda: None)
+
+    window.optimize_current_design()
+
+    assert captured["descriptor"] is not None
+    spec = captured["base_spec"]
+    assert isinstance(spec, SimulationSpec)
+    counts = dict(spec.segmentation.wire_segments)
+    assert counts["gamma-connector-center"] == 3
+    assert counts["gamma-rod"] == 10
+    assert window._project is not None
+    stored = window._project.designs[0].parameters
+    assert isinstance(stored, YagiParameters)
+    assert stored.match_type is YagiMatchType.GAMMA
+    assert stored.match_length_m == pytest.approx(0.22)
+    assert stored.match_spacing_m == pytest.approx(0.12)
+    assert stored.match_rod_diameter_m == pytest.approx(0.012)
+    assert stored.match_capacitance_f == pytest.approx(52e-12)
+    applied = window._yagi_form.parameters()
+    assert applied.match_length_m == pytest.approx(0.22)
+    assert applied.match_spacing_m == pytest.approx(0.12)
+    assert applied.match_rod_diameter_m == pytest.approx(0.012)
+    assert applied.match_capacitance_f == pytest.approx(52e-12)
+    window._dirty = False
+
+
 def test_optimize_yagi_applies_and_simulates(
     window: MainWindow,
     qtbot: QtBot,

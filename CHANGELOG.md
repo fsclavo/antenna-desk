@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Yagi gamma-match optimizer and numerical QA, GM5 (2026-12-18).**
+  Extended the Yagi family optimizer descriptor with bounded gamma rod-length,
+  spacing, rod-diameter, and capacitance variables (the capacitance uses a
+  farad-scale step/span and all variables keep valid initial values inside
+  their bounds). Added positive, rod-length, spacing-clearance, and mast/guy
+  collision constraints, rejecting invalid candidates before any solver call
+  while preserving the fixed junction-aligned gamma segmentation. Removed the
+  obsolete gamma-unavailable registry reason, added EN/ES constraint and
+  context messages, and gated the main-window family and legacy Yagi element
+  optimizer actions on solver policy so `nec2c` fails explicitly before a
+  dialog opens. Added registry/field-coverage/matrix, bounds/collision,
+  budget/determinism, Apply Best dialog/UI, deterministic Cebik convergence/
+  sensitivity, real `nec2c` rejection, and optional real MoMWire deterministic
+  solver QA. No schema, container, default-solver, catalog-route, or
+  numerical-reference change; gamma remains experimental with no measured
+  reference.
 - **Yagi gamma-match UI, scene, feed detail, and reports, GM3 (2026-12-18).**
   Added the experimental gamma choice and conditional rod-length, spacing,
   rod-diameter, and series-capacitance fields to the Yagi match selector,

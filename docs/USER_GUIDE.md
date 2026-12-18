@@ -634,6 +634,15 @@ experimental MoMWire-only path with no measured gamma reference; `nec2c`
 rejects a gamma design (with no automatic switch or fallback), so the
 equivalent L/Pi/T **Matching Network** remains the recommended default path.
 A gamma match cannot be combined with a folded driven element or tapered tips.
+When the active solver is the experimental MoMWire adapter, **Optimize...**
+searches bounded gamma rod length, spacing, rod diameter, and series
+capacitance along with the normal Yagi dimensions, enforces rod-length,
+spacing, positivity, and mast/guy collision constraints, and keeps the fixed
+gamma segmentation; invalid candidates are rejected before solving. With
+`nec2c`, **Optimize...** shows the explicit MoMWire-only policy error before
+opening the optimizer dialog (no automatic switch or fallback). Gamma remains
+experimental with no measured reference; verify the result against the
+equivalent L/Pi/T matching network.
 **Load NBS 5-element preset** fills
 the NBS TN-688 0.8λ starting geometry scaled to the selected frequency. A new
 Yagi editor starts at **145.000 MHz** with that preset scaled from its published

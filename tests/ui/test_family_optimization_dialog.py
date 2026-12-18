@@ -383,6 +383,125 @@ def test_family_dialog_runs_and_applies_best(qtbot: QtBot) -> None:
     assert dialog.result() == QDialog.DialogCode.Accepted
 
 
+def test_family_dialog_optimizes_a_gamma_yagi_and_applies_best(qtbot: QtBot) -> None:
+    from antennadesk.application.discretization import apply_model_segmentation_contract
+    from antennadesk.application.simulation_specs import build_typed_family_simulation_spec
+    from antennadesk.application.solver_policy import validate_yagi_gamma_segmentation
+    from antennadesk.domain.antennas.yagi import (
+        YagiMatchType,
+        YagiParameters,
+        nbs_five_element,
+    )
+    from antennadesk.domain.optimization.descriptor import FamilyOptimizationObjective
+    from antennadesk.domain.optimization.engine import OptimizationStatus
+    from antennadesk.domain.simulation.far_field import FarFieldRequest
+    from antennadesk.domain.simulation.solver import SolverCapabilities, SolverMetadata
+
+    class GammaSolver(FakeSolver):
+        def __init__(self) -> None:
+            self.records = []
+
+        def capabilities(self) -> SolverCapabilities:
+            return replace(
+                super().capabilities(),
+                supports_full_wave_gamma_match=True,
+            )
+
+        def version(self) -> SolverMetadata:
+            return SolverMetadata(
+                name="MoMWire",
+                version="0.102.0",
+                basis="bs2",
+                engine="momwire-nec2c-bs2 [sb]",
+                experimental=True,
+            )
+
+        def run(self, model, spec, **kwargs):  # type: ignore[no-untyped-def]
+            self.records.append((model, spec))
+            return super().run(model, spec, **kwargs)
+
+    parameters = nbs_five_element(
+        frequency_hz=50_100_000.0,
+        height_m=8.0,
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.01,
+        match_capacitance_f=37.15e-12,
+    )
+    availability = optimizer_availability(parameters)
+    assert availability.descriptor is not None
+    descriptor = availability.descriptor
+    base_spec = replace(
+        build_typed_family_simulation_spec(parameters),
+        far_field=FarFieldRequest(enabled=False),
+    )
+    base_spec = replace(
+        base_spec,
+        segmentation=apply_model_segmentation_contract(
+            parameters.to_antenna(), base_spec.segmentation
+        ),
+    )
+    solver = GammaSolver()
+    translator = Translator(Language.ENGLISH)
+    dialog = FamilyOptimizationDialog(
+        translator,
+        UnitSystem.METRIC,
+        solver,
+        descriptor,
+        base_spec,
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog._table.rowCount() == 14
+    labels = [dialog._table.item(row, 0).text() for row in range(dialog._table.rowCount())]
+    values = [dialog._table.item(row, 3).text() for row in range(dialog._table.rowCount())]
+    capacitance_row = labels.index(translator.t("yagi.match_capacitance"))
+    assert values[capacitance_row] == "37.150 pF"
+    assert labels.index(translator.t("yagi.gamma_rod_length")) >= 0
+    assert labels.index(translator.t("yagi.gamma_spacing")) >= 0
+    assert labels.index(translator.t("yagi.match_rod_diameter")) >= 0
+    assert "MoMWire" in dialog._context_note.text()
+    assert "equivalent" in dialog._context_note.text()
+    assert dialog._context_note.isHidden() is False
+    assert dialog._localized_error("optimize.constraint.gamma_collision") == (
+        translator.t("optimize.constraint.gamma_collision")
+    )
+    objective_index = dialog._objective.findData(FamilyOptimizationObjective.TARGET_IMPEDANCE.value)
+    assert objective_index >= 0
+    dialog._objective.setCurrentIndex(objective_index)
+    dialog._budget.setCurrentIndex(dialog._budget.findData(BudgetProfile.FAST.value))
+
+    dialog._start()
+    qtbot.waitUntil(lambda: not dialog._runner.is_running, timeout=15_000)
+
+    result = dialog.selected_result()
+    assert result is not None
+    assert result.status is not OptimizationStatus.ERROR
+    assert result.best_parameters is not None
+    assert isinstance(result.best_parameters, YagiParameters)
+    assert result.best_parameters.match_type is YagiMatchType.GAMMA
+    assert dialog._apply.isEnabled() is True
+    assert solver.records
+    for model, spec in solver.records:
+        counts = dict(spec.segmentation.wire_segments)
+        assert counts["element-1"] == 100
+        assert counts["element-2-left"] == 50
+        assert counts["element-2-gamma-inner"] + counts["element-2-gamma-outer"] == 50
+        assert counts["gamma-rod"] == 10
+        assert counts["gamma-connector-center"] == 3
+        assert counts["gamma-connector-far"] == 3
+        assert validate_yagi_gamma_segmentation(model, spec) == ()
+        assert len(model.loads) == 1
+
+    dialog._apply_result()
+    assert dialog.result() == QDialog.DialogCode.Accepted
+    selected = dialog.selected_parameters()
+    assert isinstance(selected, YagiParameters)
+    assert selected.match_type is YagiMatchType.GAMMA
+    assert selected.match_capacitance_f > 0.0
+
+
 def test_family_dialog_can_apply_the_lowest_swr_candidate(qtbot: QtBot) -> None:
     from antennadesk.application.use_cases.optimize_antenna import OptimizeAntennaResult
     from antennadesk.domain.optimization.engine import (

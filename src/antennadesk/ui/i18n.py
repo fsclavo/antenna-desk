@@ -19077,6 +19077,20 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "simulación excita únicamente la banda elegida."
         ),
     },
+    "optimize.context.yagi_gamma": {
+        Language.ENGLISH: (
+            "Gamma match optimization uses the experimental MoMWire solver and fixes "
+            "the gamma segmentation (driven element 50/50, rod 10, connectors 3, "
+            "reflector 100). There is no measured gamma reference; verify the result "
+            "against the equivalent L/Pi/T matching network."
+        ),
+        Language.SPANISH: (
+            "La optimización de la adaptación gamma usa el solver MoMWire experimental "
+            "y fija la segmentación gamma (elemento alimentado 50/50, varilla 10, "
+            "conectores 3, reflector 100). No hay una referencia gamma medida; verificá "
+            "el resultado frente a la red equivalente L/Pi/T."
+        ),
+    },
     "optimize.context.dual_polarization_yagi": {
         Language.ENGLISH: (
             "The feed mode and hybrid network are fixed. The optimizer searches the "
@@ -19540,6 +19554,31 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.SPANISH: (
             "Las separaciones entre directores deben preservar la tendencia inicial; "
             "gaps adyacentes no pueden invertir el taper inicial."
+        ),
+    },
+    "optimize.constraint.gamma_rod_length": {
+        Language.ENGLISH: "The gamma rod must be shorter than half the driven element.",
+        Language.SPANISH: (
+            "La varilla gamma debe ser más corta que la mitad del elemento alimentado."
+        ),
+    },
+    "optimize.constraint.gamma_spacing": {
+        Language.ENGLISH: (
+            "The gamma spacing must exceed the driven-element and gamma-rod radii sum."
+        ),
+        Language.SPANISH: (
+            "La separación gamma debe superar la suma de los radios del elemento "
+            "alimentado y de la varilla gamma."
+        ),
+    },
+    "optimize.constraint.gamma_capacitance": {
+        Language.ENGLISH: "The gamma series capacitance must be positive.",
+        Language.SPANISH: "La capacitancia serie gamma debe ser positiva.",
+    },
+    "optimize.constraint.gamma_collision": {
+        Language.ENGLISH: ("The gamma match must not collide with the modeled mast or guy wires."),
+        Language.SPANISH: (
+            "La adaptación gamma no debe colisionar con el mástil ni los vientos modelados."
         ),
     },
     "optimize.unavailable.pending_family": {
@@ -22040,18 +22079,6 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "optimize.unavailable.hb9cv_match": {
         Language.ENGLISH: "HB9CV gamma/Tee and capacitor matching are not modeled; only the ZL Special optimizer is available.",
         Language.SPANISH: "La adaptación gamma/T y el capacitor HB9CV no están modelados; solo está disponible el optimizador ZL Special.",
-    },
-    "optimize.unavailable.yagi_gamma": {
-        Language.ENGLISH: (
-            "Full-wave gamma matching is experimental and requires MoMWire; its "
-            "optimizer is not available yet. The equivalent matching network "
-            "remains the default product path."
-        ),
-        Language.SPANISH: (
-            "El adaptador gamma de onda completa es experimental y requiere "
-            "MoMWire; su optimizador aún no está disponible. La red de adaptación "
-            "equivalente sigue siendo el camino predeterminado del producto."
-        ),
     },
     "optimize.constraint.phased_beam_velocity_factor": {
         Language.ENGLISH: "The phase-line velocity factor must not exceed 1.",

@@ -269,8 +269,13 @@ the default product path). The gamma spec emits fixed junction-aligned segment
 overrides (50/50 driven split, 10 rod, equal odd 3/3 connectors, 100 reflector),
 validates that explicit contract rather than falling back to generic Yagi
 segmentation, preserves it through model-quality resolution, and surfaces the
-extended thin-wire kernel choice. Gamma optimization remains explicitly
-unavailable until GM5. GM3 adds the Yagi form selector and conditional rod,
+extended thin-wire kernel choice. Gamma optimization is available in GM5:
+`yagi_descriptor` exposes bounded rod length, spacing, rod diameter, and
+series capacitance with length/spacing/positive/collision constraints, keeps
+the fixed gamma segmentation, and rejects invalid candidates before solving;
+the UI gates the optimizer on solver policy (MoMWire-only for gamma, with an
+explicit `nec2c` error before any dialog or solve). GM3 adds the Yagi form
+selector and conditional rod,
 spacing, diameter, and capacitance fields with EN/ES help, renders the
 canonical gamma wires in the geometry scene with the
 experimental/no-measured-reference note, and adds `FeedTopology.GAMMA` with

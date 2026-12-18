@@ -153,6 +153,17 @@ def _yagi_folded() -> YagiParameters:
     )
 
 
+def _yagi_gamma() -> YagiParameters:
+    return replace(
+        _yagi(),
+        match_type=YagiMatchType.GAMMA,
+        match_length_m=0.2,
+        match_spacing_m=0.1,
+        match_rod_diameter_m=0.012,
+        match_capacitance_f=42e-12,
+    )
+
+
 def _custom() -> CustomAntennaParameters:
     return CustomAntennaParameters(
         frequency_hz=7_100_000.0,
@@ -225,6 +236,19 @@ def test_descriptor_variables_cover_every_geometric_field() -> None:
                 "height_m",
                 "match_length_m",
                 "match_spacing_m",
+            },
+        ),
+        (
+            _yagi_gamma(),
+            {
+                "length_0",
+                "length_1",
+                "gap_1",
+                "height_m",
+                "match_length_m",
+                "match_spacing_m",
+                "match_rod_diameter_m",
+                "match_capacitance_f",
             },
         ),
         (
@@ -448,6 +472,7 @@ def _typed_samples() -> list[AntennaDesignParameters]:
             spacing_m=0.9,
         ),
         _yagi(),
+        _yagi_gamma(),
         _yagi_folded(),
         replace(
             _yagi(),
@@ -1467,6 +1492,7 @@ def test_descriptor_initial_values_rebuild_the_current_parameters() -> None:
         _dipole(),
         _vertical(),
         _yagi(),
+        _yagi_gamma(),
         _yagi_folded(),
         scv_parameters(ScvKind.HALF_SQUARE, 7_150_000.0),
         scv_parameters(ScvKind.BOBTAIL_CURTAIN, 7_150_000.0),
@@ -1915,18 +1941,29 @@ def test_every_optimizer_reason_key_has_bilingual_text() -> None:
         assert spanish.t(key, **values) != key
 
 
-def test_yagi_gamma_optimizer_returns_an_explicit_unavailable_reason() -> None:
-    parameters = replace(
-        _yagi(),
-        match_type=YagiMatchType.GAMMA,
-        match_length_m=0.2,
-        match_spacing_m=0.1,
-    )
+def test_yagi_gamma_optimizer_descriptor_is_available_with_gamma_fields() -> None:
+    parameters = _yagi_gamma()
 
     availability = optimizer_availability(parameters)
 
-    assert availability.available is False
-    assert availability.reason_key == "optimize.unavailable.yagi_gamma"
+    assert availability.available is True
+    descriptor = availability.descriptor
+    assert descriptor is not None
+    assert descriptor.key == "yagi"
+    assert descriptor.context_note_key == "optimize.context.yagi_gamma"
+    variable_names = {variable.name for variable in descriptor.variables}
+    assert {
+        "match_length_m",
+        "match_spacing_m",
+        "match_rod_diameter_m",
+        "match_capacitance_f",
+    } <= variable_names
+    assert descriptor.validate(descriptor.initial_values) == ()
+    rebuilt = descriptor.build_parameters(descriptor.initial_values)
+    assert isinstance(rebuilt, YagiParameters)
+    assert rebuilt.match_type is YagiMatchType.GAMMA
+    assert rebuilt.match_rod_diameter_m == pytest.approx(parameters.match_rod_diameter_m)
+    assert rebuilt.match_capacitance_f == pytest.approx(parameters.match_capacitance_f)
 
 
 def test_folded_vertical_descriptor_uses_base_height_label_and_preserves_orientation() -> None:

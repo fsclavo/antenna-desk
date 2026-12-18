@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import replace
 
@@ -166,6 +167,71 @@ def yagi_descriptor(parameters: YagiParameters) -> AntennaOptimizerDescriptor:
         )
         initial["match_spacing_m"] = parameters.match_spacing_m
 
+    gamma_match = parameters.match_type is YagiMatchType.GAMMA
+    if gamma_match:
+        driven = elements[parameters.driven_index]
+        rod_radius = parameters.match_rod_diameter_m / 2.0
+        rod_low = 0.75 * parameters.match_length_m
+        rod_high = max(1.25 * parameters.match_length_m, rod_low + 1.1e-6)
+        variables.append(
+            OptimizationVariable(
+                "match_length_m",
+                "yagi.gamma_rod_length",
+                "optimize.group.feed",
+                rod_low,
+                rod_high,
+                step=relative_step(rod_low, rod_high),
+            )
+        )
+        initial["match_length_m"] = parameters.match_length_m
+        spacing_low = max(
+            0.7 * parameters.match_spacing_m,
+            driven.radius_m + rod_radius,
+        )
+        spacing_high = max(1.3 * parameters.match_spacing_m, spacing_low + 1.1e-6)
+        variables.append(
+            OptimizationVariable(
+                "match_spacing_m",
+                "yagi.gamma_spacing",
+                "optimize.group.feed",
+                spacing_low,
+                spacing_high,
+                step=relative_step(spacing_low, spacing_high),
+            )
+        )
+        initial["match_spacing_m"] = parameters.match_spacing_m
+        rod_diameter_low = 0.75 * parameters.match_rod_diameter_m
+        rod_diameter_high = max(
+            1.25 * parameters.match_rod_diameter_m,
+            rod_diameter_low + 1.1e-6,
+        )
+        variables.append(
+            OptimizationVariable(
+                "match_rod_diameter_m",
+                "yagi.match_rod_diameter",
+                "optimize.group.feed",
+                rod_diameter_low,
+                rod_diameter_high,
+                step=relative_step(rod_diameter_low, rod_diameter_high),
+            )
+        )
+        initial["match_rod_diameter_m"] = parameters.match_rod_diameter_m
+        cap_value = parameters.match_capacitance_f
+        capacitance_low = 0.5 * cap_value
+        capacitance_high = max(1.5 * cap_value, capacitance_low + 1.1e-12)
+        variables.append(
+            OptimizationVariable(
+                "match_capacitance_f",
+                "yagi.match_capacitance",
+                "optimize.group.feed",
+                capacitance_low,
+                capacitance_high,
+                unit="F",
+                step=max((capacitance_high - capacitance_low) / 100.0, 1e-15),
+            )
+        )
+        initial["match_capacitance_f"] = parameters.match_capacitance_f
+
     initial_lengths = {index: initial[f"length_{index}"] for index in range(len(elements))}
     initial_gaps = {index: initial[f"gap_{index}"] for index in range(1, len(elements))}
 
@@ -204,6 +270,16 @@ def yagi_descriptor(parameters: YagiParameters) -> AntennaOptimizerDescriptor:
                 match_length_m=values["match_length_m"],
                 match_spacing_m=values["match_spacing_m"],
             )
+        if "match_rod_diameter_m" in values:
+            updated = replace(
+                updated,
+                match_rod_diameter_m=values["match_rod_diameter_m"],
+            )
+        if "match_capacitance_f" in values:
+            updated = replace(
+                updated,
+                match_capacitance_f=values["match_capacitance_f"],
+            )
         return updated
 
     def validate(values: Mapping[str, float]) -> tuple[ConstraintViolation, ...]:
@@ -234,7 +310,61 @@ def yagi_descriptor(parameters: YagiParameters) -> AntennaOptimizerDescriptor:
                 )
         if "transformer_ratio" in values:
             issues.append(positive_violation("transformer_ratio", values["transformer_ratio"]))
-        if "match_length_m" in values:
+        if gamma_match:
+            driven_radius = elements[parameters.driven_index].radius_m
+            driven_length = values[f"length_{parameters.driven_index}"]
+            rod_length = values["match_length_m"]
+            if not math.isfinite(rod_length) or rod_length <= 0.0:
+                issues.append(violation("match_length_m", 1.0, "optimize.constraint.positive"))
+            elif (
+                math.isfinite(driven_length)
+                and driven_length > 0.0
+                and rod_length >= driven_length / 2.0
+            ):
+                issues.append(
+                    violation(
+                        "match_length_m",
+                        rod_length - driven_length / 2.0,
+                        "optimize.constraint.gamma_rod_length",
+                    )
+                )
+            rod_diameter = values["match_rod_diameter_m"]
+            issues.append(positive_violation("match_rod_diameter_m", rod_diameter))
+            spacing = values["match_spacing_m"]
+            if not math.isfinite(spacing) or spacing <= 0.0:
+                issues.append(violation("match_spacing_m", 1.0, "optimize.constraint.positive"))
+            elif math.isfinite(rod_diameter) and rod_diameter > 0.0:
+                minimum_spacing = driven_radius + rod_diameter / 2.0
+                if spacing <= minimum_spacing:
+                    issues.append(
+                        violation(
+                            "match_spacing_m",
+                            minimum_spacing - spacing,
+                            "optimize.constraint.gamma_spacing",
+                        )
+                    )
+            capacitance = values["match_capacitance_f"]
+            if not math.isfinite(capacitance) or capacitance <= 0.0:
+                issues.append(
+                    violation(
+                        "match_capacitance_f",
+                        1.0,
+                        "optimize.constraint.gamma_capacitance",
+                    )
+                )
+            if parameters.mast_diameter_m > 0.0:
+                try:
+                    build(values)
+                except ValueError as exc:
+                    if "collides with a mast or guy wire" in str(exc):
+                        issues.append(
+                            violation(
+                                "match_spacing_m",
+                                1.0,
+                                "optimize.constraint.gamma_collision",
+                            )
+                        )
+        elif "match_length_m" in values:
             if values["match_length_m"] < 8.0 * max_radius:
                 issues.append(
                     violation(
@@ -327,7 +457,9 @@ def yagi_descriptor(parameters: YagiParameters) -> AntennaOptimizerDescriptor:
         default_objective=FamilyOptimizationObjective.MAX_GAIN,
         supports_boom_constraint=True,
         context_note_key=(
-            "optimize.feed_transformer.transformer_context"
+            "optimize.context.yagi_gamma"
+            if gamma_match
+            else "optimize.feed_transformer.transformer_context"
             if parameters.transformer_ratio != 1.0
             else None
         ),

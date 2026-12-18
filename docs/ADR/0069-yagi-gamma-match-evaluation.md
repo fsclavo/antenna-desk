@@ -159,7 +159,9 @@ connector and rod junctions are segmented. The product must therefore:
    check at driver 200, rod 40, reflector 200, connector 5. The fine case
    changes MoMWire by at most 0.24 Ω R / 0.50 Ω X against the baseline while
    `nec2c` still moves noticeably, another reason the full-wave option is
-   MoMWire-only.
+   MoMWire-only. **Implemented 2026-12-18 (GM5):** the gamma optimizer uses
+   this fixed junction-aligned contract and rejects invalid candidate geometry
+   before solving.
 5. Reject gamma runs with an explicit diagnostic when the required
    segmentation override is missing or invalid rather than falling back to
    the generic Yagi counts.
@@ -218,6 +220,16 @@ explicit unavailable reason; it must never optimize beta/hairpin variables and
 label the result as gamma, and must never optimize the taxonomy or geometry by
 silent inference.
 
+**Implemented 2026-12-18 (GM5):** the Yagi optimizer now exposes bounded gamma
+rod-length, spacing, rod-diameter, and capacitance variables with length,
+spacing, positive, and mast/guy collision constraints, and rejects invalid
+candidates before any solver call. It keeps the fixed junction-aligned gamma
+segmentation from GM4, leaves beta/hairpin variables out when the match is
+gamma, gates the UI optimizer launch on solver policy, and includes
+deterministic convergence/sensitivity QA plus real `nec2c` rejection and
+optional MoMWire solver QA. No numerical gamma reference or accuracy claim was
+introduced.
+
 ## ADR-0036 amendment
 
 ADR-0036 now records the deferred gamma constructive topology:
@@ -268,12 +280,21 @@ ADR-0036 now records the deferred gamma constructive topology:
 
 - No production code, schema, solver default, report format, dependency, or
   numerical reference changed in GM1.
-- GM1 is closed; GM2–GM6 remain conditional and require owner approval (and
-  the ADR-0068 freeze exception before GM2).
+- GM1 is closed; GM2–GM5 have since completed; GM6 remains conditional and
+  requires owner approval.
 - ADR-0036 gains the deferred topology amendment; ADR-0060 is unchanged.
 
 ## Implementation status
 
 GM1 completed 2026-12-17: spike script, raw results, evaluation note, this ADR,
-and backlog/roadmap/status cross-links are present. No production code or
-schema changed. GM2–GM6 are not started.
+and backlog/roadmap/status cross-links are present. GM2 completed 2026-12-18 at
+schema 86: canonical gamma domain geometry/feed/load, validation, additive
+fields, and migration. GM4 completed 2026-12-18: model-level MoMWire-only solver
+gate, explicit `nec2c` rejection, fixed junction-aligned segmentation contract,
+and solver-switch/result/report identity. GM3 completed 2026-12-18: gamma UI,
+help, scene, feed-connection detail/schematic, and reporting rows. GM5
+completed 2026-12-18: bounded gamma optimizer descriptor, constraints,
+fixed-segmentation enforcement, UI policy gating, and deterministic/solver QA.
+Schema remains 86, the default solver remains `nec2c`, and no measured gamma
+reference or accuracy claim was added. GM6 remains conditional and requires
+owner approval.
