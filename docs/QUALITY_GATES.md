@@ -111,6 +111,10 @@ Tests must not bypass this preflight for a normal release.
   state bounded so one stall cannot hide or block hundreds of unrelated UI
   tests. The meta-guard in `tests/unit/test_quality_gates.py` keeps these
   bounded batches isolated while still running every test on every platform.
+  The recovery-flow tests wait for the complete recovery payload and metadata
+  plus a joined background autosave writer before constructing another
+  `MainWindow` or tearing down; the 0.28.0/0.28.1 Windows offscreen stalls
+  happened while that writer was still active during Qt widget construction.
 - `tests/ui/test_main_window_project.py::test_compaction_with_a_lazy_session_does_not_materialize`
   is quarantined on Windows with a visible skip reason pointing at
   [issue #11](https://github.com/fsclavo/antenna-desk/issues/11). The smaller

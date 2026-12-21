@@ -36,6 +36,25 @@ def _window(
     return window
 
 
+def _wait_for_autosave(window: MainWindow, recovery: AutosaveRecovery) -> None:
+    """Wait for the complete recovery snapshot and a joined writer thread.
+
+    The project payload appears before the metadata file is written and before
+    the background ``QThread`` exits. Constructing another ``MainWindow`` while
+    that writer is still alive reproduced the Windows offscreen stall inside
+    Qt widget construction; wait for both files and the runner state instead.
+    """
+
+    wait_for_condition(
+        lambda: (
+            recovery.project_path.is_file()
+            and recovery.metadata_path.is_file()
+            and not window._recovery_controller._write_runner.is_running
+        ),
+        timeout_ms=10_000,
+    )
+
+
 def test_autosave_writes_a_recovery_and_restores_the_project(
     window: MainWindow,
     qtbot: QtBot,
@@ -51,10 +70,7 @@ def test_autosave_writes_a_recovery_and_restores_the_project(
     window._autosave_pending = True
 
     assert window._autosave_now() is True
-    wait_for_condition(
-        lambda: recovery.project_path.is_file(),
-        timeout_ms=5_000,
-    )
+    _wait_for_autosave(window, recovery)
 
     restored = _window(qtbot, recovery)
     monkeypatch.setattr(
@@ -109,10 +125,7 @@ def test_design_edit_still_triggers_a_compact_autosave(
     assert window._design_dirty is True
     assert window._autosave_pending is True
     assert window._autosave_now() is True
-    wait_for_condition(
-        lambda: recovery.project_path.is_file(),
-        timeout_ms=5_000,
-    )
+    _wait_for_autosave(window, recovery)
     assert recovery.project_path.stat().st_size < 2 * 1024 * 1024
     window._dirty = False
     window._design_dirty = False
@@ -131,10 +144,7 @@ def test_autosave_is_cleared_by_a_normal_save(
     window._design_dirty = True
     window._autosave_pending = True
     assert window._autosave_now() is True
-    wait_for_condition(
-        lambda: recovery.project_path.is_file(),
-        timeout_ms=5_000,
-    )
+    _wait_for_autosave(window, recovery)
     target = tmp_path / "saved.antennadesk"
     monkeypatch.setattr(
         QFileDialog,
@@ -243,10 +253,7 @@ def test_normal_close_clears_the_recovery(
     window._design_dirty = True
     window._autosave_pending = True
     assert window._autosave_now() is True
-    wait_for_condition(
-        lambda: recovery.project_path.is_file(),
-        timeout_ms=5_000,
-    )
+    _wait_for_autosave(window, recovery)
 
     window._dirty = False
     window.close()

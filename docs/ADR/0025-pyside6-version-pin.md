@@ -116,6 +116,29 @@ The fix:
 The full Windows 3.12 and 3.13 UI suites passed after the fix. The Windows 3.11
 exclusion remains unchanged and should be revisited under the same conditions.
 
+## Windows 3.12/3.13 recovery-flow offscreen stall (2026-12-21)
+
+The 0.28.0 and 0.28.1 release-preparation CI runs each saw one intermittent
+Windows offscreen timeout in `tests/ui/test_recovery_flow.py`, in
+`test_autosave_writes_a_recovery_and_restores_the_project` while constructing
+the restored `MainWindow`. The Python stack was inside `QComboBox.addItem` in
+different forms (ground combo in 0.28.0, material combo in 0.28.1). Rerunning
+the failed job passed both times without code changes.
+
+The test waited only for the recovery project payload to exist. The background
+writer still keeps the recovery runner active while it writes metadata and its
+`QThread` exits; on Linux that window is about 10 ms, and Windows offscreen is
+slower. The test now waits for the payload, metadata file, and a not-running
+recovery writer before constructing the restored window or closing. This
+removes the concurrent-worker window without skipping coverage; the recovery
+flow still constructs and restores the real `MainWindow`. Verification requires
+repeated Windows CI runs after the change.
+
+It is not yet known whether this test race is the sole cause of the underlying
+Windows offscreen Qt stall; isolation batches remain the containment, and an
+upstream Qt/PySide6 defect is still possible. Do not treat a retry or a skip as
+a fix.
+
 ## Alternatives considered
 
 | Alternative | Reason for rejection |

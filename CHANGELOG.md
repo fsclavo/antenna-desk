@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Windows recovery-flow offscreen stall mitigation (2026-12-21).** Waited
+  for the complete recovery metadata and a joined background autosave writer
+  before constructing the restored `MainWindow` or closing in
+  `tests/ui/test_recovery_flow.py`. The 0.28.0 and 0.28.1 Windows offscreen
+  stalls occurred while that writer was still active during Qt widget
+  construction (`QComboBox.addItem`). Test-only change; no product behavior,
+  schema, container, solver, report-format, dependency, or numerical-reference
+  change.
+
 ## [0.28.1] - 2026-12-21
 
 ### Changed
