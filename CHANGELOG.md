@@ -9,12 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **Windows CI recovery-flow test isolation (2026-12-21).** Moved
-  `tests/ui/test_recovery_flow.py` into its own 180 s CI batch and excluded it
-  from the general UI batch after a Windows 3.12 offscreen timeout during the
-  0.28.0 release-preparation run. Added a quality-gate meta-guard and
-  documented the bounded batch in `QUALITY_GATES.md`; the tests still run on
-  every platform with no behavior change.
+- **Windows CI UI test batch hardening (2026-12-21).** Moved
+  `tests/ui/test_recovery_flow.py` into its own 180 s CI batch, ran each
+  `tests/ui/test_main_window_*.py` file in its own 180 s process, and split the
+  remaining general UI files into bounded batches of at most 8 files per 240 s
+  process after repeated Windows 3.12 offscreen stalls during the 0.28.0
+  release-preparation CI. Added quality-gate meta-guards and documented the
+  bounded batches in `QUALITY_GATES.md`; all tests still run on every platform
+  with no behavior change.
 
 ## [0.28.0] - 2026-12-18
 

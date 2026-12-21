@@ -100,8 +100,12 @@ Tests must not bypass this preflight for a normal release.
 - `tests/ui/test_recovery_flow.py` runs in its own 180 s UI batch and is
   excluded from the general UI batch, because it builds several main windows
   and modal prompts and hit a Windows 3.12 offscreen stall during the 0.28.0
-  release-preparation CI. The meta-guard in `tests/unit/test_quality_gates.py`
-  keeps the batch isolated while still running the tests on every platform.
+  release-preparation CI. Each `tests/ui/test_main_window_*.py` file also runs
+  in its own 180 s process, and the remaining general UI files run in batches
+  of at most 8 files per 240 s process. This keeps accumulated Qt offscreen
+  state bounded so one stall cannot hide or block hundreds of unrelated UI
+  tests. The meta-guard in `tests/unit/test_quality_gates.py` keeps these
+  bounded batches isolated while still running every test on every platform.
 - `tests/ui/test_main_window_project.py::test_compaction_with_a_lazy_session_does_not_materialize`
   is quarantined on Windows with a visible skip reason pointing at
   [issue #11](https://github.com/fsclavo/antenna-desk/issues/11). The smaller

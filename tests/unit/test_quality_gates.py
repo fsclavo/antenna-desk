@@ -194,18 +194,25 @@ def test_windows_lazy_compaction_hang_is_quarantined_with_tracked_issue() -> Non
     assert "test_lazy_compaction_parity_without_project_io_workers" in text
 
 
-def test_recovery_flow_runs_in_its_own_bounded_ui_batch() -> None:
+def test_recovery_flow_and_heavy_ui_files_run_in_bounded_batches() -> None:
     block = _jobs(WORKFLOWS / "ci.yml")["tests"]
-    isolated = "timeout 180s uv run pytest tests/ui/test_recovery_flow.py -q"
-    general = next(
-        line
-        for line in block.splitlines()
-        if "uv run pytest tests/ui --ignore=tests/ui/test_results_view.py" in line
+    recovery = "timeout 180s uv run pytest tests/ui/test_recovery_flow.py -q"
+    main_window_loop = (
+        "for file in tests/ui/test_main_window_*.py; do\n"
+        '            timeout 180s uv run pytest "$file" -q\n'
+        "          done"
+    )
+    general_loop = (
+        'timeout 240s uv run pytest "${ui_files[@]:index:8}" -q\n            index=$((index + 8))'
     )
 
-    assert isolated in block
-    assert "--ignore=tests/ui/test_recovery_flow.py" in general
-    assert block.index(isolated) < block.index(general)
+    assert recovery in block
+    assert main_window_loop in block
+    assert "ui_files=()" in block
+    assert general_loop in block
+    assert "uv run pytest tests/ui/test_main_window_*.py" not in block
+    assert "uv run pytest tests/ui --ignore" not in block
+    assert block.index(recovery) < block.index("ui_files=()")
 
 
 def test_required_checks_script_loads_and_classifies_checks() -> None:

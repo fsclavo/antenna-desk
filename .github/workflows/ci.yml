@@ -185,10 +185,12 @@ jobs:
         shell: bash
         run: |
           # Keep the heavy and historically flaky UI surfaces in separate
-          # processes. The general batch stays small enough to avoid Qt
-          # teardown stalls on Windows 3.12, and every batch has a timeout.
+          # processes. Running a fresh Qt process per main-window file avoids
+          # Window 3.12 offscreen stalls accumulating across files.
           timeout 300s uv run pytest tests/ui/test_results_view.py -q
-          timeout 600s uv run pytest tests/ui/test_main_window_*.py -vv
+          for file in tests/ui/test_main_window_*.py; do
+            timeout 180s uv run pytest "$file" -q
+          done
           timeout 120s uv run pytest tests/ui/test_font_scaling.py -q
           timeout 120s uv run pytest tests/ui/test_preferences.py -q
           # Autosave/recovery constructs several main windows and modal prompts;
@@ -204,7 +206,22 @@ jobs:
           # UX67/UX68: keep the measured tool-dialog and full layout matrix in a
           # bounded process so a Qt teardown stall cannot hide behind the UI batch.
           timeout 180s uv run pytest tests/ui/test_tool_dialog_layout.py tests/ui/test_ux68_layout_matrix.py -q
-          timeout 600s uv run pytest tests/ui --ignore=tests/ui/test_results_view.py --ignore-glob='*test_main_window_*.py' --ignore=tests/ui/test_font_scaling.py --ignore=tests/ui/test_preferences.py --ignore=tests/ui/test_recovery_flow.py --ignore=tests/ui/test_journal_dialogs.py --ignore=tests/ui/test_live_tuning_dialog.py --ignore=tests/ui/geometry --ignore=tests/ui/test_qt_layout_baseline.py --ignore-glob='*test_dialog_layout*.py' --ignore=tests/ui/test_yagi_dialog_layout.py --ignore=tests/ui/test_flower_pot_dialog.py --ignore=tests/ui/test_tool_dialog_layout.py --ignore=tests/ui/test_ux68_layout_matrix.py -q
+          # Keep the remaining general UI batch bounded: at most 8 files per
+          # fresh process. This prevents one offscreen Qt stall from taking
+          # down hundreds of unrelated UI tests.
+          ui_files=()
+          for file in tests/ui/test_*.py; do
+            case "$file" in
+              tests/ui/test_results_view.py|tests/ui/test_main_window_*.py|tests/ui/test_font_scaling.py|tests/ui/test_preferences.py|tests/ui/test_recovery_flow.py|tests/ui/test_journal_dialogs.py|tests/ui/test_live_tuning_dialog.py|tests/ui/test_qt_layout_baseline.py|tests/ui/test_dialog_layout*.py|tests/ui/test_yagi_dialog_layout.py|tests/ui/test_flower_pot_dialog.py|tests/ui/test_tool_dialog_layout.py|tests/ui/test_ux68_layout_matrix.py)
+                continue ;;
+            esac
+            ui_files+=("$file")
+          done
+          index=0
+          while (( index < ${#ui_files[@]} )); do
+            timeout 240s uv run pytest "${ui_files[@]:index:8}" -q
+            index=$((index + 8))
+          done
           timeout 600s uv run pytest tests/acceptance tests/integration tests/unit -q
 
   tests-windows-311-non-ui:
