@@ -1,7 +1,7 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-18
-**Status:** active product roadmap after the 0.28.0 release. PF3 is closed;
+**Updated:** 2026-12-21
+**Status:** active product roadmap after the 0.28.1 release. PF3 is closed;
 the trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
 tracks are closed as narrowed. New-family work is paused for two release cycles
 behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
@@ -64,6 +64,11 @@ comparator and C for the product geometry/optimizer, no measured gamma
 reference or accuracy claim, and the equivalent L/Pi/T network as the product
 path. See
 [`archive/releases/RELEASE_QA_0.28.0.md`](archive/releases/RELEASE_QA_0.28.0.md).
+`0.28.1` is prepared 2026-12-21 at schema 86 with Windows CI UI batch
+hardening and the refreshed mutation survivor gate; no product behavior,
+schema, container, solver, report-format, dependency, or numerical-reference
+change. See
+[`archive/releases/RELEASE_QA_0.28.1.md`](archive/releases/RELEASE_QA_0.28.1.md).
 The
 1.0 Confidence and
 1.1 Station waves are complete as narrowed (DL1/DL2 done, DL5 narrowed); 1.2
@@ -767,7 +772,13 @@ Release track:
 1. `v0.1.0` through `v0.28.0` are published with SHA-256-verified artifacts;
    see [`CHANGELOG.md`](../CHANGELOG.md) and the archived release QA records in
    [`archive/releases/`](archive/releases/).
-2. `v0.28.0` was published 2026-12-18 with the Yagi gamma-match track GM1–GM6
+2. `v0.28.1` is prepared 2026-12-21 with Windows CI UI batch hardening and the
+   refreshed mutation survivor gate at schema 86 (no product behavior, schema,
+   container, solver, report-format, dependency, or numerical-reference
+   change; release-preparation full gate green and local wheel/sdist smoke
+   passed); see
+   [`archive/releases/RELEASE_QA_0.28.1.md`](archive/releases/RELEASE_QA_0.28.1.md).
+   `v0.28.0` was published 2026-12-18 with the Yagi gamma-match track GM1–GM6
    at schema 86 (experimental MoMWire-only full-wave option, equivalent L/Pi/T
    network as product path, evidence B/C, no measured gamma reference or
    accuracy claim, offscreen EN/ES × light/dark × 125%/150% QA, full gate
@@ -794,7 +805,7 @@ Release track:
    1 skipped. `v0.22.0` shipped CW1 Cobweb. PF4, FD1–FD5, UX81, AQ1–AQ9, and
    UX74–UX80 are closed. The freeze is closed; CW0, CW1 Cobweb, and the AQ10
    decision are done (bounded per-layer registries). There is no committed
-   release date after 0.28.0.
+   release date after 0.28.1; `0.28.1` is prepared and awaiting CI/tag.
 3. Add GPG/Authenticode signing in a later release if required.
 
 Validation track:

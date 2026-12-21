@@ -1,8 +1,8 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-18
-**Status:** active execution queue after the 0.28.0 release and the 2026-12-14
-QA audit. PF3, PF4, UX73,
+**Date:** 2026-12-21
+**Status:** active execution queue after the 0.28.0 release, 0.28.1 release
+preparation, and the 2026-12-14 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
 2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
 coverage precision/ratchet, docs/meta-guards); **QG2 is done 2026-12-14**
