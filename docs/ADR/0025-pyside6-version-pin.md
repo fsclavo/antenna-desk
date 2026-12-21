@@ -131,8 +131,10 @@ writer still keeps the recovery runner active while it writes metadata and its
 slower. The test now waits for the payload, metadata file, and a not-running
 recovery writer before constructing the restored window or closing. This
 removes the concurrent-worker window without skipping coverage; the recovery
-flow still constructs and restores the real `MainWindow`. Verification requires
-repeated Windows CI runs after the change.
+flow still constructs and restores the real `MainWindow`. The critical test
+passed 20/20 local repetitions, and Windows CI run
+`50890075713` on commit `06ef393e` passed three full attempts: Windows 3.12 and
+3.13 UI jobs were green in all three attempts (six Windows UI runs total).
 
 It is not yet known whether this test race is the sole cause of the underlying
 Windows offscreen Qt stall; isolation batches remain the containment, and an
