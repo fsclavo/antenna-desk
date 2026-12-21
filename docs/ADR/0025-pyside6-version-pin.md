@@ -141,6 +141,20 @@ Windows offscreen Qt stall; isolation batches remain the containment, and an
 upstream Qt/PySide6 defect is still possible. Do not treat a retry or a skip as
 a fix.
 
+## Windows 3.12/3.13 lazy-compaction quarantine removed (2026-12-21)
+
+Issue #11 quarantined
+`tests/ui/test_main_window_project.py::test_compaction_with_a_lazy_session_does_not_materialize`
+on Windows after the 2026-12-11 hang in Windows 3.13 run `48859455978` and
+the Windows 3.12 batch timeout in run `48906730167`, both predating the
+per-test timeout and faulthandler guard. The test now runs on every platform
+with an explicit 60 s per-test timeout;
+`test_lazy_compaction_parity_without_project_io_workers` remains as direct
+lazy-session compaction/retained-run coverage without project-I/O workers.
+Windows CI run `50910538336` on branch commit `52d4830a` passed Windows 3.12
+and 3.13, so the issue #11 quarantine is closed. No product behavior, schema,
+solver, or numerical-reference change.
+
 ## Alternatives considered
 
 | Alternative | Reason for rejection |

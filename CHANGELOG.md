@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Windows lazy-compaction quarantine removed (2026-12-21).** Removed the
+  Windows-only skip from `test_compaction_with_a_lazy_session_does_not_materialize`,
+  added an explicit 60 s per-test timeout, and updated the quality-gate
+  meta-guards and docs. Issue #11 is closed after Windows 3.12 and 3.13 CI
+  passed on the unquarantined test; test-only change with no product behavior,
+  schema, container, solver, report-format, dependency, or numerical-reference
+  change.
 - **Windows recovery-flow offscreen stall mitigation (2026-12-21).** Waited
   for the complete recovery metadata and a joined background autosave writer
   before constructing the restored `MainWindow` or closing in

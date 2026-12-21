@@ -13,6 +13,15 @@
 
 ## Where we are
 
+- **Windows lazy-compaction quarantine is removed 2026-12-21.** The issue #11
+  test `test_compaction_with_a_lazy_session_does_not_materialize` now runs on
+  every platform with an explicit 60 s per-test timeout, while the non-worker
+  parity test remains as direct state-transition coverage. Windows CI run
+  `50910538336` on branch commit `52d4830a` passed Windows 3.12 and 3.13;
+  issue #11 is closed. Test-only change; no product behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference change.
+  See [`ADR/0025`](ADR/0025-pyside6-version-pin.md) and
+  [`QUALITY_GATES.md`](QUALITY_GATES.md#timeouts-and-quarantine).
 - **Windows recovery-flow flake mitigation is done 2026-12-21.** Waited for
   the complete recovery metadata and joined background autosave writer before
   constructing the restored `MainWindow` or closing in
