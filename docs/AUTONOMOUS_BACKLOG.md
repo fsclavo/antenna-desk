@@ -1,8 +1,8 @@
 # Autonomous execution backlog
 
 **Date:** 2026-12-21
-**Status:** active execution queue after the 0.28.0 release, 0.28.1 release
-preparation, and the 2026-12-14 QA audit. PF3, PF4, UX73,
+**Status:** active execution queue after the 0.28.1 release and the 2026-12-14
+QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
 2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
 coverage precision/ratchet, docs/meta-guards); **QG2 is done 2026-12-14**
@@ -27,7 +27,10 @@ The six-family wave is bounded and does not reopen open-ended catalog
 expansion. GM1–GM6 were
 registered 2026-12-11 as a conditional Yagi gamma-match evaluation and are
 complete/closed 2026-12-18; the equivalent L/Pi/T network remains the product
-path and GM1 did not preempt AQ10.
+path and GM1 did not preempt AQ10. `0.28.1` was published 2026-12-21 with
+Windows CI UI batch hardening and the refreshed mutation survivor gate (no
+product behavior, schema, container, solver, report-format, dependency, or
+numerical-reference change).
 
 This is the only active execution queue. It contains shippable items,
 dependencies, blockers, acceptance criteria, and the current test baseline.

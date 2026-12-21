@@ -2,11 +2,11 @@
 
 - **Version:** `0.28.1`
 - **Date prepared:** 2026-12-21
-- **Date published:** pending
-- **Tag:** `v0.28.1` (pending)
-- **Release:** pending
-- **Workflow:** pending
-- **Status:** prepared 2026-12-21
+- **Date published:** 2026-12-21
+- **Tag:** `v0.28.1`
+- **Release:** <https://github.com/fsclavo/antenna-desk/releases/tag/v0.28.1>
+- **Workflow:** <https://github.com/fsclavo/antenna-desk/actions/runs/50871262958>
+- **Status:** published 2026-12-21
 - **Schema:** 86
 - **Container:** 2
 - **Previous release:** `0.28.0` (2026-12-18)
@@ -71,10 +71,14 @@
   installation; gamma evidence remains B/C with no measured gamma reference.
 - GPG/Authenticode signing remains optional and deferred; published artifacts
   are unsigned with SHA-256 checksums.
-- The QG1 20-run stability window remains owner CI observation; the tag
-  workflow's release preflight still enforces every required check.
-- `0.28.1` is prepared but not tagged until the pushed release commit has green
-  required checks and the release preflight passes.
+- The QG1 20-run stability window remains owner CI observation; Windows
+  offscreen recovery-flow tests can still sporadically stall during main-window
+  construction, now bounded to their own 180 s batch, and the tag workflow's
+  release preflight still enforces every required check.
+- Required CI run `50866087831` on release commit `e91d36b5` failed once in
+  `Tests (windows-latest, Python 3.13)` with an offscreen timeout in
+  `tests/ui/test_recovery_flow.py`; the failed job was rerun and passed without
+  code changes, and the Package run `50866087819` passed.
 
 ## Local pre-tag packaging
 
@@ -86,10 +90,37 @@
   timeout (`124`).
 - [x] `antennadesk-0.28.1.tar.gz`
   (`49007f49888fa6a27f30209265ed01b3429731276d103cf84def84dd86ee244c`).
-- [ ] Native AppImage, Debian, and Windows packages from the tag workflow.
-- [ ] Tag `v0.28.1` and verify published assets/checksums after CI is green.
+- [x] Native AppImage, Debian, and Windows packages from the tag workflow.
+- [x] Tag `v0.28.1` and verify published assets/checksums after CI is green.
 
-## Publication verification
+## Publication verification (2026-12-21)
 
-Pending tag, release workflow, published asset checksums, and clean-venv
-installation from the published wheel.
+The release workflow
+[`50871262958`](https://github.com/fsclavo/antenna-desk/actions/runs/50871262958)
+completed green for tag `v0.28.1` on commit `e91d36b5` and published 12 assets
+(six packages plus six `.sha256` files); the release is public
+(`isDraft=false`, `isPrerelease=false`). The release preflight passed for
+`e91d36b5`, all six published package checksums verified locally, and a clean
+Python 3.12 virtual environment installed from the published wheel reported
+`0.28.1` for the import, `python -m antennadesk --version`, and
+`python -m antennadesk.ui.app --version`; `--check-solver` reported the local
+`nec2c`, and the offscreen GUI launch timed out as expected (`124`). The
+workflow's AppImage, Debian, and Windows frozen/installer smoke tests passed.
+
+| Asset | SHA-256 |
+|---|---|
+| `antennadesk-0.28.1-py3-none-any.whl` | `39360ea8eaf68053b5e27865eeff589b82663d9358d3973268d6ae97e049618f` |
+| `antennadesk-0.28.1.tar.gz` | `70cbfaad226150f76bde40c1581f8986d6f6b4d69d535b80262ce8f4c3180ab7` |
+| `AntennaDesk-0.28.1-x86_64.AppImage` | `cc44da6ddd56e7c01886198e0453119443c2ae2ce0448fd47b401a1612a44550` |
+| `antennadesk_0.28.1_amd64.deb` | `2076930e4d1bcd84d024df7ed09f26d438f437f1ddfe50e3e7d6478126ad5f2b` |
+| `AntennaDesk-0.28.1-windows-x86_64.zip` | `0403ed4b27eac0ec3d54216a472248b6d6d4c709e2433114ca6ee566a50047b2` |
+| `AntennaDesk-0.28.1-windows-x86_64-setup.exe` | `94051bf82668e44594ec8039046b5e951af26b155464079ef801aae4e569d746` |
+
+- [x] Tag `v0.28.1` and run the release workflow.
+- [x] Release is public (`isDraft=false`, `isPrerelease=false`) with 12 assets.
+- [x] Download and verify the published wheel/sdist and package checksums.
+- [x] Install the published wheel in a clean venv; import and `--version`
+  report `0.28.1`.
+- [x] The workflow's AppImage, Debian, and Windows frozen/installer smoke tests
+  passed.
+- [x] Record the published asset checksums in this file.
