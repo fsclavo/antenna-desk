@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import sys
 import time
 from datetime import timedelta
 from pathlib import Path
@@ -983,13 +982,7 @@ def test_save_design_only_action_drops_runs_and_optimizations(
     window._dirty = False
 
 
-@pytest.mark.skipif(
-    sys.platform == "win32",
-    reason=(
-        "Windows offscreen nested project-I/O loops hang in this scenario; "
-        "tracked in https://github.com/fsclavo/antenna-desk/issues/11"
-    ),
-)
+@pytest.mark.timeout(60)
 def test_compaction_with_a_lazy_session_does_not_materialize(
     window: MainWindow,
     qtbot: QtBot,
@@ -1047,7 +1040,7 @@ def test_lazy_compaction_parity_without_project_io_workers(
     sample_project: Project,
     tmp_path: Path,
 ) -> None:
-    """Non-hanging Windows parity for the quarantined lazy-compaction test."""
+    """Direct lazy-compaction parity without project-I/O workers."""
 
     del qtbot
     project = sample_project

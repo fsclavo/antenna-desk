@@ -185,12 +185,13 @@ def test_pytest_timeout_and_faulthandler_configuration() -> None:
     assert "pytest.mark.timeout(" in text
 
 
-def test_windows_lazy_compaction_hang_is_quarantined_with_tracked_issue() -> None:
+def test_windows_lazy_compaction_regression_runs_everywhere_with_bounded_timeout() -> None:
     text = (ROOT / "tests" / "ui" / "test_main_window_project.py").read_text(encoding="utf-8")
 
-    assert 'sys.platform == "win32"' in text
-    assert "https://github.com/fsclavo/antenna-desk/issues/11" in text
-    assert "test_compaction_with_a_lazy_session_does_not_materialize" in text
+    assert 'sys.platform == "win32"' not in text
+    assert "issues/11" not in text
+    assert "def test_compaction_with_a_lazy_session_does_not_materialize(" in text
+    assert "@pytest.mark.timeout(60)" in text
     assert "test_lazy_compaction_parity_without_project_io_workers" in text
 
 
@@ -359,7 +360,7 @@ def test_quality_gates_document_matches_the_workflows() -> None:
     assert "faulthandler" in document
     assert "NEC2C=" in document
     assert "--precision=2" in document
-    assert "issues/11" in document
+    assert "test_compaction_with_a_lazy_session_does_not_materialize" in document
     assert "release-preflight" in document
     assert "ANTENNADESK_REQUIRE_SOLVER=1" in document
     ci_text = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")

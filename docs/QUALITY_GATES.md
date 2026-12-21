@@ -116,13 +116,11 @@ Tests must not bypass this preflight for a normal release.
   `MainWindow` or tearing down; the 0.28.0/0.28.1 Windows offscreen stalls
   happened while that writer was still active during Qt widget construction.
 - `tests/ui/test_main_window_project.py::test_compaction_with_a_lazy_session_does_not_materialize`
-  is quarantined on Windows with a visible skip reason pointing at
-  [issue #11](https://github.com/fsclavo/antenna-desk/issues/11). The smaller
-  non-hanging parity test
-  `test_lazy_compaction_parity_without_project_io_workers` covers the
-  lazy-session compaction state transition and retained-run save without the
-  Windows offscreen nested-loop hang. Do not hide the rest of the Windows UI
-  suite.
+  runs on every platform with an explicit 60 s per-test timeout. Issue #11
+  removed the Windows quarantine; the smaller
+  `test_lazy_compaction_parity_without_project_io_workers` remains as direct
+  lazy-session compaction/retained-run coverage without project-I/O workers.
+  Do not hide the rest of the Windows UI suite.
 
 ## Coverage gate
 
