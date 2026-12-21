@@ -106,16 +106,16 @@ def test_mutation_allowlist_contains_documented_survivors() -> None:
     text = ALLOWLIST.read_text(encoding="utf-8")
     excluded = module.load_excluded_mutants(ALLOWLIST)
 
-    assert "Message, name, and typing-only mutants (89)" in text
+    assert "Message, name, and typing-only mutants (104)" in text
     assert "Equivalent mutants (2)" in text
     assert "Defensive guards (3)" in text
-    assert len(excluded) == 94
+    assert len(excluded) == 109
     assert all(name.startswith("antennadesk.domain.") for name in excluded)
     assert all("__mutmut_" in name for name in excluded)
     non_comment = [
         line for line in text.splitlines() if line.strip() and not line.strip().startswith("#")
     ]
-    assert len(non_comment) == 94
+    assert len(non_comment) == 109
 
 
 def test_mutation_results_validator_accepts_scored_artifact(
@@ -202,6 +202,15 @@ def test_mutation_results_validator_rejects_stale_allowlist_entry(
     assert "absent from the artifact" in error
     assert "x_removed__mutmut_1" in error
 
+    killed_allowlist = _allowlist(
+        tmp_path,
+        "antennadesk.domain.design.formulas.x_half__mutmut_1",
+    )
+    assert module.main(["--allowlist", str(killed_allowlist), str(artifact)]) == 1
+    error = capsys.readouterr().err
+    assert "are not survivors" in error
+    assert "x_half__mutmut_1: killed" in error
+
 
 def test_mutation_results_validator_rejects_empty_and_not_checked(
     tmp_path: Path,
@@ -249,6 +258,10 @@ def test_mutation_docs_record_the_ci_window_and_enforced_threshold() -> None:
     assert "523" in section
     assert "429" in section
     assert "94" in section
+    assert "562" in section
+    assert "453" in section
+    assert "109" in section
+    assert "104" in section
     assert "not checked" in section
     assert "QG2" in section
     assert "no:pytest-qt" in section
@@ -263,3 +276,5 @@ def test_mutation_docs_record_the_ci_window_and_enforced_threshold() -> None:
     assert "mutation_excluded_mutants.txt" in mutation
     assert "100%" in mutation
     assert "enforces" in mutation
+    assert "109" in mutation
+    assert "562" in mutation

@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Mutation survivor refresh (2026-12-21).** Added boundary and
+  normalization tests for `DesignIntent.trapped_vertical_bands_hz` (1/5 band
+  counts, non-positive/duplicate bands, sorted float tuples). Re-audited the
+  mutation allowlist after CW4–CW6 added `DesignIntent` fields and shifted
+  positional mutant ids: the current 109 documented non-behavioral survivors
+  are 104 message/name/typing-only, 2 equivalent, and 3 defensive guards, with
+  a fresh local baseline of 562 total, 453 killed, 109 survived, 0 not
+  checked, and 100.00% behavioral score. `scripts/check_mutation_results.py`
+  now also rejects allowlist entries that are not survivors in the artifact.
+  No production code, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Windows CI UI test batch hardening (2026-12-21).** Moved
   `tests/ui/test_recovery_flow.py` into its own 180 s CI batch, ran each
   `tests/ui/test_main_window_*.py` file in its own 180 s process, and split the

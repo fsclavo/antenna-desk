@@ -811,6 +811,27 @@ raw score remains 82.03% (429/523) and is reported for trend visibility only.
 QA3 is closed; the mutation job remains a weekly trend/gate signal outside the
 pull-request gate.
 
+**Survivor refresh (2026-12-21).** After CW4–CW6 added the terminated-loop,
+trapped-vertical, and eggbeater/turnstile fields to
+`domain/design/intent.py`, the weekly `Mutation` run on `main` failed with 36
+unexplained survivors (562 total, 451 killed, 111 survived, behavioral score
+92.31%). Two were real test gaps in `DesignIntent`: no test exercised
+rejection of five bands, and no test asserted sorted normalization of
+`trapped_vertical_bands_hz`. Added boundary tests for 1/5 band counts,
+non-positive and duplicate bands, and deterministic sorted-float
+normalization. The remaining 34 were message/`name`-only mutants on the newly
+added validation checks. Re-audited the complete allowlist after the source
+shift: 19 old entries now pointed to killed mutants and were removed, and the
+current **109** documented non-behavioral survivors are 104
+message/name/typing-only, 2 equivalent, and 3 defensive guards. Fresh local
+baseline (`rm -rf mutants .mutmut-cache`, `uv run mutmut run --max-children
+4`, Linux Python 3.12): **562 total, 453 killed, 109 survived, 0 not
+checked**; behavioral score 100.00%, raw score 80.60%.
+`scripts/check_mutation_results.py` now also rejects allowlist entries whose
+artifact status is not `survived`, so a source shift cannot silently leave
+killed entries in the allowlist. No production code changed; the 523/429/94
+QG2 table above remains the historical baseline.
+
 ## Known limitations
 
 - Relative permeability is not emitted to NEC. Conductor conductivity is

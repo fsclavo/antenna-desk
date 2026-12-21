@@ -57,6 +57,19 @@ def _intent(**overrides: object) -> DesignIntent:
         {"highest_frequency_hz": 0.0},
         {"highest_frequency_hz": FREQUENCY_HZ},
         {"highest_frequency_hz": FREQUENCY_HZ - 1.0},
+        {"trapped_vertical_bands_hz": (7_100_000.0,)},
+        {
+            "trapped_vertical_bands_hz": (
+                7_100_000.0,
+                14_200_000.0,
+                21_200_000.0,
+                28_500_000.0,
+                50_000_000.0,
+            )
+        },
+        {"trapped_vertical_bands_hz": (0.0, 14_200_000.0)},
+        {"trapped_vertical_bands_hz": (7_100_000.0, -1.0)},
+        {"trapped_vertical_bands_hz": (7_100_000.0, 7_100_000.0)},
         {"azimuth_deg": math.nan},
         {"azimuth_deg": math.inf},
     ],
@@ -102,3 +115,16 @@ def test_normalizes_string_enums_and_fan_bands() -> None:
     assert intent.loop_shape.sides == 3
     assert intent.vertical_form is VerticalForm.HALF_WAVE
     assert intent.fan_bands_hz == (7_100_000.0, 14_100_000.0)
+
+
+def test_normalizes_trapped_vertical_bands_to_sorted_floats() -> None:
+    intent = _intent(
+        trapped_vertical_bands_hz=(21_200_000, 7_100_000, 14_200_000),
+    )
+
+    assert intent.trapped_vertical_bands_hz == (
+        7_100_000.0,
+        14_200_000.0,
+        21_200_000.0,
+    )
+    assert all(isinstance(value, float) for value in intent.trapped_vertical_bands_hz)

@@ -174,6 +174,14 @@ def validate_results(
         errors.append(
             f"allowlist contains {len(stale)} mutant(s) absent from the artifact: {sample}"
         )
+    non_survivors = sorted(
+        name for name in excluded_set & statuses.keys() if statuses[name] != "survived"
+    )
+    if non_survivors:
+        sample = ", ".join(f"{name}: {statuses[name]}" for name in non_survivors[:3])
+        errors.append(
+            f"allowlist contains {len(non_survivors)} mutant(s) that are not survivors: {sample}"
+        )
 
     score = compute_behavioral_score(results, excluded_set)
     if results.total and score.total == 0:

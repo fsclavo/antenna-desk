@@ -5,8 +5,13 @@
 # mutation score (QG2 / QA3). Mutant identifiers are exact names emitted by
 # `mutmut results --all 1`. Any survivor not listed here is a behavioral
 # survivor and fails the weekly job.
+#
+# Re-audited 2026-12-21 after CW4-CW6 added the terminated-loop, trapped-
+# vertical, and eggbeater/turnstile fields to DesignIntent. The identifiers
+# are positional within the current source, so re-audit this list whenever a
+# mutated module changes.
 
-# Message, name, and typing-only mutants (89): exception text, diagnostic
+# Message, name, and typing-only mutants (104): exception text, diagnostic
 # `name`/label, or a runtime no-op `typing.cast` target. Tests deliberately do
 # not assert exact messages.
 antennadesk.domain.antennas.dipole.xǁDipoleParametersǁ__post_init____mutmut_11
@@ -47,32 +52,46 @@ antennadesk.domain.design.frequency_scale.x_scaled_to_frequency__mutmut_4
 antennadesk.domain.design.frequency_scale.x_scaled_to_frequency__mutmut_45
 antennadesk.domain.design.frequency_scale.x_scaled_to_frequency__mutmut_8
 antennadesk.domain.design.frequency_scale.x_scaled_to_frequency__mutmut_9
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_101
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_102
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_105
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_106
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_107
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_11
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_110
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_113
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_114
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_117
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_118
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_119
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_12
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_121
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_122
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_125
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_126
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_127
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_130
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_133
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_134
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_137
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_135
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_138
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_14
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_140
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_141
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_143
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_144
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_142
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_145
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_148
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_149
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_150
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_151
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_152
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_153
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_162
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_163
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_164
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_166
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_169
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_17
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_170
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_172
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_173
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_174
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_18
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_187
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_188
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_189
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_2
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_20
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_23
@@ -80,24 +99,25 @@ antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_24
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_26
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_27
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_28
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_30
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_31
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_32
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_34
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_35
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_36
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_5
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_6
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_70
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_71
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_72
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_78
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_79
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_8
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_80
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_83
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_86
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_87
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_90
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_93
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_88
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_91
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_94
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_97
+antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_95
 antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_98
-antennadesk.domain.design.intent.xǁDesignIntentǁ__post_init____mutmut_99
 
 # Equivalent mutants (2): redundant non-negative height guard and an extra
 # sag sample never consumed by the sag wire loop.

@@ -67,7 +67,12 @@ that the required solver/coverage checks are still in the manifest.
   523/429/94 with 0 `not checked` and byte-identical artifacts. The job now
   enforces a 100% behavioral mutation-score floor after excluding the 94
   documented non-behavioral survivors listed in
-  `scripts/mutation_excluded_mutants.txt`; QA3 is closed.
+  `scripts/mutation_excluded_mutants.txt`; QA3 is closed. A 2026-12-21
+  refresh after CW4–CW6 added `DesignIntent` fields updated the allowlist to
+  109 documented non-behavioral survivors (104 message/name/typing-only, 2
+  equivalent, 3 defensive guards) with a 562/453/109 baseline, 0 `not
+  checked`, and a 100.00% behavioral score; the validator also rejects
+  allowlist entries that are not `survived` in the artifact.
 
 No other job may use `continue-on-error`; the meta-guard enforces this exact
 allowlist. The Package workflow builds and smoke-tests wheel/sdist artifacts
