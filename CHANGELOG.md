@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Windows CI recovery-flow test isolation (2026-12-21).** Moved
+  `tests/ui/test_recovery_flow.py` into its own 180 s CI batch and excluded it
+  from the general UI batch after a Windows 3.12 offscreen timeout during the
+  0.28.0 release-preparation run. Added a quality-gate meta-guard and
+  documented the bounded batch in `QUALITY_GATES.md`; the tests still run on
+  every platform with no behavior change.
+
 ## [0.28.0] - 2026-12-18
 
 ### Added

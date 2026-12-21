@@ -194,6 +194,20 @@ def test_windows_lazy_compaction_hang_is_quarantined_with_tracked_issue() -> Non
     assert "test_lazy_compaction_parity_without_project_io_workers" in text
 
 
+def test_recovery_flow_runs_in_its_own_bounded_ui_batch() -> None:
+    block = _jobs(WORKFLOWS / "ci.yml")["tests"]
+    isolated = "timeout 180s uv run pytest tests/ui/test_recovery_flow.py -q"
+    general = next(
+        line
+        for line in block.splitlines()
+        if "uv run pytest tests/ui --ignore=tests/ui/test_results_view.py" in line
+    )
+
+    assert isolated in block
+    assert "--ignore=tests/ui/test_recovery_flow.py" in general
+    assert block.index(isolated) < block.index(general)
+
+
 def test_required_checks_script_loads_and_classifies_checks() -> None:
     module = _load_script_module("check_required_checks", "scripts/check_required_checks.py")
     required = module.load_required_checks(REQUIRED_CHECKS_FILE)
