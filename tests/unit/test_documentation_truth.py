@@ -6,9 +6,11 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 from antennadesk import __version__
+from antennadesk.domain.design.evidence import EVIDENCE
 from antennadesk.persistence.constants import CONTAINER_VERSION, SCHEMA_VERSION
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -140,6 +142,12 @@ def test_schema_documents_name_the_current_version() -> None:
     assert f"Schema version {SCHEMA_VERSION} is" in architecture
     assert f"Current version: `{SCHEMA_VERSION}`" in domain
     assert f"writes version {SCHEMA_VERSION}" in domain
+    normalized_domain = " ".join(domain.split())
+    assert (
+        f"container version {CONTAINER_VERSION}, schema version {SCHEMA_VERSION}"
+        in normalized_domain
+    )
+    assert "container version 1, schema version 63" not in normalized_domain
     assert f"current development schema is `{SCHEMA_VERSION}`" in readme
     assert f"**Development schema:** `{SCHEMA_VERSION}`" in status
     assert f"Schema: **{SCHEMA_VERSION}**" in backlog
@@ -176,10 +184,13 @@ def test_architecture_current_format_has_no_stale_version_claims() -> None:
 
 def test_roadmap_header_matches_the_current_release() -> None:
     roadmap = _read(DOCS / "ROADMAP.md")
+    normalized = " ".join(roadmap.split())
 
     assert f"after the {__version__} release" in roadmap
     assert "PF3 is closed" in roadmap
     assert "PF3 pattern-level lazy loading (planned 2026-12-09)" not in roadmap
+    assert "architecture-quality track is closed" in normalized
+    assert "architecture-quality track lands" not in normalized
 
 
 def test_changelog_does_not_repeat_unreleased_entries_in_release_sections() -> None:
@@ -224,6 +235,45 @@ def test_docs_index_lists_every_adr_without_dead_entries() -> None:
 
     assert not current - linked, f"unindexed ADRs: {sorted(current - linked)}"
     assert not linked - current, f"dead ADR index entries: {sorted(linked - current)}"
+
+
+def test_readme_status_matches_published_state_and_version() -> None:
+    block = _current_state_block()
+    readme = _read(README)
+    prepared = f"**`{__version__}` prepared**" in block
+
+    if prepared:
+        assert f"`{__version__}` is prepared" in readme
+        assert f"Latest published release: `{__version__}`" not in readme
+    else:
+        assert f"Latest published release: `{__version__}`" in readme
+        assert f"`{__version__}` is prepared" not in readme
+
+
+def test_evidence_audit_summary_matches_registry() -> None:
+    counts = Counter(entry.level.value for entry in EVIDENCE.values())
+    text = _read(DOCS / "EVIDENCE_AUDIT.md")
+
+    assert f"**A, reference-backed:** {counts['A']} templates." in text
+    assert f"**B, published/heuristic:** {counts['B']} templates." in text
+    assert f"**C, experimental:** {counts['C']} templates" in text
+    assert "Planned post-freeze families" not in text
+    assert "Planned post-freeze estimators" not in _read(DOCS / "ANTENNA_DESIGN_ESTIMATORS.md")
+    assert "over 1,600 tests" not in _read(DOCS / "VALIDATION_PLAN.md")
+
+
+def test_momwire_docs_record_completed_windows_verification() -> None:
+    assert "Windows verification pending" not in _read(DOCS / "MW4_LIFECYCLE.md")
+    assert "console visual check pending" not in _read(DOCS / "MOMWIRE_BUNDLE.md")
+    assert "Windows console | **pending**" not in _read(DOCS / "MW7_EXPERIMENTAL_REVIEW.md")
+    assert "visual console-hidden check remains pending" not in _read(DOCS / "MOMWIRE_ADAPTER.md")
+
+
+def test_architecture_review_is_archived() -> None:
+    assert not (DOCS / "ARCHITECTURE_REVIEW_2026-12-10.md").exists()
+    assert (DOCS / "archive" / "reviews" / "ARCHITECTURE_REVIEW_2026-12-10.md").is_file()
+    index = _read(DOCS / "README.md")
+    assert "archive/reviews/ARCHITECTURE_REVIEW_2026-12-10.md" in index
 
 
 def test_example_project_is_a_current_container() -> None:

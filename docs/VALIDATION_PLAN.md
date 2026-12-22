@@ -665,11 +665,13 @@ Phase 6 adds tests for:
 - Native packaging inputs, `--version`/`--check-solver` CLI behavior, and
   bundled-solver precedence in the executable locator.
 
-The suite currently has over 1,600 tests, over 110 of which require the solver. Solver
-integration tests skip when no `nec2c` executable is available; the test suite
-auto-detects `spikes/phase0/build/nec2c` when `NEC2C` is not set. All tests run
-on Python 3.11, 3.12, and 3.13 on Linux and Windows through GitHub Actions. UI
-tests run offscreen and do not require a display.
+The suite spans thousands of tests across the domain, application, adapter,
+reporting, and UI layers; see [`STATUS.md`](STATUS.md) for the current test
+baseline and solver-marked count. Solver integration tests skip when no
+`nec2c` executable is available; the test suite auto-detects
+`spikes/phase0/build/nec2c` when `NEC2C` is not set. All tests run on Python
+3.11, 3.12, and 3.13 on Linux and Windows through GitHub Actions. UI tests run
+offscreen and do not require a display.
 
 Reproducible adapter check:
 

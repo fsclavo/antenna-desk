@@ -2,8 +2,9 @@
 
 ## Before you start
 
-The Linux AppImage, Debian package, and Windows zip include `nec2c` and their
-own Python runtime. The instructions below build and run from source.
+The Linux AppImage, Debian package, Windows installer, and Windows zip include
+`nec2c` and their own Python runtime. The instructions below build and run from
+source.
 
 AntennaDesk uses the external `nec2c` engine. Build it once from the
 repository:

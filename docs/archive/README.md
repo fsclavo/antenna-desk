@@ -14,6 +14,12 @@ current state; they are not the current source of truth.
 - [`releases/`](releases/) — release QA records from 0.4.0 through 0.28.1.
   Each record describes the checks and artifacts at that release.
 
+### Reviews
+
+- [`reviews/ARCHITECTURE_REVIEW_2026-12-10.md`](reviews/ARCHITECTURE_REVIEW_2026-12-10.md)
+  — historical read-only architecture review that opened the closed AQ1–AQ10
+  quality track.
+
 ### Quality assurance
 
 - [`qa/QA_STRATEGY_2026-11-04.md`](qa/QA_STRATEGY_2026-11-04.md) — historical

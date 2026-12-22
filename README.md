@@ -9,16 +9,15 @@ Desktop application for designing, simulating, and building antennas for
 amateur radio. Local-first, Linux and Windows, powered by a NEC-2
 electromagnetic engine.
 
-**Status:** pre-1.0. `0.28.1` is prepared (2026-12-21) with Windows CI UI
-batch hardening and the refreshed mutation survivor gate (no product behavior,
-schema, solver, or numerical-reference change); `0.28.0` remains the latest
-published release (2026-12-18, schema 86) with the experimental Yagi
+**Status:** pre-1.0. Latest published release: `0.28.1` (2026-12-21, schema
+86) with Windows CI UI batch hardening and the refreshed mutation survivor
+gate (no product behavior, schema, solver, or numerical-reference change). It
+follows `0.28.0` (2026-12-18, schema 86) with the experimental Yagi
 gamma-match track (MoMWire-only full-wave option, bounded optimizer, canonical
 scene/help/feed detail/reports, evidence B/C, no measured gamma reference) on
 top of `0.27.0`'s UX82 collapsible geometry panel (chevron, restore bar, View
-action and `Ctrl+Shift+G`,
-persisted visibility and height, and hidden-state exports), and 0.26.0's
-complete CW4–CW6 post-freeze wave:
+action and `Ctrl+Shift+G`, persisted visibility and height, and hidden-state
+exports), and 0.26.0's complete CW4–CW6 post-freeze wave:
 terminated receiving loops, trapped multiband vertical, and
 eggbeater/turnstile, 0.25.0's CW3 phased two-element beam, 0.24.0's CW2
 Quagi, and the quality gates QG1–QG3, report/units and screen-fit fixes UX83,
@@ -40,7 +39,8 @@ horizontal boom, plus optional folded driven elements and beta/hairpin
 matching stubs. The log-periodic array uses a straight-element τ/σ geometry and
 a transposed phase-line feed; its starting design is the published Cebik 10 m
 reference. Projects use a versioned ZIP container with schema 86, per-entry
-validation, deterministic writes, and no legacy reader. VNA CSV import
+validation, deterministic writes, explicit supported-schema migrations, and no
+gzip/plain-JSON reader. VNA CSV import
 and measured/simulated comparison are available. A source-backed materials
 reference covers wire, coax, ferrite, and insulators, and coax presets can
 initialize the project feed line. Portable project bundles move a project and

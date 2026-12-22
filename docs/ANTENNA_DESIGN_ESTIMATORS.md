@@ -907,7 +907,7 @@ Reference sources currently used:
    template without adding a free family selector.
 7. Update the user guide and changelog.
 
-## Planned post-freeze estimators
+## Post-freeze estimators
 
 The registered post-freeze catalog wave (CW1–CW6, with the CW0 reference
 dossier) has shipped estimators for Cobweb (CW1), Quagi (CW2), the phased

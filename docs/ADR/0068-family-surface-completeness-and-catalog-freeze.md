@@ -4,7 +4,7 @@
   **freeze exit declared 2026-12-12**
 - **Date:** 2026-12-10
 - **Supersedes:** none
-- **Related:** [`ARCHITECTURE_REVIEW_2026-12-10.md`](../ARCHITECTURE_REVIEW_2026-12-10.md),
+- **Related:** [`ARCHITECTURE_REVIEW_2026-12-10.md`](../archive/reviews/ARCHITECTURE_REVIEW_2026-12-10.md),
   [`AUTONOMOUS_BACKLOG.md`](../AUTONOMOUS_BACKLOG.md) §AQ1–AQ10,
   [`ARCHITECTURE.md`](../ARCHITECTURE.md), [`DOMAIN_MODEL.md`](../DOMAIN_MODEL.md),
   ADR-0012, ADR-0013, ADR-0026

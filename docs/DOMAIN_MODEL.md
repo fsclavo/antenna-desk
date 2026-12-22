@@ -1,10 +1,10 @@
 # Domain model
 
 This document describes the current domain. It covers the generated antenna
-families (dipoles, loops, verticals, Yagi, Moxon, fan dipole, inverted-V,
-inverted-L, end-fed, OCFD, J Pole/Slim Jim, Ringo, terminated K9AY/Flag/
-Pennant receiving loops, generic 2–4 band trapped verticals, and eggbeater/
-turnstile antennas), custom wires, one
+families (including dipoles, loops, verticals, Yagi, Moxon, fan dipole,
+inverted-V, inverted-L, end-fed, OCFD, J Pole/Slim Jim, Ringo, terminated
+K9AY/Flag/Pennant receiving loops, generic 2–4 band trapped verticals, and
+eggbeater/turnstile antennas), custom wires, one
 primary feed point with optional additional sources, basic ground models, loads,
 matching networks, feed lines, imported measurements, and persisted simulation
 runs.
@@ -1171,7 +1171,7 @@ and SWR at the target. The result is an explicit `TuningProposal` with
 ## Project file
 
 The native `.antennadesk` file is a versioned ZIP container (container version
-1, schema version 63). It is one portable file written atomically. The
+2, schema version 86). It is one portable file written atomically. The
 container separates the small project metadata from designs, runs, raw solver
 text, and optimization summaries:
 

@@ -1,6 +1,6 @@
 # Quality gates
 
-**Updated:** 2026-12-21
+**Updated:** 2026-12-22
 **Scope:** source of truth for required CI checks, advisory jobs, timeouts,
 the local gate, skip policy, coverage floors, and the release preflight.
 Product scope lives in [`ROADMAP.md`](ROADMAP.md); execution status lives in
@@ -207,8 +207,9 @@ the flag makes a skipped or deselected solver-marked test fail the gate.
   failure (see §Solver-required gate).
 - The Windows-only console-hiding check keeps its explicit skip reason; the
   Windows 3.11 job runs non-UI coverage by documented policy.
-- Platform-specific skips must state a reason; the Windows UI quarantine points
-  at issue #11 and keeps a parity test on Windows. Do not add broad platform
-  skips or hide an entire required suite.
+- Platform-specific skips must state a reason. The lazy-compaction regression
+  runs on every platform with a 60 s timeout, and the historical Windows UI
+  quarantine (issue #11) is closed. Do not add broad platform skips or hide an
+  entire required suite.
 - Do not use `continue-on-error` to hide a required job; only the advisory
   allowlist above is permitted.

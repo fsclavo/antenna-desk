@@ -1,12 +1,13 @@
 # AntennaDesk roadmap and backlog
 
-**Updated:** 2026-12-21
+**Updated:** 2026-12-22
 **Status:** active product roadmap after the 0.28.1 release. PF3 is closed;
 the trust, station, site, solver, parallel-worker, dialog-layout, and test-strength
-tracks are closed as narrowed. New-family work is paused for two release cycles
-behind the selective catalog freeze while the AQ1–AQ10 architecture-quality
-track lands; see [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md).
-The bounded post-freeze six-family wave is complete: CW1–CW6 are implemented.
+tracks are closed as narrowed. New-family work follows the selective catalog
+freeze and extract-on-touch rules in
+[`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md); the
+bounded post-freeze six-family wave CW1–CW6 is complete and the AQ1–AQ10
+architecture-quality track is closed.
 **Scope:** product direction, milestones, the ordered antenna expansion
 backlog, and the 1.0 trust/1.1 station/1.2 site tracks. The active execution
 queue is

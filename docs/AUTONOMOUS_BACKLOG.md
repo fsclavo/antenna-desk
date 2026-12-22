@@ -4,7 +4,8 @@
 **Status:** active execution queue after the 0.28.1 release and the 2026-12-14
 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
-2026-12-14** (required checks/release preflight, timeouts, Windows quarantine,
+2026-12-14** (required checks/release preflight, timeouts, Windows quarantine
+issue #11 since closed 2026-12-21,
 coverage precision/ratchet, docs/meta-guards); **QG2 is done 2026-12-14**
 (truthful mutation copy/job/artifact validator, three green CI runs, and the
 enforced 100% behavioral threshold; QA3 closed); **QG3 is implemented 2026-12-14**
@@ -332,7 +333,7 @@ measurement slice stays blocked.** They are independent of QG1–QG3. See
 §Visible product, data robustness, and scientific evidence track.
 
 AQ1–AQ10 are an architecture-quality track opened 2026-12-10 from
-[`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md) and
+[`archive/reviews/ARCHITECTURE_REVIEW_2026-12-10.md`](archive/reviews/ARCHITECTURE_REVIEW_2026-12-10.md) and
 recorded in [`ADR-0068`](ADR/0068-family-surface-completeness-and-catalog-freeze.md).
 The track pauses new antenna families for two release cycles (selective catalog
 freeze), removes the duplicated family dispatch in the main window, adds a
@@ -367,7 +368,7 @@ and [`archive/backlog-completed-2026-12-10.md`](archive/backlog-completed-2026-1
 | AQ8 | Dead-code cleanup and `EditDipoleLength` decision | S | AQ1 | **Done 2026-12-11; P2.** `EditDipoleLength` removed and its tests migrated to `UpdateDipoleDesign`; `OPTIMIZER_REASON_KEYS` is covered by a bilingual translation test; the custom-antenna radius no-op is simplified. Docs/tests updated. See §AQ8. |
 | AQ9 | ResultsView and reporting extract-on-touch | L | AQ4; AQ7; feature touch | **Done 2026-12-11; P3.** All visible result tabs plus the hidden Sources tab are extracted into dedicated widgets; `ResultsView` dropped from 3,439 to 659 lines. The folded-dipole summary/construction builders moved to `reporting/folded_dipole_reporting.py` with shared formatting. Other families use the same extract-on-touch pattern; no standalone reporting rewrite remains. See §AQ9. |
 | AQ10 | FamilyDescriptor decision and pilot | M–L | AQ1–AQ9 exit + pilot + release | **Slices 1–8 done 2026-12-14; P3.** Cobweb pilot measured 60 files / ~1,874 insertions and >20 mechanical points; decision GO for bounded per-layer registries. Domain metadata, schema payload, form-panel, and reporting tables are implemented; twenty-eight families are registered and shared families stay extract-on-touch. See §AQ10. |
-| QG1 | Enforced release gate and CI reliability | M | none | **Done 2026-12-14; P0.** Required checks plus branch/tag protection configured; `release-preflight` waits for green checks on the tag SHA; `pytest-timeout`/faulthandler with solver/UI overrides; Windows lazy-compaction hang quarantined under issue #11 with a parity test; precision-2 combined coverage floors and always-uploaded XML; docs and meta-guards. Remote 20-run stability window/tag dry-run remain owner CI verification. See §QG1. |
+| QG1 | Enforced release gate and CI reliability | M | none | **Done 2026-12-14; P0.** Required checks plus branch/tag protection configured; `release-preflight` waits for green checks on the tag SHA; `pytest-timeout`/faulthandler with solver/UI overrides; Windows lazy-compaction hang under issue #11 (quarantined, later closed 2026-12-21 with a 60 s timeout and parity test); precision-2 combined coverage floors and always-uploaded XML; docs and meta-guards. Remote 20-run stability window/tag dry-run remain owner CI verification. See §QG1. |
 | QG2 | Truthful mutation signal and threshold | S–M | QG1 timeout isolation (soft) | **Done 2026-12-14; P0.** Disabled pytest-qt for the domain-only selection, replaced the hand-maintained `also_copy` with the whole `src/antennadesk` package copy, removed `continue-on-error`/`|| true`, added `scripts/check_mutation_results.py` and `tests/unit/test_mutmut_config.py`, and recorded three fresh local runs (523 total, 429 killed, 94 survived, 0 not checked). Three consecutive repaired CI runs (`49386926880`, `49386939731`, `49386952314`) passed with byte-identical artifacts; the 100% behavioral threshold is enforced against `scripts/mutation_excluded_mutants.txt` and QA3 is closed. See §QG2. |
 | QG3 | Core trust guard: solver, persistence, end-to-end | M | QG1 (soft) | **Done 2026-12-14; P0/P1.** `ANTENNADESK_REQUIRE_SOLVER=1` fails on invalid `NEC2C` or deselected/skipped solver tests; duplicate run frequencies with far-field snapshots are rejected before atomic save and on read; real `nec2c` create→save→reopen→HTML-report acceptance passes. No schema/container change. See §QG3. |
 | UX83 | Visible product correctness | M | none | **Done 2026-12-14; P1.** Remaining report rows and construction notes follow the display units, as-built/hardware/coil rows and BOM cost basis convert with the report, `MainWindow` supports 880×460 logical and is tested at 1366×768 with 100/125/150% scaling, family and parameter validation errors are Spanish at the UI boundary, and `1 wire`/`1 hilo` plural forms are fixed. No schema/solver/domain change. See §UX83. |
@@ -409,7 +410,7 @@ criteria and the confirmed pilot family (Cobweb). Do not start AQ10 as a
 standalone big-bang refactor.
 
 **Trigger:** the 2026-12-10 architecture review
-([`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md))
+([`archive/reviews/ARCHITECTURE_REVIEW_2026-12-10.md`](archive/reviews/ARCHITECTURE_REVIEW_2026-12-10.md))
 found an ordered monolith with real ports and adapters, but with two large
 UI dispatch points, duplicated engineering formulas, and stale current-state
 documentation. The review did not run the suite or benchmarks and changed no
@@ -8584,9 +8585,10 @@ If the packaging cost is unacceptable, the track stops before MW6.
 
 **Priority:** P2. **Depends on:** MW2, MW4, MW5. **Size:** L.
 
-**Status 2026-12-07:** delivered on Linux; Windows verification pending. The
-adapter and application preference are documented in
-[`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md).
+**Status 2026-12-08:** delivered on Linux and Windows (0.16.2; see
+[`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md) and
+[`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md)). The adapter and application
+preference are documented in [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md).
 
 Implement the optional solver behind an explicit application-level setting:
 
@@ -9457,11 +9459,13 @@ sets a 120 s bounded default with `timeout_method = "thread"` and a 90 s
 `faulthandler_timeout`; `tests/conftest.py` applies 300 s solver and 180 s UI
 overrides while preserving explicit per-test timeout markers. A temporary
 hanging test failed at the timeout and printed a Python stack (scratch probe,
-not committed). `test_compaction_with_a_lazy_session_does_not_materialize` is
+not committed). `test_compaction_with_a_lazy_session_does_not_materialize` was
 quarantined on Windows with the visible reason linked to issue #11, and the
-new `test_lazy_compaction_parity_without_project_io_workers` covers the
+new `test_lazy_compaction_parity_without_project_io_workers` covered the
 lazy-session state transition and retained-run save without project-I/O
-workers. Configured `main` branch protection (required checks from
+workers. The quarantine was removed 2026-12-21 after the unquarantined test
+passed Windows CI with an explicit 60 s per-test timeout (see ADR-0025 and
+`QUALITY_GATES.md`). Configured `main` branch protection (required checks from
 `.github/required_checks.json`, PR required with zero approvals, no force
 push/deletion, `enforce_admins: false` owner override) and the `Protect
 release tags` ruleset for `refs/tags/v*` (deletion/non-fast-forward/update,

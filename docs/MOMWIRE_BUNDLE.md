@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-08
 
-**Status:** Linux verified; Windows bundle built and smoke-tested; the 0.16.1
-accelerator fallback is fixed in 0.16.2; console visual check pending
+**Status:** Linux and Windows bundles verified; the 0.16.1 accelerator fallback
+is fixed in 0.16.2; no-console confirmation recorded for 0.16.2
 **Related:** [`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md),
 [`MW5_PACKAGING.md`](MW5_PACKAGING.md),
 [`MW8_DEPENDENCY_POLICY.md`](MW8_DEPENDENCY_POLICY.md)
@@ -64,9 +64,12 @@ from the new `--check-momwire` diagnostic and the sibling locator.
 
 The 0.16.0 tag workflow built the Windows bundle and ran the frozen
 `--version`, `--check-solver`, `--check-momwire`, install, and uninstall smoke
-tests successfully. The visual console-hidden check still needs a Windows
-desktop. The advisory `MoMWire experimental (Windows)` CI job tests the
-source/console-script path, not the frozen bundle.
+tests successfully. The 0.16.2 build fixed the accelerator DLL placement; the
+owner confirmed no console window appears, and the release workflow smoke-tests
+the installed worker's `--check-accelerator`. The advisory `MoMWire experimental
+(Windows)` CI job exercises the source/console-script path, including the
+parallel worker pool; it does not replace the frozen-bundle smoke test. A
+manual visual desktop check remains optional.
 
 ## Windows accelerator fallback (0.16.2)
 
@@ -108,7 +111,8 @@ pure-Python penalty but does not parallelize a sweep across cores.
 B is feasible and is the recommended delivery for the next release:
 
 - include the worker in the desktop bundle on Linux, verified here;
-- include it on Windows once the build and console-hidden check pass;
+- include it on Windows as well: 0.16.2 fixes accelerator loading and the owner
+  confirmed no console window appears;
 - keep `nec2c` as the default, the experimental label, and the no-fallback
   rule.
 

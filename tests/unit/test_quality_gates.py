@@ -361,6 +361,8 @@ def test_quality_gates_document_matches_the_workflows() -> None:
     assert "NEC2C=" in document
     assert "--precision=2" in document
     assert "test_compaction_with_a_lazy_session_does_not_materialize" in document
+    assert "runs on every platform with an explicit 60 s per-test timeout" in document
+    assert "Windows UI quarantine points" not in document
     assert "release-preflight" in document
     assert "ANTENNADESK_REQUIRE_SOLVER=1" in document
     ci_text = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")

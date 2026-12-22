@@ -2,12 +2,14 @@
 
 **Date:** 2026-12-07
 
-**Status:** spike complete; optional experimental extra accepted
+**Status:** spike complete; optional experimental extra accepted; CI jobs
+enabled as advisory in MW6/MW8
 **ADR:** [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md)
 
 This spike evaluates the cost of shipping MoMWire as an optional dependency.
-It does not make MoMWire the default, does not add a production adapter, and
-does not change the numerical path.
+It does not make MoMWire the default or change the numerical path. The spike
+itself did not add the production adapter; MW6 later delivered it (see
+[`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md)).
 
 ## Optional extra
 
@@ -73,17 +75,20 @@ carries OpenBLAS/LAPACK/GCC runtime notices; threadpoolctl is BSD-3-Clause.
 
 ## CI and update automation
 
-Proposal, not yet enabled as a required gate:
+Implemented as advisory, non-required jobs (MW6/MW8):
 
-- Add an optional `solvers` CI job on Linux x86_64, Windows amd64, and macOS
-  arm64 that runs `uv sync --extra solvers` and the MW2 harness;
-- Keep the job non-blocking until MW6; a packaging or wheel regression is then
-  visible without slowing the main matrix;
-- The existing Dependabot `uv` group already covers the optional extra. Keep
-  `momwire` in the group, but require manual review for major versions,
-  accelerator changes, and platform-wheel changes;
-- Rebuild the frozen bundle with `collect_all("momwire")` only when the
-  experimental adapter is enabled; keep the default bundle unchanged.
+- **MoMWire experimental (Linux)** and **MoMWire experimental (Windows)** run
+  `uv sync --extra solvers`, the MW2 harness with `--check-determinism
+  --fail-on-failures`, the adapter smoke, and the parallel worker pool. Both
+  keep `continue-on-error: true` while the solver remains experimental; a
+  packaging or wheel regression stays visible without blocking ordinary
+  changes.
+- The Dependabot `uv` group covers the optional extra; `momwire` updates use a
+  separate weekly minor/patch group with no auto-merge and major versions
+  ignored. Packaging changes rerun the optional-solver CI jobs and frozen
+  bundle checks.
+- The frozen bundle includes the worker and the `--check-accelerator` gate
+  since 0.16.2.
 
 ## Decision
 

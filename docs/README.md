@@ -53,9 +53,9 @@ of truth before adding another planning document.
 
 ## Reviews
 
-- [`ARCHITECTURE_REVIEW_2026-12-10.md`](ARCHITECTURE_REVIEW_2026-12-10.md) —
-  read-only architecture review; the implementation queue is AQ1–AQ10 in the
-  backlog. The document moves to `archive/reviews/` when the track closes.
+Completed architecture reviews are in
+[`archive/reviews/ARCHITECTURE_REVIEW_2026-12-10.md`](archive/reviews/ARCHITECTURE_REVIEW_2026-12-10.md);
+the AQ1–AQ10 quality track is closed.
 
 ## Engineering
 
@@ -139,7 +139,7 @@ of truth before adding another planning document.
   range, Python 3.12+ gate, Dependabot group, CI jobs, and update/rollback
   policy.
 - [`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md) — frozen MoMWire worker bundled in
-  the desktop onedir, Linux verification, and Windows pending state.
+  the desktop onedir, Linux and Windows verification, and accelerator loading.
 - [`MW5_PACKAGING.md`](MW5_PACKAGING.md) — MoMWire optional-extra packaging,
   licensing, size, and CI spike.
 - [`PIO_RESPONSIVENESS.md`](PIO_RESPONSIVENESS.md) — offscreen project-open,

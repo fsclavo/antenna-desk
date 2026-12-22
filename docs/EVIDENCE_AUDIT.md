@@ -12,7 +12,7 @@ published design rule or starting point with a traceable source and a stated
 tolerance; level A requires a numerical comparison with an independent source.
 A missing reference keeps the template at level C with a visible limitation.
 
-## Planned post-freeze families
+## Post-freeze catalog wave (CW1–CW6)
 
 The six families in the registered post-freeze catalog wave (CW1–CW6, with the
 CW0 reference dossier) entered the catalog one at a time. Cobweb (CW1), Quagi

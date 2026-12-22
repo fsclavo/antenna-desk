@@ -41,6 +41,7 @@ adapters
   simulation: SWR normalization, fingerprint, assumptions, preflight
   optimization: family descriptors and hybrid deterministic engine
   reporting: CSV, self-contained HTML, construction sheet, SVG charts
+  importers: untrusted MMANA-GAL, NEC deck, and VNA/Touchstone parsers
 ```
 
 The application block lists the original dipole-core use cases. Current use
@@ -55,15 +56,19 @@ project bundles. The domain is no longer dipole-only.
   PySide6, Pydantic, or concrete adapters.
 - `presentation/` is Qt-free display policy shared by the UI and human-readable
   reports. It imports only the domain.
-- `persistence/` imports the domain and Pydantic; it is the only place where
-  the project schema is serialized.
+- `persistence/` imports the domain, application contract types
+  (`project_limits`, `project_payload`, `project_session`, and `errors`), and
+  Pydantic; it is the only place where the project schema is serialized.
+- `importers/` parses untrusted external formats into domain values; it
+  imports only the domain and its own package.
 - `simulation/nec2/` implements the `AntennaSolver` port. It imports the
   domain and application-layer ports and simulation services, but the domain
   and application do not import it.
 - The GUI depends on application use cases and ports. `ui/app.py` is the
   composition root and builds the concrete repository, solver, NEC exporter,
   and pre-flight runner; `main_window.py` no longer imports solver or
-  persistence details. New adapter imports must stay in the composition root.
+  persistence details. New persistence or solver adapter imports must stay in
+  the composition root.
 - UI widgets never perform electromagnetic calculations. Simulation runs in a
   `QThread` worker and returns a normalized `SimulationResult`.
 
@@ -578,14 +583,13 @@ optimization, not a prerequisite for the user workflow.
 - The end-fed feed transformer is an ideal impedance ratio; it is not a
   physical unun model. The counterpoise is ordinary wire geometry.
 - Relative permeability is not emitted to NEC.
-- Custom and imported designs, magnetic loops, random wires, and
-  log-periodic arrays have an explicit unavailable optimizer reason. Typed
-  G5RV, ZS6BKW, Zepp, biquad,
-  double biquad, Beverage, and loaded/linked dipole have family optimizers; the
-  doublet radiator uses the dipole
-  optimizer. Space
-  constraints are limited to variable bounds, family geometry rules, and the
-  Yagi minimum-gap rule. Band-aware and robust modes evaluate multiple
+- Custom geometry/imports, magnetic loops, random wires, log-periodic arrays,
+  and Cobweb/HB9CV-match combinations have explicit unavailable optimizer
+  reasons; other typed families use descriptors with conditional limits
+  (frequency/band selection and the stacked-Yagi spacing envelope). Space
+  constraints include variable bounds, family geometry rules, the Yagi
+  minimum-gap rule, gamma mast/guy collision clearance, and optional maximum
+  boom length or turning radius. Band-aware and robust modes evaluate multiple
   operating points; the Pareto front is descriptive; and each run stores a
   compact summary with the design.
 - One full-wave engine (NEC-2) is supported; additional engines are deferred.

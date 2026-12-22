@@ -64,8 +64,8 @@ solvers = [
   --fail-on-failures`, and runs the adapter smoke.
 - **MoMWire experimental (Windows)** on Python 3.12: the same with the Windows
   `nec2c` build and `.venv\Scripts` paths. This exercises the Windows console
-  flags and the resident worker; the visual console-hidden check remains a
-  release gate.
+  flags, adapter smoke, and resident worker pool; the visual no-console check
+  was confirmed by the owner for 0.16.2 (see `MOMWIRE_ADAPTER.md`).
 
 The base `quality`, `tests`, and solver jobs remain the required default path.
 
@@ -111,4 +111,5 @@ checks:
   smoke.
 - Dependabot/Renovate configuration is recorded; no auto-merge.
 - The default `nec2c` path and the no-fallback rule are unchanged.
-- Windows console verification remains a release gate, not an accuracy claim.
+- Windows console verification is complete for 0.16.2 and remains a release
+  smoke gate when packaging changes; it is not an accuracy claim.

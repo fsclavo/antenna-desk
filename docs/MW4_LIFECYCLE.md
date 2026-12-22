@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-07
 
-**Status:** complete on Linux x86_64; Windows verification pending
+**Status:** complete on Linux x86_64; Windows adapter/pool coverage added in
+MW6/MW8 (see below)
 
 **Script:** [`scripts/momwire_lifecycle_probe.py`](../scripts/momwire_lifecycle_probe.py)
 
@@ -77,10 +78,14 @@ and throttle the workers.
 
 ## Windows behavior
 
-Not tested here. The `nec2c` adapter already has a Windows-only console-hiding
-test; MW6 must repeat the equivalent check for the MoMWire worker with
-`CREATE_NO_WINDOW`, a windowed PyInstaller build, and a Windows CI runner. Until
-then the lifecycle evidence is Linux-only and MoMWire stays experimental.
+The 2026-12-07 probe itself ran on Linux x86_64 only. The MW6/MW8 Windows CI
+job subsequently exercised the shared `CREATE_NO_WINDOW` launch path, the
+adapter smoke, the cross-engine matrix, and the parallel worker pool; the
+0.16.2 owner check confirmed no console window appears with the frozen bundle,
+and release smoke verifies the installed worker's `--check-accelerator`.
+Timeout/crash-injection timing and process termination were measured on Linux
+only and have not been repeated on Windows. MoMWire remains experimental with
+no measured accuracy claim.
 
 ## Decision
 

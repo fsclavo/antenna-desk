@@ -3,7 +3,11 @@
 **Date:** 2026-12-07
 
 **Status:** complete; decision: keep experimental, eligible for release as an
-optional labeled adapter
+optional labeled adapter. **Update 2026-12-08:** Windows runner/pool coverage
+(MW8), the 0.16.2 accelerator bundle fix, and the owner's no-console
+confirmation completed the pending Windows checks; see
+[`MOMWIRE_ADAPTER.md`](MOMWIRE_ADAPTER.md) and
+[`MOMWIRE_BUNDLE.md`](MOMWIRE_BUNDLE.md).
 **Decision record:** [`ADR-0063`](ADR/0063-solver-strategy-and-evidence.md),
 amendment 12
 
@@ -37,7 +41,7 @@ and does not create an accuracy claim. MW3 is waived, so evidence remains
 | Packaging/license | MIT; optional extra; wheels for Linux/Windows/macOS arm64 | MW5 |
 | Metadata/schema | solver/basis/engine/version/experimental in schema 77 | MW6 |
 | Reports/UX | experimental label, solver preference, no silent fallback | MW6 |
-| Windows console | **pending** | MW6 limitation |
+| Windows console | **verified 0.16.2** | MW6/MW8, `MOMWIRE_ADAPTER.md` |
 
 ## Review findings
 
@@ -60,9 +64,12 @@ and does not create an accuracy claim. MW3 is waived, so evidence remains
 - **Maintenance:** the extra is opt-in, MIT, and covered by the MW5
   Dependabot/Renovate proposal. A MoMWire update must rerun MW2, the adapter
   tests, and packaging checks.
-- **Windows:** the shared creation flags suppress a console window, but the
-  Windows runner check and a windowed bundle remain pending. This is a known
-  limitation, not a permission to claim Windows validation.
+- **Windows:** the shared creation flags suppress a console window; the
+  Windows advisory CI job runs the adapter smoke, cross-engine matrix, and
+  parallel pool. The 0.16.2 frozen bundle fixed accelerator loading and was
+  confirmed by the owner to show no console window; release smoke checks the
+  installed worker's `--check-accelerator`. No Windows accuracy claim is made;
+  timeout/crash-injection timing remains Linux-only.
 
 ## Decision
 
@@ -101,8 +108,9 @@ QA checklist for the next release:
   `MoMWire (experimental)` and the `bs2` basis.
 - A schema 76 project opens and saves as schema 77 with the optional solver
   metadata.
-- Windows: repeat the console-hidden and windowed-bundle checks before
-  claiming Windows validation.
+- Windows: repeat the console-hidden and windowed-bundle checks when packaging
+  changes; the 0.16.2 checks are recorded in `MOMWIRE_ADAPTER.md` and
+  `MOMWIRE_BUNDLE.md`.
 
 ## Evidence statement
 
