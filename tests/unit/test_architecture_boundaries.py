@@ -144,6 +144,18 @@ ALLOWED_UI_ADAPTER_IMPORTS = {
     ("app.py", "antennadesk.simulation.preflight"),
 }
 
+# Importers are pure parsers, but UI coupling is still tracked as a ratchet:
+# new UI importer imports need an explicit decision or an application use case.
+ALLOWED_UI_IMPORTER_IMPORTS = {
+    ("dialogs/vna_mapping_dialog.py", "antennadesk.importers.vna_csv"),
+    ("import_actions.py", "antennadesk.importers"),
+    ("import_actions.py", "antennadesk.importers.mmana"),
+    ("import_actions.py", "antennadesk.importers.nec2_deck"),
+    ("import_actions.py", "antennadesk.importers.vna"),
+    ("import_actions.py", "antennadesk.importers.vna_csv"),
+    ("main_window.py", "antennadesk.importers.vna_csv"),
+}
+
 
 def test_ui_adapter_imports_are_allowlisted() -> None:
     found: set[tuple[str, str]] = set()
@@ -159,6 +171,23 @@ def test_ui_adapter_imports_are_allowlisted() -> None:
     assert found == ALLOWED_UI_ADAPTER_IMPORTS, (
         f"new UI adapter imports: {sorted(found - ALLOWED_UI_ADAPTER_IMPORTS)}; "
         f"stale allowlist entries: {sorted(ALLOWED_UI_ADAPTER_IMPORTS - found)}"
+    )
+
+
+def test_ui_importer_imports_are_allowlisted() -> None:
+    ui = SOURCE / "ui"
+    found: set[tuple[str, str]] = set()
+    for path in sorted(ui.rglob("*.py")):
+        if "__pycache__" in path.parts:
+            continue
+        relative = path.relative_to(ui).as_posix()
+        for _, module in _imported_modules(path):
+            if _matches(module, "antennadesk.importers"):
+                found.add((relative, module))
+
+    assert found == ALLOWED_UI_IMPORTER_IMPORTS, (
+        f"new UI importer imports: {sorted(found - ALLOWED_UI_IMPORTER_IMPORTS)}; "
+        f"stale allowlist entries: {sorted(ALLOWED_UI_IMPORTER_IMPORTS - found)}"
     )
 
 

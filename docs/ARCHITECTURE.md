@@ -60,7 +60,12 @@ project bundles. The domain is no longer dipole-only.
   (`project_limits`, `project_payload`, `project_session`, and `errors`), and
   Pydantic; it is the only place where the project schema is serialized.
 - `importers/` parses untrusted external formats into domain values; it
-  imports only the domain and its own package.
+  imports only the domain and its own package. UI imports of `importers` are
+  limited to the measured allowlist in
+  `tests/unit/test_architecture_boundaries.py` (`ui/import_actions.py`, the
+  `VnaColumnMapping` type import in `ui/main_window.py` and
+  `ui/dialogs/vna_mapping_dialog.py`); new parser imports must extend that
+  allowlist deliberately or go through an application use case.
 - `simulation/nec2/` implements the `AntennaSolver` port. It imports the
   domain and application-layer ports and simulation services, but the domain
   and application do not import it.
