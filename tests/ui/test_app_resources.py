@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import runpy
 import sys
 from pathlib import Path
 
@@ -111,3 +112,16 @@ def test_check_momwire_fails_when_the_worker_is_missing(
 
     assert main() == 1
     assert "MoMWire not found" in capsys.readouterr().err
+
+
+def test_module_entrypoint_reports_the_package_version(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["antennadesk", "--version"])
+
+    with pytest.raises(SystemExit) as exc_info:
+        runpy.run_module("antennadesk", run_name="__main__")
+
+    assert exc_info.value.code == 0
+    assert capsys.readouterr().out.strip() == __version__

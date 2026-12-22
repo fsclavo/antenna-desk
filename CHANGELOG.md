@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Worker and module-entrypoint test coverage (2026-12-22).** Added direct
+  tests for comparison, convergence, parameter-sweep, robustness, tuning,
+  pattern-load, project read/design-read, project write (including reopen and
+  write failures), and project bundle export/import workers, plus a
+  `python -m antennadesk --version` entrypoint check. Test-only change; no
+  product behavior, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Windows lazy-compaction quarantine removed (2026-12-21).** Removed the
   Windows-only skip from `test_compaction_with_a_lazy_session_does_not_materialize`,
   added an explicit 60 s per-test timeout, and updated the quality-gate
