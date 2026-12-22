@@ -6,9 +6,9 @@
 **Latest published release:** `0.28.1` (2026-12-21)
 **Development schema:** `86`
 **Container version:** `2`
-**Current test baseline:** 7,030 passed, 1 skipped (2026-12-22)
-**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting/residual/optimizer-core coverage and raised thirty-two floors. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-**Last QA:** 2026-12-22 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,030 passed, 1 skipped (Windows-only console-hiding check; 18:18), 246 solver-marked tests, all 54 coverage floors passed (total 90.68%, UI 88.90%), ruff/format/both mypy clean. Added optimizer-core floors: descriptor and optimize_dipole_length 99.00 (100%), multi_variable 97.80, feed_network_y 94.30. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
+**Current test baseline:** 7,040 passed, 1 skipped (2026-12-22)
+**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting/residual/optimizer-core/length coverage and raised thirty-three floors. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+**Last QA:** 2026-12-22 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,040 passed, 1 skipped (Windows-only console-hiding check; 18:51), 246 solver-marked tests, all 55 coverage floors passed (total 90.83%, domain 93.30%, UI 88.90%), ruff/format/both mypy clean. Added length-optimizer floor: `length.py` 96.90 (measured 97.98%). Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
 <!-- current-state:end -->
 
 ## Where we are

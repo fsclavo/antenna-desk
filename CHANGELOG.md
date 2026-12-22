@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Length-optimizer edge-path coverage (2026-12-22).** Added tests for
+  length-spec limits, empty evaluators, reactance lower-bound and
+  non-monotonic scan brackets, cancellation during endpoint/scan/loop
+  refinement, interpolation fallback/errors, target-impedance cancellation and
+  invalid evaluations, SWR coarse/refinement/error/tolerance paths,
+  bandwidth/gain/efficiency/balanced cancellation and invalid-metric paths,
+  and rank ordering across objectives. Added 96.90 floor for
+  `domain/optimization/length.py` (measured 97.98%). Full solver-required
+  branch-coverage gate: 7,040 passed, 1 skipped, 246 solver-marked tests,
+  55/55 floors, total 90.83%. Test and quality-gate changes only; no product
+  behavior, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Optimizer-core coverage (2026-12-22).** Added tests for optimizer
   descriptor validation (weights, keys, hooks, variables, initial values,
   objectives, start points), multi-variable bounded search

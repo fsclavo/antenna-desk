@@ -10101,8 +10101,10 @@ pass added 99.00 floors for `domain/optimization/descriptor.py` and
 `application/use_cases/optimize_dipole_length.py` (both 100.00%), 97.80 for
 `domain/optimization/multi_variable.py` (measured 98.88%), and 94.30 for
 `application/feed_network_y.py` (measured 95.35%); final full gate:
-`7,030 passed, 1 skipped`, 54 floors, total coverage 90.68%. No product code
-changed.
+`7,030 passed, 1 skipped`, 54 floors, total coverage 90.68%. A length-optimizer
+pass added 96.90 for `domain/optimization/length.py` (measured 97.98%); final
+full gate: `7,040 passed, 1 skipped`, 55 floors, total coverage 90.83%. No
+product code changed.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

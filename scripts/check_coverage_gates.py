@@ -128,6 +128,11 @@ FLOORS: Final[tuple[CoverageFloor, ...]] = (
         "src/antennadesk/application/use_cases/optimize_dipole_length.py",
         99.0,
     ),
+    CoverageFloor(
+        "critical domain/optimization/length.py",
+        "src/antennadesk/domain/optimization/length.py",
+        96.9,
+    ),
     CoverageFloor("critical ui/app.py", "src/antennadesk/ui/app.py", 99.0),
     CoverageFloor("critical ui/exporters.py", "src/antennadesk/ui/exporters.py", 99.0),
     CoverageFloor(

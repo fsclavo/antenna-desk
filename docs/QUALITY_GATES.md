@@ -167,6 +167,7 @@ uv run coverage report --format=total --precision=2 --fail-under=88.50
 | critical domain/optimization/multi_variable.py | `src/antennadesk/domain/optimization/multi_variable.py` | 97.80 |
 | critical application/feed_network_y.py | `src/antennadesk/application/feed_network_y.py` | 94.30 |
 | critical application/use_cases/optimize_dipole_length.py | `src/antennadesk/application/use_cases/optimize_dipole_length.py` | 99.00 |
+| critical domain/optimization/length.py | `src/antennadesk/domain/optimization/length.py` | 96.90 |
 | critical ui/app.py | `src/antennadesk/ui/app.py` | 99.00 |
 | critical ui/exporters.py | `src/antennadesk/ui/exporters.py` | 99.00 |
 | critical ui/dialogs/construction_dialog.py | `src/antennadesk/ui/dialogs/construction_dialog.py` | 99.00 |
@@ -218,7 +219,8 @@ optimizer-core pass added 99.00 floors for
 `domain/optimization/descriptor.py` and
 `application/use_cases/optimize_dipole_length.py` (both 100.00%), 97.80 for
 `domain/optimization/multi_variable.py` (measured 98.88%), and 94.30 for
-`application/feed_network_y.py` (measured 95.35%).
+`application/feed_network_y.py` (measured 95.35%). A length-optimizer pass added
+96.90 for `domain/optimization/length.py` (measured 97.98%).
 
 ## Local gate
 
