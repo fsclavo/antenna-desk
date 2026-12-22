@@ -10068,19 +10068,24 @@ fold one into a product slice when it becomes urgent.
   the catalog dialog and the construction-sheet dialog now run a real `exec()`
   with timer-driven mouse clicks; the rest of the modal matrix is open);
   help/accessibility for menus, StartPage, polar canvases and dynamic buttons;
-  visual regression lane; PDF/HTML content beyond magic bytes; Apply Best
-  adapter coverage; catalog/help/layout matrices derived from the family
-  registry; 1366×768/DPI visual QA record.
+  visual regression lane; PDF/HTML content beyond magic bytes (partial
+  2026-12-22: exporter HTML/construction-sheet content and ZIP entries are
+  asserted); Apply Best adapter coverage; catalog/help/layout matrices derived
+  from the family registry; 1366×768/DPI visual QA record.
 - **P2 process/supply chain:** native AppImage/deb/Windows build before the
   tag; benchmark trend thresholds; SBOM/signing/secret scanning; docs drift
   counts and migration ranges; test-suite duration/flaky ledger; remaining
-  error-path coverage in UI app/dialogs beyond the raised worker floors.
+  error-path coverage outside the ratcheted worker/UI files.
 
 **2026-12-22 owner-approved floor ratchet:** direct worker/entrypoint tests and
 the full gate (`6,914 passed, 1 skipped`; 246 solver-marked tests; total
 coverage 90.01%) raised the nine covered critical worker floors in
 `scripts/check_coverage_gates.py` from 53.50–67.40 to 95.80–99.00
-(`docs/QUALITY_GATES.md`). No product code changed.
+(`docs/QUALITY_GATES.md`). A same-day UI/export pass added 99.00 floors for
+`ui/app.py`, `ui/exporters.py`, `ui/dialogs/construction_dialog.py`,
+`ui/dialogs/flower_pot_dialog.py`, and `ui/dialogs/endfed_dialog.py` (all
+100.00%); final full gate: `6,957 passed, 1 skipped`, 36 floors, total coverage
+90.29%. No product code changed.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

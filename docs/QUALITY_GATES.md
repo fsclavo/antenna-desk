@@ -149,6 +149,11 @@ uv run coverage report --format=total --precision=2 --fail-under=88.50
 | ui | `src/antennadesk/ui/*` | 86.70 |
 | critical main_window.py | `src/antennadesk/ui/main_window.py` | 76.20 |
 | critical container.py | `src/antennadesk/persistence/container.py` | 90.80 |
+| critical ui/app.py | `src/antennadesk/ui/app.py` | 99.00 |
+| critical ui/exporters.py | `src/antennadesk/ui/exporters.py` | 99.00 |
+| critical ui/dialogs/construction_dialog.py | `src/antennadesk/ui/dialogs/construction_dialog.py` | 99.00 |
+| critical ui/dialogs/flower_pot_dialog.py | `src/antennadesk/ui/dialogs/flower_pot_dialog.py` | 99.00 |
+| critical ui/dialogs/endfed_dialog.py | `src/antennadesk/ui/dialogs/endfed_dialog.py` | 99.00 |
 | critical workers/comparison_worker.py | `src/antennadesk/ui/workers/comparison_worker.py` | 99.00 |
 | critical workers/convergence_worker.py | `src/antennadesk/ui/workers/convergence_worker.py` | 99.00 |
 | critical workers/element_optimization_worker.py | `src/antennadesk/ui/workers/element_optimization_worker.py` | 95.80 |
@@ -177,7 +182,11 @@ data rounded to integer precision would pass.
 
 The 2026-12-22 audit raised the nine worker floors covered by new direct
 worker/entrypoint tests from 53.50–67.40 to 95.80–99.00 with owner approval
-(measured 96.88–100.00%); the script and this table stay synchronized.
+(measured 96.88–100.00%); the script and this table stay synchronized. The
+same date's UI/export pass added 99.00 floors for `ui/app.py`,
+`ui/exporters.py`, `ui/dialogs/construction_dialog.py`,
+`ui/dialogs/flower_pot_dialog.py`, and `ui/dialogs/endfed_dialog.py` (all
+measured 100.00% with the new direct tests).
 
 ## Local gate
 

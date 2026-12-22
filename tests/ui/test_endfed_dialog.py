@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from main_window_support import FakeSolver
+from PySide6.QtWidgets import QDialog, QMessageBox
 from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.antennas.endfed import EndFedParameters, EndFedPreset
@@ -701,3 +702,213 @@ def test_endfed_form_uses_per_field_units_when_auto(qtbot: QtBot) -> None:
     assert form._feed_height_field.unit == "m"
     assert form._counterpoise_height_field.unit == "cm"
     assert form._installation_return_field.unit == "cm"
+
+
+def test_endfed_dialog_prefills_frequency_without_parameters(qtbot: QtBot) -> None:
+    dialog = EndFedDialog(
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+        frequency_hz=14_100_000.0,
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog.parameters().frequency_hz == pytest.approx(14_100_000.0)
+
+
+def test_endfed_dialog_result_accessors_require_acceptance(qtbot: QtBot) -> None:
+    dialog = EndFedDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(dialog)
+
+    with pytest.raises(ValueError, match="has not produced parameters"):
+        dialog.result_parameters()
+    with pytest.raises(ValueError, match="has not produced a band plan"):
+        dialog.result_band_plan()
+
+
+def test_endfed_dialog_accept_stores_parameters_and_plan(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dialog = EndFedDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(dialog)
+    critical: list[tuple[object, ...]] = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda *args: critical.append(args))
+
+    dialog._accept()
+
+    assert critical == []
+    assert dialog.result() == QDialog.DialogCode.Accepted
+    assert isinstance(dialog.result_parameters(), EndFedParameters)
+    assert [selection.band.name for selection in dialog.result_band_plan().selections] == [
+        "40m",
+        "20m",
+        "10m",
+    ]
+
+    edited = EndFedDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(edited)
+    plan = edited._default_band_plan()
+    edited._band_plan = plan
+    edited._band_plan_edited = True
+    edited._accept()
+    assert edited.result() == QDialog.DialogCode.Accepted
+    assert edited.result_band_plan() is plan
+
+    broken = EndFedDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(broken)
+
+    def fail() -> EndFedParameters:
+        raise ValueError("bad geometry")
+
+    monkeypatch.setattr(broken, "parameters", fail)
+    broken._accept()
+    assert "bad geometry" in str(critical[-1][-1])
+
+
+def test_endfed_convergence_without_solver_or_valid_parameters(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    no_solver = EndFedDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(no_solver)
+    monkeypatch.setattr(
+        no_solver,
+        "parameters",
+        lambda: pytest.fail("must not parse parameters without a solver"),
+    )
+    no_solver._check_convergence()
+
+    dialog = EndFedDialog(
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+        solver=FakeSolver(),
+    )
+    qtbot.addWidget(dialog)
+    critical: list[tuple[object, ...]] = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda *args: critical.append(args))
+
+    def fail() -> EndFedParameters:
+        raise ValueError("bad convergence")
+
+    monkeypatch.setattr(dialog, "parameters", fail)
+    dialog._check_convergence()
+
+    assert len(critical) == 1
+    assert "bad convergence" in str(critical[0][-1])
+
+
+def test_endfed_convergence_reports_worker_and_result_failures(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.application.use_cases.check_endfed_convergence import (
+        EndFedConvergenceResult,
+    )
+    from antennadesk.ui.dialogs import endfed_dialog as endfed_dialog_module
+
+    dialog = EndFedDialog(
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+        solver=FakeSolver(),
+    )
+    qtbot.addWidget(dialog)
+    critical: list[tuple[object, ...]] = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda *args: critical.append(args))
+
+    def fail_worker(*args: object, **kwargs: object) -> object:
+        raise ValueError("worker busy")
+
+    monkeypatch.setattr(endfed_dialog_module, "run_worker_blocking", fail_worker)
+    dialog._check_convergence()
+    assert "worker busy" in str(critical[-1][-1])
+
+    monkeypatch.setattr(
+        endfed_dialog_module,
+        "run_worker_blocking",
+        lambda *args, **kwargs: object(),
+    )
+    dialog._check_convergence()
+    assert len(critical) == 2
+    assert Translator(Language.ENGLISH).t("error.solver") == str(critical[-1][-1])
+
+    monkeypatch.setattr(
+        endfed_dialog_module,
+        "run_worker_blocking",
+        lambda *args, **kwargs: EndFedConvergenceResult(points=(), error="solver failed"),
+    )
+    dialog._check_convergence()
+    assert len(critical) == 3
+    assert str(critical[-1][-1]) == "solver failed"
+
+
+def test_endfed_band_plan_picker_covers_warning_reject_and_selection(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.ui.dialogs import endfed_dialog as endfed_dialog_module
+
+    metadata = []
+
+    class FakeBandDialog:
+        mode = QDialog.DialogCode.Rejected
+        next_plan: object | None = None
+
+        def __init__(
+            self,
+            translator: object,
+            default_plan: object,
+            *,
+            current_frequency_hz: float,
+            selected_plan: object,
+            parent: object,
+        ) -> None:
+            metadata.append((default_plan, current_frequency_hz, selected_plan, parent))
+            self._plan = FakeBandDialog.next_plan
+
+        def exec(self) -> QDialog.DialogCode:
+            return FakeBandDialog.mode
+
+        def plan(self) -> object | None:
+            return self._plan
+
+    monkeypatch.setattr(endfed_dialog_module, "BandAnalysisDialog", FakeBandDialog)
+    warnings: list[tuple[object, ...]] = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: warnings.append(args))
+
+    broken = EndFedDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(broken)
+
+    def fail() -> EndFedParameters:
+        raise ValueError("bad plan")
+
+    monkeypatch.setattr(broken, "parameters", fail)
+    broken._choose_band_plan()
+    assert len(warnings) == 1
+    assert "bad plan" in str(warnings[0][-1])
+
+    picker = EndFedDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(picker)
+    FakeBandDialog.mode = QDialog.DialogCode.Rejected
+    picker._choose_band_plan()
+    assert picker._band_plan is None
+    assert picker._band_plan_edited is False
+    assert len(metadata) == 1
+
+    FakeBandDialog.mode = QDialog.DialogCode.Accepted
+    FakeBandDialog.next_plan = None
+    picker._choose_band_plan()
+    assert len(warnings) == 2
+    assert picker._band_plan is None
+
+    plan = picker._default_band_plan()
+    FakeBandDialog.next_plan = plan
+    picker._choose_band_plan()
+    assert picker._band_plan is plan
+    assert picker._band_plan_edited is True
+    assert plan.selections[0].band.name in picker._band_plan_label.text()
+
+    picker._band_plan = None
+    picker._band_plan_edited = True
+    picker._update_band_plan_label()
+    assert picker._band_plan_label.text() == ""
+    assert picker._band_plan_button.isEnabled() is False

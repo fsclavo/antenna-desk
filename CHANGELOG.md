@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **UI/export reliability and content coverage (2026-12-22).** Added direct
+  tests for exporter cancellation, suffix normalization, band branches, and
+  no-result errors; startup/composition-root wiring and NEC deck export;
+  construction-sheet HTML/PDF/package exports including error handling; and
+  Flower Pot/End Fed dialog validation and band-plan flows. Added 99.00 floors
+  for `ui/app.py`, `ui/exporters.py`,
+  `ui/dialogs/construction_dialog.py`, `ui/dialogs/flower_pot_dialog.py`, and
+  `ui/dialogs/endfed_dialog.py` (all 100%). Full solver-required
+  branch-coverage gate: 6,957 passed, 1 skipped, 246 solver-marked tests,
+  36/36 floors, total 90.29%. Test and quality-gate changes only; no product
+  behavior, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Quality audit closure and coverage floor ratchet (2026-12-22).** Full
   solver-required branch-coverage gate passed: 6,914 passed, 1 skipped, 246
   solver-marked tests, all 31 coverage floors, total 90.01%. Raised the nine

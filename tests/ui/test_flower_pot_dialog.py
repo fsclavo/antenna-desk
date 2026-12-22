@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-from PySide6.QtWidgets import QApplication, QDialogButtonBox, QLabel
+from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QLabel, QMessageBox
 from pytestqt.qtbot import QtBot
 from qt_font_support import resolved_test_font
 
@@ -217,3 +217,41 @@ def test_dialog_loads_a_preset_and_returns_a_first_class_design(
     assert isinstance(parameters, FlowerPotParameters)
     assert parameters.frequency_hz == pytest.approx(146_000_000.0)
     assert parameters.top_length_m == pytest.approx(FLOWER_POT_2M_TOP_LENGTH_M)
+
+
+def test_flower_pot_dialog_prefills_frequency_without_parameters(
+    qtbot: QtBot,
+) -> None:
+    dialog = FlowerPotDialog(
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+        frequency_hz=100_000_000.0,
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog.parameters().frequency_hz == pytest.approx(100_000_000.0)
+
+
+def test_flower_pot_dialog_accept_rejects_invalid_and_returns_parameters(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dialog = FlowerPotDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(dialog)
+
+    with pytest.raises(ValueError, match="has not produced"):
+        dialog.result_parameters()
+
+    critical: list[tuple[object, ...]] = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda *args: critical.append(args))
+    form = dialog._flower_pot_form
+    form._base_height_field.configure(0.01)
+    form._choke_height_field.configure(0.0)
+    dialog._accept()
+    assert len(critical) == 1
+    assert "lower tip" in str(critical[0][-1])
+
+    form.set_parameters(flower_pot_2m())
+    dialog._accept()
+    assert dialog.result() == QDialog.DialogCode.Accepted
+    assert dialog.result_parameters() == form.parameters()

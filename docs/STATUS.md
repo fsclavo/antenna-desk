@@ -6,9 +6,9 @@
 **Latest published release:** `0.28.1` (2026-12-21)
 **Development schema:** `86`
 **Container version:** `2`
-**Current test baseline:** 6,914 passed, 1 skipped (2026-12-22)
-**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint coverage and raised nine worker floors. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-**Last QA:** 2026-12-22 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 6,914 passed, 1 skipped (Windows-only console-hiding check; 20:20), 246 solver-marked tests, all 31 coverage floors passed (total 90.01%, UI 88.29%), ruff/format/both mypy clean. Nine covered worker floors were raised to 95.80/99.00 with owner approval. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
+**Current test baseline:** 6,957 passed, 1 skipped (2026-12-22)
+**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export coverage and raised fourteen floors. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+**Last QA:** 2026-12-22 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 6,957 passed, 1 skipped (Windows-only console-hiding check; 16:33), 246 solver-marked tests, all 36 coverage floors passed (total 90.29%, UI 88.76%), ruff/format/both mypy clean. Floor ratchet: nine worker floors to 95.80/99.00 and five UI/export floors to 99.00. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
 <!-- current-state:end -->
 
 ## Where we are
