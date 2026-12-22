@@ -26,7 +26,9 @@ from antennadesk.reporting.construction_sheet import render_construction_sheet
 from antennadesk.reporting.html_report import render_html_report
 from antennadesk.reporting.localization import (
     identity_labeler,
+    localize_diagnostic,
     localize_html_labels,
+    localize_preflight_message,
     localize_rows,
 )
 from antennadesk.ui.evidence_i18n import EVIDENCE_SPANISH
@@ -172,6 +174,41 @@ def test_localize_html_labels_only_touches_structural_text() -> None:
 
 def test_identity_labeler_formats_placeholders() -> None:
     assert identity_labeler("{count} segments", count=3) == "3 segments"
+    assert identity_labeler("plain text") == "plain text"
+
+
+def test_localization_helpers_accept_a_missing_labeler() -> None:
+    from antennadesk.domain.design.preflight import (
+        PreflightCategory,
+        PreflightFinding,
+    )
+
+    rows = (("Type", "custom wires"), ("Length", "10.0000 m"))
+    diagnostic = Diagnostic(
+        code="solver.timeout",
+        severity=Severity.ERROR,
+        message="timed out",
+    )
+    finding = PreflightFinding(
+        code="supports.height_exceeded",
+        category=PreflightCategory.SUPPORTS,
+        severity=Severity.ERROR,
+        message="too tall",
+    )
+    markup = "<h2>Wire schedule</h2>"
+
+    assert localize_rows(rows, None) == rows
+    assert localize_diagnostic(diagnostic, None) == "timed out"
+    assert localize_preflight_message(finding, None) == "too tall"
+    assert localize_html_labels(markup, None) == markup
+
+
+def test_localize_html_labels_skips_empty_structural_text() -> None:
+    markup = "<h2>Wire schedule</h2><th> </th><th></th>"
+
+    localized = localize_html_labels(markup, Translator(Language.SPANISH).report)
+
+    assert localized == "<h2>Lista de hilos</h2><th> </th><th></th>"
 
 
 def test_spanish_construction_sheet_translates_structure_and_notes(

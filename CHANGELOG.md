@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Residual domain/UI coverage (2026-12-22).** Added tests for OCFD
+  frequency prefill, band-plan, and accept validation; recent-project actions
+  and start-page synchronization; optimizer constraint validation and
+  violation math; simulation-run band/batch invariants; two-port
+  singular/degenerate inputs; DL6WU reference bounds; localization without a
+  labeler and empty HTML labels; and inverted-L custom-geometry rejection.
+  Added 99.00 floors for `ui/dialogs/ocfd_dialog.py`, `ui/recent_actions.py`,
+  `domain/optimization/constraints.py`, `domain/simulation/run.py`,
+  `domain/design/yagi_reference.py`, and `reporting/localization.py` (all
+  100%), plus 91.00 for `domain/antennas/inverted_l.py` (measured 92.00%) and
+  92.10 for `domain/antennas/two_port.py` (measured 93.18%). Full
+  solver-required branch-coverage gate: 7,012 passed, 1 skipped, 246
+  solver-marked tests, 50/50 floors, total 90.56%. Test and quality-gate
+  changes only; no product behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
 - **Domain, reporting, and DXF coverage (2026-12-22).** Added tests for
   comparison height/ground mapping across dual-polarization Yagi, eggbeater,
   trapped vertical, fan/inverted-V, and native-height helpers; managed

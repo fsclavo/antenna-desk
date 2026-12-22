@@ -6,9 +6,9 @@
 **Latest published release:** `0.28.1` (2026-12-21)
 **Development schema:** `86`
 **Container version:** `2`
-**Current test baseline:** 6,991 passed, 1 skipped (2026-12-22)
-**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting coverage and raised twenty floors. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-**Last QA:** 2026-12-22 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 6,991 passed, 1 skipped (Windows-only console-hiding check; 18:46), 246 solver-marked tests, all 42 coverage floors passed (total 90.45%, UI 88.82%), ruff/format/both mypy clean. Ratchets: nine worker floors to 95.80/99.00, five UI/export to 99.00, and six domain/reporting/DXF floors to 96.20/99.00. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
+**Current test baseline:** 7,012 passed, 1 skipped (2026-12-22)
+**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting/residual coverage and raised twenty-eight floors. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+**Last QA:** 2026-12-22 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,012 passed, 1 skipped (Windows-only console-hiding check; 17:45), 246 solver-marked tests, all 50 coverage floors passed (total 90.56%, UI 88.90%), ruff/format/both mypy clean. Ratchets: 9 worker, 5 UI/export, 6 domain/reporting/DXF, and 8 residual floors (91.00–99.00). Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
 <!-- current-state:end -->
 
 ## Where we are

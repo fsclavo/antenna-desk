@@ -10089,8 +10089,15 @@ coverage 90.01%) raised the nine covered critical worker floors in
 `domain/design/comparison.py` (measured 97.24%) and 99.00 for
 `domain/antennas/dimensions.py`, `domain/antennas/feed_connection.py`,
 `domain/design/evidence_claims.py`, `reporting/html_report.py`, and
-`ui/geometry/dxf_export.py` (all 100.00%); final full gate: `6,991 passed,
-1 skipped`, 42 floors, total coverage 90.45%. No product code changed.
+`ui/geometry/dxf_export.py` (all 100.00%); full gate then `6,991 passed,
+1 skipped`, 42 floors, total coverage 90.45%. A residual domain/UI pass added
+99.00 floors for `ui/dialogs/ocfd_dialog.py`, `ui/recent_actions.py`,
+`domain/optimization/constraints.py`, `domain/simulation/run.py`,
+`domain/design/yagi_reference.py`, and `reporting/localization.py` (all
+100.00%), plus 91.00 for `domain/antennas/inverted_l.py` (measured 92.00%) and
+92.10 for `domain/antennas/two_port.py` (measured 93.18%); final full gate:
+`7,012 passed, 1 skipped`, 50 floors, total coverage 90.56%. No product code
+changed.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

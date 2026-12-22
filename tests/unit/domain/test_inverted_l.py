@@ -2,9 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from antennadesk.domain.antennas.family import AntennaFamily, antenna_family
+from antennadesk.domain.antennas.feed import FeedPoint
+from antennadesk.domain.antennas.geometry import Point3D
 from antennadesk.domain.antennas.inverted_l import InvertedLParameters
 from antennadesk.domain.design.estimators import supports_estimation
 
@@ -98,3 +102,44 @@ def test_inverted_l_from_custom_parameters_rejects_other_geometry() -> None:
                 ground=custom.ground,
             )
         )
+
+
+def test_inverted_l_from_custom_parameters_rejects_invalid_wiring() -> None:
+    custom = _parameters().to_custom_parameters()
+    vertical, horizontal = custom.wires
+
+    with pytest.raises(ValueError, match="feed must be at the base"):
+        InvertedLParameters.from_custom_parameters(replace(custom, feed=FeedPoint("vertical", 1.0)))
+
+    tilted = replace(
+        vertical,
+        end=Point3D(
+            x_m=vertical.end.x_m + 1.0,
+            y_m=vertical.end.y_m,
+            z_m=vertical.end.z_m,
+        ),
+    )
+    with pytest.raises(ValueError, match="must be vertical"):
+        InvertedLParameters.from_custom_parameters(replace(custom, wires=(tilted, horizontal)))
+
+    reversed_vertical = replace(vertical, start=vertical.end, end=vertical.start)
+    with pytest.raises(ValueError, match="feed must be at the base"):
+        InvertedLParameters.from_custom_parameters(
+            replace(custom, wires=(reversed_vertical, horizontal))
+        )
+
+    detached = replace(
+        horizontal,
+        start=Point3D(x_m=0.0, y_m=5.0, z_m=vertical.end.z_m),
+        end=Point3D(x_m=20.0, y_m=5.0, z_m=vertical.end.z_m),
+    )
+    with pytest.raises(ValueError, match="share the top corner"):
+        InvertedLParameters.from_custom_parameters(replace(custom, wires=(vertical, detached)))
+
+    at_base = replace(
+        horizontal,
+        start=vertical.start,
+        end=Point3D(x_m=20.0, y_m=0.0, z_m=vertical.start.z_m),
+    )
+    with pytest.raises(ValueError, match="must be at the top"):
+        InvertedLParameters.from_custom_parameters(replace(custom, wires=(vertical, at_base)))

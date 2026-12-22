@@ -155,6 +155,14 @@ uv run coverage report --format=total --precision=2 --fail-under=88.50
 | critical domain/design/evidence_claims.py | `src/antennadesk/domain/design/evidence_claims.py` | 99.00 |
 | critical reporting/html_report.py | `src/antennadesk/reporting/html_report.py` | 99.00 |
 | critical ui/geometry/dxf_export.py | `src/antennadesk/ui/geometry/dxf_export.py` | 99.00 |
+| critical domain/antennas/inverted_l.py | `src/antennadesk/domain/antennas/inverted_l.py` | 91.00 |
+| critical domain/antennas/two_port.py | `src/antennadesk/domain/antennas/two_port.py` | 92.10 |
+| critical domain/optimization/constraints.py | `src/antennadesk/domain/optimization/constraints.py` | 99.00 |
+| critical domain/simulation/run.py | `src/antennadesk/domain/simulation/run.py` | 99.00 |
+| critical domain/design/yagi_reference.py | `src/antennadesk/domain/design/yagi_reference.py` | 99.00 |
+| critical reporting/localization.py | `src/antennadesk/reporting/localization.py` | 99.00 |
+| critical ui/dialogs/ocfd_dialog.py | `src/antennadesk/ui/dialogs/ocfd_dialog.py` | 99.00 |
+| critical ui/recent_actions.py | `src/antennadesk/ui/recent_actions.py` | 99.00 |
 | critical ui/app.py | `src/antennadesk/ui/app.py` | 99.00 |
 | critical ui/exporters.py | `src/antennadesk/ui/exporters.py` | 99.00 |
 | critical ui/dialogs/construction_dialog.py | `src/antennadesk/ui/dialogs/construction_dialog.py` | 99.00 |
@@ -196,7 +204,12 @@ measured 100.00% with the new direct tests). A domain/reporting/DXF pass then
 added floors for `domain/design/comparison.py` (96.20; measured 97.24%),
 `domain/antennas/dimensions.py`, `domain/antennas/feed_connection.py`,
 `domain/design/evidence_claims.py`, `reporting/html_report.py`, and
-`ui/geometry/dxf_export.py` (all 99.00; measured 100.00%).
+`ui/geometry/dxf_export.py` (all 99.00; measured 100.00%). A residual coverage
+pass added floors for `ui/dialogs/ocfd_dialog.py`, `ui/recent_actions.py`,
+`domain/optimization/constraints.py`, `domain/simulation/run.py`,
+`domain/design/yagi_reference.py`, and `reporting/localization.py` (all 99.00;
+measured 100.00%), plus `domain/antennas/inverted_l.py` (91.00; measured
+92.00%) and `domain/antennas/two_port.py` (92.10; measured 93.18%).
 
 ## Local gate
 

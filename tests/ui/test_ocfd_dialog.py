@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from PySide6.QtWidgets import QDialog
+from PySide6.QtWidgets import QDialog, QMessageBox
 from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.antennas.ocfd import OCFDParameters
@@ -110,3 +110,133 @@ def test_ocfd_form_uses_per_field_units_when_auto(qtbot: QtBot) -> None:
 
     assert form._length_field.unit == "m"
     assert form._height_field.unit == "cm"
+
+
+def test_ocfd_dialog_prefills_frequency_and_result_accessors(qtbot: QtBot) -> None:
+    dialog = OCFDDialog(
+        Translator(Language.ENGLISH),
+        UnitSystem.METRIC,
+        frequency_hz=14_100_000.0,
+    )
+    qtbot.addWidget(dialog)
+
+    assert dialog.parameters().frequency_hz == pytest.approx(14_100_000.0)
+    with pytest.raises(ValueError, match="has not produced parameters"):
+        dialog.result_parameters()
+    with pytest.raises(ValueError, match="has not produced a band plan"):
+        dialog.result_band_plan()
+
+
+def test_ocfd_dialog_accept_validation_and_default_plan(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    critical: list[tuple[object, ...]] = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda *args: critical.append(args))
+
+    broken = OCFDDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(broken)
+
+    def fail() -> OCFDParameters:
+        raise ValueError("bad geometry")
+
+    monkeypatch.setattr(broken, "parameters", fail)
+    broken._accept()
+    assert len(critical) == 1
+    assert "bad geometry" in str(critical[0][-1])
+
+    valid = OCFDDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(valid)
+    valid._accept()
+    assert valid.result() == QDialog.DialogCode.Accepted
+    assert isinstance(valid.result_parameters(), OCFDParameters)
+    assert [selection.band.name for selection in valid.result_band_plan().selections] == [
+        "40m",
+        "20m",
+        "10m",
+    ]
+
+    edited = OCFDDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(edited)
+    plan = edited._default_band_plan()
+    edited._band_plan = plan
+    edited._band_plan_edited = True
+    edited._accept()
+    assert edited.result_band_plan() is plan
+
+
+def test_ocfd_dialog_band_label_validation_and_clear(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dialog = OCFDDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(dialog)
+    dialog._band_plan = None
+    dialog._band_plan_edited = True
+    dialog._update_band_plan_label()
+    assert dialog._band_plan_label.text() == ""
+    assert dialog._band_plan_button.isEnabled() is False
+
+    broken = OCFDDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(broken)
+
+    def fail() -> OCFDParameters:
+        raise ValueError("bad label")
+
+    monkeypatch.setattr(broken, "parameters", fail)
+    broken._band_plan_edited = False
+    broken._update_band_plan_label()
+    assert broken._band_plan_label.text() == ""
+    assert broken._band_plan_button.isEnabled() is False
+
+
+def test_ocfd_dialog_band_picker_validation_reject_and_empty(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    warnings: list[tuple[object, ...]] = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: warnings.append(args))
+
+    broken = OCFDDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(broken)
+
+    def fail() -> OCFDParameters:
+        raise ValueError("bad plan")
+
+    monkeypatch.setattr(broken, "parameters", fail)
+    broken._choose_band_plan()
+    assert len(warnings) == 1
+    assert "bad plan" in str(warnings[0][-1])
+
+    created: list[tuple[object, ...]] = []
+
+    class FakeBandDialog:
+        mode = QDialog.DialogCode.Rejected
+        plan_value: object | None = None
+
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            created.append((args, kwargs))
+
+        def exec(self) -> QDialog.DialogCode:
+            return FakeBandDialog.mode
+
+        def plan(self) -> object | None:
+            return FakeBandDialog.plan_value
+
+    monkeypatch.setattr(
+        "antennadesk.ui.dialogs.ocfd_dialog.BandAnalysisDialog",
+        FakeBandDialog,
+    )
+    picker = OCFDDialog(Translator(Language.ENGLISH), UnitSystem.METRIC)
+    qtbot.addWidget(picker)
+    FakeBandDialog.mode = QDialog.DialogCode.Rejected
+    picker._choose_band_plan()
+    assert len(created) == 1
+    assert picker._band_plan is None
+    assert picker._band_plan_edited is False
+
+    FakeBandDialog.mode = QDialog.DialogCode.Accepted
+    FakeBandDialog.plan_value = None
+    picker._choose_band_plan()
+    assert len(warnings) == 2
+    assert picker._band_plan is None

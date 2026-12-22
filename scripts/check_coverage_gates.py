@@ -68,6 +68,46 @@ FLOORS: Final[tuple[CoverageFloor, ...]] = (
         "src/antennadesk/ui/geometry/dxf_export.py",
         99.0,
     ),
+    CoverageFloor(
+        "critical domain/antennas/inverted_l.py",
+        "src/antennadesk/domain/antennas/inverted_l.py",
+        91.0,
+    ),
+    CoverageFloor(
+        "critical domain/antennas/two_port.py",
+        "src/antennadesk/domain/antennas/two_port.py",
+        92.1,
+    ),
+    CoverageFloor(
+        "critical domain/optimization/constraints.py",
+        "src/antennadesk/domain/optimization/constraints.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical domain/simulation/run.py",
+        "src/antennadesk/domain/simulation/run.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical domain/design/yagi_reference.py",
+        "src/antennadesk/domain/design/yagi_reference.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical reporting/localization.py",
+        "src/antennadesk/reporting/localization.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical ui/dialogs/ocfd_dialog.py",
+        "src/antennadesk/ui/dialogs/ocfd_dialog.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical ui/recent_actions.py",
+        "src/antennadesk/ui/recent_actions.py",
+        99.0,
+    ),
     CoverageFloor("critical ui/app.py", "src/antennadesk/ui/app.py", 99.0),
     CoverageFloor("critical ui/exporters.py", "src/antennadesk/ui/exporters.py", 99.0),
     CoverageFloor(

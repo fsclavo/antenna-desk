@@ -82,3 +82,23 @@ def test_matched_connection_has_zero_loss() -> None:
 def test_open_or_active_load_has_no_realizable_gain() -> None:
     assert transducer_gain_db(Abcd(), 50.0, complex(0.0, 0.0)) == -math.inf
     assert transducer_gain_db(Abcd(), 50.0, complex(-50.0, 0.0)) == -math.inf
+
+
+def test_two_port_handles_singular_and_degenerate_topologies() -> None:
+    singular = Abcd(a=0.0 + 0.0j, b=1.0 + 0.0j, c=0.0 + 0.0j, d=0.0 + 0.0j)
+    with pytest.raises(ValueError, match="singular"):
+        singular.input_impedance(complex(50.0, 0.0))
+
+    with pytest.raises(ValueError, match="source_impedance_ohm"):
+        transducer_gain_db(Abcd(), 0.0, complex(50.0, 0.0))
+    zero = Abcd(a=0.0j, b=0.0j, c=0.0j, d=0.0j)
+    assert transducer_gain_db(zero, 50.0, complex(50.0, 0.0)) == -math.inf
+
+    overflow = Abcd(a=1e308 + 0.0j)
+    assert transducer_gain_db(overflow, 50.0, complex(1e10, 0.0)) == -math.inf
+
+    matched = Abcd()
+    assert dissipative_loss_db(matched, 50.0, complex(0.0, 0.0)) == math.inf
+    active = Abcd(a=-1.0 + 0.0j, d=1.0 + 0.0j)
+    assert dissipative_loss_db(active, 50.0, complex(50.0, 0.0)) == math.inf
+    assert reflection_loss_db(complex(-50.0, 0.0), 50.0) == math.inf
