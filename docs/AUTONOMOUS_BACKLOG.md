@@ -10096,7 +10096,12 @@ coverage 90.01%) raised the nine covered critical worker floors in
 `domain/design/yagi_reference.py`, and `reporting/localization.py` (all
 100.00%), plus 91.00 for `domain/antennas/inverted_l.py` (measured 92.00%) and
 92.10 for `domain/antennas/two_port.py` (measured 93.18%); final full gate:
-`7,012 passed, 1 skipped`, 50 floors, total coverage 90.56%. No product code
+`7,012 passed, 1 skipped`, 50 floors, total coverage 90.56%. An optimizer-core
+pass added 99.00 floors for `domain/optimization/descriptor.py` and
+`application/use_cases/optimize_dipole_length.py` (both 100.00%), 97.80 for
+`domain/optimization/multi_variable.py` (measured 98.88%), and 94.30 for
+`application/feed_network_y.py` (measured 95.35%); final full gate:
+`7,030 passed, 1 skipped`, 54 floors, total coverage 90.68%. No product code
 changed.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)

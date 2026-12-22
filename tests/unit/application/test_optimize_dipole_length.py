@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+from dataclasses import replace
+from types import SimpleNamespace
+
 import pytest
 
 from antennadesk.application.use_cases.optimize_dipole_length import (
@@ -9,7 +12,7 @@ from antennadesk.application.use_cases.optimize_dipole_length import (
     OptimizeDipoleLengthCommand,
 )
 from antennadesk.domain.antennas.dipole import DipoleParameters
-from antennadesk.domain.common.validation import Diagnostic
+from antennadesk.domain.common.validation import Diagnostic, Severity
 from antennadesk.domain.optimization.length import (
     LengthOptimizationSpec,
     LengthOptimizationStatus,
@@ -382,3 +385,324 @@ def test_optimizes_for_maximum_efficiency() -> None:
     assert result.status is LengthOptimizationStatus.CONVERGED
     assert result.best_length_m == pytest.approx(19.5, abs=0.03)
     assert result.best_efficiency_percent == pytest.approx(90.0, abs=0.05)
+
+
+def test_rejects_missing_sweep_or_far_field_requests() -> None:
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+    )
+    solver = AnalyticalDipoleSolver()
+    base_spec = SimulationSpec(
+        frequency_plan=FrequencyPlan.single(7_100_000.0),
+        far_field=FarFieldRequest(enabled=False),
+    )
+
+    with pytest.raises(ValueError, match="requires a frequency sweep"):
+        OptimizeDipoleLength(solver).execute(
+            OptimizeDipoleLengthCommand(
+                parameters=parameters,
+                base_spec=base_spec,
+                optimization_spec=LengthOptimizationSpec(
+                    min_length_m=18.0,
+                    max_length_m=22.0,
+                    objective=OptimizationObjective.MAX_BANDWIDTH,
+                ),
+            )
+        )
+
+    with pytest.raises(ValueError, match="requires a far-field request"):
+        OptimizeDipoleLength(solver).execute(
+            OptimizeDipoleLengthCommand(
+                parameters=parameters,
+                base_spec=base_spec,
+                optimization_spec=LengthOptimizationSpec(
+                    min_length_m=18.0,
+                    max_length_m=22.0,
+                    objective=OptimizationObjective.MAX_GAIN,
+                ),
+            )
+        )
+
+
+def test_reports_cancelled_and_malformed_solver_results() -> None:
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+    )
+
+    class CancelledSolver(AnalyticalDipoleSolver):
+        def run(
+            self,
+            model: object,
+            spec: SimulationSpec,
+            *,
+            progress_callback: object = None,
+            cancel_token: object = None,
+        ) -> SimulationResult:
+            return SimulationResult(
+                status=SimulationStatus.CANCELLED,
+                spec=spec,
+                model_fingerprint="a" * 64,
+                solver=self.version(),
+                frequencies=(),
+            )
+
+    cancelled = OptimizeDipoleLength(CancelledSolver()).execute(
+        OptimizeDipoleLengthCommand(
+            parameters=parameters,
+            base_spec=SimulationSpec(frequency_plan=FrequencyPlan.single(7_100_000.0)),
+            optimization_spec=LengthOptimizationSpec(
+                min_length_m=18.0,
+                max_length_m=22.0,
+            ),
+        )
+    )
+    assert cancelled.status is LengthOptimizationStatus.CANCELLED
+
+    class ErrorSolver(AnalyticalDipoleSolver):
+        def run(
+            self,
+            model: object,
+            spec: SimulationSpec,
+            *,
+            progress_callback: object = None,
+            cancel_token: object = None,
+        ) -> SimulationResult:
+            return SimulationResult(
+                status=SimulationStatus.ERROR,
+                spec=spec,
+                model_fingerprint="a" * 64,
+                solver=self.version(),
+                frequencies=(),
+                diagnostics=(
+                    Diagnostic(
+                        code="solver.failed",
+                        severity=Severity.ERROR,
+                        message="solver exploded",
+                    ),
+                ),
+            )
+
+    failed = OptimizeDipoleLength(ErrorSolver()).execute(
+        OptimizeDipoleLengthCommand(
+            parameters=parameters,
+            base_spec=SimulationSpec(frequency_plan=FrequencyPlan.single(7_100_000.0)),
+            optimization_spec=LengthOptimizationSpec(
+                min_length_m=18.0,
+                max_length_m=22.0,
+            ),
+        )
+    )
+    assert failed.status is LengthOptimizationStatus.ERROR
+    assert failed.message == "solver exploded"
+
+
+def test_gain_objective_records_the_far_field_maximum() -> None:
+    from antennadesk.domain.simulation.result import FarFieldPoint
+
+    class GainSolver(AnalyticalDipoleSolver):
+        def run(
+            self,
+            model: object,
+            spec: SimulationSpec,
+            *,
+            progress_callback: object = None,
+            cancel_token: object = None,
+        ) -> SimulationResult:
+            claim = super().run(
+                model,
+                spec,
+                progress_callback=progress_callback,
+                cancel_token=cancel_token,
+            )
+            frequency = claim.frequencies[0]
+            point = FarFieldPoint(
+                theta_deg=0.0,
+                phi_deg=0.0,
+                gain_vertical_db=2.0,
+                gain_horizontal_db=1.0,
+                gain_total_db=2.14,
+                axial_ratio=1.0,
+                tilt_deg=0.0,
+                polarization="linear",
+                e_theta_magnitude_v_per_m=None,
+                e_theta_phase_deg=None,
+                e_phi_magnitude_v_per_m=None,
+                e_phi_phase_deg=None,
+            )
+            return replace(
+                claim,
+                frequencies=(replace(frequency, far_field=(point,)),),
+            )
+
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+    )
+    result = OptimizeDipoleLength(GainSolver()).execute(
+        OptimizeDipoleLengthCommand(
+            parameters=parameters,
+            base_spec=SimulationSpec(
+                frequency_plan=FrequencyPlan.single(7_100_000.0),
+                far_field=FarFieldRequest(enabled=True),
+            ),
+            optimization_spec=LengthOptimizationSpec(
+                min_length_m=18.0,
+                max_length_m=22.0,
+                objective=OptimizationObjective.MAX_GAIN,
+                max_evaluations=5,
+            ),
+        )
+    )
+
+    assert result.status is LengthOptimizationStatus.CONVERGED
+    assert result.best_gain_db == pytest.approx(2.14)
+
+
+def test_sensitivity_skips_out_of_bounds_offsets_and_cancellation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import antennadesk.application.use_cases.optimize_dipole_length as module
+    from antennadesk.domain.optimization.length import LengthOptimizationResult
+
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+    )
+
+    def fake_optimize(
+        evaluate: object,
+        spec: LengthOptimizationSpec,
+        *,
+        cancel_check: object = None,
+    ) -> LengthOptimizationResult:
+        del evaluate, spec, cancel_check
+        return LengthOptimizationResult(
+            status=LengthOptimizationStatus.CONVERGED,
+            best_length_m=20.0,
+            best_impedance_ohm=complex(50.0, 0.0),
+            best_swr=1.0,
+            evaluations=(),
+        )
+
+    monkeypatch.setattr(module, "optimize_length", fake_optimize)
+
+    skipped = OptimizeDipoleLength(AnalyticalDipoleSolver()).execute(
+        OptimizeDipoleLengthCommand(
+            parameters=parameters,
+            base_spec=SimulationSpec(frequency_plan=FrequencyPlan.single(7_100_000.0)),
+            optimization_spec=LengthOptimizationSpec(
+                min_length_m=18.0,
+                max_length_m=22.0,
+                sensitivity_offsets_m=(10.0,),
+            ),
+        )
+    )
+    assert skipped.sensitivity == ()
+
+    cancel_token = SimpleNamespace(is_cancelled=lambda: True)
+    cancelled_sensitivity = OptimizeDipoleLength(AnalyticalDipoleSolver()).execute(
+        OptimizeDipoleLengthCommand(
+            parameters=parameters,
+            base_spec=SimulationSpec(frequency_plan=FrequencyPlan.single(7_100_000.0)),
+            optimization_spec=LengthOptimizationSpec(
+                min_length_m=18.0,
+                max_length_m=22.0,
+                sensitivity_offsets_m=(0.01,),
+            ),
+            cancel_token=cancel_token,  # type: ignore[arg-type]
+        )
+    )
+    assert cancelled_sensitivity.sensitivity == ()
+
+
+def test_sensitivity_breaks_on_a_cancelled_probe(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import antennadesk.application.use_cases.optimize_dipole_length as module
+    from antennadesk.domain.optimization.length import LengthOptimizationResult
+
+    parameters = DipoleParameters(
+        frequency_hz=7_100_000.0,
+        total_length_m=20.0,
+        height_m=8.0,
+    )
+
+    def fake_optimize(
+        evaluate: object,
+        spec: LengthOptimizationSpec,
+        *,
+        cancel_check: object = None,
+    ) -> LengthOptimizationResult:
+        del evaluate, spec, cancel_check
+        return LengthOptimizationResult(
+            status=LengthOptimizationStatus.CONVERGED,
+            best_length_m=20.0,
+            best_impedance_ohm=complex(50.0, 0.0),
+            best_swr=1.0,
+            evaluations=(),
+        )
+
+    monkeypatch.setattr(module, "optimize_length", fake_optimize)
+
+    class CancelledSolver(AnalyticalDipoleSolver):
+        def run(
+            self,
+            model: object,
+            spec: SimulationSpec,
+            *,
+            progress_callback: object = None,
+            cancel_token: object = None,
+        ) -> SimulationResult:
+            del model, progress_callback, cancel_token
+            return SimulationResult(
+                status=SimulationStatus.CANCELLED,
+                spec=spec,
+                model_fingerprint="a" * 64,
+                solver=self.version(),
+                frequencies=(),
+            )
+
+    cancelled_probe = OptimizeDipoleLength(CancelledSolver()).execute(
+        OptimizeDipoleLengthCommand(
+            parameters=parameters,
+            base_spec=SimulationSpec(frequency_plan=FrequencyPlan.single(7_100_000.0)),
+            optimization_spec=LengthOptimizationSpec(
+                min_length_m=18.0,
+                max_length_m=22.0,
+                sensitivity_offsets_m=(0.01,),
+            ),
+        )
+    )
+    assert cancelled_probe.sensitivity == ()
+
+
+def test_reports_conversion_errors_for_unsupported_parameters() -> None:
+    from antennadesk.domain.antennas.yagi import YagiElement, YagiParameters
+
+    yagi = YagiParameters(
+        frequency_hz=14_100_000.0,
+        elements=(
+            YagiElement(position_m=0.0, length_m=10.0, radius_m=0.001),
+            YagiElement(position_m=2.0, length_m=9.5, radius_m=0.001),
+        ),
+        height_m=10.0,
+    )
+    unsupported = OptimizeDipoleLength(AnalyticalDipoleSolver()).execute(
+        OptimizeDipoleLengthCommand(
+            parameters=yagi,  # type: ignore[arg-type]
+            base_spec=SimulationSpec(frequency_plan=FrequencyPlan.single(14_100_000.0)),
+            optimization_spec=LengthOptimizationSpec(
+                min_length_m=18.0,
+                max_length_m=22.0,
+            ),
+        )
+    )
+    assert unsupported.status is LengthOptimizationStatus.ERROR
+    assert unsupported.best_length_m is None
+    assert unsupported.message

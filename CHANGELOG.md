@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Optimizer-core coverage (2026-12-22).** Added tests for optimizer
+  descriptor validation (weights, keys, hooks, variables, initial values,
+  objectives, start points), multi-variable bounded search
+  validation/cancellation/budget/candidate edge paths, antenna Y-matrix
+  port/index/run/missing-port errors, and dipole-length optimization missing
+  sweep/far-field rejection, cancelled/error solver results, far-field gain
+  extraction, sensitivity skips/cancellation, and unsupported-parameter
+  conversion errors. Added 99.00 floors for
+  `domain/optimization/descriptor.py` and
+  `application/use_cases/optimize_dipole_length.py` (both 100%), 97.80 for
+  `domain/optimization/multi_variable.py` (measured 98.88%), and 94.30 for
+  `application/feed_network_y.py` (measured 95.35%). Full solver-required
+  branch-coverage gate: 7,030 passed, 1 skipped, 246 solver-marked tests,
+  54/54 floors, total 90.68%. Test and quality-gate changes only; no product
+  behavior, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Residual domain/UI coverage (2026-12-22).** Added tests for OCFD
   frequency prefill, band-plan, and accept validation; recent-project actions
   and start-page synchronization; optimizer constraint validation and

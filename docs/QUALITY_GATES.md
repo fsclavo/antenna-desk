@@ -163,6 +163,10 @@ uv run coverage report --format=total --precision=2 --fail-under=88.50
 | critical reporting/localization.py | `src/antennadesk/reporting/localization.py` | 99.00 |
 | critical ui/dialogs/ocfd_dialog.py | `src/antennadesk/ui/dialogs/ocfd_dialog.py` | 99.00 |
 | critical ui/recent_actions.py | `src/antennadesk/ui/recent_actions.py` | 99.00 |
+| critical domain/optimization/descriptor.py | `src/antennadesk/domain/optimization/descriptor.py` | 99.00 |
+| critical domain/optimization/multi_variable.py | `src/antennadesk/domain/optimization/multi_variable.py` | 97.80 |
+| critical application/feed_network_y.py | `src/antennadesk/application/feed_network_y.py` | 94.30 |
+| critical application/use_cases/optimize_dipole_length.py | `src/antennadesk/application/use_cases/optimize_dipole_length.py` | 99.00 |
 | critical ui/app.py | `src/antennadesk/ui/app.py` | 99.00 |
 | critical ui/exporters.py | `src/antennadesk/ui/exporters.py` | 99.00 |
 | critical ui/dialogs/construction_dialog.py | `src/antennadesk/ui/dialogs/construction_dialog.py` | 99.00 |
@@ -209,7 +213,12 @@ pass added floors for `ui/dialogs/ocfd_dialog.py`, `ui/recent_actions.py`,
 `domain/optimization/constraints.py`, `domain/simulation/run.py`,
 `domain/design/yagi_reference.py`, and `reporting/localization.py` (all 99.00;
 measured 100.00%), plus `domain/antennas/inverted_l.py` (91.00; measured
-92.00%) and `domain/antennas/two_port.py` (92.10; measured 93.18%).
+92.00%) and `domain/antennas/two_port.py` (92.10; measured 93.18%). An
+optimizer-core pass added 99.00 floors for
+`domain/optimization/descriptor.py` and
+`application/use_cases/optimize_dipole_length.py` (both 100.00%), 97.80 for
+`domain/optimization/multi_variable.py` (measured 98.88%), and 94.30 for
+`application/feed_network_y.py` (measured 95.35%).
 
 ## Local gate
 

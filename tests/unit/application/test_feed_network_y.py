@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 
 import pytest
 
@@ -235,3 +236,65 @@ def test_single_frequency_extraction_uses_the_same_driven_spec() -> None:
     assert len(solver.specs) == 2
     assert all(not spec.far_field.enabled for spec in solver.specs)
     assert all(spec.pattern_frequencies_hz == () for spec in solver.specs)
+
+
+def test_extraction_validates_ports_and_frequency_index() -> None:
+    solver = _recording_solver()
+    model = _two_port_model()
+    spec = _spec()
+
+    with pytest.raises(ValueError, match="must be unique"):
+        extract_antenna_y_matrices(
+            solver,
+            model,
+            spec,
+            port_locations=(("same", 0.0), ("same", 0.0)),
+        )
+
+    with pytest.raises(ValueError, match="must not be negative"):
+        extract_antenna_y_matrix(solver, model, spec, frequency_index=-1)
+
+    with pytest.raises(ValueError, match="outside the solver result"):
+        extract_antenna_y_matrix(
+            solver,
+            _two_port_model(),
+            SimulationSpec(frequency_plan=FrequencyPlan.single(FREQUENCY_HZ)),
+            frequency_index=5,
+        )
+
+
+def test_extraction_reports_failed_runs_and_missing_ports() -> None:
+    class FailingSolver:
+        def run(self, *args: object, **kwargs: object) -> object:
+            return SimpleNamespace(
+                status=SimulationStatus.ERROR,
+                frequencies=(),
+                diagnostics=(SimpleNamespace(message="boom"),),
+            )
+
+    with pytest.raises(ValueError, match="antenna Y-matrix run failed: boom"):
+        extract_antenna_y_matrices(  # type: ignore[arg-type]
+            FailingSolver(),
+            _two_port_model(),
+            _spec(),
+        )
+
+    class MissingPortSolver:
+        def run(self, *args: object, **kwargs: object) -> object:
+            return SimpleNamespace(
+                status=SimulationStatus.COMPLETED,
+                diagnostics=(),
+                frequencies=(
+                    SimpleNamespace(
+                        frequency_hz=FREQUENCY_HZ,
+                        source_results=(),
+                    ),
+                ),
+            )
+
+    with pytest.raises(ValueError, match="did not report port"):
+        extract_antenna_y_matrices(  # type: ignore[arg-type]
+            MissingPortSolver(),
+            _two_port_model(),
+            _spec(),
+        )
