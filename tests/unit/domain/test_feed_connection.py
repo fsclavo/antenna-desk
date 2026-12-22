@@ -68,6 +68,15 @@ def test_yagi_straight_reports_direct_coax_and_recommends_a_balun() -> None:
     assert "gamma" in " ".join(detail.not_modeled).lower()
 
 
+def test_feed_connection_terminal_lookup_and_missing_role() -> None:
+    parameters = _yagi()
+    detail = feed_connection_detail(parameters, parameters.to_antenna())
+
+    assert detail.terminal("A") is detail.terminals[0]
+    with pytest.raises(KeyError):
+        detail.terminal("missing")
+
+
 def test_yagi_straight_with_recorded_balun_uses_the_balun_interface() -> None:
     parameters = _yagi()
     detail = feed_connection_detail(

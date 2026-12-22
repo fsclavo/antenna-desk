@@ -138,6 +138,21 @@ def test_validation_plan_table_matches_the_registry() -> None:
     assert block == render_markdown_table()
 
 
+def test_evidence_claim_requires_a_test_or_an_unverified_reason() -> None:
+    from antennadesk.domain.design.evidence_claims import EvidenceClaim
+
+    with pytest.raises(ValueError, match="cannot be both verified and unverified"):
+        EvidenceClaim(tests=("tests/example.py::test_example",), unverified="pending")
+    with pytest.raises(ValueError, match="needs a test"):
+        EvidenceClaim()
+    with pytest.raises(ValueError, match="needs a test"):
+        EvidenceClaim(unverified="   ")
+
+    pending = EvidenceClaim(unverified="pending measurement")
+    assert pending.tests == ()
+    assert pending.unverified == "pending measurement"
+
+
 def test_evidence_audit_lists_every_experimental_template() -> None:
     text = EVIDENCE_AUDIT.read_text(encoding="utf-8")
 

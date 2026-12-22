@@ -38,6 +38,36 @@ FLOORS: Final[tuple[CoverageFloor, ...]] = (
     CoverageFloor("ui", "src/antennadesk/ui/*", 86.7),
     CoverageFloor("critical main_window.py", "src/antennadesk/ui/main_window.py", 76.2),
     CoverageFloor("critical container.py", "src/antennadesk/persistence/container.py", 90.8),
+    CoverageFloor(
+        "critical domain/design/comparison.py",
+        "src/antennadesk/domain/design/comparison.py",
+        96.2,
+    ),
+    CoverageFloor(
+        "critical domain/antennas/dimensions.py",
+        "src/antennadesk/domain/antennas/dimensions.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical domain/antennas/feed_connection.py",
+        "src/antennadesk/domain/antennas/feed_connection.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical domain/design/evidence_claims.py",
+        "src/antennadesk/domain/design/evidence_claims.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical reporting/html_report.py",
+        "src/antennadesk/reporting/html_report.py",
+        99.0,
+    ),
+    CoverageFloor(
+        "critical ui/geometry/dxf_export.py",
+        "src/antennadesk/ui/geometry/dxf_export.py",
+        99.0,
+    ),
     CoverageFloor("critical ui/app.py", "src/antennadesk/ui/app.py", 99.0),
     CoverageFloor("critical ui/exporters.py", "src/antennadesk/ui/exporters.py", 99.0),
     CoverageFloor(

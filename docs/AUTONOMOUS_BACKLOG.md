@@ -10075,7 +10075,7 @@ fold one into a product slice when it becomes urgent.
 - **P2 process/supply chain:** native AppImage/deb/Windows build before the
   tag; benchmark trend thresholds; SBOM/signing/secret scanning; docs drift
   counts and migration ranges; test-suite duration/flaky ledger; remaining
-  error-path coverage outside the ratcheted worker/UI files.
+  error-path coverage outside the ratcheted worker/UI/domain/reporting files.
 
 **2026-12-22 owner-approved floor ratchet:** direct worker/entrypoint tests and
 the full gate (`6,914 passed, 1 skipped`; 246 solver-marked tests; total
@@ -10084,8 +10084,13 @@ coverage 90.01%) raised the nine covered critical worker floors in
 (`docs/QUALITY_GATES.md`). A same-day UI/export pass added 99.00 floors for
 `ui/app.py`, `ui/exporters.py`, `ui/dialogs/construction_dialog.py`,
 `ui/dialogs/flower_pot_dialog.py`, and `ui/dialogs/endfed_dialog.py` (all
-100.00%); final full gate: `6,957 passed, 1 skipped`, 36 floors, total coverage
-90.29%. No product code changed.
+100.00%); full gate then `6,957 passed, 1 skipped`, 36 floors, total coverage
+90.29%. A domain/reporting/DXF pass added 96.20 for
+`domain/design/comparison.py` (measured 97.24%) and 99.00 for
+`domain/antennas/dimensions.py`, `domain/antennas/feed_connection.py`,
+`domain/design/evidence_claims.py`, `reporting/html_report.py`, and
+`ui/geometry/dxf_export.py` (all 100.00%); final full gate: `6,991 passed,
+1 skipped`, 42 floors, total coverage 90.45%. No product code changed.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

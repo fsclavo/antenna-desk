@@ -4,14 +4,40 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
-from antennadesk.domain.antennas.dimensions import ManagedValueKind, managed_dimensions
+from antennadesk.domain.antennas.beverage import BeverageParameters
+from antennadesk.domain.antennas.biquad import BiquadParameters
+from antennadesk.domain.antennas.dimensions import (
+    ManagedValueKind,
+    _field_dimension,
+    managed_dimensions,
+)
 from antennadesk.domain.antennas.dipole import DipoleParameters
+from antennadesk.domain.antennas.discone import DisconeParameters
+from antennadesk.domain.antennas.endfed import EndFedParameters
+from antennadesk.domain.antennas.folded_dipole import FoldedDipoleParameters
+from antennadesk.domain.antennas.hexbeam import HexbeamParameters
 from antennadesk.domain.antennas.inverted_v import InvertedVParameters
+from antennadesk.domain.antennas.loaded_dipole import LoadedDipoleParameters
+from antennadesk.domain.antennas.log_periodic import LogPeriodicParameters
+from antennadesk.domain.antennas.loop import LoopParameters
+from antennadesk.domain.antennas.ocfd import OCFDParameters
+from antennadesk.domain.antennas.phased_vertical import PhasedVerticalParameters
+from antennadesk.domain.antennas.quad_beam import QuadBeamParameters
+from antennadesk.domain.antennas.scv import ScvParameters
 from antennadesk.domain.antennas.t2fd import T2FDParameters
+from antennadesk.domain.antennas.transmission_line_doublet import (
+    TransmissionLineDoubletParameters,
+)
+from antennadesk.domain.antennas.trap_dipole import TrapDipoleParameters
+from antennadesk.domain.antennas.trap_yagi import TrapYagiParameters
 from antennadesk.domain.antennas.vertical import VerticalParameters
+from antennadesk.domain.antennas.zepp import ZeppParameters
 from antennadesk.domain.environment.ground import GroundModel
+from support.family_factories import PARAMETER_FACTORIES
 
 
 def _dipole() -> DipoleParameters:
@@ -181,3 +207,100 @@ def test_vertical_droop_is_bounded_by_the_current_tip_clearance() -> None:
     changed = droop.write(parameters, 10.0)
     assert isinstance(changed, VerticalParameters)
     assert changed.radial_droop_deg == pytest.approx(10.0)
+
+
+@pytest.mark.parametrize(
+    ("parameter_type", "expected_keys"),
+    [
+        (
+            FoldedDipoleParameters,
+            ["primary", "height", "spacing", "transformer_ratio"],
+        ),
+        (LoopParameters, ["primary", "height", "transformer_ratio"]),
+        (OCFDParameters, ["primary", "height", "feed_ratio", "transformer_ratio"]),
+        (
+            EndFedParameters,
+            ["primary", "feed_height", "end_height", "transformer_ratio"],
+        ),
+        (BeverageParameters, ["primary", "height"]),
+        (HexbeamParameters, ["primary", "height"]),
+        (LoadedDipoleParameters, ["primary"]),
+        (LogPeriodicParameters, ["primary", "height"]),
+        (ScvParameters, ["primary", "vertical_height", "base_height"]),
+        (
+            BiquadParameters,
+            ["primary", "base_height", "reflector_spacing", "transformer_ratio"],
+        ),
+        (TrapDipoleParameters, ["primary", "height"]),
+        (
+            PhasedVerticalParameters,
+            ["primary", "spacing", "base_height", "radial_length", "radial_count"],
+        ),
+        (DisconeParameters, ["primary", "base_height"]),
+        (QuadBeamParameters, ["primary", "transformer_ratio"]),
+        (
+            TrapYagiParameters,
+            [
+                "primary",
+                "height",
+                "reflector_spacing",
+                "director_spacing",
+                "trap_inset",
+            ],
+        ),
+        (
+            TransmissionLineDoubletParameters,
+            ["primary", "height", "feed_height"],
+        ),
+        (ZeppParameters, ["primary", "spacing", "base_height"]),
+    ],
+)
+def test_managed_dimensions_cover_each_family_branch(
+    parameter_type: type,
+    expected_keys: list[str],
+) -> None:
+    parameters = PARAMETER_FACTORIES[parameter_type]()
+
+    assert [item.key for item in managed_dimensions(parameters)] == expected_keys
+
+
+def test_managed_dimensions_omit_conditional_rows_when_disabled() -> None:
+    biquad = replace(
+        PARAMETER_FACTORIES[BiquadParameters](),  # type: ignore[type-abstract]
+        reflector_enabled=False,
+    )
+    assert [item.key for item in managed_dimensions(biquad)] == [
+        "primary",
+        "base_height",
+        "transformer_ratio",
+    ]
+
+    phased = replace(
+        PARAMETER_FACTORIES[PhasedVerticalParameters](),  # type: ignore[type-abstract]
+        radial_count=0,
+        radial_length_m=0.0,
+    )
+    assert [item.key for item in managed_dimensions(phased)] == [
+        "primary",
+        "spacing",
+        "base_height",
+    ]
+
+    trap_yagi = replace(
+        PARAMETER_FACTORIES[TrapYagiParameters](),  # type: ignore[type-abstract]
+        element_count=2,
+        director_spacing_m=0.0,
+    )
+    assert [item.key for item in managed_dimensions(trap_yagi)] == [
+        "primary",
+        "height",
+        "reflector_spacing",
+        "trap_inset",
+    ]
+
+
+def test_field_dimension_reports_a_missing_field() -> None:
+    dimension = _field_dimension("missing", "field.missing", "not_a_field", 0.0, 1.0)
+
+    with pytest.raises(TypeError, match="has no length field"):
+        dimension.read(_dipole())

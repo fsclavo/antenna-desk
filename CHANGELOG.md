@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Domain, reporting, and DXF coverage (2026-12-22).** Added tests for
+  comparison height/ground mapping across dual-polarization Yagi, eggbeater,
+  trapped vertical, fan/inverted-V, and native-height helpers; managed
+  dimension rows for every family including conditional rows; evidence-claim
+  validation; feed-connection terminal lookup; HTML empty-data/lobe fallbacks;
+  and DXF scene, dimension, angular, and text-fallback exports. Added floors
+  for `domain/design/comparison.py` (96.20; measured 97.24%) and 99.00 floors
+  for `domain/antennas/dimensions.py`,
+  `domain/antennas/feed_connection.py`, `domain/design/evidence_claims.py`,
+  `reporting/html_report.py`, and `ui/geometry/dxf_export.py` (all 100%). Full
+  solver-required branch-coverage gate: 6,991 passed, 1 skipped, 246
+  solver-marked tests, 42/42 floors, total 90.45%. Test and quality-gate
+  changes only; no product behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
 - **UI/export reliability and content coverage (2026-12-22).** Added direct
   tests for exporter cancellation, suffix normalization, band branches, and
   no-result errors; startup/composition-root wiring and NEC deck export;

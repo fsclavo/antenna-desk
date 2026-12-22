@@ -149,6 +149,12 @@ uv run coverage report --format=total --precision=2 --fail-under=88.50
 | ui | `src/antennadesk/ui/*` | 86.70 |
 | critical main_window.py | `src/antennadesk/ui/main_window.py` | 76.20 |
 | critical container.py | `src/antennadesk/persistence/container.py` | 90.80 |
+| critical domain/design/comparison.py | `src/antennadesk/domain/design/comparison.py` | 96.20 |
+| critical domain/antennas/dimensions.py | `src/antennadesk/domain/antennas/dimensions.py` | 99.00 |
+| critical domain/antennas/feed_connection.py | `src/antennadesk/domain/antennas/feed_connection.py` | 99.00 |
+| critical domain/design/evidence_claims.py | `src/antennadesk/domain/design/evidence_claims.py` | 99.00 |
+| critical reporting/html_report.py | `src/antennadesk/reporting/html_report.py` | 99.00 |
+| critical ui/geometry/dxf_export.py | `src/antennadesk/ui/geometry/dxf_export.py` | 99.00 |
 | critical ui/app.py | `src/antennadesk/ui/app.py` | 99.00 |
 | critical ui/exporters.py | `src/antennadesk/ui/exporters.py` | 99.00 |
 | critical ui/dialogs/construction_dialog.py | `src/antennadesk/ui/dialogs/construction_dialog.py` | 99.00 |
@@ -186,7 +192,11 @@ worker/entrypoint tests from 53.50–67.40 to 95.80–99.00 with owner approval
 same date's UI/export pass added 99.00 floors for `ui/app.py`,
 `ui/exporters.py`, `ui/dialogs/construction_dialog.py`,
 `ui/dialogs/flower_pot_dialog.py`, and `ui/dialogs/endfed_dialog.py` (all
-measured 100.00% with the new direct tests).
+measured 100.00% with the new direct tests). A domain/reporting/DXF pass then
+added floors for `domain/design/comparison.py` (96.20; measured 97.24%),
+`domain/antennas/dimensions.py`, `domain/antennas/feed_connection.py`,
+`domain/design/evidence_claims.py`, `reporting/html_report.py`, and
+`ui/geometry/dxf_export.py` (all 99.00; measured 100.00%).
 
 ## Local gate
 

@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import UTC, datetime
+from types import SimpleNamespace
+
+import pytest
 
 from antennadesk.domain.environment.site_ground import EdgeShape, SiteGroundProfile
 from antennadesk.domain.projects.project import Project
@@ -482,3 +485,30 @@ def test_html_report_states_the_site_ground_is_far_field_only(
     assert "Site ground" in report
     assert "far-field only" in report
     assert "SWR and currents unchanged" in report
+
+
+def test_html_helpers_handle_empty_frequencies_and_absent_lobe(
+    sample_project: Project,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from antennadesk.reporting import html_report
+
+    result = replace(make_result(sample_project), frequencies=())
+
+    assert html_report._format_impedance(complex(1.5, -2.25)) == "1.500 -2.250j"
+    assert html_report._frequency_series(result) == ()
+    assert html_report._pattern_frequency(result, sample_project.designs[0]) is None
+
+    monkeypatch.setattr(
+        html_report,
+        "pattern_lobe",
+        lambda *args, **kwargs: SimpleNamespace(svg=None, unavailable_reason=None),
+    )
+    assert (
+        html_report._pattern_lobe_figure(
+            object(),  # type: ignore[arg-type]
+            Translator(Language.ENGLISH).report,
+            ground=False,
+        )
+        == ""
+    )
