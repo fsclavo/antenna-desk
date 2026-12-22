@@ -6,9 +6,9 @@
 **Latest published release:** `0.28.1` (2026-12-21)
 **Development schema:** `86`
 **Container version:** `2`
-**Current test baseline:** 6,890 passed, 1 skipped (2026-12-21 full gate; 23 tests added since, full gate pending)
-**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the latest test-only slice added worker/entrypoint coverage. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-**Last QA:** 2026-12-22 targeted worker and module-entrypoint coverage: 51 UI tests and 87 combined targeted tests passed; ruff/format and both mypy passes clean; no product, schema, solver, or numerical-reference change. Latest full gate (2026-12-21): 6,890 passed, 1 skipped, 246 solver-marked tests, all 31 coverage floors passed. Earlier QA history is archived in [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
+**Current test baseline:** 6,914 passed, 1 skipped (2026-12-22)
+**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint coverage and raised nine worker floors. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+**Last QA:** 2026-12-22 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 6,914 passed, 1 skipped (Windows-only console-hiding check; 20:20), 246 solver-marked tests, all 31 coverage floors passed (total 90.01%, UI 88.29%), ruff/format/both mypy clean. Nine covered worker floors were raised to 95.80/99.00 with owner approval. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
 <!-- current-state:end -->
 
 ## Where we are

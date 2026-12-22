@@ -1,6 +1,6 @@
 # Autonomous execution backlog
 
-**Date:** 2026-12-21
+**Date:** 2026-12-22
 **Status:** active execution queue after the 0.28.1 release and the 2026-12-14
 QA audit. PF3, PF4, UX73,
 and UX69–UX72 are closed; no P0 product bugfix is queued. **QG1 is implemented
@@ -10073,8 +10073,14 @@ fold one into a product slice when it becomes urgent.
   registry; 1366×768/DPI visual QA record.
 - **P2 process/supply chain:** native AppImage/deb/Windows build before the
   tag; benchmark trend thresholds; SBOM/signing/secret scanning; docs drift
-  counts and migration ranges; test-suite duration/flaky ledger; critical
-  worker/error-path coverage beyond the QG1 floors.
+  counts and migration ranges; test-suite duration/flaky ledger; remaining
+  error-path coverage in UI app/dialogs beyond the raised worker floors.
+
+**2026-12-22 owner-approved floor ratchet:** direct worker/entrypoint tests and
+the full gate (`6,914 passed, 1 skipped`; 246 solver-marked tests; total
+coverage 90.01%) raised the nine covered critical worker floors in
+`scripts/check_coverage_gates.py` from 53.50–67.40 to 95.80–99.00
+(`docs/QUALITY_GATES.md`). No product code changed.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Quality audit closure and coverage floor ratchet (2026-12-22).** Full
+  solver-required branch-coverage gate passed: 6,914 passed, 1 skipped, 246
+  solver-marked tests, all 31 coverage floors, total 90.01%. Raised the nine
+  critical worker floors covered by the new tests to 95.80–99.00 with owner
+  approval; compacted the `STATUS.md` current-state block into archived
+  history and added the UI-importer architecture ratchet. Documentation, test,
+  and quality-gate changes only; no product behavior, schema, container,
+  solver, report-format, dependency, or numerical-reference change.
 - **Worker and module-entrypoint test coverage (2026-12-22).** Added direct
   tests for comparison, convergence, parameter-sweep, robustness, tuning,
   pattern-load, project read/design-read, project write (including reopen and

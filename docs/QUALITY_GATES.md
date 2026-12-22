@@ -149,22 +149,22 @@ uv run coverage report --format=total --precision=2 --fail-under=88.50
 | ui | `src/antennadesk/ui/*` | 86.70 |
 | critical main_window.py | `src/antennadesk/ui/main_window.py` | 76.20 |
 | critical container.py | `src/antennadesk/persistence/container.py` | 90.80 |
-| critical workers/comparison_worker.py | `src/antennadesk/ui/workers/comparison_worker.py` | 53.50 |
-| critical workers/convergence_worker.py | `src/antennadesk/ui/workers/convergence_worker.py` | 65.60 |
+| critical workers/comparison_worker.py | `src/antennadesk/ui/workers/comparison_worker.py` | 99.00 |
+| critical workers/convergence_worker.py | `src/antennadesk/ui/workers/convergence_worker.py` | 99.00 |
 | critical workers/element_optimization_worker.py | `src/antennadesk/ui/workers/element_optimization_worker.py` | 95.80 |
 | critical workers/family_optimization_worker.py | `src/antennadesk/ui/workers/family_optimization_worker.py` | 95.80 |
 | critical workers/optimization_worker.py | `src/antennadesk/ui/workers/optimization_worker.py` | 95.80 |
-| critical workers/parameter_sweep_worker.py | `src/antennadesk/ui/workers/parameter_sweep_worker.py` | 61.50 |
-| critical workers/pattern_load_worker.py | `src/antennadesk/ui/workers/pattern_load_worker.py` | 67.40 |
-| critical workers/project_bundle_worker.py | `src/antennadesk/ui/workers/project_bundle_worker.py` | 67.40 |
-| critical workers/project_read_worker.py | `src/antennadesk/ui/workers/project_read_worker.py` | 56.10 |
-| critical workers/project_write_worker.py | `src/antennadesk/ui/workers/project_write_worker.py` | 56.50 |
+| critical workers/parameter_sweep_worker.py | `src/antennadesk/ui/workers/parameter_sweep_worker.py` | 95.80 |
+| critical workers/pattern_load_worker.py | `src/antennadesk/ui/workers/pattern_load_worker.py` | 99.00 |
+| critical workers/project_bundle_worker.py | `src/antennadesk/ui/workers/project_bundle_worker.py` | 99.00 |
+| critical workers/project_read_worker.py | `src/antennadesk/ui/workers/project_read_worker.py` | 99.00 |
+| critical workers/project_write_worker.py | `src/antennadesk/ui/workers/project_write_worker.py` | 99.00 |
 | critical workers/recovery_write_worker.py | `src/antennadesk/ui/workers/recovery_write_worker.py` | 71.70 |
-| critical workers/robustness_worker.py | `src/antennadesk/ui/workers/robustness_worker.py` | 61.50 |
+| critical workers/robustness_worker.py | `src/antennadesk/ui/workers/robustness_worker.py` | 95.80 |
 | critical workers/save_project_worker.py | `src/antennadesk/ui/workers/save_project_worker.py` | 91.30 |
 | critical workers/synthesis_worker.py | `src/antennadesk/ui/workers/synthesis_worker.py` | 95.80 |
 | critical workers/task_runner.py | `src/antennadesk/ui/workers/task_runner.py` | 89.30 |
-| critical workers/tuning_worker.py | `src/antennadesk/ui/workers/tuning_worker.py` | 61.50 |
+| critical workers/tuning_worker.py | `src/antennadesk/ui/workers/tuning_worker.py` | 95.80 |
 | critical workers/band_analysis_worker.py | `src/antennadesk/ui/workers/band_analysis_worker.py` | 99.00 |
 | critical workers/endfed_convergence_worker.py | `src/antennadesk/ui/workers/endfed_convergence_worker.py` | 99.00 |
 | critical workers/open_project_worker.py | `src/antennadesk/ui/workers/open_project_worker.py` | 99.00 |
@@ -174,6 +174,10 @@ uv run coverage report --format=total --precision=2 --fail-under=88.50
 `tests/unit/test_quality_gates.py` also runs a synthetic branch-coverage
 fixture that proves a 0.1-point regression fails at precision 2 while the same
 data rounded to integer precision would pass.
+
+The 2026-12-22 audit raised the nine worker floors covered by new direct
+worker/entrypoint tests from 53.50–67.40 to 95.80–99.00 with owner approval
+(measured 96.88–100.00%); the script and this table stay synchronized.
 
 ## Local gate
 

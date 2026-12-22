@@ -41,12 +41,12 @@ FLOORS: Final[tuple[CoverageFloor, ...]] = (
     CoverageFloor(
         "critical workers/comparison_worker.py",
         "src/antennadesk/ui/workers/comparison_worker.py",
-        53.5,
+        99.0,
     ),
     CoverageFloor(
         "critical workers/convergence_worker.py",
         "src/antennadesk/ui/workers/convergence_worker.py",
-        65.6,
+        99.0,
     ),
     CoverageFloor(
         "critical workers/element_optimization_worker.py",
@@ -66,27 +66,27 @@ FLOORS: Final[tuple[CoverageFloor, ...]] = (
     CoverageFloor(
         "critical workers/parameter_sweep_worker.py",
         "src/antennadesk/ui/workers/parameter_sweep_worker.py",
-        61.5,
+        95.8,
     ),
     CoverageFloor(
         "critical workers/pattern_load_worker.py",
         "src/antennadesk/ui/workers/pattern_load_worker.py",
-        67.4,
+        99.0,
     ),
     CoverageFloor(
         "critical workers/project_bundle_worker.py",
         "src/antennadesk/ui/workers/project_bundle_worker.py",
-        67.4,
+        99.0,
     ),
     CoverageFloor(
         "critical workers/project_read_worker.py",
         "src/antennadesk/ui/workers/project_read_worker.py",
-        56.1,
+        99.0,
     ),
     CoverageFloor(
         "critical workers/project_write_worker.py",
         "src/antennadesk/ui/workers/project_write_worker.py",
-        56.5,
+        99.0,
     ),
     CoverageFloor(
         "critical workers/recovery_write_worker.py",
@@ -96,7 +96,7 @@ FLOORS: Final[tuple[CoverageFloor, ...]] = (
     CoverageFloor(
         "critical workers/robustness_worker.py",
         "src/antennadesk/ui/workers/robustness_worker.py",
-        61.5,
+        95.8,
     ),
     CoverageFloor(
         "critical workers/save_project_worker.py",
@@ -116,7 +116,7 @@ FLOORS: Final[tuple[CoverageFloor, ...]] = (
     CoverageFloor(
         "critical workers/tuning_worker.py",
         "src/antennadesk/ui/workers/tuning_worker.py",
-        61.5,
+        95.8,
     ),
     CoverageFloor(
         "critical workers/band_analysis_worker.py",
