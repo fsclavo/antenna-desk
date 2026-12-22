@@ -174,6 +174,16 @@ def test_current_state_block_matches_the_code_constants() -> None:
     assert "Last QA:" in block
 
 
+def test_current_state_block_stays_concise() -> None:
+    block = _current_state_block()
+    lines = [line for line in block.splitlines() if line.strip()]
+
+    assert 6 <= len(lines) <= 8
+    assert max(len(line) for line in lines) <= 700
+    assert (DOCS / "archive" / "STATUS_HISTORY_2026-12-22.md").is_file()
+    assert "archive/STATUS_HISTORY_2026-12-22.md" in _read(DOCS / "STATUS.md")
+
+
 def test_architecture_current_format_has_no_stale_version_claims() -> None:
     architecture = _read(DOCS / "ARCHITECTURE.md")
 

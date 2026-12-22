@@ -58,6 +58,9 @@ current state; they are not the current source of truth.
 
 ### Project history
 
+- [`STATUS_HISTORY_2026-12-22.md`](STATUS_HISTORY_2026-12-22.md) — superseded
+  current-track and QA history removed when the current-state block was
+  compacted.
 - [`STATUS_HISTORY_2026-12-10.md`](STATUS_HISTORY_2026-12-10.md) — historical
   status snapshot before the AQ6 documentation-truth pass.
 - [`backlog-completed-2026-11-20.md`](backlog-completed-2026-11-20.md) —
