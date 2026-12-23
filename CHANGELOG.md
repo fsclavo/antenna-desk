@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window project-open workflow extraction (2026-12-23).** Moved eight
+  opening, read-callback, lazy-design-load, design-only-recovery, and file-pick
+  methods (`_open_project_path`, `_bind_project_read`, `_start_design_read`,
+  `_on_design_read_succeeded`, `_on_design_read_failed`,
+  `_on_design_read_finished`, `_offer_design_only_open`, and `open_project`)
+  into `ui/project_open_workflow.py` (156 lines); `MainWindow` keeps thin
+  wrappers with unchanged signatures and worker callbacks. `ui/main_window.py`
+  drops from 6,614 to 6,513 lines. All 74 project/pattern/bundle/recent tests
+  pass and the UI state snapshot remains identical. Full solver-required
+  branch-coverage gate: 7,150 passed, 1 skipped, 246 solver-marked tests, 63/63
+  floors, total 91.41% (domain 94.45%, reporting 95.95%, UI 89.39%, critical
+  `main_window.py` 77.57% against its 76.20% floor). Internal UI refactor only;
+  no behavior, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Main-window save/bundle workflow extraction (2026-12-23).** Moved 15
   save, design-only save, bundle, oversized-project, confirmation, and
   save-changes methods into `ui/project_save_workflow.py` (458 lines);

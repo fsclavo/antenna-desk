@@ -10252,6 +10252,19 @@ open/read/lazy-design-load workflow (`_open_project_path`, `_bind_project_read`,
 `_start_design_read`, and callbacks), recovery/recent actions, and remaining
 dialog-action groups; add error-path tests for the extracted save workflow.
 
+**2026-12-23 main-window project-open workflow extraction:** moved
+`_open_project_path`, `_bind_project_read`, `_start_design_read`,
+`_on_design_read_succeeded/failed/finished`, `_offer_design_only_open`, and
+`open_project` to `ui/project_open_workflow.py` (156 lines); `MainWindow` keeps
+thin wrappers and lazy-worker callbacks. `main_window.py` drops from 6,614 to
+6,513 lines. The 74 project/pattern/bundle/recent tests pass and the UI
+snapshot stays identical. Final full gate: `7,150 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 91.41% (domain 94.45%,
+reporting 95.95%, UI 89.39%, critical `main_window.py` 77.57% against the
+76.20% floor). The new module is at 41.03% coverage; next add direct tests for
+design-read generation/stale-result handling, design-only open reject/error,
+and bind-without-design paths, then extract autosave/recovery/recent actions.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

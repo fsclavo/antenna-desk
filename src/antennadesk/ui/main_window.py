@@ -108,11 +108,7 @@ from ..application.use_cases.project_bundle import (
     ImportProjectBundle,
 )
 from ..application.use_cases.read_project import (
-    ProjectDesignReadRequest,
-    ProjectDesignReadResult,
-    ProjectReadError,
     ProjectReadResult,
-    ReadProjectDesign,
 )
 from ..application.use_cases.record_simulation_run import (
     RecordSimulationRun,
@@ -238,7 +234,7 @@ from ..domain.simulation.solver import SolverMetadata
 from ..domain.simulation.spec import SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
-from . import project_save_workflow
+from . import project_open_workflow, project_save_workflow
 from .catalog import CatalogContext, change_template_selection, new_antenna_selection
 from .design_forms import FormBinding, FormPanel
 from .dialogs.antenna_advisor_dialog import AntennaAdvisorDialog
@@ -403,7 +399,6 @@ from .widgets.zepp_form import ZeppForm
 from .workers.band_analysis_worker import BandAnalysisWorker
 from .workers.comparison_worker import ComparisonWorker
 from .workers.pattern_load_worker import PatternLoadWorker
-from .workers.project_read_worker import ProjectDesignReadWorker
 from .workers.simulation_worker import SimulationWorker
 from .workers.task_runner import TaskRunner
 from .workflow import NextStepKind, WorkflowContext, WorkflowMode, next_step
@@ -4336,124 +4331,28 @@ class MainWindow(QMainWindow):
         self._recent_actions.refresh()
 
     def _open_project_path(self, path: Path, *, show_error: bool = True) -> bool:
-        try:
-            self._project_io.read_project(
-                path,
-                on_loaded=self._bind_project_read,
-            )
-        except ProjectReadError as exc:
-            if (
-                show_error
-                and exc.session_loaded
-                and self._offer_design_only_open(
-                    path,
-                    str(exc.cause),
-                )
-            ):
-                return True
-            if show_error:
-                self._show_error(self._translator.t("error.open", message=str(exc.cause)))
-            return False
-        except Exception as exc:
-            if show_error:
-                self._show_error(self._translator.t("error.open", message=str(exc)))
-            return False
-        self._last_status_key = "status.opened"
-        self._update_status_text()
-        return True
+        return project_open_workflow._open_project_path(self, path, show_error=show_error)
 
     def _bind_project_read(self, result: ProjectReadResult) -> None:
-        if result.design_id is None:
-            raise ValueError("project has no designs")
-        self._set_project(
-            result.project,
-            result.design_id,
-            path=result.path,
-            dirty=False,
-            session=result.session,
-            read_result=result,
-        )
+        project_open_workflow._bind_project_read(self, result)
 
     def _start_design_read(self, design_id: UUID) -> None:
-        if self._session is None or self._project is None:
-            return
-        self._design_read_generation += 1
-        self._design_read_design_id = design_id
-        if self._design_read_runner.is_running:
-            self._design_read_pending = design_id
-            self._design_read_runner.cancel()
-            return
-        worker = ProjectDesignReadWorker(
-            ReadProjectDesign(),
-            ProjectDesignReadRequest(
-                session=self._session,
-                design_id=design_id,
-                in_memory_runs=self._project.simulation_runs,
-            ),
-        )
-        self._design_read_active_generation = self._design_read_generation
-        self._design_read_runner.start(worker)
+        project_open_workflow._start_design_read(self, design_id)
 
     def _on_design_read_succeeded(self, result: object) -> None:
-        if self._design_read_active_generation != self._design_read_generation:
-            return
-        if not isinstance(result, ProjectDesignReadResult):
-            return
-        design_id = result.design_id
-        if result.band_analysis is not None and result.band_analysis.bands:
-            self._band_analysis_results[design_id] = result.band_analysis
-            self._remember_band_plan(result.band_analysis)
-        elif result.run is not None:
-            self._simulation_results[design_id] = result.run.result
-        if self._design_id != design_id:
-            return
-        self._skip_lazy_result_load = design_id
-        self._select_design(design_id)
-        self._last_status_key = "status.ready"
-        self._update_status_text()
+        project_open_workflow._on_design_read_succeeded(self, result)
 
     def _on_design_read_failed(self, error: object) -> None:
-        if self._design_read_active_generation != self._design_read_generation:
-            return
-        self._show_error(self._translator.t("error.open", message=str(error)))
+        project_open_workflow._on_design_read_failed(self, error)
 
     def _on_design_read_finished(self) -> None:
-        if self._design_read_pending is None:
-            return
-        pending = self._design_read_pending
-        self._design_read_pending = None
-        self._start_design_read(pending)
+        project_open_workflow._on_design_read_finished(self)
 
     def _offer_design_only_open(self, path: Path, message: str) -> bool:
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("app.title"),
-            self._translator.t("dialog.open_design_only", message=message),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return False
-        try:
-            self._project_io.read_project(
-                path,
-                design_only=True,
-                on_loaded=self._bind_project_read,
-            )
-        except Exception as exc:
-            self._show_error(self._translator.t("error.open", message=str(exc)))
-            return False
-        self._last_status_key = "status.opened_design_only"
-        self._update_status_text()
-        return True
+        return project_open_workflow._offer_design_only_open(self, path, message)
 
     def open_project(self) -> None:
-        if not self._maybe_save_changes():
-            return
-        start = self._current_path.parent if self._current_path is not None else Path.home()
-        path = self._project_io.choose_open_path(start)
-        if path is not None:
-            self._open_project_path(path)
+        project_open_workflow.open_project(self)
 
     def open_recent_project(self, path: str) -> None:
         if not self._maybe_save_changes():
