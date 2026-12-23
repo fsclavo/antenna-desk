@@ -10144,6 +10144,17 @@ solver-marked tests, 63 floors, total coverage 91.18% (domain 94.45%, reporting
 95.73%, UI 88.99%). UI layout adjustment and test/doc changes only; no solver,
 schema, container, report-format, dependency, or numerical-reference change.
 
+**2026-12-23 construction-sheet refactor:** extracted the 1,140-line
+`render_construction_sheet` body into `reporting/construction_sheet_sections.py`
+(context plus focused section/family helpers) behind the unchanged public
+facade. Rendered HTML was verified byte-for-byte identical across all 38
+parameter types in English and Spanish and rich result/preflight/figure/imperial
+scenarios. Final full gate: `7,140 passed, 1 skipped`, 246 solver-marked tests,
+63 floors, total coverage 91.20% (domain 94.45%, reporting 95.95%, UI 88.99%).
+No behavior, schema, container, solver, report-format, dependency, or
+numerical-reference change. Next technical-debt target: `ui/geometry/builder.py`
+`_summary`.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

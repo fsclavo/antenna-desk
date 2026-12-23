@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Construction-sheet section extraction (2026-12-23).** Split the
+  1,140-line `render_construction_sheet` body into
+  `reporting/construction_sheet_sections.py`: a shared render context, section
+  builders for dimensions, BOM/hardware, as-built, schedule, coils, checklist,
+  figures, evidence, simulation, feed connection, and per-family feed/note
+  helpers, with the public `render_construction_sheet` and
+  `write_construction_sheet` facade unchanged. Output was verified byte-for-byte
+  identical across all 38 parameter types in English and Spanish plus rich
+  result, preflight, figure, and imperial-unit scenarios. Added the new module
+  to the existing HTML-template E501 ignore. Full solver-required
+  branch-coverage gate: 7,140 passed, 1 skipped, 246 solver-marked tests, 63/63
+  floors, total 91.20% (domain 94.45%, reporting 95.95%, UI 88.99%). Internal
+  reporting refactor only; no behavior, schema, container, solver,
+  report-format, dependency, or numerical-reference change.
 - **Registry-derived layout/help/catalog and docs drift guards (2026-12-22).**
   Added source-derived form and dialog layout coverage guards, including
   `CobwebDialog` in the generator layout matrix and a wider 820 px initial size

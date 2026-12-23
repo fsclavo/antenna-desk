@@ -1,14 +1,14 @@
 # Project status
 
-**Updated:** 2026-12-22
+**Updated:** 2026-12-23
 
 <!-- current-state:start -->
 **Latest published release:** `0.28.1` (2026-12-21)
 **Development schema:** `86`
 **Container version:** `2`
-**Current test baseline:** 7,140 passed, 1 skipped (2026-12-22)
-**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting/residual/optimizer-core/length/RF-domain coverage plus menu/StartPage/polar/dynamic-button accessibility, Apply Best adapter coverage, and registry-derived layout/help/catalog/docs-drift guards, and raised forty-one floors. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-**Last QA:** 2026-12-22 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,140 passed, 1 skipped (Windows-only console-hiding check; 22:59), 246 solver-marked tests, all 63 coverage floors passed (total 91.18%, domain 94.45%, UI 88.99%), ruff/format/both mypy clean. Added derived form/dialog layout and catalog guards, schema-range/floor-count doc guards, and widened CobwebDialog initial width for Spanish/large text. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
+**Current test baseline:** 7,140 passed, 1 skipped (2026-12-23)
+**Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting/residual/optimizer-core/length/RF-domain coverage plus menu/StartPage/polar/dynamic-button accessibility, Apply Best adapter coverage, and registry-derived layout/help/catalog/docs-drift guards, and raised forty-one floors; `render_construction_sheet` was extracted behind its unchanged facade. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
+**Last QA:** 2026-12-23 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,140 passed, 1 skipped (Windows-only console-hiding check; 09:02), 246 solver-marked tests, all 63 coverage floors passed (total 91.20%, domain 94.45%, reporting 95.95%, UI 88.99%), ruff/format/both mypy clean. Extracted construction-sheet sections with byte-identical HTML across 38 families and rich scenarios. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
 <!-- current-state:end -->
 
 ## Where we are
