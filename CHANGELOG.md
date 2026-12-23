@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window planning helper extraction (2026-12-23).** Extracted the pure
+  `MainWindow._preserve_estimate_context` and `_replanned_spec` bodies into
+  `ui/estimate_context.py` and `ui/segmentation_planning.py`; `MainWindow`
+  keeps thin wrappers with the same private signatures and behavior.
+  `ui/main_window.py` drops from 8,563 to 8,334 lines, and the extraction
+  removes now-unused domain/application imports from it. Results and errors
+  were verified identical across 1,980 estimate-context pairs and 432
+  replanned-spec scenarios covering all 38 families and custom-generator
+  conversions. Full solver-required branch-coverage gate: 7,140 passed,
+  1 skipped, 246 solver-marked tests, 63/63 floors, total 91.23% (domain
+  94.45%, reporting 95.95%, UI 89.08%, critical `main_window.py` 78.11% against
+  its 76.20% floor). Internal UI refactor only; no behavior, schema, container,
+  solver, report-format, dependency, or numerical-reference change.
 - **UI translation-table split (2026-12-23).** Reduced `ui/i18n.py` from
   23,272 to 97 lines by moving its 4,465 bilingual entries into nine
   domain-separated modules under `ui/i18n_tables/` (`core`, `design`,

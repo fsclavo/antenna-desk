@@ -58,7 +58,6 @@ from PySide6.QtWidgets import (
 from .. import __version__
 from ..application.cancellation import EventCancelToken
 from ..application.discretization import (
-    apply_model_segmentation_contract,
     resolve_model_quality,
 )
 from ..application.errors import ProjectPayloadTooLargeError
@@ -147,7 +146,6 @@ from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
     AntennaDesignParameters,
-    antenna_type_for,
     primary_dimension_m,
     template_load_ids,
     with_primary_dimension,
@@ -168,7 +166,6 @@ from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.flower_pot import FlowerPotParameters
 from ..domain.antennas.folded_dipole import FoldedDipoleParameters
-from ..domain.antennas.g5rv import G5RV_DIPOLE_ID
 from ..domain.antennas.hexbeam import HexbeamParameters
 from ..domain.antennas.inverted_l import InvertedLParameters
 from ..domain.antennas.inverted_v import InvertedVParameters
@@ -199,8 +196,6 @@ from ..domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
 from ..domain.antennas.t2fd import (
-    T2FD_DRIVEN_WIRE_ID,
-    T2FD_TERMINATED_WIRE_ID,
     T2FDParameters,
 )
 from ..domain.antennas.terminated_loop import TerminatedLoopParameters
@@ -219,9 +214,6 @@ from ..domain.antennas.yagi import (
     yagi_element_length_mismatch,
 )
 from ..domain.antennas.zepp import ZeppParameters
-from ..domain.antennas.zs6bkw import (
-    ZS6BKW_DIPOLE_ID,
-)
 from ..domain.common.time import utc_now
 from ..domain.common.validation import Diagnostic, DomainValidationError
 from ..domain.design.band_plan import (
@@ -264,11 +256,6 @@ from ..domain.simulation.budget import (
 from ..domain.simulation.frequency import FrequencyPlan
 from ..domain.simulation.result import SimulationResult, SimulationStatus
 from ..domain.simulation.run import SimulationRun
-from ..domain.simulation.segmentation import (
-    SegmentationPolicy,
-    aligned_policy_for_model,
-    aligned_policy_for_wire_centers,
-)
 from ..domain.simulation.solver import SolverMetadata
 from ..domain.simulation.spec import DEFAULT_TIMEOUT_S, MAX_TIMEOUT_S, SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
@@ -335,6 +322,7 @@ from .element_optimization_actions import (
     optimize_yagi_elements,
     optimize_zs6bkw_elements,
 )
+from .estimate_context import preserve_estimate_context
 from .exporters import (
     ExportContext,
     ExportFailure,
@@ -386,6 +374,7 @@ from .recent_actions import RecentProjectActions
 from .recent_projects import InMemoryRecentProjectsStore, RecentProjectsStore
 from .recovery import AutosaveRecovery
 from .recovery_actions import RecoveryController
+from .segmentation_planning import replanned_spec
 from .template_identity import catalog_key_for, label_key_for
 from .theme import ThemeController
 from .units import DisplayUnits, UnitSystem, length_from_m, length_unit_key
@@ -4242,77 +4231,7 @@ class MainWindow(QMainWindow):
     ) -> SimulationSpec:
         """Rebuild segmentation for a different band plan."""
 
-        model = design.antenna
-        if isinstance(design.parameters, TrappedVerticalParameters):
-            return replace(
-                spec,
-                frequency_plan=frequency_plan,
-                pattern_frequencies_hz=(),
-            )
-        if isinstance(design.parameters, EggbeaterParameters):
-            return replace(
-                spec,
-                frequency_plan=frequency_plan,
-                pattern_frequencies_hz=(),
-            )
-        segmentation = SegmentationPolicy(min_segments_per_wire=3)
-        if isinstance(design.parameters, CustomAntennaParameters) and (
-            design.parameters.generator_id in {"g5rv", "zs6bkw"}
-        ):
-            dipole_id = (
-                G5RV_DIPOLE_ID if design.parameters.generator_id == "g5rv" else ZS6BKW_DIPOLE_ID
-            )
-            dipole = model.wire_by_id(dipole_id)
-            count = segmentation.segments_for(dipole, frequency_plan.stop_hz)
-            if count % 2 == 0:
-                count += 1
-            segmentation = SegmentationPolicy(
-                min_segments_per_wire=3,
-                wire_segments=((dipole_id, count),),
-            )
-        elif isinstance(design.parameters, T2FDParameters):
-            base = aligned_policy_for_model(
-                model,
-                frequency_plan.stop_hz,
-                SegmentationPolicy(min_segments_per_wire=3),
-            )
-            driven_count = base.segments_for(
-                model.wire_by_id(T2FD_DRIVEN_WIRE_ID),
-                frequency_plan.stop_hz,
-            )
-            if driven_count % 2 == 0:
-                driven_count += 1
-            segmentation = SegmentationPolicy(
-                min_segments_per_wire=3,
-                wire_segments=tuple(
-                    (
-                        wire.id,
-                        driven_count
-                        if wire.id in {T2FD_DRIVEN_WIRE_ID, T2FD_TERMINATED_WIRE_ID}
-                        else base.segments_for(wire, frequency_plan.stop_hz),
-                    )
-                    for wire in model.wires
-                ),
-            )
-        if isinstance(design.parameters, LogPeriodicParameters):
-            segmentation = aligned_policy_for_wire_centers(
-                model,
-                frequency_plan.stop_hz,
-                segmentation,
-            )
-        else:
-            segmentation = aligned_policy_for_model(
-                model,
-                frequency_plan.stop_hz,
-                segmentation,
-            )
-        segmentation = apply_model_segmentation_contract(model, segmentation)
-        return replace(
-            spec,
-            frequency_plan=frequency_plan,
-            segmentation=segmentation,
-            pattern_frequencies_hz=(),
-        )
+        return replanned_spec(design, spec, frequency_plan)
 
     @history_action("history.simulate")
     def simulate(self) -> None:
@@ -6689,155 +6608,7 @@ class MainWindow(QMainWindow):
     ) -> AntennaDesignParameters:
         """Keep fields that identify the current template or its matching."""
 
-        if antenna_type_for(previous) != antenna_type_for(estimated):
-            raise ValueError(self._translator.t("error.estimate_changes_template"))
-        updates: dict[str, object] = {}
-        for name in (
-            "azimuth_deg",
-            "radial_angle_deg",
-            "material",
-            "ground",
-            "wire_radius_m",
-            "orientation",
-        ):
-            if hasattr(previous, name) and hasattr(estimated, name):
-                updates[name] = getattr(previous, name)
-        if isinstance(previous, VerticalParameters) and isinstance(estimated, VerticalParameters):
-            updates["radial_droop_deg"] = min(
-                previous.radial_droop_deg,
-                estimated.max_radial_droop_deg,
-            )
-        elif isinstance(previous, T2FDParameters) and isinstance(estimated, T2FDParameters):
-            updates.update(
-                termination_resistance_ohm=previous.termination_resistance_ohm,
-                transformer_ratio=previous.transformer_ratio,
-            )
-        elif isinstance(previous, EndFedParameters) and isinstance(estimated, EndFedParameters):
-            updates.update(
-                preset=previous.preset,
-                transformer_ratio=previous.transformer_ratio,
-                transformer_loss_model=previous.transformer_loss_model,
-                return_path=previous.return_path,
-                installation_return_length_m=previous.installation_return_length_m,
-                counterpoise_length_m=previous.counterpoise_length_m,
-                counterpoise_height_m=previous.counterpoise_height_m,
-                counterpoise_azimuth_deg=previous.counterpoise_azimuth_deg,
-            )
-        elif isinstance(previous, OCFDParameters) and isinstance(estimated, OCFDParameters):
-            updates.update(
-                feed_ratio=previous.feed_ratio,
-                transformer_ratio=previous.transformer_ratio,
-            )
-        elif (
-            isinstance(previous, FoldedDipoleParameters)
-            and isinstance(estimated, FoldedDipoleParameters)
-        ) or (isinstance(previous, LoopParameters) and isinstance(estimated, LoopParameters)):
-            updates["transformer_ratio"] = previous.transformer_ratio
-            if isinstance(previous, FoldedDipoleParameters) and isinstance(
-                estimated, FoldedDipoleParameters
-            ):
-                updates["orientation"] = previous.orientation
-        elif isinstance(previous, JPoleParameters) and isinstance(estimated, JPoleParameters):
-            updates.update(folded=previous.folded, gap_m=previous.gap_m)
-        elif isinstance(previous, RingoParameters) and isinstance(estimated, RingoParameters):
-            updates["ring_sides"] = previous.ring_sides
-        elif isinstance(previous, FlowerPotParameters) and isinstance(
-            estimated, FlowerPotParameters
-        ):
-            updates.update(
-                base_height_m=max(
-                    previous.base_height_m,
-                    estimated.base_height_m,
-                    max(
-                        0.0,
-                        estimated.lower_tip_extension_m - estimated.choke_height_m + 0.05,
-                    ),
-                ),
-                top_radius_m=previous.top_radius_m,
-                bottom_radius_m=previous.bottom_radius_m,
-                construction_shortening_factor=previous.construction_shortening_factor,
-                electrical_length_scale=previous.electrical_length_scale,
-            )
-        elif isinstance(previous, QuadBeamParameters) and isinstance(estimated, QuadBeamParameters):
-            updates.update(
-                reflector_scale=previous.reflector_scale,
-                director_scale=previous.director_scale,
-                transformer_ratio=previous.transformer_ratio,
-            )
-        elif isinstance(previous, QuagiParameters) and isinstance(estimated, QuagiParameters):
-            updates.update(
-                polarization=previous.polarization,
-                loop_radius_m=previous.loop_radius_m,
-                director_radius_m=previous.director_radius_m,
-            )
-        elif isinstance(previous, PhasedBeamParameters) and isinstance(
-            estimated, PhasedBeamParameters
-        ):
-            if previous.variant is estimated.variant:
-                updates.update(
-                    polarization=previous.polarization,
-                    wire_radius_m=previous.wire_radius_m,
-                )
-                if previous.is_hb9cv:
-                    updates.update(
-                        ideal_source_amplitude_ratio=previous.ideal_source_amplitude_ratio,
-                        ideal_source_phase_deg=previous.ideal_source_phase_deg,
-                    )
-                else:
-                    updates.update(
-                        phase_line_impedance_ohm=previous.phase_line_impedance_ohm,
-                        phase_line_velocity_factor=previous.phase_line_velocity_factor,
-                    )
-        elif isinstance(previous, TerminatedLoopParameters) and isinstance(
-            estimated, TerminatedLoopParameters
-        ):
-            if previous.variant is estimated.variant:
-                updates.update(
-                    termination_reactance_ohm=previous.termination_reactance_ohm,
-                    transformer_ratio=previous.transformer_ratio,
-                )
-        elif isinstance(previous, TrappedVerticalParameters) and isinstance(
-            estimated, TrappedVerticalParameters
-        ):
-            updates["base_height_m"] = max(
-                previous.base_height_m,
-                estimated.base_height_m,
-            )
-        elif isinstance(previous, EggbeaterParameters) and isinstance(
-            estimated, EggbeaterParameters
-        ):
-            if previous.variant is estimated.variant:
-                if previous.is_eggbeater:
-                    updates.update(
-                        reflector_radial_count=previous.reflector_radial_count,
-                        reflector_azimuth_deg=previous.reflector_azimuth_deg,
-                        ideal_source_amplitude_ratio=previous.ideal_source_amplitude_ratio,
-                        ideal_source_phase_deg=previous.ideal_source_phase_deg,
-                    )
-                else:
-                    updates.update(
-                        phase_line_impedance_ohm=previous.phase_line_impedance_ohm,
-                        phase_line_velocity_factor=previous.phase_line_velocity_factor,
-                    )
-        elif isinstance(previous, YagiParameters) and isinstance(estimated, YagiParameters):
-            updates["driven_index"] = previous.driven_index
-            updates["driven_folded"] = previous.driven_folded
-            updates["driven_fold_spacing_m"] = previous.driven_fold_spacing_m
-            updates["match_type"] = previous.match_type
-            updates["match_length_m"] = previous.match_length_m
-            updates["match_spacing_m"] = previous.match_spacing_m
-            updates["match_rod_diameter_m"] = previous.match_rod_diameter_m
-            updates["match_capacitance_f"] = previous.match_capacitance_f
-            updates["transformer_ratio"] = previous.transformer_ratio
-            if previous.elements and estimated.elements:
-                radius_m = previous.elements[0].radius_m
-                estimated = replace(
-                    estimated,
-                    elements=tuple(
-                        replace(element, radius_m=radius_m) for element in estimated.elements
-                    ),
-                )
-        return replace(cast(Any, estimated), **updates)
+        return preserve_estimate_context(previous, estimated, self._translator)
 
     def _prepare_optimization(
         self,

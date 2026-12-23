@@ -10179,6 +10179,20 @@ duplicate-key AST guard now scans all table modules. Final full gate:
 schema, container, solver, report-format, dependency, or numerical-reference
 change. Remaining large-file candidate: `ui/main_window.py`.
 
+**2026-12-23 main-window planning extraction:** moved the pure
+`MainWindow._preserve_estimate_context` and `_replanned_spec` implementations
+to `ui/estimate_context.py` and `ui/segmentation_planning.py`; `MainWindow`
+keeps thin wrappers with unchanged private signatures and behavior. Its line
+count drops from 8,563 to 8,334 and it sheds now-unused domain/application
+imports. Results and errors were verified identical across 1,980
+estimate-context pairs and 432 replanned-spec scenarios over all 38 families
+and custom conversions. Final full gate: `7,140 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 91.23% (domain 94.45%, reporting
+95.95%, UI 89.08%, critical `main_window.py` 78.11% against the 76.20% floor).
+Next main-window slice candidates: `_build_actions`, `_build_ui`, and
+`retranslate` (large UI construction/translation methods; higher risk, so
+preserve private method facades and snapshot widget/menu/action state).
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only
