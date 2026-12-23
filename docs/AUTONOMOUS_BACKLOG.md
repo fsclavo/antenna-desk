@@ -10193,6 +10193,20 @@ Next main-window slice candidates: `_build_actions`, `_build_ui`, and
 `retranslate` (large UI construction/translation methods; higher risk, so
 preserve private method facades and snapshot widget/menu/action state).
 
+**2026-12-23 main-window retranslation extraction:** moved the 404-line
+`MainWindow.retranslate` body to `ui/main_window_translation.py` as
+`retranslate_window(window)`; `MainWindow.retranslate()` remains a thin wrapper
+and the now-unused help imports were removed from `main_window.py`, which drops
+from 8,334 to 7,932 lines. The complete UI snapshot was verified identical
+across 4,368–4,377 widgets and 122 actions per scenario for empty, dipole, and
+custom windows in English and Spanish. Final full gate: `7,140 passed,
+1 skipped`, 246 solver-marked tests, 63 floors, total coverage 91.24% (domain
+94.45%, reporting 95.95%, UI 89.08%, critical `main_window.py` 77.14% against
+the 76.20% floor). Next main-window slice candidates: `_build_actions` (needs
+reviewed host typing/action ownership for mypy) and `_build_ui` (largest
+remaining method, 1,054 lines, requiring explicit attribute ownership or
+same-class decomposition).
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

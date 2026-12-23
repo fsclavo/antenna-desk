@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window retranslation extraction (2026-12-23).** Moved the 404-line
+  `MainWindow.retranslate` body into `ui/main_window_translation.py` as
+  `retranslate_window(window)`, leaving `MainWindow.retranslate()` as a thin
+  wrapper and removing now-unused help imports from `main_window.py`.
+  `ui/main_window.py` drops from 8,334 to 7,932 lines. The complete UI state
+  snapshot was verified identical across 4,368–4,377 widgets and 122 actions
+  per scenario for empty, dipole, and custom windows in English and Spanish.
+  Full solver-required branch-coverage gate: 7,140 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 91.24% (domain 94.45%, reporting
+  95.95%, UI 89.08%, critical `main_window.py` 77.14% against its 76.20%
+  floor). Internal UI refactor only; no behavior, schema, container, solver,
+  report-format, dependency, or numerical-reference change.
 - **Main-window planning helper extraction (2026-12-23).** Extracted the pure
   `MainWindow._preserve_estimate_context` and `_replanned_spec` bodies into
   `ui/estimate_context.py` and `ui/segmentation_planning.py`; `MainWindow`
