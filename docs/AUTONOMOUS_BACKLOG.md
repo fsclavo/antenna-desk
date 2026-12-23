@@ -10207,6 +10207,21 @@ reviewed host typing/action ownership for mypy) and `_build_ui` (largest
 remaining method, 1,054 lines, requiring explicit attribute ownership or
 same-class decomposition).
 
+**2026-12-23 main-window action-builder extraction:** moved `_build_actions`
+to `ui/main_window_actions.py` as `build_main_window_actions(window)`,
+returning a typed `MainWindowActions` dataclass of all 78 action-related
+attributes; `MainWindow._build_actions()` remains a thin wrapper assigning the
+existing private attributes so mypy keeps checking all consumers. The explicit
+`QWhatsThis` re-export remains in `main_window.py` for existing monkeypatch
+tests. `main_window.py` drops from 7,932 to 7,795 lines. The UI snapshot was
+verified identical across 4,368–4,377 widgets and 122 actions per scenario for
+empty, dipole, and custom windows in English and Spanish. Final full gate:
+`7,140 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
+91.26% (domain 94.45%, reporting 95.95%, UI 89.11%, critical `main_window.py`
+76.76% against the 76.20% floor). Next main-window candidate: `_build_ui`
+(largest remaining method, 1,054 lines, needing explicit widget ownership or
+same-class sectioning).
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

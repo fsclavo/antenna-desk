@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window action-builder extraction (2026-12-23).** Moved the 214-line
+  `MainWindow._build_actions` body into `ui/main_window_actions.py` as
+  `build_main_window_actions(window)`, returning a typed `MainWindowActions`
+  dataclass of all 78 action-related attributes (actions, workflow map, and
+  group). `MainWindow._build_actions()` remains a wrapper assigning them to the
+  existing private attributes so `mypy_ui` keeps checking every consumer; the
+  explicit `QWhatsThis` re-export stays in `main_window.py` for existing
+  monkeypatch-based UI tests. `ui/main_window.py` drops from 7,932 to 7,795
+  lines. The UI state snapshot was verified identical across 4,368–4,377
+  widgets and 122 actions per scenario for empty, dipole, and custom windows
+  in English and Spanish. Full solver-required branch-coverage gate: 7,140
+  passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total 91.26%
+  (domain 94.45%, reporting 95.95%, UI 89.11%, critical `main_window.py` 76.76%
+  against its 76.20% floor). Internal UI refactor only; no behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference change.
 - **Main-window retranslation extraction (2026-12-23).** Moved the 404-line
   `MainWindow.retranslate` body into `ui/main_window_translation.py` as
   `retranslate_window(window)`, leaving `MainWindow.retranslate()` as a thin

@@ -13,14 +13,11 @@ from uuid import UUID
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import (
-    QAction,
-    QActionGroup,
     QCloseEvent,
     QDragEnterEvent,
     QDragMoveEvent,
     QDropEvent,
     QFont,
-    QKeySequence,
     QShowEvent,
     QUndoStack,
 )
@@ -46,14 +43,13 @@ from PySide6.QtWidgets import (
     QSpinBox,
     QSplitter,
     QStackedWidget,
-    QStyle,
     QTabWidget,
     QToolBar,
     QToolButton,
     QVBoxLayout,
-    QWhatsThis,
     QWidget,
 )
+from PySide6.QtWidgets import QWhatsThis as QWhatsThis
 
 from .. import __version__
 from ..application.cancellation import EventCancelToken
@@ -351,6 +347,7 @@ from .import_actions import (
 from .import_actions import (
     import_vna_paths as import_vna_files,
 )
+from .main_window_actions import build_main_window_actions
 from .main_window_translation import retranslate_window
 from .optimization_actions import (
     run_family_optimization_dialog,
@@ -619,219 +616,85 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, self._startup_recovery)
 
     def _build_actions(self) -> None:
-        self._undo_action = QAction(self)
-        self._undo_action.setShortcut(QKeySequence.StandardKey.Undo)
-        self._undo_action.triggered.connect(self._undo_project)
-        self._redo_action = QAction(self)
-        self._redo_action.setShortcut(QKeySequence.StandardKey.Redo)
-        self._redo_action.triggered.connect(self._redo_project)
-        self._undo_stack.indexChanged.connect(lambda _index: self._refresh_history_actions())
-
-        self._new_action = QAction(self)
-        self._new_action.setShortcut(QKeySequence.StandardKey.New)
-        self._new_action.triggered.connect(lambda: self.new_antenna())
-        self._advisor_action = QAction(self)
-        self._advisor_action.triggered.connect(lambda: self.show_antenna_advisor())
-        self._reference_library_action = QAction(self)
-        self._reference_library_action.triggered.connect(lambda: self.show_reference_library())
-        self._import_nec_action = QAction(self)
-        self._import_nec_action.triggered.connect(lambda: self.import_nec_deck())
-        self._import_mmana_action = QAction(self)
-        self._import_mmana_action.triggered.connect(lambda: self.import_mmana_file())
-        self._import_vna_action = QAction(self)
-        self._import_vna_action.triggered.connect(lambda: self.import_vna_data())
-
-        self._open_action = QAction(self)
-        self._open_action.setShortcut(QKeySequence.StandardKey.Open)
-        self._open_action.triggered.connect(lambda: self.open_project())
-
-        self._save_action = QAction(self)
-        self._save_action.setShortcut(QKeySequence.StandardKey.Save)
-        self._save_action.triggered.connect(lambda: self.save_project())
-
-        self._save_as_action = QAction(self)
-        self._save_as_action.setShortcut(QKeySequence.StandardKey.SaveAs)
-        self._save_as_action.triggered.connect(lambda: self.save_project_as())
-
-        self._save_design_only_action = QAction(self)
-        self._save_design_only_action.triggered.connect(lambda: self.save_design_only())
-
-        self._export_bundle_action = QAction(self)
-        self._export_bundle_action.triggered.connect(lambda: self.export_project_bundle())
-        self._import_bundle_action = QAction(self)
-        self._import_bundle_action.triggered.connect(lambda: self.import_project_bundle())
-
-        self._locate_solver_action = QAction(self)
-        self._locate_solver_action.triggered.connect(lambda: self.locate_solver())
-
-        self._preferences_action = QAction(self)
-        self._preferences_action.setShortcut(QKeySequence("Ctrl+,"))
-        self._preferences_action.triggered.connect(lambda: self.show_preferences())
-
-        self._feed_line_action = QAction(self)
-        self._feed_line_action.triggered.connect(lambda: self.configure_feed_line())
-        self._matching_network_action = QAction(self)
-        self._matching_network_action.triggered.connect(lambda: self.configure_matching_network())
-        self._balun_loss_action = QAction(self)
-        self._balun_loss_action.triggered.connect(lambda: self.configure_balun_loss())
-        self._feed_chain_action = QAction(self)
-        self._feed_chain_action.triggered.connect(lambda: self.show_feed_chain_budget())
-        self._feed_connection_action = QAction(self)
-        self._feed_connection_action.triggered.connect(lambda: self.show_feed_connection())
-
-        self._show_geometry_panel_action = QAction(self)
-        self._show_geometry_panel_action.setCheckable(True)
-        self._show_geometry_panel_action.setChecked(self._geometry_panel_visible)
-        self._show_geometry_panel_action.setShortcut(QKeySequence("Ctrl+Shift+G"))
-        self._show_geometry_panel_action.triggered.connect(self._on_show_geometry_panel_triggered)
-
-        self._exit_action = QAction(self)
-        self._exit_action.setShortcut(QKeySequence.StandardKey.Quit)
-        self._exit_action.triggered.connect(self.close)
-
-        self._about_action = QAction(self)
-        self._about_action.triggered.connect(lambda: self.show_about())
-        self._whats_this_action = QAction(self)
-        self._whats_this_action.setShortcut(QKeySequence("Shift+F1"))
-        self._whats_this_action.triggered.connect(lambda: QWhatsThis.enterWhatsThisMode())
-
-        self._workflow_guided_action = QAction(self)
-        self._workflow_standard_action = QAction(self)
-        self._workflow_advanced_action = QAction(self)
-        self._workflow_actions = {
-            WorkflowMode.GUIDED: self._workflow_guided_action,
-            WorkflowMode.STANDARD: self._workflow_standard_action,
-            WorkflowMode.ADVANCED: self._workflow_advanced_action,
-        }
-        self._workflow_action_group = QActionGroup(self)
-        self._workflow_action_group.setExclusive(True)
-        for mode, action in self._workflow_actions.items():
-            action.setCheckable(True)
-            action.setData(mode.value)
-            action.triggered.connect(lambda checked=False, mode=mode: self._set_workflow_mode(mode))
-            self._workflow_action_group.addAction(action)
-
-        self._new_variant_action = QAction(self)
-        self._new_variant_action.setShortcut(QKeySequence("Ctrl+Shift+N"))
-        self._new_variant_action.triggered.connect(lambda: self.new_variant())
-        self._rename_variant_action = QAction(self)
-        self._rename_variant_action.triggered.connect(lambda: self.rename_variant())
-        self._delete_variant_action = QAction(self)
-        self._delete_variant_action.triggered.connect(lambda: self.delete_variant())
-        self._compare_action = QAction(self)
-        self._compare_action.triggered.connect(lambda: self.compare_variants())
-        self._optimize_action = QAction(self)
-        self._optimize_action.triggered.connect(lambda: self.optimize_current_design())
-        self._change_template_action = QAction(self)
-        self._change_template_action.setShortcut(QKeySequence("Ctrl+Shift+T"))
-        self._change_template_action.triggered.connect(lambda: self.change_template())
-        self._site_ground_action = QAction(self)
-        self._site_ground_action.triggered.connect(lambda: self.show_site_ground())
-
-        self._installation_profile_action = QAction(self)
-        self._installation_profile_action.triggered.connect(
-            lambda: self.edit_installation_profile()
-        )
-        self._design_from_frequency_action = QAction(self)
-        self._design_from_frequency_action.setShortcut(QKeySequence("Ctrl+Shift+E"))
-        self._design_from_frequency_action.triggered.connect(lambda: self.design_from_frequency())
-        self._scale_frequency_action = QAction(self)
-        self._scale_frequency_action.triggered.connect(lambda: self.scale_geometry_to_frequency())
-        self._preflight_action = QAction(self)
-        self._preflight_action.triggered.connect(lambda: self.show_preflight())
-        self._construction_action = QAction(self)
-        self._construction_action.triggered.connect(lambda: self.show_construction_sheet())
-        self._construction_record_action = QAction(self)
-        self._construction_record_action.triggered.connect(lambda: self.edit_construction_record())
-        self._bom_costs_action = QAction(self)
-        self._bom_costs_action.triggered.connect(lambda: self.edit_bom_costs())
-        self._loads_action = QAction(self)
-        self._loads_action.triggered.connect(lambda: self.edit_loads())
-        self._transmission_lines_action = QAction(self)
-        self._transmission_lines_action.triggered.connect(lambda: self.edit_transmission_lines())
-        self._edit_custom_action = QAction(self)
-        self._edit_custom_action.triggered.connect(lambda: self.edit_custom_wires())
-        self._convert_custom_action = QAction(self)
-        self._convert_custom_action.triggered.connect(lambda: self.convert_to_custom_wires())
-        self._export_csv_action = QAction(self)
-        self._export_csv_action.triggered.connect(lambda: self.export_csv())
-        self._export_touchstone_action = QAction(self)
-        self._export_touchstone_action.triggered.connect(lambda: self.export_touchstone())
-        self._export_nec_action = QAction(self)
-        self._export_nec_action.triggered.connect(lambda: self.export_nec_deck())
-        self._copy_nec_action = QAction(self)
-        self._copy_nec_action.triggered.connect(lambda: self.copy_nec_deck())
-        self._export_sources_csv_action = QAction(self)
-        self._export_sources_csv_action.triggered.connect(lambda: self.export_sources_csv())
-        self._export_wire_schedule_csv_action = QAction(self)
-        self._export_wire_schedule_csv_action.triggered.connect(
-            lambda: self.export_wire_schedule_csv()
-        )
-        self._export_bom_csv_action = QAction(self)
-        self._export_bom_csv_action.triggered.connect(lambda: self.export_bom_csv())
-        self._export_pattern_csv_action = QAction(self)
-        self._export_pattern_csv_action.triggered.connect(lambda: self.export_pattern_csv())
-        self._export_pattern_png_action = QAction(self)
-        self._export_pattern_png_action.triggered.connect(lambda: self.export_pattern_png())
-        self._export_geometry_png_action = QAction(self)
-        self._export_geometry_png_action.triggered.connect(lambda: self.export_geometry_png())
-        self._export_geometry_svg_action = QAction(self)
-        self._export_geometry_svg_action.triggered.connect(lambda: self.export_geometry_svg())
-        self._export_geometry_pdf_action = QAction(self)
-        self._export_geometry_pdf_action.triggered.connect(lambda: self.export_geometry_pdf())
-        self._export_geometry_dxf_action = QAction(self)
-        self._export_geometry_dxf_action.triggered.connect(lambda: self.export_geometry_dxf())
-        self._export_html_action = QAction(self)
-        self._export_html_action.triggered.connect(lambda: self.export_html_report())
-        self._export_pdf_action = QAction(self)
-        self._export_pdf_action.triggered.connect(lambda: self.export_pdf_report())
-        self._compact_history_action = QAction(self)
-        self._compact_history_action.triggered.connect(lambda: self.compact_simulation_history())
-        self._calculator_action = QAction(self)
-        self._calculator_action.triggered.connect(lambda: self.show_component_calculators())
-        self._materials_action = QAction(self)
-        self._materials_action.triggered.connect(lambda: self.show_materials_reference())
-        self._tuner_match_action = QAction(self)
-        self._tuner_match_action.triggered.connect(lambda: self.show_tuner_matchability())
-        self._live_tuning_action = QAction(self)
-        self._live_tuning_action.triggered.connect(lambda: self.show_live_tuning())
-        self._measurement_sessions_action = QAction(self)
-        self._measurement_sessions_action.triggered.connect(
-            lambda: self.edit_measurement_sessions()
-        )
-        self._journal_action = QAction(self)
-        self._journal_action.triggered.connect(lambda: self.edit_project_journal())
-        self._tuning_action = QAction(self)
-        self._tuning_action.triggered.connect(lambda: self.tune_measurement())
-        self._sweep_action = QAction(self)
-        self._sweep_action.triggered.connect(lambda: self.parameter_sweep())
-        self._guided_experiments_action = QAction(self)
-        self._guided_experiments_action.triggered.connect(lambda: self.guided_experiments())
-        self._robustness_action = QAction(self)
-        self._robustness_action.triggered.connect(lambda: self.tolerance_robustness())
-
-        self._simulate_action = QAction(self)
-        self._simulate_action.setShortcut(QKeySequence("F5"))
-        self._simulate_action.triggered.connect(lambda: self.simulate())
-
-        self._analyze_bands_action = QAction(self)
-        self._analyze_bands_action.setShortcut(QKeySequence("Ctrl+Shift+B"))
-        self._analyze_bands_action.triggered.connect(lambda: self.analyze_bands())
-
-        self._convergence_action = QAction(self)
-        self._convergence_action.triggered.connect(lambda: self.run_convergence_study())
-
-        self._cancel_action = QAction(self)
-        self._cancel_action.setShortcut(QKeySequence("Ctrl+."))
-        self._cancel_action.triggered.connect(lambda: self.cancel_simulation())
-
-        style = self.style()
-        self._new_action.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_FileIcon))
-        self._open_action.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
-        self._save_action.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
-        self._simulate_action.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_MediaPlay))
-        self._cancel_action.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_BrowserStop))
-        self._locate_solver_action.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon))
+        actions = build_main_window_actions(self)
+        self._undo_action = actions.undo_action
+        self._redo_action = actions.redo_action
+        self._new_action = actions.new_action
+        self._advisor_action = actions.advisor_action
+        self._reference_library_action = actions.reference_library_action
+        self._import_nec_action = actions.import_nec_action
+        self._import_mmana_action = actions.import_mmana_action
+        self._import_vna_action = actions.import_vna_action
+        self._open_action = actions.open_action
+        self._save_action = actions.save_action
+        self._save_as_action = actions.save_as_action
+        self._save_design_only_action = actions.save_design_only_action
+        self._export_bundle_action = actions.export_bundle_action
+        self._import_bundle_action = actions.import_bundle_action
+        self._locate_solver_action = actions.locate_solver_action
+        self._preferences_action = actions.preferences_action
+        self._feed_line_action = actions.feed_line_action
+        self._matching_network_action = actions.matching_network_action
+        self._balun_loss_action = actions.balun_loss_action
+        self._feed_chain_action = actions.feed_chain_action
+        self._feed_connection_action = actions.feed_connection_action
+        self._show_geometry_panel_action = actions.show_geometry_panel_action
+        self._exit_action = actions.exit_action
+        self._about_action = actions.about_action
+        self._whats_this_action = actions.whats_this_action
+        self._workflow_guided_action = actions.workflow_guided_action
+        self._workflow_standard_action = actions.workflow_standard_action
+        self._workflow_advanced_action = actions.workflow_advanced_action
+        self._workflow_actions = actions.workflow_actions
+        self._workflow_action_group = actions.workflow_action_group
+        self._new_variant_action = actions.new_variant_action
+        self._rename_variant_action = actions.rename_variant_action
+        self._delete_variant_action = actions.delete_variant_action
+        self._compare_action = actions.compare_action
+        self._optimize_action = actions.optimize_action
+        self._change_template_action = actions.change_template_action
+        self._site_ground_action = actions.site_ground_action
+        self._installation_profile_action = actions.installation_profile_action
+        self._design_from_frequency_action = actions.design_from_frequency_action
+        self._scale_frequency_action = actions.scale_frequency_action
+        self._preflight_action = actions.preflight_action
+        self._construction_action = actions.construction_action
+        self._construction_record_action = actions.construction_record_action
+        self._bom_costs_action = actions.bom_costs_action
+        self._loads_action = actions.loads_action
+        self._transmission_lines_action = actions.transmission_lines_action
+        self._edit_custom_action = actions.edit_custom_action
+        self._convert_custom_action = actions.convert_custom_action
+        self._export_csv_action = actions.export_csv_action
+        self._export_touchstone_action = actions.export_touchstone_action
+        self._export_nec_action = actions.export_nec_action
+        self._copy_nec_action = actions.copy_nec_action
+        self._export_sources_csv_action = actions.export_sources_csv_action
+        self._export_wire_schedule_csv_action = actions.export_wire_schedule_csv_action
+        self._export_bom_csv_action = actions.export_bom_csv_action
+        self._export_pattern_csv_action = actions.export_pattern_csv_action
+        self._export_pattern_png_action = actions.export_pattern_png_action
+        self._export_geometry_png_action = actions.export_geometry_png_action
+        self._export_geometry_svg_action = actions.export_geometry_svg_action
+        self._export_geometry_pdf_action = actions.export_geometry_pdf_action
+        self._export_geometry_dxf_action = actions.export_geometry_dxf_action
+        self._export_html_action = actions.export_html_action
+        self._export_pdf_action = actions.export_pdf_action
+        self._compact_history_action = actions.compact_history_action
+        self._calculator_action = actions.calculator_action
+        self._materials_action = actions.materials_action
+        self._tuner_match_action = actions.tuner_match_action
+        self._live_tuning_action = actions.live_tuning_action
+        self._measurement_sessions_action = actions.measurement_sessions_action
+        self._journal_action = actions.journal_action
+        self._tuning_action = actions.tuning_action
+        self._sweep_action = actions.sweep_action
+        self._guided_experiments_action = actions.guided_experiments_action
+        self._robustness_action = actions.robustness_action
+        self._simulate_action = actions.simulate_action
+        self._analyze_bands_action = actions.analyze_bands_action
+        self._convergence_action = actions.convergence_action
+        self._cancel_action = actions.cancel_action
 
     def _build_ui(self) -> None:
         # UX83: 1366x768 is a common laptop panel, including 125-150% display
