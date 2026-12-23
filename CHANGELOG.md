@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window UI-builder extraction and dispatch coverage (2026-12-23).**
+  Moved the 1,054-line `MainWindow._build_ui` body into
+  `ui/main_window_ui.py` as `build_main_window_ui(window)`, with all 172 widget
+  attributes declared on `MainWindow` and assigned by the extracted builder so
+  `mypy_ui` keeps full attribute checking; `MainWindow._build_ui()` remains a
+  thin wrapper. `ui/main_window.py` drops from 7,795 to 6,903 lines. The UI
+  state snapshot was verified identical across 4,368–4,377 widgets and 122
+  actions per scenario for empty, dipole, and custom windows in English and
+  Spanish. Added `tests/ui/test_main_window_internal_dispatch.py` with 10
+  focused tests covering every next-step action kind, starting-dimension
+  pristine dispatch for all 14 families, and every generator-editing branch
+  (seven dialog families plus cancel, error, unknown-generator, and
+  no-project paths); this raised critical `main_window.py` coverage from
+  74.54% to 76.57% after the extraction. Full solver-required branch-coverage
+  gate: 7,150 passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total
+  91.42% (domain 94.45%, reporting 95.95%, UI 89.39%, critical
+  `main_window.py` 76.57% against its 76.20% floor). Internal UI refactor and
+  tests only; no behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
 - **Main-window action-builder extraction (2026-12-23).** Moved the 214-line
   `MainWindow._build_actions` body into `ui/main_window_actions.py` as
   `build_main_window_actions(window)`, returning a typed `MainWindowActions`

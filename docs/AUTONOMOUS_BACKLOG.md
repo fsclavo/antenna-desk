@@ -10222,6 +10222,22 @@ empty, dipole, and custom windows in English and Spanish. Final full gate:
 (largest remaining method, 1,054 lines, needing explicit widget ownership or
 same-class sectioning).
 
+**2026-12-23 main-window UI-builder extraction:** moved the 1,054-line
+`_build_ui` body to `ui/main_window_ui.py` as `build_main_window_ui(window)`,
+declaring all 172 widget attributes on `MainWindow` while keeping the thin
+`_build_ui()` wrapper and identical construction order. `main_window.py` drops
+from 7,795 to 6,903 lines. The UI snapshot was verified identical across
+4,368–4,377 widgets and 122 actions per scenario for empty, dipole, and custom
+windows in English and Spanish. Added `tests/ui/test_main_window_internal_dispatch.py`
+(10 tests) covering every next-step action kind, starting-dimension pristine
+dispatch for all 14 families, and all generator-editing dialog/error/no-project
+branches; this raised critical `main_window.py` coverage from 74.54% to 76.57%.
+Final full gate: `7,150 passed, 1 skipped`, 246 solver-marked tests, 63 floors,
+total coverage 91.42% (domain 94.45%, reporting 95.95%, UI 89.39%, critical
+`main_window.py` 76.57% against the 76.20% floor). Next main-window debt
+candidates: project open/save/bundle/session workflows and remaining
+dialog-action handlers, to be grouped into collaborators by workflow.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

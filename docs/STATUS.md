@@ -6,9 +6,9 @@
 **Latest published release:** `0.28.1` (2026-12-21)
 **Development schema:** `86`
 **Container version:** `2`
-**Current test baseline:** 7,140 passed, 1 skipped (2026-12-23)
+**Current test baseline:** 7,150 passed, 1 skipped (2026-12-23)
 **Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting/residual/optimizer-core/length/RF-domain coverage plus menu/StartPage/polar/dynamic-button accessibility, Apply Best adapter coverage, and registry-derived layout/help/catalog/docs-drift guards, raising forty-one floors; sheet and summary helpers now sit behind unchanged facades. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-**Last QA:** 2026-12-23 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,140 passed, 1 skipped (Windows-only console-hiding check; 14:03), 246 solver-marked tests, all 63 coverage floors passed (total 91.26%, domain 94.45%, reporting 95.95%, UI 89.11%, critical `main_window.py` 76.76%), ruff/format/both mypy clean. Extracted construction-sheet sections, geometry scene-summary helpers, i18n translation tables, main-window planning helpers, retranslation, and action builder with byte-identical HTML, summaries, translations, planning outputs, and UI snapshots. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
+**Last QA:** 2026-12-23 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,150 passed, 1 skipped (Windows-only console-hiding check; 14:55), 246 solver-marked tests, all 63 coverage floors passed (total 91.42%, domain 94.45%, reporting 95.95%, UI 89.39%, critical `main_window.py` 76.57%), ruff/format/both mypy clean. Extracted sheet, summary, i18n, and main-window planning/translation/action/UI builders; added dispatch/generator tests with byte-identical HTML, summaries, translations, planning outputs, and UI snapshots. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
 <!-- current-state:end -->
 
 ## Where we are

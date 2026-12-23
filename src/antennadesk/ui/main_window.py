@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Any, Literal, cast
 from uuid import UUID
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import (
+    QAction,
     QCloseEvent,
     QDragEnterEvent,
     QDragMoveEvent,
@@ -29,24 +30,21 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
-    QFrame,
     QGroupBox,
-    QHBoxLayout,
     QInputDialog,
     QLabel,
     QLineEdit,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QPushButton,
     QScrollArea,
-    QSizePolicy,
     QSpinBox,
     QSplitter,
     QStackedWidget,
     QTabWidget,
     QToolBar,
     QToolButton,
-    QVBoxLayout,
     QWidget,
 )
 from PySide6.QtWidgets import QWhatsThis as QWhatsThis
@@ -65,7 +63,6 @@ from ..application.pattern_planning import (
 from ..application.pattern_resolution import (
     DEFAULT_PATTERN_SNAPSHOT_COUNT,
     DEFAULT_PATTERN_STEP_DEG,
-    PATTERN_STEPS_DEG,
 )
 from ..application.ports.antenna_solver import AntennaSolver
 from ..application.ports.nec_export import NecDeckExporter, PreflightRunner
@@ -134,10 +131,6 @@ from ..application.use_cases.update_dipole_design import (
 from ..application.use_cases.write_project import ProjectWriteRequest, ProjectWriteResult
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.balun import BalunLoss
-from ..domain.antennas.beverage import BeverageParameters
-from ..domain.antennas.biquad import (
-    BiquadParameters,
-)
 from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
@@ -160,15 +153,12 @@ from ..domain.antennas.endfed import (
 from ..domain.antennas.family import antenna_family
 from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.feed_line import FeedLine
-from ..domain.antennas.flower_pot import FlowerPotParameters
 from ..domain.antennas.folded_dipole import FoldedDipoleParameters
 from ..domain.antennas.hexbeam import HexbeamParameters
 from ..domain.antennas.inverted_l import InvertedLParameters
 from ..domain.antennas.inverted_v import InvertedVParameters
 from ..domain.antennas.j_pole import JPoleParameters
 from ..domain.antennas.load import LumpedLoad, ParallelLoad
-from ..domain.antennas.loaded_dipole import LoadedDipoleParameters
-from ..domain.antennas.log_periodic import LogPeriodicParameters
 from ..domain.antennas.loop import LoopParameters
 from ..domain.antennas.magnetic_loop import MagneticLoopParameters
 from ..domain.antennas.matching_network import (
@@ -196,10 +186,6 @@ from ..domain.antennas.t2fd import (
 )
 from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.transmission_line import TransmissionLine
-from ..domain.antennas.transmission_line_doublet import (
-    DoubletPreset,
-    TransmissionLineDoubletParameters,
-)
 from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
 from ..domain.antennas.trapped_vertical import TrappedVerticalParameters
@@ -209,7 +195,6 @@ from ..domain.antennas.yagi import (
     nbs_five_element,
     yagi_element_length_mismatch,
 )
-from ..domain.antennas.zepp import ZeppParameters
 from ..domain.common.time import utc_now
 from ..domain.common.validation import Diagnostic, DomainValidationError
 from ..domain.design.band_plan import (
@@ -253,11 +238,11 @@ from ..domain.simulation.frequency import FrequencyPlan
 from ..domain.simulation.result import SimulationResult, SimulationStatus
 from ..domain.simulation.run import SimulationRun
 from ..domain.simulation.solver import SolverMetadata
-from ..domain.simulation.spec import DEFAULT_TIMEOUT_S, MAX_TIMEOUT_S, SimulationSpec
+from ..domain.simulation.spec import SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
 from .catalog import CatalogContext, change_template_selection, new_antenna_selection
-from .design_forms import FormBinding, FormPanel, form_panel
+from .design_forms import FormBinding, FormPanel
 from .dialogs.antenna_advisor_dialog import AntennaAdvisorDialog
 from .dialogs.antenna_catalog_dialog import (
     AntennaCatalogDialog,
@@ -349,6 +334,7 @@ from .import_actions import (
 )
 from .main_window_actions import build_main_window_actions
 from .main_window_translation import retranslate_window
+from .main_window_ui import _GEOMETRY_COLLAPSED_HEIGHT, build_main_window_ui
 from .optimization_actions import (
     run_family_optimization_dialog,
     run_length_optimization_dialog,
@@ -429,7 +415,6 @@ from .workers.task_runner import TaskRunner
 from .workflow import NextStepKind, WorkflowContext, WorkflowMode, next_step
 
 VNA_SUFFIXES = frozenset({".csv", ".txt", ".s1p", ".s2p"})
-_GEOMETRY_COLLAPSED_HEIGHT = 26
 _GEOMETRY_RESULTS_MIN_HEIGHT = 180
 _WIDGET_MAX_HEIGHT = 16777215
 
@@ -445,6 +430,179 @@ def project_size_action(estimated_bytes: int) -> Literal["ok", "warn", "block"]:
 
 
 class MainWindow(QMainWindow):
+    _form: DipoleForm
+    _form_scroll: QScrollArea
+    _ocfd_form: OCFDForm
+    _ocfd_scroll: QScrollArea
+    _vertical_form: VerticalForm
+    _vertical_scroll: QScrollArea
+    _inverted_v_form: InvertedVForm
+    _inverted_v_scroll: QScrollArea
+    _inverted_l_form: InvertedLForm
+    _inverted_l_scroll: QScrollArea
+    _magnetic_loop_form: MagneticLoopForm
+    _magnetic_loop_scroll: QScrollArea
+    _yagi_form: YagiForm
+    _yagi_scroll: QScrollArea
+    _stacked_yagi_form: StackedYagiForm
+    _stacked_yagi_scroll: QScrollArea
+    _dual_polarization_yagi_form: DualPolarizationYagiForm
+    _dual_polarization_yagi_scroll: QScrollArea
+    _moxon_form: MoxonForm
+    _moxon_scroll: QScrollArea
+    _fan_dipole_form: FanDipoleForm
+    _fan_dipole_scroll: QScrollArea
+    _trap_dipole_form: TrapDipoleForm
+    _trap_dipole_scroll: QScrollArea
+    _t2fd_form: T2FDForm
+    _t2fd_scroll: QScrollArea
+    _endfed_form: EndFedForm
+    _endfed_scroll: QScrollArea
+    _j_pole_form: JPoleForm
+    _j_pole_scroll: QScrollArea
+    _ringo_form: RingoForm
+    _ringo_scroll: QScrollArea
+    _flower_pot_form: FlowerPotForm
+    _flower_pot_scroll: QScrollArea
+    _cobweb_form: CobwebForm
+    _cobweb_scroll: QScrollArea
+    _scv_form: ScvForm
+    _scv_scroll: QScrollArea
+    _biquad_form: BiquadForm
+    _biquad_scroll: QScrollArea
+    _beverage_form: BeverageForm
+    _beverage_scroll: QScrollArea
+    _loaded_dipole_form: LoadedDipoleForm
+    _loaded_dipole_scroll: QScrollArea
+    _phased_vertical_form: PhasedVerticalForm
+    _phased_vertical_scroll: QScrollArea
+    _quad_beam_form: QuadBeamForm
+    _quad_beam_scroll: QScrollArea
+    _quagi_form: QuagiForm
+    _quagi_scroll: QScrollArea
+    _phased_beam_form: PhasedBeamForm
+    _phased_beam_scroll: QScrollArea
+    _terminated_loop_form: TerminatedLoopForm
+    _terminated_loop_scroll: QScrollArea
+    _eggbeater_form: EggbeaterForm
+    _eggbeater_scroll: QScrollArea
+    _trapped_vertical_form: TrappedVerticalForm
+    _trapped_vertical_scroll: QScrollArea
+    _log_periodic_form: LogPeriodicForm
+    _log_periodic_scroll: QScrollArea
+    _discone_form: DisconeForm
+    _discone_scroll: QScrollArea
+    _trap_yagi_form: TrapYagiForm
+    _trap_yagi_scroll: QScrollArea
+    _hexbeam_form: HexbeamForm
+    _hexbeam_scroll: QScrollArea
+    _doublet_form: TransmissionLineDoubletForm
+    _doublet_scroll: QScrollArea
+    _zepp_form: ZeppForm
+    _zepp_scroll: QScrollArea
+    _form_panels: tuple[FormPanel, ...]
+    _form_registry: dict[type[AntennaDesignParameters], FormPanel]
+    _form_bindings: dict[type[AntennaDesignParameters], FormBinding]
+    _sweep_group: QGroupBox
+    _sweep_mode_label: QLabel
+    _sweep_mode: QComboBox
+    _sweep_start_label: QLabel
+    _sweep_start: QDoubleSpinBox
+    _sweep_stop_label: QLabel
+    _sweep_stop: QDoubleSpinBox
+    _sweep_points_label: QLabel
+    _sweep_points: QSpinBox
+    _sweep_layout: QFormLayout
+    _sweep_hint: QLabel
+    _pattern_group: QGroupBox
+    _custom_pattern_label: QLabel
+    _custom_pattern_resolution: QComboBox
+    _custom_pattern_frequency_label: QLabel
+    _custom_pattern_frequency_mode: QComboBox
+    _custom_pattern_status: QLabel
+    _custom_pattern_layout: QFormLayout
+    _band_group: QGroupBox
+    _band_plan_label: QLabel
+    _analyze_bands_button: QPushButton
+    _solver_group: QGroupBox
+    _solver_timeout_label: QLabel
+    _solver_timeout: QSpinBox
+    _solver_timeout_hint: QLabel
+    _advanced_body: QWidget
+    _custom_panel: QWidget
+    _custom_title: QLabel
+    _custom_summary: QLabel
+    _custom_family: QLabel
+    _custom_generator: QLabel
+    _custom_edit: QPushButton
+    _custom_generator_edit: QPushButton
+    _custom_sweep_group: QGroupBox
+    _custom_sweep: QCheckBox
+    _custom_sweep_start: QDoubleSpinBox
+    _custom_sweep_stop: QDoubleSpinBox
+    _custom_sweep_points: QSpinBox
+    _custom_sweep_center_hz: float | None
+    _design_stack: QStackedWidget
+    _apply_button: QPushButton
+    _estimate_button: QPushButton
+    _optimize_button: QPushButton
+    _provenance_label: QLabel
+    _feed_matching_summary: FeedMatchingSummary
+    _workflow_panel: NextStepPanel
+    _sidebar_tabs: QTabWidget
+    _design_tab: QWidget
+    _installation_label: QLabel
+    _installation_edit: QPushButton
+    _simulation_tab: QWidget
+    _simulation_scroll: QScrollArea
+    _design_tab_index: int
+    _simulation_tab_index: int
+    _design_panel: QWidget
+    _geometry: GeometryView
+    _hidden_dimension_texts: tuple[str, ...]
+    _geometry_hidden_label: QLabel
+    _results: ResultsView
+    _geometry_body: QWidget
+    _view_label: QLabel
+    _view_combo: QComboBox
+    _link_3d_views: QCheckBox
+    _height_label: QLabel
+    _height_combo: QComboBox
+    _zoom_label: QLabel
+    _zoom_combo: QComboBox
+    _geometry_collapse_button: QToolButton
+    _geometry_collapsed_bar: QToolButton
+    _geometry_region: QWidget
+    _right_splitter: QSplitter
+    _main_splitter: QSplitter
+    _start_page: StartPage
+    _editor_panel: QSplitter
+    _main_stack: QStackedWidget
+    _toolbar: QToolBar
+    _project_name_label: QLabel
+    _project_name: QLineEdit
+    _variant_label: QLabel
+    _variant_combo: QComboBox
+    _workflow_label: QLabel
+    _workflow_combo: QComboBox
+    _file_menu: QMenu
+    _import_menu: QMenu
+    _import_separator: QAction
+    _export_menu: QMenu
+    _edit_menu: QMenu
+    _view_menu: QMenu
+    _workflow_menu: QMenu
+    _design_menu: QMenu
+    _variants_menu: QMenu
+    _custom_menu: QMenu
+    _simulation_menu: QMenu
+    _simulation_feed_separator: QAction
+    _tools_menu: QMenu
+    _help_menu: QMenu
+    _status_label: QLabel
+    _solver_label: QLabel
+    _task_progress: TaskProgressBar
+
     def __init__(
         self,
         repository: ProjectRepository,
@@ -697,1059 +855,9 @@ class MainWindow(QMainWindow):
         self._cancel_action = actions.cancel_action
 
     def _build_ui(self) -> None:
-        # UX83: 1366x768 is a common laptop panel, including 125-150% display
-        # scaling (about 911x512 logical pixels). Keep the splitter content
-        # shrinkable so the toolbar, apply/provenance controls, and status bar
-        # stay reachable without a required 1080p display.
-        self.setMinimumSize(880, 460)
+        """Build the complete main-window widget tree."""
 
-        self._form = DipoleForm(self._translator, self._unit_system)
-        self._form.changed.connect(self._on_form_changed)
-        self._form.change_template_requested.connect(lambda: self.change_template())
-        self._form_scroll = QScrollArea(self)
-        form_scroll = self._form_scroll
-        form_scroll.setWidgetResizable(True)
-        form_scroll.setWidget(self._form)
-        form_scroll.setMinimumWidth(340)
-        form_scroll.setMaximumWidth(480)
-        self._ocfd_form = OCFDForm(self._translator, self._unit_system, parent=self)
-        self._ocfd_form.changed.connect(self._on_form_changed)
-        self._ocfd_scroll = QScrollArea(self)
-        self._ocfd_scroll.setWidgetResizable(True)
-        self._ocfd_scroll.setWidget(self._ocfd_form)
-        self._ocfd_scroll.setMinimumWidth(340)
-        self._ocfd_scroll.setMaximumWidth(480)
-
-        self._vertical_form = VerticalForm(self._translator, self._unit_system, parent=self)
-        self._vertical_form.changed.connect(self._on_form_changed)
-        self._vertical_scroll = QScrollArea(self)
-        self._vertical_scroll.setWidgetResizable(True)
-        self._vertical_scroll.setWidget(self._vertical_form)
-        self._vertical_scroll.setMinimumWidth(340)
-        self._vertical_scroll.setMaximumWidth(480)
-
-        self._inverted_v_form = InvertedVForm(self._translator, self._unit_system, parent=self)
-        self._inverted_v_form.changed.connect(self._on_form_changed)
-        self._inverted_v_scroll = QScrollArea(self)
-        self._inverted_v_scroll.setWidgetResizable(True)
-        self._inverted_v_scroll.setWidget(self._inverted_v_form)
-        self._inverted_v_scroll.setMinimumWidth(340)
-        self._inverted_v_scroll.setMaximumWidth(480)
-
-        self._inverted_l_form = InvertedLForm(self._translator, self._unit_system, parent=self)
-        self._inverted_l_form.changed.connect(self._on_form_changed)
-        self._inverted_l_scroll = QScrollArea(self)
-        self._inverted_l_scroll.setWidgetResizable(True)
-        self._inverted_l_scroll.setWidget(self._inverted_l_form)
-        self._inverted_l_scroll.setMinimumWidth(340)
-        self._inverted_l_scroll.setMaximumWidth(480)
-
-        self._magnetic_loop_form = MagneticLoopForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._magnetic_loop_form.changed.connect(self._on_form_changed)
-        self._magnetic_loop_scroll = QScrollArea(self)
-        self._magnetic_loop_scroll.setWidgetResizable(True)
-        self._magnetic_loop_scroll.setWidget(self._magnetic_loop_form)
-        self._magnetic_loop_scroll.setMinimumWidth(340)
-        self._magnetic_loop_scroll.setMaximumWidth(480)
-
-        self._yagi_form = YagiForm(self._translator, self._unit_system, parent=self)
-        self._yagi_form.changed.connect(self._on_form_changed)
-        self._yagi_scroll = QScrollArea(self)
-        self._yagi_scroll.setWidgetResizable(True)
-        self._yagi_scroll.setWidget(self._yagi_form)
-        self._yagi_scroll.setMinimumWidth(340)
-        self._yagi_scroll.setMaximumWidth(520)
-
-        self._stacked_yagi_form = StackedYagiForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._stacked_yagi_form.changed.connect(self._on_form_changed)
-        self._stacked_yagi_scroll = QScrollArea(self)
-        self._stacked_yagi_scroll.setWidgetResizable(True)
-        self._stacked_yagi_scroll.setWidget(self._stacked_yagi_form)
-        self._stacked_yagi_scroll.setMinimumWidth(340)
-        self._stacked_yagi_scroll.setMaximumWidth(560)
-
-        self._dual_polarization_yagi_form = DualPolarizationYagiForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._dual_polarization_yagi_form.changed.connect(self._on_form_changed)
-        self._dual_polarization_yagi_scroll = QScrollArea(self)
-        self._dual_polarization_yagi_scroll.setWidgetResizable(True)
-        self._dual_polarization_yagi_scroll.setWidget(self._dual_polarization_yagi_form)
-        self._dual_polarization_yagi_scroll.setMinimumWidth(340)
-        self._dual_polarization_yagi_scroll.setMaximumWidth(560)
-
-        self._moxon_form = MoxonForm(self._translator, self._unit_system, parent=self)
-        self._moxon_form.changed.connect(self._on_form_changed)
-        self._moxon_scroll = QScrollArea(self)
-        self._moxon_scroll.setWidgetResizable(True)
-        self._moxon_scroll.setWidget(self._moxon_form)
-        self._moxon_scroll.setMinimumWidth(340)
-        self._moxon_scroll.setMaximumWidth(480)
-
-        self._fan_dipole_form = FanDipoleForm(self._translator, self._unit_system, parent=self)
-        self._fan_dipole_form.changed.connect(self._on_form_changed)
-        self._fan_dipole_scroll = QScrollArea(self)
-        self._fan_dipole_scroll.setWidgetResizable(True)
-        self._fan_dipole_scroll.setWidget(self._fan_dipole_form)
-        self._fan_dipole_scroll.setMinimumWidth(340)
-        self._fan_dipole_scroll.setMaximumWidth(480)
-
-        self._trap_dipole_form = TrapDipoleForm(self._translator, self._unit_system, parent=self)
-        self._trap_dipole_form.changed.connect(self._on_form_changed)
-        self._trap_dipole_scroll = QScrollArea(self)
-        self._trap_dipole_scroll.setWidgetResizable(True)
-        self._trap_dipole_scroll.setWidget(self._trap_dipole_form)
-        self._trap_dipole_scroll.setMinimumWidth(340)
-        self._trap_dipole_scroll.setMaximumWidth(500)
-
-        self._t2fd_form = T2FDForm(self._translator, self._unit_system, parent=self)
-        self._t2fd_form.changed.connect(self._on_form_changed)
-        self._t2fd_scroll = QScrollArea(self)
-        self._t2fd_scroll.setWidgetResizable(True)
-        self._t2fd_scroll.setWidget(self._t2fd_form)
-        self._t2fd_scroll.setMinimumWidth(340)
-        self._t2fd_scroll.setMaximumWidth(500)
-
-        self._endfed_form = EndFedForm(self._translator, self._unit_system, parent=self)
-        self._endfed_form.changed.connect(self._on_form_changed)
-        self._endfed_form.matching_network_edit_requested.connect(self.configure_matching_network)
-        self._endfed_form.matching_network_remove_requested.connect(self.remove_matching_network)
-        self._endfed_form.design_matching_network_requested.connect(
-            self._design_endfed_matching_network
-        )
-        self._endfed_scroll = QScrollArea(self)
-        self._endfed_scroll.setWidgetResizable(True)
-        self._endfed_scroll.setWidget(self._endfed_form)
-        self._endfed_scroll.setMinimumWidth(340)
-        self._endfed_scroll.setMaximumWidth(480)
-
-        self._j_pole_form = JPoleForm(self._translator, self._unit_system, parent=self)
-        self._j_pole_form.changed.connect(self._on_form_changed)
-        self._j_pole_scroll = QScrollArea(self)
-        self._j_pole_scroll.setWidgetResizable(True)
-        self._j_pole_scroll.setWidget(self._j_pole_form)
-        self._j_pole_scroll.setMinimumWidth(340)
-        self._j_pole_scroll.setMaximumWidth(480)
-
-        self._ringo_form = RingoForm(self._translator, self._unit_system, parent=self)
-        self._ringo_form.changed.connect(self._on_form_changed)
-        self._ringo_scroll = QScrollArea(self)
-        self._ringo_scroll.setWidgetResizable(True)
-        self._ringo_scroll.setWidget(self._ringo_form)
-        self._ringo_scroll.setMinimumWidth(340)
-        self._ringo_scroll.setMaximumWidth(480)
-
-        self._flower_pot_form = FlowerPotForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._flower_pot_form.changed.connect(self._on_form_changed)
-        self._flower_pot_scroll = QScrollArea(self)
-        self._flower_pot_scroll.setWidgetResizable(True)
-        self._flower_pot_scroll.setWidget(self._flower_pot_form)
-        self._flower_pot_scroll.setMinimumWidth(340)
-        self._flower_pot_scroll.setMaximumWidth(480)
-
-        self._cobweb_form = CobwebForm(self._translator, self._unit_system, parent=self)
-        self._cobweb_form.changed.connect(self._on_form_changed)
-        self._cobweb_form.active_band_changed.connect(self._on_cobweb_active_band_changed)
-        self._cobweb_scroll = QScrollArea(self)
-        self._cobweb_scroll.setWidgetResizable(True)
-        self._cobweb_scroll.setWidget(self._cobweb_form)
-        self._cobweb_scroll.setMinimumWidth(480)
-        self._cobweb_scroll.setMaximumWidth(680)
-
-        self._scv_form = ScvForm(self._translator, self._unit_system, parent=self)
-        self._scv_form.changed.connect(self._on_form_changed)
-        self._scv_scroll = QScrollArea(self)
-        self._scv_scroll.setWidgetResizable(True)
-        self._scv_scroll.setWidget(self._scv_form)
-        self._scv_scroll.setMinimumWidth(340)
-        self._scv_scroll.setMaximumWidth(480)
-
-        self._biquad_form = BiquadForm(self._translator, self._unit_system, parent=self)
-        self._biquad_form.changed.connect(self._on_form_changed)
-        self._biquad_scroll = QScrollArea(self)
-        self._biquad_scroll.setWidgetResizable(True)
-        self._biquad_scroll.setWidget(self._biquad_form)
-        self._biquad_scroll.setMinimumWidth(340)
-        self._biquad_scroll.setMaximumWidth(480)
-
-        self._beverage_form = BeverageForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._beverage_form.changed.connect(self._on_form_changed)
-        self._beverage_scroll = QScrollArea(self)
-        self._beverage_scroll.setWidgetResizable(True)
-        self._beverage_scroll.setWidget(self._beverage_form)
-        self._beverage_scroll.setMinimumWidth(340)
-        self._beverage_scroll.setMaximumWidth(480)
-
-        self._loaded_dipole_form = LoadedDipoleForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._loaded_dipole_form.changed.connect(self._on_form_changed)
-        self._loaded_dipole_scroll = QScrollArea(self)
-        self._loaded_dipole_scroll.setWidgetResizable(True)
-        self._loaded_dipole_scroll.setWidget(self._loaded_dipole_form)
-        self._loaded_dipole_scroll.setMinimumWidth(340)
-        self._loaded_dipole_scroll.setMaximumWidth(480)
-
-        self._phased_vertical_form = PhasedVerticalForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._phased_vertical_form.changed.connect(self._on_form_changed)
-        self._phased_vertical_scroll = QScrollArea(self)
-        self._phased_vertical_scroll.setWidgetResizable(True)
-        self._phased_vertical_scroll.setWidget(self._phased_vertical_form)
-        self._phased_vertical_scroll.setMinimumWidth(340)
-        self._phased_vertical_scroll.setMaximumWidth(480)
-
-        self._quad_beam_form = QuadBeamForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._quad_beam_form.changed.connect(self._on_form_changed)
-        self._quad_beam_scroll = QScrollArea(self)
-        self._quad_beam_scroll.setWidgetResizable(True)
-        self._quad_beam_scroll.setWidget(self._quad_beam_form)
-        self._quad_beam_scroll.setMinimumWidth(340)
-        self._quad_beam_scroll.setMaximumWidth(480)
-
-        self._quagi_form = QuagiForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._quagi_form.changed.connect(self._on_form_changed)
-        self._quagi_scroll = QScrollArea(self)
-        self._quagi_scroll.setWidgetResizable(True)
-        self._quagi_scroll.setWidget(self._quagi_form)
-        self._quagi_scroll.setMinimumWidth(340)
-        self._quagi_scroll.setMaximumWidth(520)
-
-        self._phased_beam_form = PhasedBeamForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._phased_beam_form.changed.connect(self._on_form_changed)
-        self._phased_beam_scroll = QScrollArea(self)
-        self._phased_beam_scroll.setWidgetResizable(True)
-        self._phased_beam_scroll.setWidget(self._phased_beam_form)
-        self._phased_beam_scroll.setMinimumWidth(340)
-        self._phased_beam_scroll.setMaximumWidth(520)
-
-        self._terminated_loop_form = TerminatedLoopForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._terminated_loop_form.changed.connect(self._on_form_changed)
-        self._terminated_loop_scroll = QScrollArea(self)
-        self._terminated_loop_scroll.setWidgetResizable(True)
-        self._terminated_loop_scroll.setWidget(self._terminated_loop_form)
-        self._terminated_loop_scroll.setMinimumWidth(340)
-        self._terminated_loop_scroll.setMaximumWidth(520)
-
-        self._eggbeater_form = EggbeaterForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._eggbeater_form.changed.connect(self._on_form_changed)
-        self._eggbeater_scroll = QScrollArea(self)
-        self._eggbeater_scroll.setWidgetResizable(True)
-        self._eggbeater_scroll.setWidget(self._eggbeater_form)
-        self._eggbeater_scroll.setMinimumWidth(340)
-        self._eggbeater_scroll.setMaximumWidth(520)
-
-        self._trapped_vertical_form = TrappedVerticalForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._trapped_vertical_form.changed.connect(self._on_form_changed)
-        self._trapped_vertical_scroll = QScrollArea(self)
-        self._trapped_vertical_scroll.setWidgetResizable(True)
-        self._trapped_vertical_scroll.setWidget(self._trapped_vertical_form)
-        self._trapped_vertical_scroll.setMinimumWidth(340)
-        self._trapped_vertical_scroll.setMaximumWidth(560)
-
-        self._log_periodic_form = LogPeriodicForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._log_periodic_form.changed.connect(self._on_form_changed)
-        self._log_periodic_scroll = QScrollArea(self)
-        self._log_periodic_scroll.setWidgetResizable(True)
-        self._log_periodic_scroll.setWidget(self._log_periodic_form)
-        self._log_periodic_scroll.setMinimumWidth(340)
-        self._log_periodic_scroll.setMaximumWidth(520)
-
-        self._discone_form = DisconeForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._discone_form.changed.connect(self._on_form_changed)
-        self._discone_scroll = QScrollArea(self)
-        self._discone_scroll.setWidgetResizable(True)
-        self._discone_scroll.setWidget(self._discone_form)
-        self._discone_scroll.setMinimumWidth(340)
-        self._discone_scroll.setMaximumWidth(480)
-
-        self._trap_yagi_form = TrapYagiForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._trap_yagi_form.changed.connect(self._on_form_changed)
-        self._trap_yagi_scroll = QScrollArea(self)
-        self._trap_yagi_scroll.setWidgetResizable(True)
-        self._trap_yagi_scroll.setWidget(self._trap_yagi_form)
-        self._trap_yagi_scroll.setMinimumWidth(340)
-        self._trap_yagi_scroll.setMaximumWidth(520)
-
-        self._hexbeam_form = HexbeamForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-        )
-        self._hexbeam_form.changed.connect(self._on_form_changed)
-        self._hexbeam_form.active_band_changed.connect(self._on_hexbeam_active_band_changed)
-        self._hexbeam_scroll = QScrollArea(self)
-        self._hexbeam_scroll.setWidgetResizable(True)
-        self._hexbeam_scroll.setWidget(self._hexbeam_form)
-        self._hexbeam_scroll.setMinimumWidth(340)
-        self._hexbeam_scroll.setMaximumWidth(520)
-
-        self._doublet_form = TransmissionLineDoubletForm(
-            self._translator,
-            self._unit_system,
-            parent=self,
-            preset=DoubletPreset.G5RV,
-        )
-        self._doublet_form.changed.connect(self._on_form_changed)
-        self._doublet_scroll = QScrollArea(self)
-        self._doublet_scroll.setWidgetResizable(True)
-        self._doublet_scroll.setWidget(self._doublet_form)
-        self._doublet_scroll.setMinimumWidth(340)
-        self._doublet_scroll.setMaximumWidth(480)
-
-        self._zepp_form = ZeppForm(self._translator, self._unit_system, parent=self)
-        self._zepp_form.changed.connect(self._on_form_changed)
-        self._zepp_scroll = QScrollArea(self)
-        self._zepp_scroll.setWidgetResizable(True)
-        self._zepp_scroll.setWidget(self._zepp_form)
-        self._zepp_scroll.setMinimumWidth(340)
-        self._zepp_scroll.setMaximumWidth(480)
-
-        dipole_panel = form_panel(
-            self._form_scroll,
-            self._form,
-            base_max_width=480,
-            reset_sweep=True,
-            refresh_attachments_on_apply=False,
-            clear_last_result_on_apply=True,
-        )
-        panels = (
-            dipole_panel,
-            form_panel(self._ocfd_scroll, self._ocfd_form, base_max_width=480),
-            form_panel(
-                self._vertical_scroll,
-                self._vertical_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._inverted_v_scroll,
-                self._inverted_v_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._inverted_l_scroll,
-                self._inverted_l_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._magnetic_loop_scroll,
-                self._magnetic_loop_form,
-                base_max_width=480,
-            ),
-            form_panel(self._yagi_scroll, self._yagi_form, base_max_width=520),
-            form_panel(
-                self._stacked_yagi_scroll,
-                self._stacked_yagi_form,
-                base_max_width=560,
-            ),
-            form_panel(
-                self._dual_polarization_yagi_scroll,
-                self._dual_polarization_yagi_form,
-                base_max_width=560,
-            ),
-            form_panel(self._moxon_scroll, self._moxon_form, base_max_width=480),
-            form_panel(
-                self._fan_dipole_scroll,
-                self._fan_dipole_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._trap_dipole_scroll,
-                self._trap_dipole_form,
-                base_max_width=500,
-            ),
-            form_panel(self._t2fd_scroll, self._t2fd_form, base_max_width=500),
-            form_panel(self._endfed_scroll, self._endfed_form, base_max_width=480),
-            form_panel(self._j_pole_scroll, self._j_pole_form, base_max_width=480),
-            form_panel(self._ringo_scroll, self._ringo_form, base_max_width=480),
-            form_panel(
-                self._flower_pot_scroll,
-                self._flower_pot_form,
-                base_max_width=480,
-            ),
-            form_panel(self._cobweb_scroll, self._cobweb_form, base_max_width=640),
-            form_panel(self._scv_scroll, self._scv_form, base_max_width=480),
-            form_panel(self._biquad_scroll, self._biquad_form, base_max_width=480),
-            form_panel(
-                self._beverage_scroll,
-                self._beverage_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._loaded_dipole_scroll,
-                self._loaded_dipole_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._phased_vertical_scroll,
-                self._phased_vertical_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._quad_beam_scroll,
-                self._quad_beam_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._log_periodic_scroll,
-                self._log_periodic_form,
-                base_max_width=520,
-            ),
-            form_panel(
-                self._discone_scroll,
-                self._discone_form,
-                base_max_width=480,
-            ),
-            form_panel(
-                self._trap_yagi_scroll,
-                self._trap_yagi_form,
-                base_max_width=520,
-            ),
-            form_panel(
-                self._hexbeam_scroll,
-                self._hexbeam_form,
-                base_max_width=520,
-            ),
-            form_panel(
-                self._doublet_scroll,
-                self._doublet_form,
-                base_max_width=480,
-            ),
-            form_panel(self._zepp_scroll, self._zepp_form, base_max_width=480),
-            form_panel(self._quagi_scroll, self._quagi_form, base_max_width=520),
-            form_panel(
-                self._phased_beam_scroll,
-                self._phased_beam_form,
-                base_max_width=520,
-            ),
-            form_panel(
-                self._terminated_loop_scroll,
-                self._terminated_loop_form,
-                base_max_width=520,
-            ),
-            form_panel(
-                self._trapped_vertical_scroll,
-                self._trapped_vertical_form,
-                base_max_width=560,
-            ),
-            form_panel(
-                self._eggbeater_scroll,
-                self._eggbeater_form,
-                base_max_width=520,
-            ),
-        )
-        self._form_panels = panels
-        self._form_registry: dict[type[AntennaDesignParameters], FormPanel] = {
-            DipoleParameters: dipole_panel,
-            FoldedDipoleParameters: dipole_panel,
-            LoopParameters: dipole_panel,
-            OCFDParameters: panels[1],
-            VerticalParameters: panels[2],
-            InvertedVParameters: panels[3],
-            InvertedLParameters: panels[4],
-            MagneticLoopParameters: panels[5],
-            YagiParameters: panels[6],
-            StackedYagiParameters: panels[7],
-            DualPolarizationYagiParameters: panels[8],
-            MoxonParameters: panels[9],
-            FanDipoleParameters: panels[10],
-            TrapDipoleParameters: panels[11],
-            T2FDParameters: panels[12],
-            EndFedParameters: panels[13],
-            JPoleParameters: panels[14],
-            RingoParameters: panels[15],
-            FlowerPotParameters: panels[16],
-            CobwebParameters: panels[17],
-            ScvParameters: panels[18],
-            BiquadParameters: panels[19],
-            BeverageParameters: panels[20],
-            LoadedDipoleParameters: panels[21],
-            PhasedVerticalParameters: panels[22],
-            QuadBeamParameters: panels[23],
-            LogPeriodicParameters: panels[24],
-            DisconeParameters: panels[25],
-            TrapYagiParameters: panels[26],
-            HexbeamParameters: panels[27],
-            TransmissionLineDoubletParameters: panels[28],
-            ZeppParameters: panels[29],
-            QuagiParameters: panels[30],
-            PhasedBeamParameters: panels[31],
-            TerminatedLoopParameters: panels[32],
-            TrappedVerticalParameters: panels[33],
-            EggbeaterParameters: panels[34],
-        }
-        self._update_form_panel_widths()
-        self._form_bindings = self._build_form_bindings()
-
-        self._sweep_group = QGroupBox(self)
-        self._sweep_group.setTitle(self._translator.t("sweep.group_title"))
-        self._sweep_mode_label = QLabel(self._sweep_group)
-        self._sweep_mode_label.setObjectName("sweep.mode")
-        self._sweep_mode = QComboBox(self._sweep_group)
-        self._sweep_mode.addItem(self._translator.t("sweep.auto"), None)
-        self._sweep_mode.addItem(self._translator.t("sweep.custom"), "custom")
-        self._sweep_mode.currentIndexChanged.connect(self._on_sweep_mode_changed)
-        self._sweep_start_label = QLabel(self._sweep_group)
-        self._sweep_start_label.setObjectName("field.sweep_start")
-        self._sweep_start = QDoubleSpinBox(self._sweep_group)
-        self._sweep_start.setRange(0.1, 100_000.0)
-        self._sweep_start.setDecimals(6)
-        self._sweep_start.setSuffix(" MHz")
-        self._sweep_start.setValue(7.0)
-        self._sweep_stop_label = QLabel(self._sweep_group)
-        self._sweep_stop_label.setObjectName("field.sweep_stop")
-        self._sweep_stop = QDoubleSpinBox(self._sweep_group)
-        self._sweep_stop.setRange(0.1, 100_000.0)
-        self._sweep_stop.setDecimals(6)
-        self._sweep_stop.setSuffix(" MHz")
-        self._sweep_stop.setValue(7.3)
-        self._sweep_points_label = QLabel(self._sweep_group)
-        self._sweep_points_label.setObjectName("field.sweep_points")
-        self._sweep_points = QSpinBox(self._sweep_group)
-        self._sweep_points.setRange(2, 10_000)
-        self._sweep_points.setValue(DEFAULT_GENERATED_SWEEP_POINTS)
-        sweep_layout = QFormLayout(self._sweep_group)
-        self._sweep_layout = sweep_layout
-        sweep_layout.addRow(self._sweep_mode_label, self._sweep_mode)
-        sweep_layout.addRow(self._sweep_start_label, self._sweep_start)
-        sweep_layout.addRow(self._sweep_stop_label, self._sweep_stop)
-        sweep_layout.addRow(self._sweep_points_label, self._sweep_points)
-        self._sweep_hint = QLabel(self._sweep_group)
-        self._sweep_hint.setWordWrap(True)
-        self._sweep_hint.setStyleSheet("font-style: italic;")
-        sweep_layout.addRow(self._sweep_hint)
-        self._update_sweep_controls()
-
-        self._pattern_group = QGroupBox(self)
-        self._pattern_group.setTitle(self._translator.t("pattern.settings_title"))
-        self._custom_pattern_label = QLabel(
-            self._translator.t("custom.pattern_resolution"),
-            self._pattern_group,
-        )
-        self._custom_pattern_label.setObjectName("custom.pattern_resolution")
-        self._custom_pattern_resolution = QComboBox(self._pattern_group)
-        self._custom_pattern_resolution.addItem(self._translator.t("custom.pattern_auto"), None)
-        for step in PATTERN_STEPS_DEG:
-            self._custom_pattern_resolution.addItem(f"{step:g}°", step)
-        self._custom_pattern_resolution.setCurrentIndex(
-            self._custom_pattern_resolution.findData(self._custom_run_pattern_step_deg)
-        )
-        self._custom_pattern_resolution.currentIndexChanged.connect(self._custom_pattern_changed)
-        self._custom_pattern_frequency_label = QLabel(
-            self._translator.t("custom.pattern_frequencies"),
-            self._pattern_group,
-        )
-        self._custom_pattern_frequency_label.setObjectName("custom.pattern_frequencies")
-        self._custom_pattern_frequency_mode = QComboBox(self._pattern_group)
-        self._custom_pattern_frequency_mode.addItem(
-            self._translator.t("custom.pattern_frequencies_auto"),
-            None,
-        )
-        for count in (5, 9, 13, 17, 21):
-            self._custom_pattern_frequency_mode.addItem(
-                self._translator.t("custom.pattern_frequencies_option", count=count),
-                count,
-            )
-        self._custom_pattern_frequency_mode.setCurrentIndex(
-            self._custom_pattern_frequency_mode.findData(self._custom_pattern_frequency_count)
-        )
-        self._custom_pattern_frequency_mode.currentIndexChanged.connect(
-            self._custom_pattern_frequency_changed
-        )
-        self._custom_pattern_status = QLabel(self._pattern_group)
-        self._custom_pattern_status.setWordWrap(True)
-        pattern_layout = QFormLayout(self._pattern_group)
-        self._custom_pattern_layout = pattern_layout
-        pattern_layout.addRow(
-            self._custom_pattern_label,
-            self._custom_pattern_resolution,
-        )
-        pattern_layout.addRow(
-            self._custom_pattern_frequency_label,
-            self._custom_pattern_frequency_mode,
-        )
-        pattern_layout.addRow(self._custom_pattern_status)
-
-        self._band_group = QGroupBox(self)
-        self._band_group.setTitle(self._translator.t("band.group_title"))
-        self._band_plan_label = QLabel(self._band_group)
-        self._band_plan_label.setWordWrap(True)
-        self._analyze_bands_button = QPushButton(self._band_group)
-        self._analyze_bands_button.clicked.connect(lambda: self.analyze_bands())
-        band_layout = QHBoxLayout(self._band_group)
-        band_layout.addWidget(self._band_plan_label, 1)
-        band_layout.addWidget(self._analyze_bands_button)
-
-        self._solver_group = QGroupBox(self)
-        self._solver_timeout_label = QLabel(self._solver_group)
-        self._solver_timeout = QSpinBox(self._solver_group)
-        self._solver_timeout.setRange(10, int(MAX_TIMEOUT_S))
-        self._solver_timeout.setSuffix(" s")
-        self._solver_timeout.setValue(int(DEFAULT_TIMEOUT_S))
-        self._solver_timeout_hint = QLabel(self._solver_group)
-        self._solver_timeout_hint.setWordWrap(True)
-        solver_layout = QFormLayout(self._solver_group)
-        solver_layout.addRow(self._solver_timeout_label, self._solver_timeout)
-        solver_layout.addRow(self._solver_timeout_hint)
-
-        self._advanced_body = QWidget(self)
-        advanced_layout = QVBoxLayout(self._advanced_body)
-        advanced_layout.setContentsMargins(0, 0, 0, 0)
-        advanced_layout.addWidget(self._solver_group)
-        advanced_layout.addWidget(self._sweep_group)
-        advanced_layout.addWidget(self._pattern_group)
-        advanced_layout.addWidget(self._band_group)
-        advanced_layout.addStretch(1)
-
-        self._custom_panel = QWidget(self)
-        custom_layout = QVBoxLayout(self._custom_panel)
-        self._custom_title = QLabel(self._custom_panel)
-        self._custom_title.setStyleSheet("font-weight: bold;")
-        self._custom_summary = QLabel(self._custom_panel)
-        self._custom_summary.setWordWrap(True)
-        self._custom_family = QLabel(self._custom_panel)
-        self._custom_family.setWordWrap(True)
-        self._custom_generator = QLabel(self._custom_panel)
-        self._custom_generator.setWordWrap(True)
-        self._custom_generator.setStyleSheet("font-style: italic;")
-        self._custom_edit = QPushButton(self._custom_panel)
-        self._custom_edit.clicked.connect(lambda: self.edit_custom_wires())
-        self._custom_generator_edit = QPushButton(self._custom_panel)
-        self._custom_generator_edit.clicked.connect(lambda: self.edit_generator())
-        self._custom_sweep_group = QGroupBox(self._custom_panel)
-        self._custom_sweep = QCheckBox(self._custom_sweep_group)
-        self._custom_sweep.setChecked(True)
-        self._custom_sweep.toggled.connect(self._update_custom_sweep_controls)
-        self._custom_sweep_start = QDoubleSpinBox(self._custom_sweep_group)
-        self._custom_sweep_stop = QDoubleSpinBox(self._custom_sweep_group)
-        for spin in (self._custom_sweep_start, self._custom_sweep_stop):
-            spin.setRange(0.1, 100_000.0)
-            spin.setDecimals(6)
-            spin.setSuffix(" MHz")
-        self._custom_sweep_points = QSpinBox(self._custom_sweep_group)
-        self._custom_sweep_points.setRange(2, 10_000)
-        self._custom_sweep_points.setValue(100)
-        self._custom_sweep_center_hz: float | None = None
-        custom_sweep_layout = QFormLayout(self._custom_sweep_group)
-        custom_sweep_layout.addRow(self._custom_sweep)
-        custom_sweep_layout.addRow(
-            self._translator.t("field.sweep_start"), self._custom_sweep_start
-        )
-        custom_sweep_layout.addRow(self._translator.t("field.sweep_stop"), self._custom_sweep_stop)
-        custom_sweep_layout.addRow(
-            self._translator.t("field.sweep_points"), self._custom_sweep_points
-        )
-        custom_layout.addWidget(self._custom_title)
-        custom_layout.addWidget(self._custom_family)
-        custom_layout.addWidget(self._custom_generator)
-        custom_layout.addWidget(self._custom_summary)
-        custom_layout.addWidget(self._custom_generator_edit)
-        custom_layout.addWidget(self._custom_edit)
-        custom_layout.addWidget(self._custom_sweep_group)
-        custom_layout.addStretch(1)
-        self._design_stack = QStackedWidget(self)
-        for panel in self._form_panels:
-            self._design_stack.addWidget(panel.scroll)
-        self._design_stack.addWidget(self._custom_panel)
-        self._apply_button = QPushButton(self)
-        self._apply_button.clicked.connect(lambda: self.apply_design())
-        self._estimate_button = QPushButton(self)
-        self._estimate_button.clicked.connect(lambda: self.design_from_frequency())
-        self._optimize_button = QPushButton(self)
-        self._optimize_button.clicked.connect(lambda: self.optimize_current_design())
-        self._provenance_label = QLabel(self)
-        self._provenance_label.setWordWrap(True)
-        self._provenance_label.setVisible(False)
-        self._feed_matching_summary = FeedMatchingSummary(
-            self._translator,
-            self._unit_system,
-            self,
-        )
-        self._feed_matching_summary.edit_network_requested.connect(self.configure_matching_network)
-        self._feed_matching_summary.remove_network_requested.connect(self.remove_matching_network)
-        self._feed_matching_summary.current_balun_changed.connect(self.set_current_balun)
-        self._feed_matching_summary.feed_connection_requested.connect(self.show_feed_connection)
-        self._workflow_panel = NextStepPanel(self._translator, self)
-        self._workflow_panel.action_requested.connect(self._on_next_step_action)
-        self._workflow_panel.advanced_requested.connect(
-            lambda: self._set_workflow_mode(WorkflowMode.ADVANCED)
-        )
-        self._sidebar_tabs = QTabWidget(self)
-        self._sidebar_tabs.setDocumentMode(True)
-        self._sidebar_tabs.setUsesScrollButtons(False)
-
-        self._design_tab = QWidget(self._sidebar_tabs)
-        design_tab_layout = QVBoxLayout(self._design_tab)
-        design_tab_layout.setContentsMargins(0, 0, 0, 0)
-        design_tab_layout.addWidget(self._workflow_panel)
-        design_actions = QHBoxLayout()
-        design_actions.addWidget(self._apply_button)
-        design_actions.addWidget(self._estimate_button)
-        design_actions.addWidget(self._optimize_button)
-        design_tab_layout.addLayout(design_actions)
-        design_tab_layout.addWidget(self._design_stack, 1)
-        design_tab_layout.addWidget(self._feed_matching_summary)
-        self._installation_label = QLabel(self)
-        self._installation_label.setWordWrap(True)
-        self._installation_edit = QPushButton(self)
-        self._installation_edit.clicked.connect(lambda: self.edit_installation_profile())
-        installation_layout = QHBoxLayout()
-        installation_layout.setContentsMargins(0, 0, 0, 0)
-        installation_layout.addWidget(self._installation_label, 1)
-        installation_layout.addWidget(self._installation_edit)
-        design_tab_layout.addLayout(installation_layout)
-        design_tab_layout.addWidget(self._provenance_label)
-
-        self._simulation_tab = QWidget(self._sidebar_tabs)
-        simulation_tab_layout = QVBoxLayout(self._simulation_tab)
-        simulation_tab_layout.setContentsMargins(0, 0, 0, 0)
-        self._simulation_scroll = QScrollArea(self._simulation_tab)
-        self._simulation_scroll.setWidgetResizable(True)
-        self._simulation_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self._simulation_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self._simulation_scroll.setWidget(self._advanced_body)
-        simulation_tab_layout.addWidget(self._simulation_scroll, 1)
-
-        self._design_tab_index = self._sidebar_tabs.addTab(self._design_tab, "")
-        self._simulation_tab_index = self._sidebar_tabs.addTab(self._simulation_tab, "")
-        design_panel = QWidget(self)
-        design_layout = QVBoxLayout(design_panel)
-        design_layout.setContentsMargins(0, 0, 0, 0)
-        design_layout.addWidget(self._sidebar_tabs)
-        self._design_panel = design_panel
-        self._update_form_panel_widths()
-
-        self._geometry = GeometryView(
-            self._translator,
-            self._unit_system,
-            display_units=DisplayUnits(self._unit_system, self._length_policy),
-        )
-        self._geometry.setMinimumHeight(100)
-        self._hidden_dimension_texts: tuple[str, ...] = ()
-        self._geometry_hidden_label = QLabel(self)
-        self._geometry_hidden_label.setWordWrap(True)
-        self._geometry_hidden_label.setTextFormat(Qt.TextFormat.PlainText)
-        self._geometry_hidden_label.hide()
-        self._geometry.hidden_dimensions_changed.connect(self._on_hidden_dimensions_changed)
-        self._results = ResultsView(
-            self._translator,
-            display_units=DisplayUnits(self._unit_system, self._length_policy),
-        )
-        self._results.measurement_edit_requested.connect(self.edit_measurement)
-        self._results.measurement_delete_requested.connect(self.delete_measurement)
-        self._results.measurement_sessions_requested.connect(self.edit_measurement_sessions)
-        self._results.measurement_compare_requested.connect(self.compare_measurements)
-        self._results.measurement_tune_requested.connect(self.tune_measurement)
-        self._results.band_selected.connect(self._on_band_selected)
-        self._results.matching_network_requested.connect(self.create_matching_network_from_point)
-        self._results.tab_changed.connect(self._on_results_tab_changed)
-
-        self._geometry_body = QWidget(self)
-        geometry_layout = QVBoxLayout(self._geometry_body)
-        geometry_layout.setContentsMargins(0, 0, 0, 0)
-        geometry_controls = QHBoxLayout()
-        self._view_label = QLabel(self)
-        self._view_combo = QComboBox(self)
-        self._view_combo.addItem("", GeometryViewMode.CONSTRUCTION.value)
-        self._view_combo.addItem("", GeometryViewMode.THREE_D.value)
-        self._link_3d_views = QCheckBox(self)
-        self._height_label = QLabel(self)
-        self._height_combo = QComboBox(self)
-        for factor in (1.0, 1.5, 2.0, 3.0):
-            self._height_combo.addItem(f"{factor:g}x", factor)
-        self._zoom_label = QLabel(self)
-        self._zoom_combo = QComboBox(self)
-        for factor in (0.5, 1.0, 2.0, 4.0, 8.0):
-            self._zoom_combo.addItem(f"{factor:g}x", factor)
-        self._zoom_combo.setCurrentIndex(1)
-        self._zoom_combo.setToolTip(self._translator.t("geometry.zoom_hint"))
-        self._geometry_collapse_button = QToolButton(self)
-        self._geometry_collapse_button.setArrowType(Qt.ArrowType.UpArrow)
-        self._geometry_collapse_button.setAutoRaise(True)
-        self._geometry_collapse_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
-        self._geometry_collapse_button.setFixedSize(24, 24)
-        self._geometry_collapse_button.clicked.connect(self._collapse_geometry_panel)
-        geometry_controls.addStretch(1)
-        geometry_controls.addWidget(self._view_label)
-        geometry_controls.addWidget(self._view_combo)
-        geometry_controls.addWidget(self._link_3d_views)
-        geometry_controls.addWidget(self._height_label)
-        geometry_controls.addWidget(self._height_combo)
-        geometry_controls.addWidget(self._zoom_label)
-        geometry_controls.addWidget(self._zoom_combo)
-        geometry_controls.addWidget(self._geometry_collapse_button)
-        geometry_layout.addLayout(geometry_controls)
-        geometry_layout.addWidget(self._geometry, 1)
-        geometry_layout.addWidget(self._geometry_hidden_label)
-        self._geometry_body.setMinimumHeight(130)
-        self._geometry_collapsed_bar = QToolButton(self)
-        self._geometry_collapsed_bar.setArrowType(Qt.ArrowType.DownArrow)
-        self._geometry_collapsed_bar.setAutoRaise(True)
-        self._geometry_collapsed_bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self._geometry_collapsed_bar.setFixedHeight(_GEOMETRY_COLLAPSED_HEIGHT)
-        self._geometry_collapsed_bar.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Fixed,
-        )
-        self._geometry_collapsed_bar.clicked.connect(self._expand_geometry_panel)
-        self._geometry_region = QWidget(self)
-        geometry_region_layout = QVBoxLayout(self._geometry_region)
-        geometry_region_layout.setContentsMargins(0, 0, 0, 0)
-        geometry_region_layout.setSpacing(0)
-        geometry_region_layout.addWidget(self._geometry_collapsed_bar)
-        geometry_region_layout.addWidget(self._geometry_body, 1)
-        self._view_combo.currentIndexChanged.connect(self._on_view_mode_changed)
-        self._height_combo.currentIndexChanged.connect(self._on_height_scale_changed)
-        self._zoom_combo.currentIndexChanged.connect(self._on_zoom_changed)
-        self._geometry.zoom_changed.connect(self._sync_zoom_combo)
-        self._link_3d_views.toggled.connect(self._on_camera_link_toggled)
-        self._geometry.camera_changed.connect(self._on_geometry_camera_changed)
-        self._results.pattern_camera_changed.connect(self._on_pattern_camera_changed)
-
-        self._right_splitter = QSplitter(Qt.Orientation.Vertical, self)
-        right_splitter = self._right_splitter
-        right_splitter.addWidget(self._geometry_region)
-        right_splitter.addWidget(self._results)
-        right_splitter.setStretchFactor(0, 1)
-        right_splitter.setStretchFactor(1, 2)
-        initial_results_height = max(650, 1000 - self._geometry_panel_height)
-        right_splitter.setSizes([self._geometry_panel_height, initial_results_height])
-        right_splitter.splitterMoved.connect(self._on_right_splitter_moved)
-        self._apply_geometry_panel_visibility(
-            self._geometry_panel_visible,
-            persist=False,
-            restore_height=False,
-            capture_height=False,
-        )
-
-        main_splitter = QSplitter(Qt.Orientation.Horizontal, self)
-        main_splitter.addWidget(design_panel)
-        main_splitter.addWidget(right_splitter)
-        main_splitter.setStretchFactor(0, 0)
-        main_splitter.setStretchFactor(1, 1)
-        self._main_splitter = main_splitter
-        main_splitter.setSizes([self._preferred_form_panel_width(), 900])
-
-        self._start_page = StartPage(self._translator, self)
-        self._start_page.new_requested.connect(lambda: self.new_antenna())
-        self._start_page.advise_requested.connect(lambda: self.show_antenna_advisor())
-        self._start_page.open_requested.connect(lambda: self.open_project())
-        self._start_page.example_requested.connect(lambda kind: self.open_example(kind))
-        self._start_page.reference_requested.connect(lambda: self.show_reference_library())
-        self._start_page.recent_requested.connect(lambda path: self.open_recent_project(path))
-        self._start_page.recent_remove_requested.connect(
-            lambda path: self.remove_recent_project(path)
-        )
-        self._editor_panel = main_splitter
-        self._main_stack = QStackedWidget(self)
-        self._main_stack.addWidget(self._start_page)
-        self._main_stack.addWidget(self._editor_panel)
-        self.setCentralWidget(self._main_stack)
-
-        toolbar = QToolBar(self)
-        toolbar.setMovable(False)
-        toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self._toolbar = toolbar
-        self.addToolBar(toolbar)
-        self._project_name_label = QLabel(self)
-        toolbar.addWidget(self._project_name_label)
-        self._project_name = QLineEdit(self)
-        self._project_name.setMinimumWidth(220)
-        self._project_name.textChanged.connect(self._project_name_changed)
-        toolbar.addWidget(self._project_name)
-        toolbar.addSeparator()
-        self._variant_label = QLabel(self)
-        toolbar.addWidget(self._variant_label)
-        self._variant_combo = QComboBox(self)
-        self._variant_combo.setMinimumWidth(170)
-        self._variant_combo.currentIndexChanged.connect(self._on_variant_changed)
-        toolbar.addWidget(self._variant_combo)
-        toolbar.addAction(self._new_variant_action)
-        toolbar.addSeparator()
-        toolbar.addAction(self._undo_action)
-        toolbar.addAction(self._redo_action)
-        toolbar.addSeparator()
-        toolbar.addAction(self._simulate_action)
-        toolbar.addAction(self._cancel_action)
-        toolbar.addSeparator()
-        self._workflow_label = QLabel(self)
-        toolbar.addWidget(self._workflow_label)
-        self._workflow_combo = QComboBox(self)
-        for mode in WorkflowMode:
-            self._workflow_combo.addItem("", mode.value)
-        self._workflow_combo.currentIndexChanged.connect(self._on_workflow_combo_changed)
-        toolbar.addWidget(self._workflow_combo)
-
-        self._file_menu = self.menuBar().addMenu("")
-        self._file_menu.addAction(self._new_action)
-        self._file_menu.addAction(self._advisor_action)
-        self._file_menu.addAction(self._reference_library_action)
-        self._file_menu.addAction(self._open_action)
-        self._file_menu.addAction(self._save_action)
-        self._file_menu.addAction(self._save_as_action)
-        self._file_menu.addAction(self._save_design_only_action)
-        self._file_menu.addAction(self._export_bundle_action)
-        self._file_menu.addAction(self._import_bundle_action)
-        self._file_menu.addSeparator()
-        self._import_menu = self._file_menu.addMenu("")
-        self._import_menu.addAction(self._import_nec_action)
-        self._import_menu.addAction(self._import_mmana_action)
-        self._import_separator = self._import_menu.addSeparator()
-        self._import_menu.addAction(self._import_vna_action)
-        self._export_menu = self._file_menu.addMenu("")
-        self._export_menu.addAction(self._export_csv_action)
-        self._export_menu.addAction(self._export_touchstone_action)
-        self._export_menu.addAction(self._export_nec_action)
-        self._export_menu.addAction(self._copy_nec_action)
-        self._export_menu.addAction(self._export_sources_csv_action)
-        self._export_menu.addAction(self._export_wire_schedule_csv_action)
-        self._export_menu.addAction(self._export_bom_csv_action)
-        self._export_menu.addAction(self._export_pattern_csv_action)
-        self._export_menu.addSeparator()
-        self._export_menu.addAction(self._export_pattern_png_action)
-        self._export_menu.addAction(self._export_geometry_png_action)
-        self._export_menu.addAction(self._export_geometry_svg_action)
-        self._export_menu.addAction(self._export_geometry_pdf_action)
-        self._export_menu.addAction(self._export_geometry_dxf_action)
-        self._export_menu.addSeparator()
-        self._export_menu.addAction(self._export_html_action)
-        self._export_menu.addAction(self._export_pdf_action)
-        self._file_menu.addSeparator()
-        self._file_menu.addAction(self._exit_action)
-
-        self._edit_menu = self.menuBar().addMenu("")
-        self._edit_menu.addAction(self._undo_action)
-        self._edit_menu.addAction(self._redo_action)
-        self._edit_menu.addSeparator()
-        self._edit_menu.addAction(self._preferences_action)
-
-        self._view_menu = self.menuBar().addMenu("")
-        self._workflow_menu = self._view_menu.addMenu("")
-        for mode in WorkflowMode:
-            self._workflow_menu.addAction(self._workflow_actions[mode])
-        self._view_menu.addSeparator()
-        self._view_menu.addAction(self._show_geometry_panel_action)
-
-        self._design_menu = self.menuBar().addMenu("")
-        self._variants_menu = self._design_menu.addMenu("")
-        self._variants_menu.addAction(self._new_variant_action)
-        self._variants_menu.addAction(self._rename_variant_action)
-        self._variants_menu.addAction(self._delete_variant_action)
-        self._variants_menu.addSeparator()
-        self._variants_menu.addAction(self._compare_action)
-        self._design_menu.addSeparator()
-        self._design_menu.addAction(self._change_template_action)
-        self._design_menu.addAction(self._installation_profile_action)
-        self._design_menu.addAction(self._design_from_frequency_action)
-        self._design_menu.addAction(self._scale_frequency_action)
-        self._design_menu.addAction(self._optimize_action)
-        self._design_menu.addSeparator()
-        self._design_menu.addAction(self._preflight_action)
-        self._design_menu.addAction(self._feed_connection_action)
-        self._design_menu.addAction(self._construction_action)
-        self._design_menu.addAction(self._construction_record_action)
-        self._design_menu.addAction(self._bom_costs_action)
-        self._design_menu.addAction(self._loads_action)
-        self._design_menu.addAction(self._transmission_lines_action)
-        self._custom_menu = self._design_menu.addMenu("")
-        self._custom_menu.addAction(self._edit_custom_action)
-        self._custom_menu.addAction(self._convert_custom_action)
-
-        self._simulation_menu = self.menuBar().addMenu("")
-        self._simulation_menu.addAction(self._simulate_action)
-        self._simulation_menu.addAction(self._analyze_bands_action)
-        self._simulation_menu.addAction(self._convergence_action)
-        self._simulation_menu.addAction(self._cancel_action)
-        self._simulation_feed_separator = self._simulation_menu.addSeparator()
-        self._simulation_menu.addAction(self._feed_line_action)
-        self._simulation_menu.addAction(self._matching_network_action)
-        self._simulation_menu.addAction(self._balun_loss_action)
-        self._simulation_menu.addAction(self._feed_chain_action)
-
-        self._tools_menu = self.menuBar().addMenu("")
-        self._tools_menu.addAction(self._locate_solver_action)
-        self._tools_menu.addAction(self._calculator_action)
-        self._tools_menu.addAction(self._materials_action)
-        self._tools_menu.addAction(self._site_ground_action)
-        self._tools_menu.addAction(self._tuner_match_action)
-        self._tools_menu.addAction(self._live_tuning_action)
-        self._tools_menu.addAction(self._measurement_sessions_action)
-        self._tools_menu.addAction(self._journal_action)
-        self._tools_menu.addAction(self._tuning_action)
-        self._tools_menu.addAction(self._sweep_action)
-        self._tools_menu.addAction(self._guided_experiments_action)
-        self._tools_menu.addAction(self._robustness_action)
-        self._tools_menu.addAction(self._compact_history_action)
-
-        self._help_menu = self.menuBar().addMenu("")
-        self._help_menu.addAction(self._whats_this_action)
-        self._help_menu.addAction(self._about_action)
-
-        self._status_label = QLabel(self)
-        self._solver_label = QLabel(self)
-        self._task_progress = TaskProgressBar(self._translator, self)
-        self.statusBar().addWidget(self._status_label, 1)
-        self.statusBar().addPermanentWidget(self._task_progress)
-        self.statusBar().addPermanentWidget(self._solver_label)
+        build_main_window_ui(self)
 
     def _on_sweep_mode_changed(self, _index: int) -> None:
         custom = self._sweep_mode.currentData() == "custom"
