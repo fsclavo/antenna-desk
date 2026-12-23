@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Geometry scene-summary extraction (2026-12-23).** Split the 1,331-line
+  `_summary` body out of `ui/geometry/builder.py` into
+  `ui/geometry/summary_sections.py`: a shared `SummaryContext`, one focused
+  helper per antenna family plus generic/finalizer helpers, and the unchanged
+  `_summary` wrapper as the public entry point. Summary strings and note
+  mutations were verified byte-for-byte identical across 7,612 scenarios
+  covering all 38 parameter types in English and Spanish, `DisplayUnits` and
+  legacy formatters, plan/elevation/3D modes, multi-band active bands,
+  contract cases, legacy `parameters=None`/custom-generator fallbacks, and
+  `build_scene` integration. Full solver-required branch-coverage gate:
+  7,140 passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total 91.23%
+  (domain 94.45%, reporting 95.95%, UI 89.06%). Internal geometry refactor
+  only; no behavior, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Construction-sheet section extraction (2026-12-23).** Split the
   1,140-line `render_construction_sheet` body into
   `reporting/construction_sheet_sections.py`: a shared render context, section

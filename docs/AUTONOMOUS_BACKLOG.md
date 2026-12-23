@@ -10155,6 +10155,20 @@ No behavior, schema, container, solver, report-format, dependency, or
 numerical-reference change. Next technical-debt target: `ui/geometry/builder.py`
 `_summary`.
 
+**2026-12-23 geometry summary refactor:** extracted the 1,331-line
+`ui/geometry/builder.py:_summary` body into
+`ui/geometry/summary_sections.py` with a shared `SummaryContext`, per-family
+helpers, generic fallback, and finalizer; the `_summary` wrapper keeps the
+existing signature and behavior. Summary strings and note mutations were
+verified byte-for-byte identical across 7,612 scenarios (all 38 parameter types
+in English/Spanish, legacy and adaptive formatters, plan/elevation/3D modes,
+multi-band active bands, contract cases, legacy/custom fallbacks, and
+`build_scene` integration). Final full gate: `7,140 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 91.23% (domain 94.45%, reporting
+95.95%, UI 89.06%). No behavior, schema, container, solver, report-format,
+dependency, or numerical-reference change. Remaining large-file candidates:
+`ui/i18n.py` translation tables and `ui/main_window.py` (higher risk).
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only
