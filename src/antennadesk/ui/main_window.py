@@ -54,7 +54,6 @@ from ..application.cancellation import EventCancelToken
 from ..application.discretization import (
     resolve_model_quality,
 )
-from ..application.errors import ProjectPayloadTooLargeError
 from ..application.pattern_planning import (
     fit_band_specs_to_budget,
     fit_spec_to_budget,
@@ -103,7 +102,6 @@ from ..application.use_cases.delete_design_variant import (
     DeleteDesignVariantCommand,
 )
 from ..application.use_cases.project_bundle import (
-    BUNDLE_EXTENSION,
     BundleExportResult,
     BundleImportResult,
     ExportProjectBundle,
@@ -128,7 +126,6 @@ from ..application.use_cases.update_dipole_design import (
     UpdateDipoleDesign,
     UpdateDipoleDesignCommand,
 )
-from ..application.use_cases.write_project import ProjectWriteRequest, ProjectWriteResult
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.balun import BalunLoss
 from ..domain.antennas.cobweb import CobwebParameters
@@ -241,6 +238,7 @@ from ..domain.simulation.solver import SolverMetadata
 from ..domain.simulation.spec import SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
+from . import project_save_workflow
 from .catalog import CatalogContext, change_template_selection, new_antenna_selection
 from .design_forms import FormBinding, FormPanel
 from .dialogs.antenna_advisor_dialog import AntennaAdvisorDialog
@@ -405,10 +403,6 @@ from .widgets.zepp_form import ZeppForm
 from .workers.band_analysis_worker import BandAnalysisWorker
 from .workers.comparison_worker import ComparisonWorker
 from .workers.pattern_load_worker import PatternLoadWorker
-from .workers.project_bundle_worker import (
-    ProjectBundleExportWorker,
-    ProjectBundleImportWorker,
-)
 from .workers.project_read_worker import ProjectDesignReadWorker
 from .workers.simulation_worker import SimulationWorker
 from .workers.task_runner import TaskRunner
@@ -4564,171 +4558,51 @@ class MainWindow(QMainWindow):
         )
 
     def save_project(self) -> bool:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return False
-        if self._current_path is None:
-            return self.save_project_as()
-        return self._save_to(self._current_path)
+        return project_save_workflow.save_project(self)
 
     def save_project_as(self) -> bool:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return False
-        path = self._project_io.choose_save_path(self._project.name)
-        if path is None:
-            return False
-        return self._save_to(path)
+        return project_save_workflow.save_project_as(self)
 
     def save_design_only(self) -> bool:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return False
-        path = (
-            self._current_path
-            if self._current_path is not None
-            else self._project_io.choose_save_path(self._project.name)
-        )
-        if path is None:
-            return False
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("app.title"),
-            self._translator.t("dialog.save_design_only_warning"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return False
-        return self._save_to(path, design_only=True)
+        return project_save_workflow.save_design_only(self)
 
     def _bundle_suggested_path(self) -> Path:
-        name = self._project.name if self._project is not None else "project"
-        safe_name = name.replace("/", "-").replace("\\", "-")
-        parent = self._current_path.parent if self._current_path is not None else Path.home()
-        return parent / f"{safe_name}{BUNDLE_EXTENSION}"
+        return project_save_workflow._bundle_suggested_path(self)
 
     @history_action("history.export_bundle")
     def export_project_bundle(self) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        filename, _ = QFileDialog.getSaveFileName(
+        project_save_workflow.export_project_bundle(
             self,
-            self._translator.t("dialog.export_bundle_title"),
-            str(self._bundle_suggested_path()),
-            self._translator.t("dialog.project_bundle_filter"),
+            export_service=ExportProjectBundle,
         )
-        if not filename:
-            return
-        path = Path(filename)
-        if path.suffix.lower() != BUNDLE_EXTENSION:
-            path = path.with_suffix(BUNDLE_EXTENSION)
-        try:
-            result = self._run_export_bundle(path)
-        except Exception as exc:
-            self._show_error(self._translator.t("error.export_bundle", message=str(exc)))
-            return
-        self._last_status_key = "status.bundle_exported"
-        self._update_status_text()
-        if result.missing_assets:
-            self._show_bundle_missing_assets(result.missing_assets)
 
     def import_project_bundle(self) -> None:
-        if not self._maybe_save_changes():
-            return
-        start = (
-            str(self._current_path.parent) if self._current_path is not None else str(Path.home())
-        )
-        filename, _ = QFileDialog.getOpenFileName(
+        project_save_workflow.import_project_bundle(
             self,
-            self._translator.t("dialog.import_bundle_title"),
-            start,
-            self._translator.t("dialog.project_bundle_filter"),
+            import_service=ImportProjectBundle,
         )
-        if not filename:
-            return
-        destination = QFileDialog.getExistingDirectory(
-            self,
-            self._translator.t("dialog.import_bundle_destination"),
-            start,
-        )
-        if not destination:
-            return
-        try:
-            result = self._run_import_bundle(Path(filename), Path(destination))
-        except Exception as exc:
-            self._show_error(self._translator.t("error.import_bundle", message=str(exc)))
-            return
-        if not result.project.designs:
-            self._show_error(
-                self._translator.t(
-                    "error.import_bundle",
-                    message=self._translator.t("error.bundle_no_designs"),
-                )
-            )
-            return
-        self._set_project(
-            result.project,
-            result.project.designs[0].id,
-            path=result.project_path,
-            dirty=False,
-        )
-        self._last_status_key = "status.bundle_imported"
-        self._update_status_text()
-        if result.missing_assets:
-            self._show_bundle_missing_assets(result.missing_assets)
 
     def _run_export_bundle(self, path: Path) -> BundleExportResult:
-        if self._project is None:
-            raise RuntimeError("no project to export")
-        worker = ProjectBundleExportWorker(
-            ExportProjectBundle(self._repository),
-            self._project,
+        return project_save_workflow._run_export_bundle(
+            self,
             path,
-            base_dir=self._current_path.parent if self._current_path is not None else None,
+            export_service=ExportProjectBundle,
         )
-        result = self._project_io.run_bundle_worker(worker, "status.exporting_bundle")
-        if not isinstance(result, BundleExportResult):
-            raise RuntimeError("bundle export worker produced no result")
-        return result
 
     def _run_import_bundle(
         self,
         bundle_path: Path,
         destination_parent: Path,
     ) -> BundleImportResult:
-        worker = ProjectBundleImportWorker(
-            ImportProjectBundle(self._repository),
+        return project_save_workflow._run_import_bundle(
+            self,
             bundle_path,
             destination_parent,
+            import_service=ImportProjectBundle,
         )
-        result = self._project_io.run_bundle_worker(worker, "status.importing_bundle")
-        if not isinstance(result, BundleImportResult):
-            raise RuntimeError("bundle import worker produced no result")
-        return result
 
     def _show_bundle_missing_assets(self, assets: tuple[str, ...]) -> None:
-        shown = "\n".join(assets[:10])
-        if len(assets) > 10:
-            shown += "\n…"
-        QMessageBox.warning(
-            self,
-            self._translator.t("dialog.bundle_missing_title"),
-            self._translator.t(
-                "dialog.bundle_missing",
-                count=len(assets),
-                assets=shown,
-            ),
-        )
+        project_save_workflow._show_bundle_missing_assets(self, assets)
 
     def _save_to(
         self,
@@ -4737,15 +4611,12 @@ class MainWindow(QMainWindow):
         design_only: bool = False,
         retained_only: bool | None = None,
     ) -> bool:
-        self._saving = True
-        try:
-            return self._save_to_unchecked(
-                path,
-                design_only=design_only,
-                retained_only=retained_only,
-            )
-        finally:
-            self._saving = False
+        return project_save_workflow._save_to(
+            self,
+            path,
+            design_only=design_only,
+            retained_only=retained_only,
+        )
 
     def _save_to_unchecked(
         self,
@@ -4754,155 +4625,22 @@ class MainWindow(QMainWindow):
         design_only: bool = False,
         retained_only: bool | None = None,
     ) -> bool:
-        if retained_only is None:
-            retained_only = self._retained_only_on_save
-        before = self._history_snapshot()
-        write_result: ProjectWriteResult | None = None
-        reopen_failed = False
-        try:
-            if design_only:
-                project = self._apply_fields()
-                project = replace(
-                    project,
-                    simulation_runs=(),
-                    designs=tuple(
-                        replace(design, optimization_summary=None) for design in project.designs
-                    ),
-                )
-            else:
-                project = self._apply_fields()
-            after = self._history_snapshot()
-            self._record_history("history.save", before, after)
-            write_result = self._project_io.write_project(
-                ProjectWriteRequest(
-                    path=path,
-                    project=project,
-                    session=self._session,
-                    design_only=design_only,
-                    retained_only=retained_only,
-                ),
-                confirm=lambda prepared: self._confirm_save(
-                    prepared,
-                    design_only=design_only,
-                ),
-            )
-            if write_result is None:
-                return False
-        except ProjectPayloadTooLargeError as exc:
-            if design_only:
-                self._show_error(self._translator.t("error.save", message=str(exc)))
-                return False
-            return self._handle_oversized_project(
-                exc.size,
-                exc.limit,
-                path=path,
-            )
-        except Exception as exc:
-            self._show_error(self._translator.t("error.save", message=str(exc)))
-            return False
-        self._current_path = path
-        if design_only:
-            self._project = project
-            self._session = None
-            self._simulation_results = {}
-            self._band_analysis_results = {}
-            self._results.set_band_analysis(None)
-            self._results.set_result(None)
-            self._last_result = None
-        elif (
-            write_result is not None
-            and write_result.session is not None
-            and self._session is not None
-        ):
-            session = write_result.session
-            self._project = session.project
-            self._session = session
-        elif write_result is not None and write_result.reopen_error is not None:
-            self._session = None
-            reopen_failed = True
-            self._show_error(
-                self._translator.t("error.save", message=str(write_result.reopen_error))
-            )
-        self._retained_only_on_save = False
-        if self._project is not None:
-            self._recent_projects.add(path, self._project.name)
-            self._refresh_start_page_recents()
-        self._recovery_controller.clear()
-        self._dirty = reopen_failed
-        self._design_dirty = reopen_failed
-        self._autosave_pending = reopen_failed
-        self._form_dirty = False
-        self._recovery_controller.stop_debounce()
-        self._clean_signature = self._current_project_signature()
-        self._clean_run_ids = self._current_run_ids()
-        self._undo_stack.setClean()
-        self._update_title()
-        self._update_actions()
-        self._last_status_key = "status.saved_design_only" if design_only else "status.saved"
-        self._update_status_text()
-        return True
+        return project_save_workflow._save_to_unchecked(
+            self,
+            path,
+            design_only=design_only,
+            retained_only=retained_only,
+        )
 
     def _confirm_save(self, prepared: PreparedProject, *, design_only: bool) -> bool:
-        size = prepared.compressed_bytes
-        if size > MAX_PROJECT_SIZE_BYTES:
-            if not design_only:
-                raise ProjectPayloadTooLargeError(
-                    "the prepared project exceeds the container limit",
-                    size=size,
-                    limit=MAX_PROJECT_SIZE_BYTES,
-                    expanded=False,
-                )
-            self._show_error(
-                self._translator.t(
-                    "error.save",
-                    message="the design-only project still exceeds the container limit",
-                )
-            )
-            return False
-        if size > PROJECT_SIZE_WARNING_BYTES:
-            answer = QMessageBox.warning(
-                self,
-                self._translator.t("app.title"),
-                self._translator.t(
-                    "dialog.large_project",
-                    size=size / (1024 * 1024),
-                    expanded=prepared.expanded_bytes / (1024 * 1024),
-                ),
-                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
-                QMessageBox.StandardButton.Save,
-            )
-            return answer == QMessageBox.StandardButton.Save
-        return True
+        return project_save_workflow._confirm_save(
+            self,
+            prepared,
+            design_only=design_only,
+        )
 
     def _ask_oversized_project(self, size: int, limit: int) -> str:
-        box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Warning)
-        box.setWindowTitle(self._translator.t("app.title"))
-        box.setText(
-            self._translator.t(
-                "dialog.project_too_large_choose",
-                size=size / (1024 * 1024),
-                limit=limit / (1024 * 1024),
-            )
-        )
-        compact_button = None
-        if self._project is not None and self._has_compactable_history():
-            compact_button = box.addButton(
-                self._translator.t("dialog.compact_and_save"),
-                QMessageBox.ButtonRole.AcceptRole,
-            )
-        design_button = box.addButton(
-            self._translator.t("dialog.save_design_only"),
-            QMessageBox.ButtonRole.DestructiveRole,
-        )
-        box.addButton(QMessageBox.StandardButton.Cancel)
-        box.exec()
-        clicked = box.clickedButton()
-        if compact_button is not None and clicked is compact_button:
-            return "compact"
-        if clicked is design_button:
-            return "design"
-        return "cancel"
+        return project_save_workflow._ask_oversized_project(self, size, limit)
 
     def _handle_oversized_project(
         self,
@@ -4911,42 +4649,15 @@ class MainWindow(QMainWindow):
         *,
         path: Path,
     ) -> bool:
-        """Offer compaction or a design-only save for an oversized project."""
-
-        choice = self._ask_oversized_project(size, limit)
-        if choice == "compact":
-            if self._project is None:
-                return False
-            if self._session is not None:
-                self._project = replace(self._project, updated_at=utc_now())
-                self._retained_only_on_save = True
-            else:
-                self._project = self._project.with_latest_simulation_runs_only(updated_at=utc_now())
-            self._mark_project_dirty(design=False)
-            self._update_title()
-            self._update_actions()
-            self._last_status_key = "status.compacted"
-            self._update_status_text()
-            return self._save_to(path)
-        if choice == "design":
-            return self._save_to(path, design_only=True)
-        return False
+        return project_save_workflow._handle_oversized_project(
+            self,
+            size,
+            limit,
+            path=path,
+        )
 
     def _maybe_save_changes(self) -> bool:
-        if not self._dirty:
-            return True
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("app.title"),
-            self._translator.t("dialog.save_changes"),
-            QMessageBox.StandardButton.Save
-            | QMessageBox.StandardButton.Discard
-            | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Save,
-        )
-        if answer == QMessageBox.StandardButton.Save:
-            return self.save_project()
-        return answer == QMessageBox.StandardButton.Discard
+        return project_save_workflow._maybe_save_changes(self)
 
     @history_action("history.new_variant")
     def new_variant(self) -> None:

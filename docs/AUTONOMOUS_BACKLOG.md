@@ -10238,6 +10238,20 @@ total coverage 91.42% (domain 94.45%, reporting 95.95%, UI 89.39%, critical
 candidates: project open/save/bundle/session workflows and remaining
 dialog-action handlers, to be grouped into collaborators by workflow.
 
+**2026-12-23 main-window save/bundle workflow extraction:** moved 15 save,
+design-only save, bundle, oversized-project, confirmation, and save-changes
+methods to `ui/project_save_workflow.py` (458 lines); `MainWindow` keeps thin
+wrappers, the export `history_action` decorator, and wrapper-supplied
+`ExportProjectBundle`/`ImportProjectBundle` services for monkeypatch
+compatibility. `main_window.py` drops from 6,903 to 6,614 lines. All 130
+project/bundle/recovery tests pass and the UI snapshot remains identical.
+Final full gate: `7,150 passed, 1 skipped`, 246 solver-marked tests, 63 floors,
+total coverage 91.41% (domain 94.45%, reporting 95.95%, UI 89.40%, critical
+`main_window.py` 76.77% against the 76.20% floor). Next main-window candidates:
+open/read/lazy-design-load workflow (`_open_project_path`, `_bind_project_read`,
+`_start_design_read`, and callbacks), recovery/recent actions, and remaining
+dialog-action groups; add error-path tests for the extracted save workflow.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

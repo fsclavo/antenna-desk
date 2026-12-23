@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window save/bundle workflow extraction (2026-12-23).** Moved 15
+  save, design-only save, bundle, oversized-project, confirmation, and
+  save-changes methods into `ui/project_save_workflow.py` (458 lines);
+  `MainWindow` keeps thin public/private wrappers, retains the
+  `history_action` decorator on export, and passes `ExportProjectBundle` /
+  `ImportProjectBundle` from the wrappers so existing test monkeypatches keep
+  working. `ui/main_window.py` drops from 6,903 to 6,614 lines. All 130
+  project/bundle/recovery tests pass and the UI state snapshot remains
+  identical. Full solver-required branch-coverage gate: 7,150 passed,
+  1 skipped, 246 solver-marked tests, 63/63 floors, total 91.41% (domain
+  94.45%, reporting 95.95%, UI 89.40%, critical `main_window.py` 76.77%
+  against its 76.20% floor). Internal UI refactor only; no behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference change.
 - **Main-window UI-builder extraction and dispatch coverage (2026-12-23).**
   Moved the 1,054-line `MainWindow._build_ui` body into
   `ui/main_window_ui.py` as `build_main_window_ui(window)`, with all 172 widget
