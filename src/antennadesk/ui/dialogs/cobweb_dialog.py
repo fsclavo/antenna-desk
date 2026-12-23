@@ -33,7 +33,7 @@ class CobwebDialog(FormDialogFrame):
             title=translator.t("cobweb.title"),
             form=form,
             notes=(hint, evidence),
-            initial_size=(720, 860),
+            initial_size=(820, 860),
             parent=parent,
         )
         self._translator = translator

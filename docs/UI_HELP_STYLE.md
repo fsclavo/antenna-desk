@@ -48,7 +48,9 @@ is not a second user guide.
   text. A tooltip must never be the only way to read an explanation.
 - Keep help text under 240 characters; the bilingual coverage manifest enforces
   this limit and rejects raw keys.
-- `tests/ui/test_help_coverage.py` walks every named `QFormLayout` row in the
-  generator forms and the simple dialogs, checks both languages, and checks
-  that a disabled control keeps its help. Add new rows to that guard when a
-  form or dialog is added.
+- `tests/ui/test_help_coverage.py` discovers the form widget modules and
+  checks every named `QFormLayout` row in the generator forms and the simple
+  dialogs, both languages, and that a disabled control keeps its help. Add new
+  rows to that guard when a form or dialog is added. The shared
+  `assert_app_buttons_have_help()` guard checks app-created buttons across the
+  forms, tool dialogs, and Results view.

@@ -117,6 +117,7 @@ class LiveTuningDialog(QDialog):
         self._preview_label.setWordWrap(True)
         self._apply = QPushButton(translator.t("live.apply"), self)
         self._apply.clicked.connect(self._apply_clicked)
+        apply_help(self._apply, translator, "live.apply")
         self._close = QPushButton(translator.t("live.close"), self)
         self._close.clicked.connect(self.reject)
         self._progress = QLabel(self)

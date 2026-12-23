@@ -2571,6 +2571,16 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
             "elevación; planta: azimut de antena y ganancia máxima."
         ),
     },
+    "help.pattern.polar_view": {
+        Language.ENGLISH: (
+            "Polar cut of the radiation pattern with angle labels and the selected "
+            "gain, directivity, or realized-gain scale."
+        ),
+        Language.SPANISH: (
+            "Corte polar del patrón de radiación con etiquetas de ángulo y la escala "
+            "seleccionada de ganancia, directividad o ganancia realizada."
+        ),
+    },
     "help.pattern.azimuth_cut": {
         Language.ENGLISH: ("Elevation angle θ used for the azimuth cut; the chart sweeps φ."),
         Language.SPANISH: (
@@ -7464,6 +7474,320 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
         Language.ENGLISH: "Open an existing .antennadesk project.",
         Language.SPANISH: "Abrí un proyecto .antennadesk existente.",
     },
+    "help.action.save": {
+        Language.ENGLISH: "Save the current project to its existing file.",
+        Language.SPANISH: "Guardá el proyecto actual en su archivo existente.",
+    },
+    "help.action.save_as": {
+        Language.ENGLISH: "Save the current project under a new file name.",
+        Language.SPANISH: "Guardá el proyecto actual con un nombre de archivo nuevo.",
+    },
+    "help.action.exit": {
+        Language.ENGLISH: "Close AntennaDesk and prompt to save unsaved project changes.",
+        Language.SPANISH: "Cerrá AntennaDesk y pedí guardar los cambios no guardados del proyecto.",
+    },
+    "help.action.import_nec": {
+        Language.ENGLISH: "Import an NEC deck as a new editable antenna design.",
+        Language.SPANISH: "Importá un deck NEC como un diseño de antena editable nuevo.",
+    },
+    "help.action.import_mmana": {
+        Language.ENGLISH: "Import a MMANA antenna file as a new editable design.",
+        Language.SPANISH: "Importá un archivo de antena MMANA como un diseño editable nuevo.",
+    },
+    "help.action.undo": {
+        Language.ENGLISH: "Undo the last project edit.",
+        Language.SPANISH: "Deshacé la última edición del proyecto.",
+    },
+    "help.action.redo": {
+        Language.ENGLISH: "Redo the last undone project edit.",
+        Language.SPANISH: "Rehacé la última edición deshecha del proyecto.",
+    },
+    "help.action.preferences": {
+        Language.ENGLISH: ("Change language, display units, theme, font size, and workflow mode."),
+        Language.SPANISH: (
+            "Cambiá idioma, unidades de visualización, tema, tamaño de fuente y modo de trabajo."
+        ),
+    },
+    "help.action.change_template": {
+        Language.ENGLISH: (
+            "Change the current antenna family while keeping or replacing compatible data."
+        ),
+        Language.SPANISH: (
+            "Cambiá la familia de antena actual conservando o reemplazando los datos compatibles."
+        ),
+    },
+    "help.action.construction": {
+        Language.ENGLISH: "Open the construction sheet and its print and package options.",
+        Language.SPANISH: "Abrí la hoja de construcción y sus opciones de impresión y paquete.",
+    },
+    "help.action.loads": {
+        Language.ENGLISH: "Edit series loads and parallel traps on antenna wires.",
+        Language.SPANISH: "Editá cargas en serie y trampas paralelas en los hilos de la antena.",
+    },
+    "help.action.transmission_lines": {
+        Language.ENGLISH: "Edit transmission-line segments attached to the antenna model.",
+        Language.SPANISH: "Editá segmentos de línea de transmisión conectados al modelo de antena.",
+    },
+    "help.action.new_variant": {
+        Language.ENGLISH: "Create another design variant in the current project.",
+        Language.SPANISH: "Creá otra variante de diseño en el proyecto actual.",
+    },
+    "help.action.rename_variant": {
+        Language.ENGLISH: "Rename the current design variant.",
+        Language.SPANISH: "Renombrá la variante de diseño actual.",
+    },
+    "help.action.delete_variant": {
+        Language.ENGLISH: "Delete the current design variant after confirmation.",
+        Language.SPANISH: "Eliminá la variante de diseño actual después de confirmar.",
+    },
+    "help.action.compare": {
+        Language.ENGLISH: "Compare simulated results across project design variants.",
+        Language.SPANISH: "Compará resultados simulados entre variantes del proyecto.",
+    },
+    "help.action.edit_custom": {
+        Language.ENGLISH: "Edit the custom wire coordinates and wire properties.",
+        Language.SPANISH: "Editá las coordenadas y propiedades de los hilos personalizados.",
+    },
+    "help.action.convert_custom": {
+        Language.ENGLISH: "Convert the current template wires into editable custom wires.",
+        Language.SPANISH: "Convertí los hilos de la plantilla actual en hilos personalizados editables.",
+    },
+    "help.action.feed_line": {
+        Language.ENGLISH: "Edit the project feed-line type, length, velocity factor, and loss.",
+        Language.SPANISH: (
+            "Editá tipo, longitud, factor de velocidad y pérdida de la línea de alimentación."
+        ),
+    },
+    "help.action.balun_loss": {
+        Language.ENGLISH: "Edit the balun or unun loss model used by the feed chain.",
+        Language.SPANISH: (
+            "Editá el modelo de pérdida del balun o unun usado por la cadena de alimentación."
+        ),
+    },
+    "help.action.locate_solver": {
+        Language.ENGLISH: "Choose the external NEC-2 solver executable path.",
+        Language.SPANISH: "Elegí la ruta del ejecutable del solver NEC-2 externo.",
+    },
+    "help.action.compact_history": {
+        Language.ENGLISH: "Remove cached simulation runs that are not referenced by the project.",
+        Language.SPANISH: (
+            "Eliminá corridas de simulación en caché que el proyecto no referencia."
+        ),
+    },
+    "help.action.whats_this": {
+        Language.ENGLISH: (
+            "Enter What's This mode, then click a control or label to read its help."
+        ),
+        Language.SPANISH: (
+            "Activá el modo ¿Qué es esto? y hacé clic en un control o etiqueta para leer su ayuda."
+        ),
+    },
+    "help.action.about": {
+        Language.ENGLISH: "Show application version, license, and author information.",
+        Language.SPANISH: "Mostrá versión, licencia y datos del autor de la aplicación.",
+    },
+    "help.menu.file": {
+        Language.ENGLISH: "Project, design, bundle, import, export, and exit commands.",
+        Language.SPANISH: "Comandos de proyecto, diseño, bundle, importación, exportación y salida.",
+    },
+    "help.menu.edit": {
+        Language.ENGLISH: "Undo or redo edits and open application preferences.",
+        Language.SPANISH: "Deshacé o rehacé cambios y abrí las preferencias de la aplicación.",
+    },
+    "help.menu.view": {
+        Language.ENGLISH: "Choose the workflow mode and show or hide the geometry panel.",
+        Language.SPANISH: "Elegí el modo de trabajo y mostrá u ocultá el panel de geometría.",
+    },
+    "help.menu.workflow_mode": {
+        Language.ENGLISH: "Switch between guided, standard, and advanced interface density.",
+        Language.SPANISH: "Cambiá entre interfaz guiada, estándar y avanzada.",
+    },
+    "help.menu.import": {
+        Language.ENGLISH: "Import NEC decks, MMANA files, bundles, or VNA measurements.",
+        Language.SPANISH: "Importá decks NEC, archivos MMANA, bundles o mediciones VNA.",
+    },
+    "help.menu.export": {
+        Language.ENGLISH: "Export results, geometry, NEC decks, CSV tables, reports, and bundles.",
+        Language.SPANISH: (
+            "Exportá resultados, geometría, decks NEC, tablas CSV, informes y bundles."
+        ),
+    },
+    "help.menu.design": {
+        Language.ENGLISH: "Edit the current design, matching, feed, loads, and construction data.",
+        Language.SPANISH: (
+            "Editá el diseño actual, adaptación, alimentación, cargas y datos de construcción."
+        ),
+    },
+    "help.menu.variants": {
+        Language.ENGLISH: "Create, rename, delete, or compare designs in the project.",
+        Language.SPANISH: "Creá, renombrá, eliminá o compará diseños del proyecto.",
+    },
+    "help.menu.custom_wires": {
+        Language.ENGLISH: "Edit or convert custom wire geometry.",
+        Language.SPANISH: "Editá o convertí la geometría de hilos personalizados.",
+    },
+    "help.menu.simulation": {
+        Language.ENGLISH: ("Run simulations, band analysis, convergence, and feed-chain setup."),
+        Language.SPANISH: (
+            "Ejecutá simulaciones, análisis por banda, convergencia y configuración de la cadena."
+        ),
+    },
+    "help.menu.tools": {
+        Language.ENGLISH: (
+            "Open calculators, references, measurements, tuning, analysis, and history tools."
+        ),
+        Language.SPANISH: (
+            "Abrí calculadoras, referencias, mediciones, ajuste, análisis y herramientas de historial."
+        ),
+    },
+    "help.menu.help": {
+        Language.ENGLISH: "Open What's This help and application information.",
+        Language.SPANISH: "Abrí la ayuda ¿Qué es esto? y la información de la aplicación.",
+    },
+    "help.start.no_recent": {
+        Language.ENGLISH: "No recent projects are available yet. Open or save a project to add it here.",
+        Language.SPANISH: "Todavía no hay proyectos recientes. Abrí o guardá un proyecto para agregarlo aquí.",
+    },
+    "help.start.example.dipole": {
+        Language.ENGLISH: "Create a new editable 40 m wire dipole example project.",
+        Language.SPANISH: "Creá un proyecto de ejemplo editable con un dipolo de hilo de 40 m.",
+    },
+    "help.start.example.yagi": {
+        Language.ENGLISH: "Create a new editable 20 m five-element Yagi example project.",
+        Language.SPANISH: "Creá un proyecto de ejemplo editable con una Yagi de cinco elementos de 20 m.",
+    },
+    "help.start.example.vertical": {
+        Language.ENGLISH: "Create a new editable 20 m ground-plane vertical example project.",
+        Language.SPANISH: (
+            "Creá un proyecto de ejemplo editable con una vertical plano de tierra de 20 m."
+        ),
+    },
+    "help.action.edit_generator": {
+        Language.ENGLISH: "Edit the generator preset and parameters for the custom wire geometry.",
+        Language.SPANISH: (
+            "Editá el preset y los parámetros del generador para la geometría de hilos personalizados."
+        ),
+    },
+    "help.preferences.restore_defaults": {
+        Language.ENGLISH: "Restore all displayed preferences to their default values.",
+        Language.SPANISH: "Restablecé todas las preferencias mostradas a sus valores predeterminados.",
+    },
+    "help.loads.add": {
+        Language.ENGLISH: "Add the configured series load or parallel trap to the selected wire.",
+        Language.SPANISH: "Agregá la carga en serie o trampa paralela configurada al hilo seleccionado.",
+    },
+    "help.loads.add_trap": {
+        Language.ENGLISH: "Add a parallel LC trap at the selected wire offset.",
+        Language.SPANISH: "Agregá una trampa LC paralela en el desplazamiento seleccionado del hilo.",
+    },
+    "help.loads.remove": {
+        Language.ENGLISH: "Remove the selected load from the antenna.",
+        Language.SPANISH: "Quitá la carga seleccionada de la antena.",
+    },
+    "help.transmission_lines.use_distance": {
+        Language.ENGLISH: (
+            "Set the length from the straight-line distance between the selected wire points."
+        ),
+        Language.SPANISH: (
+            "Ajustá la longitud a la distancia recta entre los puntos seleccionados de los hilos."
+        ),
+    },
+    "help.transmission_lines.add": {
+        Language.ENGLISH: "Add the configured transmission line to the antenna model.",
+        Language.SPANISH: "Agregá la línea de transmisión configurada al modelo de antena.",
+    },
+    "help.transmission_lines.remove": {
+        Language.ENGLISH: "Remove the selected transmission line from the antenna.",
+        Language.SPANISH: "Quitá la línea de transmisión seleccionada de la antena.",
+    },
+    "help.component_calculator.from_turns": {
+        Language.ENGLISH: "Compute inductance from winding diameter, length, and turn count.",
+        Language.SPANISH: (
+            "Calculá la inductancia a partir del diámetro y largo del bobinado y la cantidad de vueltas."
+        ),
+    },
+    "help.component_calculator.for_inductance": {
+        Language.ENGLISH: "Compute the turn count needed for the target inductance.",
+        Language.SPANISH: "Calculá la cantidad de vueltas necesaria para la inductancia objetivo.",
+    },
+    "help.component_calculator.solve_c": {
+        Language.ENGLISH: "Solve the trap capacitance from inductance and frequency.",
+        Language.SPANISH: (
+            "Resolvé la capacidad de la trampa a partir de la inductancia y la frecuencia."
+        ),
+    },
+    "help.component_calculator.solve_l": {
+        Language.ENGLISH: "Solve the trap inductance from capacitance and frequency.",
+        Language.SPANISH: (
+            "Resolvé la inductancia de la trampa a partir de la capacidad y la frecuencia."
+        ),
+    },
+    "help.component_calculator.solve_f": {
+        Language.ENGLISH: "Solve the trap resonant frequency from inductance and capacitance.",
+        Language.SPANISH: (
+            "Resolvé la frecuencia de resonancia de la trampa a partir de la inductancia y la capacidad."
+        ),
+    },
+    "help.component_calculator.impedance_from_turns": {
+        Language.ENGLISH: "Compute the impedance ratio from the turns ratio.",
+        Language.SPANISH: "Calculá la relación de impedancia a partir de la relación de vueltas.",
+    },
+    "help.component_calculator.turns_from_impedance": {
+        Language.ENGLISH: "Compute the turns ratio needed for the target impedance ratio.",
+        Language.SPANISH: (
+            "Calculá la relación de vueltas necesaria para la relación de impedancia objetivo."
+        ),
+    },
+    "help.convergence.export_csv": {
+        Language.ENGLISH: "Export the convergence study table as CSV.",
+        Language.SPANISH: "Exportá la tabla del estudio de convergencia como CSV.",
+    },
+    "help.live.apply": {
+        Language.ENGLISH: (
+            "Apply the previewed dimension to the current design and run a simulation."
+        ),
+        Language.SPANISH: (
+            "Aplicá la dimensión previsualizada al diseño actual y ejecutá una simulación."
+        ),
+    },
+    "help.tuner.recompute": {
+        Language.ENGLISH: (
+            "Recompute the tuner matchability table with the current limits and load."
+        ),
+        Language.SPANISH: (
+            "Recalculá la tabla de adaptabilidad del sintonizador con los límites y la carga actuales."
+        ),
+    },
+    "help.endfed.efhw_preset": {
+        Language.ENGLISH: (
+            "Load the published ARRL EFHW band lengths and counterpoise while keeping "
+            "the current installation."
+        ),
+        Language.SPANISH: (
+            "Cargá las longitudes y contrapeso publicados del EFHW ARRL conservando "
+            "la instalación actual."
+        ),
+    },
+    "help.endfed.shortened_preset": {
+        Language.ENGLISH: (
+            "Load the published shortened EFHW reference while preserving installation "
+            "and matching fields."
+        ),
+        Language.SPANISH: (
+            "Cargá la referencia publicada de EFHW acortada conservando la instalación "
+            "y los campos de adaptación."
+        ),
+    },
+    "help.moxon.reference_preset": {
+        Language.ENGLISH: (
+            "Reset the Moxon dimensions to the published 20 m design scaled to the "
+            "current frequency."
+        ),
+        Language.SPANISH: (
+            "Restablecé las dimensiones del Moxon al diseño publicado de 20 m escalado "
+            "a la frecuencia actual."
+        ),
+    },
     "help.start.recent": {
         Language.ENGLISH: (
             "Double-click a recent project to open it. Only the file name is shown; "
@@ -11713,6 +12037,10 @@ _TRANSLATIONS: dict[str, dict[Language, str]] = {
     "pattern.3d_polar": {
         Language.ENGLISH: "3D radiation pattern",
         Language.SPANISH: "Patrón de radiación 3D",
+    },
+    "pattern.polar_canvas": {
+        Language.ENGLISH: "Polar radiation pattern",
+        Language.SPANISH: "Patrón de radiación polar",
     },
     "pattern.antenna": {
         Language.ENGLISH: "Antenna",

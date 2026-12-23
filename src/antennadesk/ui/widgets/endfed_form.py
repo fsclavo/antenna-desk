@@ -644,6 +644,7 @@ class EndFedForm(QWidget):
             button.clicked.connect(
                 lambda _checked=False, band=band_id: self._load_efhw_preset(band)
             )
+            apply_help(button, translator, "endfed.efhw_preset")
             efhw_layout.addWidget(button)
             self._efhw_buttons[band_id] = button
         self._shortened_label = QLabel(translator.t("endfed.shortened_presets"), self)
@@ -660,6 +661,7 @@ class EndFedForm(QWidget):
             button.clicked.connect(
                 lambda _checked=False, value=preset: self._load_shortened_preset(value)
             )
+            apply_help(button, translator, "endfed.shortened_preset")
             shortened_layout.addWidget(button)
             self._shortened_buttons[preset] = button
         self._geometry = QLabel(self)
@@ -899,6 +901,10 @@ class EndFedForm(QWidget):
         self._shortened_buttons[EndFedPreset.SHORTENED_40_10].setText(
             self._translator.t("endfed.preset.shortened_40_10")
         )
+        for button in self._efhw_buttons.values():
+            apply_help(button, self._translator, "endfed.efhw_preset")
+        for button in self._shortened_buttons.values():
+            apply_help(button, self._translator, "endfed.shortened_preset")
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(
             self._ground,

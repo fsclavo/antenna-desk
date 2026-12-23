@@ -10,7 +10,7 @@ or a value the user cannot infer from the label alone.
 from __future__ import annotations
 
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QFormLayout, QLabel, QWidget
+from PySide6.QtWidgets import QFormLayout, QLabel, QMenu, QWidget
 
 from .i18n import Translator
 
@@ -89,6 +89,22 @@ def apply_action_help(
     text = help_text(translator, key, explicit_key=explicit_key) or ""
     action.setToolTip(text)
     action.setWhatsThis(text)
+
+
+def apply_menu_help(
+    menu: QMenu,
+    translator: Translator,
+    key: str,
+    *,
+    explicit_key: str | None = None,
+) -> None:
+    """Set help and accessible text on a menu and its menu-bar action."""
+
+    text = help_text(translator, key, explicit_key=explicit_key) or ""
+    _set_widget_help(menu, text)
+    menu.setAccessibleName(menu.title())
+    menu.menuAction().setToolTip(text)
+    menu.menuAction().setWhatsThis(text)
 
 
 def apply_form_help(

@@ -188,6 +188,52 @@ def test_terminated_loop_reporting_distinguishes_k9ay_flag_and_pennant() -> None
         assert "Ground lead" not in rows
 
 
+def test_terminated_loop_reporting_handles_reactive_termination_and_sections() -> None:
+    from dataclasses import replace
+
+    from antennadesk.domain.antennas.terminated_loop import (
+        TerminatedLoopPreset,
+        terminated_loop_parameters,
+    )
+
+    k9ay = terminated_loop_parameters(TerminatedLoopPreset.K9AY_160M)
+    inductive = replace(k9ay, termination_reactance_ohm=12.0)
+    capacitive = replace(k9ay, termination_reactance_ohm=-12.0)
+    inductive_rows = dict(
+        family_reporting(inductive).summary_rows(inductive, identity_labeler, None)
+    )
+    capacitive_rows = dict(
+        family_reporting(capacitive).summary_rows(capacitive, identity_labeler, None)
+    )
+    assert "+ j12 Ω (inductive)" in inductive_rows["Termination"]
+    assert "- j12 Ω (capacitive)" in capacitive_rows["Termination"]
+
+    for preset, expected_note in (
+        (TerminatedLoopPreset.K9AY_160M, "K9AY quasi-delta loop"),
+        (TerminatedLoopPreset.FLAG_160M, "Flag rectangular loop"),
+        (TerminatedLoopPreset.PENNANT_160M, "Pennant triangular loop"),
+    ):
+        parameters = terminated_loop_parameters(preset)
+        reporting = family_reporting(parameters)
+        assert reporting is not None
+        assert reporting.construction_section is not None
+        section = reporting.construction_section(
+            parameters,
+            feed_height_m=parameters.feed_height_m,
+            display_units=None,
+            tr=identity_labeler,
+        )
+        assert expected_note in section.construction_note
+        assert "Feed height above ground" in section.feed_rows
+        assert "Termination" in section.feed_rows
+        if parameters.is_k9ay:
+            assert "Side support height" in section.feed_rows
+            assert "Ground lead" in section.feed_rows
+        else:
+            assert "Side support height" not in section.feed_rows
+            assert "Ground lead" not in section.feed_rows
+
+
 def test_eggbeater_reporting_lists_variants_reflector_and_limitations() -> None:
     from antennadesk.domain.antennas.eggbeater import (
         EggbeaterPreset,

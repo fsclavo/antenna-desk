@@ -410,6 +410,8 @@ class PatternTab(QWidget):
         apply_help(self._cp_gain_overlay, t, "pattern.cp_overlay")
         apply_help(self._ar_azimuth_plot, t, "chart.axial_ratio")
         apply_help(self._ar_elevation_plot, t, "chart.axial_ratio")
+        self._azimuth_polar.retranslate()
+        self._elevation_polar.retranslate()
         self._pattern_view_tabs.setAccessibleDescription(t.t("help.tab.pattern"))
 
     def _on_frequency_changed(self, index: int) -> None:

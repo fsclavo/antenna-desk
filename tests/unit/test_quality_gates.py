@@ -394,6 +394,11 @@ def test_quality_gates_document_matches_the_workflows() -> None:
         if floor.include is not None:
             assert floor.include in document
         assert f"{floor.minimum:.2f}" in document
+    floor_table = document.split("| Scope | Include | Floor |", 1)[1].split("\n\n", 1)[0]
+    floor_rows = [line for line in floor_table.splitlines() if line.startswith("| ")]
+    assert len(floor_rows) == len(floors)
+    status_text = (ROOT / "docs" / "STATUS.md").read_text(encoding="utf-8")
+    assert f"all {len(floors)} coverage floors passed" in status_text
 
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     assert "docs/QUALITY_GATES.md" in agents

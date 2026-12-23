@@ -131,6 +131,9 @@ class TransmissionLinesDialog(QDialog):
         self._table.itemSelectionChanged.connect(
             lambda: self._remove.setEnabled(bool(self._table.selectedItems()))
         )
+        apply_help(self._use_distance, translator, "transmission_lines.use_distance")
+        apply_help(self._add, translator, "transmission_lines.add")
+        apply_help(self._remove, translator, "transmission_lines.remove")
 
         form = QFormLayout()
         form.addRow(translator.t("transmission_lines.start_wire"), self._start_wire)

@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..fonts import scaled_pixel_font
-from ..help import apply_help
+from ..help import apply_action_help, apply_help
 from ..i18n import Translator
 from ..recent_projects import RecentProject
 
@@ -195,11 +195,17 @@ class StartPage(QWidget):
         self._flow.setText(self._translator.t("start.flow"))
         for kind, action in self._example_actions.items():
             action.setText(self._translator.t(f"start.example.{kind}"))
+            apply_action_help(
+                action,
+                self._translator,
+                f"start.example.{kind}",
+            )
         apply_help(self._new_button, self._translator, "action.new")
         apply_help(self._open_button, self._translator, "action.open")
         apply_help(self._advise_button, self._translator, "action.antenna_advisor")
         apply_help(self._recent_label, self._translator, "start.recent")
         apply_help(self._recent_list, self._translator, "start.recent")
+        apply_help(self._recent_empty, self._translator, "start.no_recent")
         apply_help(self._remove_recent_button, self._translator, "start.remove_recent")
         apply_help(self._example_button, self._translator, "start.examples")
         apply_help(self._reference_button, self._translator, "start.reference_library")

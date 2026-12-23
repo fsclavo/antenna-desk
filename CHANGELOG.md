@@ -9,6 +9,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Registry-derived layout/help/catalog and docs drift guards (2026-12-22).**
+  Added source-derived form and dialog layout coverage guards, including
+  `CobwebDialog` in the generator layout matrix and a wider 820 px initial size
+  for Spanish/large-font fit; added parameter-type-derived catalog entry/label
+  checks; added schema-migration range and coverage-floor count guards against
+  the actual reader, script, quality-gate table, and STATUS baseline; refreshed
+  the UI help style guide. Full solver-required branch-coverage gate: 7,140
+  passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total 91.18%
+  (domain 94.45%, reporting 95.73%, UI 88.99%). UI layout guard and test/doc
+  changes only; no solver, schema, container, report-format, dependency, or
+  numerical-reference change.
+- **Exhaustive Apply Best adapter coverage (2026-12-22).** Added a
+  family-parameterized adapter test that builds each supported optimizer's
+  simulation spec, applies perturbed parameters through its UI adapter, commits
+  the design, and verifies the selected form and stored project preserve the
+  optimized field for all 34 supported families. Full solver-required
+  branch-coverage gate: 7,091 passed, 1 skipped, 246 solver-marked tests, 63/63
+  floors, total 91.18% (domain 94.45%, reporting 95.73%, UI 88.98%). Test-only
+  change; no product behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
+- **Dynamic-button and toolbar help accessibility (2026-12-22).** Added help
+  and accessible text to EndFed preset buttons, Moxon reference preset, custom
+  panel actions, Loads/transmission/component-calculator/convergence/
+  live-tuning/tuner/preferences actions, and toolbar action buttons; fixed the
+  dipole family row tooltip; and expanded the help-coverage matrices to every
+  concrete form plus a generic app-button guard across forms, dialogs, and tool
+  dialogs. Full solver-required branch-coverage gate: 7,090 passed, 1 skipped,
+  246 solver-marked tests, 63/63 floors, total 91.18% (domain 94.45%,
+  reporting 95.73%, UI 88.98%). UI help and tests only; no solver, schema,
+  container, numerical-reference, or report-format change.
+- **Menu, StartPage, and polar-view help accessibility (2026-12-22).** Added
+  bilingual help and accessible text for every menu and submenu plus previously
+  missing menu actions; added help for StartPage example actions and the empty
+  recent-projects state; and added accessible names, tooltips, What's This,
+  accessible descriptions, and live language refresh to polar pattern views.
+  Added menu/StartPage/polar accessibility tests. Full solver-required
+  branch-coverage gate: 7,074 passed, 1 skipped, 246 solver-marked tests, 63/63
+  floors, total 91.18% (domain 94.45%, reporting 95.73%, UI 88.98%). UI help and
+  tests only; no solver, schema, container, numerical-reference, or
+  report-format change.
+- **RF-domain edge-path coverage (2026-12-22).** Added tests for N-port
+  feed-network branch validation, loss groups, Wilkinson/hybrid option
+  validation, and half-wave lines; tuner E-series/Pi/T realization, best-effort
+  sweep, and range edge paths; sweep/budget/band-result validation and
+  summaries; feed-point/source validation; terminated-loop construction notes
+  and reactive terminations; and construction-package notes, coil/trap rows,
+  preflight statuses, and PNG fallback. Added 98.80 floor for
+  `domain/antennas/feed_network.py` (measured 99.86%), 97.70 for
+  `domain/design/sweep.py` (measured 98.74%), and 99.00 floors for
+  `domain/antennas/feed.py`, `domain/design/tuner.py`,
+  `domain/simulation/band_result.py`, `domain/simulation/budget.py`,
+  `reporting/terminated_loop_reporting.py`, and
+  `ui/construction_package.py` (all 100.00%). Full solver-required
+  branch-coverage gate: 7,070 passed, 1 skipped, 246 solver-marked tests,
+  63/63 floors, total 91.17%. Test and quality-gate changes only; no product
+  behavior, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Length-optimizer edge-path coverage (2026-12-22).** Added tests for
   length-spec limits, empty evaluators, reactance lower-bound and
   non-monotonic scan brackets, cancellation during endpoint/scan/loop

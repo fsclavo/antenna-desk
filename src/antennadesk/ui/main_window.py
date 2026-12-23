@@ -353,7 +353,7 @@ from .exporters import (
     export_wire_schedule_csv,
     save_nec_deck,
 )
-from .help import apply_action_help, apply_form_help, apply_help
+from .help import apply_action_help, apply_form_help, apply_help, apply_menu_help
 from .history import ProjectSnapshot, SnapshotCommand, history_action
 from .i18n import Language, Translator
 from .import_actions import (
@@ -2083,8 +2083,10 @@ class MainWindow(QMainWindow):
         self._convert_custom_action.setText(self._translator.t("action.convert_custom"))
         self._custom_title.setText(self._translator.t("custom.panel_title"))
         self._custom_edit.setText(self._translator.t("action.edit_custom"))
+        apply_help(self._custom_edit, self._translator, "action.edit_custom")
         self._estimate_button.setText(self._translator.t("action.design_from_frequency"))
         self._custom_generator_edit.setText(self._translator.t("action.edit_generator"))
+        apply_help(self._custom_generator_edit, self._translator, "action.edit_generator")
         self._custom_sweep_group.setTitle(self._translator.t("field.sweep"))
         self._custom_sweep.setText(self._translator.t("field.sweep_enabled"))
         self._solver_group.setTitle(self._translator.t("solver.group_title"))
@@ -2218,6 +2220,62 @@ class MainWindow(QMainWindow):
         self._simulation_menu.setTitle(self._translator.t("menu.simulation"))
         self._tools_menu.setTitle(self._translator.t("menu.tools"))
         self._help_menu.setTitle(self._translator.t("menu.help"))
+        for menu, key in (
+            (self._file_menu, "menu.file"),
+            (self._import_menu, "menu.import"),
+            (self._export_menu, "menu.export"),
+            (self._edit_menu, "menu.edit"),
+            (self._view_menu, "menu.view"),
+            (self._workflow_menu, "menu.workflow_mode"),
+            (self._design_menu, "menu.design"),
+            (self._variants_menu, "menu.variants"),
+            (self._custom_menu, "menu.custom_wires"),
+            (self._simulation_menu, "menu.simulation"),
+            (self._tools_menu, "menu.tools"),
+            (self._help_menu, "menu.help"),
+        ):
+            apply_menu_help(menu, self._translator, key)
+        for action, key in (
+            (self._new_action, "action.new"),
+            (self._open_action, "action.open"),
+            (self._save_action, "action.save"),
+            (self._save_as_action, "action.save_as"),
+            (self._exit_action, "action.exit"),
+            (self._import_nec_action, "action.import_nec"),
+            (self._import_mmana_action, "action.import_mmana"),
+            (self._undo_action, "action.undo"),
+            (self._redo_action, "action.redo"),
+            (self._preferences_action, "action.preferences"),
+            (self._change_template_action, "action.change_template"),
+            (self._construction_action, "action.construction"),
+            (self._loads_action, "action.loads"),
+            (self._transmission_lines_action, "action.transmission_lines"),
+            (self._new_variant_action, "action.new_variant"),
+            (self._rename_variant_action, "action.rename_variant"),
+            (self._delete_variant_action, "action.delete_variant"),
+            (self._compare_action, "action.compare"),
+            (self._edit_custom_action, "action.edit_custom"),
+            (self._convert_custom_action, "action.convert_custom"),
+            (self._feed_line_action, "action.feed_line"),
+            (self._matching_network_action, "action.matching_network"),
+            (self._balun_loss_action, "action.balun_loss"),
+            (self._locate_solver_action, "action.locate_solver"),
+            (self._compact_history_action, "action.compact_history"),
+            (self._whats_this_action, "action.whats_this"),
+            (self._about_action, "action.about"),
+        ):
+            apply_action_help(action, self._translator, key)
+        for action in (
+            self._new_variant_action,
+            self._undo_action,
+            self._redo_action,
+            self._simulate_action,
+            self._cancel_action,
+        ):
+            button = self._toolbar.widgetForAction(action)
+            if isinstance(button, QToolButton):
+                button.setAccessibleName(action.text())
+                button.setAccessibleDescription(action.toolTip())
         self._project_name_label.setText(self._translator.t("field.project_name"))
         self._variant_label.setText(self._translator.t("variant.label"))
         apply_help(self._project_name_label, self._translator, "field.project_name")

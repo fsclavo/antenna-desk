@@ -34,6 +34,11 @@ def test_pattern_tab_builds_and_retranslates(qtbot: QtBot) -> None:
     assert tab._pattern_frequency_label.text() != "Frequency"
     assert tab._pattern_view_tabs.tabText(0) != "Cuts"
     assert tab._pattern_view_tabs.accessibleDescription()
+    for polar in (tab._azimuth_polar, tab._elevation_polar):
+        assert polar.accessibleName() == "Patrón de radiación polar"
+        assert polar.toolTip()
+        assert polar.whatsThis() == polar.toolTip()
+        assert polar.accessibleDescription() == polar.toolTip()
 
 
 def test_pattern_tab_populates_the_selector_and_renders(qtbot: QtBot) -> None:

@@ -44,6 +44,38 @@ def test_recent_list_shows_file_names_and_emits_open_and_remove(
     assert removed.args == [str(existing)]
 
 
+def test_start_page_controls_and_example_actions_expose_help(qtbot: QtBot) -> None:
+    translator = Translator(Language.ENGLISH)
+    page = StartPage(translator)
+    qtbot.addWidget(page)
+
+    for control in (
+        page._new_button,
+        page._open_button,
+        page._advise_button,
+        page._recent_label,
+        page._recent_list,
+        page._recent_empty,
+        page._remove_recent_button,
+        page._example_button,
+        page._reference_button,
+    ):
+        assert control.toolTip()
+        assert control.whatsThis() == control.toolTip()
+        assert control.accessibleDescription() == control.toolTip()
+    for action in page._example_actions.values():
+        assert action.toolTip()
+        assert action.toolTip() != action.text()
+        assert action.whatsThis() == action.toolTip()
+
+    translator.set_language(Language.SPANISH)
+    page.retranslate()
+
+    assert "dipolo" in page._example_actions["dipole"].toolTip().lower()
+    assert "recientes" in page._recent_empty.toolTip().lower()
+    assert page._example_actions["yagi"].whatsThis() == page._example_actions["yagi"].toolTip()
+
+
 def test_example_menu_and_reference_button_emit_requests(qtbot: QtBot) -> None:
     page = StartPage(Translator(Language.ENGLISH))
     qtbot.addWidget(page)

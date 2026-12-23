@@ -85,8 +85,9 @@ from antennadesk.ui.catalog import (
 )
 from antennadesk.ui.dialogs import antenna_catalog_dialog
 from antennadesk.ui.i18n import Language, Translator
-from antennadesk.ui.template_identity import catalog_key_for
+from antennadesk.ui.template_identity import catalog_key_for, label_key_for
 from antennadesk.ui.units import UnitSystem
+from support.family_factories import PARAMETER_FACTORIES
 
 
 def _catalog_constants() -> dict[str, str]:
@@ -493,6 +494,23 @@ def test_catalog_identity_maps_every_template_except_the_doublet_alias() -> None
             assert catalog_key_for(parameters) == "wire_dipole"
         else:
             assert catalog_key_for(parameters) == entry.key
+
+
+@pytest.mark.parametrize(
+    "parameter_type",
+    sorted(PARAMETER_FACTORIES, key=lambda item: item.__name__),
+    ids=lambda item: item.__name__,
+)
+def test_every_parameter_type_maps_to_a_catalog_entry_and_label(
+    parameter_type: type[object],
+) -> None:
+    parameters = PARAMETER_FACTORIES[parameter_type]()
+    entry_keys = {entry.key for entry in antenna_catalog_dialog.ENTRIES}
+
+    assert catalog_key_for(parameters) in entry_keys
+    label_key = label_key_for(parameters)
+    for language in (Language.ENGLISH, Language.SPANISH):
+        assert Translator(language).t(label_key) != label_key
 
 
 def test_catalog_evidence_label_matches_the_registry_level() -> None:

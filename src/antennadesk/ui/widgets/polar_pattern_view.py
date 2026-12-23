@@ -11,6 +11,7 @@ from PySide6.QtGui import QColor, QFont, QPainter, QPaintEvent, QPen, QPolygonF
 from PySide6.QtWidgets import QApplication, QSizePolicy, QWidget
 
 from ..fonts import scaled_font
+from ..help import apply_help
 from ..i18n import Translator
 from ..pattern_scale import DEFAULT_FIXED_FLOOR_DB, PatternRadialScale, PatternScale
 from ..theme import theme_colors
@@ -41,6 +42,17 @@ class PolarPatternView(QWidget):
         app = QApplication.instance()
         if isinstance(app, QApplication):
             app.fontChanged.connect(self._on_application_font_changed)
+        self._apply_help()
+
+    def _apply_help(self) -> None:
+        apply_help(self, self._translator, "pattern.polar_view")
+        self.setAccessibleName(self._title or self._translator.t("pattern.polar_canvas"))
+
+    def retranslate(self) -> None:
+        """Refresh help and accessible text after a language change."""
+
+        self._apply_help()
+        self.update()
 
     def _on_application_font_changed(self, font: QFont) -> None:
         del font
@@ -73,6 +85,7 @@ class PolarPatternView(QWidget):
 
     def set_title(self, title: str | None) -> None:
         self._title = title
+        self.setAccessibleName(title or self._translator.t("pattern.polar_canvas"))
         self.update()
 
     def set_metric_label(self, label: str) -> None:

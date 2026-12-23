@@ -218,3 +218,133 @@ def test_construction_package_includes_bom_costs(
     assert "currency,unit_cost_per_m,line_total" in bom
     assert "USD" in bom
     assert "BOM total: 52.00 USD" in notes
+
+
+def test_construction_package_notes_include_record_loads_and_traps(
+    qtbot: QtBot,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    from dataclasses import replace
+    from uuid import uuid4
+
+    from antennadesk.domain.antennas.load import ParallelLoad, SeriesLoad
+    from antennadesk.domain.projects.construction import (
+        AsBuiltDimension,
+        ConstructionChecklistItem,
+        ConstructionRecord,
+    )
+
+    design = sample_project.designs[0].with_loads(
+        (
+            SeriesLoad(
+                id="coil",
+                wire_id="radiator",
+                offset_m=5.0,
+                inductance_h=10e-6,
+            ),
+            ParallelLoad(
+                id="trap",
+                wire_id="radiator",
+                offset_m=7.5,
+                inductance_h=5e-6,
+                capacitance_f=100e-12,
+            ),
+        )
+    )
+    record = ConstructionRecord(
+        as_built_notes="Built in the back yard",
+        dimensions=(
+            AsBuiltDimension(
+                id=uuid4(),
+                label="Radiator length",
+                design_value_m=20.0,
+                actual_value_m=19.9,
+                notes="Short by 10 cm",
+            ),
+        ),
+        checklist=(ConstructionChecklistItem("measure_swr", checked=True),),
+    )
+    project = replace(
+        sample_project,
+        designs=(design,),
+        construction_record=record,
+    )
+    path = tmp_path / "package-record.zip"
+
+    write_construction_package(
+        Translator(Language.ENGLISH),
+        project,
+        design,
+        None,
+        path,
+    )
+
+    with ZipFile(path) as archive:
+        notes = archive.read("build-notes.txt").decode("utf-8")
+    assert "Built in the back yard" in notes
+    assert "Radiator length: 20.000 m -> 19.900 m (-0.100 m) Short by 10 cm" in notes
+    assert "Coils and traps" in notes
+    assert "Loading coil" in notes
+    assert "Trap" in notes
+    assert "10.000 µH" in notes
+    assert "100.000 pF" in notes
+    assert "[x] Measure SWR" in notes
+
+
+def test_construction_package_preflight_warning_and_ready_statuses(
+    qtbot: QtBot,
+    sample_project: Project,
+    tmp_path: Path,
+) -> None:
+    warning_report = PreflightReport(
+        (
+            PreflightFinding(
+                code="solver.missing",
+                category=PreflightCategory.SOLVER,
+                severity=Severity.WARNING,
+                message="the solver has not been run",
+            ),
+        )
+    )
+    warning_path = tmp_path / "package-warning.zip"
+    write_construction_package(
+        Translator(Language.ENGLISH),
+        sample_project,
+        sample_project.designs[0],
+        None,
+        warning_path,
+        preflight=warning_report,
+    )
+    with ZipFile(warning_path) as archive:
+        warning_text = archive.read("preflight.txt").decode("utf-8")
+    assert "Ready to build with warnings." in warning_text
+    assert "the solver has not been run" in warning_text
+
+    ready_path = tmp_path / "package-ready.zip"
+    write_construction_package(
+        Translator(Language.ENGLISH),
+        sample_project,
+        sample_project.designs[0],
+        None,
+        ready_path,
+        preflight=PreflightReport(),
+    )
+    with ZipFile(ready_path) as archive:
+        ready_text = archive.read("preflight.txt").decode("utf-8")
+    assert "Ready to build." in ready_text
+    assert "No pre-flight issues found." in ready_text
+
+
+def test_construction_package_png_data_uri_returns_none_when_saving_fails() -> None:
+    from antennadesk.ui.construction_package import _png_data_uri
+
+    class _FailingImage:
+        def isNull(self) -> bool:
+            return False
+
+        def save(self, path: str) -> bool:
+            del path
+            return False
+
+    assert _png_data_uri(_FailingImage()) is None  # type: ignore[arg-type]

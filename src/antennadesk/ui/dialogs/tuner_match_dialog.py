@@ -147,6 +147,7 @@ class TunerMatchDialog(QDialog):
         self._error.setStyleSheet("color: #b00020;")
         self._recompute_button = QPushButton(translator.t("tuner.recompute"), self)
         self._recompute_button.clicked.connect(self._recompute)
+        apply_help(self._recompute_button, translator, "tuner.recompute")
         controls = QHBoxLayout()
         controls.addWidget(self._recompute_button)
         controls.addStretch(1)

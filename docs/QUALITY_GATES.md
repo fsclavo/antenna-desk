@@ -168,6 +168,14 @@ uv run coverage report --format=total --precision=2 --fail-under=88.50
 | critical application/feed_network_y.py | `src/antennadesk/application/feed_network_y.py` | 94.30 |
 | critical application/use_cases/optimize_dipole_length.py | `src/antennadesk/application/use_cases/optimize_dipole_length.py` | 99.00 |
 | critical domain/optimization/length.py | `src/antennadesk/domain/optimization/length.py` | 96.90 |
+| critical domain/antennas/feed.py | `src/antennadesk/domain/antennas/feed.py` | 99.00 |
+| critical domain/antennas/feed_network.py | `src/antennadesk/domain/antennas/feed_network.py` | 98.80 |
+| critical domain/design/sweep.py | `src/antennadesk/domain/design/sweep.py` | 97.70 |
+| critical domain/design/tuner.py | `src/antennadesk/domain/design/tuner.py` | 99.00 |
+| critical domain/simulation/band_result.py | `src/antennadesk/domain/simulation/band_result.py` | 99.00 |
+| critical domain/simulation/budget.py | `src/antennadesk/domain/simulation/budget.py` | 99.00 |
+| critical reporting/terminated_loop_reporting.py | `src/antennadesk/reporting/terminated_loop_reporting.py` | 99.00 |
+| critical ui/construction_package.py | `src/antennadesk/ui/construction_package.py` | 99.00 |
 | critical ui/app.py | `src/antennadesk/ui/app.py` | 99.00 |
 | critical ui/exporters.py | `src/antennadesk/ui/exporters.py` | 99.00 |
 | critical ui/dialogs/construction_dialog.py | `src/antennadesk/ui/dialogs/construction_dialog.py` | 99.00 |
@@ -220,7 +228,13 @@ optimizer-core pass added 99.00 floors for
 `application/use_cases/optimize_dipole_length.py` (both 100.00%), 97.80 for
 `domain/optimization/multi_variable.py` (measured 98.88%), and 94.30 for
 `application/feed_network_y.py` (measured 95.35%). A length-optimizer pass added
-96.90 for `domain/optimization/length.py` (measured 97.98%).
+96.90 for `domain/optimization/length.py` (measured 97.98%). An RF-domain
+coverage pass added 98.80 for `domain/antennas/feed_network.py` (measured
+99.86%), 97.70 for `domain/design/sweep.py` (measured 98.74%), and 99.00 floors
+for `domain/antennas/feed.py`, `domain/design/tuner.py`,
+`domain/simulation/band_result.py`, `domain/simulation/budget.py`,
+`reporting/terminated_loop_reporting.py`, and `ui/construction_package.py` (all
+measured 100.00%).
 
 ## Local gate
 

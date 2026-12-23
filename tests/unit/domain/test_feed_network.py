@@ -12,15 +12,21 @@ import pytest
 from antennadesk.domain.antennas.feed_network import (
     IsolationResistorBranch,
     NPortNetwork,
+    SeriesBranch,
     SeriesRlBranch,
+    ShuntBranch,
     TransmissionLineBranch,
     TwoPortBranch,
+    _solve,
     branch_line_hybrid,
     n_way_wilkinson,
     solve_feed_network,
     two_way_wilkinson,
 )
 from antennadesk.domain.antennas.matching_network import (
+    LNetwork,
+    PiNetwork,
+    TransformerNetwork,
     design_l_network,
     design_pi_network,
     design_t_network,
@@ -328,6 +334,7 @@ def test_branch_line_hybrid_loss_groups_reconstruct_the_network_loss() -> None:
         *solution.port_voltages_v,
         *network.internal_node_voltages(FREQUENCY_HZ, solution.port_voltages_v),
     )
+    assert network.loss_group_power_w("missing", FREQUENCY_HZ, node_voltages) == 0.0
     hybrid_loss = network.loss_group_power_w("hybrid", FREQUENCY_HZ, node_voltages)
     feed_loss = network.loss_group_power_w("feed_lines", FREQUENCY_HZ, node_voltages)
     isolated_loss = network.loss_group_power_w("isolated", FREQUENCY_HZ, node_voltages)
@@ -680,6 +687,17 @@ def test_n_way_wilkinson_rejects_incomplete_component_scales() -> None:
         )
 
 
+def test_n_way_wilkinson_accepts_an_empty_per_level_network_sequence() -> None:
+    network = n_way_wilkinson(
+        frequency_hz=FREQUENCY_HZ,
+        port_count=2,
+        feed_line_lengths_m=(0.01, 0.01),
+        level_matching_networks=(),
+    )
+
+    assert network.node_count == 6
+
+
 def test_wilkinson_branch_loss_appears_in_network_loss() -> None:
     network = n_way_wilkinson(
         frequency_hz=FREQUENCY_HZ,
@@ -761,3 +779,238 @@ def test_isolation_resistor_branch_admittance_includes_both_parasitics() -> None
     assert low != high
     assert low.real > 0.0
     assert high.imag < low.imag
+
+
+def test_solve_handles_an_empty_system_and_rejects_a_singular_one() -> None:
+    assert _solve([], []) == []
+
+    singular = NPortNetwork(
+        port_names=("input",),
+        branches=(),
+        internal_node_count=1,
+    )
+    with pytest.raises(ValueError, match="singular"):
+        singular.y_matrix(FREQUENCY_HZ)
+
+
+def test_branch_value_objects_reject_invalid_geometry_and_values() -> None:
+    with pytest.raises(ValueError, match="series branch"):
+        SeriesBranch(-1, 1, complex(50.0, 0.0))
+    with pytest.raises(ValueError, match="series branch"):
+        SeriesBranch(0, 1, 0.0j)
+    with pytest.raises(ValueError, match="series RL"):
+        SeriesRlBranch(0, 0, resistance_ohm=50.0)
+    with pytest.raises(ValueError, match="inductance_h"):
+        SeriesRlBranch(0, 1, resistance_ohm=50.0, inductance_h=-1e-9)
+    with pytest.raises(ValueError, match="isolation resistor"):
+        IsolationResistorBranch(0, 0, resistance_ohm=50.0)
+    with pytest.raises(ValueError, match="capacitance_f"):
+        IsolationResistorBranch(0, 1, resistance_ohm=50.0, capacitance_f=-1e-12)
+    with pytest.raises(ValueError, match="inductance_h"):
+        IsolationResistorBranch(
+            0,
+            1,
+            resistance_ohm=50.0,
+            inductance_h=float("nan"),
+        )
+    with pytest.raises(ValueError, match="shunt branch"):
+        ShuntBranch(-1, complex(50.0, 0.0))
+    with pytest.raises(ValueError, match="shunt branch"):
+        ShuntBranch(0, complex(0.0, 0.0))
+    with pytest.raises(ValueError, match="transmission line"):
+        TransmissionLineBranch(0, 0, 50.0, 1.0)
+    with pytest.raises(ValueError, match="velocity_factor"):
+        TransmissionLineBranch(0, 1, 50.0, 1.0, velocity_factor=1.1)
+    with pytest.raises(ValueError, match="matched_loss"):
+        TransmissionLineBranch(0, 1, 50.0, 1.0, matched_loss_db_per_100m=-1.0)
+
+
+def test_transmission_line_branch_proxies_a_half_wave_connection() -> None:
+    half_wave = SPEED_OF_LIGHT / FREQUENCY_HZ / 2.0
+    branch = TransmissionLineBranch(0, 1, 50.0, half_wave)
+
+    y11, y12, y21, y22 = branch.y_parameters(FREQUENCY_HZ)
+
+    assert y11 == pytest.approx(complex(1e6, 0.0), rel=1e-12)
+    assert y12 == pytest.approx(-y11, rel=1e-12)
+    assert y21 == pytest.approx(-y11, rel=1e-12)
+    assert y22 == pytest.approx(y11, rel=1e-12)
+
+
+def test_two_port_branch_validates_nodes_activity_and_series_element() -> None:
+    matching = design_l_network(100.0 + 0.0j, FREQUENCY_HZ)
+    assert matching is not None
+    with pytest.raises(ValueError, match="two-port branch"):
+        TwoPortBranch(-1, 1, matching)
+    with pytest.raises(ValueError, match="active network"):
+        TwoPortBranch(0, 1, LNetwork())
+    pure_shunt = TwoPortBranch(
+        0,
+        1,
+        PiNetwork(input_shunt_capacitance_f=1e-12),
+    )
+    with pytest.raises(ValueError, match="non-zero series element"):
+        pure_shunt.y_parameters(FREQUENCY_HZ)
+
+
+def test_n_port_network_validates_ports_nodes_and_loss_groups() -> None:
+    shunt = ShuntBranch(0, complex(50.0, 0.0))
+    with pytest.raises(ValueError, match="at least one port"):
+        NPortNetwork(port_names=(), branches=())
+    with pytest.raises(ValueError, match="unique"):
+        NPortNetwork(port_names=("p", "p"), branches=())
+    with pytest.raises(ValueError, match="internal_node_count"):
+        NPortNetwork(port_names=("p",), branches=(), internal_node_count=-1)
+    with pytest.raises(ValueError, match="unknown node"):
+        NPortNetwork(port_names=("p",), branches=(ShuntBranch(1, complex(50.0, 0.0)),))
+    with pytest.raises(ValueError, match="unique and non-empty"):
+        NPortNetwork(
+            port_names=("p",),
+            branches=(shunt,),
+            branch_loss_groups=(("", (0,)),),
+        )
+    with pytest.raises(ValueError, match="unique and non-empty"):
+        NPortNetwork(
+            port_names=("p",),
+            branches=(shunt,),
+            branch_loss_groups=(("g", (0,)), ("g", ())),
+        )
+    with pytest.raises(ValueError, match="unknown branch"):
+        NPortNetwork(
+            port_names=("p",),
+            branches=(shunt,),
+            branch_loss_groups=(("g", (1,)),),
+        )
+    with pytest.raises(ValueError, match="only one loss group"):
+        NPortNetwork(
+            port_names=("p",),
+            branches=(shunt,),
+            branch_loss_groups=(("a", (0,)), ("b", (0,))),
+        )
+
+
+def test_internal_node_helpers_validate_sizes_and_handle_no_internal_nodes() -> None:
+    network = NPortNetwork(
+        port_names=("input", "output"),
+        branches=(ShuntBranch(0, complex(50.0, 0.0)),),
+    )
+
+    assert network.internal_node_voltages(FREQUENCY_HZ, (1.0 + 0.0j, 0.0j)) == ()
+    with pytest.raises(ValueError, match="port_voltages"):
+        network.internal_node_voltages(FREQUENCY_HZ, (1.0 + 0.0j,))
+    with pytest.raises(ValueError, match="node_voltages"):
+        network.branch_power_losses_w(FREQUENCY_HZ, (1.0 + 0.0j,))
+
+
+def test_branch_power_losses_cover_series_rl_isolation_and_series_branches() -> None:
+    network = NPortNetwork(
+        port_names=("p0", "p1", "p2", "p3"),
+        branches=(
+            SeriesBranch(0, 1, complex(50.0, 0.0)),
+            SeriesRlBranch(1, 2, resistance_ohm=50.0, inductance_h=1e-6),
+            IsolationResistorBranch(
+                2,
+                3,
+                resistance_ohm=50.0,
+                inductance_h=1e-6,
+                capacitance_f=1e-12,
+            ),
+            ShuntBranch(3, complex(50.0, 0.0)),
+        ),
+    )
+
+    admittance = network.y_matrix(FREQUENCY_HZ)
+    losses = network.branch_power_losses_w(
+        FREQUENCY_HZ,
+        (10.0 + 0.0j, 5.0 + 0.0j, 0.0 + 0.0j, -5.0 + 0.0j),
+    )
+
+    assert len(admittance) == 4
+    assert len(losses) == 4
+    assert all(loss > 0.0 for loss in losses)
+
+
+def test_solve_feed_network_validates_admittance_size_and_input_port() -> None:
+    network = two_way_wilkinson(frequency_hz=FREQUENCY_HZ)
+    with pytest.raises(ValueError, match="antenna_admittance"):
+        solve_feed_network(
+            network,
+            [[1.0 / 50.0 + 0.0j]],
+            frequency_hz=FREQUENCY_HZ,
+        )
+    with pytest.raises(ValueError, match="input_port_index"):
+        solve_feed_network(
+            network,
+            [[1.0 / 50.0 + 0.0j, 0.0j], [0.0j, 1.0 / 50.0 + 0.0j]],
+            frequency_hz=FREQUENCY_HZ,
+            input_port_index=3,
+        )
+
+
+def test_feed_network_constructors_validate_their_options() -> None:
+    with pytest.raises(ValueError, match="velocity_factor"):
+        two_way_wilkinson(frequency_hz=FREQUENCY_HZ, velocity_factor=1.1)
+    with pytest.raises(ValueError, match="feed_line_velocity_factor"):
+        branch_line_hybrid(
+            frequency_hz=FREQUENCY_HZ,
+            feed_line_velocity_factor=1.1,
+        )
+    with pytest.raises(ValueError, match="per-port matching"):
+        branch_line_hybrid(
+            frequency_hz=FREQUENCY_HZ,
+            level_matching_networks=(TransformerNetwork(series_inductance_h=1e-6), None),
+        )
+    with pytest.raises(ValueError, match="at least two outputs"):
+        n_way_wilkinson(
+            frequency_hz=FREQUENCY_HZ,
+            port_count=1,
+            feed_line_lengths_m=(0.01,),
+        )
+    with pytest.raises(ValueError, match="one length per output"):
+        n_way_wilkinson(
+            frequency_hz=FREQUENCY_HZ,
+            port_count=2,
+            feed_line_lengths_m=(0.01,),
+        )
+    with pytest.raises(ValueError, match="branch_loss_db_per_100m"):
+        n_way_wilkinson(
+            frequency_hz=FREQUENCY_HZ,
+            port_count=2,
+            feed_line_lengths_m=(0.01, 0.01),
+            branch_loss_db_per_100m=-1.0,
+        )
+    with pytest.raises(ValueError, match="isolation_resistor_inductance_h"):
+        n_way_wilkinson(
+            frequency_hz=FREQUENCY_HZ,
+            port_count=2,
+            feed_line_lengths_m=(0.01, 0.01),
+            isolation_resistor_inductance_h=-1.0,
+        )
+    with pytest.raises(ValueError, match="velocity_factor"):
+        n_way_wilkinson(
+            frequency_hz=FREQUENCY_HZ,
+            port_count=2,
+            feed_line_lengths_m=(0.01, 0.01),
+            velocity_factor=1.1,
+        )
+    with pytest.raises(ValueError, match="branch_velocity_factor"):
+        n_way_wilkinson(
+            frequency_hz=FREQUENCY_HZ,
+            port_count=2,
+            feed_line_lengths_m=(0.01, 0.01),
+            branch_velocity_factor=1.1,
+        )
+    with pytest.raises(ValueError, match="per-level matching"):
+        n_way_wilkinson(
+            frequency_hz=FREQUENCY_HZ,
+            port_count=2,
+            feed_line_lengths_m=(0.01, 0.01),
+            level_matching_network=TransformerNetwork(series_inductance_h=1e-6),
+        )
+    with pytest.raises(ValueError, match="positive and finite"):
+        n_way_wilkinson(
+            frequency_hz=FREQUENCY_HZ,
+            port_count=2,
+            feed_line_lengths_m=(0.01, 0.01),
+            branch_impedance_scales=(1.0, 0.0),
+        )

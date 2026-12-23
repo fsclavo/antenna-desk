@@ -10067,15 +10067,13 @@ fold one into a product slice when it becomes urgent.
 - **P2 UI/reporting:** real modal end-to-end interaction (partial 2026-12-14:
   the catalog dialog and the construction-sheet dialog now run a real `exec()`
   with timer-driven mouse clicks; the rest of the modal matrix is open);
-  help/accessibility for menus, StartPage, polar canvases and dynamic buttons;
   visual regression lane; PDF/HTML content beyond magic bytes (partial
   2026-12-22: exporter HTML/construction-sheet content and ZIP entries are
-  asserted); Apply Best adapter coverage; catalog/help/layout matrices derived
-  from the family registry; 1366×768/DPI visual QA record.
+  asserted); 1366×768/DPI visual QA record.
 - **P2 process/supply chain:** native AppImage/deb/Windows build before the
-  tag; benchmark trend thresholds; SBOM/signing/secret scanning; docs drift
-  counts and migration ranges; test-suite duration/flaky ledger; remaining
-  error-path coverage outside the ratcheted worker/UI/domain/reporting files.
+  tag; benchmark trend thresholds; SBOM/signing/secret scanning; test-suite
+  duration/flaky ledger; remaining error-path coverage outside the ratcheted
+  worker/UI/domain/reporting files.
 
 **2026-12-22 owner-approved floor ratchet:** direct worker/entrypoint tests and
 the full gate (`6,914 passed, 1 skipped`; 246 solver-marked tests; total
@@ -10103,8 +10101,48 @@ pass added 99.00 floors for `domain/optimization/descriptor.py` and
 `application/feed_network_y.py` (measured 95.35%); final full gate:
 `7,030 passed, 1 skipped`, 54 floors, total coverage 90.68%. A length-optimizer
 pass added 96.90 for `domain/optimization/length.py` (measured 97.98%); final
-full gate: `7,040 passed, 1 skipped`, 55 floors, total coverage 90.83%. No
-product code changed.
+full gate: `7,040 passed, 1 skipped`, 55 floors, total coverage 90.83%. An
+RF-domain coverage pass added 98.80 for `domain/antennas/feed_network.py`
+(measured 99.86%), 97.70 for `domain/design/sweep.py` (measured 98.74%), and
+99.00 floors for `domain/antennas/feed.py`, `domain/design/tuner.py`,
+`domain/simulation/band_result.py`, `domain/simulation/budget.py`,
+`reporting/terminated_loop_reporting.py`, and `ui/construction_package.py`
+(all 100.00%); final full gate: `7,070 passed, 1 skipped`, 63 floors, total
+coverage 91.17% (domain 94.45%, reporting 95.73%, UI 88.97%). No product code
+changed.
+
+**2026-12-22 help/accessibility pass (UI help only):** added bilingual help for
+all menus, submenus, and previously uncovered menu actions, StartPage example
+actions and the empty recent-projects state, plus accessible names and help on
+polar pattern views with language refresh; final full gate: `7,074 passed,
+1 skipped`, 246 solver-marked tests, 63 floors, total coverage 91.18% (domain
+94.45%, reporting 95.73%, UI 88.98%). No solver, schema, container,
+numerical-reference, or report-format change.
+
+**2026-12-22 dynamic-button help pass (UI help only):** added help for EndFed
+preset, Moxon reference, custom panel, Loads, transmission-line, component
+calculator, convergence, live-tuning, tuner, and preferences buttons; fixed the
+dipole family-row tooltip; synced toolbar action accessibility; and added a
+generic app-button help guard with every concrete form in the matrices. Final
+full gate: `7,090 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total
+coverage 91.18% (domain 94.45%, reporting 95.73%, UI 88.98%). No solver, schema,
+container, numerical-reference, or report-format change.
+
+**2026-12-22 Apply Best adapter pass (tests only):** exercised every supported
+family's UI adapter (spec build, perturbed parameter application, form and
+project commit) for all 34 supported optimizer types. Final full gate:
+`7,091 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
+91.18% (domain 94.45%, reporting 95.73%, UI 88.98%). No product code changed.
+
+**2026-12-22 registry-derived matrix and docs-drift pass:** discovered form
+classes and dialog base classes from source, added the missing `CobwebDialog`
+layout route and widened its initial size to 820×860 for Spanish/large text,
+validated every parameter type against the catalog entry and label registry,
+and guarded the schema migration range and coverage-floor counts from the
+actual reader/script/docs. Final full gate: `7,140 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 91.18% (domain 94.45%, reporting
+95.73%, UI 88.99%). UI layout adjustment and test/doc changes only; no solver,
+schema, container, report-format, dependency, or numerical-reference change.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

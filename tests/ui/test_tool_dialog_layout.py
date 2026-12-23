@@ -4,12 +4,20 @@
 
 from __future__ import annotations
 
+import inspect
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
-from helpers import assert_dialog_action_row, assert_tool_dialog_layout, make_completed_result
+from helpers import (
+    assert_app_buttons_have_help,
+    assert_dialog_action_row,
+    assert_tool_dialog_layout,
+    dialog_class_names_with_base,
+    make_completed_result,
+)
 from main_window_support import FakeSolver
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 from pytestqt.qtbot import QtBot
@@ -426,6 +434,7 @@ def test_tool_dialog_action_row_stays_inside_the_dialog(
     language: Language,
 ) -> None:
     dialog = _build(case.name, Translator(language), qtbot, sample_project)
+    assert_app_buttons_have_help(dialog)
 
     if case.frame:
         assert_tool_dialog_layout(dialog, qtbot)
@@ -484,3 +493,16 @@ def test_generator_dialogs_are_measured_without_the_tool_frame() -> None:
 
     for name in GENERATOR_DIALOGS:
         assert by_name[name].frame is False
+
+
+def test_registry_and_optimizer_tracks_cover_every_tool_dialog_frame() -> None:
+    registered = set(re.findall(r"dialog = (\w+Dialog)\(", inspect.getsource(_build)))
+    specialized_optimizer = {
+        "ElementOptimizationDialog",
+        "FamilyOptimizationDialog",
+        "OptimizationDialog",
+        "SynthesisDialog",
+    }
+    tool_frames = dialog_class_names_with_base("ToolDialogFrame")
+
+    assert (registered & tool_frames) | specialized_optimizer == tool_frames

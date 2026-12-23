@@ -2,12 +2,25 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import ast
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QRect
-from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QScrollArea, QWidget
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QApplication,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QPushButton,
+    QScrollArea,
+    QTabBar,
+    QToolButton,
+    QWidget,
+)
 from pytestqt.qtbot import QtBot
 
 from antennadesk.domain.simulation.far_field import FarFieldRequest
@@ -38,6 +51,64 @@ def wait_for_condition(predicate: Callable[[], bool], *, timeout_ms: int = 5_000
             raise TimeoutError(f"condition not met in {timeout_ms} ms")
         QCoreApplication.processEvents()
         time.sleep(0.01)
+
+
+def form_class_names_from_source() -> set[str]:
+    """Return every concrete form class declared under ``ui/widgets``."""
+
+    widgets = Path(__file__).resolve().parents[2] / "src" / "antennadesk" / "ui" / "widgets"
+    names: set[str] = set()
+    for path in sorted(widgets.glob("*_form.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if (
+                isinstance(node, ast.ClassDef)
+                and node.name.endswith("Form")
+                and node.name != "SectionedForm"
+            ):
+                names.add(node.name)
+    return names
+
+
+def dialog_class_names_with_base(base_name: str) -> set[str]:
+    """Return dialog classes whose first base is ``base_name``."""
+
+    dialogs = Path(__file__).resolve().parents[2] / "src" / "antennadesk" / "ui" / "dialogs"
+    names: set[str] = set()
+    for path in sorted(dialogs.glob("*_dialog.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if (
+                isinstance(node, ast.ClassDef)
+                and node.bases
+                and ast.unparse(node.bases[0]) == base_name
+            ):
+                names.add(node.name)
+    return names
+
+
+def assert_app_buttons_have_help(widget: QWidget) -> None:
+    """Assert every application-created push/tool button exposes full help."""
+
+    buttons = [*widget.findChildren(QPushButton), *widget.findChildren(QToolButton)]
+    for button in buttons:
+        parent = button.parent()
+        if isinstance(parent, (QAbstractSpinBox, QComboBox, QTabBar)):
+            continue
+        if (
+            isinstance(parent, QDialogButtonBox)
+            and parent.standardButton(button) != QDialogButtonBox.StandardButton.NoButton
+        ):
+            continue
+        text = button.text().strip()
+        if isinstance(button, QToolButton) and not text and not button.accessibleName():
+            continue
+        if text in {"OK", "Cancel", "Close", "Aceptar", "Cancelar", "Cerrar"}:
+            continue
+        label = (type(widget).__name__, type(button).__name__, text or button.accessibleName())
+        assert button.toolTip(), label
+        assert button.whatsThis() == button.toolTip(), label
+        assert button.accessibleDescription() == button.toolTip(), label
 
 
 def assert_dialog_action_row(

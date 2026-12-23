@@ -347,6 +347,7 @@ class DipoleForm(QWidget):
         self._orientation.setItemText(1, self._translator.t("orientation.vertical"))
         self._change_template.setText(self._translator.t("action.change"))
         self._change_template.setToolTip(self._translator.t("action.change_template"))
+        apply_help(self._change_template, self._translator, "action.change_template")
         self._apply_unit_system()
         self._update_type_controls()
 
@@ -659,7 +660,6 @@ class DipoleForm(QWidget):
         self._set_row_visible(self._sag, is_dipole)
         family_text = self._translator.t("family.loop" if is_loop else "family.dipole")
         self._family_value.setText(family_text)
-        self._family_value.setToolTip(family_text)
         template_label = {
             ANTENNA_TYPE_WIRE_DIPOLE: "antenna_type.wire_dipole",
             ANTENNA_TYPE_FOLDED_DIPOLE: "antenna_type.folded_dipole",

@@ -26,7 +26,7 @@ from ...domain.antennas.moxon import (
 from ...domain.antennas.polarization import Polarization
 from ...domain.common import units
 from ...domain.environment.ground import GroundKind, GroundModel
-from ..help import set_help_text
+from ..help import apply_help, set_help_text
 from ..i18n import Translator
 from ..material_combo import (
     populate_template_material_combo,
@@ -209,6 +209,7 @@ class MoxonForm(QWidget):
 
         self._reference = QPushButton(translator.t("moxon.reference_preset"), self)
         self._reference.clicked.connect(self._load_reference_preset)
+        apply_help(self._reference, translator, "moxon.reference_preset")
 
         self._geometry = QLabel(self)
         self._geometry.setWordWrap(True)
@@ -307,6 +308,7 @@ class MoxonForm(QWidget):
         )
         set_help_text(self._polarization, self._translator.t("moxon.polarization_hint"))
         self._reference.setText(self._translator.t("moxon.reference_preset"))
+        apply_help(self._reference, self._translator, "moxon.reference_preset")
         self._starting_state.retranslate()
         retranslate_material_combo(self._material, self._translator)
         retranslate_combo(

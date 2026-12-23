@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..fonts import scaled_dialog_size
-from ..help import apply_row_help
+from ..help import apply_help, apply_row_help
 from ..i18n import Translator
 from ..preferences import FontSize, LanguagePreference, SolverPreference, UiPreferences
 from ..theme import ThemePreference
@@ -184,6 +184,7 @@ class PreferencesDialog(QDialog):
             QDialogButtonBox.ButtonRole.ResetRole,
         )
         restore.clicked.connect(self._restore_defaults)
+        apply_help(restore, translator, "preferences.restore_defaults")
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText(translator.t("action.ok"))
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(
             translator.t("action.cancel")

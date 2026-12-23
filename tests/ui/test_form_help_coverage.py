@@ -5,22 +5,29 @@
 from __future__ import annotations
 
 import pytest
+from helpers import assert_app_buttons_have_help, form_class_names_from_source
 from PySide6.QtWidgets import QFormLayout, QLabel, QWidget
 from pytestqt.qtbot import QtBot
 
 from antennadesk.ui.dialogs.custom_antenna_dialog import CustomAntennaDialog
 from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.units import UnitSystem
+from antennadesk.ui.widgets.beverage_form import BeverageForm
 from antennadesk.ui.widgets.biquad_form import BiquadForm
+from antennadesk.ui.widgets.cobweb_form import CobwebForm
+from antennadesk.ui.widgets.dipole_form import DipoleForm
 from antennadesk.ui.widgets.discone_form import DisconeForm
 from antennadesk.ui.widgets.dual_polarization_yagi_form import DualPolarizationYagiForm
 from antennadesk.ui.widgets.eggbeater_form import EggbeaterForm
 from antennadesk.ui.widgets.endfed_form import EndFedForm
 from antennadesk.ui.widgets.fan_dipole_form import FanDipoleForm
+from antennadesk.ui.widgets.flower_pot_form import FlowerPotForm
 from antennadesk.ui.widgets.hexbeam_form import HexbeamForm
 from antennadesk.ui.widgets.inverted_l_form import InvertedLForm
 from antennadesk.ui.widgets.inverted_v_form import InvertedVForm
 from antennadesk.ui.widgets.j_pole_form import JPoleForm
+from antennadesk.ui.widgets.loaded_dipole_form import LoadedDipoleForm
+from antennadesk.ui.widgets.log_periodic_form import LogPeriodicForm
 from antennadesk.ui.widgets.magnetic_loop_form import MagneticLoopForm
 from antennadesk.ui.widgets.moxon_form import MoxonForm
 from antennadesk.ui.widgets.ocfd_form import OCFDForm
@@ -44,16 +51,22 @@ from antennadesk.ui.widgets.yagi_form import YagiForm
 from antennadesk.ui.widgets.zepp_form import ZeppForm
 
 FORMS: tuple[type[QWidget], ...] = (
+    BeverageForm,
     BiquadForm,
+    CobwebForm,
+    DipoleForm,
     DisconeForm,
     DualPolarizationYagiForm,
     EggbeaterForm,
     EndFedForm,
     FanDipoleForm,
+    FlowerPotForm,
     HexbeamForm,
     InvertedLForm,
     InvertedVForm,
     JPoleForm,
+    LoadedDipoleForm,
+    LogPeriodicForm,
     MagneticLoopForm,
     MoxonForm,
     OCFDForm,
@@ -74,6 +87,10 @@ FORMS: tuple[type[QWidget], ...] = (
     YagiForm,
     ZeppForm,
 )
+
+
+def test_form_help_matrix_covers_every_form_widget_module() -> None:
+    assert {form_type.__name__ for form_type in FORMS} == form_class_names_from_source()
 
 
 def _assert_form_rows_have_help(form: QWidget) -> None:
@@ -105,11 +122,13 @@ def test_generator_form_rows_have_bilingual_help(
     form.retranslate()
 
     _assert_form_rows_have_help(form)
+    assert_app_buttons_have_help(form)
 
     translator.set_language(Language.SPANISH)
     form.retranslate()
 
     _assert_form_rows_have_help(form)
+    assert_app_buttons_have_help(form)
 
 
 def _label(form: QWidget, name: str) -> QLabel:

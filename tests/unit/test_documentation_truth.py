@@ -154,6 +154,37 @@ def test_schema_documents_name_the_current_version() -> None:
     assert f"normal schema {SCHEMA_VERSION}" in project_bundle
 
 
+def test_schema_migration_range_docs_match_the_current_reader() -> None:
+    from antennadesk.persistence.container import ProjectContainerRepository
+
+    migrated: list[int] = []
+    for version in range(1, SCHEMA_VERSION):
+        payload = json.dumps({"schema_version": version}).encode("utf-8")
+        data = json.loads(ProjectContainerRepository._migrate_payload(payload))
+        if data["schema_version"] == SCHEMA_VERSION:
+            migrated.append(version)
+    assert migrated == list(range(migrated[0], SCHEMA_VERSION))
+    first = migrated[0]
+    last_migrated = SCHEMA_VERSION - 1
+    domain = " ".join(_read(DOCS / "DOMAIN_MODEL.md").split())
+    architecture = " ".join(_read(DOCS / "ARCHITECTURE.md").split())
+
+    assert (
+        f"Container versions 1 and {CONTAINER_VERSION} are accepted, with schema versions "
+        f"{first} through {last_migrated} migrated to {SCHEMA_VERSION} on open."
+    ) in domain
+    assert (
+        f"Only the current schema and the listed {first}→{SCHEMA_VERSION} migration path "
+        "are accepted."
+    ) in domain
+    assert (
+        f"currently container version {CONTAINER_VERSION} / schema {SCHEMA_VERSION}."
+    ) in architecture
+    assert (
+        f"schemas {first} through {last_migrated} migrate to {SCHEMA_VERSION} in place on open."
+    ) in architecture
+
+
 def test_current_state_block_matches_the_code_constants() -> None:
     block = _current_state_block()
 

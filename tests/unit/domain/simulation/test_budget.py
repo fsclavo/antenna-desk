@@ -290,3 +290,96 @@ def test_batch_pattern_budget_respects_a_requested_maximum() -> None:
 
     assert budget.pattern_step_deg is not None
     assert budget.pattern_step_deg >= 5.0
+
+
+def test_project_size_estimate_rejects_invalid_counts() -> None:
+    with pytest.raises(ValueError, match="far_field_points_per_frequency"):
+        estimate_project_bytes(
+            frequency_count=1,
+            far_field_points_per_frequency=-1,
+            segment_count=1,
+        )
+    with pytest.raises(ValueError, match="segment_count"):
+        estimate_project_bytes(
+            frequency_count=1,
+            far_field_points_per_frequency=1,
+            segment_count=-1,
+        )
+
+
+def test_batch_pattern_budget_validates_inputs_and_falls_back_to_coarsest() -> None:
+    from antennadesk.domain.simulation.budget import choose_batch_pattern_step
+
+    with pytest.raises(ValueError, match="non-empty and aligned"):
+        choose_batch_pattern_step(
+            frequency_counts=(),
+            segment_counts=(),
+            candidate_steps=(1.0, 2.0),
+            counts_for_step=_counts,
+        )
+    with pytest.raises(ValueError, match="must align"):
+        choose_batch_pattern_step(
+            frequency_counts=(15, 15),
+            segment_counts=(33, 33),
+            candidate_steps=(1.0, 2.0),
+            counts_for_step=_counts,
+            pattern_frequency_counts=(1,),
+        )
+    with pytest.raises(ValueError, match="at least 1"):
+        choose_batch_pattern_step(
+            frequency_counts=(15,),
+            segment_counts=(33,),
+            candidate_steps=(1.0, 2.0),
+            counts_for_step=_counts,
+            pattern_frequency_counts=(0,),
+        )
+    with pytest.raises(ValueError, match="pattern_frequency_count"):
+        choose_batch_pattern_step(
+            frequency_counts=(15,),
+            segment_counts=(33,),
+            candidate_steps=(1.0, 2.0),
+            counts_for_step=_counts,
+            pattern_frequency_count=0,
+        )
+    with pytest.raises(ValueError, match="candidate_steps"):
+        choose_batch_pattern_step(
+            frequency_counts=(15,),
+            segment_counts=(33,),
+            candidate_steps=(),
+            counts_for_step=_counts,
+        )
+
+    coarsest = choose_batch_pattern_step(
+        frequency_counts=(15,),
+        segment_counts=(33,),
+        candidate_steps=(1.0, 2.0, 5.0),
+        counts_for_step=_counts,
+        pattern_frequency_count=1,
+        requested_step_deg=20.0,
+    )
+    assert coarsest.pattern_step_deg == 5.0
+    assert coarsest.reduced is True
+
+    none_fit = choose_batch_pattern_step(
+        frequency_counts=(1_000,),
+        segment_counts=(2_000,),
+        candidate_steps=(1.0, 2.0),
+        counts_for_step=_counts,
+        pattern_frequency_count=1,
+    )
+    assert none_fit.far_field_enabled is False
+    assert none_fit.pattern_step_deg is None
+    assert none_fit.estimated_project_bytes < none_fit.estimated_json_bytes
+
+
+def test_single_pattern_budget_falls_back_to_the_coarsest_candidate() -> None:
+    budget = choose_pattern_step(
+        frequency_count=1,
+        segment_count=1,
+        candidate_steps=(1.0, 2.0, 5.0),
+        counts_for_step=_counts,
+        requested_step_deg=20.0,
+    )
+
+    assert budget.pattern_step_deg == 5.0
+    assert budget.reduced is True

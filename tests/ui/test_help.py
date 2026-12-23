@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QFormLayout, QLabel, QLineEdit, QWidget
+from PySide6.QtWidgets import QFormLayout, QLabel, QLineEdit, QMenu, QToolButton, QWidget
 from pytestqt.qtbot import QtBot
 
 from antennadesk.ui import main_window as main_window_module
@@ -13,7 +13,7 @@ from antennadesk.ui.dialogs.feed_line_dialog import FeedLineDialog
 from antennadesk.ui.dialogs.loads_dialog import LoadsDialog
 from antennadesk.ui.dialogs.matching_network_dialog import MatchingNetworkDialog
 from antennadesk.ui.dialogs.measurement_details_dialog import MeasurementDetailsDialog
-from antennadesk.ui.help import apply_form_help, apply_help, help_text
+from antennadesk.ui.help import apply_form_help, apply_help, apply_menu_help, help_text
 from antennadesk.ui.i18n import Language, Translator
 from antennadesk.ui.units import UnitSystem
 from antennadesk.ui.widgets.dipole_form import DipoleForm
@@ -234,6 +234,88 @@ def test_apply_help_accepts_a_full_help_key(qtbot: QtBot) -> None:
     assert "selected ground model" in label.toolTip()
     assert label.whatsThis() == label.toolTip()
     assert label.accessibleDescription() == label.toolTip()
+
+
+def test_apply_menu_help_sets_menu_and_menu_action_text(qtbot: QtBot) -> None:
+    translator = Translator(Language.ENGLISH)
+    menu = QMenu()
+    menu.setTitle("File")
+    qtbot.addWidget(menu)
+
+    apply_menu_help(menu, translator, "menu.file")
+
+    assert "Project" in menu.toolTip()
+    assert menu.whatsThis() == menu.toolTip()
+    assert menu.accessibleDescription() == menu.toolTip()
+    assert menu.accessibleName() == "File"
+    assert menu.menuAction().toolTip() == menu.toolTip()
+    assert menu.menuAction().whatsThis() == menu.toolTip()
+
+    translator.set_language(Language.SPANISH)
+    menu.setTitle("Archivo")
+    apply_menu_help(menu, translator, "menu.file")
+    assert "proyecto" in menu.toolTip().lower()
+    assert menu.accessibleName() == "Archivo"
+
+
+def test_main_window_menus_and_actions_expose_help(window) -> None:  # type: ignore[no-untyped-def]
+    menus = (
+        window._file_menu,
+        window._import_menu,
+        window._export_menu,
+        window._edit_menu,
+        window._view_menu,
+        window._workflow_menu,
+        window._design_menu,
+        window._variants_menu,
+        window._custom_menu,
+        window._simulation_menu,
+        window._tools_menu,
+        window._help_menu,
+    )
+
+    def actions() -> tuple[object, ...]:
+        collected: dict[int, object] = {}
+        for menu in menus:
+            for action in menu.actions():
+                if action.isSeparator() or action.menu() is not None:
+                    continue
+                collected[id(action)] = action
+        return tuple(collected.values())
+
+    def assert_all_help() -> None:
+        for menu in menus:
+            assert menu.title()
+            assert menu.toolTip(), menu.title()
+            assert menu.whatsThis() == menu.toolTip(), menu.title()
+            assert menu.accessibleDescription() == menu.toolTip(), menu.title()
+            assert menu.accessibleName() == menu.title(), menu.title()
+            assert menu.menuAction().toolTip() == menu.toolTip(), menu.title()
+            assert menu.menuAction().whatsThis() == menu.toolTip(), menu.title()
+        for action in actions():
+            assert action.text()
+            assert action.toolTip(), action.text()
+            assert action.toolTip() != action.text(), action.text()
+            assert action.whatsThis() == action.toolTip(), action.text()
+        for action in (
+            window._new_variant_action,
+            window._undo_action,
+            window._redo_action,
+            window._simulate_action,
+            window._cancel_action,
+        ):
+            button = window._toolbar.widgetForAction(action)
+            assert isinstance(button, QToolButton)
+            assert button.accessibleName() == action.text()
+            assert button.toolTip() == action.toolTip()
+            assert button.whatsThis() == action.toolTip()
+            assert button.accessibleDescription() == action.toolTip()
+
+    assert_all_help()
+    window._set_language(Language.SPANISH)
+    assert window._file_menu.title() == "Archivo"
+    assert "proyecto" in window._file_menu.toolTip().lower()
+    assert_all_help()
 
 
 def test_main_window_sections_actions_and_tabs_have_help(window) -> None:  # type: ignore[no-untyped-def]

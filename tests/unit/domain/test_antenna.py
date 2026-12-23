@@ -136,6 +136,15 @@ def test_unknown_wire_lookup_raises_key_error() -> None:
         _antenna().wire_by_id("missing")
 
 
+def test_feed_point_and_source_validate_required_fields() -> None:
+    with pytest.raises(ValueError, match="feed wire_id"):
+        FeedPoint(" ", 0.0)
+    with pytest.raises(ValueError, match="source wire_id"):
+        Source(" ", 0.0)
+    with pytest.raises(ValueError, match="phase must be finite"):
+        Source("radiator", 0.0, phase_deg=float("nan"))
+
+
 def test_transmission_lines_are_validated_and_replaced() -> None:
     first = TransmissionLine(
         id="line-1",

@@ -101,6 +101,9 @@ class LoadsDialog(QDialog):
         self._add_trap.clicked.connect(self._add_trap_load)
         self._remove.clicked.connect(self._remove_load)
         self._calculator.clicked.connect(self._open_calculator)
+        apply_help(self._add, translator, "loads.add")
+        apply_help(self._add_trap, translator, "loads.add_trap")
+        apply_help(self._remove, translator, "loads.remove")
         apply_help(self._calculator, translator, "loads.calculator")
         self._remove.setEnabled(False)
         self._table.itemSelectionChanged.connect(

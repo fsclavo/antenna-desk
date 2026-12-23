@@ -8,13 +8,25 @@ import math
 
 import pytest
 
-from antennadesk.domain.antennas.matching_network import BranchStress
+from antennadesk.domain.antennas.matching_network import (
+    BranchStress,
+    LNetwork,
+    PiNetwork,
+    TNetwork,
+    TransformerNetwork,
+)
 from antennadesk.domain.design.smith_chart import MatchingPreviewTopology
 from antennadesk.domain.design.tuner import (
     E12,
     MAX_SWEEP_POINTS,
     TunerLimits,
     TunerStatus,
+    TunerSweepResult,
+    _active_components,
+    _branch_stresses,
+    _input_phasors,
+    _port_ratings,
+    _range_values,
     branch_rating_violations,
     evaluate_tuner_match,
     evaluate_tuner_sweep,
@@ -292,3 +304,205 @@ def test_unmatchable_load_returns_no_solution() -> None:
 
     assert evaluation.status is TunerStatus.NO_SOLUTION
     assert evaluation.network is None
+
+
+def test_tuner_sweep_result_validates_sample_counts() -> None:
+    evaluation = evaluate_tuner_match(
+        complex(-10.0, 0.0),
+        14_000_000.0,
+        _limits(),
+        MatchingPreviewTopology.L,
+    )
+    with pytest.raises(ValueError, match="sampled_points"):
+        TunerSweepResult(
+            frequency_hz=14_000_000.0,
+            load_impedance_ohm=complex(-10.0, 0.0),
+            evaluation=evaluation,
+            sampled_points=0,
+            available_points=0,
+        )
+    with pytest.raises(ValueError, match="available_points"):
+        TunerSweepResult(
+            frequency_hz=14_000_000.0,
+            load_impedance_ohm=complex(-10.0, 0.0),
+            evaluation=evaluation,
+            sampled_points=2,
+            available_points=1,
+        )
+
+
+def test_realize_network_snaps_l_pi_and_t_branches_and_passes_through_others() -> None:
+    l_network = LNetwork(
+        series_inductance_h=1.01e-6,
+        shunt_capacitance_f=101e-12,
+    )
+    assert realize_network(l_network, "ideal") is l_network
+    realized_l = realize_network(l_network, "e24")
+    assert isinstance(realized_l, LNetwork)
+    assert realized_l.series_inductance_h == pytest.approx(1.0e-6)
+    assert realized_l.shunt_capacitance_f == pytest.approx(100e-12)
+
+    pi_network = PiNetwork(
+        input_shunt_capacitance_f=101e-12,
+        series_inductance_h=1.01e-6,
+        output_shunt_capacitance_f=101e-12,
+    )
+    realized_pi = realize_network(pi_network, "e24")
+    assert isinstance(realized_pi, PiNetwork)
+    assert realized_pi.input_shunt_capacitance_f == pytest.approx(100e-12)
+    assert realized_pi.series_inductance_h == pytest.approx(1.0e-6)
+    assert realized_pi.output_shunt_capacitance_f == pytest.approx(100e-12)
+
+    t_network = TNetwork(
+        input_series_inductance_h=1.01e-6,
+        shunt_capacitance_f=101e-12,
+        output_series_inductance_h=1.01e-6,
+    )
+    realized_t = realize_network(t_network, "e24")
+    assert isinstance(realized_t, TNetwork)
+    assert realized_t.input_series_inductance_h == pytest.approx(1.0e-6)
+    assert realized_t.shunt_capacitance_f == pytest.approx(100e-12)
+    assert realized_t.output_series_inductance_h == pytest.approx(1.0e-6)
+
+    partial_pi = PiNetwork(input_shunt_capacitance_f=101e-12)
+    realized_partial = realize_network(partial_pi, "e24")
+    assert isinstance(realized_partial, PiNetwork)
+    assert realized_partial.series_inductance_h == 0.0
+    assert realized_partial.output_shunt_capacitance_f == 0.0
+
+    transformer = TransformerNetwork(series_inductance_h=1e-6)
+    assert realize_network(transformer, "e24") is transformer
+
+
+def test_tuner_sweep_sampling_can_keep_only_the_first_point() -> None:
+    points = (
+        (7_000_000.0, complex(100.0, 0.0)),
+        (7_100_000.0, complex(200.0, 0.0)),
+        (7_200_000.0, complex(300.0, 0.0)),
+    )
+
+    sweep = evaluate_tuner_sweep(
+        points,
+        _limits(),
+        MatchingPreviewTopology.L,
+        max_points=1,
+    )
+
+    assert sweep is not None
+    assert sweep.frequency_hz == pytest.approx(7_000_000.0)
+    assert sweep.sampled_points == 1
+    assert sweep.available_points == 3
+
+
+def test_tuner_private_guards_handle_invalid_or_missing_values() -> None:
+    assert _input_phasors(complex(-10.0, 0.0), 50.0, 100.0) is None
+    assert _input_phasors(complex(50.0, 0.0), -50.0, 100.0) is None
+    assert _port_ratings(complex(50.0, 0.0), complex(50.0, 0.0), 50.0, 100.0, None) == (
+        None,
+        None,
+        None,
+        None,
+    )
+    assert _port_ratings(complex(-10.0, 0.0), complex(50.0, 0.0), 50.0, 100.0, 0.1) == (
+        None,
+        None,
+        None,
+        None,
+    )
+    assert _port_ratings(complex(50.0, 0.0), complex(-50.0, 0.0), 50.0, 100.0, 0.0) == (
+        None,
+        None,
+        None,
+        None,
+    )
+    assert _port_ratings(complex(50.0, 0.0), complex(0.0, 10.0), 50.0, 100.0, 0.0) == (
+        None,
+        None,
+        None,
+        None,
+    )
+    assert (
+        _branch_stresses(
+            None,
+            complex(100.0, 0.0),
+            14_000_000.0,
+            complex(50.0, 0.0),
+            50.0,
+            100.0,
+        )
+        == ()
+    )
+    assert (
+        _branch_stresses(
+            LNetwork(series_inductance_h=1e-6, shunt_capacitance_f=100e-12),
+            complex(100.0, 0.0),
+            14_000_000.0,
+            complex(-10.0, 0.0),
+            50.0,
+            100.0,
+        )
+        == ()
+    )
+    assert _active_components(TransformerNetwork(series_inductance_h=1e-6)) == ()
+
+
+def test_best_effort_t_and_empty_ranges_cover_disabled_ranges() -> None:
+    load = complex(100.0, 0.0)
+    frequency = 14_000_000.0
+
+    for topology in (
+        MatchingPreviewTopology.T,
+        MatchingPreviewTopology.PI,
+        MatchingPreviewTopology.L,
+    ):
+        evaluation = evaluate_tuner_match(
+            load,
+            frequency,
+            _limits(capacitance_min_f=0.0, capacitance_max_f=1e-12),
+            topology,
+        )
+        assert evaluation.status in {TunerStatus.BEST_EFFORT, TunerStatus.BYPASS}
+
+    for topology in (
+        MatchingPreviewTopology.T,
+        MatchingPreviewTopology.PI,
+        MatchingPreviewTopology.L,
+    ):
+        evaluation = evaluate_tuner_match(
+            load,
+            frequency,
+            TunerLimits(0.0, 0.0, 0.0, 0.0),
+            topology,
+        )
+        assert evaluation.status is TunerStatus.BYPASS
+
+
+def test_fixed_single_value_ranges_and_minimum_limit_detection() -> None:
+    load = complex(100.0, 0.0)
+    frequency = 14_000_000.0
+    assert _range_values(1e-9, 1e-9) == (1e-9,)
+    assert _range_values(2.0, 1.0) == ()
+
+    fixed = evaluate_tuner_match(
+        load,
+        frequency,
+        TunerLimits(1.0, 1.0, 1.0, 1.0),
+        MatchingPreviewTopology.L,
+    )
+    assert fixed.status in {TunerStatus.BEST_EFFORT, TunerStatus.BYPASS}
+
+    capacitance_min = evaluate_tuner_match(
+        load,
+        frequency,
+        TunerLimits(1.0, 1.0, 0.1e-6, 100e-6),
+        MatchingPreviewTopology.L,
+    )
+    assert capacitance_min.status in {TunerStatus.BEST_EFFORT, TunerStatus.BYPASS}
+
+    inductance_min = evaluate_tuner_match(
+        load,
+        frequency,
+        TunerLimits(10e-12, 1000e-12, 1.0, 1.0),
+        MatchingPreviewTopology.L,
+    )
+    assert inductance_min.status in {TunerStatus.BEST_EFFORT, TunerStatus.BYPASS}

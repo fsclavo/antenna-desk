@@ -153,3 +153,60 @@ def test_metric_returns_the_requested_value() -> None:
     assert point.metric(SweepMetric.RESISTANCE) == pytest.approx(50.0)
     assert point.metric(SweepMetric.REACTANCE) == pytest.approx(-10.0)
     assert point.metric(SweepMetric.IMPEDANCE_MAGNITUDE) == pytest.approx(51.0)
+
+
+def test_sweep_axis_plan_and_axis_values_reject_invalid_configuration() -> None:
+    with pytest.raises(ValueError, match="name"):
+        SweepAxis(" ", "field.length", "m", (1.0,))
+    with pytest.raises(ValueError, match="label key"):
+        SweepAxis("length_m", " ", "m", (1.0,))
+    with pytest.raises(ValueError, match="at least one value"):
+        SweepAxis("length_m", "field.length", "m", ())
+    for target in (0.0, float("nan")):
+        with pytest.raises(ValueError, match="target_frequency_hz"):
+            SweepPlan(
+                x_axis=_axis(),
+                y_axis=None,
+                metric=SweepMetric.SWR,
+                target_frequency_hz=target,
+            )
+
+    with pytest.raises(ValueError, match="at least 2"):
+        axis_values(_continuous(), 9.0, 11.0, 1)
+    with pytest.raises(ValueError, match="finite"):
+        axis_values(_continuous(), 9.0, float("inf"), 3)
+    with pytest.raises(ValueError, match="greater than or equal"):
+        axis_values(_continuous(), 11.0, 9.0, 3)
+    with pytest.raises(ValueError, match="outside the variable limits"):
+        axis_values(_continuous(), 20.0, 30.0, 3)
+    choice = OptimizationVariable(
+        "ratio",
+        "component_calculator.turns_ratio",
+        "optimize.group.loads",
+        1.0,
+        16.0,
+        kind=VariableKind.CHOICE,
+        unit="ratio",
+        choices=(1.0, 16.0),
+    )
+    with pytest.raises(ValueError, match="no discrete choices"):
+        axis_values(choice, 5.0, 10.0, 3)
+    assert axis_values(_continuous(), 10.0, 10.0, 3) == (10.0,)
+
+
+def test_best_swr_point_is_none_without_a_valid_finite_point() -> None:
+    plan = SweepPlan(
+        x_axis=_axis(),
+        y_axis=None,
+        metric=SweepMetric.SWR,
+        target_frequency_hz=7_100_000.0,
+    )
+    result = ParameterSweepResult(
+        plan=plan,
+        points=(
+            SweepPoint(9.0, error="invalid"),
+            SweepPoint(10.0, swr=float("nan"), resistance_ohm=50.0),
+        ),
+    )
+
+    assert result.best_swr_point is None

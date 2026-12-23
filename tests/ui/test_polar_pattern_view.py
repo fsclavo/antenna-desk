@@ -19,6 +19,28 @@ def _view(qtbot: QtBot) -> PolarPatternView:
     return view
 
 
+def test_polar_view_has_accessible_help_and_retranslates(qtbot: QtBot) -> None:
+    translator = Translator(Language.ENGLISH)
+    view = PolarPatternView(translator)
+    qtbot.addWidget(view)
+
+    assert view.accessibleName() == "Polar radiation pattern"
+    assert "Polar cut" in view.toolTip()
+    assert view.whatsThis() == view.toolTip()
+    assert view.accessibleDescription() == view.toolTip()
+
+    translator.set_language(Language.SPANISH)
+    view.retranslate()
+
+    assert view.accessibleName() == "Patrón de radiación polar"
+    assert "Corte polar" in view.toolTip()
+    assert view.whatsThis() == view.toolTip()
+    assert view.accessibleDescription() == view.toolTip()
+
+    view.set_title("Elevation cut")
+    assert view.accessibleName() == "Elevation cut"
+
+
 def test_polar_view_handles_small_and_empty_paints(qtbot: QtBot) -> None:
     view = _view(qtbot)
     assert view.sizeHint() == QSize(420, 320)

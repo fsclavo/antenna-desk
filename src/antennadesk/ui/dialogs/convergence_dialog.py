@@ -100,6 +100,7 @@ class ConvergenceDialog(QDialog):
         self._export_button = QPushButton(translator.t("convergence.export_csv"), self)
         self._export_button.setEnabled(False)
         self._export_button.clicked.connect(self._export_csv)
+        apply_help(self._export_button, translator, "convergence.export_csv")
         self._close_button = QPushButton(translator.t("action.close"), self)
         self._close_button.clicked.connect(self.accept)
 

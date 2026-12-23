@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import pytest
+from helpers import dialog_class_names_with_base
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -20,6 +21,7 @@ from qt_font_support import resolved_test_font
 from antennadesk.ui.dialogs.basic_antenna_dialog import BasicAntennaDialog
 from antennadesk.ui.dialogs.beverage_dialog import BeverageDialog
 from antennadesk.ui.dialogs.biquad_dialog import BiquadDialog
+from antennadesk.ui.dialogs.cobweb_dialog import CobwebDialog
 from antennadesk.ui.dialogs.discone_dialog import DisconeDialog
 from antennadesk.ui.dialogs.dual_polarization_yagi_dialog import (
     DualPolarizationYagiDialog,
@@ -98,6 +100,7 @@ REGISTRY: tuple[DialogCase, ...] = (
     DialogCase("trap_dipole", TrapDipoleDialog),
     DialogCase("t2fd", T2FDDialog),
     DialogCase("discone", DisconeDialog),
+    DialogCase("cobweb", CobwebDialog),
     DialogCase("basic_antenna", BasicAntennaDialog),
     DialogCase("fan_dipole", FanDipoleDialog),
     DialogCase("ringo", RingoDialog),
@@ -137,6 +140,7 @@ INITIAL_SIZES: dict[str, tuple[int, int]] = {
     "trap_dipole": (600, 760),
     "t2fd": (620, 780),
     "discone": (560, 780),
+    "cobweb": (820, 860),
     "basic_antenna": (560, 740),
     "fan_dipole": (620, 620),
     "ringo": (560, 620),
@@ -293,7 +297,10 @@ def test_ux61_initial_sizes_cover_every_registry_dialog() -> None:
 def test_registry_covers_every_family_generator_dialog() -> None:
     names = [case.name for case in REGISTRY]
 
-    assert len(names) == len(set(names)) == 32
+    assert len(names) == len(set(names))
+    assert {case.dialog_type.__name__ for case in REGISTRY} == dialog_class_names_with_base(
+        "FormDialogFrame"
+    )
 
 
 def test_guard_rejects_a_deliberately_tall_form_without_scroll(qtbot: QtBot) -> None:
