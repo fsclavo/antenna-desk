@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **UI translation-table split (2026-12-23).** Reduced `ui/i18n.py` from
+  23,272 to 97 lines by moving its 4,465 bilingual entries into nine
+  domain-separated modules under `ui/i18n_tables/` (`core`, `design`,
+  `analysis`, `optimization`, `diagnostics`, `families`, `help_families`,
+  `help_ui`, `help_workflows`). `_TRANSLATIONS` is assembled from those tables
+  and re-exported with `Language` (now defined in `ui/language.py`) and
+  `Translator` unchanged. The complete key/value mapping was verified
+  identical before and after formatting; the duplicate-key AST guard now scans
+  every table module and checks total key count against `_TRANSLATIONS`. Added
+  the table package to the existing translation-table E501 ignore. Full
+  solver-required branch-coverage gate: 7,140 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 91.23% (domain 94.45%, reporting
+  95.95%, UI 89.07%). Internal table refactor only; no UI text, behavior,
+  schema, container, solver, report-format, dependency, or numerical-reference
+  change.
 - **Geometry scene-summary extraction (2026-12-23).** Split the 1,331-line
   `_summary` body out of `ui/geometry/builder.py` into
   `ui/geometry/summary_sections.py`: a shared `SummaryContext`, one focused

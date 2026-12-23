@@ -25,16 +25,25 @@ def _fields(formatter: Formatter, text: str) -> set[str]:
     return {name for _, name, _, _ in formatter.parse(text) if name}
 
 
-def _translation_dict_node() -> ast.Dict:
-    tree = ast.parse(Path(i18n.__file__).read_text(encoding="utf-8"))
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.AnnAssign):
+def _translation_dict_nodes() -> list[ast.Dict]:
+    table_root = Path(i18n.__file__).with_name("i18n_tables")
+    nodes: list[ast.Dict] = []
+    for path in sorted(table_root.glob("*.py")):
+        if path.name == "__init__.py":
             continue
-        target = node.target
-        if isinstance(target, ast.Name) and target.id == "_TRANSLATIONS":
-            assert isinstance(node.value, ast.Dict)
-            return node.value
-    raise AssertionError("_TRANSLATIONS assignment not found")
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        found = False
+        for node in tree.body:
+            if not isinstance(node, ast.AnnAssign):
+                continue
+            target = node.target
+            if isinstance(target, ast.Name) and target.id == "TRANSLATIONS":
+                assert isinstance(node.value, ast.Dict)
+                nodes.append(node.value)
+                found = True
+        assert found, f"TRANSLATIONS assignment not found in {path.name}"
+    assert nodes, "no translation table modules found"
+    return nodes
 
 
 def test_every_key_has_every_language() -> None:
@@ -58,8 +67,13 @@ def test_placeholders_match_across_languages() -> None:
 
 
 def test_translation_literal_has_no_duplicate_keys() -> None:
-    node = _translation_dict_node()
-    keys = [key.value for key in node.keys if isinstance(key, ast.Constant)]
+    keys: list[str] = []
+    for node in _translation_dict_nodes():
+        for key in node.keys:
+            assert isinstance(key, ast.Constant)
+            assert isinstance(key.value, str)
+            keys.append(key.value)
+    assert len(keys) == len(_TRANSLATIONS)
     duplicates = {key for key in keys if keys.count(key) > 1}
     assert not duplicates, f"duplicate translation keys: {sorted(duplicates)}"
 

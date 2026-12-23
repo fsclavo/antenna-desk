@@ -113,6 +113,7 @@ known-first-party = ["antennadesk"]
 "tests/unit/simulation/test_parser.py" = ["E501", "S101", "PT011", "ANN"]
 # Translation tables and HTML templates naturally contain long strings.
 "src/antennadesk/ui/i18n.py" = ["E501"]
+"src/antennadesk/ui/i18n_tables/*.py" = ["E501"]
 "src/antennadesk/reporting/html_report.py" = ["E501"]
 "src/antennadesk/reporting/construction_sheet.py" = ["E501"]
 "src/antennadesk/reporting/construction_sheet_sections.py" = ["E501"]

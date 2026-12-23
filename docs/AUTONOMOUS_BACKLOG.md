@@ -10169,6 +10169,16 @@ solver-marked tests, 63 floors, total coverage 91.23% (domain 94.45%, reporting
 dependency, or numerical-reference change. Remaining large-file candidates:
 `ui/i18n.py` translation tables and `ui/main_window.py` (higher risk).
 
+**2026-12-23 i18n table split:** moved `Language` to `ui/language.py` and split
+the 4,465-entry translation literal into nine domain modules under
+`ui/i18n_tables/`; `ui/i18n.py` now holds only the merge, `Translator`, and
+re-exports. The full mapping was verified key-for-key identical and the
+duplicate-key AST guard now scans all table modules. Final full gate:
+`7,140 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
+91.23% (domain 94.45%, reporting 95.95%, UI 89.07%). No behavior, UI text,
+schema, container, solver, report-format, dependency, or numerical-reference
+change. Remaining large-file candidate: `ui/main_window.py`.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only
