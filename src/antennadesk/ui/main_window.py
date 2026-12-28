@@ -116,7 +116,6 @@ from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
     AntennaDesignParameters,
-    primary_dimension_m,
     template_load_ids,
     with_primary_dimension,
 )
@@ -222,6 +221,7 @@ from ..domain.simulation.spec import SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
 from . import (
+    analysis_tools_workflow,
     project_export_workflow,
     project_import_workflow,
     project_open_workflow,
@@ -3462,364 +3462,64 @@ class MainWindow(QMainWindow):
 
     @history_action("history.measurement_sessions")
     def edit_measurement_sessions(self) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        dialog = MeasurementSessionsDialog(
-            self._translator,
-            self._project,
+        analysis_tools_workflow.edit_measurement_sessions(
             self,
+            dialog_service=MeasurementSessionsDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        updated = dialog.result_project()
-        if updated == self._project:
-            return
-        self._project = updated
-        self._mark_project_dirty()
-        self._refresh_measurements()
-        self._tabs_select_measurements()
-        self._last_status_key = "status.measurement_sessions"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
 
     @history_action("history.project_journal")
     def edit_project_journal(self) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        dialog = JournalDialog(
-            self._translator,
-            self._project,
+        analysis_tools_workflow.edit_project_journal(
             self,
-            default_design_id=self._design_id,
+            dialog_service=JournalDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        updated = dialog.result_project()
-        if updated == self._project:
-            return
-        self._project = updated
-        self._mark_project_dirty()
-        self._last_status_key = "status.project_journal"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
 
     def compare_measurements(self, measurement: Measurement | None = None) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if len(self._project.measurements) < 2:
-            QMessageBox.information(
-                self,
-                self._translator.t("measurement.before_after_title"),
-                self._translator.t("measurement.comparison_need_two"),
-            )
-            return
-        measurements = tuple(sorted(self._project.measurements, key=lambda item: item.created_at))
-        before_id = measurements[-2].id
-        after_id = measurements[-1].id
-        if measurement is not None and any(item.id == measurement.id for item in measurements):
-            index = next(
-                index for index, item in enumerate(measurements) if item.id == measurement.id
-            )
-            if index == 0:
-                before_id = measurements[0].id
-                after_id = measurements[1].id
-            else:
-                before_id = measurements[index - 1].id
-                after_id = measurements[index].id
-        dialog = MeasurementComparisonDialog(
-            self._translator,
-            measurements,
+        analysis_tools_workflow.compare_measurements(
             self,
-            session_names=self._measurement_session_names(),
-            initial_before_id=before_id,
-            initial_after_id=after_id,
+            measurement,
+            dialog_service=MeasurementComparisonDialog,
         )
-        dialog.exec()
-        if self._design_id is not None:
-            self._workflow_measurement_compared.add(self._design_id)
-        self._update_workflow_ui()
 
     def tolerance_robustness(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        availability = optimizer_availability(design.parameters)
-        descriptor = availability.descriptor
-        if descriptor is None:
-            self._show_error(self._translator.t("robustness.unavailable_family"))
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._base_simulation_spec(design),
-        )
-        dialog = RobustnessDialog(
-            self._translator,
-            self._unit_system,
-            self._solver,
-            descriptor,
-            design,
-            base_spec,
+        analysis_tools_workflow.tolerance_robustness(
             self,
+            dialog_service=RobustnessDialog,
         )
-        dialog.exec()
 
     @history_action("history.parameter_sweep")
     def parameter_sweep(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        availability = optimizer_availability(design.parameters)
-        descriptor = availability.descriptor
-        adapter = adapter_for(design.parameters)
-        if descriptor is None or adapter is None:
-            self._show_error(self._translator.t("sweep.unavailable_family"))
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._base_simulation_spec(design),
-        )
-        dialog = ParameterSweepDialog(
-            self._translator,
-            self._unit_system,
-            self._solver,
-            descriptor,
-            design,
-            base_spec,
+        analysis_tools_workflow.parameter_sweep(
             self,
+            dialog_service=ParameterSweepDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        selected = dialog.selected_parameters()
-        if selected is None:
-            return
-        try:
-            adapter.apply_parameters(self, selected)
-            self._form_dirty = True
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._last_status_key = "status.parameter_sweep_applied"
-        self._update_status_text()
-        self.simulate()
 
     @history_action("history.guided_experiment")
     def guided_experiments(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        availability = optimizer_availability(design.parameters)
-        descriptor = availability.descriptor
-        adapter = adapter_for(design.parameters)
-        if descriptor is None or adapter is None:
-            self._show_error(self._translator.t("guided.unavailable_family"))
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._base_simulation_spec(design),
-        )
-        dialog = GuidedExperimentsDialog(
-            self._translator,
-            self._unit_system,
-            self._solver,
-            descriptor,
-            design,
-            base_spec,
+        analysis_tools_workflow.guided_experiments(
             self,
+            dialog_service=GuidedExperimentsDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        selected = dialog.selected_parameters()
-        if selected is None:
-            return
-        try:
-            adapter.apply_parameters(self, selected)
-            self._form_dirty = True
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._last_status_key = "status.guided_experiment_applied"
-        self._update_status_text()
-        self.simulate()
 
     @history_action("history.tuning")
     def tune_measurement(self, measurement: Measurement | None = None) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        if measurement is None:
-            if not self._project.measurements:
-                QMessageBox.information(
-                    self,
-                    self._translator.t("tuning.title"),
-                    self._translator.t("tuning.need_measurement"),
-                )
-                return
-            measurement = max(
-                self._project.measurements,
-                key=lambda item: item.created_at,
-            )
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        adapter = adapter_for(design.parameters)
-        if not self._tuning_supported(design.parameters) or adapter is None:
-            self._show_error(self._translator.t("tuning.unavailable_family"))
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._base_simulation_spec(design),
-        )
-        dialog = TuningAssistantDialog(
-            self._translator,
-            self._unit_system,
-            self._solver,
-            design,
-            measurement,
-            base_spec,
+        analysis_tools_workflow.tune_measurement(
             self,
+            measurement,
+            dialog_service=TuningAssistantDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        selected = dialog.result_parameters()
-        if selected is None:
-            return
-        try:
-            adapter.apply_parameters(self, selected)
-            self._form_dirty = True
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._last_status_key = "status.tuning_applied"
-        self._update_status_text()
-        self.simulate()
 
     @history_action("history.measurement_edit")
     def edit_measurement(self, measurement: Measurement) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        dialog = MeasurementDetailsDialog(
-            self._translator,
-            measurement.name,
+        analysis_tools_workflow.edit_measurement(
             self,
-            measurement=measurement,
-            sessions=self._project.measurement_sessions,
+            measurement,
+            dialog_service=MeasurementDetailsDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        try:
-            updated = replace(
-                measurement,
-                name=dialog.name() or measurement.name,
-                calibration=dialog.calibration(),
-                reference_plane=dialog.reference_plane(),
-                feed_line=dialog.feed_line(),
-                notes=dialog.notes(),
-                session_id=dialog.session_id(),
-            )
-            self._project = self._project.with_updated_measurement(
-                updated,
-                updated_at=utc_now(),
-            )
-        except Exception as exc:
-            self._show_error(self._translator.t("error.measurement", message=str(exc)))
-            return
-        self._mark_project_dirty()
-        self._refresh_measurements()
-        self._tabs_select_measurements()
-        self._last_status_key = "status.measurement_updated"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
 
     @history_action("history.measurement_delete")
     def delete_measurement(self, measurement: Measurement) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("measurement.delete_title"),
-            self._translator.t("measurement.delete_confirm", name=measurement.name),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return
-        try:
-            self._project = self._project.without_measurement(
-                measurement.id,
-                updated_at=utc_now(),
-            )
-        except Exception as exc:
-            self._show_error(self._translator.t("error.measurement", message=str(exc)))
-            return
-        self._mark_project_dirty()
-        self._refresh_measurements()
-        self._tabs_select_measurements()
-        self._last_status_key = "status.measurement_deleted"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
+        analysis_tools_workflow.delete_measurement(self, measurement)
 
     @history_action("history.measurement_import")
     def import_vna_data(self) -> None:
@@ -3848,44 +3548,25 @@ class MainWindow(QMainWindow):
         )
 
     def _tuning_supported(self, parameters: AntennaDesignParameters | None) -> bool:
-        if parameters is None or adapter_for(parameters) is None:
-            return False
-        try:
-            primary_dimension_m(parameters)
-        except TypeError:
-            return False
-        return True
+        return analysis_tools_workflow._tuning_supported(parameters)
 
     def _sweep_supported(self, parameters: AntennaDesignParameters | None) -> bool:
-        if parameters is None or adapter_for(parameters) is None:
-            return False
-        return optimizer_availability(parameters).descriptor is not None
+        return analysis_tools_workflow._sweep_supported(parameters)
 
     def _robustness_supported(
         self,
         parameters: AntennaDesignParameters | None,
     ) -> bool:
-        if parameters is None:
-            return False
-        return optimizer_availability(parameters).descriptor is not None
+        return analysis_tools_workflow._robustness_supported(parameters)
 
     def _measurement_session_names(self) -> dict[UUID, str]:
-        if self._project is None:
-            return {}
-        return {session.id: session.name for session in self._project.measurement_sessions}
+        return analysis_tools_workflow._measurement_session_names(self)
 
     def _refresh_measurements(self) -> None:
-        if self._project is None:
-            self._results.set_measurements(())
-            return
-        self._results.set_measurements(
-            self._project.measurements,
-            self._measurement_session_names(),
-            self._project.measurement_sessions,
-        )
+        analysis_tools_workflow._refresh_measurements(self)
 
     def _tabs_select_measurements(self) -> None:
-        self._results.show_measurements()
+        analysis_tools_workflow._tabs_select_measurements(self)
 
     @history_action("history.convert_custom")
     def convert_to_custom_wires(self) -> None:

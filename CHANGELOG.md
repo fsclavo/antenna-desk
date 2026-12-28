@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window analysis-tools workflow extraction and coverage (2026-12-28).**
+  Moved `edit_measurement_sessions`, `edit_project_journal`,
+  `compare_measurements`, `tolerance_robustness`, `parameter_sweep`,
+  `guided_experiments`, `tune_measurement`, `edit_measurement`,
+  `delete_measurement`, and their support helpers into
+  `ui/analysis_tools_workflow.py` (473 lines); `MainWindow` keeps thin
+  wrappers with the same history decorators and injects dialog classes so
+  existing test monkeypatches keep working. `ui/main_window.py` drops from
+  6,017 to 5,698 lines. Added 11 tests in
+  `tests/ui/test_analysis_tools_workflow.py` covering missing-project,
+  solver, form-validation, cancel, empty-selection, apply-failure, and
+  comparison-selection branches; `analysis_tools_workflow.py` reached 100%
+  branch coverage. Full solver-required branch-coverage gate: 7,209 passed,
+  1 skipped, 246 solver-marked tests, 63/63 floors, total 91.91% (domain
+  94.45%, reporting 95.95%, UI 90.23%, critical `main_window.py` 79.77%
+  against its 76.20% floor). Internal UI refactor plus test-only coverage;
+  no behavior, schema, container, solver, report-format, dependency, or
+  numerical-reference change.
 - **Main-window import/export workflow extraction and coverage (2026-12-28).**
   Moved `import_vna_data`, `import_vna_paths`, `import_nec_deck`, and
   `import_mmana_file` into `ui/project_import_workflow.py` (134 lines), and

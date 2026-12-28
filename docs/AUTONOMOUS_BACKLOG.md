@@ -10340,8 +10340,21 @@ solver/exporter errors; both new modules reached 100% branch coverage. Final
 full gate: `7,198 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total
 coverage 91.77% (domain 94.45%, reporting 95.95%, UI 89.99%, critical
 `main_window.py` 78.71% against the 76.20% floor). Internal UI refactor plus
-test-only coverage. Next main-window slice: measurement/journal/tuning/sweep/
-robustness dialog handlers or geometry/result actions.
+test-only coverage.
+
+**2026-12-28 main-window analysis-tools workflow extraction and coverage:**
+moved measurement sessions, project journal, measurement comparison, tolerance
+robustness, parameter sweep, guided experiments, tuning, measurement edit/delete,
+and support helpers into `ui/analysis_tools_workflow.py` (473 lines); wrappers
+retain history decorators and inject dialog classes for monkeypatch
+compatibility. `main_window.py` drops from 6,017 to 5,698 lines. Added 11 tests
+in `tests/ui/test_analysis_tools_workflow.py` covering validation, cancel,
+empty-selection, apply-failure, and comparison-selection branches;
+`analysis_tools_workflow.py` reached 100% branch coverage. Final full gate:
+`7,209 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
+91.91% (domain 94.45%, reporting 95.95%, UI 90.23%, critical `main_window.py`
+79.77% against the 76.20% floor). Internal UI refactor plus test-only coverage.
+Next main-window slice: geometry/result actions and remaining dialog handlers.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
