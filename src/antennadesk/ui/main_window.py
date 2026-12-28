@@ -222,6 +222,8 @@ from ..domain.simulation.spec import SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
 from . import (
+    project_export_workflow,
+    project_import_workflow,
     project_open_workflow,
     project_recovery_workflow,
     project_save_workflow,
@@ -292,21 +294,6 @@ from .element_optimization_actions import (
 from .estimate_context import preserve_estimate_context
 from .exporters import (
     ExportContext,
-    ExportFailure,
-    export_bom_csv,
-    export_frequency_csv,
-    export_geometry_dxf,
-    export_geometry_pdf,
-    export_geometry_png,
-    export_geometry_svg,
-    export_html_report,
-    export_pattern_csv,
-    export_pattern_png,
-    export_pdf_report,
-    export_sources_csv,
-    export_touchstone,
-    export_wire_schedule_csv,
-    save_nec_deck,
 )
 from .history import ProjectSnapshot, SnapshotCommand, history_action
 from .i18n import Language, Translator
@@ -3836,101 +3823,29 @@ class MainWindow(QMainWindow):
 
     @history_action("history.measurement_import")
     def import_vna_data(self) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        paths = choose_vna_paths(self, self._translator)
-        if paths:
-            self.import_vna_paths(paths)
+        project_import_workflow.import_vna_data(
+            self,
+            choose_paths=choose_vna_paths,
+        )
 
     def import_vna_paths(self, paths: Sequence[Path]) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        result = import_vna_files(
-            parent=self,
-            translator=self._translator,
-            project=self._project,
-            paths=paths,
-            mappings=self._vna_column_mappings,
-            show_error=self._show_error,
+        project_import_workflow.import_vna_paths(
+            self,
+            paths,
+            import_service=import_vna_files,
         )
-        if result is None:
-            return
-        self._project = result.project
-        if self._design_id is not None:
-            self._workflow_measurement_compared.discard(self._design_id)
-        self._mark_project_dirty()
-        self._refresh_measurements()
-        self._tabs_select_measurements()
-        self._last_status_key = "status.vna_imported"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
-        if result.warnings:
-            QMessageBox.warning(
-                self,
-                self._translator.t("dialog.vna_title"),
-                self._translator.t(
-                    "dialog.vna_warnings",
-                    count=len(result.warnings),
-                    details="\n".join(result.warnings[:12]),
-                ),
-            )
 
     def import_nec_deck(self) -> None:
-        if not self._maybe_save_changes():
-            return
-        try:
-            imported = choose_and_import_nec(self, self._translator)
-        except Exception as exc:
-            self._show_error(self._translator.t("error.import_nec", message=str(exc)))
-            return
-        if imported is None:
-            return
-        self._set_project(
-            imported.project,
-            imported.project.designs[0].id,
-            path=None,
-            dirty=True,
+        project_import_workflow.import_nec_deck(
+            self,
+            import_service=choose_and_import_nec,
         )
-        if imported.warnings:
-            QMessageBox.warning(
-                self,
-                self._translator.t("dialog.nec_title"),
-                self._translator.t(
-                    "dialog.nec_warnings",
-                    count=len(imported.warnings),
-                    details="\n".join(imported.warnings[:12]),
-                ),
-            )
 
     def import_mmana_file(self) -> None:
-        if not self._maybe_save_changes():
-            return
-        try:
-            imported = choose_and_import_mmana(self, self._translator)
-        except Exception as exc:
-            self._show_error(self._translator.t("error.import_mmana", message=str(exc)))
-            return
-        if imported is None:
-            return
-        self._set_project(
-            imported.project,
-            imported.project.designs[0].id,
-            path=None,
-            dirty=True,
+        project_import_workflow.import_mmana_file(
+            self,
+            import_service=choose_and_import_mmana,
         )
-        if imported.warnings:
-            QMessageBox.warning(
-                self,
-                self._translator.t("dialog.mmana_title"),
-                self._translator.t(
-                    "dialog.mmana_warnings",
-                    count=len(imported.warnings),
-                    details="\n".join(imported.warnings[:12]),
-                ),
-            )
 
     def _tuning_supported(self, parameters: AntennaDesignParameters | None) -> bool:
         if parameters is None or adapter_for(parameters) is None:
@@ -5440,194 +5355,64 @@ class MainWindow(QMainWindow):
     def _current_export_data(
         self,
     ) -> tuple[Project, DesignVariant, SimulationResult] | None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return None
-        self._ensure_patterns_for_export()
-        result = self._simulation_results.get(self._design_id)
-        if result is None:
-            self._show_error(self._translator.t("error.no_result"))
-            return None
-        return self._project, self._project.design_by_id(self._design_id), result
+        return project_export_workflow._current_export_data(self)
 
     def _design_export_context(self) -> ExportContext | None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return None
-        return ExportContext(
-            parent=self,
-            translator=self._translator,
-            project=self._project,
-            design=self._project.design_by_id(self._design_id),
-            display_units=DisplayUnits(self._unit_system, self._length_policy),
-            include_3d=self._report_include_3d,
-            include_band_3d=self._report_include_band_3d,
-        )
+        return project_export_workflow._design_export_context(self)
 
     def _result_export_context(self) -> ExportContext | None:
-        data = self._current_export_data()
-        if data is None:
-            return None
-        project, design, result = data
-        return ExportContext(
-            parent=self,
-            translator=self._translator,
-            project=project,
-            design=design,
-            display_units=DisplayUnits(self._unit_system, self._length_policy),
-            result=result,
-            band_analysis=(
-                self._band_analysis_results.get(self._design_id)
-                if self._design_id is not None
-                else None
-            ),
-            include_3d=self._report_include_3d,
-            include_band_3d=self._report_include_band_3d,
-        )
+        return project_export_workflow._result_export_context(self)
 
     def _run_export(self, action: Callable[..., Path | None], *args: object) -> None:
-        try:
-            if action(*args) is None:
-                return
-        except ExportFailure as exc:
-            self._show_error(
-                self._translator.t(exc.message_key, message=exc.detail),
-            )
-            return
-        except Exception as exc:
-            self._show_error(self._translator.t("error.export", message=str(exc)))
-            return
-        self._last_status_key = "status.exported"
-        self._update_status_text()
+        project_export_workflow._run_export(self, action, *args)
 
     def export_csv(self) -> None:
-        context = self._result_export_context()
-        if context is not None:
-            self._run_export(export_frequency_csv, context)
+        project_export_workflow.export_csv(self)
 
     def export_touchstone(self) -> None:
-        context = self._result_export_context()
-        if context is not None:
-            self._run_export(export_touchstone, context)
+        project_export_workflow.export_touchstone(self)
 
     def export_sources_csv(self) -> None:
-        context = self._result_export_context()
-        if context is not None:
-            self._run_export(export_sources_csv, context)
+        project_export_workflow.export_sources_csv(self)
 
     def export_pattern_csv(self) -> None:
-        context = self._result_export_context()
-        if context is not None:
-            self._run_export(export_pattern_csv, context)
+        project_export_workflow.export_pattern_csv(self)
 
     def export_pattern_png(self) -> None:
-        context = self._result_export_context()
-        if context is not None:
-            self._run_export(export_pattern_png, context, self._results)
+        project_export_workflow.export_pattern_png(self)
 
     def export_html_report(self) -> None:
-        context = self._result_export_context()
-        if context is not None:
-            self._run_export(export_html_report, context)
+        project_export_workflow.export_html_report(self)
 
     def export_pdf_report(self) -> None:
-        context = self._result_export_context()
-        if context is not None:
-            self._run_export(export_pdf_report, context)
+        project_export_workflow.export_pdf_report(self)
 
     def export_wire_schedule_csv(self) -> None:
-        context = self._design_export_context()
-        if context is not None:
-            self._run_export(export_wire_schedule_csv, context)
+        project_export_workflow.export_wire_schedule_csv(self)
 
     def export_bom_csv(self) -> None:
-        context = self._design_export_context()
-        if context is not None:
-            self._run_export(export_bom_csv, context)
+        project_export_workflow.export_bom_csv(self)
 
     def export_geometry_png(self) -> None:
-        context = self._design_export_context()
-        if context is not None:
-            self._run_export(export_geometry_png, context, self._geometry)
+        project_export_workflow.export_geometry_png(self)
 
     def export_geometry_svg(self) -> None:
-        context = self._design_export_context()
-        if context is not None:
-            self._run_export(export_geometry_svg, context, self._geometry)
+        project_export_workflow.export_geometry_svg(self)
 
     def export_geometry_pdf(self) -> None:
-        context = self._design_export_context()
-        if context is not None:
-            self._run_export(export_geometry_pdf, context, self._geometry)
+        project_export_workflow.export_geometry_pdf(self)
 
     def export_geometry_dxf(self) -> None:
-        context = self._design_export_context()
-        if context is not None:
-            self._run_export(export_geometry_dxf, context, self._geometry)
+        project_export_workflow.export_geometry_dxf(self)
 
     def export_nec_deck(self) -> None:
-        data = self._current_nec_deck()
-        if data is None:
-            return
-        project, design, text = data
-        context = ExportContext(
-            parent=self,
-            translator=self._translator,
-            project=project,
-            design=design,
-            display_units=DisplayUnits(self._unit_system, self._length_policy),
-        )
-        self._run_export(save_nec_deck, context, text)
+        project_export_workflow.export_nec_deck(self)
 
     def _current_nec_deck(self) -> tuple[Project, DesignVariant, str] | None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return None
-        try:
-            project = self._apply_fields() if self._form_dirty else self._project
-            design = project.design_by_id(self._design_id)
-            spec = self._apply_sweep_override(design, self._base_simulation_spec(design))
-            spec = self._with_project_chain(design.parameters, spec)
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return None
-        solver_metadata = None
-        if self._solver is not None:
-            try:
-                solver_metadata = self._solver.version()
-            except Exception:
-                solver_metadata = None
-        if self._nec_deck_exporter is None:
-            self._show_error(
-                self._translator.t(
-                    "error.export",
-                    message="NEC deck export is not configured",
-                )
-            )
-            return None
-        return (
-            project,
-            design,
-            self._nec_deck_exporter(
-                project,
-                replace(design, antenna=self._simulation_model(design))
-                if isinstance(design.parameters, CobwebParameters)
-                else design,
-                spec,
-                solver_metadata,
-            ),
-        )
+        return project_export_workflow._current_nec_deck(self)
 
     def copy_nec_deck(self) -> None:
-        data = self._current_nec_deck()
-        if data is None:
-            return
-        _project, _design, text = data
-        QApplication.clipboard().setText(text)
-        self._last_status_key = "status.copied"
-        self._update_status_text()
+        project_export_workflow.copy_nec_deck(self)
 
     def _unique_variant_name(self, base: str) -> str:
         if self._project is None:

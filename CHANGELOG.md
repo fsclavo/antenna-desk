@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window import/export workflow extraction and coverage (2026-12-28).**
+  Moved `import_vna_data`, `import_vna_paths`, `import_nec_deck`, and
+  `import_mmana_file` into `ui/project_import_workflow.py` (134 lines), and
+  moved `_current_export_data`, `_design_export_context`,
+  `_result_export_context`, `_run_export`, the result/design/geometry/report/
+  NEC export handlers, `_current_nec_deck`, and `copy_nec_deck` into
+  `ui/project_export_workflow.py` (240 lines); `MainWindow` keeps thin
+  wrappers and injects import services so existing test monkeypatches keep
+  working. `ui/main_window.py` drops from 6,232 to 6,017 lines. Added 18
+  tests in `tests/ui/test_project_import_export_workflow.py` covering
+  missing-project/cancel paths, import failures and warnings, export
+  failures, and NEC-deck solver/exporter errors; both new modules reached
+  100% branch coverage. Full solver-required branch-coverage gate: 7,198
+  passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total 91.77%
+  (domain 94.45%, reporting 95.95%, UI 89.99%, critical `main_window.py`
+  78.71% against its 76.20% floor). Internal UI refactor plus test-only
+  coverage; no behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
 - **Project variant/template workflow coverage (2026-12-28).** Added 13 tests in
   `tests/ui/test_project_variants_workflow.py` covering missing-project, save
   prompt, catalog cancel/empty/unknown selection, selection and apply failures,
