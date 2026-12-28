@@ -8,7 +8,7 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 from uuid import UUID
 
 from PySide6.QtCore import QTimer
@@ -116,7 +116,6 @@ from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
     AntennaDesignParameters,
-    template_load_ids,
     with_primary_dimension,
 )
 from ..domain.antennas.dimensions import managed_dimensions
@@ -135,12 +134,10 @@ from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.folded_dipole import FoldedDipoleParameters
 from ..domain.antennas.hexbeam import HexbeamParameters
-from ..domain.antennas.inverted_l import InvertedLParameters
 from ..domain.antennas.inverted_v import InvertedVParameters
 from ..domain.antennas.j_pole import JPoleParameters
-from ..domain.antennas.load import LumpedLoad, ParallelLoad
+from ..domain.antennas.load import LumpedLoad
 from ..domain.antennas.loop import LoopParameters
-from ..domain.antennas.magnetic_loop import MagneticLoopParameters
 from ..domain.antennas.matching_network import (
     MatchingNetwork,
     MatchingNetworkPosition,
@@ -155,7 +152,6 @@ from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.ringo import RingoParameters
-from ..domain.antennas.scv import ScvParameters
 from ..domain.antennas.stacked_yagi import (
     StackedYagiFeedMode,
     StackedYagiParameters,
@@ -189,7 +185,6 @@ from ..domain.design.comparison import (
     native_height_m,
 )
 from ..domain.design.estimators import supports_estimation
-from ..domain.design.feed_connection import feed_connection_detail
 from ..domain.design.frequency_scale import (
     UnsupportedFrequencyScaleError,
     scaled_to_frequency,
@@ -204,7 +199,6 @@ from ..domain.design.preflight import PreflightAction, PreflightReport
 from ..domain.measurement import Measurement
 from ..domain.optimization.registry import optimizer_availability
 from ..domain.optimization.summary import OptimizationMode
-from ..domain.projects.installation import InstallationSupport
 from ..domain.projects.project import DesignProvenance, DesignVariant, Project
 from ..domain.simulation.band_result import BandAnalysisResult, BandResult
 from ..domain.simulation.bands import (
@@ -219,9 +213,11 @@ from ..domain.simulation.run import SimulationRun
 from ..domain.simulation.solver import SolverMetadata
 from ..domain.simulation.spec import SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
-from ..reporting.design_summary import installation_profile_rows
 from . import (
     analysis_tools_workflow,
+    configuration_workflow,
+    construction_workflow,
+    design_editing_workflow,
     project_export_workflow,
     project_import_workflow,
     project_open_workflow,
@@ -240,7 +236,6 @@ from .dialogs.band_analysis_dialog import BandAnalysisDialog
 from .dialogs.bom_costs_dialog import BomCostsDialog
 from .dialogs.comparison_dialog import ComparisonDialog
 from .dialogs.component_calculator_dialog import (
-    CalculatorSeed,
     ComponentCalculatorDialog,
 )
 from .dialogs.construction_dialog import ConstructionDialog
@@ -2440,185 +2435,49 @@ class MainWindow(QMainWindow):
         self._refresh_feed_matching_summary()
 
     def show_component_calculators(self) -> None:
-        seed = CalculatorSeed()
-        if self._project is not None and self._design_id is not None:
-            design = self._project.design_by_id(self._design_id)
-            loads = design.antenna.loads
-            if loads:
-                load = loads[0]
-                seed = CalculatorSeed(
-                    tab=("trap" if isinstance(load, ParallelLoad) else "coil"),
-                    inductance_h=load.inductance_h or None,
-                    capacitance_f=load.capacitance_f or None,
-                    frequency_hz=design.parameters.frequency_hz,
-                )
-        dialog = ComponentCalculatorDialog(
-            self._translator,
-            self._unit_system,
-            seed=seed,
-            parent=self,
+        configuration_workflow.show_component_calculators(
+            self,
+            dialog_service=ComponentCalculatorDialog,
         )
-        dialog.exec()
 
     @history_action("history.feed_line")
     def show_materials_reference(self) -> None:
-        dialog = MaterialsReferenceDialog(
-            self._translator,
-            feed_line=self._feed_line,
-            can_apply=self._project is not None,
-            parent=self,
+        configuration_workflow.show_materials_reference(
+            self,
+            dialog_service=MaterialsReferenceDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        feed_line = dialog.result_feed_line()
-        if feed_line is None:
-            return
-        self._feed_line = feed_line
-        if self._project is not None:
-            self._project = self._project.with_feed_line(
-                feed_line,
-                updated_at=utc_now(),
-            )
-            self._mark_project_dirty()
-            self._update_title()
-        self._refresh_feed_matching_summary()
 
     def show_feed_chain_budget(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        design = self._project.design_by_id(self._design_id)
-        result = self._simulation_results.get(self._design_id)
-        if result is None:
-            self._show_error(self._translator.t("error.no_result"))
-            return
-        dialog = FeedChainDialog(
-            self._translator,
-            self._project,
-            design,
-            result,
-            self._unit_system,
+        configuration_workflow.show_feed_chain_budget(
             self,
+            dialog_service=FeedChainDialog,
         )
-        dialog.exec()
 
     def show_feed_connection(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        design = self._project.design_by_id(self._design_id)
-        detail = feed_connection_detail(
-            design.parameters,
-            design.antenna,
-            current_balun=self._current_balun,
-            feed_line=self._feed_line,
-            balun_loss=self._balun_loss,
+        configuration_workflow.show_feed_connection(
+            self,
+            dialog_service=FeedConnectionDialog,
         )
-        FeedConnectionDialog(self._translator, detail, self).exec()
 
     def _refresh_feed_matching_summary(self) -> None:
-        parameters = None
-        detail = None
-        if self._project is not None and self._design_id is not None:
-            design = self._project.design_by_id(self._design_id)
-            parameters = design.parameters
-            detail = feed_connection_detail(
-                parameters,
-                design.antenna,
-                current_balun=self._current_balun,
-                feed_line=self._feed_line,
-                balun_loss=self._balun_loss,
-            )
-        self._endfed_form.set_project_matching_network(self._matching_network)
-        self._feed_matching_summary.set_state(
-            parameters,
-            self._matching_network,
-            self._feed_line,
-            self._balun_loss,
-            position=self._matching_network_position,
-            current_balun=self._current_balun,
-            feed_detail=detail,
-        )
+        configuration_workflow._refresh_feed_matching_summary(self)
 
     @history_action("history.installation_profile")
     def edit_installation_profile(self) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        dialog = InstallationProfileDialog(
-            self._translator,
-            self._unit_system,
-            self._project.installation_profiles,
-            self._project.active_installation_profile_id,
+        configuration_workflow.edit_installation_profile(
             self,
+            dialog_service=InstallationProfileDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        self._project = self._project.with_installation_state(
-            dialog.profiles(),
-            dialog.active_profile_id(),
-            updated_at=utc_now(),
-        )
-        self._mark_project_dirty()
-        self._refresh_installation_summary()
-        self._update_title()
-        self._update_actions()
-        self._last_status_key = "status.installation_profile"
-        self._update_status_text()
 
     @history_action("history.site_ground")
     def show_site_ground(self) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        dialog = SiteGroundDialog(
-            self._translator,
-            DisplayUnits(self._unit_system, self._length_policy),
-            self._project.site_ground,
+        configuration_workflow.show_site_ground(
             self,
+            dialog_service=SiteGroundDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        profile = dialog.profile()
-        if profile == self._project.site_ground:
-            return
-        self._project = self._project.with_site_ground(
-            profile,
-            updated_at=utc_now(),
-        )
-        self._simulation_results = {}
-        self._band_analysis_results = {}
-        self._selected_band_ids = {}
-        self._last_result = None
-        self._results.set_band_analysis(None)
-        self._results.set_result(None)
-        self._mark_project_dirty()
-        self._update_title()
-        self._update_actions()
-        self._last_status_key = "status.site_ground_updated"
-        self._update_status_text()
 
     def _refresh_installation_summary(self) -> None:
-        label = getattr(self, "_installation_label", None)
-        button = getattr(self, "_installation_edit", None)
-        if label is None or button is None:
-            return
-        profile = self._project.active_installation_profile if self._project is not None else None
-        button.setText(
-            self._translator.t("installation.edit" if profile is not None else "installation.add")
-        )
-        if profile is None:
-            label.setText(self._translator.t("installation.none"))
-            label.setToolTip(self._translator.t("installation.none_hint"))
-            return
-        rows = [
-            row
-            for row in installation_profile_rows(profile, labeler=self._translator.report)
-            if row[0] != "Profile notes"
-        ]
-        text = " · ".join(f"{name}: {value}" for name, value in rows)
-        label.setText(text)
-        label.setToolTip(f"{text}\n\n{self._translator.t('help.section.installation')}")
+        configuration_workflow._refresh_installation_summary(self)
 
     def _base_simulation_spec(self, design: DesignVariant) -> SimulationSpec:
         model = self._simulation_model(design)
@@ -3570,162 +3429,29 @@ class MainWindow(QMainWindow):
 
     @history_action("history.convert_custom")
     def convert_to_custom_wires(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        design = self._project.design_by_id(self._design_id)
-        if isinstance(design.parameters, CustomAntennaParameters):
-            return
-        try:
-            parameters = CustomAntennaParameters(
-                frequency_hz=design.parameters.frequency_hz,
-                wires=design.antenna.wires,
-                feed=design.antenna.feed,
-                ground=design.antenna.environment.ground,
-                loads=design.antenna.loads,
-                transmission_lines=design.antenna.transmission_lines,
-            )
-            updated_design = design.with_parameters(parameters)
-            self._project = self._project.with_design(updated_design, updated_at=utc_now())
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._loads = updated_design.antenna.loads
-        self._form_dirty = False
-        self._mark_project_dirty()
-        self._invalidate_design_result(self._design_id)
-        self._results.set_result(None)
-        self._results.set_design(updated_design)
-        self._set_geometry_model(updated_design)
-        self._design_stack.setCurrentWidget(self._custom_panel)
-        self._update_custom_panel(updated_design)
-        self._last_status_key = "status.design_changed"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
+        design_editing_workflow.convert_to_custom_wires(self)
 
     @history_action("history.edit_generator")
     def edit_generator(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        design = self._project.design_by_id(self._design_id)
-        parameters = design.parameters
-        if not isinstance(parameters, CustomAntennaParameters):
-            return
-        if parameters.generator_id == "inverted_v":
-            dialog: Any = InvertedVDialog(
-                self._translator,
-                self._unit_system,
-                self,
-                parameters=InvertedVParameters.from_custom_parameters(parameters),
-            )
-        elif parameters.generator_id == "inverted_l":
-            dialog = InvertedLDialog(
-                self._translator,
-                self._unit_system,
-                self,
-                parameters=InvertedLParameters.from_custom_parameters(parameters),
-            )
-        elif parameters.generator_id == "magnetic_loop":
-            dialog = MagneticLoopDialog(
-                self._translator,
-                self._unit_system,
-                self,
-                parameters=MagneticLoopParameters.from_custom_parameters(parameters),
-            )
-        elif parameters.generator_id == "ocfd":
-            dialog = OCFDDialog(
-                self._translator,
-                self._unit_system,
-                self,
-                parameters=OCFDParameters.from_custom_parameters(parameters),
-            )
-        elif parameters.generator_id == "yagi":
-            dialog = YagiDialog(
-                self._translator,
-                self._unit_system,
-                self,
-                parameters=YagiParameters.from_custom_parameters(parameters),
-            )
-        elif parameters.generator_id == "vertical":
-            dialog = VerticalDialog(
-                self._translator,
-                self._unit_system,
-                self,
-                parameters=VerticalParameters.from_custom_parameters(parameters),
-            )
-        elif parameters.generator_id in {"half_square", "bobtail_curtain"}:
-            dialog = ScvDialog(
-                self._translator,
-                self._unit_system,
-                self,
-                parameters=ScvParameters.from_custom_parameters(parameters),
-            )
-        else:
-            return
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        try:
-            updated_design = design.with_parameters(dialog.result_parameters())
-            self._project = self._project.with_design(updated_design, updated_at=utc_now())
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._loads = updated_design.antenna.loads
-        self._form_dirty = False
-        self._mark_project_dirty()
-        self._invalidate_design_result(self._design_id)
-        self._results.set_result(None)
-        self._results.set_design(updated_design)
-        self._set_geometry_model(updated_design)
-        self._design_stack.setCurrentWidget(self._custom_panel)
-        self._update_custom_panel(updated_design)
-        self._auto_select_view(updated_design)
-        self._last_status_key = "status.design_changed"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
+        design_editing_workflow.edit_generator(
+            self,
+            dialog_services={
+                "inverted_v": InvertedVDialog,
+                "inverted_l": InvertedLDialog,
+                "magnetic_loop": MagneticLoopDialog,
+                "ocfd": OCFDDialog,
+                "yagi": YagiDialog,
+                "vertical": VerticalDialog,
+                "scv": ScvDialog,
+            },
+        )
 
     @history_action("history.edit_custom")
     def edit_custom_wires(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        design = self._project.design_by_id(self._design_id)
-        if not isinstance(design.parameters, CustomAntennaParameters):
-            self._show_error(self._translator.t("error.not_custom"))
-            return
-        dialog = CustomAntennaDialog(
-            self._translator,
-            self._unit_system,
-            design.parameters,
+        design_editing_workflow.edit_custom_wires(
             self,
+            dialog_service=CustomAntennaDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        try:
-            updated_design = design.with_parameters(dialog.result_parameters())
-            self._project = self._project.with_design(updated_design, updated_at=utc_now())
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._loads = updated_design.antenna.loads
-        self._form_dirty = False
-        self._mark_project_dirty()
-        self._invalidate_design_result(self._design_id)
-        self._results.set_result(None)
-        self._results.set_design(updated_design)
-        self._set_geometry_model(updated_design)
-        self._update_custom_panel(updated_design)
-        self._update_title()
-        self._update_actions()
 
     @history_action("history.change_template")
     def change_template(self) -> None:
@@ -3735,54 +3461,16 @@ class MainWindow(QMainWindow):
         )
 
     def show_reference_library(self) -> None:
-        if not self._maybe_save_changes():
-            return
-        dialog = ReferenceLibraryDialog(self._translator, self)
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        reference = dialog.selected_reference()
-        if reference is None:
-            return
-        try:
-            band_default = default_band_plan(reference.parameters)
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        created = self._create_project_from_parameters(
-            reference.parameters,
-            default_name=self._translator.t(reference.project_name_key),
-            band_plan=band_default.plan,
-            description=self._translator.t(
-                "reference.library.project_description",
-                published=self._translator.t(reference.published_key),
-            ),
+        design_editing_workflow.show_reference_library(
+            self,
+            dialog_service=ReferenceLibraryDialog,
         )
-        if not created:
-            return
-        self._last_status_key = "status.reference_opened"
-        self._update_status_text()
-        if dialog.simulate_after_open() and self._solver is not None:
-            self.simulate()
 
     def show_antenna_advisor(self) -> None:
-        if not self._maybe_save_changes():
-            return
-        profile = self._project.active_installation_profile if self._project is not None else None
-        dialog = AntennaAdvisorDialog(
-            self._translator,
-            self._unit_system,
-            initial_height_m=(profile.available_height_m if profile is not None else None),
-            initial_width_m=(profile.available_width_m if profile is not None else None),
-            portable=(profile is not None and profile.support is InstallationSupport.PORTABLE),
-            parent=self,
+        design_editing_workflow.show_antenna_advisor(
+            self,
+            dialog_service=AntennaAdvisorDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        selected = dialog.selected_catalog_key()
-        if selected is not None:
-            self.new_antenna_from_key(selected)
 
     def _catalog_context(self) -> CatalogContext:
         return project_variants_workflow._catalog_context(self)
@@ -4595,245 +4283,53 @@ class MainWindow(QMainWindow):
 
     @history_action("history.loads")
     def edit_loads(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        dialog = LoadsDialog(
-            self._translator,
-            self._unit_system,
-            {wire.id: wire.length_m for wire in design.antenna.wires},
-            design.antenna.loads,
+        construction_workflow.edit_loads(
             self,
-            protected_load_ids=template_load_ids(design.parameters),
+            dialog_service=LoadsDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        self._loads = dialog.loads()
-        self._form_dirty = True
-        self._mark_project_dirty()
-        self.apply_design()
-        self._last_status_key = "status.design_changed"
-        self._update_status_text()
 
     @history_action("history.transmission_lines")
     def edit_transmission_lines(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        dialog = TransmissionLinesDialog(
-            self._translator,
-            self._unit_system,
-            {wire.id: wire for wire in design.antenna.wires},
-            design.antenna.transmission_lines,
+        construction_workflow.edit_transmission_lines(
             self,
+            dialog_service=TransmissionLinesDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        self._transmission_lines = dialog.transmission_lines()
-        self._form_dirty = True
-        self._mark_project_dirty()
-        self.apply_design()
-        self._last_status_key = "status.design_changed"
-        self._update_status_text()
 
     def _preflight_report_for_current_design(self) -> PreflightReport | None:
-        if self._preflight_runner is None:
-            return None
-        if self._project is None or self._design_id is None:
-            return None
-        design = self._project.design_by_id(self._design_id)
-        spec = self._with_project_chain(
-            design.parameters,
-            self._base_simulation_spec(design),
-        )
-        return self._preflight_runner(
-            self._project,
-            design,
-            spec,
-            result=self._simulation_results.get(self._design_id),
-        )
+        return construction_workflow._preflight_report_for_current_design(self)
 
     def show_preflight(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        report = self._preflight_report_for_current_design()
-        if report is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        dialog = PreflightDialog(self._translator, report, self)
-        dialog.exec()
-        action = dialog.selected_action
-        if action is not None:
-            self._handle_preflight_action(action)
+        construction_workflow.show_preflight(
+            self,
+            dialog_service=PreflightDialog,
+        )
 
     def _handle_preflight_action(self, action: PreflightAction) -> None:
-        if action is PreflightAction.EDIT_LOADS:
-            self.edit_loads()
-            return
-        if action is PreflightAction.EDIT_LINES:
-            self.edit_transmission_lines()
-            return
-        if action is PreflightAction.EDIT_SUPPORTS:
-            self.edit_installation_profile()
-            return
-        if action is PreflightAction.EDIT_CONSTRUCTION:
-            self.edit_construction_record()
-            return
-        if action is PreflightAction.RUN_SIMULATION:
-            self.simulate()
-            return
-        if action is PreflightAction.NONE:
-            return
-        if action is PreflightAction.EDIT_GEOMETRY:
-            design = (
-                self._project.design_by_id(self._design_id)
-                if self._project is not None and self._design_id is not None
-                else None
-            )
-            if design is not None and isinstance(design.parameters, CustomAntennaParameters):
-                self.edit_custom_wires()
-                return
-        self._design_panel.setFocus()
-        current = self._design_stack.currentWidget()
-        if current is not None:
-            current.setFocus()
+        construction_workflow._handle_preflight_action(
+            self,
+            action,
+            custom_parameters_type=CustomAntennaParameters,
+        )
 
     @history_action("history.construction_record")
     def edit_construction_record(self) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        dialog = ConstructionRecordDialog(
-            self._translator,
-            self._unit_system,
-            self._project.construction_record,
+        construction_workflow.edit_construction_record(
             self,
+            dialog_service=ConstructionRecordDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        self._project = self._project.with_construction_record(
-            dialog.record(),
-            updated_at=utc_now(),
-        )
-        self._mark_project_dirty()
-        self._last_status_key = "status.construction_record"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
 
     @history_action("history.bom_costs")
     def edit_bom_costs(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        dialog = BomCostsDialog(
-            self._translator,
-            self._project,
-            design,
+        construction_workflow.edit_bom_costs(
             self,
+            dialog_service=BomCostsDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        record = dialog.result_bom_costs()
-        if record == self._project.bom_costs:
-            return
-        self._project = self._project.with_bom_costs(
-            record,
-            updated_at=utc_now(),
-        )
-        self._mark_project_dirty()
-        self._last_status_key = "status.bom_costs_saved"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
 
     def show_construction_sheet(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        result = self._simulation_results.get(self._design_id)
-        try:
-            figure_image = self._geometry.construction_image()
-            auxiliary_image = self._geometry.auxiliary_image()
-            isometric_image = self._geometry.three_d_image()
-            auxiliary_kind = self._geometry.auxiliary_view_kind()
-        except OSError:
-            figure_image = None
-            auxiliary_image = None
-            isometric_image = None
-            auxiliary_kind = None
-        try:
-            figure_svg = self._geometry.construction_svg()
-            auxiliary_svg = self._geometry.auxiliary_svg()
-            isometric_svg = self._geometry.three_d_svg()
-        except OSError:
-            figure_svg = None
-            auxiliary_svg = None
-            isometric_svg = None
-        dialog = ConstructionDialog(
-            self._translator,
-            self._project,
-            design,
-            result,
+        construction_workflow.show_construction_sheet(
             self,
-            figure_image=figure_image,
-            auxiliary_image=auxiliary_image,
-            isometric_image=isometric_image,
-            figure_svg=figure_svg,
-            auxiliary_svg=auxiliary_svg,
-            isometric_svg=isometric_svg,
-            auxiliary_kind=auxiliary_kind,
-            preflight=self._preflight_report_for_current_design(),
-            display_units=DisplayUnits(self._unit_system, self._length_policy),
+            dialog_service=ConstructionDialog,
         )
-        dialog.exec()
-        self._workflow_construction_viewed.add(self._design_id)
-        self._update_workflow_ui()
 
     def compare_variants(self) -> None:
         if self._project is None or len(self._project.designs) < 2:

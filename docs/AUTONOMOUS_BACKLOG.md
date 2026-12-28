@@ -10354,7 +10354,55 @@ empty-selection, apply-failure, and comparison-selection branches;
 `7,209 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
 91.91% (domain 94.45%, reporting 95.95%, UI 90.23%, critical `main_window.py`
 79.77% against the 76.20% floor). Internal UI refactor plus test-only coverage.
-Next main-window slice: geometry/result actions and remaining dialog handlers.
+
+**2026-12-28 main-window design-editing workflow extraction and coverage:**
+moved `convert_to_custom_wires`, `edit_generator`, `edit_custom_wires`,
+`show_reference_library`, and `show_antenna_advisor` into
+`ui/design_editing_workflow.py` (255 lines); wrappers retain history decorators
+and inject dialog services so existing monkeypatches keep working.
+`main_window.py` drops from 5,698 to 5,524 lines. Added 4 tests in
+`tests/ui/test_design_editing_workflow.py` covering missing-project,
+custom-conversion failure, custom edit cancel/error/success, reference library
+cancel/no-selection/band-plan failure/create failure, and advisor
+cancel/rejected/no-selection branches; `design_editing_workflow.py` reached
+100% branch coverage. Final full gate: `7,213 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 91.98% (domain 94.45%,
+reporting 95.95%, UI 90.34%, critical `main_window.py` 80.21% against the
+76.20% floor). Internal UI refactor plus test-only coverage. Next main-window
+slice: configuration/construction dialog handlers or simulation/result actions.
+
+**2026-12-28 main-window configuration workflow extraction and coverage:**
+moved component calculators, materials reference, feed-chain budget,
+feed-connection detail, feed-matching summary refresh, installation-profile
+editor, site-ground dialog, and installation-summary refresh into
+`ui/configuration_workflow.py` (237 lines); wrappers retain history decorators
+and inject dialog classes for monkeypatch compatibility. `main_window.py` drops
+from 5,524 to 5,386 lines. Added 7 tests in
+`tests/ui/test_configuration_workflow.py` covering calculator seeding,
+materials acceptance without feed line/project, feed-chain errors and success,
+feed-connection/installation/site-ground missing-project paths, cancel/unchanged
+branches, and missing installation widgets; `configuration_workflow.py` reached
+100% branch coverage. Final full gate: `7,220 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 92.02% (domain 94.45%,
+reporting 95.95%, UI 90.41%, critical `main_window.py` 80.50% against the
+76.20% floor). Internal UI refactor plus test-only coverage. Next main-window
+slice: construction/preflight dialog handlers or simulation/result actions.
+
+**2026-12-28 main-window construction workflow extraction and coverage:**
+moved loads and transmission-line editors, preflight report/dialog/action
+dispatch, as-built construction record, BOM costs, and construction sheet into
+`ui/construction_workflow.py` (297 lines); wrappers retain history decorators
+and inject dialog classes for monkeypatch compatibility (including the preflight
+custom-parameters type). `main_window.py` drops from 5,386 to 5,190 lines. Added
+5 tests in `tests/ui/test_construction_workflow.py` covering loads/lines
+missing-project/form-dirty/cancel paths, preflight report/dialog errors,
+preflight action NONE/unknown/current-widget fallback, construction/BOM cancel
+paths, and geometry OSError fallbacks; `construction_workflow.py` reached 100%
+branch coverage. Final full gate: `7,225 passed, 1 skipped`, 246 solver-marked
+tests, 63 floors, total coverage 92.10% (domain 94.45%, reporting 95.95%, UI
+90.56%, critical `main_window.py` 81.32% against the 76.20% floor). Internal UI
+refactor plus test-only coverage. Next main-window slice: simulation/result
+actions or comparison/optimization dialog handlers.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

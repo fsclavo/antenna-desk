@@ -9,6 +9,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window construction workflow extraction and coverage (2026-12-28).**
+  Moved `edit_loads`, `edit_transmission_lines`,
+  `_preflight_report_for_current_design`, `show_preflight`,
+  `_handle_preflight_action`, `edit_construction_record`, `edit_bom_costs`,
+  and `show_construction_sheet` into `ui/construction_workflow.py` (297
+  lines); `MainWindow` keeps thin wrappers with the same history decorators
+  and injects dialog classes so existing test monkeypatches keep working.
+  `ui/main_window.py` drops from 5,386 to 5,190 lines. Added 5 tests in
+  `tests/ui/test_construction_workflow.py` covering loads/lines
+  missing-project/form-dirty/cancel paths, preflight report/dialog errors,
+  preflight action NONE/unknown/current-widget fallback, construction/BOM
+  cancel paths, and geometry OSError fallbacks;
+  `construction_workflow.py` reached 100% branch coverage. Full
+  solver-required branch-coverage gate: 7,225 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 92.10% (domain 94.45%, reporting
+  95.95%, UI 90.56%, critical `main_window.py` 81.32% against its 76.20%
+  floor). Internal UI refactor plus test-only coverage; no behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference
+  change.
+- **Main-window configuration workflow extraction and coverage (2026-12-28).**
+  Moved `show_component_calculators`, `show_materials_reference`,
+  `show_feed_chain_budget`, `show_feed_connection`,
+  `_refresh_feed_matching_summary`, `edit_installation_profile`,
+  `show_site_ground`, and `_refresh_installation_summary` into
+  `ui/configuration_workflow.py` (237 lines); `MainWindow` keeps thin
+  wrappers with the same history decorators and injects dialog classes so
+  existing test monkeypatches keep working. `ui/main_window.py` drops from
+  5,524 to 5,386 lines. Added 7 tests in
+  `tests/ui/test_configuration_workflow.py` covering calculator seeding,
+  materials acceptance without feed line/project, feed-chain errors and
+  success, feed-connection/installation/site-ground missing-project paths,
+  cancel/unchanged branches, and missing installation widgets;
+  `configuration_workflow.py` reached 100% branch coverage. Full
+  solver-required branch-coverage gate: 7,220 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 92.02% (domain 94.45%, reporting
+  95.95%, UI 90.41%, critical `main_window.py` 80.50% against its 76.20%
+  floor). Internal UI refactor plus test-only coverage; no behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference
+  change.
+- **Main-window design-editing workflow extraction and coverage (2026-12-28).**
+  Moved `convert_to_custom_wires`, `edit_generator`, `edit_custom_wires`,
+  `show_reference_library`, and `show_antenna_advisor` into
+  `ui/design_editing_workflow.py` (255 lines); `MainWindow` keeps thin
+  wrappers with the same history decorators and injects dialog services so
+  existing test monkeypatches keep working. `ui/main_window.py` drops from
+  5,698 to 5,524 lines. Added 4 tests in
+  `tests/ui/test_design_editing_workflow.py` covering missing-project,
+  custom-conversion failure, custom edit cancel/error/success, reference
+  library cancel/no-selection/band-plan failure/create failure, and advisor
+  cancel/rejected/no-selection branches; `design_editing_workflow.py` reached
+  100% branch coverage. Full solver-required branch-coverage gate: 7,213
+  passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total 91.98%
+  (domain 94.45%, reporting 95.95%, UI 90.34%, critical `main_window.py`
+  80.21% against its 76.20% floor). Internal UI refactor plus test-only
+  coverage; no behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
 - **Main-window analysis-tools workflow extraction and coverage (2026-12-28).**
   Moved `edit_measurement_sessions`, `edit_project_journal`,
   `compare_measurements`, `tolerance_robustness`, `parameter_sweep`,
