@@ -10404,6 +10404,22 @@ tests, 63 floors, total coverage 92.10% (domain 94.45%, reporting 95.95%, UI
 refactor plus test-only coverage. Next main-window slice: simulation/result
 actions or comparison/optimization dialog handlers.
 
+**2026-12-28 main-window comparison workflow extraction and coverage:**
+moved `compare_variants`, `_default_comparison_basis`,
+`_build_comparison_runs`, `_start_comparison`, `_on_comparison_progress`,
+`_on_comparison_finished`, `_on_comparison_failed`, and
+`_cancel_comparison_if_running` into `ui/comparison_workflow.py` (241 lines);
+wrappers retain dialog-service injection. `main_window.py` drops from 5,190 to
+5,028 lines. Added 6 tests in `tests/ui/test_comparison_workflow.py` covering
+two-design gating/signal wiring, missing-project basis/runs errors, frequency
+fallback, start-comparison guards/worker start, progress/finish/failure
+callbacks, and cancel-if-running paths; `comparison_workflow.py` reached 100%
+branch coverage. Final full gate: `7,231 passed, 1 skipped`, 246 solver-marked
+tests, 63 floors, total coverage 92.20% (domain 94.45%, reporting 95.95%, UI
+90.73%, critical `main_window.py` 82.79% against the 76.20% floor). Internal UI
+refactor plus test-only coverage. Next main-window slice: simulation/result
+actions or optimization dialog handlers.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

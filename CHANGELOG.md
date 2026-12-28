@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window comparison workflow extraction and coverage (2026-12-28).**
+  Moved `compare_variants`, `_default_comparison_basis`,
+  `_build_comparison_runs`, `_start_comparison`,
+  `_on_comparison_progress`, `_on_comparison_finished`,
+  `_on_comparison_failed`, and `_cancel_comparison_if_running` into
+  `ui/comparison_workflow.py` (241 lines); `MainWindow` keeps thin wrappers
+  and injects `ComparisonDialog` so existing test monkeypatches keep
+  working. `ui/main_window.py` drops from 5,190 to 5,028 lines. Added 6
+  tests in `tests/ui/test_comparison_workflow.py` covering two-design
+  gating/dialog signal wiring, missing-project basis/runs errors, frequency
+  fallback, start-comparison guards/worker start, progress/finish/failure
+  callbacks, and cancel-if-running paths; `comparison_workflow.py` reached
+  100% branch coverage. Full solver-required branch-coverage gate: 7,231
+  passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total 92.20%
+  (domain 94.45%, reporting 95.95%, UI 90.73%, critical `main_window.py`
+  82.79% against its 76.20% floor). Internal UI refactor plus test-only
+  coverage; no behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
 - **Main-window construction workflow extraction and coverage (2026-12-28).**
   Moved `edit_loads`, `edit_transmission_lines`,
   `_preflight_report_for_current_design`, `show_preflight`,
