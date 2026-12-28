@@ -10291,6 +10291,19 @@ recent-open cancel branch, restore-missing status branch, and autosave
 finished/error paths, then continue with variant/template and remaining
 dialog-action groups.
 
+**2026-12-28 project recovery workflow tests:** added three tests to
+`tests/ui/test_project_workflows.py` covering cancel-before-open recent
+actions, restore-missing status updates, autosave form/save failures and
+finished retry state, disabled-recovery clearing, and fallback-to-last-recent
+startup preference. `project_recovery_workflow.py` reached 100% branch
+coverage; `project_open_workflow.py` is 99.15% and `project_save_workflow.py`
+99.35%. Final full gate: `7,167 passed, 1 skipped`, 246 solver-marked tests,
+63 floors, total coverage 91.61% (domain 94.45%, reporting 95.95%, UI 89.72%,
+critical `main_window.py` 77.81% against the 76.20% floor). Test-only change.
+Next main-window slice: extract variant/template handlers (`new_variant`,
+`rename_variant`, `delete_variant`, `change_template`, `new_antenna_from_key`,
+and `new_antenna`).
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

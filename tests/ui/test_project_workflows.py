@@ -551,3 +551,100 @@ def test_ask_oversized_project_choices_and_compact_session(
     finally:
         window._session = original_session
         window._dirty = False
+
+
+def test_recent_project_cancel_and_restore_status_branches(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opened: list[Path] = []
+    monkeypatch.setattr(
+        type(window._recent_actions),
+        "open",
+        lambda self, path: opened.append(path) or True,
+    )
+    with monkeypatch.context() as patch:
+        patch.setattr(window, "_maybe_save_changes", lambda: False)
+        window.open_recent_project("cancelled.antennadesk")
+    assert opened == []
+
+    monkeypatch.setattr(
+        type(window._recent_actions),
+        "restore_last",
+        lambda self, **kwargs: "status.recent_missing",
+    )
+    window._restore_last_project()
+    assert window._last_status_key == "status.recent_missing"
+
+
+def test_autosave_failure_and_retry_paths(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_recovery = window._recovery
+    try:
+        window._recovery = SimpleNamespace(clear=lambda: None)  # type: ignore[assignment]
+        window._autosave_enabled = True
+        window._design_dirty = True
+        window._autosave_pending = True
+        window._form_dirty = True
+
+        def fail_apply() -> object:
+            raise ValueError("invalid form")
+
+        monkeypatch.setattr(window, "_apply_fields", fail_apply)
+        assert window._autosave_now() is False
+        window._form_dirty = False
+
+        monkeypatch.setattr(
+            window._recovery_controller,
+            "save_async",
+            lambda *args, **kwargs: False,
+        )
+        assert window._autosave_now() is False
+
+        window._autosave_pending = False
+        window._on_autosave_finished(False)
+        assert window._autosave_pending is True
+        window._on_autosave_finished(True)
+        assert window._autosave_pending is True
+    finally:
+        window._recovery = original_recovery
+        window._autosave_enabled = False
+        window._design_dirty = False
+        window._autosave_pending = False
+        window._form_dirty = False
+
+
+def test_startup_recovery_clears_disabled_recovery_and_restores_recent(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cleared: list[bool] = []
+    original_project = window._project
+    original_recovery = window._recovery
+    original_preference = window._restore_last_project_preference
+    try:
+        window._project = None
+        window._recovery = SimpleNamespace(clear=lambda: cleared.append(True))  # type: ignore[assignment]
+        window._autosave_enabled = False
+        window._restore_last_project_preference = False
+        window._startup_recovery()
+        assert cleared == [True]
+        assert window._project is None
+
+        restored: list[bool] = []
+        window._recovery = None
+        window._restore_last_project_preference = True
+        monkeypatch.setattr(
+            window,
+            "_restore_last_project",
+            lambda: restored.append(True),
+        )
+        window._startup_recovery()
+        assert restored == [True]
+    finally:
+        window._project = original_project
+        window._recovery = original_recovery
+        window._restore_last_project_preference = original_preference
+        window._dirty = False

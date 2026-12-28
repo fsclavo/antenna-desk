@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Project recovery workflow coverage (2026-12-28).** Added three tests to
+  `tests/ui/test_project_workflows.py` covering cancel-before-open recent
+  actions, restore-missing status updates, autosave form/save failures and
+  finished retry state, disabled-recovery clearing, and fallback-to-last-recent
+  startup preference. `project_recovery_workflow.py` reached 100% branch
+  coverage; `project_open_workflow.py` is 99.15% and `project_save_workflow.py`
+  99.35%. Full solver-required branch-coverage gate: 7,167 passed, 1 skipped,
+  246 solver-marked tests, 63/63 floors, total 91.61% (domain 94.45%,
+  reporting 95.95%, UI 89.72%, critical `main_window.py` 77.81% against its
+  76.20% floor). Test-only change; no behavior, schema, container, solver,
+  report-format, dependency, or numerical-reference change.
 - **Main-window recovery/recent workflow extraction (2026-12-28).** Moved six
   recent-project, autosave, and startup-recovery methods
   (`open_recent_project`, `remove_recent_project`, `_restore_last_project`,
