@@ -10278,6 +10278,19 @@ reporting 95.95%, UI 89.69%, critical `main_window.py` 77.70% against the
 76.20% floor). Test-only change. Next main-window slice: extract
 autosave/recovery/recent actions.
 
+**2026-12-28 main-window recovery/recent workflow extraction:** moved
+`open_recent_project`, `remove_recent_project`, `_restore_last_project`,
+`_autosave_now`, `_on_autosave_finished`, and `_startup_recovery` to
+`ui/project_recovery_workflow.py` (86 lines); `MainWindow` keeps thin wrappers
+and callbacks. `main_window.py` drops from 6,513 to 6,466 lines. The 119
+recovery/recent/project/preferences tests pass. Final full gate: `7,164 passed,
+1 skipped`, 246 solver-marked tests, 63 floors, total coverage 91.59% (domain
+94.45%, reporting 95.95%, UI 89.69%, critical `main_window.py` 77.81% against
+the 76.20% floor). The new module is at 74.29% coverage; next add tests for its
+recent-open cancel branch, restore-missing status branch, and autosave
+finished/error paths, then continue with variant/template and remaining
+dialog-action groups.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

@@ -234,7 +234,11 @@ from ..domain.simulation.solver import SolverMetadata
 from ..domain.simulation.spec import SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
 from ..reporting.design_summary import installation_profile_rows
-from . import project_open_workflow, project_save_workflow
+from . import (
+    project_open_workflow,
+    project_recovery_workflow,
+    project_save_workflow,
+)
 from .catalog import CatalogContext, change_template_selection, new_antenna_selection
 from .design_forms import FormBinding, FormPanel
 from .dialogs.antenna_advisor_dialog import AntennaAdvisorDialog
@@ -4355,73 +4359,22 @@ class MainWindow(QMainWindow):
         project_open_workflow.open_project(self)
 
     def open_recent_project(self, path: str) -> None:
-        if not self._maybe_save_changes():
-            return
-        self._recent_actions.open(Path(path))
+        project_recovery_workflow.open_recent_project(self, path)
 
     def remove_recent_project(self, path: str) -> None:
-        self._recent_actions.remove(Path(path))
-        self._last_status_key = "status.recent_removed"
-        self._update_status_text()
+        project_recovery_workflow.remove_recent_project(self, path)
 
     def _restore_last_project(self) -> None:
-        status_key = self._recent_actions.restore_last(
-            has_project=self._project is not None,
-        )
-        if status_key is not None:
-            self._last_status_key = status_key
-            self._update_status_text()
+        project_recovery_workflow._restore_last_project(self)
 
     def _autosave_now(self) -> bool:
-        if (
-            not self._autosave_enabled
-            or not self._recovery_controller.available
-            or self._project is None
-            or not self._design_dirty
-            or not self._autosave_pending
-            or self._simulating
-            or self._saving
-        ):
-            return False
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception:
-                return False
-        if not self._recovery_controller.save_async(
-            self._project,
-            self._current_path,
-            dirty=True,
-            on_finished=self._on_autosave_finished,
-        ):
-            return False
-        self._autosave_pending = False
-        return True
+        return project_recovery_workflow._autosave_now(self)
 
     def _on_autosave_finished(self, success: bool) -> None:
-        if not success and self._design_dirty:
-            self._autosave_pending = True
+        project_recovery_workflow._on_autosave_finished(self, success)
 
     def _startup_recovery(self) -> None:
-        if self._project is not None:
-            return
-        if self._recovery is not None and self._autosave_enabled:
-            snapshot = self._recovery_controller.load()
-            if snapshot is not None:
-                decision = self._recovery_controller.offer(snapshot)
-                if decision.restore:
-                    self._set_project(
-                        snapshot.project,
-                        snapshot.project.designs[0].id,
-                        path=decision.path,
-                        dirty=True,
-                    )
-                    self._last_status_key = "status.recovered"
-                    self._update_status_text()
-        elif self._recovery is not None:
-            self._recovery_controller.clear()
-        if self._project is None and self._restore_last_project_preference:
-            self._restore_last_project()
+        project_recovery_workflow._startup_recovery(self)
 
     def open_example(self, kind: str) -> None:
         if not self._maybe_save_changes():
