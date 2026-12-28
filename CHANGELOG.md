@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Project variant/template workflow coverage (2026-12-28).** Added 13 tests in
+  `tests/ui/test_project_variants_workflow.py` covering missing-project, save
+  prompt, catalog cancel/empty/unknown selection, selection and apply failures,
+  declined confirmation, stacked/dual Yagi material preservation, and
+  variant create/rename/delete validation and cancel paths.
+  `project_variants_workflow.py` reached 100% branch coverage. Full
+  solver-required branch-coverage gate: 7,180 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 91.69% (domain 94.45%, reporting
+  95.95%, UI 89.86%, critical `main_window.py` 78.26% against its 76.20%
+  floor). Test-only change; no behavior, schema, container, solver,
+  report-format, dependency, or numerical-reference change.
 - **Main-window variant/template workflow extraction (2026-12-28).** Moved
   `change_template`, `_catalog_context`, `new_antenna_from_key`, `new_antenna`,
   `new_variant`, `rename_variant`, and `delete_variant` into

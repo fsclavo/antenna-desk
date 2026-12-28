@@ -10313,9 +10313,19 @@ decorators and inject `AntennaCatalogDialog` for monkeypatch compatibility.
 template/preset/material/project/undo/advisor tests pass. Final full gate:
 `7,167 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
 91.61% (domain 94.45%, reporting 95.95%, UI 89.73%, critical `main_window.py`
-78.26% against the 76.20% floor). The new module is at 69.00% coverage; next
-add tests for cancel/duplicate/error branches in template and variant actions,
-then extract import/export and remaining dialog-action groups.
+78.26% against the 76.20% floor). The new module was at 69.00% coverage; the
+next slice added error/cancel tests and reached 100%.
+
+**2026-12-28 project variant/template workflow coverage:** added 13 tests in
+`tests/ui/test_project_variants_workflow.py` covering missing-project, save
+prompt, catalog cancel/empty/unknown selection, selection and apply failures,
+declined confirmation, stacked/dual Yagi material preservation, and variant
+create/rename/delete validation and cancel paths. `project_variants_workflow.py`
+reached 100% branch coverage. Final full gate: `7,180 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 91.69% (domain 94.45%,
+reporting 95.95%, UI 89.86%, critical `main_window.py` 78.26% against the
+76.20% floor). Test-only change. Next main-window slice: extract import/export
+and remaining dialog-action groups.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
