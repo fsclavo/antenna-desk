@@ -8,7 +8,7 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, Literal
 from uuid import UUID
 
 from PySide6.QtCore import QTimer
@@ -83,10 +83,6 @@ from ..application.simulation_specs import (
     build_typed_family_simulation_spec,
 )
 from ..application.solver_policy import solver_policy_errors
-from ..application.use_cases.add_design_variant import (
-    AddDesignVariant,
-    AddDesignVariantCommand,
-)
 from ..application.use_cases.analyze_bands import BandSimulationRequest
 from ..application.use_cases.compare_designs import (
     CompareDesignsCommand,
@@ -96,10 +92,6 @@ from ..application.use_cases.compare_designs import (
 from ..application.use_cases.create_dipole_project import (
     CreateDipoleProject,
     CreateDipoleProjectCommand,
-)
-from ..application.use_cases.delete_design_variant import (
-    DeleteDesignVariant,
-    DeleteDesignVariantCommand,
 )
 from ..application.use_cases.project_bundle import (
     BundleExportResult,
@@ -113,10 +105,6 @@ from ..application.use_cases.read_project import (
 from ..application.use_cases.record_simulation_run import (
     RecordSimulationRun,
     RecordSimulationRunCommand,
-)
-from ..application.use_cases.rename_design_variant import (
-    RenameDesignVariant,
-    RenameDesignVariantCommand,
 )
 from ..application.use_cases.update_dipole_design import (
     UpdateDipoleDesign,
@@ -161,7 +149,6 @@ from ..domain.antennas.matching_network import (
     design_pi_network,
     design_t_network,
 )
-from ..domain.antennas.material_defaults import default_material_for_template
 from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_beam import PhasedBeamParameters
@@ -238,8 +225,9 @@ from . import (
     project_open_workflow,
     project_recovery_workflow,
     project_save_workflow,
+    project_variants_workflow,
 )
-from .catalog import CatalogContext, change_template_selection, new_antenna_selection
+from .catalog import CatalogContext
 from .design_forms import FormBinding, FormPanel
 from .dialogs.antenna_advisor_dialog import AntennaAdvisorDialog
 from .dialogs.antenna_catalog_dialog import (
@@ -356,7 +344,7 @@ from .recent_projects import InMemoryRecentProjectsStore, RecentProjectsStore
 from .recovery import AutosaveRecovery
 from .recovery_actions import RecoveryController
 from .segmentation_planning import replanned_spec
-from .template_identity import catalog_key_for, label_key_for
+from .template_identity import label_key_for
 from .theme import ThemeController
 from .units import DisplayUnits, UnitSystem, length_from_m, length_unit_key
 from .widgets.beverage_form import BeverageForm
@@ -4145,97 +4133,10 @@ class MainWindow(QMainWindow):
 
     @history_action("history.change_template")
     def change_template(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if not self._maybe_save_changes():
-            return
-        design = self._project.design_by_id(self._design_id)
-        catalog = AntennaCatalogDialog(
-            self._translator,
+        project_variants_workflow.change_template(
             self,
-            initial_key=catalog_key_for(design.parameters),
+            catalog_service=AntennaCatalogDialog,
         )
-        if catalog.exec() != QDialog.DialogCode.Accepted:
-            return
-        selected = catalog.selected_key()
-        if selected is None:
-            return
-        try:
-            change = change_template_selection(self._catalog_context(), selected)
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        if change is None:
-            return
-        parameters = change.parameters
-        feed_line = change.feed_line
-        if (
-            selected == catalog_key_for(design.parameters)
-            and type(parameters) is type(design.parameters)
-            and hasattr(parameters, "material")
-            and cast(Any, parameters).material == default_material_for_template(selected)
-        ):
-            if (
-                isinstance(parameters, StackedYagiParameters)
-                and isinstance(design.parameters, StackedYagiParameters)
-            ) or (
-                isinstance(parameters, DualPolarizationYagiParameters)
-                and isinstance(design.parameters, DualPolarizationYagiParameters)
-            ):
-                parameters = replace(
-                    parameters,
-                    yagi=replace(
-                        parameters.yagi,
-                        material=design.parameters.yagi.material,
-                    ),
-                )
-            else:
-                parameters = replace(
-                    parameters,
-                    material=cast(Any, design.parameters).material,
-                )
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("dialog.change_template_title"),
-            self._translator.t("dialog.change_template_message"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return
-        try:
-            band_line = feed_line if feed_line is not None else self._feed_line
-            band_default = default_band_plan(
-                parameters,
-                high_impedance_feed_line=(
-                    band_line is not None and band_line.characteristic_impedance_ohm >= 300.0
-                ),
-            )
-            updated_design = design.with_parameters(parameters).with_band_plan(band_default.plan)
-            timestamp = utc_now()
-            self._project = self._project.with_design(updated_design, updated_at=timestamp)
-            if feed_line is not None:
-                self._project = self._project.with_feed_line(
-                    feed_line,
-                    updated_at=timestamp,
-                )
-                self._feed_line = feed_line
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._invalidate_design_result(self._design_id)
-        self._mark_project_dirty()
-        self._select_design(self._design_id)
-        self._mark_starting_dimensions_pristine(parameters)
-        self._last_status_key = "status.design_changed"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
 
     def show_reference_library(self) -> None:
         if not self._maybe_save_changes():
@@ -4288,45 +4189,16 @@ class MainWindow(QMainWindow):
             self.new_antenna_from_key(selected)
 
     def _catalog_context(self) -> CatalogContext:
-        frequency_hz = None
-        if self._project is not None and self._design_id is not None:
-            frequency_hz = self._project.design_by_id(self._design_id).parameters.frequency_hz
-        return CatalogContext(
-            parent=self,
-            translator=self._translator,
-            unit_system=self._unit_system,
-            solver=self._solver,
-            matching_network=self._matching_network,
-            current_frequency_hz=frequency_hz,
-            current_feed_line=self._feed_line,
-        )
+        return project_variants_workflow._catalog_context(self)
 
     def new_antenna_from_key(self, key: str) -> None:
-        if not self._maybe_save_changes():
-            return
-        try:
-            selection = new_antenna_selection(self._catalog_context(), key)
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        if selection is None:
-            return
-        self._create_project_from_parameters(
-            selection.parameters,
-            default_name=selection.default_name,
-            feed_line=selection.feed_line,
-            band_plan=selection.band_plan,
-        )
+        project_variants_workflow.new_antenna_from_key(self, key)
 
     def new_antenna(self) -> None:
-        dialog = AntennaCatalogDialog(self._translator, self)
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        selected = dialog.selected_key()
-        if selected is not None:
-            self.new_antenna_from_key(selected)
+        project_variants_workflow.new_antenna(
+            self,
+            catalog_service=AntennaCatalogDialog,
+        )
 
     def new_dipole(self) -> None:
         self.new_antenna()
@@ -4513,121 +4385,15 @@ class MainWindow(QMainWindow):
 
     @history_action("history.new_variant")
     def new_variant(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        source = self._project.design_by_id(self._design_id)
-        default_name = self._unique_variant_name(
-            self._translator.t("variant.copy_name", name=source.name)
-        )
-        name, accepted = QInputDialog.getText(
-            self,
-            self._translator.t("variant.new_title"),
-            self._translator.t("variant.name"),
-            text=default_name,
-        )
-        if not accepted:
-            return
-        try:
-            updated = AddDesignVariant().execute(
-                AddDesignVariantCommand(
-                    project=self._project,
-                    source_design_id=source.id,
-                    name=name,
-                )
-            )
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        new_id = updated.designs[-1].id
-        self._project = updated
-        self._mark_project_dirty()
-        self._populate_variants(new_id)
-        self._select_design(new_id)
-        self._update_title()
-        self._update_actions()
+        project_variants_workflow.new_variant(self)
 
     @history_action("history.rename_variant")
     def rename_variant(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        design = self._project.design_by_id(self._design_id)
-        name, accepted = QInputDialog.getText(
-            self,
-            self._translator.t("variant.rename_title"),
-            self._translator.t("variant.name"),
-            text=design.name,
-        )
-        if not accepted:
-            return
-        try:
-            updated = RenameDesignVariant().execute(
-                RenameDesignVariantCommand(
-                    project=self._project,
-                    design_id=design.id,
-                    name=name,
-                )
-            )
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._project = updated
-        self._mark_project_dirty()
-        self._populate_variants(self._design_id)
-        self._update_title()
-        self._update_actions()
+        project_variants_workflow.rename_variant(self)
 
     @history_action("history.delete_variant")
     def delete_variant(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if len(self._project.designs) <= 1:
-            self._show_error(self._translator.t("variant.last_cannot_delete"))
-            return
-        design = self._project.design_by_id(self._design_id)
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("variant.delete_title"),
-            self._translator.t("variant.delete_confirm", name=design.name),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return
-        try:
-            updated = DeleteDesignVariant().execute(
-                DeleteDesignVariantCommand(
-                    project=self._project,
-                    design_id=design.id,
-                )
-            )
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._invalidate_design_result(design.id)
-        self._project = updated
-        self._mark_project_dirty()
-        new_id = updated.designs[0].id
-        self._populate_variants(new_id)
-        self._select_design(new_id)
-        self._update_title()
-        self._update_actions()
+        project_variants_workflow.delete_variant(self)
 
     @history_action("history.design_from_frequency")
     def design_from_frequency(self) -> None:

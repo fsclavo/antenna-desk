@@ -10304,6 +10304,19 @@ Next main-window slice: extract variant/template handlers (`new_variant`,
 `rename_variant`, `delete_variant`, `change_template`, `new_antenna_from_key`,
 and `new_antenna`).
 
+**2026-12-28 main-window variant/template workflow extraction:** moved
+`change_template`, `_catalog_context`, `new_antenna_from_key`, `new_antenna`,
+`new_variant`, `rename_variant`, and `delete_variant` to
+`ui/project_variants_workflow.py` (298 lines); wrappers retain history
+decorators and inject `AntennaCatalogDialog` for monkeypatch compatibility.
+`main_window.py` drops from 6,466 to 6,232 lines. All 210
+template/preset/material/project/undo/advisor tests pass. Final full gate:
+`7,167 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
+91.61% (domain 94.45%, reporting 95.95%, UI 89.73%, critical `main_window.py`
+78.26% against the 76.20% floor). The new module is at 69.00% coverage; next
+add tests for cancel/duplicate/error branches in template and variant actions,
+then extract import/export and remaining dialog-action groups.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

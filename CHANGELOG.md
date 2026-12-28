@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window variant/template workflow extraction (2026-12-28).** Moved
+  `change_template`, `_catalog_context`, `new_antenna_from_key`, `new_antenna`,
+  `new_variant`, `rename_variant`, and `delete_variant` into
+  `ui/project_variants_workflow.py` (298 lines); `MainWindow` keeps thin
+  wrappers with the same history decorators, and catalog dialogs are passed
+  from wrappers so tests that monkeypatch `main_window_module` keep working.
+  `ui/main_window.py` drops from 6,466 to 6,232 lines. All 210
+  template/preset/material/project/undo/advisor tests pass. Full
+  solver-required branch-coverage gate: 7,167 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 91.61% (domain 94.45%, reporting
+  95.95%, UI 89.73%, critical `main_window.py` 78.26% against its 76.20%
+  floor). Internal UI refactor only; no behavior, schema, container, solver,
+  report-format, dependency, or numerical-reference change.
 - **Project recovery workflow coverage (2026-12-28).** Added three tests to
   `tests/ui/test_project_workflows.py` covering cancel-before-open recent
   actions, restore-missing status updates, autosave form/save failures and
