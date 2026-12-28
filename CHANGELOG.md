@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Project workflow error-path coverage (2026-12-23).** Added
+  `tests/ui/test_project_workflows.py` with 14 tests covering open/read errors
+  with `show_error` on/off, design-only recovery reject/error, bind-without-
+  design validation, design-read worker start/cancel and callbacks (including
+  stale results and band/run hydration), save confirmation and overwrite error
+  paths, missing/invalid bundle results, cancellation branches, oversized-project
+  prompt choices, and the compacting-session branch. `project_open_workflow.py`
+  reached 99.15% and `project_save_workflow.py` 99.35% branch coverage. Full
+  solver-required branch-coverage gate: 7,164 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 91.58% (domain 94.45%, reporting
+  95.95%, UI 89.69%, critical `main_window.py` 77.70% against its 76.20%
+  floor). Test-only change; no behavior, schema, container, solver,
+  report-format, dependency, or numerical-reference change.
 - **Main-window project-open workflow extraction (2026-12-23).** Moved eight
   opening, read-callback, lazy-design-load, design-only-recovery, and file-pick
   methods (`_open_project_path`, `_bind_project_read`, `_start_design_read`,

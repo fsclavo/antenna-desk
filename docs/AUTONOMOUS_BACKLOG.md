@@ -10265,6 +10265,19 @@ reporting 95.95%, UI 89.39%, critical `main_window.py` 77.57% against the
 design-read generation/stale-result handling, design-only open reject/error,
 and bind-without-design paths, then extract autosave/recovery/recent actions.
 
+**2026-12-23 project workflow error-path tests:** added
+`tests/ui/test_project_workflows.py` (14 tests) covering open/read errors with
+`show_error` on/off, design-only recovery reject/error, bind-without-design,
+design-read worker start/cancel and stale/band/run callbacks, save overwrite
+errors, bundle cancellation/missing assets/empty-project/no-project
+paths, oversized-project prompt choices, and compacting-session handling.
+Branch coverage reached 99.15% for `project_open_workflow.py` and 99.35% for
+`project_save_workflow.py`. Final full gate: `7,164 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 91.58% (domain 94.45%,
+reporting 95.95%, UI 89.69%, critical `main_window.py` 77.70% against the
+76.20% floor). Test-only change. Next main-window slice: extract
+autosave/recovery/recent actions.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only
