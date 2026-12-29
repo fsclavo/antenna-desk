@@ -10420,6 +10420,70 @@ tests, 63 floors, total coverage 92.20% (domain 94.45%, reporting 95.95%, UI
 refactor plus test-only coverage. Next main-window slice: simulation/result
 actions or optimization dialog handlers.
 
+**2026-12-28 main-window optimization workflow extraction and coverage:**
+moved optimization preparation, family/length/synthesis dialogs, band edges,
+and all element optimizers into `ui/optimization_workflow.py` (580 lines);
+wrappers retain history decorators and inject optimization services for
+monkeypatch compatibility. `main_window.py` drops from 5,028 to 4,614 lines.
+Added 14 tests in `tests/ui/test_optimization_workflow.py` covering preparation
+validation, current-design adapter/hexbeam fallbacks, length/synthesis errors
+and cancellation, element-family guards, fan success/apply failures, and
+zs6bkw non-generator/missing-project paths; `optimization_workflow.py` reached
+100% branch coverage. Final full gate: `7,245 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 92.34% (domain 94.45%,
+reporting 95.95%, UI 90.97%, critical `main_window.py` 84.23% against the
+76.20% floor). Internal UI refactor plus test-only coverage. Next main-window
+slice: simulation/result actions (worker callbacks, band analysis, live tuning)
+or preferences/solver actions.
+
+**2026-12-28 main-window preferences/solver workflow extraction and coverage:**
+moved result invalidation on solver change, solver preference/status switching,
+solver location, current/save/show/apply preferences into
+`ui/preferences_workflow.py` (216 lines); wrappers retain dialog-service
+injection. `main_window.py` drops from 4,614 to 4,465 lines. Added 7 tests in
+`tests/ui/test_preferences_workflow.py` covering optional-result invalidation,
+provider/error/close/unchanged solver switches, solver-status failures,
+locate-solver cancel/missing-factory/close/same-solver paths, rejected
+preferences, geometry visibility/height branches, and autosave enabled/disabled
+transitions; `preferences_workflow.py` reached 100% branch coverage. Final full
+gate: `7,252 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total
+coverage 92.39% (domain 94.45%, reporting 95.95%, UI 91.05%, critical
+`main_window.py` 84.62% against the 76.20% floor). Internal UI refactor plus
+test-only coverage. Next main-window slice: simulation/result actions (worker
+callbacks, band analysis, live tuning).
+
+**2026-12-29 main-window simulation-results workflow extraction and coverage:**
+moved band-analysis progress/finished callbacks, band selection, simulation
+finished/failed callbacks, worker success/failure/thread-finished dispatch, and
+`cancel_simulation` into `ui/simulation_results_workflow.py` (207 lines);
+`main_window.py` drops from 4,465 to 4,320 lines. Added 6 tests in
+`tests/ui/test_simulation_results_workflow.py` covering empty-band and
+missing-project analysis, incomplete-band skipping/recording, pending
+diagnostics, error-result diagnostics/fallback, band-selection guards, worker
+dispatch, and cancel guards; `simulation_results_workflow.py` reached 100%
+branch coverage. Final full gate: `7,258 passed, 1 skipped`, 246 solver-marked
+tests, 63 floors, total coverage 92.42% (domain 94.45%, reporting 95.95%, UI
+91.11%, critical `main_window.py` 84.92% against the 76.20% floor). Internal UI
+refactor plus test-only coverage. Next main-window slice: simulation launch
+(`simulate`, `analyze_bands`, `_start_band_analysis`, convergence, progress) and
+live tuning/tuner/about actions.
+
+**2026-12-29 main-window simulation-launch workflow extraction and coverage:**
+moved simulation phase, launch, convergence study, band-analysis dialog/launch,
+band worker start, and `project_size_action` into `ui/simulation_workflow.py`
+(356 lines); wrappers inject workers/dialogs and preserve `project_size_action`
+via `main_window`. `main_window.py` drops from 4,320 to 4,043 lines. Added 10
+tests in `tests/ui/test_simulation_workflow.py` covering phase updates,
+simulation guards/solver/apply errors, Yagi mismatch decline/accept, single-band
+fan simulation, convergence/analyze guards, empty-plan dialogs, band-analysis
+project/same-plan branches, typed family specs, and budget none/warning-
+accepted worker starts; `simulation_workflow.py` reached 100% branch coverage.
+Final full gate: `7,268 passed, 1 skipped`, 246 solver-marked tests, 63 floors,
+total coverage 92.49% (domain 94.45%, reporting 95.95%, UI 91.23%, critical
+`main_window.py` 85.70% against the 76.20% floor). Internal UI refactor plus
+test-only coverage. Next main-window slice: live tuning/tuner/about actions,
+remaining geometry/canvas handlers, and design-from-frequency/scale actions.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

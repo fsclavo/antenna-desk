@@ -28,7 +28,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDoubleSpinBox,
-    QFileDialog,
     QFormLayout,
     QGroupBox,
     QInputDialog,
@@ -66,10 +65,6 @@ from ..application.pattern_resolution import (
 from ..application.ports.antenna_solver import AntennaSolver
 from ..application.ports.nec_export import NecDeckExporter, PreflightRunner
 from ..application.ports.project_repository import ProjectRepository
-from ..application.project_limits import (
-    MAX_PROJECT_SIZE_BYTES,
-    PROJECT_SIZE_WARNING_BYTES,
-)
 from ..application.project_payload import PreparedProject
 from ..application.project_session import (
     LatestProjectResult,
@@ -82,8 +77,6 @@ from ..application.simulation_specs import (
     CustomSweepOptions,
     build_typed_family_simulation_spec,
 )
-from ..application.solver_policy import solver_policy_errors
-from ..application.use_cases.analyze_bands import BandSimulationRequest
 from ..application.use_cases.compare_designs import (
     ComparisonRun,
 )
@@ -100,10 +93,6 @@ from ..application.use_cases.project_bundle import (
 from ..application.use_cases.read_project import (
     ProjectReadResult,
 )
-from ..application.use_cases.record_simulation_run import (
-    RecordSimulationRun,
-    RecordSimulationRunCommand,
-)
 from ..application.use_cases.update_dipole_design import (
     UpdateDipoleDesign,
     UpdateDipoleDesignCommand,
@@ -114,7 +103,6 @@ from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
     AntennaDesignParameters,
-    with_primary_dimension,
 )
 from ..domain.antennas.dimensions import managed_dimensions
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
@@ -128,11 +116,9 @@ from ..domain.antennas.endfed import (
     EndFedPreset,
 )
 from ..domain.antennas.family import antenna_family
-from ..domain.antennas.fan_dipole import FanDipoleParameters
 from ..domain.antennas.feed_line import FeedLine
 from ..domain.antennas.folded_dipole import FoldedDipoleParameters
 from ..domain.antennas.hexbeam import HexbeamParameters
-from ..domain.antennas.inverted_v import InvertedVParameters
 from ..domain.antennas.j_pole import JPoleParameters
 from ..domain.antennas.load import LumpedLoad
 from ..domain.antennas.loop import LoopParameters
@@ -144,14 +130,11 @@ from ..domain.antennas.matching_network import (
     design_t_network,
 )
 from ..domain.antennas.moxon import MoxonParameters
-from ..domain.antennas.ocfd import OCFDParameters
 from ..domain.antennas.phased_beam import PhasedBeamParameters
 from ..domain.antennas.phased_vertical import PhasedVerticalParameters
 from ..domain.antennas.quad_beam import QuadBeamParameters
 from ..domain.antennas.quagi import QuagiParameters
-from ..domain.antennas.ringo import RingoParameters
 from ..domain.antennas.stacked_yagi import (
-    StackedYagiFeedMode,
     StackedYagiParameters,
 )
 from ..domain.antennas.t2fd import (
@@ -166,7 +149,6 @@ from ..domain.antennas.vertical import VerticalParameters
 from ..domain.antennas.yagi import (
     YagiParameters,
     nbs_five_element,
-    yagi_element_length_mismatch,
 )
 from ..domain.common.time import utc_now
 from ..domain.common.validation import Diagnostic, DomainValidationError
@@ -175,7 +157,6 @@ from ..domain.design.band_plan import (
     BandPlan,
     BandSelection,
     default_band_plan,
-    operating_frequencies_for,
 )
 from ..domain.design.comparison import (
     ComparisonBasis,
@@ -194,7 +175,6 @@ from ..domain.design.matching_resolution import resolve_matching_network
 from ..domain.design.preflight import PreflightAction, PreflightReport
 from ..domain.measurement import Measurement
 from ..domain.optimization.registry import optimizer_availability
-from ..domain.optimization.summary import OptimizationMode
 from ..domain.projects.project import DesignProvenance, DesignVariant, Project
 from ..domain.simulation.band_result import BandAnalysisResult, BandResult
 from ..domain.simulation.bands import (
@@ -215,12 +195,16 @@ from . import (
     configuration_workflow,
     construction_workflow,
     design_editing_workflow,
+    optimization_workflow,
+    preferences_workflow,
     project_export_workflow,
     project_import_workflow,
     project_open_workflow,
     project_recovery_workflow,
     project_save_workflow,
     project_variants_workflow,
+    simulation_results_workflow,
+    simulation_workflow,
 )
 from .catalog import CatalogContext
 from .design_forms import FormBinding, FormPanel
@@ -240,9 +224,6 @@ from .dialogs.construction_record_dialog import ConstructionRecordDialog
 from .dialogs.convergence_dialog import ConvergenceDialog
 from .dialogs.custom_antenna_dialog import CustomAntennaDialog
 from .dialogs.design_from_frequency_dialog import DesignFromFrequencyDialog
-from .dialogs.family_optimization_dialog import (
-    BandPlanSource,
-)
 from .dialogs.feed_chain_dialog import FeedChainDialog
 from .dialogs.feed_connection_dialog import FeedConnectionDialog
 from .dialogs.feed_line_dialog import FeedLineDialog
@@ -305,7 +286,6 @@ from .optimization_actions import (
     run_length_optimization_dialog,
     run_synthesis_dialog,
 )
-from .optimization_adapters import adapter_for
 from .preferences import (
     FontSize,
     FontSizeController,
@@ -315,7 +295,6 @@ from .preferences import (
     SolverPreference,
     UiPreferences,
     clamp_geometry_panel_height,
-    resolve_language,
 )
 from .project_io import ProjectIO
 from .recent_actions import RecentProjectActions
@@ -323,7 +302,6 @@ from .recent_projects import InMemoryRecentProjectsStore, RecentProjectsStore
 from .recovery import AutosaveRecovery
 from .recovery_actions import RecoveryController
 from .segmentation_planning import replanned_spec
-from .template_identity import label_key_for
 from .theme import ThemeController
 from .units import DisplayUnits, UnitSystem, length_from_m, length_unit_key
 from .widgets.beverage_form import BeverageForm
@@ -357,7 +335,7 @@ from .widgets.scv_form import ScvForm
 from .widgets.stacked_yagi_form import StackedYagiForm
 from .widgets.start_page import StartPage
 from .widgets.t2fd_form import T2FDForm
-from .widgets.task_progress import TaskProgressBar, TaskProgressState
+from .widgets.task_progress import TaskProgressBar
 from .widgets.terminated_loop_form import TerminatedLoopForm
 from .widgets.transmission_line_doublet_form import TransmissionLineDoubletForm
 from .widgets.trap_dipole_form import TrapDipoleForm
@@ -381,11 +359,7 @@ _WIDGET_MAX_HEIGHT = 16777215
 def project_size_action(estimated_bytes: int) -> Literal["ok", "warn", "block"]:
     """Classify an estimated compressed project size before a long run."""
 
-    if estimated_bytes > MAX_PROJECT_SIZE_BYTES:
-        return "block"
-    if estimated_bytes > PROJECT_SIZE_WARNING_BYTES:
-        return "warn"
-    return "ok"
+    return simulation_workflow.project_size_action(estimated_bytes)
 
 
 class MainWindow(QMainWindow):
@@ -1029,15 +1003,7 @@ class MainWindow(QMainWindow):
             return self._translator.t("progress.solver_unknown")
 
     def _on_simulation_phase(self, phase: str) -> None:
-        if self._task_progress.state is not TaskProgressState.RUNNING:
-            return
-        if phase == "running":
-            self._task_progress.set_text_key(
-                "progress.running_solver",
-                solver=self._active_solver_short_name(),
-            )
-        elif phase == "processing":
-            self._task_progress.set_text_key("progress.processing")
+        simulation_workflow._on_simulation_phase(self, phase)
 
     def _result_status_key(self, status: SimulationStatus) -> str:
         return {
@@ -1057,69 +1023,13 @@ class MainWindow(QMainWindow):
             return None
 
     def _invalidate_results_for_solver_change(self) -> None:
-        self._simulation_results = {}
-        self._band_analysis_results = {}
-        self._selected_band_ids = {}
-        self._last_result = None
-        self._pending_pattern_diagnostic = None
-        self._workflow_reviewed_swr.clear()
-        self._comparison_basis = None
-        self._comparison_height_mapping = {}
-        if hasattr(self, "_results"):
-            self._results.set_band_analysis(None)
-            self._results.set_result(None)
-        dialog = self._comparison_dialog
-        if dialog is not None:
-            set_results = getattr(dialog, "set_results", None)
-            if callable(set_results):
-                set_results({})
-        self._last_status_key = "status.solver_changed_results_cleared"
-        if hasattr(self, "_status_label"):
-            self._update_status_text()
+        preferences_workflow._invalidate_results_for_solver_change(self)
 
     def _set_solver_preference(self, preference: SolverPreference) -> None:
-        previous = self._solver
-        previous_metadata = self._solver_metadata(previous)
-        new_solver: AntennaSolver | None = None
-        new_metadata: SolverMetadata | None = None
-        if self._solver_provider is not None:
-            try:
-                new_solver = self._solver_provider(preference)
-                if new_solver is not None:
-                    new_metadata = new_solver.version()
-            except Exception as exc:
-                self._show_error(self._translator.t("error.solver_start", message=str(exc)))
-                new_solver = None
-                new_metadata = None
-        previous_identity = previous_metadata.identity if previous_metadata is not None else None
-        new_identity = new_metadata.identity if new_metadata is not None else None
-        solver_changed = previous is not new_solver or previous_identity != new_identity
-        if previous is not None and previous is not new_solver:
-            close = getattr(previous, "close", None)
-            if callable(close):
-                close()
-        self._solver = new_solver
-        self._solver_preference = preference
-        if solver_changed:
-            self._invalidate_results_for_solver_change()
-        self._update_solver_status()
-        self._update_actions()
+        preferences_workflow._set_solver_preference(self, preference)
 
     def _update_solver_status(self) -> None:
-        if self._solver is None:
-            self._solver_label.setText(self._translator.t("status.no_solver"))
-            self._solver_label.setToolTip(self._translator.t("status.solver_missing"))
-            return
-        try:
-            metadata = self._solver.version()
-        except Exception:
-            self._solver_label.setText(self._translator.t("status.no_solver"))
-            self._solver_label.setToolTip(self._translator.t("status.solver_missing"))
-            return
-        self._solver_label.setText(
-            self._translator.t("status.solver", solver=metadata.display_name)
-        )
-        self._solver_label.setToolTip(metadata.executable or "")
+        preferences_workflow._update_solver_status(self)
 
     def _update_actions(self) -> None:
         idle = not self._simulating
@@ -2627,142 +2537,19 @@ class MainWindow(QMainWindow):
 
     @history_action("history.simulate")
     def simulate(self) -> None:
-        if self._simulating:
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        design_dirty_before = self._design_dirty
-        autosave_pending_before = self._autosave_pending
-        try:
-            project = self._apply_fields()
-            self._design_dirty = design_dirty_before
-            self._autosave_pending = autosave_pending_before
-            if not design_dirty_before:
-                self._recovery_controller.stop_debounce()
-            if self._design_id is None:
-                raise ValueError(self._translator.t("error.no_project"))
-            design = project.design_by_id(self._design_id)
-            if isinstance(design.parameters, YagiParameters) and yagi_element_length_mismatch(
-                design.parameters
-            ):
-                answer = QMessageBox.question(
-                    self,
-                    self._translator.t("dialog.yagi_mismatch_title"),
-                    self._translator.t("dialog.yagi_mismatch_message"),
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                    QMessageBox.StandardButton.No,
-                )
-                if answer != QMessageBox.StandardButton.Yes:
-                    return
-            if (
-                isinstance(design.parameters, FanDipoleParameters)
-                and self._sweep_mode.currentData() != "custom"
-            ):
-                fan_plan = default_band_plan(design.parameters).plan
-                if len(fan_plan) > 1:
-                    self._start_band_analysis(design, fan_plan)
-                    return
-            spec = self._apply_sweep_override(design, self._base_simulation_spec(design))
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-
-        model = self._simulation_model(design)
-        spec = self._with_project_chain(design.parameters, spec)
-        policy_errors = solver_policy_errors(model, spec, self._solver)
-        if policy_errors:
-            self._pending_pattern_diagnostic = None
-            self._show_solver_policy_errors(policy_errors)
-            return
-        spec = self._fit_spec_to_budget(model, spec)
-
-        self._last_result = None
-        self._results.set_result(None)
-        self._simulation_design_id = self._design_id
-        self._cancel_token = EventCancelToken()
-        self._simulating = True
-        self._last_status_key = "status.simulating"
-        self._update_actions()
-        self._update_status_text()
-        self._start_indeterminate_progress("progress.preparing")
-
-        worker = SimulationWorker(
-            self._solver,
-            model,
-            spec,
-            self._cancel_token,
-        )
-        worker.phase.connect(self._on_simulation_phase)
-        self._active_task = "simulation"
-        self._runner.start(worker, cancel=self._cancel_token)
+        simulation_workflow.simulate(self, worker_service=SimulationWorker)
 
     def run_convergence_study(self) -> None:
-        if self._simulating:
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        spec = self._with_project_chain(
-            design.parameters,
-            self._base_simulation_spec(design),
-        )
-        dialog = ConvergenceDialog(
-            self._translator,
-            self._solver,
-            self._simulation_model(design),
-            spec,
+        simulation_workflow.run_convergence_study(
             self,
+            dialog_service=ConvergenceDialog,
         )
-        dialog.exec()
 
     def analyze_bands(self) -> None:
-        if self._simulating:
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        try:
-            project = self._apply_fields()
-            if self._design_id is None:
-                raise ValueError(self._translator.t("error.no_project"))
-            design = project.design_by_id(self._design_id)
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-
-        default = self._default_band_default(design)
-        saved_plan = self._band_plans.get(design.id)
-        dialog = BandAnalysisDialog(
-            self._translator,
-            default,
-            current_frequency_hz=design.parameters.frequency_hz,
-            selected_plan=saved_plan,
-            solver=self._solver,
-            parent=self,
+        simulation_workflow.analyze_bands(
+            self,
+            dialog_service=BandAnalysisDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        plan = dialog.plan()
-        if not plan:
-            return
-        self._start_band_analysis(design, plan, dialog.workers())
 
     def _start_band_analysis(
         self,
@@ -2770,310 +2557,40 @@ class MainWindow(QMainWindow):
         plan: BandPlan,
         parallel_workers: int = 1,
     ) -> None:
-        if not plan or self._solver is None:
-            return
-        self._band_plans[design.id] = plan
-        if self._project is not None:
-            current = self._project.design_by_id(design.id)
-            if current.band_plan != plan:
-                self._project = self._project.with_design(
-                    current.with_band_plan(plan),
-                    updated_at=utc_now(),
-                )
-                self._mark_project_dirty()
-                self._update_title()
-        self._update_band_plan_label()
-
-        requests: list[BandSimulationRequest] = []
-        for selection in plan.selections:
-            if isinstance(design.parameters, CobwebParameters):
-                spec = replace(
-                    self._typed_simulation_spec(
-                        design.parameters,
-                        active_cobweb_band=selection.band.name,
-                    ),
-                    timeout_s=float(self._solver_timeout.value()),
-                )
-            elif isinstance(
-                design.parameters,
-                (TrappedVerticalParameters, EggbeaterParameters),
-            ):
-                spec = replace(
-                    self._typed_simulation_spec(design.parameters),
-                    frequency_plan=selection.frequency_plan,
-                    timeout_s=float(self._solver_timeout.value()),
-                )
-            else:
-                spec = self._replanned_spec(
-                    design,
-                    self._base_simulation_spec(design),
-                    selection.frequency_plan,
-                )
-            target_hz = (
-                design.parameters.frequency_hz
-                if selection.band.start_hz
-                <= design.parameters.frequency_hz
-                <= selection.band.stop_hz
-                else selection.center_hz
-            )
-            spec = replace(
-                spec,
-                pattern_frequencies_hz=self._custom_pattern_frequencies(
-                    spec.frequency_plan,
-                    target_hz,
-                ),
-            )
-            spec = self._with_project_chain(design.parameters, spec)
-            model = design.antenna
-            if isinstance(design.parameters, (HexbeamParameters, CobwebParameters)):
-                model = design.parameters.to_antenna(active_band=selection.band.name)
-            spec = resolve_model_quality(
-                model,
-                spec,
-                supports_extended_kernel=self._supports_extended_thin_wire_kernel(),
-            ).spec
-            requests.append(BandSimulationRequest(selection.band, spec, model=model))
-
-        policy_errors = tuple(
-            diagnostic
-            for request in requests
-            for diagnostic in solver_policy_errors(
-                request.model or design.antenna,
-                request.spec,
-                self._solver,
-            )
+        simulation_workflow._start_band_analysis(
+            self,
+            design,
+            plan,
+            parallel_workers,
+            worker_service=BandAnalysisWorker,
         )
-        if policy_errors:
-            self._show_solver_policy_errors(policy_errors)
-            return
-
-        fitted, budget = self._fit_band_specs_to_budget(
-            design.antenna,
-            tuple(request.spec for request in requests),
-        )
-        requests = [
-            BandSimulationRequest(request.band, spec, model=request.model)
-            for request, spec in zip(requests, fitted, strict=True)
-        ]
-        if budget is not None:
-            size_mb = budget.estimated_project_bytes / (1024.0 * 1024.0)
-            action = project_size_action(budget.estimated_project_bytes)
-            if action == "block":
-                self._show_error(
-                    self._translator.t(
-                        "band.size_too_large",
-                        size=size_mb,
-                        limit=MAX_PROJECT_SIZE_BYTES / (1024.0 * 1024.0),
-                    )
-                )
-                return
-            if action == "warn":
-                answer = QMessageBox.warning(
-                    self,
-                    self._translator.t("app.title"),
-                    self._translator.t(
-                        "band.size_warning",
-                        size=size_mb,
-                        limit=PROJECT_SIZE_WARNING_BYTES / (1024.0 * 1024.0),
-                    ),
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                    QMessageBox.StandardButton.No,
-                )
-                if answer != QMessageBox.StandardButton.Yes:
-                    return
-
-        self._last_result = None
-        self._pending_pattern_diagnostic = None
-        self._results.set_band_analysis(None)
-        self._results.set_result(None)
-        self._band_analysis_design_id = design.id
-        self._cancel_token = EventCancelToken()
-        self._simulating = True
-        self._last_status_key = "status.analyzing_bands"
-        self._update_actions()
-        self._update_status_text()
-        self._start_determinate_progress(len(requests), "progress.analyzing_bands")
-
-        worker = BandAnalysisWorker(
-            self._solver,
-            design.id,
-            design.antenna,
-            tuple(requests),
-            self._cancel_token,
-            parallel_workers=parallel_workers,
-        )
-        worker.progress.connect(self._on_band_analysis_progress)
-        self._active_task = "band_analysis"
-        self._runner.start(worker, cancel=self._cancel_token)
 
     def _on_band_analysis_progress(self, index: int, total: int, band: str) -> None:
-        self._task_progress.set_progress(
-            index,
-            "status.bands_progress",
-            index=index,
-            total=total,
-            band=band,
-        )
-        self._status_label.setText(
-            self._translator.t(
-                "status.bands_progress",
-                index=index,
-                total=total,
-                band=band,
-            )
-        )
+        simulation_results_workflow._on_band_analysis_progress(self, index, total, band)
 
     def _on_band_analysis_finished(self, analysis: BandAnalysisResult) -> None:
-        self._simulating = False
-        self._cancel_token = None
-        self._finish_progress()
-        self._pending_pattern_diagnostic = None
-        design_id = self._band_analysis_design_id or analysis.design_id
-        self._band_analysis_design_id = None
-        self._band_analysis_results[design_id] = analysis
-        self._remember_band_plan(analysis)
-        if analysis.bands:
-            selected = analysis.bands[0]
-            self._selected_band_ids[design_id] = selected.band.name
-            self._simulation_results[design_id] = selected.result
-            self._last_result = selected.result
-        self._simulation_design_id = None
-        self._last_status_key = (
-            "status.bands_done"
-            if analysis.status is SimulationStatus.COMPLETED
-            else self._result_status_key(analysis.status)
-        )
-        if self._project is not None:
-            recorded = False
-            for band_result in analysis.bands:
-                if band_result.result.status not in {
-                    SimulationStatus.COMPLETED,
-                    SimulationStatus.PARTIAL,
-                }:
-                    continue
-                self._project = RecordSimulationRun().execute(
-                    RecordSimulationRunCommand(
-                        project=self._project,
-                        design_id=design_id,
-                        result=band_result.result,
-                        band_id=band_result.band.name,
-                        batch_id=analysis.batch_id,
-                    )
-                )
-                recorded = True
-            if recorded:
-                self._mark_project_dirty(design=False)
-                self._update_title()
-        self._results.set_band_analysis(analysis)
-        if analysis.bands:
-            self._results.set_result(analysis.bands[0].result, band=analysis.bands[0])
-        self._results.show_bands()
-        self._update_actions()
-        self._update_status_text()
-        if analysis.status is SimulationStatus.ERROR:
-            self._show_error(self._translator.t("status.error"))
+        simulation_results_workflow._on_band_analysis_finished(self, analysis)
 
     def _on_band_selected(self, band_result: object) -> None:
-        if not isinstance(band_result, BandResult):
-            return
-        if self._design_id is None:
-            return
-        self._selected_band_ids[self._design_id] = band_result.band.name
-        self._simulation_results[self._design_id] = band_result.result
-        self._last_result = band_result.result
-        self._update_actions()
+        simulation_results_workflow._on_band_selected(self, band_result)
 
     def _on_simulation_finished(self, result: SimulationResult) -> None:
-        self._simulating = False
-        self._cancel_token = None
-        self._finish_progress()
-        if self._pending_pattern_diagnostic is not None:
-            result = replace(
-                result,
-                diagnostics=(
-                    *result.diagnostics,
-                    self._pending_pattern_diagnostic,
-                ),
-            )
-            self._pending_pattern_diagnostic = None
-        design_id = self._simulation_design_id
-        if design_id is not None:
-            self._band_analysis_results.pop(design_id, None)
-            self._selected_band_ids.pop(design_id, None)
-            self._workflow_reviewed_swr.discard(design_id)
-            self._workflow_measurement_compared.discard(design_id)
-            self._results.set_band_analysis(None)
-            self._simulation_results[design_id] = result
-            if self._project is not None and result.status in {
-                SimulationStatus.COMPLETED,
-                SimulationStatus.PARTIAL,
-            }:
-                self._project = RecordSimulationRun().execute(
-                    RecordSimulationRunCommand(
-                        project=self._project,
-                        design_id=design_id,
-                        result=result,
-                    )
-                )
-                self._mark_project_dirty(design=False)
-                self._update_title()
-        self._simulation_design_id = None
-        self._last_result = result
-        self._last_status_key = self._result_status_key(result.status)
-        self._results.set_result(result)
-        self._update_actions()
-        self._update_status_text()
-        if result.status is SimulationStatus.ERROR:
-            error = next(
-                (
-                    diagnostic.message
-                    for diagnostic in result.diagnostics
-                    if diagnostic.severity.value == "error"
-                ),
-                self._translator.t("status.error"),
-            )
-            self._show_error(self._translator.t("error.simulation", message=error))
+        simulation_results_workflow._on_simulation_finished(self, result)
 
     def _on_simulation_failed(self, message: str) -> None:
-        self._simulating = False
-        self._cancel_token = None
-        self._finish_progress()
-        self._simulation_design_id = None
-        self._band_analysis_design_id = None
-        self._pending_pattern_diagnostic = None
-        self._last_status_key = "status.error"
-        self._update_actions()
-        self._status_label.setText(self._translator.t("status.error"))
-        self._show_error(self._translator.t("error.simulation", message=message))
+        simulation_results_workflow._on_simulation_failed(self, message)
 
     def _on_worker_succeeded(self, result: object) -> None:
-        kind = self._active_task
-        if kind == "simulation":
-            self._on_simulation_finished(result)  # type: ignore[arg-type]
-        elif kind == "band_analysis":
-            self._on_band_analysis_finished(result)  # type: ignore[arg-type]
-        elif kind == "comparison":
-            self._on_comparison_finished(result)
+        simulation_results_workflow._on_worker_succeeded(self, result)
 
     def _on_worker_failed(self, message: object) -> None:
-        if self._active_task == "comparison":
-            self._on_comparison_failed(str(message))
-        else:
-            self._on_simulation_failed(str(message))
+        simulation_results_workflow._on_worker_failed(self, message)
 
     def _on_worker_thread_finished(self) -> None:
-        self._active_task = None
+        simulation_results_workflow._on_worker_thread_finished(self)
 
     def cancel_simulation(self) -> None:
-        if not self._simulating or self._cancel_token is None:
-            return
-        self._cancel_token.cancel()
-        self._last_status_key = "status.cancelling"
-        self._status_label.setText(self._translator.t("status.cancelling"))
-        self._task_progress.mark_cancelling("status.cancelling")
-        self._progress_timer.stop()
-        self._progress_started_at = None
-        self._cancel_action.setEnabled(False)
+        simulation_results_workflow.cancel_simulation(self)
 
     def _fit_spec_to_budget(self, model: object, spec: SimulationSpec) -> SimulationSpec:
         """Choose pattern snapshots and the finest pattern step that fits."""
@@ -3793,489 +3310,86 @@ class MainWindow(QMainWindow):
         *,
         apply_form: bool = True,
     ) -> tuple[DesignVariant, AntennaSolver] | None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return None
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return None
-        if apply_form and self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return None
-        return self._project.design_by_id(self._design_id), self._solver
+        return optimization_workflow._prepare_optimization(
+            self,
+            apply_form=apply_form,
+        )
 
     def _open_refinement_for_current_design(self) -> None:
         self.optimize_current_design()
 
     @history_action("history.optimize")
     def optimize_current_design(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        band_plan = self._current_band_plan(design)
-        operating_frequencies = operating_frequencies_for(design.parameters, band_plan)
-        hexbeam_band = self._optimizer_hexbeam_band(design.parameters)
-        availability = optimizer_availability(design.parameters, hexbeam_band=hexbeam_band)
-        if availability.descriptor is None:
-            self._show_error(
-                self._translator.t(
-                    availability.reason_key or "optimize.unavailable.unsupported",
-                    **availability.reason_values,
-                )
-            )
-            return
-        adapter = adapter_for(design.parameters)
-        if adapter is None:
-            self._show_error(self._translator.t("optimize.unavailable.unsupported"))
-            return
-        target_band_label: str | None = None
-        band_edges_hz = self._optimizer_band_edges(design)
-        band_plan_source = BandPlanSource.CURRENT_PLAN if band_edges_hz else BandPlanSource.FALLBACK
-        band_plan_bands = len(band_plan.selections)
-        target_model = design.antenna
-        if isinstance(design.parameters, HexbeamParameters) and hexbeam_band is not None:
-            target = next(
-                (
-                    band
-                    for band in design.parameters.bands
-                    if band.label.casefold() == hexbeam_band.casefold()
-                ),
-                None,
-            )
-            if target is not None:
-                base_spec = self._typed_simulation_spec(
-                    design.parameters,
-                    active_hexbeam_band=hexbeam_band,
-                )
-                target_model = design.parameters.to_antenna(active_band=hexbeam_band)
-                operating_frequencies = (target.frequency_hz,)
-                band_edges_hz = ()
-                band_plan_source = BandPlanSource.FALLBACK
-                band_plan_bands = 0
-                target_band_label = self._translator.t(f"hexbeam.band.{hexbeam_band}")
-            else:
-                base_spec = adapter.simulation_spec(self, design.parameters)
-        else:
-            base_spec = adapter.simulation_spec(self, design.parameters)
-        base_spec = replace(
-            base_spec,
-            timeout_s=float(self._solver_timeout.value()),
-        )
-        base_spec = self._with_model_quality(target_model, base_spec)
-        base_spec = self._with_project_chain(design.parameters, base_spec)
-        policy_errors = solver_policy_errors(target_model, base_spec, self._solver)
-        if policy_errors:
-            self._show_solver_policy_errors(policy_errors)
-            return
-        choice = run_family_optimization_dialog(
+        optimization_workflow.optimize_current_design(
             self,
-            self._translator,
-            self._unit_system,
-            self._solver,
-            availability.descriptor,
-            base_spec,
-            topology_label=self._translator.t(label_key_for(design.parameters)),
-            target_band_label=target_band_label,
-            band_edges_hz=band_edges_hz,
-            band_plan_source=band_plan_source,
-            band_plan_bands=band_plan_bands,
-            operating_frequencies_hz=operating_frequencies,
-            last_summary=design.optimization_summary,
-            candidate_spec_builder=(
-                self._candidate_spec_builder()
-                if isinstance(design.parameters, StackedYagiParameters)
-                and design.parameters.feed.mode is StackedYagiFeedMode.WILKINSON
-                else None
-            ),
+            run_dialog_service=run_family_optimization_dialog,
         )
-        if choice is None:
-            return
-        selected, result = choice
-        try:
-            adapter.apply_parameters(self, selected)
-            self._form_dirty = True
-            self._apply_fields()
-            if result is not None and result.summary is not None:
-                current = self._project.design_by_id(self._design_id)
-                self._project = self._project.with_design(
-                    current.with_optimization_summary(result.summary),
-                    updated_at=utc_now(),
-                )
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        updated_design = self._project.design_by_id(self._design_id)
-        summary = result.summary if result is not None else None
-        if (
-            summary is not None
-            and summary.mode in {OptimizationMode.BAND_AWARE, OptimizationMode.ROBUST}
-            and band_plan
-        ):
-            self._start_band_analysis(updated_design, band_plan)
-        else:
-            self.simulate()
 
     def _optimizer_band_edges(self, design: DesignVariant) -> tuple[float, ...]:
-        plan = self._current_band_plan(design)
-        edges: list[float] = []
-        for selection in plan.selections:
-            edges.extend(
-                (
-                    selection.band.start_hz,
-                    selection.band.center_hz,
-                    selection.band.stop_hz,
-                )
-            )
-        return tuple(dict.fromkeys(edges))
+        return optimization_workflow._optimizer_band_edges(self, design)
 
     @history_action("history.optimize")
     def optimize_length(self) -> None:
-        prepared = self._prepare_optimization()
-        if prepared is None:
-            return
-        design, solver = prepared
-        if isinstance(
-            design.parameters,
-            (DipoleParameters, FoldedDipoleParameters, LoopParameters),
-        ):
-            base_spec = self._form.simulation_spec()
-        else:
-            base_spec = self._typed_simulation_spec(design.parameters)
-        base_spec = replace(
-            base_spec,
-            timeout_s=float(self._solver_timeout.value()),
-        )
-        base_spec = self._with_project_chain(design.parameters, base_spec)
-        dimension = run_length_optimization_dialog(
+        optimization_workflow.optimize_length(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            base_spec,
+            run_service=run_length_optimization_dialog,
         )
-        if dimension is None:
-            return
-        try:
-            parameters = with_primary_dimension(design.parameters, dimension)
-            adapter = adapter_for(parameters)
-            if adapter is not None:
-                adapter.apply_parameters(self, parameters)
-            else:
-                self._form.set_parameters(parameters, reset_sweep=False)
-            self._form_dirty = True
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self.simulate()
 
     @history_action("history.optimize")
     def synthesize_dimensions(self) -> None:
-        prepared = self._prepare_optimization()
-        if prepared is None:
-            return
-        design, solver = prepared
-        if not isinstance(design.parameters, (OCFDParameters, JPoleParameters)):
-            return
-        synthesis_spec = replace(
-            self._typed_simulation_spec(design.parameters),
-            timeout_s=float(self._solver_timeout.value()),
-        )
-        synthesis_spec = self._with_project_chain(design.parameters, synthesis_spec)
-        selected = run_synthesis_dialog(
+        optimization_workflow.synthesize_dimensions(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            synthesis_spec,
+            run_service=run_synthesis_dialog,
         )
-        if selected is None:
-            return
-        adapter = adapter_for(selected)
-        if adapter is None:
-            return
-        try:
-            adapter.apply_parameters(self, selected)
-            self._form_dirty = True
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self.simulate()
 
     @history_action("history.optimize")
     def optimize_yagi_elements(self) -> None:
-        prepared = self._prepare_optimization()
-        if prepared is None:
-            return
-        design, solver = prepared
-        if not isinstance(design.parameters, YagiParameters):
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._typed_simulation_spec(design.parameters),
-        )
-        policy_errors = solver_policy_errors(design.antenna, base_spec, solver)
-        if policy_errors:
-            self._show_solver_policy_errors(policy_errors)
-            return
-        selected = optimize_yagi_elements(
+        optimization_workflow.optimize_yagi_elements(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            base_spec,
+            optimize_service=optimize_yagi_elements,
         )
-        if selected is None:
-            return
-        try:
-            self._yagi_form.set_parameters(selected)
-            self._form_dirty = True
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self.simulate()
 
     def optimize_fan_dipole_elements(self) -> None:
-        prepared = self._prepare_optimization()
-        if prepared is None:
-            return
-        design, solver = prepared
-        if not isinstance(design.parameters, FanDipoleParameters):
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._typed_simulation_spec(design.parameters),
-        )
-        selected = optimize_fan_dipole_elements(
+        optimization_workflow.optimize_fan_dipole_elements(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            base_spec,
-            selected_band_id=self._selected_band_ids.get(design.id),
+            optimize_service=optimize_fan_dipole_elements,
         )
-        if selected is None:
-            return
-        try:
-            self._fan_dipole_form.set_parameters(selected)
-            self._form_dirty = True
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self.simulate()
 
     def optimize_moxon_elements(self) -> None:
-        prepared = self._prepare_optimization()
-        if prepared is None:
-            return
-        design, solver = prepared
-        if not isinstance(design.parameters, MoxonParameters):
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._typed_simulation_spec(design.parameters),
-        )
-        selected = optimize_moxon_elements(
+        optimization_workflow.optimize_moxon_elements(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            base_spec,
+            optimize_service=optimize_moxon_elements,
         )
-        if selected is None:
-            return
-        try:
-            self._moxon_form.set_parameters(selected)
-            self._form_dirty = True
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self.simulate()
 
     def optimize_loop_elements(self) -> None:
-        prepared = self._prepare_optimization(apply_form=False)
-        if prepared is None:
-            return
-        design, solver = prepared
-        if not isinstance(design.parameters, LoopParameters):
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._form.simulation_spec(),
-        )
-        selected = optimize_loop_elements(
+        optimization_workflow.optimize_loop_elements(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            base_spec,
+            optimize_service=optimize_loop_elements,
         )
-        if selected is None:
-            return
-        self._form.set_parameters(selected, reset_sweep=False)
-        self._form_dirty = True
-        self._apply_fields()
-        self.simulate()
 
     def optimize_vertical_elements(self) -> None:
-        prepared = self._prepare_optimization(apply_form=False)
-        if prepared is None:
-            return
-        design, solver = prepared
-        if not isinstance(design.parameters, VerticalParameters):
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._typed_simulation_spec(design.parameters),
-        )
-        selected = optimize_vertical_elements(
+        optimization_workflow.optimize_vertical_elements(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            base_spec,
+            optimize_service=optimize_vertical_elements,
         )
-        if selected is None:
-            return
-        self._vertical_form.set_parameters(selected)
-        self._form_dirty = True
-        self._apply_fields()
-        self.simulate()
 
     def optimize_inverted_v_elements(self) -> None:
-        prepared = self._prepare_optimization(apply_form=False)
-        if prepared is None:
-            return
-        design, solver = prepared
-        if not isinstance(design.parameters, InvertedVParameters):
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._typed_simulation_spec(design.parameters),
-        )
-        selected = optimize_inverted_v_elements(
+        optimization_workflow.optimize_inverted_v_elements(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            base_spec,
+            optimize_service=optimize_inverted_v_elements,
         )
-        if selected is None:
-            return
-        self._inverted_v_form.set_parameters(selected)
-        self._form_dirty = True
-        self._apply_fields()
-        self.simulate()
 
     def optimize_ringo_elements(self) -> None:
-        prepared = self._prepare_optimization(apply_form=False)
-        if prepared is None:
-            return
-        design, solver = prepared
-        if not isinstance(design.parameters, RingoParameters):
-            return
-        base_spec = self._with_project_chain(
-            design.parameters,
-            self._typed_simulation_spec(design.parameters),
-        )
-        selected = optimize_ringo_elements(
+        optimization_workflow.optimize_ringo_elements(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            design.parameters,
-            base_spec,
+            optimize_service=optimize_ringo_elements,
         )
-        if selected is None:
-            return
-        self._ringo_form.set_parameters(selected)
-        self._form_dirty = True
-        self._apply_fields()
-        self.simulate()
 
     def optimize_zs6bkw_elements(self) -> None:
-        prepared = self._prepare_optimization(apply_form=False)
-        if prepared is None:
-            return
-        design, solver = prepared
-        parameters = design.parameters
-        if (
-            not isinstance(parameters, CustomAntennaParameters)
-            or parameters.generator_id != "zs6bkw"
-        ):
-            return
-        base_spec = self._with_project_chain(
-            parameters,
-            self._typed_simulation_spec(parameters),
-        )
-        selected = optimize_zs6bkw_elements(
+        optimization_workflow.optimize_zs6bkw_elements(
             self,
-            self._translator,
-            self._unit_system,
-            solver,
-            parameters,
-            base_spec,
+            optimize_service=optimize_zs6bkw_elements,
         )
-        if selected is None:
-            return
-        if self._project is None:
-            return
-        updated = design.with_parameters(selected)
-        self._project = self._project.with_design(updated, updated_at=utc_now())
-        self._loads = updated.antenna.loads
-        self._form_dirty = False
-        self._mark_project_dirty()
-        self._invalidate_design_result(self._design_id)
-        self._results.set_result(None)
-        self._results.set_design(updated)
-        self._set_geometry_model(updated)
-        self._design_stack.setCurrentWidget(self._custom_panel)
-        self._update_custom_panel(updated)
-        self._auto_select_view(updated)
-        self._update_title()
-        self._update_actions()
-        self.simulate()
 
     @history_action("history.loads")
     def edit_loads(self) -> None:
@@ -4473,63 +3587,13 @@ class MainWindow(QMainWindow):
         self._update_status_text()
 
     def locate_solver(self) -> None:
-        filename, _ = QFileDialog.getOpenFileName(
-            self,
-            self._translator.t("dialog.solver_title"),
-            str(Path.home()),
-            self._translator.t("dialog.all_files"),
-        )
-        if not filename:
-            return
-        if self._solver_factory is None:
-            self._show_error(
-                self._translator.t(
-                    "error.solver_start",
-                    message="solver factory is not configured",
-                )
-            )
-            return
-        try:
-            solver = self._solver_factory(Path(filename))
-            solver_metadata = solver.version()
-        except Exception as exc:
-            self._show_error(self._translator.t("error.solver_start", message=str(exc)))
-            return
-        previous = self._solver
-        previous_metadata = self._solver_metadata(previous)
-        previous_identity = previous_metadata.identity if previous_metadata is not None else None
-        solver_changed = previous is not solver or previous_identity != solver_metadata.identity
-        if previous is not None and previous is not solver:
-            close = getattr(previous, "close", None)
-            if callable(close):
-                close()
-        self._solver = solver
-        self._solver_preference = SolverPreference.NEC2C
-        if solver_changed:
-            self._invalidate_results_for_solver_change()
-        self._save_preferences()
-        self._update_solver_status()
-        self._update_actions()
+        preferences_workflow.locate_solver(self)
 
     def _current_preferences(self) -> UiPreferences:
-        return UiPreferences(
-            font_size=self._font_size_controller.size,
-            language=self._language_preference,
-            unit_system=self._unit_system,
-            length_policy=self._length_policy,
-            workflow_mode=self._workflow_mode,
-            theme=self._theme_controller.preference,
-            report_include_3d=self._report_include_3d,
-            report_include_band_3d=self._report_include_band_3d,
-            restore_last_project=self._restore_last_project_preference,
-            autosave_enabled=self._autosave_enabled,
-            solver=self._solver_preference,
-            geometry_panel_visible=self._geometry_panel_visible,
-            geometry_panel_height=clamp_geometry_panel_height(self._geometry_panel_height),
-        )
+        return preferences_workflow._current_preferences(self)
 
     def _save_preferences(self) -> None:
-        self._preferences.save(self._current_preferences())
+        preferences_workflow._save_preferences(self)
 
     def _preferred_form_panel_width(self) -> int:
         widest = max(panel.form.minimumSizeHint().width() for panel in self._form_panels)
@@ -4555,55 +3619,13 @@ class MainWindow(QMainWindow):
                     splitter.setSizes([required, total - required])
 
     def show_preferences(self) -> None:
-        dialog = PreferencesDialog(
-            self._translator,
-            self._current_preferences(),
+        preferences_workflow.show_preferences(
             self,
-            momwire_available=self._momwire_available,
+            dialog_service=PreferencesDialog,
         )
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            self._apply_preferences(dialog.preferences())
 
     def _apply_preferences(self, preferences: UiPreferences) -> None:
-        self._theme_controller.apply(preferences.theme)
-        self._language_preference = preferences.language
-        self._translator.set_language(resolve_language(preferences.language))
-        self._font_size_controller.apply(preferences.font_size)
-        self._unit_system = preferences.unit_system
-        self._length_policy = preferences.length_policy
-        self._workflow_mode = preferences.workflow_mode
-        self._report_include_3d = preferences.report_include_3d
-        self._report_include_band_3d = preferences.report_include_band_3d
-        self._restore_last_project_preference = preferences.restore_last_project
-        self._autosave_enabled = preferences.autosave_enabled
-        geometry_height = clamp_geometry_panel_height(preferences.geometry_panel_height)
-        geometry_height_changed = geometry_height != self._geometry_panel_height
-        self._geometry_panel_height = geometry_height
-        if preferences.geometry_panel_visible != self._geometry_panel_visible:
-            self._apply_geometry_panel_visibility(
-                preferences.geometry_panel_visible,
-                persist=False,
-                restore_height=True,
-                capture_height=False,
-            )
-        elif preferences.geometry_panel_visible and geometry_height_changed:
-            self._restore_geometry_panel_height()
-        if preferences.solver is not self._solver_preference:
-            self._set_solver_preference(preferences.solver)
-        if self._autosave_enabled:
-            if self._design_dirty:
-                self._autosave_pending = True
-            self._recovery_controller.set_enabled(True, pending=self._design_dirty)
-        else:
-            self._recovery_controller.stop()
-            self._autosave_pending = False
-            self._recovery_controller.clear()
-        self._sync_workflow_controls()
-        self._apply_workflow_mode()
-        self._apply_unit_system_to_forms(preferences.unit_system)
-        self.retranslate()
-        self._update_form_panel_widths()
-        self._save_preferences()
+        preferences_workflow._apply_preferences(self, preferences)
 
     def _on_show_geometry_panel_triggered(self, checked: bool) -> None:
         self._set_geometry_panel_visible(checked)

@@ -9,6 +9,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window simulation-launch workflow extraction and coverage
+  (2026-12-29).** Moved `_on_simulation_phase`, `simulate`,
+  `run_convergence_study`, `analyze_bands`, `_start_band_analysis`, and the
+  `project_size_action` helper (re-exported by `main_window` for existing
+  callers) into `ui/simulation_workflow.py` (356 lines); `MainWindow` keeps
+  thin wrappers with the same history decorator and injects worker/dialog
+  services so existing test monkeypatches keep working. `ui/main_window.py`
+  drops from 4,320 to 4,043 lines. Added 10 tests in
+  `tests/ui/test_simulation_workflow.py` covering phase updates, simulation
+  guards/solver/apply errors, Yagi mismatch declines/accepts, single-band fan
+  simulation, convergence/analyze guards, empty-plan dialogs, band-analysis
+  project/same-plan branches, typed family specs, and budget none/warning-
+  accepted worker starts; `simulation_workflow.py` reached 100% branch
+  coverage. Full solver-required branch-coverage gate: 7,268 passed, 1
+  skipped, 246 solver-marked tests, 63/63 floors, total 92.49% (domain 94.45%,
+  reporting 95.95%, UI 91.23%, critical `main_window.py` 85.70% against its
+  76.20% floor). Internal UI refactor plus test-only coverage; no behavior,
+  schema, container, solver, report-format, dependency, or numerical-reference
+  change.
+- **Main-window simulation-results workflow extraction and coverage
+  (2026-12-29).** Moved band-analysis progress/finished callbacks, band
+  selection, simulation finished/failed callbacks, worker success/failure/
+  thread-finished dispatch, and `cancel_simulation` into
+  `ui/simulation_results_workflow.py` (207 lines); `MainWindow` keeps thin
+  wrappers. `ui/main_window.py` drops from 4,465 to 4,320 lines. Added 6
+  tests in `tests/ui/test_simulation_results_workflow.py` covering empty-band
+  and missing-project analysis, incomplete-band skipping/recording, pending
+  diagnostics, error-result diagnostics/fallback, band-selection guards,
+  worker dispatch, and cancel guards; `simulation_results_workflow.py`
+  reached 100% branch coverage. Full solver-required branch-coverage gate:
+  7,258 passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total 92.42%
+  (domain 94.45%, reporting 95.95%, UI 91.11%, critical `main_window.py`
+  84.92% against its 76.20% floor). Internal UI refactor plus test-only
+  coverage; no behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
+- **Main-window preferences/solver workflow extraction and coverage
+  (2026-12-28).** Moved `_invalidate_results_for_solver_change`,
+  `_set_solver_preference`, `_update_solver_status`, `locate_solver`,
+  `_current_preferences`, `_save_preferences`, `show_preferences`, and
+  `_apply_preferences` into `ui/preferences_workflow.py` (216 lines);
+  `MainWindow` keeps thin wrappers and injects `PreferencesDialog` so existing
+  test monkeypatches keep working. `ui/main_window.py` drops from 4,614 to
+  4,465 lines. Added 7 tests in `tests/ui/test_preferences_workflow.py`
+  covering optional-result invalidation, provider/error/close/unchanged solver
+  switches, solver-status failures, locate-solver cancel/missing-factory/
+  close/same-solver paths, rejected preferences, geometry visibility/height
+  branches, and autosave enabled/disabled transitions;
+  `preferences_workflow.py` reached 100% branch coverage. Full
+  solver-required branch-coverage gate: 7,252 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 92.39% (domain 94.45%, reporting
+  95.95%, UI 91.05%, critical `main_window.py` 84.62% against its 76.20%
+  floor). Internal UI refactor plus test-only coverage; no behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference
+  change.
+- **Main-window optimization workflow extraction and coverage (2026-12-28).**
+  Moved `_prepare_optimization`, `optimize_current_design`,
+  `_optimizer_band_edges`, `optimize_length`, `synthesize_dimensions`, and all
+  element optimizers into `ui/optimization_workflow.py` (580 lines);
+  `MainWindow` keeps thin wrappers with the same history decorators and
+  injects optimizer dialog/action services so existing test monkeypatches keep
+  working. `ui/main_window.py` drops from 5,028 to 4,614 lines. Added 14 tests
+  in `tests/ui/test_optimization_workflow.py` covering preparation validation,
+  current-design adapter/hexbeam fallbacks, length/synthesis errors and
+  cancellation, element-family guards, fan success/apply failures, and
+  zs6bkw non-generator/missing-project paths; `optimization_workflow.py`
+  reached 100% branch coverage. Full solver-required branch-coverage gate:
+  7,245 passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total 92.34%
+  (domain 94.45%, reporting 95.95%, UI 90.97%, critical `main_window.py`
+  84.23% against its 76.20% floor). Internal UI refactor plus test-only
+  coverage; no behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
 - **Main-window comparison workflow extraction and coverage (2026-12-28).**
   Moved `compare_variants`, `_default_comparison_basis`,
   `_build_comparison_runs`, `_start_comparison`,
