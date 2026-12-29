@@ -26,7 +26,6 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
-    QDialog,
     QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
@@ -123,9 +122,6 @@ from ..domain.antennas.loop import LoopParameters
 from ..domain.antennas.matching_network import (
     MatchingNetwork,
     MatchingNetworkPosition,
-    design_l_network,
-    design_pi_network,
-    design_t_network,
 )
 from ..domain.antennas.moxon import MoxonParameters
 from ..domain.antennas.phased_beam import PhasedBeamParameters
@@ -161,7 +157,6 @@ from ..domain.design.frequency_scale import (
 )
 from ..domain.design.matching_design import (
     MatchingNetworkDesign,
-    matching_network_design_from_frequency,
 )
 from ..domain.design.matching_resolution import resolve_matching_network
 from ..domain.design.preflight import PreflightAction, PreflightReport
@@ -187,6 +182,7 @@ from . import (
     configuration_workflow,
     construction_workflow,
     design_editing_workflow,
+    feed_matching_workflow,
     frequency_design_workflow,
     geometry_view_workflow,
     live_tuning_workflow,
@@ -2079,201 +2075,35 @@ class MainWindow(QMainWindow):
 
     @history_action("history.feed_line")
     def configure_feed_line(self) -> None:
-        dialog = FeedLineDialog(
-            self._translator,
-            self._unit_system,
-            self._feed_line,
+        feed_matching_workflow.configure_feed_line(
             self,
+            dialog_service=FeedLineDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        self._feed_line = dialog.result_feed_line()
-        if self._project is not None:
-            self._project = self._project.with_feed_line(
-                self._feed_line,
-                updated_at=utc_now(),
-            )
-            self._mark_project_dirty()
-            self._update_title()
-        self._refresh_feed_matching_summary()
 
     def _current_matching_network_point(self) -> MatchingNetworkDesign | None:
-        result = self._last_result
-        if (
-            result is None
-            or self._project is None
-            or self._design_id is None
-            or not result.frequencies
-        ):
-            return None
-        design = self._project.design_by_id(self._design_id)
-        target_hz = design.parameters.frequency_hz
-        frequency = min(
-            result.frequencies,
-            key=lambda item: abs(item.frequency_hz - target_hz),
-        )
-        return matching_network_design_from_frequency(frequency, result.spec)
+        return feed_matching_workflow._current_matching_network_point(self)
 
     def _design_endfed_matching_network(self) -> None:
-        point = self._current_matching_network_point()
-        if point is None:
-            QMessageBox.information(
-                self,
-                self._translator.t("app.title"),
-                self._translator.t("endfed.design_matching_no_result"),
-            )
-            return
-        topology = self._endfed_form.design_matching_topology()
-        loaded_q = self._endfed_form.design_matching_loaded_q() or None
-        network: MatchingNetwork | None
-        if topology == "pi":
-            network = design_pi_network(
-                point.load_impedance_ohm,
-                point.frequency_hz,
-                source_impedance_ohm=point.source_impedance_ohm,
-                loaded_q=loaded_q,
-            )
-        elif topology == "t":
-            network = design_t_network(
-                point.load_impedance_ohm,
-                point.frequency_hz,
-                source_impedance_ohm=point.source_impedance_ohm,
-                loaded_q=loaded_q,
-            )
-        else:
-            network = design_l_network(
-                point.load_impedance_ohm,
-                point.frequency_hz,
-                source_impedance_ohm=point.source_impedance_ohm,
-            )
-        if network is None:
-            QMessageBox.information(
-                self,
-                self._translator.t("app.title"),
-                self._translator.t("endfed.design_matching_no_solution"),
-            )
-            return
-        self._endfed_form.set_design_matching_network(network)
-        QMessageBox.information(
-            self,
-            self._translator.t("app.title"),
-            self._translator.t("endfed.design_matching_populated"),
-        )
+        feed_matching_workflow._design_endfed_matching_network(self)
 
     @history_action("history.matching_network")
     def configure_matching_network(self) -> None:
-        frequency_hz = 14_100_000.0
-        parameters = None
-        if self._project is not None and self._design_id is not None:
-            parameters = self._project.design_by_id(self._design_id).parameters
-            frequency_hz = parameters.frequency_hz
-        internal_matching_active = False
-        if parameters is not None:
-            internal_matching_active = (
-                resolve_matching_network(parameters, self._matching_network).internal is not None
-            )
-        dialog = MatchingNetworkDialog(
-            self._translator,
-            self._matching_network,
+        feed_matching_workflow.configure_matching_network(
             self,
-            frequency_hz=frequency_hz,
-            internal_matching_active=internal_matching_active,
-            design=self._matching_network_design,
-            current_point=self._current_matching_network_point(),
-            position=self._matching_network_position,
-        )
-        result = dialog.exec()
-        if self._design_id is not None:
-            self._workflow_reviewed_swr.add(self._design_id)
-            self._update_workflow_ui()
-        if result != QDialog.DialogCode.Accepted:
-            return
-        network = dialog.result_network()
-        position = getattr(
-            dialog,
-            "position",
-            lambda: self._matching_network_position,
-        )()
-        self._set_matching_network(
-            network,
-            dialog.result_design() if network is not None else None,
-            position,
+            dialog_service=MatchingNetworkDialog,
         )
 
     @history_action("history.matching_network")
     def create_matching_network_from_point(self, point: object) -> None:
-        if not isinstance(point, MatchingNetworkDesign):
-            return
-        if self._matching_network is not None:
-            answer = QMessageBox.question(
-                self,
-                self._translator.t("matching_network.replace_title"),
-                self._translator.t("matching_network.replace_question"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if answer != QMessageBox.StandardButton.Yes:
-                return
-        parameters = None
-        if self._project is not None and self._design_id is not None:
-            parameters = self._project.design_by_id(self._design_id).parameters
-        internal_matching_active = False
-        if parameters is not None:
-            internal_matching_active = (
-                resolve_matching_network(parameters, self._matching_network).internal is not None
-            )
-        if internal_matching_active:
-            answer = QMessageBox.question(
-                self,
-                self._translator.t("matching_network.efhw_override_title"),
-                self._translator.t("matching_network.efhw_override_question"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if answer != QMessageBox.StandardButton.Yes:
-                return
-        dialog = MatchingNetworkDialog(
-            self._translator,
-            self._matching_network,
+        feed_matching_workflow.create_matching_network_from_point(
             self,
-            frequency_hz=point.frequency_hz,
-            internal_matching_active=internal_matching_active,
-            design=point,
-            current_point=point,
-            position=self._matching_network_position,
-        )
-        result = dialog.exec()
-        if self._design_id is not None:
-            self._workflow_reviewed_swr.add(self._design_id)
-            self._update_workflow_ui()
-        if result != QDialog.DialogCode.Accepted:
-            return
-        network = dialog.result_network()
-        position = getattr(
-            dialog,
-            "position",
-            lambda: self._matching_network_position,
-        )()
-        self._set_matching_network(
-            network,
-            dialog.result_design() if network is not None else None,
-            position,
+            point,
+            dialog_service=MatchingNetworkDialog,
         )
 
     @history_action("history.matching_network")
     def remove_matching_network(self) -> None:
-        if self._matching_network is None:
-            return
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("feed_matching.remove_title"),
-            self._translator.t("feed_matching.remove_question"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return
-        self._set_matching_network(None, None)
+        feed_matching_workflow.remove_matching_network(self)
 
     def _set_matching_network(
         self,
@@ -2281,57 +2111,18 @@ class MainWindow(QMainWindow):
         design: MatchingNetworkDesign | None,
         position: MatchingNetworkPosition | None = None,
     ) -> None:
-        self._matching_network = network
-        if position is not None:
-            self._matching_network_position = MatchingNetworkPosition(position)
-        self._matching_network_design = design if network is not None else None
-        if self._project is not None:
-            timestamp = utc_now()
-            self._project = self._project.with_matching_network(
-                network,
-                position=self._matching_network_position,
-                updated_at=timestamp,
-            ).with_matching_network_design(
-                self._matching_network_design,
-                updated_at=timestamp,
-            )
-            self._mark_project_dirty()
-            self._update_title()
-        self._refresh_feed_matching_summary()
+        feed_matching_workflow._set_matching_network(self, network, design, position)
 
     @history_action("history.balun_loss")
     def configure_balun_loss(self) -> None:
-        dialog = BalunLossDialog(
-            self._translator,
+        feed_matching_workflow.configure_balun_loss(
             self,
-            balun_loss=self._balun_loss,
+            dialog_service=BalunLossDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        self._balun_loss = dialog.result_balun_loss()
-        if self._project is not None:
-            self._project = self._project.with_balun_loss(
-                self._balun_loss,
-                updated_at=utc_now(),
-            )
-            self._mark_project_dirty()
-            self._update_title()
-        self._refresh_feed_matching_summary()
 
     @history_action("history.current_balun")
     def set_current_balun(self, installed: bool) -> None:
-        installed = bool(installed)
-        if installed == self._current_balun:
-            return
-        self._current_balun = installed
-        if self._project is not None:
-            self._project = self._project.with_current_balun(
-                installed,
-                updated_at=utc_now(),
-            )
-            self._mark_project_dirty()
-            self._update_title()
-        self._refresh_feed_matching_summary()
+        feed_matching_workflow.set_current_balun(self, installed)
 
     def show_component_calculators(self) -> None:
         configuration_workflow.show_component_calculators(

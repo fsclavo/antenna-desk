@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window feed-matching workflow extraction and coverage (2026-12-29).**
+  Moved feed-line configuration, matching-network dialog/design-point/removal
+  flows, balun-loss configuration, and the current-balun flag into
+  `ui/feed_matching_workflow.py` (308 lines); `MainWindow` keeps history
+  decorators and injects the dialog services for existing monkeypatches.
+  `ui/main_window.py` drops from 3,653 to 3,444 lines. Added 8 tests in
+  `tests/ui/test_feed_matching_workflow.py` covering feed-line and balun-loss
+  accept/reject/projectless paths, matching-network defaults and cancel
+  review marking, point-creation and removal guards, current-balun no-op and
+  projectless paths, and T-network endfed design population;
+  `feed_matching_workflow.py` reached 100% branch coverage. Full
+  solver-required branch-coverage gate: 7,297 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 92.75% (domain 94.46%, reporting
+  95.95%, UI 91.66%, critical `main_window.py` 90.23% against its 76.20%
+  floor). Internal UI refactor plus test-only coverage; no behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference
+  change.
 - **Main-window event-handler workflow extraction and coverage (2026-12-29).**
   Moved `dragEnterEvent`, `dragMoveEvent`, `dropEvent`, the geometry-panel
   layout-on-show helper, `closeEvent`, and `VNA_SUFFIXES` into

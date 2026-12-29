@@ -10554,6 +10554,22 @@ tests, 63 floors, total coverage 92.68% (domain 94.45%, reporting 95.95%, UI
 refactor plus test-only coverage. Next main-window slice: remaining core state/
 actions (project/design selection and apply/update flows).
 
+**2026-12-29 main-window feed-matching workflow extraction and coverage:** moved
+feed-line configuration, matching-network dialog/design-point/removal flows,
+balun-loss configuration, and the current-balun flag into
+`ui/feed_matching_workflow.py` (308 lines); `MainWindow` keeps history
+decorators and injects dialog services for existing monkeypatches.
+`main_window.py` drops from 3,653 to 3,444 lines. Added 8 tests in
+`tests/ui/test_feed_matching_workflow.py` covering feed-line and balun-loss
+accept/reject/projectless paths, matching-network defaults and cancel review
+marking, point-creation and removal guards, current-balun no-op/projectless
+paths, and T-network endfed design population; `feed_matching_workflow.py`
+reached 100% branch coverage. Final full gate: `7,297 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 92.75% (domain 94.46%, reporting
+95.95%, UI 91.66%, critical `main_window.py` 90.23% against the 76.20% floor).
+Internal UI refactor plus test-only coverage. Next main-window slice: remaining
+core state/actions (project/design selection and apply/update flows).
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only
