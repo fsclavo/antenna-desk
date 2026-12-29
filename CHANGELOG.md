@@ -9,6 +9,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window event-handler workflow extraction and coverage (2026-12-29).**
+  Moved `dragEnterEvent`, `dragMoveEvent`, `dropEvent`, the geometry-panel
+  layout-on-show helper, `closeEvent`, and `VNA_SUFFIXES` into
+  `ui/window_events_workflow.py` (88 lines); `MainWindow` keeps wrappers and
+  still calls `super().showEvent` before the layout helper. `ui/main_window.py`
+  drops from 3,706 to 3,653 lines. Added 4 tests in
+  `tests/ui/test_window_events_workflow.py` covering local/non-local drag and
+  drop paths, one-time show layout initialization, simulating close refusal,
+  solver close/capture/save/recovery/undo cleanup, hidden-panel close, and
+  ignored save prompts; `window_events_workflow.py` reached 100% branch
+  coverage. Full solver-required branch-coverage gate: 7,289 passed, 1
+  skipped, 246 solver-marked tests, 63/63 floors, total 92.68% (domain 94.45%,
+  reporting 95.95%, UI 91.55%, critical `main_window.py` 89.09% against its
+  76.20% floor). Internal UI refactor plus test-only coverage; no behavior,
+  schema, container, solver, report-format, dependency, or numerical-reference
+  change.
+- **Main-window window-utility workflow extraction and coverage (2026-12-29).**
+  Moved `compact_simulation_history`, `_preferred_form_panel_width`,
+  `_update_form_panel_widths`, `_set_language`, `_set_font_size`,
+  `_apply_unit_system_to_forms`, `_set_unit_system`, `_on_form_changed`, and
+  `_project_name_changed` into `ui/window_utility_workflow.py` (143 lines);
+  `MainWindow` keeps thin wrappers. `ui/main_window.py` drops from 3,779 to
+  3,706 lines. Added 4 tests in `tests/ui/test_window_utility_workflow.py`
+  covering compact-history missing-project/not-compactable/cancel paths,
+  splitter expansion, form-change guards, and project-name dirty flows;
+  `window_utility_workflow.py` reached 100% branch coverage. Full
+  solver-required branch-coverage gate: 7,285 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 92.65% (domain 94.45%, reporting
+  95.95%, UI 91.49%, critical `main_window.py` 88.28% against its 76.20%
+  floor). Internal UI refactor plus test-only coverage; no behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference
+  change.
+- **Main-window geometry-view/panel workflow extraction and coverage
+  (2026-12-29).** Moved geometry panel visibility/height helpers, view-mode
+  and camera-link handlers, hidden-dimension labels, auto-view selection, and
+  height/zoom controls into `ui/geometry_view_workflow.py` (300 lines);
+  `MainWindow` keeps thin wrappers. `ui/main_window.py` drops from 3,915 to
+  3,779 lines. Added 7 tests in `tests/ui/test_geometry_view_workflow.py`
+  covering panel-height edge cases, zero-size collapse, same-state visibility,
+  view/camera guards, hidden-dimension non-sequences, auto-view selection, and
+  non-numeric zoom/height data; `geometry_view_workflow.py` reached 100%
+  branch coverage. Full solver-required branch-coverage gate: 7,281 passed, 1
+  skipped, 246 solver-marked tests, 63/63 floors, total 92.64% (domain 94.45%,
+  reporting 95.95%, UI 91.47%, critical `main_window.py` 88.24% against its
+  76.20% floor). Internal UI refactor plus test-only coverage; no behavior,
+  schema, container, solver, report-format, dependency, or numerical-reference
+  change.
 - **Main-window live-tuning/About workflow extraction and coverage
   (2026-12-29).** Moved `show_live_tuning`, `_apply_live_tuning`,
   `show_tuner_matchability`, and `show_about` into

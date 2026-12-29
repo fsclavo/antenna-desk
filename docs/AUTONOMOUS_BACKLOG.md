@@ -10511,6 +10511,49 @@ tuner-match missing-result/dialog paths, and About version/translation output;
 Next main-window slice: geometry panel/canvas handlers and remaining
 view/utility actions.
 
+**2026-12-29 main-window geometry-view/panel workflow extraction and coverage:**
+moved geometry panel visibility/height, view/camera linking, hidden-dimension
+labels, auto-view selection, and height/zoom controls into
+`ui/geometry_view_workflow.py` (300 lines); wrappers preserve behavior.
+`main_window.py` drops from 3,915 to 3,779 lines. Added 7 tests in
+`tests/ui/test_geometry_view_workflow.py` covering panel-height edge cases,
+zero-size collapse, same-state visibility, view/camera guards, hidden-dimension
+non-sequences, auto-view selection, and non-numeric zoom/height data;
+`geometry_view_workflow.py` reached 100% branch coverage. Final full gate:
+`7,281 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
+92.64% (domain 94.45%, reporting 95.95%, UI 91.47%, critical `main_window.py`
+88.24% against the 76.20% floor). Internal UI refactor plus test-only coverage.
+Next main-window slice: remaining view/utility actions (language/font/unit,
+history compaction, events).
+
+**2026-12-29 main-window window-utility workflow extraction and coverage:**
+moved history compaction, form-panel width calculation/update, language/font/
+unit setters, unit-system form application, form-change dirtying, and
+project-name dirtying into `ui/window_utility_workflow.py` (143 lines);
+`main_window.py` drops from 3,779 to 3,706 lines. Added 4 tests in
+`tests/ui/test_window_utility_workflow.py` covering compact-history missing
+project/not-compactable/cancel paths, splitter expansion, form-change guards,
+and project-name dirty flows; `window_utility_workflow.py` reached 100% branch
+coverage. Final full gate: `7,285 passed, 1 skipped`, 246 solver-marked tests,
+63 floors, total coverage 92.65% (domain 94.45%, reporting 95.95%, UI 91.49%,
+critical `main_window.py` 88.28% against the 76.20% floor). Internal UI refactor
+plus test-only coverage. Next main-window slice: event handlers (drag/drop,
+show/close) and remaining core state/actions.
+
+**2026-12-29 main-window event-handler workflow extraction and coverage:**
+moved drag-enter/move/drop handlers, layout-on-show initialization, closeEvent,
+and `VNA_SUFFIXES` into `ui/window_events_workflow.py` (88 lines); wrappers
+preserve `super().showEvent` behavior. `main_window.py` drops from 3,706 to
+3,653 lines. Added 4 tests in `tests/ui/test_window_events_workflow.py`
+covering local/non-local drag/drop paths, one-time show layout, simulating
+close refusal, solver/runner/capture/save/recovery/undo cleanup, hidden-panel
+close, and ignored save prompts; `window_events_workflow.py` reached 100%
+branch coverage. Final full gate: `7,289 passed, 1 skipped`, 246 solver-marked
+tests, 63 floors, total coverage 92.68% (domain 94.45%, reporting 95.95%, UI
+91.55%, critical `main_window.py` 89.09% against the 76.20% floor). Internal UI
+refactor plus test-only coverage. Next main-window slice: remaining core state/
+actions (project/design selection and apply/update flows).
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

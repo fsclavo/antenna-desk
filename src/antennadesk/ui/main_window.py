@@ -103,7 +103,7 @@ from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
     AntennaDesignParameters,
 )
-from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
+from ..domain.antennas.dipole import DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
     DualPolarizationYagiParameters,
@@ -135,12 +135,8 @@ from ..domain.antennas.quagi import QuagiParameters
 from ..domain.antennas.stacked_yagi import (
     StackedYagiParameters,
 )
-from ..domain.antennas.t2fd import (
-    T2FDParameters,
-)
 from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.transmission_line import TransmissionLine
-from ..domain.antennas.trap_dipole import TrapDipoleParameters
 from ..domain.antennas.trap_yagi import TrapYagiParameters
 from ..domain.antennas.trapped_vertical import TrappedVerticalParameters
 from ..domain.antennas.vertical import VerticalParameters
@@ -192,6 +188,7 @@ from . import (
     construction_workflow,
     design_editing_workflow,
     frequency_design_workflow,
+    geometry_view_workflow,
     live_tuning_workflow,
     optimization_workflow,
     preferences_workflow,
@@ -203,6 +200,8 @@ from . import (
     project_variants_workflow,
     simulation_results_workflow,
     simulation_workflow,
+    window_events_workflow,
+    window_utility_workflow,
 )
 from .catalog import CatalogContext
 from .design_forms import FormBinding, FormPanel
@@ -278,7 +277,7 @@ from .import_actions import (
 )
 from .main_window_actions import build_main_window_actions
 from .main_window_translation import retranslate_window
-from .main_window_ui import _GEOMETRY_COLLAPSED_HEIGHT, build_main_window_ui
+from .main_window_ui import build_main_window_ui
 from .optimization_actions import (
     run_family_optimization_dialog,
     run_length_optimization_dialog,
@@ -313,7 +312,7 @@ from .widgets.endfed_form import EndFedForm
 from .widgets.fan_dipole_form import FanDipoleForm
 from .widgets.feed_matching_summary import FeedMatchingSummary
 from .widgets.flower_pot_form import FlowerPotForm
-from .widgets.geometry_view import GeometryView, GeometryViewMode
+from .widgets.geometry_view import GeometryView
 from .widgets.hexbeam_form import HexbeamForm
 from .widgets.inverted_l_form import InvertedLForm
 from .widgets.inverted_v_form import InvertedVForm
@@ -348,10 +347,6 @@ from .workers.pattern_load_worker import PatternLoadWorker
 from .workers.simulation_worker import SimulationWorker
 from .workers.task_runner import TaskRunner
 from .workflow import NextStepKind, WorkflowContext, WorkflowMode, next_step
-
-VNA_SUFFIXES = frozenset({".csv", ".txt", ".s1p", ".s2p"})
-_GEOMETRY_RESULTS_MIN_HEIGHT = 180
-_WIDGET_MAX_HEIGHT = 16777215
 
 
 def project_size_action(estimated_bytes: int) -> Literal["ok", "warn", "block"]:
@@ -3459,40 +3454,7 @@ class MainWindow(QMainWindow):
         return f"{base} {index}"
 
     def compact_simulation_history(self) -> None:
-        if self._project is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if not self._has_compactable_history():
-            return
-        if self._session is not None:
-            count = self._session.run_count()
-            keep = self._session.retained_run_count()
-        else:
-            count = len(self._project.simulation_runs)
-            keep = self._project.retained_simulation_run_count()
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("app.title"),
-            self._translator.t(
-                "dialog.compact_history",
-                count=count,
-                keep=keep,
-            ),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return
-        if self._session is not None:
-            self._project = replace(self._project, updated_at=utc_now())
-            self._retained_only_on_save = True
-        else:
-            self._project = self._project.with_latest_simulation_runs_only(updated_at=utc_now())
-        self._mark_project_dirty(design=False)
-        self._last_status_key = "status.compacted"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
+        window_utility_workflow.compact_simulation_history(self)
 
     def locate_solver(self) -> None:
         preferences_workflow.locate_solver(self)
@@ -3504,27 +3466,10 @@ class MainWindow(QMainWindow):
         preferences_workflow._save_preferences(self)
 
     def _preferred_form_panel_width(self) -> int:
-        widest = max(panel.form.minimumSizeHint().width() for panel in self._form_panels)
-        # Font metrics differ across platforms. Let the panel grow to the
-        # widest form instead of clipping large-font layouts; each form still
-        # lives in a QScrollArea for narrow windows.
-        return max(380, widest + 24)
+        return window_utility_workflow._preferred_form_panel_width(self)
 
     def _update_form_panel_widths(self) -> None:
-        for panel in self._form_panels:
-            needed = panel.form.minimumSizeHint().width() + 24
-            panel.scroll.setMinimumWidth(340)
-            panel.scroll.setMaximumWidth(max(panel.base_max_width, needed))
-        design_panel = getattr(self, "_design_panel", None)
-        if design_panel is not None:
-            required = self._preferred_form_panel_width()
-            design_panel.setMinimumWidth(required)
-            splitter = getattr(self, "_main_splitter", None)
-            if splitter is not None:
-                sizes = splitter.sizes()
-                total = sum(sizes)
-                if len(sizes) == 2 and total > required and sizes[0] < required:
-                    splitter.setSizes([required, total - required])
+        window_utility_workflow._update_form_panel_widths(self)
 
     def show_preferences(self) -> None:
         preferences_workflow.show_preferences(
@@ -3536,66 +3481,42 @@ class MainWindow(QMainWindow):
         preferences_workflow._apply_preferences(self, preferences)
 
     def _on_show_geometry_panel_triggered(self, checked: bool) -> None:
-        self._set_geometry_panel_visible(checked)
+        geometry_view_workflow._on_show_geometry_panel_triggered(self, checked)
 
     def _collapse_geometry_panel(self) -> None:
-        self._set_geometry_panel_visible(False)
+        geometry_view_workflow._collapse_geometry_panel(self)
 
     def _expand_geometry_panel(self) -> None:
-        self._set_geometry_panel_visible(True)
+        geometry_view_workflow._expand_geometry_panel(self)
 
     def _sync_geometry_panel_affordances(self, visible: bool) -> None:
-        self._show_geometry_panel_action.blockSignals(True)
-        self._show_geometry_panel_action.setChecked(visible)
-        self._show_geometry_panel_action.blockSignals(False)
-        self._geometry_collapsed_bar.setVisible(not visible)
-        self._geometry_collapsed_bar.setEnabled(not visible)
-        self._geometry_collapse_button.setVisible(visible)
-        self._geometry_collapse_button.setEnabled(visible)
+        geometry_view_workflow._sync_geometry_panel_affordances(self, visible)
 
     def _set_right_splitter_sizes(
         self,
         geometry_height: int,
         results_height: int,
     ) -> None:
-        previous = self._updating_geometry_panel
-        self._updating_geometry_panel = True
-        try:
-            self._right_splitter.setSizes([max(1, geometry_height), max(1, results_height)])
-        finally:
-            self._updating_geometry_panel = previous
+        geometry_view_workflow._set_right_splitter_sizes(
+            self,
+            geometry_height,
+            results_height,
+        )
 
     def _bounded_geometry_panel_height(self, total_height: int) -> int:
-        available = max(1, total_height - _GEOMETRY_RESULTS_MIN_HEIGHT)
-        return min(clamp_geometry_panel_height(self._geometry_panel_height), available)
+        return geometry_view_workflow._bounded_geometry_panel_height(
+            self,
+            total_height,
+        )
 
     def _capture_geometry_panel_height(self) -> None:
-        if self._updating_geometry_panel:
-            return
-        sizes = self._right_splitter.sizes()
-        if len(sizes) < 2:
-            return
-        current = sizes[0]
-        if current >= 200:
-            self._geometry_panel_height = clamp_geometry_panel_height(current)
+        geometry_view_workflow._capture_geometry_panel_height(self)
 
     def _restore_geometry_panel_height(self) -> None:
-        if not self._geometry_panel_visible:
-            return
-        sizes = self._right_splitter.sizes()
-        total = sum(sizes)
-        if total <= 0:
-            total = self._right_splitter.height()
-        if total <= 0:
-            total = self._geometry_panel_height + _GEOMETRY_RESULTS_MIN_HEIGHT + 100
-        target = self._bounded_geometry_panel_height(total)
-        self._set_right_splitter_sizes(target, max(1, total - target))
+        geometry_view_workflow._restore_geometry_panel_height(self)
 
     def _on_right_splitter_moved(self, pos: int, index: int) -> None:
-        del pos, index
-        if self._updating_geometry_panel or not self._geometry_panel_visible:
-            return
-        self._capture_geometry_panel_height()
+        geometry_view_workflow._on_right_splitter_moved(self, pos, index)
 
     def _apply_geometry_panel_visibility(
         self,
@@ -3605,182 +3526,61 @@ class MainWindow(QMainWindow):
         restore_height: bool = True,
         capture_height: bool = True,
     ) -> None:
-        if not visible and capture_height:
-            self._capture_geometry_panel_height()
-        self._geometry_panel_visible = visible
-        if visible:
-            self._geometry_region.setMaximumHeight(_WIDGET_MAX_HEIGHT)
-            self._geometry_body.show()
-            self._geometry_collapsed_bar.hide()
-            self._geometry_collapse_button.show()
-            if restore_height:
-                self._restore_geometry_panel_height()
-        else:
-            self._geometry_body.hide()
-            self._geometry_collapsed_bar.show()
-            self._geometry_collapse_button.hide()
-            self._geometry_region.setMaximumHeight(_GEOMETRY_COLLAPSED_HEIGHT)
-            total = sum(self._right_splitter.sizes())
-            if total <= 0:
-                total = max(
-                    self._right_splitter.height(),
-                    self._geometry_panel_height + _GEOMETRY_RESULTS_MIN_HEIGHT,
-                )
-            self._set_right_splitter_sizes(
-                _GEOMETRY_COLLAPSED_HEIGHT,
-                max(1, total - _GEOMETRY_COLLAPSED_HEIGHT),
-            )
-        self._sync_geometry_panel_affordances(visible)
-        if persist:
-            self._save_preferences()
+        geometry_view_workflow._apply_geometry_panel_visibility(
+            self,
+            visible,
+            persist=persist,
+            restore_height=restore_height,
+            capture_height=capture_height,
+        )
 
     def _set_geometry_panel_visible(self, visible: bool) -> None:
-        if visible == self._geometry_panel_visible:
-            self._sync_geometry_panel_affordances(visible)
-            return
-        self._apply_geometry_panel_visibility(visible, persist=True)
+        geometry_view_workflow._set_geometry_panel_visible(self, visible)
 
     def _set_language(self, language: Language) -> None:
-        self._language_preference = LanguagePreference(language.value)
-        self._translator.set_language(language)
-        self.retranslate()
-        self._update_form_panel_widths()
-        self._save_preferences()
+        window_utility_workflow._set_language(self, language)
 
     def _set_font_size(self, size: FontSize) -> None:
-        self._font_size_controller.apply(size)
-        self._update_form_panel_widths()
-        self._save_preferences()
+        window_utility_workflow._set_font_size(self, size)
 
     def _apply_unit_system_to_forms(self, unit_system: UnitSystem) -> None:
-        for panel in self._form_panels:
-            panel.binding.form.set_unit_system(unit_system)
-        self._geometry.set_unit_system(unit_system)
-        self._geometry.set_display_units(DisplayUnits(unit_system, self._length_policy))
-        self._results.set_display_units(DisplayUnits(unit_system, self._length_policy))
-        self._refresh_installation_summary()
+        window_utility_workflow._apply_unit_system_to_forms(self, unit_system)
 
     def _set_unit_system(self, unit_system: UnitSystem) -> None:
-        self._unit_system = unit_system
-        self._apply_unit_system_to_forms(unit_system)
-        self._update_form_panel_widths()
-        self._save_preferences()
+        window_utility_workflow._set_unit_system(self, unit_system)
 
     def _on_view_mode_changed(self) -> None:
-        value = self._view_combo.currentData()
-        if not isinstance(value, str):
-            return
-        mode = GeometryViewMode(value)
-        self._geometry.set_view_mode(mode)
-        if mode is not GeometryViewMode.THREE_D and self._link_3d_views.isChecked():
-            self._link_3d_views.setChecked(False)
-            self._last_status_key = "status.camera_link_construction"
-            self._update_status_text()
-        self._update_height_control()
+        geometry_view_workflow._on_view_mode_changed(self)
 
     def _on_camera_link_toggled(self, checked: bool) -> None:
-        if checked:
-            if self._geometry.mode is not GeometryViewMode.THREE_D:
-                index = self._view_combo.findData(GeometryViewMode.THREE_D.value)
-                if index >= 0:
-                    self._view_combo.setCurrentIndex(index)
-            yaw_deg, pitch_deg = self._geometry.camera_angles()
-            self._results.set_pattern_camera(yaw_deg, pitch_deg)
-            self._last_status_key = "status.camera_linked"
-        else:
-            self._last_status_key = "status.camera_unlinked"
-        self._update_status_text()
+        geometry_view_workflow._on_camera_link_toggled(self, checked)
 
     def _on_geometry_camera_changed(self, yaw_deg: float, pitch_deg: float) -> None:
-        if not self._link_3d_views.isChecked():
-            return
-        if self._geometry.mode is not GeometryViewMode.THREE_D:
-            self._geometry.set_view_mode(GeometryViewMode.THREE_D)
-            index = self._view_combo.findData(GeometryViewMode.THREE_D.value)
-            if index >= 0 and self._view_combo.currentIndex() != index:
-                self._view_combo.blockSignals(True)
-                self._view_combo.setCurrentIndex(index)
-                self._view_combo.blockSignals(False)
-            self._update_height_control()
-        self._results.set_pattern_camera(yaw_deg, pitch_deg)
+        geometry_view_workflow._on_geometry_camera_changed(self, yaw_deg, pitch_deg)
 
     def _on_pattern_camera_changed(self, yaw_deg: float, pitch_deg: float) -> None:
-        if self._link_3d_views.isChecked():
-            self._geometry.set_camera(yaw_deg, pitch_deg)
+        geometry_view_workflow._on_pattern_camera_changed(self, yaw_deg, pitch_deg)
 
     def _on_hidden_dimensions_changed(self, values: object) -> None:
-        if isinstance(values, (tuple, list)):
-            self._hidden_dimension_texts = tuple(str(value) for value in values)
-        else:
-            self._hidden_dimension_texts = ()
-        self._update_hidden_label()
+        geometry_view_workflow._on_hidden_dimensions_changed(self, values)
 
     def _update_hidden_label(self) -> None:
-        if not self._hidden_dimension_texts:
-            self._geometry_hidden_label.clear()
-            self._geometry_hidden_label.hide()
-            return
-        self._geometry_hidden_label.setText(
-            self._translator.t(
-                "geometry.hidden_values",
-                values=", ".join(self._hidden_dimension_texts),
-            )
-        )
-        self._geometry_hidden_label.show()
+        geometry_view_workflow._update_hidden_label(self)
 
     def _auto_select_view(self, design: DesignVariant) -> None:
-        del design
-        mode = (
-            GeometryViewMode.THREE_D
-            if self._link_3d_views.isChecked()
-            else GeometryViewMode.CONSTRUCTION
-        )
-        self._geometry.set_view_mode(mode)
-        index = self._view_combo.findData(mode.value)
-        if index >= 0 and self._view_combo.currentIndex() != index:
-            self._view_combo.blockSignals(True)
-            self._view_combo.setCurrentIndex(index)
-            self._view_combo.blockSignals(False)
-        self._update_height_control()
+        geometry_view_workflow._auto_select_view(self, design)
 
     def _update_height_control(self) -> None:
-        vertical = False
-        multi_wire = False
-        if self._project is not None and self._design_id is not None:
-            design = self._project.design_by_id(self._design_id)
-            multi_wire = len(design.antenna.wires) > 1
-            parameters = design.parameters
-            if isinstance(
-                parameters,
-                (DipoleParameters, TrapDipoleParameters, T2FDParameters),
-            ):
-                vertical = parameters.orientation is DipoleOrientation.VERTICAL
-        self._height_combo.setEnabled(
-            self._geometry.resolved_mode() is GeometryViewMode.ELEVATION
-            and not vertical
-            and not multi_wire
-        )
+        geometry_view_workflow._update_height_control(self)
 
     def _on_height_scale_changed(self) -> None:
-        value = self._height_combo.currentData()
-        if isinstance(value, (int, float)):
-            self._geometry.set_height_exaggeration(float(value))
+        geometry_view_workflow._on_height_scale_changed(self)
 
     def _on_zoom_changed(self) -> None:
-        value = self._zoom_combo.currentData()
-        if isinstance(value, (int, float)):
-            self._geometry.set_zoom(float(value))
+        geometry_view_workflow._on_zoom_changed(self)
 
     def _sync_zoom_combo(self, factor: float) -> None:
-        index = min(
-            range(self._zoom_combo.count()),
-            key=lambda item: abs(float(self._zoom_combo.itemData(item)) - factor),
-        )
-        if index == self._zoom_combo.currentIndex():
-            return
-        self._zoom_combo.blockSignals(True)
-        self._zoom_combo.setCurrentIndex(index)
-        self._zoom_combo.blockSignals(False)
+        geometry_view_workflow._sync_zoom_combo(self, factor)
 
     def _mark_project_dirty(self, *, design: bool = True) -> None:
         self._dirty = True
@@ -3791,20 +3591,10 @@ class MainWindow(QMainWindow):
                 self._recovery_controller.schedule()
 
     def _on_form_changed(self) -> None:
-        if self._project is None or self._simulating:
-            return
-        self._form_dirty = True
-        self._mark_project_dirty()
-        self._update_title()
-        self._update_actions()
-        self._refresh_auto_sweep_display()
+        window_utility_workflow._on_form_changed(self)
 
     def _project_name_changed(self, _text: str) -> None:
-        if self._project_name_updating or self._project is None:
-            return
-        self._mark_project_dirty()
-        self._update_title()
-        self._update_actions()
+        window_utility_workflow._project_name_changed(self, _text)
 
     def show_live_tuning(self) -> None:
         live_tuning_workflow.show_live_tuning(
@@ -3847,69 +3637,17 @@ class MainWindow(QMainWindow):
         )
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        if self._project is not None and any(
-            Path(url.toLocalFile()).suffix.lower() in VNA_SUFFIXES
-            for url in event.mimeData().urls()
-            if url.isLocalFile()
-        ):
-            event.acceptProposedAction()
-            return
-        event.ignore()
+        window_events_workflow.dragEnterEvent(self, event)
 
     def dragMoveEvent(self, event: QDragMoveEvent) -> None:
-        if self._project is not None and any(
-            Path(url.toLocalFile()).suffix.lower() in VNA_SUFFIXES
-            for url in event.mimeData().urls()
-            if url.isLocalFile()
-        ):
-            event.acceptProposedAction()
-            return
-        event.ignore()
+        window_events_workflow.dragMoveEvent(self, event)
 
     def dropEvent(self, event: QDropEvent) -> None:
-        paths = [
-            Path(url.toLocalFile())
-            for url in event.mimeData().urls()
-            if url.isLocalFile() and Path(url.toLocalFile()).suffix.lower() in VNA_SUFFIXES
-        ]
-        if paths:
-            event.acceptProposedAction()
-            self.import_vna_paths(paths)
-            return
-        event.ignore()
+        window_events_workflow.dropEvent(self, event)
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
-        if not self._geometry_panel_layout_applied:
-            self._geometry_panel_layout_applied = True
-            self._apply_geometry_panel_visibility(
-                self._geometry_panel_visible,
-                persist=False,
-                restore_height=True,
-                capture_height=False,
-            )
+        window_events_workflow._on_window_shown(self)
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        if self._simulating:
-            QMessageBox.information(
-                self,
-                self._translator.t("app.title"),
-                self._translator.t("dialog.close_simulation"),
-            )
-            event.ignore()
-            return
-        self._runner.close(5_000)
-        if self._maybe_save_changes():
-            close = getattr(self._solver, "close", None)
-            if callable(close):
-                close()
-            if self._geometry_panel_visible:
-                self._capture_geometry_panel_height()
-            self._save_preferences()
-            self._release_pattern_caches()
-            self._recovery_controller.close()
-            self._recovery_controller.clear()
-            self._undo_stack.clear()
-            event.accept()
-        else:
-            event.ignore()
+        window_events_workflow.closeEvent(self, event)
