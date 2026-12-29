@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window design-apply workflow extraction and coverage (2026-12-29).**
+  Moved `_commit_parameters`, `_apply_fields`, and `apply_design` into
+  `ui/design_apply_workflow.py` (139 lines); `MainWindow` keeps the
+  `history.apply_design` decorator and thin wrappers. `ui/main_window.py`
+  drops from 3,444 to 3,357 lines. Added 4 tests in
+  `tests/ui/test_design_apply_workflow.py` covering missing project/design
+  guards, empty project name, missing form binding, custom-design attachment
+  updates with result invalidation, and validation-error reporting;
+  `design_apply_workflow.py` reached 100% branch coverage. Full
+  solver-required branch-coverage gate: 7,301 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 92.77% (domain 94.46%, reporting
+  95.95%, UI 91.69%, critical `main_window.py` 90.59% against its 76.20%
+  floor). Internal UI refactor plus test-only coverage; no behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference
+  change.
 - **Main-window feed-matching workflow extraction and coverage (2026-12-29).**
   Moved feed-line configuration, matching-network dialog/design-point/removal
   flows, balun-loss configuration, and the current-balun flag into

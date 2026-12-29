@@ -91,10 +91,6 @@ from ..application.use_cases.project_bundle import (
 from ..application.use_cases.read_project import (
     ProjectReadResult,
 )
-from ..application.use_cases.update_dipole_design import (
-    UpdateDipoleDesign,
-    UpdateDipoleDesignCommand,
-)
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.balun import BalunLoss
 from ..domain.antennas.cobweb import CobwebParameters
@@ -181,6 +177,7 @@ from . import (
     comparison_workflow,
     configuration_workflow,
     construction_workflow,
+    design_apply_workflow,
     design_editing_workflow,
     feed_matching_workflow,
     frequency_design_workflow,
@@ -1970,108 +1967,24 @@ class MainWindow(QMainWindow):
         refresh_attachments: bool,
         clear_last_result: bool,
     ) -> Project:
-        """Apply one parameter edit and run the invariant post-edit updates."""
-
-        project = self._project
-        design_id = self._design_id
-        if project is None or design_id is None:
-            raise ValueError(self._translator.t("error.no_project"))
-        updated = UpdateDipoleDesign().execute(
-            UpdateDipoleDesignCommand(
-                project=project,
-                design_id=design_id,
-                parameters=parameters,
-                loads=loads_override,
-                transmission_lines=transmission_lines_override,
-            )
-        )
-        updated = replace(updated, name=project_name)
-        self._project = updated
-        design = updated.design_by_id(design_id)
-        if parameters != previous_design.parameters or attachments_changed:
-            self._invalidate_design_result(design_id)
-            if clear_last_result:
-                self._last_result = None
-            self._results.set_result(None)
-        if refresh_attachments:
-            self._loads = design.antenna.loads
-            self._transmission_lines = design.antenna.transmission_lines
-        self._results.set_design(design)
-        self._set_geometry_model(design)
-        self._auto_select_view(design)
-        self._project_name_updating = True
-        self._project_name.setText(project_name)
-        self._project_name_updating = False
-        self._form_dirty = False
-        self._mark_project_dirty()
-        self._update_title()
-        self._update_actions()
-        self._update_height_control()
-        return updated
-
-    def _apply_fields(self) -> Project:
-        if self._project is None or self._design_id is None:
-            raise ValueError(self._translator.t("error.no_project"))
-        project_name = self._project_name.text().strip()
-        if not project_name:
-            raise ValueError("project name must not be empty")
-        previous_design = self._project.design_by_id(self._design_id)
-        loads_override = self._loads if self._loads != previous_design.antenna.loads else None
-        transmission_lines_override = (
-            self._transmission_lines
-            if self._transmission_lines != previous_design.antenna.transmission_lines
-            else None
-        )
-        attachments_changed = loads_override is not None or transmission_lines_override is not None
-        if isinstance(previous_design.parameters, CustomAntennaParameters):
-            design = previous_design
-            if (
-                design.antenna.loads != self._loads
-                or design.antenna.transmission_lines != self._transmission_lines
-            ):
-                design = design.with_loads(self._loads).with_transmission_lines(
-                    self._transmission_lines
-                )
-                self._project = self._project.with_design(design, updated_at=utc_now())
-            self._project = replace(self._project, name=project_name)
-            if attachments_changed:
-                self._invalidate_design_result(self._design_id)
-                self._results.set_result(None)
-            self._results.set_design(design)
-            self._set_geometry_model(design)
-            self._auto_select_view(design)
-            self._form_dirty = False
-            self._mark_project_dirty()
-            self._update_title()
-            self._update_actions()
-            self._update_height_control()
-            return self._project
-        binding = self._form_bindings.get(type(previous_design.parameters))
-        if binding is None:
-            raise TypeError(f"no form binding for {type(previous_design.parameters).__name__}")
-        parameters = binding.form.parameters()
-        return self._commit_parameters(
+        return design_apply_workflow._commit_parameters(
+            self,
             previous_design=previous_design,
             parameters=parameters,
             project_name=project_name,
             loads_override=loads_override,
             transmission_lines_override=transmission_lines_override,
             attachments_changed=attachments_changed,
-            refresh_attachments=binding.refresh_attachments_on_apply,
-            clear_last_result=binding.clear_last_result_on_apply,
+            refresh_attachments=refresh_attachments,
+            clear_last_result=clear_last_result,
         )
+
+    def _apply_fields(self) -> Project:
+        return design_apply_workflow._apply_fields(self)
 
     @history_action("history.apply_design")
     def apply_design(self) -> None:
-        try:
-            self._apply_fields()
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._last_status_key = "status.design_changed"
-        self._update_status_text()
+        design_apply_workflow.apply_design(self)
 
     @history_action("history.feed_line")
     def configure_feed_line(self) -> None:

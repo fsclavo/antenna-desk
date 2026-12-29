@@ -10570,6 +10570,20 @@ solver-marked tests, 63 floors, total coverage 92.75% (domain 94.46%, reporting
 Internal UI refactor plus test-only coverage. Next main-window slice: remaining
 core state/actions (project/design selection and apply/update flows).
 
+**2026-12-29 main-window design-apply workflow extraction and coverage:** moved
+`_commit_parameters`, `_apply_fields`, and `apply_design` into
+`ui/design_apply_workflow.py` (139 lines); `MainWindow` keeps the
+`history.apply_design` decorator and thin wrappers. `main_window.py` drops from
+3,444 to 3,357 lines. Added 4 tests in `tests/ui/test_design_apply_workflow.py`
+covering missing project/design guards, empty project name, missing form
+binding, custom-design attachment updates with result invalidation, and
+validation-error reporting; `design_apply_workflow.py` reached 100% branch
+coverage. Final full gate: `7,301 passed, 1 skipped`, 246 solver-marked tests,
+63 floors, total coverage 92.77% (domain 94.46%, reporting 95.95%, UI 91.69%,
+critical `main_window.py` 90.59% against the 76.20% floor). Internal UI refactor
+plus test-only coverage. Next main-window slice: project/design selection and
+loading state flows.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only
