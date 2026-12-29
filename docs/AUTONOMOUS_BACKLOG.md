@@ -10484,6 +10484,33 @@ total coverage 92.49% (domain 94.45%, reporting 95.95%, UI 91.23%, critical
 test-only coverage. Next main-window slice: live tuning/tuner/about actions,
 remaining geometry/canvas handlers, and design-from-frequency/scale actions.
 
+**2026-12-29 main-window frequency-design workflow extraction and coverage:**
+moved `design_from_frequency` and `scale_geometry_to_frequency` into
+`ui/frequency_design_workflow.py` (136 lines); wrappers retain history
+decorators and dialog-service injection. `main_window.py` drops from 4,043 to
+3,959 lines. Added 2 tests in `tests/ui/test_frequency_design_workflow.py`
+covering missing-project, form-validation, unsupported estimator/scaling,
+dialog-cancel, and scale-failure paths; `frequency_design_workflow.py` reached
+100% branch coverage. Final full gate: `7,270 passed, 1 skipped`, 246
+solver-marked tests, 63 floors, total coverage 92.53% (domain 94.45%,
+reporting 95.95%, UI 91.29%, critical `main_window.py` 86.33% against the
+76.20% floor). Internal UI refactor plus test-only coverage. Next main-window
+slice: live tuning/tuner/about actions and remaining geometry/canvas handlers.
+
+**2026-12-29 main-window live-tuning/About workflow extraction and coverage:**
+moved live tuning dialog/apply, tuner matchability, and About into
+`ui/live_tuning_workflow.py` (98 lines); wrappers retain dialog-service
+injection. `main_window.py` drops from 3,959 to 3,915 lines. Added 4 tests in
+`tests/ui/test_live_tuning_workflow.py` covering missing-project/solver/form
+validation, unsupported dimensions, dialog callback/apply, simulation guard,
+tuner-match missing-result/dialog paths, and About version/translation output;
+`live_tuning_workflow.py` reached 100% branch coverage. Final full gate:
+`7,274 passed, 1 skipped`, 246 solver-marked tests, 63 floors, total coverage
+92.59% (domain 94.45%, reporting 95.95%, UI 91.39%, critical `main_window.py`
+87.84% against the 76.20% floor). Internal UI refactor plus test-only coverage.
+Next main-window slice: geometry panel/canvas handlers and remaining
+view/utility actions.
+
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 
 **Status:** **GM1 is done 2026-12-17 with decision A (MoMWire-only

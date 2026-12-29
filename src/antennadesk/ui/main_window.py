@@ -48,7 +48,6 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtWidgets import QWhatsThis as QWhatsThis
 
-from .. import __version__
 from ..application.cancellation import EventCancelToken
 from ..application.discretization import (
     resolve_model_quality,
@@ -104,7 +103,6 @@ from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
     AntennaDesignParameters,
 )
-from ..domain.antennas.dimensions import managed_dimensions
 from ..domain.antennas.dipole import DipoleOrientation, DipoleParameters
 from ..domain.antennas.discone import DisconeParameters
 from ..domain.antennas.dual_polarization_yagi import (
@@ -163,8 +161,6 @@ from ..domain.design.comparison import (
 )
 from ..domain.design.estimators import supports_estimation
 from ..domain.design.frequency_scale import (
-    UnsupportedFrequencyScaleError,
-    scaled_to_frequency,
     supports_frequency_scaling,
 )
 from ..domain.design.matching_design import (
@@ -175,7 +171,7 @@ from ..domain.design.matching_resolution import resolve_matching_network
 from ..domain.design.preflight import PreflightAction, PreflightReport
 from ..domain.measurement import Measurement
 from ..domain.optimization.registry import optimizer_availability
-from ..domain.projects.project import DesignProvenance, DesignVariant, Project
+from ..domain.projects.project import DesignVariant, Project
 from ..domain.simulation.band_result import BandAnalysisResult, BandResult
 from ..domain.simulation.bands import (
     amateur_band_for,
@@ -195,6 +191,8 @@ from . import (
     configuration_workflow,
     construction_workflow,
     design_editing_workflow,
+    frequency_design_workflow,
+    live_tuning_workflow,
     optimization_workflow,
     preferences_workflow,
     project_export_workflow,
@@ -3194,107 +3192,17 @@ class MainWindow(QMainWindow):
 
     @history_action("history.design_from_frequency")
     def design_from_frequency(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        if not supports_estimation(design.parameters):
-            self._show_error(self._estimate_unavailable_message(design.parameters))
-            return
-        optimizer_available = optimizer_availability(design.parameters).available
-        dialog = DesignFromFrequencyDialog(
-            self._translator,
-            self._unit_system,
-            initial_parameters=design.parameters,
-            can_refine=self._solver is not None and optimizer_available,
-            parent=self,
+        frequency_design_workflow.design_from_frequency(
+            self,
+            dialog_service=DesignFromFrequencyDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        try:
-            estimate = dialog.estimated_estimate()
-            parameters = self._preserve_estimate_context(
-                design.parameters,
-                estimate.parameters,
-            )
-            provenance = DesignProvenance(
-                method_id=estimate.method_id,
-                confidence=estimate.confidence.value,
-                assumptions=estimate.assumptions,
-                warnings=estimate.warnings,
-                tolerance_m=estimate.tolerance_m,
-                source_ids=estimate.source_ids,
-            )
-            updated_design = design.with_parameters(parameters, provenance=provenance)
-            self._project = self._project.with_design(updated_design, updated_at=utc_now())
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._invalidate_design_result(self._design_id)
-        self._mark_project_dirty()
-        self._select_design(self._design_id)
-        self._mark_starting_dimensions_pristine(parameters)
-        self._last_status_key = "status.design_estimated"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
-        refine_requested = getattr(dialog, "refine_requested", lambda: False)()
-        if refine_requested and self._solver is not None and optimizer_available:
-            self._open_refinement_for_current_design()
 
     @history_action("history.scale_frequency")
     def scale_geometry_to_frequency(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        if not supports_frequency_scaling(design.parameters):
-            self._show_error(self._translator.t("scale_frequency.unsupported"))
-            return
-        dialog = ScaleFrequencyDialog(
-            self._translator,
-            design.parameters.frequency_hz,
+        frequency_design_workflow.scale_geometry_to_frequency(
             self,
+            dialog_service=ScaleFrequencyDialog,
         )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        try:
-            parameters = scaled_to_frequency(
-                design.parameters,
-                dialog.target_frequency_hz(),
-            )
-            updated_design = design.with_parameters(parameters)
-            self._project = self._project.with_design(updated_design, updated_at=utc_now())
-        except (UnsupportedFrequencyScaleError, ValueError, TypeError) as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return
-        self._invalidate_design_result(self._design_id)
-        self._mark_project_dirty()
-        self._select_design(self._design_id)
-        self._last_status_key = "status.frequency_scaled"
-        self._update_title()
-        self._update_actions()
-        self._update_status_text()
 
     def _preserve_estimate_context(
         self,
@@ -3899,69 +3807,26 @@ class MainWindow(QMainWindow):
         self._update_actions()
 
     def show_live_tuning(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._show_error(self._translator.t("error.no_project"))
-            return
-        if self._solver is None:
-            self._show_error(self._translator.t("error.solver"))
-            return
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                return
-        design = self._project.design_by_id(self._design_id)
-        dimensions = managed_dimensions(design.parameters)
-        if not dimensions:
-            self._show_error(self._translator.t("live.unsupported"))
-            return
-        dialog = LiveTuningDialog(
-            self._translator,
-            design.parameters,
-            self._base_simulation_spec(design),
-            self._solver,
-            lambda parameters: self._apply_live_tuning(design, parameters),
-            dimensions=dimensions,
-            display_units=DisplayUnits(self._unit_system, self._length_policy),
-            parent=self,
+        live_tuning_workflow.show_live_tuning(
+            self,
+            dialog_service=LiveTuningDialog,
         )
-        dialog.exec()
 
     def _apply_live_tuning(
         self,
         design: DesignVariant,
         parameters: AntennaDesignParameters,
     ) -> None:
-        if self._project is None or self._design_id is None:
-            raise ValueError(self._translator.t("error.no_project"))
-        if self._simulating:
-            raise ValueError(self._translator.t("live.wait_simulation"))
-        updated = design.with_parameters(parameters)
-        self._project = self._project.with_design(updated, updated_at=utc_now())
-        self._invalidate_design_result(self._design_id)
-        self._mark_project_dirty()
-        self._select_design(self._design_id)
-        self._last_status_key = "status.design_changed"
-        self._update_title()
-        self._update_actions()
-        self.simulate()
+        live_tuning_workflow._apply_live_tuning(self, design, parameters)
 
     def show_tuner_matchability(self) -> None:
-        if self._last_result is None:
-            self._show_error(self._translator.t("error.no_result"))
-            return
-        dialog = TunerMatchDialog(self._translator, self._last_result, self)
-        dialog.exec()
+        live_tuning_workflow.show_tuner_matchability(
+            self,
+            dialog_service=TunerMatchDialog,
+        )
 
     def show_about(self) -> None:
-        QMessageBox.about(
-            self,
-            self._translator.t("app.title"),
-            self._translator.t("app.about", version=__version__),
-        )
+        live_tuning_workflow.show_about(self)
 
     def _show_solver_policy_errors(self, errors: tuple[Diagnostic, ...]) -> None:
         error = DomainValidationError(errors)

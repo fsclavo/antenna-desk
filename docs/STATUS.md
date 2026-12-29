@@ -6,9 +6,9 @@
 **Latest published release:** `0.28.1` (2026-12-21)
 **Development schema:** `86`
 **Container version:** `2`
-**Current test baseline:** 7,268 passed, 1 skipped (2026-12-29)
+**Current test baseline:** 7,274 passed, 1 skipped (2026-12-29)
 **Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting/residual/optimizer-core/length/RF-domain coverage plus menu/StartPage/polar/dynamic-button accessibility, Apply Best adapter coverage, and registry-derived layout/help/catalog/docs-drift guards, raising forty-one floors; sheet and summary helpers now sit behind unchanged facades. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-**Last QA:** 2026-12-29 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,268 passed, 1 skipped (Windows-only console-hiding check; 10:15), 246 solver-marked tests, all 63 coverage floors passed (total 92.49%, domain 94.45%, reporting 95.95%, UI 91.23%, critical `main_window.py` 85.70%; simulation workflow 100%), ruff/format/both mypy clean. Extracted sheet/summary/i18n and main-window UI/save/open/recovery/variant/import/export/analysis/config/design/construction/comparison/optimization/preferences/simulation-results/simulation flows; added matching tests with parity outputs. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
+**Last QA:** 2026-12-29 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,274 passed, 1 skipped (Windows-only console-hiding check; 11:33), 246 solver-marked tests, all 63 coverage floors passed (total 92.59%, domain 94.45%, reporting 95.95%, UI 91.39%, critical `main_window.py` 87.84%; live-tuning workflow 100%), ruff/format/both mypy clean. Extracted sheet/summary/i18n and main-window UI/save/open/recovery/variant/import/export/analysis/config/design/construction/comparison/optimization/preferences/simulation-results/simulation/frequency/live-tuning flows; added parity tests. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
 <!-- current-state:end -->
 
 ## Where we are

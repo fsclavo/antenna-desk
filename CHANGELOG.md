@@ -9,6 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Main-window live-tuning/About workflow extraction and coverage
+  (2026-12-29).** Moved `show_live_tuning`, `_apply_live_tuning`,
+  `show_tuner_matchability`, and `show_about` into
+  `ui/live_tuning_workflow.py` (98 lines); `MainWindow` keeps thin wrappers
+  and injects dialog services so existing test monkeypatches keep working.
+  `ui/main_window.py` drops from 3,959 to 3,915 lines. Added 4 tests in
+  `tests/ui/test_live_tuning_workflow.py` covering missing-project/solver/form
+  validation, unsupported dimensions, live tuning dialog callback/apply,
+  simulation guard, tuner-match missing-result/dialog paths, and About
+  version/translation output; `live_tuning_workflow.py` reached 100% branch
+  coverage. Full solver-required branch-coverage gate: 7,274 passed, 1
+  skipped, 246 solver-marked tests, 63/63 floors, total 92.59% (domain 94.45%,
+  reporting 95.95%, UI 91.39%, critical `main_window.py` 87.84% against its
+  76.20% floor). Internal UI refactor plus test-only coverage; no behavior,
+  schema, container, solver, report-format, dependency, or numerical-reference
+  change.
+- **Main-window frequency-design workflow extraction and coverage
+  (2026-12-29).** Moved `design_from_frequency` and
+  `scale_geometry_to_frequency` into `ui/frequency_design_workflow.py` (136
+  lines); `MainWindow` keeps wrappers with the same history decorators and
+  injects dialog services so existing test monkeypatches keep working.
+  `ui/main_window.py` drops from 4,043 to 3,959 lines. Added 2 tests in
+  `tests/ui/test_frequency_design_workflow.py` covering missing-project,
+  form-validation, unsupported-estimator/scaling, dialog-cancel, and
+  scale-failure paths; `frequency_design_workflow.py` reached 100% branch
+  coverage. Full solver-required branch-coverage gate: 7,270 passed, 1
+  skipped, 246 solver-marked tests, 63/63 floors, total 92.53% (domain 94.45%,
+  reporting 95.95%, UI 91.29%, critical `main_window.py` 86.33% against its
+  76.20% floor). Internal UI refactor plus test-only coverage; no behavior,
+  schema, container, solver, report-format, dependency, or numerical-reference
+  change.
 - **Main-window simulation-launch workflow extraction and coverage
   (2026-12-29).** Moved `_on_simulation_phase`, `simulate`,
   `run_convergence_study`, `analyze_bands`, `_start_band_analysis`, and the
