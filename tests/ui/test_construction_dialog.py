@@ -6,6 +6,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
+from pdf_text_support import extract_pdf_text
 from PySide6.QtGui import QColor, QImage, QPalette
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 from pytestqt.qtbot import QtBot
@@ -233,6 +234,10 @@ def test_construction_dialog_saves_html_pdf_and_package_with_content(
     pdf_path = pdf_raw.with_suffix(".pdf")
     assert pdf_path.is_file()
     assert pdf_path.read_bytes().startswith(b"%PDF")
+    pdf_text = " ".join(extract_pdf_text(pdf_path).split())
+    assert "40 m dipole — Initial" in pdf_text
+    assert "Hardware BOM" in pdf_text
+    assert "Wire schedule" in pdf_text
 
     package_raw = tmp_path / "sheet-package"
     selected[0] = str(package_raw)

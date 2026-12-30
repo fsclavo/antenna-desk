@@ -10069,9 +10069,12 @@ fold one into a product slice when it becomes urgent.
   with timer-driven mouse clicks; partial 2026-12-30: preferences
   accept/cancel, feed-line, site-ground, loads, and balun-loss workflows now
   also run real modal loops; the rest of the modal matrix is open); visual
-  regression lane; PDF/HTML content beyond
-  magic bytes (partial 2026-12-22: exporter HTML/construction-sheet content
-  and ZIP entries are asserted); 1366×768/DPI visual QA record.
+  regression lane; PDF/HTML content beyond magic bytes (partial 2026-12-22:
+  exporter HTML/construction-sheet content and ZIP entries are asserted;
+  partial 2026-12-30: rendered Qt PDF text is decoded and
+  report/construction/export sections, patterns, diagnostics, records,
+  preflight, BOM, captions, and wire schedules are asserted); 1366×768/DPI
+  visual QA record.
 - **P2 process/supply chain:** native AppImage/deb/Windows build before the
   tag; benchmark trend thresholds; SBOM/signing/secret scanning; test-suite
   duration/flaky ledger; remaining error-path coverage outside the ratcheted
@@ -10729,6 +10732,19 @@ tests, 63 floors, total coverage 93.06% (domain 94.46%, reporting 95.95%, UI
 92.19%, critical `main_window.py` 100.00% against the 76.20% floor). Test-only
 QA change; no product behavior, schema, container, solver, report-format,
 dependency, or numerical-reference change.
+
+**2026-12-30 PDF/HTML content assertions:** added
+`tests/ui/pdf_text_support.py` to extract rendered Qt `QPdfWriter` text via
+embedded ToUnicode CMaps/content operators and strengthened report PDF,
+construction PDF, exporter HTML/PDF, and construction-dialog assertions for
+section headings, solver/status/fingerprint, pattern content,
+diagnostics, Spanish localization, construction records/checklists, preflight
+findings, BOM totals/currency, multi-view captions, and wire schedules. Added
+1 new test and expanded existing assertions. Final full gate: `7,354 passed, 1
+skipped`, 246 solver-marked tests, 63 floors, total coverage 93.06% (domain
+94.46%, reporting 95.95%, UI 92.19%, critical `main_window.py` 100.00% against
+the 76.20% floor). Test-only QA change; no product behavior, schema, container,
+solver, report-format, dependency, or numerical-reference change.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

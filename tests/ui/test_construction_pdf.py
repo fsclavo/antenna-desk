@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from pdf_text_support import extract_pdf_text
 from PySide6.QtGui import QColor, QImage
 from pytestqt.qtbot import QtBot
 
@@ -17,6 +18,11 @@ from antennadesk.domain.design.preflight import (
 from antennadesk.domain.projects.project import Project
 from antennadesk.ui.construction_pdf import write_construction_pdf
 from antennadesk.ui.i18n import Language, Translator
+
+
+def _pdf_text(path: Path) -> str:
+    return " ".join(extract_pdf_text(path).split())
+
 
 _SVG = (
     b'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">'
@@ -33,8 +39,9 @@ def test_construction_sheet_pdf_is_written(
 ) -> None:
     path = tmp_path / "sheet.pdf"
 
+    translator = Translator(Language.ENGLISH)
     write_construction_pdf(
-        Translator(Language.ENGLISH),
+        translator,
         sample_project,
         sample_project.designs[0],
         None,
@@ -44,6 +51,22 @@ def test_construction_sheet_pdf_is_written(
     data = path.read_bytes()
     assert data.startswith(b"%PDF")
     assert len(data) > 1_000
+    text = _pdf_text(path)
+    assert "40 m dipole — Initial" in text
+    assert translator.t("construction.pdf_subtitle") in text
+    for key in (
+        "construction.dimensions",
+        "construction.feed_connection",
+        "construction.bom",
+        "construction.hardware_bom",
+        "construction.checklist",
+        "construction.wire_schedule",
+        "construction.simulation",
+        "construction.notes",
+    ):
+        assert translator.t(key) in text
+    assert translator.t("construction.no_result") in text
+    assert translator.t("construction.pdf_footer") in text
 
 
 def test_construction_sheet_pdf_includes_the_construction_record(
@@ -74,8 +97,9 @@ def test_construction_sheet_pdf_includes_the_construction_record(
     )
     path = tmp_path / "sheet-record.pdf"
 
+    translator = Translator(Language.ENGLISH)
     write_construction_pdf(
-        Translator(Language.ENGLISH),
+        translator,
         replace(sample_project, construction_record=record),
         sample_project.designs[0],
         None,
@@ -83,6 +107,12 @@ def test_construction_sheet_pdf_includes_the_construction_record(
     )
 
     assert path.read_bytes().startswith(b"%PDF")
+    text = _pdf_text(path)
+    assert translator.t("construction.as_built") in text
+    assert "Built in the back yard" in text
+    assert "Radiator length" in text
+    assert translator.t("construction_record.checklist.measure_swr") in text
+    assert "[x]" in text
 
 
 def test_construction_sheet_pdf_includes_the_preflight(
@@ -117,6 +147,17 @@ def test_construction_sheet_pdf_includes_the_preflight(
     data = path.read_bytes()
     assert data.startswith(b"%PDF")
     assert len(data) > 1_000
+    spanish = Translator(Language.SPANISH)
+    text = _pdf_text(path)
+    assert (
+        spanish.t(
+            "diagnostic.supports.height_exceeded",
+            top="8.000",
+            available="5.000",
+        )
+        in text
+    )
+    assert "Small yard" in text
 
 
 def test_construction_sheet_pdf_is_written_in_spanish(
@@ -137,6 +178,12 @@ def test_construction_sheet_pdf_is_written_in_spanish(
     data = path.read_bytes()
     assert data.startswith(b"%PDF")
     assert len(data) > 1_000
+    spanish = Translator(Language.SPANISH)
+    text = _pdf_text(path)
+    assert spanish.t("construction.pdf_subtitle") in text
+    assert spanish.t("construction.dimensions") in text
+    assert spanish.t("construction.feed_connection") in text
+    assert spanish.t("construction.wire_schedule") in text
 
 
 def test_construction_sheet_pdf_uses_vector_figures(
@@ -171,8 +218,9 @@ def test_construction_sheet_pdf_draws_additional_views_with_captions(
 ) -> None:
     path = tmp_path / "sheet-multi-view.pdf"
 
+    spanish = Translator(Language.SPANISH)
     write_construction_pdf(
-        Translator(Language.SPANISH),
+        spanish,
         sample_project,
         sample_project.designs[0],
         None,
@@ -184,6 +232,10 @@ def test_construction_sheet_pdf_draws_additional_views_with_captions(
     )
 
     assert path.read_bytes().startswith(b"%PDF")
+    text = _pdf_text(path)
+    assert spanish.t("construction.additional_views") in text
+    assert spanish.t("construction.top_layout") in text
+    assert spanish.t("construction.isometric_view") in text
 
 
 def test_construction_sheet_pdf_embeds_the_figure(
@@ -243,3 +295,6 @@ def test_construction_pdf_accepts_bom_costs(
     )
 
     assert path.read_bytes().startswith(b"%PDF")
+    text = _pdf_text(path)
+    assert "BOM total" in text
+    assert "USD" in text

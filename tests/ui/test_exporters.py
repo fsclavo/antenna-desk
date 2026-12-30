@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 from helpers import make_completed_result
+from pdf_text_support import extract_pdf_text
 from PySide6.QtWidgets import QFileDialog
 from pytestqt.qtbot import QtBot
 
@@ -304,6 +305,15 @@ def test_html_report_export_writes_real_content(
     assert "Geometry" in text
     assert "7.100000" in text
     assert "<svg" in text
+    for expected in (
+        "Reproducibility.",
+        "Design",
+        "Simulation configuration",
+        "Gain and efficiency",
+        "Diagnostics",
+        "AntennaDesk · GPL-3.0-or-later",
+    ):
+        assert expected in text
 
 
 def test_pdf_report_export_writes_a_pdf_document(
@@ -328,3 +338,9 @@ def test_pdf_report_export_writes_a_pdf_document(
     data = path.read_bytes()
     assert data.startswith(b"%PDF")
     assert len(data) > 1_000
+    text = " ".join(extract_pdf_text(path).split())
+    assert "40 m dipole — Initial" in text
+    assert "Reproducibility" in text
+    assert "7.100000" in text
+    assert "Diagnostics" in text
+    assert "AntennaDesk · GPL-3.0-or-later" in text

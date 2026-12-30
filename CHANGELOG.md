@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **PDF/HTML content assertions (2026-12-30).** Added
+  `tests/ui/pdf_text_support.py`, which extracts rendered text from
+  QPdfWriter PDFs by decoding embedded ToUnicode CMaps and text operators, and
+  strengthened report/construction PDF and exporter HTML tests to assert
+  section headings, solver/status/fingerprint content, pattern cuts and 3D
+  pattern labels, diagnostics, Spanish labels, construction records,
+  checklist state, preflight findings, BOM totals/currency, multi-view
+  captions, and wire schedules. Added 1 new test and expanded existing
+  PDF/HTML/construction-dialog assertions. Full solver-required branch-coverage
+  gate: 7,354 passed, 1 skipped, 246 solver-marked tests, 63/63 floors, total
+  93.06% (domain 94.46%, reporting 95.95%, UI 92.19%, critical
+  `main_window.py` 100.00%). Test-only QA change; no product behavior, schema,
+  container, solver, report-format, dependency, or numerical-reference change.
 - **Real-modal interaction matrix expansion (2026-12-30).** Added timer-driven
   real `QDialog.exec()` coverage for the preferences, feed-line, site-ground,
   loads, and balun-loss dialogs through the `MainWindow` workflows, using a
