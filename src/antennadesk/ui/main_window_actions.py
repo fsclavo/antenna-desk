@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import TYPE_CHECKING
 
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
@@ -96,6 +96,89 @@ class MainWindowActions:
     analyze_bands_action: QAction
     convergence_action: QAction
     cancel_action: QAction
+
+
+class MainWindowActionHost:
+    """Typed mixin for MainWindow action attributes bound after construction."""
+
+    _undo_action: QAction
+    _redo_action: QAction
+    _new_action: QAction
+    _advisor_action: QAction
+    _reference_library_action: QAction
+    _import_nec_action: QAction
+    _import_mmana_action: QAction
+    _import_vna_action: QAction
+    _open_action: QAction
+    _save_action: QAction
+    _save_as_action: QAction
+    _save_design_only_action: QAction
+    _export_bundle_action: QAction
+    _import_bundle_action: QAction
+    _locate_solver_action: QAction
+    _preferences_action: QAction
+    _feed_line_action: QAction
+    _matching_network_action: QAction
+    _balun_loss_action: QAction
+    _feed_chain_action: QAction
+    _feed_connection_action: QAction
+    _show_geometry_panel_action: QAction
+    _exit_action: QAction
+    _about_action: QAction
+    _whats_this_action: QAction
+    _workflow_guided_action: QAction
+    _workflow_standard_action: QAction
+    _workflow_advanced_action: QAction
+    _workflow_actions: dict[WorkflowMode, QAction]
+    _workflow_action_group: QActionGroup
+    _new_variant_action: QAction
+    _rename_variant_action: QAction
+    _delete_variant_action: QAction
+    _compare_action: QAction
+    _optimize_action: QAction
+    _change_template_action: QAction
+    _site_ground_action: QAction
+    _installation_profile_action: QAction
+    _design_from_frequency_action: QAction
+    _scale_frequency_action: QAction
+    _preflight_action: QAction
+    _construction_action: QAction
+    _construction_record_action: QAction
+    _bom_costs_action: QAction
+    _loads_action: QAction
+    _transmission_lines_action: QAction
+    _edit_custom_action: QAction
+    _convert_custom_action: QAction
+    _export_csv_action: QAction
+    _export_touchstone_action: QAction
+    _export_nec_action: QAction
+    _copy_nec_action: QAction
+    _export_sources_csv_action: QAction
+    _export_wire_schedule_csv_action: QAction
+    _export_bom_csv_action: QAction
+    _export_pattern_csv_action: QAction
+    _export_pattern_png_action: QAction
+    _export_geometry_png_action: QAction
+    _export_geometry_svg_action: QAction
+    _export_geometry_pdf_action: QAction
+    _export_geometry_dxf_action: QAction
+    _export_html_action: QAction
+    _export_pdf_action: QAction
+    _compact_history_action: QAction
+    _calculator_action: QAction
+    _materials_action: QAction
+    _tuner_match_action: QAction
+    _live_tuning_action: QAction
+    _measurement_sessions_action: QAction
+    _journal_action: QAction
+    _tuning_action: QAction
+    _sweep_action: QAction
+    _guided_experiments_action: QAction
+    _robustness_action: QAction
+    _simulate_action: QAction
+    _analyze_bands_action: QAction
+    _convergence_action: QAction
+    _cancel_action: QAction
 
 
 def build_main_window_actions(window: MainWindow) -> MainWindowActions:
@@ -388,3 +471,12 @@ def build_main_window_actions(window: MainWindow) -> MainWindowActions:
         convergence_action=convergence_action,
         cancel_action=cancel_action,
     )
+
+
+def bind_main_window_actions(window: MainWindow) -> MainWindowActions:
+    """Build all actions and attach each to its private window attribute."""
+
+    actions = build_main_window_actions(window)
+    for action_field in fields(actions):
+        setattr(window, f"_{action_field.name}", getattr(actions, action_field.name))
+    return actions

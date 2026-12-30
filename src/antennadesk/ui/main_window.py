@@ -4,9 +4,7 @@
 
 from __future__ import annotations
 
-import time
 from collections.abc import Callable, Sequence
-from dataclasses import replace
 from pathlib import Path
 from typing import Literal
 from uuid import UUID
@@ -48,16 +46,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtWidgets import QWhatsThis as QWhatsThis
 
 from ..application.cancellation import EventCancelToken
-from ..application.discretization import (
-    resolve_model_quality,
-)
-from ..application.pattern_planning import (
-    fit_band_specs_to_budget,
-    fit_spec_to_budget,
-    snapshot_frequencies,
-)
 from ..application.pattern_resolution import (
-    DEFAULT_PATTERN_SNAPSHOT_COUNT,
     DEFAULT_PATTERN_STEP_DEG,
 )
 from ..application.ports.antenna_solver import AntennaSolver
@@ -66,21 +55,16 @@ from ..application.ports.project_repository import ProjectRepository
 from ..application.project_payload import PreparedProject
 from ..application.project_session import (
     LatestProjectResult,
-    PatternAvailability,
     ProjectSession,
-    latest_project_result,
 )
 from ..application.simulation_specs import (
-    DEFAULT_GENERATED_SWEEP_POINTS,
     CustomSweepOptions,
-    build_typed_family_simulation_spec,
 )
 from ..application.use_cases.compare_designs import (
     ComparisonRun,
 )
 from ..application.use_cases.create_dipole_project import (
     CreateDipoleProject,
-    CreateDipoleProjectCommand,
 )
 from ..application.use_cases.project_bundle import (
     BundleExportResult,
@@ -93,76 +77,35 @@ from ..application.use_cases.read_project import (
 )
 from ..domain.antennas.antenna import AntennaModel
 from ..domain.antennas.balun import BalunLoss
-from ..domain.antennas.cobweb import CobwebParameters
 from ..domain.antennas.custom import CustomAntennaParameters
 from ..domain.antennas.design import (
     AntennaDesignParameters,
 )
-from ..domain.antennas.dipole import DipoleParameters
-from ..domain.antennas.discone import DisconeParameters
-from ..domain.antennas.dual_polarization_yagi import (
-    DualPolarizationYagiParameters,
-)
-from ..domain.antennas.eggbeater import EggbeaterParameters
-from ..domain.antennas.endfed import (
-    EndFedParameters,
-    EndFedPreset,
-)
-from ..domain.antennas.family import antenna_family
 from ..domain.antennas.feed_line import FeedLine
-from ..domain.antennas.folded_dipole import FoldedDipoleParameters
-from ..domain.antennas.hexbeam import HexbeamParameters
-from ..domain.antennas.j_pole import JPoleParameters
 from ..domain.antennas.load import LumpedLoad
-from ..domain.antennas.loop import LoopParameters
 from ..domain.antennas.matching_network import (
     MatchingNetwork,
     MatchingNetworkPosition,
 )
-from ..domain.antennas.moxon import MoxonParameters
-from ..domain.antennas.phased_beam import PhasedBeamParameters
-from ..domain.antennas.phased_vertical import PhasedVerticalParameters
-from ..domain.antennas.quad_beam import QuadBeamParameters
-from ..domain.antennas.quagi import QuagiParameters
-from ..domain.antennas.stacked_yagi import (
-    StackedYagiParameters,
-)
-from ..domain.antennas.terminated_loop import TerminatedLoopParameters
 from ..domain.antennas.transmission_line import TransmissionLine
-from ..domain.antennas.trap_yagi import TrapYagiParameters
-from ..domain.antennas.trapped_vertical import TrappedVerticalParameters
-from ..domain.antennas.vertical import VerticalParameters
-from ..domain.antennas.yagi import (
-    YagiParameters,
-    nbs_five_element,
-)
-from ..domain.common.time import utc_now
-from ..domain.common.validation import Diagnostic, DomainValidationError
+from ..domain.common.validation import Diagnostic
 from ..domain.design.band_plan import (
     BandDefault,
     BandPlan,
-    BandSelection,
-    default_band_plan,
 )
 from ..domain.design.comparison import (
     ComparisonBasis,
 )
 from ..domain.design.estimators import supports_estimation
-from ..domain.design.frequency_scale import (
-    supports_frequency_scaling,
-)
+from ..domain.design.frequency_scale import supports_frequency_scaling
 from ..domain.design.matching_design import (
     MatchingNetworkDesign,
 )
-from ..domain.design.matching_resolution import resolve_matching_network
 from ..domain.design.preflight import PreflightAction, PreflightReport
 from ..domain.measurement import Measurement
 from ..domain.optimization.registry import optimizer_availability
 from ..domain.projects.project import DesignVariant, Project
-from ..domain.simulation.band_result import BandAnalysisResult, BandResult
-from ..domain.simulation.bands import (
-    amateur_band_for,
-)
+from ..domain.simulation.band_result import BandAnalysisResult
 from ..domain.simulation.budget import (
     PatternBudget,
 )
@@ -173,6 +116,7 @@ from ..domain.simulation.solver import SolverMetadata
 from ..domain.simulation.spec import SimulationSpec
 from ..importers.vna_csv import VnaColumnMapping
 from . import (
+    action_state_workflow,
     analysis_tools_workflow,
     comparison_workflow,
     configuration_workflow,
@@ -182,18 +126,24 @@ from . import (
     feed_matching_workflow,
     frequency_design_workflow,
     geometry_view_workflow,
+    history_pattern_workflow,
     live_tuning_workflow,
     optimization_workflow,
     preferences_workflow,
+    project_creation_workflow,
     project_export_workflow,
     project_import_workflow,
     project_open_workflow,
     project_recovery_workflow,
     project_save_workflow,
+    project_state_workflow,
     project_variants_workflow,
+    runtime_state_workflow,
     simulation_results_workflow,
+    simulation_spec_workflow,
     simulation_workflow,
     window_events_workflow,
+    window_helpers_workflow,
     window_utility_workflow,
 )
 from .catalog import CatalogContext
@@ -258,7 +208,7 @@ from .estimate_context import preserve_estimate_context
 from .exporters import (
     ExportContext,
 )
-from .history import ProjectSnapshot, SnapshotCommand, history_action
+from .history import ProjectSnapshot, history_action
 from .i18n import Language, Translator
 from .import_actions import (
     choose_and_import_mmana,
@@ -268,7 +218,7 @@ from .import_actions import (
 from .import_actions import (
     import_vna_paths as import_vna_files,
 )
-from .main_window_actions import build_main_window_actions
+from .main_window_actions import MainWindowActionHost, bind_main_window_actions
 from .main_window_translation import retranslate_window
 from .main_window_ui import build_main_window_ui
 from .optimization_actions import (
@@ -291,9 +241,8 @@ from .recent_actions import RecentProjectActions
 from .recent_projects import InMemoryRecentProjectsStore, RecentProjectsStore
 from .recovery import AutosaveRecovery
 from .recovery_actions import RecoveryController
-from .segmentation_planning import replanned_spec
 from .theme import ThemeController
-from .units import DisplayUnits, UnitSystem, length_from_m, length_unit_key
+from .units import UnitSystem
 from .widgets.beverage_form import BeverageForm
 from .widgets.biquad_form import BiquadForm
 from .widgets.cobweb_form import CobwebForm
@@ -339,7 +288,7 @@ from .workers.band_analysis_worker import BandAnalysisWorker
 from .workers.pattern_load_worker import PatternLoadWorker
 from .workers.simulation_worker import SimulationWorker
 from .workers.task_runner import TaskRunner
-from .workflow import NextStepKind, WorkflowContext, WorkflowMode, next_step
+from .workflow import WorkflowContext, WorkflowMode
 
 
 def project_size_action(estimated_bytes: int) -> Literal["ok", "warn", "block"]:
@@ -348,7 +297,7 @@ def project_size_action(estimated_bytes: int) -> Literal["ok", "warn", "block"]:
     return simulation_workflow.project_size_action(estimated_bytes)
 
 
-class MainWindow(QMainWindow):
+class MainWindow(MainWindowActionHost, QMainWindow):
     _form: DipoleForm
     _form_scroll: QScrollArea
     _ocfd_form: OCFDForm
@@ -693,85 +642,7 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, self._startup_recovery)
 
     def _build_actions(self) -> None:
-        actions = build_main_window_actions(self)
-        self._undo_action = actions.undo_action
-        self._redo_action = actions.redo_action
-        self._new_action = actions.new_action
-        self._advisor_action = actions.advisor_action
-        self._reference_library_action = actions.reference_library_action
-        self._import_nec_action = actions.import_nec_action
-        self._import_mmana_action = actions.import_mmana_action
-        self._import_vna_action = actions.import_vna_action
-        self._open_action = actions.open_action
-        self._save_action = actions.save_action
-        self._save_as_action = actions.save_as_action
-        self._save_design_only_action = actions.save_design_only_action
-        self._export_bundle_action = actions.export_bundle_action
-        self._import_bundle_action = actions.import_bundle_action
-        self._locate_solver_action = actions.locate_solver_action
-        self._preferences_action = actions.preferences_action
-        self._feed_line_action = actions.feed_line_action
-        self._matching_network_action = actions.matching_network_action
-        self._balun_loss_action = actions.balun_loss_action
-        self._feed_chain_action = actions.feed_chain_action
-        self._feed_connection_action = actions.feed_connection_action
-        self._show_geometry_panel_action = actions.show_geometry_panel_action
-        self._exit_action = actions.exit_action
-        self._about_action = actions.about_action
-        self._whats_this_action = actions.whats_this_action
-        self._workflow_guided_action = actions.workflow_guided_action
-        self._workflow_standard_action = actions.workflow_standard_action
-        self._workflow_advanced_action = actions.workflow_advanced_action
-        self._workflow_actions = actions.workflow_actions
-        self._workflow_action_group = actions.workflow_action_group
-        self._new_variant_action = actions.new_variant_action
-        self._rename_variant_action = actions.rename_variant_action
-        self._delete_variant_action = actions.delete_variant_action
-        self._compare_action = actions.compare_action
-        self._optimize_action = actions.optimize_action
-        self._change_template_action = actions.change_template_action
-        self._site_ground_action = actions.site_ground_action
-        self._installation_profile_action = actions.installation_profile_action
-        self._design_from_frequency_action = actions.design_from_frequency_action
-        self._scale_frequency_action = actions.scale_frequency_action
-        self._preflight_action = actions.preflight_action
-        self._construction_action = actions.construction_action
-        self._construction_record_action = actions.construction_record_action
-        self._bom_costs_action = actions.bom_costs_action
-        self._loads_action = actions.loads_action
-        self._transmission_lines_action = actions.transmission_lines_action
-        self._edit_custom_action = actions.edit_custom_action
-        self._convert_custom_action = actions.convert_custom_action
-        self._export_csv_action = actions.export_csv_action
-        self._export_touchstone_action = actions.export_touchstone_action
-        self._export_nec_action = actions.export_nec_action
-        self._copy_nec_action = actions.copy_nec_action
-        self._export_sources_csv_action = actions.export_sources_csv_action
-        self._export_wire_schedule_csv_action = actions.export_wire_schedule_csv_action
-        self._export_bom_csv_action = actions.export_bom_csv_action
-        self._export_pattern_csv_action = actions.export_pattern_csv_action
-        self._export_pattern_png_action = actions.export_pattern_png_action
-        self._export_geometry_png_action = actions.export_geometry_png_action
-        self._export_geometry_svg_action = actions.export_geometry_svg_action
-        self._export_geometry_pdf_action = actions.export_geometry_pdf_action
-        self._export_geometry_dxf_action = actions.export_geometry_dxf_action
-        self._export_html_action = actions.export_html_action
-        self._export_pdf_action = actions.export_pdf_action
-        self._compact_history_action = actions.compact_history_action
-        self._calculator_action = actions.calculator_action
-        self._materials_action = actions.materials_action
-        self._tuner_match_action = actions.tuner_match_action
-        self._live_tuning_action = actions.live_tuning_action
-        self._measurement_sessions_action = actions.measurement_sessions_action
-        self._journal_action = actions.journal_action
-        self._tuning_action = actions.tuning_action
-        self._sweep_action = actions.sweep_action
-        self._guided_experiments_action = actions.guided_experiments_action
-        self._robustness_action = actions.robustness_action
-        self._simulate_action = actions.simulate_action
-        self._analyze_bands_action = actions.analyze_bands_action
-        self._convergence_action = actions.convergence_action
-        self._cancel_action = actions.cancel_action
+        bind_main_window_actions(self)
 
     def _build_ui(self) -> None:
         """Build the complete main-window widget tree."""
@@ -779,234 +650,97 @@ class MainWindow(QMainWindow):
         build_main_window_ui(self)
 
     def _on_sweep_mode_changed(self, _index: int) -> None:
-        custom = self._sweep_mode.currentData() == "custom"
-        if custom and not self._sweep_custom_initialized:
-            self._initialize_sweep_from_template()
-            self._sweep_custom_initialized = True
-        self._update_sweep_controls()
+        window_helpers_workflow._on_sweep_mode_changed(self, _index)
 
     def _update_sweep_controls(self) -> None:
-        custom = self._sweep_mode.currentData() == "custom"
-        for widget in (self._sweep_start, self._sweep_stop, self._sweep_points):
-            widget.setEnabled(custom)
+        window_helpers_workflow._update_sweep_controls(self)
 
     def _initialize_sweep_from_template(self) -> None:
-        self._refresh_auto_sweep_display(force=True)
+        window_helpers_workflow._initialize_sweep_from_template(self)
 
     def _refresh_auto_sweep_display(self, *, force: bool = False) -> None:
-        if not force and self._sweep_mode.currentData() == "custom":
-            return
-        if self._project is None or self._design_id is None:
-            return
-        try:
-            design = self._project.design_by_id(self._design_id)
-            spec = self._base_simulation_spec(design)
-        except Exception:
-            return
-        plan = spec.frequency_plan
-        self._sweep_start.setValue(plan.start_hz / 1_000_000.0)
-        self._sweep_stop.setValue(plan.stop_hz / 1_000_000.0)
-        self._sweep_points.setValue(plan.count)
+        runtime_state_workflow._refresh_auto_sweep_display(self, force=force)
 
     def retranslate(self) -> None:
         retranslate_window(self)
 
     def _update_title(self) -> None:
-        if self._project is None:
-            self.setWindowTitle(self._translator.t("app.title"))
-            return
-        marker = " *" if self._dirty else ""
-        self.setWindowTitle(f"{self._project.name}{marker} — AntennaDesk")
+        runtime_state_workflow._update_title(self)
 
     def _update_provenance_label(self, design: DesignVariant | None) -> None:
-        provenance = design.provenance if design is not None else None
-        if provenance is None:
-            self._provenance_label.clear()
-            self._provenance_label.setVisible(False)
-            return
-        tolerance = length_from_m(provenance.tolerance_m, self._unit_system)
-        unit = self._translator.t(length_unit_key(self._unit_system))
-        self._provenance_label.setText(
-            self._translator.t(
-                "design.provenance",
-                method=provenance.method_id,
-                confidence=provenance.confidence,
-                tolerance=f"{tolerance:.3f} {unit}",
-            )
-        )
-        self._provenance_label.setVisible(True)
+        runtime_state_workflow._update_provenance_label(self, design)
 
     def _latest_project_result_for(
         self,
         project: Project,
         design_id: UUID,
     ) -> LatestProjectResult:
-        if self._session is not None:
-            read = self._project_io.read_design(
-                self._session,
-                design_id,
-                in_memory_runs=project.simulation_runs,
-            )
-            return LatestProjectResult(
-                design_id,
-                band_analysis=read.band_analysis,
-                run=read.run,
-                site_ground_incompatible=("project.site_ground_incompatible" in read.warnings),
-            )
-        return latest_project_result(
-            project.simulation_runs,
-            design_id=design_id,
-            site_ground=project.site_ground,
-        )
+        return runtime_state_workflow._latest_project_result_for(self, project, design_id)
 
     def _latest_run_for(self, design_id: UUID) -> SimulationRun | None:
-        if self._project is None:
-            return None
-        return self._latest_project_result_for(self._project, design_id).run
+        return runtime_state_workflow._latest_run_for(self, design_id)
 
     def _latest_band_analysis_for(
         self,
         project: Project,
         design_id: UUID,
     ) -> BandAnalysisResult | None:
-        return self._latest_project_result_for(project, design_id).band_analysis
+        return runtime_state_workflow._latest_band_analysis_for(self, project, design_id)
 
     def _materialize_session(self) -> None:
-        if self._session is None or self._project is None:
-            return
-        runs = {run.id: run for run in self._session.load_all_runs()}
-        runs.update({run.id: run for run in self._project.simulation_runs})
-        valid_designs = {design.id for design in self._project.designs}
-        self._project = replace(
-            self._project,
-            simulation_runs=tuple(run for run in runs.values() if run.design_id in valid_designs),
-        )
-        self._session = None
+        runtime_state_workflow._materialize_session(self)
 
     def _has_compactable_history(self) -> bool:
-        if self._project is None or self._retained_only_on_save:
-            return False
-        if self._project.has_compactable_simulation_history():
-            return True
-        return self._session is not None and self._session.has_compactable_history()
+        return runtime_state_workflow._has_compactable_history(self)
 
     def _report_run_error(self, design_id: UUID, error: Exception) -> None:
-        if design_id in self._reported_run_errors:
-            return
-        self._reported_run_errors.add(design_id)
-        self._show_error(self._translator.t("error.read_run", message=str(error)))
+        runtime_state_workflow._report_run_error(self, design_id, error)
 
     def _remember_band_plan(self, analysis: BandAnalysisResult) -> None:
-        selections = tuple(
-            BandSelection(
-                band.band,
-                max(2, band.result.spec.frequency_plan.count),
-            )
-            for band in analysis.bands
-        )
-        if selections:
-            self._band_plans[analysis.design_id] = BandPlan(selections)
+        runtime_state_workflow._remember_band_plan(self, analysis)
 
     def _default_band_default(self, design: DesignVariant) -> BandDefault:
-        return default_band_plan(
-            design.parameters,
-            high_impedance_feed_line=(
-                self._feed_line is not None
-                and self._feed_line.characteristic_impedance_ohm >= 300.0
-            ),
-        )
+        return runtime_state_workflow._default_band_default(self, design)
 
     def _default_band_for(self, design: DesignVariant) -> BandPlan:
-        return self._default_band_default(design).plan
+        return runtime_state_workflow._default_band_for(self, design)
 
     def _current_band_plan(self, design: DesignVariant) -> BandPlan:
-        plan = self._band_plans.get(design.id)
-        if plan is not None:
-            return plan
-        return self._default_band_for(design)
+        return runtime_state_workflow._current_band_plan(self, design)
 
     def _update_band_plan_label(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._band_plan_label.setText("")
-            return
-        try:
-            design = self._project.design_by_id(self._design_id)
-        except KeyError:
-            self._band_plan_label.setText("")
-            return
-        plan = self._current_band_plan(design)
-        if plan:
-            bands = ", ".join(selection.band.name for selection in plan.selections)
-            self._band_plan_label.setText(self._translator.t("band.selected", bands=bands))
-        else:
-            self._band_plan_label.setText(self._translator.t("band.no_selection"))
+        runtime_state_workflow._update_band_plan_label(self)
 
     def _invalidate_design_result(self, design_id: UUID | None) -> None:
-        if design_id is None:
-            return
-        self._simulation_results.pop(design_id, None)
-        self._band_analysis_results.pop(design_id, None)
-        self._selected_band_ids.pop(design_id, None)
-        self._workflow_reviewed_swr.discard(design_id)
-        self._workflow_construction_viewed.discard(design_id)
-        self._workflow_measurement_compared.discard(design_id)
-        if design_id == self._design_id and hasattr(self, "_results"):
-            self._results.set_band_analysis(None)
+        runtime_state_workflow._invalidate_design_result(self, design_id)
 
     def _update_status_text(self) -> None:
-        running_keys = {"status.simulating", "status.analyzing_bands", "status.cancelling"}
-        key = self._last_status_key
-        if self._simulating and key not in running_keys:
-            key = "status.simulating"
-        self._status_label.setText(self._translator.t(key))
+        runtime_state_workflow._update_status_text(self)
 
     def _start_indeterminate_progress(self, text_key: str) -> None:
-        self._progress_started_at = time.monotonic()
-        self._task_progress.begin_indeterminate(text_key)
-        self._progress_timer.start()
+        runtime_state_workflow._start_indeterminate_progress(self, text_key)
 
     def _start_determinate_progress(self, maximum: int, text_key: str) -> None:
-        self._progress_started_at = time.monotonic()
-        self._task_progress.begin_determinate(maximum, text_key)
-        self._progress_timer.start()
+        runtime_state_workflow._start_determinate_progress(self, maximum, text_key)
 
     def _update_progress_elapsed(self) -> None:
-        if self._progress_started_at is None:
-            return
-        self._task_progress.set_elapsed(int(time.monotonic() - self._progress_started_at))
+        runtime_state_workflow._update_progress_elapsed(self)
 
     def _finish_progress(self) -> None:
-        self._progress_timer.stop()
-        self._progress_started_at = None
-        self._task_progress.reset()
+        runtime_state_workflow._finish_progress(self)
 
     def _active_solver_short_name(self) -> str:
-        if self._solver is None:
-            return self._translator.t("progress.solver_unknown")
-        try:
-            return self._solver.version().short_name
-        except Exception:
-            return self._translator.t("progress.solver_unknown")
+        return runtime_state_workflow._active_solver_short_name(self)
 
     def _on_simulation_phase(self, phase: str) -> None:
         simulation_workflow._on_simulation_phase(self, phase)
 
     def _result_status_key(self, status: SimulationStatus) -> str:
-        return {
-            SimulationStatus.COMPLETED: "status.completed",
-            SimulationStatus.CANCELLED: "status.cancelled",
-            SimulationStatus.PARTIAL: "status.partial",
-            SimulationStatus.ERROR: "status.error",
-        }[status]
+        return runtime_state_workflow._result_status_key(self, status)
 
     @staticmethod
     def _solver_metadata(solver: AntennaSolver | None) -> SolverMetadata | None:
-        if solver is None:
-            return None
-        try:
-            return solver.version()
-        except Exception:
-            return None
+        return runtime_state_workflow._solver_metadata(solver)
 
     def _invalidate_results_for_solver_change(self) -> None:
         preferences_workflow._invalidate_results_for_solver_change(self)
@@ -1018,479 +752,95 @@ class MainWindow(QMainWindow):
         preferences_workflow._update_solver_status(self)
 
     def _update_actions(self) -> None:
-        idle = not self._simulating
-        has_project = self._project is not None and self._design_id is not None
-        has_designs = self._project is not None and len(self._project.designs) > 0
-        has_multiple = self._project is not None and len(self._project.designs) > 1
-        has_result = self._design_id is not None and self._design_id in self._simulation_results
-        current_result = (
-            self._simulation_results.get(self._design_id) if self._design_id is not None else None
+        action_state_workflow._update_actions(
+            self,
+            supports_estimation=supports_estimation,
+            supports_frequency_scaling=supports_frequency_scaling,
+            optimizer_availability=optimizer_availability,
         )
-        has_sources = current_result is not None and any(
-            len(frequency.source_results) > 1 for frequency in current_result.frequencies
-        )
-        self._new_action.setEnabled(idle)
-        self._advisor_action.setEnabled(idle)
-        self._reference_library_action.setEnabled(idle)
-        self._apply_button.setEnabled(idle and has_project)
-        self._open_action.setEnabled(idle)
-        self._save_action.setEnabled(idle and has_project)
-        self._save_as_action.setEnabled(idle and has_project)
-        self._save_design_only_action.setEnabled(idle and has_project)
-        self._export_bundle_action.setEnabled(idle and has_project)
-        self._import_bundle_action.setEnabled(idle)
-        self._locate_solver_action.setEnabled(idle)
-        self._calculator_action.setEnabled(idle)
-        self._materials_action.setEnabled(idle)
-        self._site_ground_action.setEnabled(idle and has_project)
-        self._tuner_match_action.setEnabled(idle and has_result)
-        self._live_tuning_action.setEnabled(idle and has_project and self._solver is not None)
-        self._measurement_sessions_action.setEnabled(idle and has_project)
-        self._journal_action.setEnabled(idle and has_project)
-        self._feed_line_action.setEnabled(idle)
-        self._matching_network_action.setEnabled(idle)
-        self._balun_loss_action.setEnabled(idle)
-        self._feed_chain_action.setEnabled(idle and has_result)
-        self._feed_connection_action.setEnabled(idle and has_project)
-        self._exit_action.setEnabled(idle)
-        self._new_variant_action.setEnabled(idle and has_designs)
-        self._rename_variant_action.setEnabled(idle and has_designs)
-        self._delete_variant_action.setEnabled(idle and has_multiple)
-        self._compare_action.setEnabled(idle and has_multiple)
-        design = None
-        parameters = None
-        if self._project is not None and self._design_id is not None:
-            design = self._project.design_by_id(self._design_id)
-            parameters = design.parameters
-        self._update_provenance_label(design)
-        is_custom = isinstance(parameters, CustomAntennaParameters)
-        estimate_supported = parameters is not None and supports_estimation(parameters)
-        self._change_template_action.setEnabled(idle and has_project)
-        self._installation_profile_action.setEnabled(idle and has_project)
-        self._installation_edit.setEnabled(idle and has_project)
-        self._design_from_frequency_action.setEnabled(idle and has_project and estimate_supported)
-        self._estimate_button.setEnabled(idle and has_project and estimate_supported)
-        estimate_help = self._translator.t("help.action.design_from_frequency")
-        if parameters is not None and not estimate_supported:
-            estimate_help = f"{estimate_help} {self._estimate_unavailable_message(parameters)}"
-        self._estimate_button.setToolTip(estimate_help)
-        self._estimate_button.setWhatsThis(estimate_help)
-        self._estimate_button.setAccessibleDescription(estimate_help)
-        self._design_from_frequency_action.setToolTip(estimate_help)
-        self._design_from_frequency_action.setWhatsThis(estimate_help)
-        scale_supported = parameters is not None and supports_frequency_scaling(parameters)
-        self._scale_frequency_action.setEnabled(idle and has_project and scale_supported)
-        scale_hint = self._translator.t("help.action.scale_frequency")
-        if parameters is not None and not scale_supported:
-            scale_hint = self._translator.t("scale_frequency.unsupported")
-        self._scale_frequency_action.setToolTip(scale_hint)
-        self._scale_frequency_action.setWhatsThis(scale_hint)
-        band_enabled = idle and has_project and self._solver is not None
-        self._analyze_bands_action.setEnabled(band_enabled)
-        self._analyze_bands_button.setEnabled(band_enabled)
-        self._convergence_action.setEnabled(band_enabled)
-        hexbeam_band = self._optimizer_hexbeam_band(parameters)
-        optimizer = (
-            optimizer_availability(parameters, hexbeam_band=hexbeam_band)
-            if parameters is not None
-            else None
-        )
-        optimize_available = optimizer is not None and optimizer.available
-        optimize_enabled = idle and has_project and optimize_available and self._solver is not None
-        optimize_hint = self._translator.t("help.action.optimize")
-        if optimizer is not None and not optimizer.available and optimizer.reason_key:
-            optimize_hint = self._translator.t(
-                optimizer.reason_key,
-                **optimizer.reason_values,
-            )
-        self._optimize_action.setEnabled(optimize_enabled)
-        self._optimize_button.setEnabled(optimize_enabled)
-        self._optimize_action.setToolTip(optimize_hint)
-        self._optimize_button.setToolTip(optimize_hint)
-        has_measurements = bool(self._project.measurements) if self._project is not None else False
-        self._tuning_action.setEnabled(
-            idle
-            and has_project
-            and has_measurements
-            and self._tuning_supported(parameters)
-            and self._solver is not None
-        )
-        self._sweep_action.setEnabled(
-            idle and has_project and self._sweep_supported(parameters) and self._solver is not None
-        )
-        self._guided_experiments_action.setEnabled(
-            idle and has_project and self._sweep_supported(parameters) and self._solver is not None
-        )
-        self._robustness_action.setEnabled(
-            idle
-            and has_project
-            and self._robustness_supported(parameters)
-            and self._solver is not None
-        )
-        self._preflight_action.setEnabled(idle and has_project)
-        self._construction_action.setEnabled(idle and has_project)
-        self._construction_record_action.setEnabled(idle and has_project)
-        self._bom_costs_action.setEnabled(idle and has_project)
-        self._loads_action.setEnabled(idle and has_project)
-        self._transmission_lines_action.setEnabled(idle and has_project)
-        self._edit_custom_action.setEnabled(idle and has_project and is_custom)
-        self._convert_custom_action.setEnabled(idle and has_project and not is_custom)
-        self._import_nec_action.setEnabled(idle)
-        self._import_mmana_action.setEnabled(idle)
-        self._import_vna_action.setEnabled(idle and has_project)
-        self._export_csv_action.setEnabled(idle and has_result)
-        self._export_touchstone_action.setEnabled(idle and has_result)
-        self._export_nec_action.setEnabled(idle and has_project)
-        self._copy_nec_action.setEnabled(idle and has_project)
-        self._export_sources_csv_action.setEnabled(idle and has_sources)
-        self._export_wire_schedule_csv_action.setEnabled(idle and has_project)
-        self._export_bom_csv_action.setEnabled(idle and has_project)
-        self._export_pattern_csv_action.setEnabled(idle and has_result)
-        self._export_pattern_png_action.setEnabled(idle and has_result)
-        self._export_geometry_png_action.setEnabled(idle and has_project)
-        self._export_geometry_svg_action.setEnabled(idle and has_project)
-        self._export_geometry_pdf_action.setEnabled(idle and has_project)
-        self._export_geometry_dxf_action.setEnabled(idle and has_project)
-        self._export_html_action.setEnabled(idle and has_result)
-        self._export_pdf_action.setEnabled(idle and has_result)
-        has_history = self._has_compactable_history()
-        self._compact_history_action.setEnabled(idle and has_history)
-        self._simulate_action.setEnabled(idle and has_project and self._solver is not None)
-        self._cancel_action.setEnabled(self._simulating and self._cancel_token is not None)
-        self._form.setEnabled(idle and has_project and not is_custom)
-        self._design_stack.setEnabled(idle and has_project)
-        self._custom_edit.setEnabled(idle and has_project and is_custom)
-        self._project_name.setEnabled(idle and has_project)
-        self._variant_combo.setEnabled(idle and has_designs)
-        self._solver_group.setEnabled(idle and has_project)
-        self._sweep_group.setEnabled(idle and has_project)
-        self._toolbar.setVisible(has_project)
-        self._update_workflow_ui()
 
     def _workflow_context(self) -> WorkflowContext:
-        if self._project is None or self._design_id is None:
-            return WorkflowContext(
-                has_project=False,
-                has_solver=self._solver is not None,
-                has_result=False,
-            )
-        design = self._project.design_by_id(self._design_id)
-        result = self._simulation_results.get(self._design_id)
-        design_swr: float | None = None
-        if result is not None and result.frequencies:
-            target_hz = design.parameters.frequency_hz
-            closest = min(
-                result.frequencies,
-                key=lambda item: abs(item.frequency_hz - target_hz),
-            )
-            design_swr = closest.swr
-        return WorkflowContext(
-            has_project=True,
-            has_solver=self._solver is not None,
-            has_result=result is not None,
-            result_status=result.status if result is not None else None,
-            design_swr=design_swr,
-            reviewed_swr=self._design_id in self._workflow_reviewed_swr,
-            construction_viewed=self._design_id in self._workflow_construction_viewed,
-            has_measurement=bool(self._project.measurements),
-            measurement_compared=self._design_id in self._workflow_measurement_compared,
-        )
+        return action_state_workflow._workflow_context(self)
 
     def _update_workflow_ui(self) -> None:
-        panel = getattr(self, "_workflow_panel", None)
-        if panel is None:
-            return
-        panel.set_guided(self._workflow_mode is WorkflowMode.GUIDED)
-        panel.set_step(next_step(self._workflow_context()))
-        panel.setVisible(self._workflow_mode is not WorkflowMode.ADVANCED)
+        action_state_workflow._update_workflow_ui(self)
 
     def _set_workflow_mode(self, mode: WorkflowMode, *, save: bool = True) -> None:
-        changed = mode is not self._workflow_mode
-        self._workflow_mode = mode
-        self._sync_workflow_controls()
-        self._apply_workflow_mode()
-        if changed and save:
-            self._save_preferences()
+        action_state_workflow._set_workflow_mode(self, mode, save=save)
 
     def _sync_workflow_controls(self) -> None:
-        combo = getattr(self, "_workflow_combo", None)
-        if combo is not None:
-            combo.blockSignals(True)
-            index = combo.findData(self._workflow_mode.value)
-            if index >= 0:
-                combo.setCurrentIndex(index)
-            combo.blockSignals(False)
-        for mode, action in self._workflow_actions.items():
-            action.blockSignals(True)
-            action.setChecked(mode is self._workflow_mode)
-            action.blockSignals(False)
+        action_state_workflow._sync_workflow_controls(self)
 
     def _on_workflow_combo_changed(self, _index: int) -> None:
-        value = self._workflow_combo.currentData()
-        if not isinstance(value, str):
-            return
-        try:
-            mode = WorkflowMode(value)
-        except ValueError:
-            return
-        self._set_workflow_mode(mode)
+        action_state_workflow._on_workflow_combo_changed(self, _index)
 
     def _apply_workflow_mode(self) -> None:
-        guided = self._workflow_mode is WorkflowMode.GUIDED
-        advanced = self._workflow_mode is WorkflowMode.ADVANCED
-        self._sidebar_tabs.tabBar().setVisible(not guided)
-        self._sidebar_tabs.setTabVisible(self._simulation_tab_index, not guided)
-        if self._last_applied_workflow_mode is not self._workflow_mode:
-            self._sidebar_tabs.setCurrentWidget(
-                self._simulation_tab if advanced else self._design_tab
-            )
-            self._last_applied_workflow_mode = self._workflow_mode
-        for action in (
-            self._loads_action,
-            self._transmission_lines_action,
-            self._feed_line_action,
-            self._matching_network_action,
-            self._balun_loss_action,
-            self._feed_chain_action,
-            self._feed_connection_action,
-            self._optimize_action,
-            self._compact_history_action,
-            self._calculator_action,
-            self._materials_action,
-            self._tuner_match_action,
-            self._live_tuning_action,
-            self._measurement_sessions_action,
-            self._journal_action,
-            self._tuning_action,
-            self._sweep_action,
-            self._guided_experiments_action,
-            self._robustness_action,
-            self._import_nec_action,
-            self._import_mmana_action,
-        ):
-            action.setVisible(not guided)
-        self._import_separator.setVisible(not guided)
-        self._simulation_feed_separator.setVisible(not guided)
-        self._custom_menu.menuAction().setVisible(not guided)
-        self._optimize_button.setVisible(not guided)
-        self._feed_matching_summary.setVisible(not guided)
-        self._workflow_panel.set_guided(guided)
-        self._workflow_panel.setVisible(not advanced)
-        self._update_workflow_ui()
+        action_state_workflow._apply_workflow_mode(self)
 
     def _on_next_step_action(self, kind: object) -> None:
-        if not isinstance(kind, NextStepKind):
-            return
-        if kind is NextStepKind.CREATE_PROJECT:
-            self.new_antenna()
-        elif kind is NextStepKind.CONFIGURE_SOLVER:
-            self.locate_solver()
-        elif kind is NextStepKind.SIMULATE:
-            self.simulate()
-        elif kind is NextStepKind.REVIEW_DIAGNOSTICS:
-            self._results.show_diagnostics()
-        elif kind is NextStepKind.REVIEW_SWR:
-            if self._design_id is not None:
-                self._workflow_reviewed_swr.add(self._design_id)
-            self._results.show_impedance()
-            self._update_workflow_ui()
-        elif kind is NextStepKind.BUILD_SHEET:
-            self.show_construction_sheet()
-        elif kind is NextStepKind.MEASURE:
-            self.import_vna_data()
-        elif kind is NextStepKind.COMPARE_MEASUREMENT:
-            if self._design_id is not None:
-                self._workflow_measurement_compared.add(self._design_id)
-            self._results.show_measurements()
-            self._update_workflow_ui()
-        elif kind is NextStepKind.COMPLETE:
-            self.export_pdf_report()
+        action_state_workflow._on_next_step_action(self, kind)
 
     def _on_results_tab_changed(self, view: str) -> None:
-        if self._design_id is None:
-            return
-        if view == "pattern":
-            self._ensure_patterns_for_current_result()
-        elif view == "impedance":
-            self._workflow_reviewed_swr.add(self._design_id)
-        elif view == "measurements":
-            self._workflow_measurement_compared.add(self._design_id)
-        self._update_workflow_ui()
+        action_state_workflow._on_results_tab_changed(self, view)
 
     def _release_pattern_caches(self) -> None:
-        """Drop pattern arrays when leaving a design or closing the window."""
-
-        self._pattern_pending_run_id = None
-        self._pattern_design_id = None
-        self._pattern_run_id = None
-        if self._pattern_runner.is_running:
-            self._pattern_runner.close(250)
-        if self._session is not None:
-            self._session.release_cached_patterns()
+        history_pattern_workflow._release_pattern_caches(self)
 
     def _pattern_target_for_current_design(self) -> tuple[UUID, UUID] | None:
-        if self._session is None or self._design_id is None:
-            return None
-        if self._design_id in self._band_analysis_results:
-            return None
-        run_id = self._session.latest_run_id(self._design_id)
-        if run_id is None:
-            return None
-        return self._design_id, run_id
+        return history_pattern_workflow._pattern_target_for_current_design(self)
 
     def _ensure_patterns_for_current_result(self) -> None:
-        target = self._pattern_target_for_current_design()
-        if target is None or self._session is None:
-            return
-        design_id, run_id = target
-        state = self._session.pattern_state(run_id)
-        if state is PatternAvailability.NO_PATTERN or state is PatternAvailability.AVAILABLE:
-            return
-        if self._pattern_runner.is_running:
-            self._pattern_pending_run_id = run_id
-            return
-        self._start_pattern_load(design_id, run_id)
+        history_pattern_workflow._ensure_patterns_for_current_result(self)
 
     def _start_pattern_load(self, design_id: UUID, run_id: UUID) -> None:
-        if self._session is None:
-            return
-        self._pattern_design_id = design_id
-        self._pattern_run_id = run_id
-        self._last_status_key = "status.loading_patterns"
-        self._update_status_text()
-        worker = PatternLoadWorker(self._session.run_store, run_id)
-        if not self._pattern_runner.start(worker):
-            self._last_status_key = "status.ready"
-            self._update_status_text()
+        history_pattern_workflow._start_pattern_load(
+            self,
+            design_id,
+            run_id,
+            worker_service=PatternLoadWorker,
+        )
 
     def _on_patterns_loaded(self, result: object) -> None:
-        if not isinstance(result, SimulationRun) or self._session is None:
-            return
-        if result.id != self._pattern_run_id or self._pattern_design_id is None:
-            return
-        self._session.adopt_loaded_run(result)
-        design_id = self._pattern_design_id
-        self._simulation_results[design_id] = result.result
-        if self._design_id == design_id:
-            self._last_result = result.result
-            self._results.set_result(result.result)
-            self._last_status_key = self._result_status_key(result.result.status)
-            self._update_status_text()
-            self._update_actions()
+        history_pattern_workflow._on_patterns_loaded(self, result)
 
     def _on_patterns_failed(self, error: object) -> None:
-        self._last_status_key = "status.ready"
-        self._update_status_text()
-        self._show_error(self._translator.t("error.open", message=str(error)))
+        history_pattern_workflow._on_patterns_failed(self, error)
 
     def _on_patterns_finished(self) -> None:
-        self._pattern_design_id = None
-        self._pattern_run_id = None
-        pending = self._pattern_pending_run_id
-        self._pattern_pending_run_id = None
-        if pending is not None:
-            target = self._pattern_target_for_current_design()
-            if target is not None and target[1] == pending:
-                self._start_pattern_load(*target)
+        history_pattern_workflow._on_patterns_finished(self)
 
     def _ensure_patterns_for_export(self) -> None:
-        target = self._pattern_target_for_current_design()
-        if target is None or self._session is None:
-            return
-        design_id, run_id = target
-        if self._session.pattern_state(run_id) is not PatternAvailability.NOT_LOADED:
-            return
-        run = self._session.load_run(run_id)
-        self._session.adopt_loaded_run(run)
-        self._simulation_results[design_id] = run.result
-        if self._design_id == design_id:
-            self._last_result = run.result
+        history_pattern_workflow._ensure_patterns_for_export(self)
 
     def _estimate_unavailable_message(self, parameters: AntennaDesignParameters) -> str:
-        if isinstance(parameters, VerticalParameters) and parameters.loading_coil_enabled:
-            return self._translator.t("design_from_frequency.unsupported_loaded_vertical")
-        if (
-            isinstance(parameters, EndFedParameters)
-            and parameters.preset is EndFedPreset.RANDOM_WIRE
-        ):
-            return self._translator.t("design_from_frequency.unsupported_random_wire")
-        if isinstance(parameters, EndFedParameters) and parameters.preset in {
-            EndFedPreset.SHORTENED_80_10,
-            EndFedPreset.SHORTENED_40_10,
-        }:
-            return self._translator.t("design_from_frequency.unsupported_loaded_endfed")
-        return self._translator.t("design_from_frequency.unsupported")
+        return window_helpers_workflow._estimate_unavailable_message(self, parameters)
 
     def _discard_form_changes_for_history(self, *, redo: bool) -> bool:
-        if not self._form_dirty:
-            return True
-        key = "dialog.redo_dirty_message" if redo else "dialog.undo_dirty_message"
-        answer = QMessageBox.question(
-            self,
-            self._translator.t("dialog.undo_dirty_title"),
-            self._translator.t(key),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        return answer == QMessageBox.StandardButton.Yes
+        return history_pattern_workflow._discard_form_changes_for_history(self, redo=redo)
 
     def _undo_project(self) -> None:
-        if self._simulating or not self._undo_stack.canUndo():
-            return
-        if not self._discard_form_changes_for_history(redo=False):
-            return
-        self._undo_stack.undo()
+        history_pattern_workflow._undo_project(self)
 
     def _redo_project(self) -> None:
-        if self._simulating or not self._redo_stack_can_redo():
-            return
-        if not self._discard_form_changes_for_history(redo=True):
-            return
-        self._undo_stack.redo()
+        history_pattern_workflow._redo_project(self)
 
     def _redo_stack_can_redo(self) -> bool:
-        try:
-            return self._undo_stack.canRedo()
-        except RuntimeError:
-            return False
+        return history_pattern_workflow._redo_stack_can_redo(self)
 
     def _refresh_history_actions(self) -> None:
-        try:
-            undo_text = self._undo_stack.undoText()
-            redo_text = self._undo_stack.redoText()
-            can_undo = self._undo_stack.canUndo()
-            can_redo = self._undo_stack.canRedo()
-        except RuntimeError:
-            return
-        self._undo_action.setEnabled(can_undo and not self._simulating)
-        self._redo_action.setEnabled(can_redo and not self._simulating)
-        self._undo_action.setText(
-            self._translator.t("action.undo") + (f" {undo_text}" if undo_text else "")
-        )
-        self._redo_action.setText(
-            self._translator.t("action.redo") + (f" {redo_text}" if redo_text else "")
-        )
+        history_pattern_workflow._refresh_history_actions(self)
 
     def _history_snapshot(self) -> ProjectSnapshot:
-        return ProjectSnapshot(self._project, self._design_id)
+        return history_pattern_workflow._history_snapshot(self)
 
     def _current_project_signature(self) -> tuple[object, ...] | None:
-        return self._history_snapshot().signature()
+        return history_pattern_workflow._current_project_signature(self)
 
     def _current_run_ids(self) -> frozenset[UUID]:
-        if self._project is None:
-            return frozenset()
-        ids = {run.id for run in self._project.simulation_runs}
-        if self._session is not None:
-            ids.update(self._session.run_ids())
-        return frozenset(ids)
+        return history_pattern_workflow._current_run_ids(self)
 
     def _update_dirty_from_signature(self) -> None:
-        self._dirty = (
-            self._current_project_signature() != self._clean_signature
-            or self._current_run_ids() != self._clean_run_ids
-            or self._form_dirty
-        )
+        history_pattern_workflow._update_dirty_from_signature(self)
 
     def _record_history(
         self,
@@ -1498,373 +848,44 @@ class MainWindow(QMainWindow):
         before: ProjectSnapshot,
         after: ProjectSnapshot,
     ) -> None:
-        if self._history_depth or self._history_restoring:
-            return
-        if before.signature() == after.signature():
-            return
-        self._undo_stack.push(
-            SnapshotCommand(
-                self._restore_project_snapshot,
-                before,
-                after,
-                self._translator.t(label_key),
-            )
-        )
-        self._update_dirty_from_signature()
-        self._update_title()
-        self._refresh_history_actions()
+        history_pattern_workflow._record_history(self, label_key, before, after)
 
     def _restore_project_snapshot(self, snapshot: ProjectSnapshot) -> None:
-        if snapshot.project is None or self._history_restoring:
-            return
-        self._history_restoring = True
-        try:
-            current_runs = self._project.simulation_runs if self._project is not None else ()
-            valid_design_ids = {design.id for design in snapshot.project.designs}
-            merged_runs = tuple(run for run in current_runs if run.design_id in valid_design_ids)
-            project = replace(
-                snapshot.project,
-                simulation_runs=merged_runs,
-                updated_at=utc_now(),
-            )
-            self._project = project
-            selected_id: UUID | None
-            if snapshot.design_id is not None:
-                try:
-                    project.design_by_id(snapshot.design_id)
-                    selected_id = snapshot.design_id
-                except ValueError:
-                    selected_id = project.designs[0].id if project.designs else None
-            else:
-                selected_id = project.designs[0].id if project.designs else None
-            self._design_id = selected_id
-            self._feed_line = project.feed_line
-            self._matching_network = project.matching_network
-            self._matching_network_position = project.matching_network_position
-            self._matching_network_design = project.matching_network_design
-            self._balun_loss = project.balun_loss
-            self._current_balun = project.current_balun
-            self._form_dirty = False
-            self._simulation_results = {}
-            self._band_analysis_results = {}
-            self._selected_band_ids = {}
-            self._band_plans = {}
-            for project_design in project.designs:
-                if project_design.band_plan is not None:
-                    self._band_plans[project_design.id] = project_design.band_plan
-            self._results.set_band_analysis(None)
-            self._refresh_measurements()
-            self._project_name_updating = True
-            self._project_name.setText(project.name)
-            self._project_name_updating = False
-            self._populate_variants(selected_id)
-            if selected_id is not None:
-                self._select_design(selected_id)
-            else:
-                self._results.set_result(None)
-            self._update_dirty_from_signature()
-            self._refresh_installation_summary()
-            self._update_title()
-            self._update_actions()
-            self._update_status_text()
-        finally:
-            self._history_restoring = False
+        project_state_workflow._restore_project_snapshot(self, snapshot)
 
     def _populate_variants(self, target_id: UUID | None = None) -> None:
-        if self._project is None:
-            return
-        target = target_id if target_id is not None else self._design_id
-        self._updating_variants = True
-        self._variant_combo.blockSignals(True)
-        self._variant_combo.clear()
-        for design in self._project.designs:
-            self._variant_combo.addItem(design.name, str(design.id))
-        self._variant_combo.blockSignals(False)
-        self._updating_variants = False
-        if target is not None:
-            self._set_variant_combo(target)
+        project_state_workflow._populate_variants(self, target_id)
 
     def _set_variant_combo(self, design_id: UUID) -> None:
-        index = self._variant_combo.findData(str(design_id))
-        if index < 0:
-            return
-        previous = self._updating_variants
-        self._updating_variants = True
-        self._variant_combo.blockSignals(True)
-        self._variant_combo.setCurrentIndex(index)
-        self._variant_combo.blockSignals(False)
-        self._updating_variants = previous
+        project_state_workflow._set_variant_combo(self, design_id)
 
     def _update_custom_panel(self, design: DesignVariant) -> None:
-        parameters = design.parameters
-        if not isinstance(parameters, CustomAntennaParameters):
-            return
-        family = antenna_family(parameters)
-        template = parameters.generator_name or self._translator.t("catalog.custom")
-        self._custom_family.setText(
-            self._translator.t("custom.family", value=self._translator.t(f"family.{family.value}"))
-        )
-        self._custom_generator.setText(self._translator.t("custom.template", value=template))
-        display_units = DisplayUnits(self._unit_system, self._length_policy)
-        total_length = sum(wire.length_m for wire in design.antenna.wires)
-        self._custom_summary.setText(
-            self._translator.t_plural(
-                "custom.summary",
-                len(design.antenna.wires),
-                length=display_units.format_length(total_length, trim=False),
-            )
-        )
-        self._custom_generator_edit.setVisible(
-            parameters.generator_id
-            in {
-                "inverted_l",
-                "inverted_v",
-                "magnetic_loop",
-                "ocfd",
-                "yagi",
-                "vertical",
-                "half_square",
-                "bobtail_curtain",
-            }
-        )
-        index = (
-            0
-            if self._custom_run_pattern_step_deg is None
-            else self._custom_pattern_resolution.findData(self._custom_run_pattern_step_deg)
-        )
-        if index >= 0:
-            self._custom_pattern_resolution.blockSignals(True)
-            self._custom_pattern_resolution.setCurrentIndex(index)
-            self._custom_pattern_resolution.blockSignals(False)
-        if self._custom_sweep_center_hz != design.parameters.frequency_hz:
-            self._custom_sweep_center_hz = design.parameters.frequency_hz
-            if parameters.generator_id == "g5rv":
-                self._custom_sweep_start.setValue(3.5)
-                self._custom_sweep_stop.setValue(30.0)
-                self._custom_sweep_points.setValue(DEFAULT_GENERATED_SWEEP_POINTS)
-            elif parameters.generator_id in {"zs6bkw", "zepp"}:
-                self._custom_sweep_start.setValue(7.0)
-                self._custom_sweep_stop.setValue(29.7)
-                self._custom_sweep_points.setValue(DEFAULT_GENERATED_SWEEP_POINTS)
-            else:
-                center_mhz = design.parameters.frequency_hz / 1_000_000.0
-                self._custom_sweep_start.setValue(center_mhz * 0.95)
-                self._custom_sweep_stop.setValue(center_mhz * 1.05)
-                self._custom_sweep_points.setValue(100)
-            self._custom_sweep.setChecked(True)
-        self._update_custom_pattern_status()
+        project_state_workflow._update_custom_panel(self, design)
 
     def _on_hexbeam_active_band_changed(self, band: str) -> None:
-        if isinstance(self._geometry, GeometryView):
-            self._geometry.set_active_band(band)
-        self._update_actions()
+        window_helpers_workflow._on_hexbeam_active_band_changed(self, band)
 
     def _on_cobweb_active_band_changed(self, band: str) -> None:
-        if isinstance(self._geometry, GeometryView):
-            self._geometry.set_active_band(band)
-        self._update_actions()
+        window_helpers_workflow._on_cobweb_active_band_changed(self, band)
 
     def _optimizer_hexbeam_band(self, parameters: AntennaDesignParameters | None) -> str | None:
-        """Return the band a multi-band HexBeam optimizer should target."""
-
-        if not isinstance(parameters, HexbeamParameters) or len(parameters.bands) <= 1:
-            return None
-        active = self._hexbeam_form.active_band()
-        labels = {band.label.casefold(): band.label for band in parameters.bands}
-        if active is not None and active.casefold() in labels:
-            return labels[active.casefold()]
-        return parameters.bands[0].label
+        return window_helpers_workflow._optimizer_hexbeam_band(self, parameters)
 
     def _set_geometry_model(self, design: DesignVariant) -> None:
-        display_name = (
-            design.parameters.template_name
-            if isinstance(design.parameters, JPoleParameters)
-            else None
-        )
-        active_band = (
-            self._hexbeam_form.active_band()
-            if isinstance(design.parameters, HexbeamParameters)
-            else self._cobweb_form.active_band()
-            if isinstance(design.parameters, CobwebParameters)
-            else None
-        )
-        self._geometry.set_model(
-            design.antenna,
-            antenna_type=design.antenna_type,
-            display_name=display_name,
-            parameters=design.parameters,
-            active_band=active_band,
-        )
-        self._height_combo.blockSignals(True)
-        self._height_combo.setCurrentIndex(0)
-        self._height_combo.blockSignals(False)
+        window_helpers_workflow._set_geometry_model(self, design)
 
     def _build_form_bindings(self) -> dict[type[AntennaDesignParameters], FormBinding]:
-        """Return the parameter-type to editor binding from the form registry."""
-
-        return {
-            parameter_type: panel.binding for parameter_type, panel in self._form_registry.items()
-        }
+        return window_helpers_workflow._build_form_bindings(self)
 
     def _select_design(self, design_id: UUID) -> None:
-        if self._project is None:
-            return
-        if self._design_id is not None and self._design_id != design_id:
-            self._release_pattern_caches()
-        design = self._project.design_by_id(design_id)
-        self._design_id = design_id
-        self._form_dirty = False
-        self._sweep_custom_initialized = False
-        if design.band_plan is not None:
-            self._band_plans[design_id] = design.band_plan
-        self._update_provenance_label(design)
-        self._loads = design.antenna.loads
-        self._transmission_lines = design.antenna.transmission_lines
-        if isinstance(design.parameters, CustomAntennaParameters):
-            self._design_stack.setCurrentWidget(self._custom_panel)
-            self._update_custom_panel(design)
-        else:
-            binding = self._form_bindings.get(type(design.parameters))
-            if binding is None:
-                raise TypeError(f"no form binding for {type(design.parameters).__name__}")
-            self._design_stack.setCurrentWidget(binding.scroll)
-            binding.set_parameters(design.parameters)
-        self._results.set_design(design)
-        self._set_geometry_model(design)
-        self._auto_select_view(design)
-        self._set_variant_combo(design_id)
-        skip_lazy_result = self._skip_lazy_result_load == design_id
-        self._skip_lazy_result_load = None
-        analysis = self._band_analysis_results.get(design_id)
-        cached_result = self._simulation_results.get(design_id)
-        if (
-            analysis is None
-            and cached_result is None
-            and self._session is not None
-            and self._project is not None
-            and not skip_lazy_result
-        ):
-            self._results.set_band_analysis(None)
-            self._results.set_result(None)
-            self._last_result = None
-            self._last_status_key = "status.loading_design"
-            self._update_status_text()
-            self._start_design_read(design_id)
-            return
-        if analysis is None and self._project is not None and not skip_lazy_result:
-            try:
-                analysis = self._latest_band_analysis_for(self._project, design_id)
-            except Exception as exc:
-                self._report_run_error(design_id, exc)
-                analysis = None
-            if analysis is not None:
-                self._band_analysis_results[design_id] = analysis
-                self._remember_band_plan(analysis)
-        result = self._simulation_results.get(design_id)
-        active_band: BandResult | None = None
-        if analysis is not None and analysis.bands:
-            selected_id = self._selected_band_ids.get(design_id, analysis.bands[0].band.name)
-            selected = analysis.result_for_band(selected_id) or analysis.bands[0]
-            self._selected_band_ids[design_id] = selected.band.name
-            result = selected.result
-            active_band = selected
-            self._simulation_results[design_id] = result
-            self._results.set_band_analysis(analysis)
-        else:
-            self._results.set_band_analysis(None)
-            if result is None and self._project is not None and not skip_lazy_result:
-                try:
-                    latest_run = self._latest_run_for(design_id)
-                except Exception as exc:
-                    self._report_run_error(design_id, exc)
-                    latest_run = None
-                if latest_run is not None:
-                    result = latest_run.result
-                    self._simulation_results[design_id] = result
-        self._last_result = result
-        self._update_band_plan_label()
-        self._results.set_result(result, band=active_band)
-        self._last_status_key = (
-            self._result_status_key(result.status) if result is not None else "status.ready"
-        )
-        self._update_status_text()
-        self._update_actions()
-        self._update_height_control()
-        self._update_custom_pattern_status()
-        self._refresh_auto_sweep_display()
-        self._refresh_feed_matching_summary()
+        project_state_workflow._select_design(self, design_id)
 
     @history_action("history.apply_design")
     def _on_variant_changed(self, *_args: object) -> None:
-        if self._updating_variants or self._project is None:
-            return
-        value = self._variant_combo.currentData()
-        if not isinstance(value, str):
-            return
-        try:
-            design_id = UUID(value)
-        except ValueError:
-            return
-        if design_id == self._design_id:
-            return
-        previous_id = self._design_id
-        if self._form_dirty:
-            try:
-                self._apply_fields()
-            except Exception as exc:
-                self._show_error(
-                    self._translator.t("error.invalid_design", message=self._validation_text(exc))
-                )
-                if previous_id is not None:
-                    self._set_variant_combo(previous_id)
-                return
-        self._select_design(design_id)
+        project_state_workflow._on_variant_changed(self, *_args)
 
     def _show_empty_state(self) -> None:
-        self._project = None
-        self._design_id = None
-        self._feed_line = None
-        self._matching_network = None
-        self._matching_network_position = MatchingNetworkPosition.FEEDPOINT
-        self._matching_network_design = None
-        self._balun_loss = None
-        self._current_balun = False
-        self._current_path = None
-        self._dirty = False
-        self._design_dirty = False
-        self._autosave_pending = False
-        self._form_dirty = False
-        self._last_result = None
-        self._simulation_results = {}
-        self._band_analysis_results = {}
-        self._band_plans = {}
-        self._selected_band_ids = {}
-        self._simulation_design_id = None
-        self._band_analysis_design_id = None
-        self._workflow_reviewed_swr.clear()
-        self._workflow_construction_viewed.clear()
-        self._workflow_measurement_compared.clear()
-        self._loads = ()
-        self._transmission_lines = ()
-        self._undo_stack.clear()
-        self._clean_signature = None
-        self._clean_run_ids = frozenset()
-        self._project_name_updating = True
-        self._project_name.clear()
-        self._project_name_updating = False
-        self._variant_combo.clear()
-        self._results.set_band_analysis(None)
-        self._results.set_result(None)
-        self._results.set_design(None)
-        self._results.set_measurements(())
-        self._geometry.clear_model()
-        self._main_stack.setCurrentWidget(self._start_page)
-        self._last_status_key = "status.ready"
-        self._refresh_feed_matching_summary()
-        self._refresh_installation_summary()
-        self._update_title()
-        self._update_status_text()
-        self._update_actions()
+        project_state_workflow._show_empty_state(self)
 
     def _set_project(
         self,
@@ -1876,84 +897,15 @@ class MainWindow(QMainWindow):
         session: ProjectSession | None = None,
         read_result: ProjectReadResult | None = None,
     ) -> None:
-        self._recovery_controller.clear()
-        if self._session is not None:
-            self._release_pattern_caches()
-        self._project = project
-        self._session = session
-        self._reported_run_errors.clear()
-        self._design_id = design_id
-        self._feed_line = project.feed_line
-        self._matching_network = project.matching_network
-        self._matching_network_position = project.matching_network_position
-        self._matching_network_design = project.matching_network_design
-        self._balun_loss = project.balun_loss
-        self._current_balun = project.current_balun
-        self._current_path = path
-        if path is not None:
-            self._recent_projects.add(path, project.name)
-            self._refresh_start_page_recents()
-        self._dirty = dirty
-        self._design_dirty = dirty
-        self._autosave_pending = dirty
-        self._form_dirty = False
-        self._last_result = None
-        self._simulation_results = {}
-        self._band_analysis_results = {}
-        self._band_plans = {}
-        self._selected_band_ids = {}
-        self._skip_lazy_result_load = None
-        if read_result is not None and read_result.design_id is not None:
-            selected = read_result.design_id
-            if read_result.band_analysis is not None and read_result.band_analysis.bands:
-                self._band_analysis_results[selected] = read_result.band_analysis
-                self._remember_band_plan(read_result.band_analysis)
-                self._simulation_results[selected] = read_result.band_analysis.bands[0].result
-            elif read_result.run is not None:
-                self._simulation_results[selected] = read_result.run.result
-            self._skip_lazy_result_load = selected
-        for project_design in project.designs:
-            if project_design.band_plan is not None:
-                self._band_plans[project_design.id] = project_design.band_plan
-            if session is not None:
-                continue
-            latest = self._latest_project_result_for(project, project_design.id)
-            if latest.band_analysis is not None and latest.band_analysis.bands:
-                self._band_analysis_results[project_design.id] = latest.band_analysis
-                self._remember_band_plan(latest.band_analysis)
-                self._simulation_results[project_design.id] = latest.band_analysis.bands[0].result
-                continue
-            if latest.run is not None:
-                self._simulation_results[project_design.id] = latest.run.result
-        self._simulation_design_id = None
-        self._band_analysis_design_id = None
-        self._workflow_reviewed_swr.clear()
-        self._workflow_construction_viewed.clear()
-        self._workflow_measurement_compared.clear()
-        self._results.set_band_analysis(None)
-        self._results.set_result(None)
-        self._refresh_measurements()
-        self._project_name_updating = True
-        self._project_name.setText(project.name)
-        self._project_name_updating = False
-        self._main_stack.setCurrentWidget(self._editor_panel)
-        self._populate_variants(design_id)
-        self._select_design(design_id)
-        self._undo_stack.clear()
-        self._history_depth = 0
-        self._history_restoring = False
-        if not dirty:
-            self._clean_signature = self._current_project_signature()
-            self._clean_run_ids = self._current_run_ids()
-        self._dirty = dirty
-        self._design_dirty = dirty
-        self._autosave_pending = dirty
-        if dirty and self._autosave_enabled and self._recovery is not None:
-            self._recovery_controller.schedule()
-        self._refresh_installation_summary()
-        self._update_title()
-        self._update_actions()
-        self._refresh_history_actions()
+        project_state_workflow._set_project(
+            self,
+            project,
+            design_id,
+            path=path,
+            dirty=dirty,
+            session=session,
+            read_result=read_result,
+        )
 
     def _commit_parameters(
         self,
@@ -2083,72 +1035,30 @@ class MainWindow(QMainWindow):
         configuration_workflow._refresh_installation_summary(self)
 
     def _base_simulation_spec(self, design: DesignVariant) -> SimulationSpec:
-        model = self._simulation_model(design)
-        spec = replace(
-            self._family_simulation_spec(design),
-            timeout_s=float(self._solver_timeout.value()),
-        )
-        return self._with_model_quality(model, spec)
+        return simulation_spec_workflow._base_simulation_spec(self, design)
 
     def _simulation_model(self, design: DesignVariant) -> AntennaModel:
-        """Return the model the solver should use for the current UI state."""
-
-        if isinstance(design.parameters, CobwebParameters):
-            return design.parameters.to_antenna(
-                active_band=self._cobweb_form.active_band(),
-            )
-        return design.antenna
+        return simulation_spec_workflow._simulation_model(self, design)
 
     def _supports_extended_thin_wire_kernel(self) -> bool:
-        if self._solver is None:
-            return False
-        try:
-            return bool(self._solver.capabilities().supports_extended_thin_wire_kernel)
-        except Exception:
-            return False
+        return simulation_spec_workflow._supports_extended_thin_wire_kernel(self)
 
     def _with_model_quality(
         self,
         model: AntennaModel,
         spec: SimulationSpec,
     ) -> SimulationSpec:
-        return resolve_model_quality(
-            model,
-            spec,
-            supports_extended_kernel=self._supports_extended_thin_wire_kernel(),
-        ).spec
+        return simulation_spec_workflow._with_model_quality(self, model, spec)
 
     def _with_project_chain(
         self,
         parameters: AntennaDesignParameters,
         spec: SimulationSpec,
     ) -> SimulationSpec:
-        resolution = resolve_matching_network(parameters, self._matching_network)
-        return replace(
-            spec,
-            feed_line=self._feed_line,
-            matching_network=resolution.effective,
-            matching_network_position=self._matching_network_position,
-            matching_network_override=resolution.override_active,
-            matching_network_origin=resolution.origin,
-            balun_loss=self._balun_loss,
-            site_ground=(
-                self._project.site_ground if self._project is not None else spec.site_ground
-            ),
-        )
+        return simulation_spec_workflow._with_project_chain(self, parameters, spec)
 
     def _family_simulation_spec(self, design: DesignVariant) -> SimulationSpec:
-        parameters = design.parameters
-        if isinstance(parameters, (DipoleParameters, FoldedDipoleParameters, LoopParameters)):
-            return self._form.simulation_spec()
-        return self._typed_simulation_spec(
-            parameters,
-            active_cobweb_band=(
-                self._cobweb_form.active_band()
-                if isinstance(parameters, CobwebParameters)
-                else None
-            ),
-        )
+        return simulation_spec_workflow._family_simulation_spec(self, design)
 
     def _typed_simulation_spec(
         self,
@@ -2157,10 +1067,9 @@ class MainWindow(QMainWindow):
         active_hexbeam_band: str | None = None,
         active_cobweb_band: str | None = None,
     ) -> SimulationSpec:
-        return build_typed_family_simulation_spec(
+        return simulation_spec_workflow._typed_simulation_spec(
+            self,
             parameters,
-            pattern_step_deg=self._custom_pattern_step_deg,
-            custom_sweep=self._custom_sweep_options(),
             active_hexbeam_band=active_hexbeam_band,
             active_cobweb_band=active_cobweb_band,
         )
@@ -2168,59 +1077,17 @@ class MainWindow(QMainWindow):
     def _candidate_spec_builder(
         self,
     ) -> Callable[[AntennaDesignParameters], SimulationSpec]:
-        """Capture the current spec context for a worker-thread-safe builder."""
-
-        pattern_step_deg = self._custom_pattern_step_deg
-        custom_sweep = self._custom_sweep_options()
-        timeout_s = float(self._solver_timeout.value())
-        feed_line = self._feed_line
-        project_matching = self._matching_network
-        matching_position = self._matching_network_position
-        balun_loss = self._balun_loss
-        site_ground = self._project.site_ground if self._project is not None else None
-
-        def build(parameters: AntennaDesignParameters) -> SimulationSpec:
-            spec = build_typed_family_simulation_spec(
-                parameters,
-                pattern_step_deg=pattern_step_deg,
-                custom_sweep=custom_sweep,
-            )
-            resolution = resolve_matching_network(parameters, project_matching)
-            return replace(
-                spec,
-                timeout_s=timeout_s,
-                feed_line=feed_line,
-                matching_network=resolution.effective,
-                matching_network_position=matching_position,
-                matching_network_override=resolution.override_active,
-                matching_network_origin=resolution.origin,
-                balun_loss=balun_loss,
-                site_ground=site_ground,
-            )
-
-        return build
+        return simulation_spec_workflow._candidate_spec_builder(self)
 
     def _custom_sweep_options(self) -> CustomSweepOptions:
-        return CustomSweepOptions(
-            enabled=self._custom_sweep.isChecked(),
-            start_hz=self._custom_sweep_start.value() * 1_000_000.0,
-            stop_hz=self._custom_sweep_stop.value() * 1_000_000.0,
-            points=self._custom_sweep_points.value(),
-        )
+        return simulation_spec_workflow._custom_sweep_options(self)
 
     def _apply_sweep_override(
         self,
         design: DesignVariant,
         spec: SimulationSpec,
     ) -> SimulationSpec:
-        if self._sweep_mode.currentData() != "custom":
-            return spec
-        start_hz = self._sweep_start.value() * 1_000_000.0
-        stop_hz = self._sweep_stop.value() * 1_000_000.0
-        if start_hz >= stop_hz:
-            raise ValueError(self._translator.t("error.invalid_sweep"))
-        plan = FrequencyPlan.sweep(start_hz, stop_hz, self._sweep_points.value())
-        return self._replanned_spec(design, spec, plan)
+        return simulation_spec_workflow._apply_sweep_override(self, design, spec)
 
     def _replanned_spec(
         self,
@@ -2228,9 +1095,7 @@ class MainWindow(QMainWindow):
         spec: SimulationSpec,
         frequency_plan: FrequencyPlan,
     ) -> SimulationSpec:
-        """Rebuild segmentation for a different band plan."""
-
-        return replanned_spec(design, spec, frequency_plan)
+        return simulation_spec_workflow._replanned_spec(self, design, spec, frequency_plan)
 
     @history_action("history.simulate")
     def simulate(self) -> None:
@@ -2290,167 +1155,54 @@ class MainWindow(QMainWindow):
         simulation_results_workflow.cancel_simulation(self)
 
     def _fit_spec_to_budget(self, model: object, spec: SimulationSpec) -> SimulationSpec:
-        """Choose pattern snapshots and the finest pattern step that fits."""
-
-        from ..domain.antennas.antenna import AntennaModel
-
-        if not isinstance(model, AntennaModel):
-            self._pending_pattern_diagnostic = None
-            return replace(spec, pattern_frequencies_hz=())
-        plan = fit_spec_to_budget(
-            model,
-            spec,
-            requested_step_deg=self._custom_run_pattern_step_deg,
-            pattern_frequency_count=self._custom_pattern_frequency_count,
-        )
-        if plan.budget is not None:
-            self._custom_last_budget = plan.budget
-            self._show_custom_pattern_budget(plan.budget)
-        self._pending_pattern_diagnostic = plan.diagnostic
-        return plan.spec
+        return simulation_spec_workflow._fit_spec_to_budget(self, model, spec)
 
     def _fit_band_specs_to_budget(
         self,
         model: object,
         specs: tuple[SimulationSpec, ...],
     ) -> tuple[tuple[SimulationSpec, ...], PatternBudget | None]:
-        from ..domain.antennas.antenna import AntennaModel
-
-        if not isinstance(model, AntennaModel):
-            return specs, None
-        fitted, budget = fit_band_specs_to_budget(
-            model,
-            specs,
-            requested_step_deg=self._custom_run_pattern_step_deg,
-        )
-        if budget is not None:
-            self._custom_last_budget = budget
-            self._show_custom_pattern_budget(budget)
-        return fitted, budget
+        return simulation_spec_workflow._fit_band_specs_to_budget(self, model, specs)
 
     def _update_custom_sweep_controls(self) -> None:
-        enabled = self._custom_sweep.isChecked()
-        self._custom_sweep_start.setEnabled(enabled)
-        self._custom_sweep_stop.setEnabled(enabled)
-        self._custom_sweep_points.setEnabled(enabled)
-        self._update_custom_pattern_status()
+        simulation_spec_workflow._update_custom_sweep_controls(self)
 
     def _custom_pattern_changed(self, _index: int) -> None:
-        value = self._custom_pattern_resolution.currentData()
-        self._custom_run_pattern_step_deg = (
-            float(value) if isinstance(value, (int, float)) else None
-        )
-        self._update_custom_pattern_status()
+        simulation_spec_workflow._custom_pattern_changed(self, _index)
 
     def _custom_pattern_frequency_changed(self, _index: int) -> None:
-        value = self._custom_pattern_frequency_mode.currentData()
-        self._custom_pattern_frequency_count = int(value) if isinstance(value, int) else None
-        self._update_custom_pattern_status()
+        simulation_spec_workflow._custom_pattern_frequency_changed(self, _index)
 
     def _custom_pattern_frequencies(
         self,
         frequency_plan: FrequencyPlan,
         preferred_frequency_hz: float,
     ) -> tuple[float, ...]:
-        return snapshot_frequencies(
+        return simulation_spec_workflow._custom_pattern_frequencies(
+            self,
             frequency_plan,
-            preferred_frequency_hz=preferred_frequency_hz,
-            count=self._custom_pattern_frequency_count,
+            preferred_frequency_hz,
         )
 
     def _update_custom_pattern_status(self) -> None:
-        if self._project is None or self._design_id is None:
-            self._custom_pattern_status.setText("")
-            return
-        design = self._project.design_by_id(self._design_id)
-        requested = (
-            self._translator.t("custom.pattern_auto")
-            if self._custom_run_pattern_step_deg is None
-            else f"{self._custom_run_pattern_step_deg:g}°"
-        )
-        if not isinstance(design.parameters, CustomAntennaParameters):
-            self._custom_pattern_status.setText("")
-            return
-        sweep_count = self._custom_sweep_points.value() if self._custom_sweep.isChecked() else 1
-        pattern_count = 1
-        if (
-            self._custom_sweep.isChecked()
-            and self._custom_sweep_start.value() < self._custom_sweep_stop.value()
-            and sweep_count >= 2
-        ):
-            try:
-                plan = FrequencyPlan.sweep(
-                    self._custom_sweep_start.value() * 1_000_000.0,
-                    self._custom_sweep_stop.value() * 1_000_000.0,
-                    sweep_count,
-                )
-                pattern_count = len(
-                    self._custom_pattern_frequencies(
-                        plan,
-                        design.parameters.frequency_hz,
-                    )
-                )
-            except ValueError:
-                pattern_count = min(DEFAULT_PATTERN_SNAPSHOT_COUNT, sweep_count)
-        self._custom_pattern_status.setText(
-            self._translator.t(
-                "custom.pattern_requested",
-                value=requested,
-                count=pattern_count,
-                sweep=sweep_count,
-            )
-        )
+        simulation_spec_workflow._update_custom_pattern_status(self)
 
     def _show_custom_pattern_budget(self, budget: object) -> None:
-        from ..domain.simulation.budget import PatternBudget
-
-        if not isinstance(budget, PatternBudget):
-            return
-        size = budget.estimated_project_bytes / (1024.0 * 1024.0)
-        if not budget.far_field_enabled:
-            self._custom_pattern_status.setText(self._translator.t("custom.pattern_disabled"))
-            return
-        value = f"{budget.pattern_step_deg:g}°"
-        if budget.reduced:
-            requested = (
-                self._translator.t("custom.pattern_auto")
-                if self._custom_run_pattern_step_deg is None
-                else f"{budget.requested_step_deg:g}°"
-            )
-            text = self._translator.t(
-                "custom.pattern_reduced",
-                value=value,
-                requested=requested,
-                patterns=budget.pattern_frequency_count,
-                size=size,
-            )
-        else:
-            text = self._translator.t(
-                "custom.pattern_effective",
-                value=value,
-                patterns=budget.pattern_frequency_count,
-                size=size,
-            )
-        self._custom_pattern_status.setText(text)
+        simulation_spec_workflow._show_custom_pattern_budget(self, budget)
 
     def _suggested_project_name(
         self,
         parameters: AntennaDesignParameters,
         default_name: str,
     ) -> str:
-        band = amateur_band_for(parameters.frequency_hz)
-        return f"{band.name} {default_name}" if band is not None else default_name
+        return project_creation_workflow._suggested_project_name(self, parameters, default_name)
 
     def _ask_project_name(self, default_name: str) -> str | None:
-        name, accepted = QInputDialog.getText(
+        return project_creation_workflow._ask_project_name(
             self,
-            self._translator.t("catalog.title"),
-            self._translator.t("field.project_name"),
-            text=default_name,
+            default_name,
+            dialog_service=QInputDialog,
         )
-        if not accepted:
-            return None
-        return name.strip() or default_name
 
     def _create_project_from_parameters(
         self,
@@ -2462,72 +1214,22 @@ class MainWindow(QMainWindow):
         description: str = "",
         ask_name: bool = True,
     ) -> bool:
-        suggested = self._suggested_project_name(parameters, default_name)
-        if ask_name:
-            name = self._ask_project_name(suggested)
-            if name is None:
-                return False
-        else:
-            name = suggested
-        try:
-            project = CreateDipoleProject().execute(
-                CreateDipoleProjectCommand(
-                    project_name=name,
-                    variant_name="Initial",
-                    parameters=parameters,
-                    description=description,
-                    band_plan=band_plan,
-                )
-            )
-            if feed_line is not None:
-                project = project.with_feed_line(
-                    feed_line,
-                    updated_at=project.updated_at,
-                )
-        except Exception as exc:
-            self._show_error(
-                self._translator.t("error.invalid_design", message=self._validation_text(exc))
-            )
-            return False
-        self._set_project(project, project.designs[0].id, path=None, dirty=True)
-        self._sidebar_tabs.setCurrentWidget(self._design_tab)
-        self._mark_starting_dimensions_pristine(parameters)
-        return True
+        return project_creation_workflow._create_project_from_parameters(
+            self,
+            parameters,
+            default_name=default_name,
+            feed_line=feed_line,
+            band_plan=band_plan,
+            description=description,
+            ask_name=ask_name,
+            project_service=CreateDipoleProject,
+        )
 
     def _mark_starting_dimensions_pristine(
         self,
         parameters: AntennaDesignParameters,
     ) -> None:
-        """Mark a newly generated design as eligible for automatic resizing."""
-
-        if isinstance(parameters, QuadBeamParameters):
-            self._quad_beam_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, QuagiParameters):
-            self._quagi_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, PhasedBeamParameters):
-            self._phased_beam_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, TerminatedLoopParameters):
-            self._terminated_loop_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, TrappedVerticalParameters):
-            self._trapped_vertical_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, EggbeaterParameters):
-            self._eggbeater_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, HexbeamParameters):
-            self._hexbeam_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, DisconeParameters):
-            self._discone_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, TrapYagiParameters):
-            self._trap_yagi_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, PhasedVerticalParameters):
-            self._phased_vertical_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, YagiParameters):
-            self._yagi_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, StackedYagiParameters):
-            self._stacked_yagi_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, DualPolarizationYagiParameters):
-            self._dual_polarization_yagi_form.mark_starting_dimensions_pristine()
-        elif isinstance(parameters, MoxonParameters):
-            self._moxon_form.mark_starting_dimensions_pristine()
+        project_creation_workflow._mark_starting_dimensions_pristine(self, parameters)
 
     @history_action("history.measurement_sessions")
     def edit_measurement_sessions(self) -> None:
@@ -2743,37 +1445,7 @@ class MainWindow(QMainWindow):
         project_recovery_workflow._startup_recovery(self)
 
     def open_example(self, kind: str) -> None:
-        if not self._maybe_save_changes():
-            return
-        if kind == "dipole":
-            parameters: AntennaDesignParameters = DipoleParameters(
-                frequency_hz=7_100_000.0,
-                total_length_m=20.0,
-                height_m=8.0,
-            )
-            default_name = "Wire dipole"
-        elif kind == "yagi":
-            parameters = nbs_five_element(
-                frequency_hz=14_100_000.0,
-                height_m=10.0,
-            )
-            default_name = "Yagi"
-        elif kind == "vertical":
-            parameters = VerticalParameters(
-                frequency_hz=14_100_000.0,
-                height_m=5.0,
-                base_height_m=0.25,
-                radial_count=4,
-                radial_length_m=2.5,
-            )
-            default_name = "Vertical"
-        else:
-            raise ValueError(f"unknown example: {kind}")
-        self._create_project_from_parameters(
-            parameters,
-            default_name=default_name,
-            ask_name=False,
-        )
+        project_creation_workflow.open_example(self, kind)
 
     def save_project(self) -> bool:
         return project_save_workflow.save_project(self)
@@ -3147,15 +1819,7 @@ class MainWindow(QMainWindow):
         project_export_workflow.copy_nec_deck(self)
 
     def _unique_variant_name(self, base: str) -> str:
-        if self._project is None:
-            raise ValueError(self._translator.t("error.no_project"))
-        names = {design.name for design in self._project.designs}
-        if base not in names:
-            return base
-        index = 2
-        while f"{base} {index}" in names:
-            index += 1
-        return f"{base} {index}"
+        return project_creation_workflow._unique_variant_name(self, base)
 
     def compact_simulation_history(self) -> None:
         window_utility_workflow.compact_simulation_history(self)
@@ -3287,12 +1951,7 @@ class MainWindow(QMainWindow):
         geometry_view_workflow._sync_zoom_combo(self, factor)
 
     def _mark_project_dirty(self, *, design: bool = True) -> None:
-        self._dirty = True
-        if design:
-            self._design_dirty = True
-            self._autosave_pending = True
-            if self._autosave_enabled:
-                self._recovery_controller.schedule()
+        window_helpers_workflow._mark_project_dirty(self, design=design)
 
     def _on_form_changed(self) -> None:
         window_utility_workflow._on_form_changed(self)
@@ -3323,21 +1982,16 @@ class MainWindow(QMainWindow):
         live_tuning_workflow.show_about(self)
 
     def _show_solver_policy_errors(self, errors: tuple[Diagnostic, ...]) -> None:
-        error = DomainValidationError(errors)
-        self._show_error(
-            self._translator.t("error.simulation", message=self._validation_text(error))
-        )
+        window_helpers_workflow._show_solver_policy_errors(self, errors)
 
     def _validation_text(self, error: BaseException) -> str:
-        from .validation_i18n import translate_validation_error
-
-        return translate_validation_error(error, self._translator)
+        return window_helpers_workflow._validation_text(self, error)
 
     def _show_error(self, message: str) -> None:
-        QMessageBox.critical(
+        window_helpers_workflow._show_error(
             self,
-            self._translator.t("app.title"),
             message,
+            message_box=QMessageBox,
         )
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:

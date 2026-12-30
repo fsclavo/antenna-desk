@@ -1,14 +1,14 @@
 # Project status
 
-**Updated:** 2026-12-29
+**Updated:** 2026-12-30
 
 <!-- current-state:start -->
 **Latest published release:** `0.28.1` (2026-12-21)
 **Development schema:** `86`
 **Container version:** `2`
-**Current test baseline:** 7,301 passed, 1 skipped (2026-12-29)
+**Current test baseline:** 7,353 passed, 1 skipped (2026-12-30)
 **Current track:** no product implementation slice is active after `0.28.1`; AQ1–AQ10, QG1–QG3, CW1–CW6, UX74–UX83, PF5, EV1, GM1–GM6, and FD1–FD5 are closed. The optional MoMWire solver remains experimental (MW3 waived), shared families stay on the extract-on-touch path, and the 2026-12-22 audit closed worker/entrypoint/UI-export/domain-reporting/residual/optimizer-core/length/RF-domain coverage plus menu/StartPage/polar/dynamic-button accessibility, Apply Best adapter coverage, and registry-derived layout/help/catalog/docs-drift guards, raising forty-one floors; sheet and summary helpers now sit behind unchanged facades. See [`AUTONOMOUS_BACKLOG.md`](AUTONOMOUS_BACKLOG.md).
-**Last QA:** 2026-12-29 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,301 passed, 1 skipped (Windows-only check; 17:42), 246 solver tests, all 63 coverage floors passed (total 92.77%, domain 94.46%, reporting 95.95%, UI 91.69%, critical `main_window.py` 90.59%; design apply 100%), ruff/format/mypy clean. Extracted sheet/summary/i18n and UI/save/open/recovery/variant/import/export/analysis/config/design/construction/comparison/optimization/preferences/simulation-results/simulation/frequency/live-tuning/geometry/utility/events/feed/design-apply flows; added parity tests. Earlier QA history: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
+**Last QA:** 2026-12-30 full gate with `NEC2C` and `ANTENNADESK_REQUIRE_SOLVER=1`: 7,353 passed, 1 skipped (Windows-only skip; 12:46), 246 solver tests, all 63 coverage floors passed (total 93.06%, domain 94.46%, reporting 95.95%, UI 92.19%, `main_window.py` 100.00%), ruff/format/mypy ok. Extracted sheet/summary/i18n and UI workflow modules with typed action binding; expanded real-modal matrix; plus tests. Earlier QA: [`archive/STATUS_HISTORY_2026-12-22.md`](archive/STATUS_HISTORY_2026-12-22.md).
 <!-- current-state:end -->
 
 ## Where we are
