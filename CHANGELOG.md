@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Test duration and flaky-test ledger (2026-12-30).** Added
+  `scripts/test_ledger.py` to aggregate pytest JUnit XML into deterministic
+  Markdown summaries with suite counts/duration, the slowest tests, and flaky
+  candidates across repeated runs; added `docs/TEST_LEDGER.md` with the
+  baseline snapshot, generation commands, flaky-test/quarantine policy, and
+  duration review guidance; attached `junit.xml` and `test-ledger.md` to the
+  coverage job's `test-ledger` artifact; and added 4 unit tests covering
+  parsing, slowest/flaky aggregation, Markdown rendering, and CLI output.
+  Full solver-required branch-coverage gate: 7,358 passed, 1 skipped, 246
+  solver-marked tests, 63/63 floors, total 93.06% (domain 94.46%, reporting
+  95.95%, UI 92.19%, critical `main_window.py` 100.00%). Process/QA-only
+  change; no product behavior, schema, container, solver, report-format,
+  dependency, or numerical-reference change.
 - **PDF/HTML content assertions (2026-12-30).** Added
   `tests/ui/pdf_text_support.py`, which extracts rendered text from
   QPdfWriter PDFs by decoding embedded ToUnicode CMaps and text operators, and

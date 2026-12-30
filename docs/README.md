@@ -16,6 +16,7 @@ of truth before adding another planning document.
 | How do I use the application? | [`USER_GUIDE.md`](USER_GUIDE.md) |
 | How do I build and release it? | [`RELEASE.md`](RELEASE.md) |
 | What are the required checks, timeouts, and coverage floors? | [`QUALITY_GATES.md`](QUALITY_GATES.md) |
+| How do I track test durations and flaky tests? | [`TEST_LEDGER.md`](TEST_LEDGER.md) |
 | How do I move a project and its images between machines? | [`PROJECT_BUNDLE.md`](PROJECT_BUNDLE.md) |
 | How is the solver integrated? | [`SOLVER_ADAPTER.md`](SOLVER_ADAPTER.md) |
 | How is the construction sketch generated? | [`GEOMETRY_PRESENTATION.md`](GEOMETRY_PRESENTATION.md) |
@@ -48,6 +49,8 @@ of truth before adding another planning document.
   generated evidence table.
 - [`QUALITY_GATES.md`](QUALITY_GATES.md) — required CI checks, advisory jobs,
   timeouts, local gate, coverage floors, skip policy, and release preflight.
+- [`TEST_LEDGER.md`](TEST_LEDGER.md) — duration and flaky-test ledger policy,
+  JUnit XML workflow, and `scripts/test_ledger.py` reporting.
 - [`../CHANGELOG.md`](../CHANGELOG.md) — released and unreleased behavior
   changes.
 

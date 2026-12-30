@@ -373,6 +373,10 @@ def test_quality_gates_document_matches_the_workflows() -> None:
     coverage_job = _jobs(WORKFLOWS / "ci.yml")["coverage"]
     assert "scripts/check_coverage_gates.py" in coverage_job
     assert "--cov-branch" in coverage_job
+    assert "--junitxml=junit.xml" in coverage_job
+    assert "scripts/test_ledger.py" in coverage_job
+    assert "test-ledger.md" in coverage_job
+    assert "name: test-ledger" in coverage_job
     upload = coverage_job[coverage_job.index("Upload coverage report") :]
     assert "if: always()" in upload
 
@@ -409,3 +413,8 @@ def test_quality_gates_document_matches_the_workflows() -> None:
     assert "ANTENNADESK_REQUIRE_SOLVER=1" in release
     index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
     assert "QUALITY_GATES.md" in index
+    assert "TEST_LEDGER.md" in index
+    ledger = (ROOT / "docs" / "TEST_LEDGER.md").read_text(encoding="utf-8")
+    assert "scripts/test_ledger.py" in ledger
+    assert "flaky" in ledger.lower()
+    assert "QUALITY_GATES.md" in ledger

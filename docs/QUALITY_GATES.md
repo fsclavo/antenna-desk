@@ -122,6 +122,16 @@ Tests must not bypass this preflight for a normal release.
   lazy-session compaction/retained-run coverage without project-I/O workers.
   Do not hide the rest of the Windows UI suite.
 
+## Duration and flaky ledger
+
+The full coverage job writes `junit.xml` and generates a Markdown
+`test-ledger.md` with `scripts/test_ledger.py`; both files are uploaded as the
+`test-ledger` artifact. The script summarizes suite counts/duration, the
+slowest tests, and flaky candidates when given multiple runs. See
+[`TEST_LEDGER.md`](TEST_LEDGER.md) for the generation commands, flaky-test
+policy, quarantine rules, and duration review guidance. The ledger is
+advisory and never replaces the required checks or coverage floors.
+
 ## Coverage gate
 
 Coverage is measured with `branch = true` (`--cov-branch`) and judged on the

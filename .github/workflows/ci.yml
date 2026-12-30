@@ -477,12 +477,17 @@ jobs:
         run: |
           uv run pytest -q \
             --cov=antennadesk --cov-branch \
-            --cov-report=term-missing --cov-report=xml
+            --cov-report=term-missing --cov-report=xml \
+            --junitxml=junit.xml
 
       # Floors are one point below the measured baseline and ratchet up; the
       # script enforces combined line+branch coverage with --precision=2.
       - name: Coverage gate
         run: uv run python scripts/check_coverage_gates.py
+
+      - name: Build test duration ledger
+        if: always() && hashFiles('junit.xml') != ''
+        run: uv run python scripts/test_ledger.py junit.xml --top 20 --out test-ledger.md
 
       - name: Upload coverage report
         if: always()
@@ -490,6 +495,15 @@ jobs:
         with:
           name: coverage
           path: coverage.xml
+
+      - name: Upload test duration ledger
+        if: always() && hashFiles('junit.xml') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-ledger
+          path: |
+            junit.xml
+            test-ledger.md
 
   cross-engine:
     name: Cross-engine (Linux, nec2++)

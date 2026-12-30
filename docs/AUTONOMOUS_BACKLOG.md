@@ -10076,9 +10076,10 @@ fold one into a product slice when it becomes urgent.
   preflight, BOM, captions, and wire schedules are asserted); 1366×768/DPI
   visual QA record.
 - **P2 process/supply chain:** native AppImage/deb/Windows build before the
-  tag; benchmark trend thresholds; SBOM/signing/secret scanning; test-suite
-  duration/flaky ledger; remaining error-path coverage outside the ratcheted
-  worker/UI/domain/reporting files.
+  tag; benchmark trend thresholds; SBOM/signing/secret scanning; remaining
+  error-path coverage outside the ratcheted worker/UI/domain/reporting files.
+  Test-suite duration/flaky ledger implemented 2026-12-30
+  (`scripts/test_ledger.py`, `docs/TEST_LEDGER.md`, CI `test-ledger` artifact).
 
 **2026-12-22 owner-approved floor ratchet:** direct worker/entrypoint tests and
 the full gate (`6,914 passed, 1 skipped`; 246 solver-marked tests; total
@@ -10745,6 +10746,18 @@ skipped`, 246 solver-marked tests, 63 floors, total coverage 93.06% (domain
 94.46%, reporting 95.95%, UI 92.19%, critical `main_window.py` 100.00% against
 the 76.20% floor). Test-only QA change; no product behavior, schema, container,
 solver, report-format, dependency, or numerical-reference change.
+
+**2026-12-30 test duration and flaky ledger:** added
+`scripts/test_ledger.py` (JUnit XML parser, deterministic Markdown summary of
+run counts/durations, slowest tests, and flaky candidates across runs),
+`docs/TEST_LEDGER.md` (baseline snapshot, generation workflow, flaky/quarantine
+policy, and duration review guidance), and coverage-job JUnit XML plus
+`test-ledger` artifact upload; added `docs`/quality-gate references and 4 unit
+tests. Final full gate with real `nec2c`: `7,358 passed, 1 skipped` in 29:31
+(1,771.23 s), 246 solver-marked tests, 63 floors, total coverage 93.06%
+(domain 94.46%, reporting 95.95%, UI 92.19%, critical `main_window.py` 100.00%
+against the 76.20% floor). Process/QA-only change; no product behavior, schema,
+container, solver, report-format, dependency, or numerical-reference change.
 
 ## Yagi gamma-match evaluation (GM1–GM6, planned 2026-12-11)
 

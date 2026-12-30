@@ -7,6 +7,8 @@ venv/
 .mypy_cache/
 .coverage
 coverage.xml
+junit.xml
+test-ledger.md
 htmlcov/
 dist/
 build/
